@@ -1,3 +1,19 @@
+# os-10sense: put the 10sense pkg repository and the fingerprint of its signing
+# key in place. They are not package files on purpose: pkg deletes a package's
+# files when it is removed, and then the Plugins tab no longer lists os-10sense,
+# so it could not be installed again from there. Copied on every install and
+# upgrade, so a new URL or key in a release reaches the firewall. Removing the
+# package leaves them; README.md says how to remove them by hand.
+# An upgrade from a version that still shipped them as package files deletes
+# them before this script runs, and this puts them back.
+STAGE=/usr/local/opnsense/scripts/OPNsense/Tensense/pkg
+if [ -f "${STAGE}/10sense.conf" ]; then
+	mkdir -p /usr/local/etc/pkg/repos /usr/local/etc/pkg/fingerprints/10sense/trusted
+	install -m 0644 -o root -g wheel "${STAGE}/10sense.conf" /usr/local/etc/pkg/repos/10sense.conf
+	install -m 0644 -o root -g wheel "${STAGE}/10sense.github.io" \
+	    /usr/local/etc/pkg/fingerprints/10sense/trusted/10sense.github.io
+fi
+
 # os-10sense: harden the modes of the plugin's own files. The package records
 # whatever modes the build tree had, so a build under a group-writable umask
 # (002) ships 0664/0775 root:wheel files. configd, the install hooks and the
