@@ -1,0 +1,37 @@
+// Proof of concept: Dev Containers against Docker on a remote VM (Docker context "oc-dev").
+{
+  "name": "10sense",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  // Bind mounts resolve on the Docker host: this is ~/10sense on the VM, holding all repos.
+  "workspaceMount": "source=/home/user/10sense,target=/workspaces/10sense,type=bind",
+  "workspaceFolder": "/workspaces/10sense",
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "remoteUser": "node",
+  // Volumes keep the Claude and gh logins, the mkcert CA and the pnpm store across rebuilds.
+  "mounts": [
+    "source=10sense-claude,target=/home/node/.claude,type=volume",
+    "source=10sense-gh,target=/home/node/.config/gh,type=volume",
+    "source=10sense-mkcert,target=/home/node/.vite-plugin-mkcert,type=volume",
+    "source=10sense-pnpm-store,target=/home/node/.pnpm-store,type=volume",
+    // The Docker host's trusted CAs, including the private one that signs the firewall's certificate.
+    "source=/etc/ssl/certs/ca-certificates.crt,target=/etc/ssl/certs/host-ca.crt,type=bind,readonly"
+  ],
+  "containerEnv": {
+    "NODE_EXTRA_CA_CERTS": "/etc/ssl/certs/host-ca.crt",
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude",
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+    "npm_config_store_dir": "/home/node/.pnpm-store"
+  },
+  "forwardPorts": [5173],
+  // Headless browser for the chrome-devtools MCP server (the container has no display), and clipboard tools.
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends chromium xclip xsel",
+  "postCreateCommand": "sudo chown node:node ~/.config ~/.config/gh ~/.claude ~/.vite-plugin-mkcert ~/.pnpm-store && sudo corepack enable && cd 10sense && CI=true pnpm install --frozen-lockfile && (claude mcp get chrome-devtools >/dev/null 2>&1 || claude mcp add --scope user chrome-devtools -- npx -y chrome-devtools-mcp@latest --headless --isolated --acceptInsecureCerts --executablePath /usr/bin/chromium --chromeArg=--no-sandbox)",
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code", "vue.volar"]
+    }
+  }
+}
