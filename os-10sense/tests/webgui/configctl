@@ -1,0 +1,23 @@
+#!/bin/sh
+# Stands in for configctl: logs the command; "webgui restart" restarts lighttpd with
+# the configuration as it is (core would write it again first, with the same result).
+echo "$*" >> /tmp/configctl.log
+if [ "$*" = "webgui restart" ]; then
+	# A "script" configd action always exits 0; the reply text is "OK" on success
+	# and "Execute error" on failure. /tmp/webgui.fail forces the failure reply so
+	# the tests can exercise a restart that configctl reports as failed.
+	if [ -f /tmp/webgui.fail ]; then
+		echo "Execute error"
+		exit 0
+	fi
+	# 2>/dev/null stays inside the command substitution: a redirection on the
+	# outer command is applied only after it expands, so a cat error during the
+	# kill race would otherwise leak to stderr and spoil the "OK" reply.
+	pidfile=/var/run/lighty-webConfigurator.pid
+	if [ -f $pidfile ]; then
+		kill -INT "$(cat $pidfile 2>/dev/null)" 2>/dev/null
+		while [ -f $pidfile ] && kill -0 "$(cat $pidfile 2>/dev/null)" 2>/dev/null; do sleep 0.1; done
+	fi
+	/usr/local/sbin/lighttpd -f /usr/local/etc/lighttpd_webgui/lighttpd.conf \
+	    </dev/null >>/tmp/lighttpd.log 2>&1 && echo OK || echo "Execute error"
+fi

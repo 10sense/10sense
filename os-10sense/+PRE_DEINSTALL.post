@@ -1,0 +1,9 @@
+# os-10sense: lighttpd would keep sending every page to the removed frontend.
+# An upgrade (PKG_UPGRADE set by pkg) replaces the files and keeps the setting;
+# +POST_INSTALL then refreshes the overlay. On a real removal always disable,
+# even when the overlay file is already gone: a failed re-enable can delete it
+# while the running lighttpd still serves the overlay from memory, and disable
+# restarts the web GUI so it stops routing to the frontend before it is deleted.
+if [ "${PKG_UPGRADE}" != "true" ]; then
+	/usr/local/opnsense/scripts/OPNsense/Tensense/webgui.sh disable
+fi

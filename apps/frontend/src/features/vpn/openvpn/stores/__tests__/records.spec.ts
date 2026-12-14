@@ -1,0 +1,135 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+
+const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => api)
+
+import { useInstancesStore } from '../instances'
+import { useOverridesStore } from '../overrides'
+import { useOpenvpnServiceStore } from '../service'
+import { useStaticKeysStore } from '../staticKeys'
+
+describe('OpenVPN stores', () => {
+  beforeEach(() => {
+    // The pending flags are kept in localStorage.
+    localStorage.clear()
+    setActivePinia(createPinia())
+    vi.resetAllMocks()
+  })
+
+  it('lists instances with their role’s label', async () => {
+    api.getJson.mockResolvedValue({
+      rows: [
+        {
+          uuid: 'i1',
+          enabled: '1',
+          description: 'road warriors',
+          role: 'server',
+          '%role': 'Server',
+          proto: 'udp',
+          '%proto': 'UDP (IPv4)',
+          port: '1194',
+          dev_type: 'tun',
+        },
+      ],
+    })
+    const { list } = useInstancesStore()
+    await list.load()
+    expect(list.rows).toEqual([
+      {
+        id: 'i1',
+        enabled: true,
+        description: 'road warriors',
+        role: 'server',
+        roleLabel: 'Server',
+        proto: 'UDP (IPv4)',
+        port: '1194',
+      },
+    ])
+  })
+
+  it('never keeps a static key in the list', async () => {
+    api.getJson.mockResolvedValue({
+      rows: [{ uuid: 'k1', mode: 'crypt', '%mode': 'crypt (…)', key: 'secret', description: 'k' }],
+    })
+    const { list } = useStaticKeysStore()
+    await list.load()
+    expect(list.rows).toEqual([{ id: 'k1', description: 'k', mode: 'crypt (…)' }])
+  })
+
+  it('generates a key of the mode chosen', async () => {
+    api.getJson.mockResolvedValue({ result: 'ok', key: 'new key' })
+    const { key } = useStaticKeysStore()
+    const use = vi.fn()
+    await key.run(use, 'auth')
+    expect(api.getJson).toHaveBeenCalledWith('/openvpn/instances/gen_key/{type}', {
+      type: 'tls-auth',
+    })
+    expect(use).toHaveBeenCalledWith({ result: 'ok', key: 'new key' })
+  })
+
+  it('checks an override against its model, and a removal waits for apply', async () => {
+    api.getJson.mockImplementation(async (path: string) =>
+      path === '/openvpn/client_overwrites/get'
+        ? {
+            cso: {
+              enabled: '1',
+              servers: [],
+              common_name: '',
+              block: '0',
+              push_reset: '0',
+              tunnel_network: '',
+              tunnel_networkv6: '',
+              local_networks: { '': { value: '', selected: 1 } },
+              remote_networks: { '': { value: '', selected: 1 } },
+              route_gateway: '',
+              redirect_gateway: { def1: { value: 'default', selected: 0 } },
+              register_dns: '0',
+              dns_domain: { '': { value: '', selected: 1 } },
+              dns_domain_search: { '': { value: '', selected: 1 } },
+              dns_servers: { '': { value: '', selected: 1 } },
+              ntp_servers: { '': { value: '', selected: 1 } },
+              wins_servers: { '': { value: '', selected: 1 } },
+              description: '',
+            },
+          }
+        : { rows: [] }
+    )
+    const { editor, removal } = useOverridesStore()
+    await editor.open()
+    const form = { ...editor.detail!.form, common_name: 'alice', local_networks: ['10.0.0.0/24'] }
+    api.postJson.mockResolvedValueOnce({
+      result: 'failed',
+      validations: { 'cso.tunnel_network': 'Please specify a valid network segment.' },
+    })
+    expect(await editor.verify!(form)).toEqual({
+      tunnel_network: 'Please specify a valid network segment.',
+    })
+    expect(api.postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { cso: expect.objectContaining({ common_name: 'alice', local_networks: '10.0.0.0/24' }) },
+      { module: 'openvpn', controller: 'client_overwrites', path: 'Overwrites.Overwrite' }
+    )
+
+    api.postJson.mockResolvedValueOnce({ result: 'deleted' })
+    await removal.run('o1', 'alice')
+    expect(api.postJson).toHaveBeenLastCalledWith(
+      '/openvpn/client_overwrites/del/{uuid}',
+      {},
+      { uuid: 'o1' }
+    )
+    expect(useOpenvpnServiceStore().apply.pending).toBe(true)
+  })
+  it('leaves the instance number out of the live check', async () => {
+    api.getJson.mockResolvedValue({
+      instance: { role: { server: { value: 'Server', selected: 1 } } },
+    })
+    const { editor } = useInstancesStore()
+    await editor.open()
+    api.postJson.mockResolvedValueOnce({
+      result: 'failed',
+      validations: { 'instance.vpnid': 'A value is required.', 'instance.port': 'Bad port.' },
+    })
+    expect(await editor.verify!(editor.detail!.form)).toEqual({ port: 'Bad port.' })
+  })
+})

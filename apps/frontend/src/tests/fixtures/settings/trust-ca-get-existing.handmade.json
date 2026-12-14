@@ -1,0 +1,129 @@
+{
+  "ca": {
+    "refid": "6b17224b09bf4",
+    "descr": "Lab CA",
+    "crt": "",
+    "prv": "",
+    "serial": "2",
+    "caref": {
+      "": {
+        "value": "self-signed",
+        "selected": 1
+      },
+      "6b17224b09bf4": {
+        "value": "froggleca",
+        "selected": 0
+      },
+      "6b17225f884d9": {
+        "value": "infraca",
+        "selected": 0
+      }
+    },
+    "action": {
+      "existing": {
+        "value": "Import an existing Certificate Authority",
+        "selected": 1
+      },
+      "internal": {
+        "value": "Create an internal Certificate Authority",
+        "selected": 0
+      },
+      "ocsp": {
+        "value": "Create an OCSP signing certificate",
+        "selected": 0
+      }
+    },
+    "key_type": {
+      "512": {
+        "value": "RSA-512",
+        "selected": 0
+      },
+      "1024": {
+        "value": "RSA-1024",
+        "selected": 0
+      },
+      "2048": {
+        "value": "RSA-2048",
+        "selected": 1
+      },
+      "3072": {
+        "value": "RSA-3072",
+        "selected": 0
+      },
+      "4096": {
+        "value": "RSA-4096",
+        "selected": 0
+      },
+      "7680": {
+        "value": "RSA-7680",
+        "selected": 0
+      },
+      "8192": {
+        "value": "RSA-8192",
+        "selected": 0
+      },
+      "prime256v1": {
+        "value": "Elliptic Curve prime256v1",
+        "selected": 0
+      },
+      "secp384r1": {
+        "value": "Elliptic Curve secp384r1",
+        "selected": 0
+      },
+      "secp521r1": {
+        "value": "Elliptic Curve secp521r1",
+        "selected": 0
+      }
+    },
+    "digest": {
+      "sha1": {
+        "value": "SHA1",
+        "selected": 0
+      },
+      "sha224": {
+        "value": "SHA224",
+        "selected": 0
+      },
+      "sha256": {
+        "value": "SHA256",
+        "selected": 1
+      },
+      "sha384": {
+        "value": "SHA384",
+        "selected": 0
+      },
+      "sha512": {
+        "value": "SHA512",
+        "selected": 0
+      }
+    },
+    "lifetime": "825",
+    "city": "Sample",
+    "state": "Sample",
+    "organization": "Example",
+    "organizationalunit": "",
+    "country": {
+      "DE": {
+        "value": "Germany",
+        "selected": 0
+      },
+      "NL": {
+        "value": "Netherlands",
+        "selected": 1
+      },
+      "US": {
+        "value": "United States",
+        "selected": 0
+      }
+    },
+    "email": "",
+    "commonname": "Lab CA",
+    "ocsp_uri": "",
+    "crt_payload": "-----BEGIN CERTIFICATE-----\nMIIBsampleSAMPLEsampleSAMPLEsampleSAMPLE\n(sample data, not a real certificate)\n-----END CERTIFICATE-----",
+    "prv_payload": "",
+    "refcount": "1",
+    "name": "/C=NL/ST=Sample/L=Sample/O=Example/CN=Lab CA",
+    "valid_from": "1735689600",
+    "valid_to": "2051222400"
+  }
+}

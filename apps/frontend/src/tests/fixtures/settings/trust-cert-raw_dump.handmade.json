@@ -1,0 +1,5 @@
+{
+  "stdout": "Certificate:\n    Data:\n        Version: 3 (0x2)\n        Subject: CN=fw01.lab.internal\n(sample openssl output)",
+  "stderr": "",
+  "exit_status": 0
+}

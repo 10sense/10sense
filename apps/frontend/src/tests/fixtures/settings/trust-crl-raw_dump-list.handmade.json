@@ -1,0 +1,5 @@
+{
+  "stdout": "Certificate Revocation List (CRL):\n        Version 2 (0x1)\n        Issuer: CN=Lab CA, O=Example\nRevoked Certificates:\n    Serial Number: 02\n        Revocation Date: Dec  8 09:14:00 2026 GMT\n",
+  "stderr": "",
+  "exit_status": 0
+}

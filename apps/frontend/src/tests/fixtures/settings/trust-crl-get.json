@@ -1,0 +1,25 @@
+{
+  "crl": {
+    "caref": "6b17224b09bf4",
+    "descr": "",
+    "serial": "0",
+    "lifetime": "9999",
+    "crlmethod": {
+      "internal": {
+        "value": "Internal",
+        "selected": "1"
+      },
+      "existing": {
+        "value": "Import existing",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_0": [],
+    "revoked_reason_1": [],
+    "revoked_reason_2": [],
+    "revoked_reason_3": [],
+    "revoked_reason_4": [],
+    "revoked_reason_5": [],
+    "revoked_reason_6": []
+  }
+}

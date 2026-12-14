@@ -1,0 +1,9 @@
+{
+  "sysctl": {
+    "tunable": "net.inet.tcp.tso",
+    "value": "0",
+    "descr": "TCP Offload Engine",
+    "default_value": "1",
+    "type": "w"
+  }
+}

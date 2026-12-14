@@ -1,0 +1,30 @@
+/* The multiselect component in forms and, as .select-sm, in rows of filters. */
+/* Typing goes on beside the values; the component's inline width gives it a new line. */
+:deep(.multiselect--active .multiselect__input) {
+  flex: 1 1 4rem;
+  width: 4rem !important;
+}
+.select-sm :deep(.multiselect__tags) {
+  min-height: 31px;
+  padding: 2px 32px 2px 8px;
+}
+.select-sm :deep(.multiselect),
+.select-sm :deep(.multiselect__input),
+.select-sm :deep(.multiselect__single) {
+  min-height: 0;
+  font-size: 0.875rem;
+}
+.select-sm :deep(.multiselect__select) {
+  width: 32px;
+  height: 29px;
+}
+/* A value too long for the field. */
+:deep(.multiselect__single) {
+  overflow: hidden;
+  padding-left: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:deep(.multiselect__input) {
+  padding-left: 0;
+}

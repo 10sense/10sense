@@ -1,0 +1,20 @@
+{
+  "job": {
+    "origin": "cron",
+    "enabled": "1",
+    "minutes": "0",
+    "hours": "3",
+    "days": "*",
+    "months": "*",
+    "weekdays": "*",
+    "who": "root",
+    "command": {
+      "firmware auto-update": { "value": "Automatic firmware update", "selected": 1 },
+      "interface reconfigure": { "value": "Periodic interface reset", "selected": 0 },
+      "system remote backup": { "value": "Remote backup", "selected": 0 },
+      "ids update": { "value": "Update and reload intrusion detection rules", "selected": 0 }
+    },
+    "parameters": "",
+    "description": "Nightly update"
+  }
+}

@@ -1,0 +1,174 @@
+name: Package
+
+# Builds the os-10sense package and tests that it installs. Called by
+# release.yml (to build what gets released) and ci.yml (to catch packaging
+# breakage before a release).
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Package version, a plain dotted number
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  OPNSENSE_PLUGINS_REF: '26.7.11'
+  FREEBSD_RELEASE: '15.0'
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:plugin
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend
+          path: os-10sense/src/www/10sense/
+          if-no-files-found: error
+          retention-days: 3
+
+  package:
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: frontend
+          path: os-10sense/src/www/10sense
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: opnsense/plugins
+          ref: ${{ env.OPNSENSE_PLUGINS_REF }}
+          path: plugins
+          persist-credentials: false
+      # os-10sense/Makefile includes ../../Mk/plugins.mk, so it has to sit at
+      # <category>/<name> inside the plugins checkout. tests/ is not packaged.
+      - name: Place the plugin in the plugins tree
+        run: |
+          set -eu
+          mkdir -p plugins/sysutils/10sense
+          tar -C os-10sense --exclude=./tests -cf - . | tar -C plugins/sysutils/10sense -xf -
+      # Package name: "os-" plus PLUGIN_NAME, so os-10sense. plugins.mk adds a
+      # "-devel" suffix only when PLUGIN_DEVEL is set; os-10sense/Makefile
+      # leaves it unset, and the pinned tag has no Mk/devel.mk that sets it.
+      #
+      # PLUGIN_VERSION and PLUGIN_HASH are set with ?= in the makefiles, so the
+      # command line overrides them. PLUGIN_HASH would otherwise come from
+      # `git describe` in the plugins checkout (and from git being installed at
+      # all), so pass this repo's commit instead. The VM has no git on purpose:
+      # without it plugins.mk skips its git lookup, and the values we pass win.
+      #
+      # PLUGIN_TREE is passed too, or the manifest says `product_tree: mismatch`.
+      # plugins.mk sets it with ?= from git, which the VM lacks; the command
+      # line wins. "10sense" is this plugin's tree name.
+      #
+      # PLUGIN_NO_ABI exists in plugins.mk. When defined, the manifest gets
+      # arch "freebsd:*:*" and abi "FreeBSD:*:*", so one package is not tied to
+      # a FreeBSD major version. Tested with pkg add on OPNsense 26.7.11
+      # (FreeBSD 15.1, pkg 2.8.4); not tested on a FreeBSD 14 based release.
+      #
+      # plugins.mk silently falls back to `true` when /usr/local/sbin/pkg is
+      # missing, which would build nothing, so bootstrap pkg and check for it.
+      - name: Build the package on FreeBSD
+        uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b # v1.6.0
+        env:
+          PKG_VERSION: ${{ inputs.version }}
+        with:
+          release: ${{ env.FREEBSD_RELEASE }}
+          envs: PKG_VERSION GITHUB_SHA
+          copyback: true
+          prepare: |
+            set -eu
+            env ASSUME_ALWAYS_YES=yes pkg bootstrap -f
+            test -x /usr/local/sbin/pkg
+          run: |
+            set -eu
+            umask 022
+            hash=$(printf '%s' "$GITHUB_SHA" | cut -c1-9)
+            make -C plugins/sysutils/10sense package \
+              PLUGIN_VERSION="$PKG_VERSION" \
+              PLUGIN_HASH="$hash" \
+              PLUGIN_TREE=10sense \
+              PLUGIN_NO_ABI=yes
+            pkgfile=$(ls plugins/sysutils/10sense/work/pkg/*.pkg)
+            echo "Built $pkgfile"
+            pkg info -F "$pkgfile"
+            # Group- or other-writable files in the package would be installed
+            # as-is on the firewall. Symlinks always show as rwxrwxrwx, skip them.
+            if tar -tvf "$pkgfile" | grep -E '^[^l].{4}w|^[^l].{7}w'; then
+              echo "Package contains group- or other-writable files" >&2
+              exit 1
+            fi
+
+            # Install test on this plain FreeBSD VM. The OPNsense-specific hooks
+            # are not exercised here: they are guarded by `[ -f ]`, and
+            # webgui.sh's `configctl` is missing, so script warnings are
+            # expected. Outside DEVELOPER_MODE pkg treats failing post-install
+            # and pre-deinstall scripts as non-fatal.
+            echo ">>> Installing $pkgfile"
+            # Success also proves pkg accepts the abi FreeBSD:*:*.
+            pkg add "$pkgfile"
+            echo ">>> Checking that the package is registered"
+            pkg info -e os-10sense
+            echo ">>> Checking the installed files"
+            test -f /usr/local/www/10sense/index.html
+            test -x /usr/local/opnsense/scripts/OPNsense/Tensense/webgui.sh
+            test -f /usr/local/opnsense/service/conf/actions.d/actions_10sense.conf
+            test -f /usr/local/opnsense/version/10sense
+            test -x /usr/local/etc/rc.syshook.d/start/50-10sense
+            test -f /usr/local/etc/pkg/repos/10sense.conf
+            test -f /usr/local/etc/pkg/fingerprints/10sense/trusted/10sense.github.io
+            echo ">>> Checking for group- or other-writable installed files"
+            writable=$(find /usr/local/opnsense/mvc/app/controllers/OPNsense/Tensense \
+              /usr/local/opnsense/scripts/OPNsense/Tensense \
+              /usr/local/www/10sense \
+              \( -perm -g+w -o -perm -o+w \))
+            if [ -n "$writable" ]; then
+              echo "Installed files are group- or other-writable:" >&2
+              echo "$writable" >&2
+              exit 1
+            fi
+            echo ">>> Removing the package"
+            pkg delete -y os-10sense
+            # `! cmd` does not trip `set -e`, so test it explicitly.
+            if pkg info -e os-10sense; then
+              echo "os-10sense is still registered after pkg delete" >&2
+              exit 1
+            fi
+            left=$(find /usr/local/www/10sense /usr/local/opnsense/scripts/OPNsense/Tensense \
+              -type f 2>/dev/null || true)
+            if [ -n "$left" ]; then
+              echo "Files left behind after pkg delete:" >&2
+              echo "$left" >&2
+              exit 1
+            fi
+            echo ">>> Install test passed"
+      - name: Collect the package
+        run: |
+          set -eu
+          mkdir dist
+          cp plugins/sysutils/10sense/work/pkg/*.pkg dist/
+          (cd dist && sha256sum -- *.pkg > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

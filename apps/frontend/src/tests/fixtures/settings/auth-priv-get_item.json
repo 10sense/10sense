@@ -1,0 +1,17 @@
+{
+  "priv": {
+    "users": {
+      "1cbf8ae6-1a13-414c-a941-d36db8a147d1": {
+        "value": "root",
+        "selected": 0
+      }
+    },
+    "groups": {
+      "c77ab0d2-99db-4d52-a53d-fb7f92243785": {
+        "value": "admins",
+        "selected": 1
+      }
+    },
+    "id": "page-all"
+  }
+}

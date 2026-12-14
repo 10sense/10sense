@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { ref, useTemplateRef } from 'vue'
+import { useTimeoutFn } from '@vueuse/core'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faCopy } from '@fortawesome/free-solid-svg-icons'
+import { copyText, type CopyResult } from '@/lib/clipboard'
+import { useMessage } from '@/lib/useMessage'
+
+/**
+ * Text that is copied to the clipboard when it is clicked or touched. A
+ * clipboard icon shows on hover, and a "Copied" badge in its place afterwards.
+ * What is copied is `content`, or else the text of the slot.
+ */
+const props = defineProps<{
+  /** What to copy, when it is not the text shown (e.g. a timestamp shown as "5 minutes ago"). */
+  content?: string
+}>()
+defineSlots<{ default(): unknown }>()
+
+/** How long (ms) the badge shows, fading in for the first 500 ms and out at the end. */
+const SHOWN = 2000
+
+const { render } = useMessage()
+const text = useTemplateRef<HTMLElement>('text')
+const result = ref<CopyResult | null>(null)
+/** Changes with each copy, so that the fade starts over. */
+const copies = ref(0)
+const { start } = useTimeoutFn(() => (result.value = null), SHOWN, { immediate: false })
+
+async function copy() {
+  copies.value++
+  result.value = await copyText(props.content ?? text.value?.textContent?.trim() ?? '')
+  start()
+}
+</script>
+
+<template>
+  <button
+    type="button"
+    class="copyable"
+    :title="$t('app.clipboard.copy')"
+    @click="copy"
+  >
+    <span ref="text"><slot /></span>
+    <!--
+      The icon hangs after the text, out of the flow, so it never makes the text
+      wrap; the badge stands over it.
+    -->
+    <span class="slot"
+      ><span
+        class="icon"
+        :class="{ hidden: result }"
+        ><FontAwesomeIcon
+          :icon="faCopy"
+          aria-hidden="true"
+        /><span class="visually-hidden">{{ $t('app.clipboard.copy') }}</span></span
+      ><span
+        v-if="result"
+        :key="copies"
+        class="badge fades"
+        :class="result.copied ? 'text-bg-success' : 'text-bg-danger'"
+        :style="{ animationDuration: `${SHOWN}ms` }"
+        aria-hidden="true"
+        >{{
+          result.copied ? $t('app.clipboard.copied_short') : $t('app.clipboard.failed_short')
+        }}</span
+      ></span
+    >
+  </button>
+  <span
+    class="visually-hidden"
+    role="status"
+    >{{ result ? render(result.message) : '' }}</span
+  >
+</template>
+
+<style scoped>
+.copyable {
+  position: relative;
+  display: inline-block;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  cursor: pointer;
+}
+.slot {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.badge {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.icon {
+  color: var(--bs-secondary-color);
+  opacity: 0;
+}
+.copyable:hover .icon,
+.copyable:focus-visible .icon {
+  opacity: 1;
+}
+.copyable .icon.hidden {
+  opacity: 0;
+}
+/* Nothing hovers on a touch screen. */
+@media (hover: none) {
+  .icon:not(.hidden) {
+    opacity: 1;
+  }
+}
+.fades {
+  animation: fade-in-out linear forwards;
+}
+/* In over 500 ms of the 2 s; out over the last 800 ms. */
+@keyframes fade-in-out {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+</style>

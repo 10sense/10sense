@@ -1,0 +1,304 @@
+import axios, {
+  AxiosError,
+  isAxiosError,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from 'axios'
+import type { paths } from '@shared/api/generated/opnsense'
+import { useInstanceStore } from '@/store/instanceStore'
+import { useSessionStore } from '@/store/sessionStore'
+import { bus } from './bus'
+import { multiMode, pluginMode } from './mode'
+
+// The os-10sense plugin is not in the spec, which covers the core API only.
+type PluginGetPath =
+  | '/tensense/session/get'
+  | '/tensense/settings/get'
+  | '/tensense/crash_reporter/get'
+  | '/tensense/backup/areas'
+type PluginPostPath =
+  | '/tensense/settings/set'
+  | '/tensense/settings/reconfigure'
+  | '/tensense/crash_reporter/submit'
+  | '/tensense/crash_reporter/dismiss'
+  | '/tensense/backup/restore'
+  | '/tensense/backup/download'
+  // Checks a record as set_*/add_* of the target controller would, saving nothing.
+  | '/tensense/model/validate/{module}/{controller}/{path}'
+  | '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
+
+// Core endpoints newer than the spec's tag. They answer 404 on older firewalls,
+// so their callers must treat a 404 as "unknown".
+type NewerGetPath =
+  // opnsense/core 53c787da55 (after 26.7.11)
+  '/routes/routes/ecmp_enabled'
+
+/** Paths that accept GET. */
+export type GetPath =
+  | PluginGetPath
+  | NewerGetPath
+  | {
+      [P in keyof paths]: paths[P] extends { get: object } ? P : never
+    }[keyof paths]
+
+/** Paths that accept POST. */
+export type PostPath =
+  | PluginPostPath
+  | {
+      [P in keyof paths]: paths[P] extends { post: object } ? P : never
+    }[keyof paths]
+
+/** Values for the `{name}` placeholders of a spec path. */
+export type PathParams = Record<string, string>
+
+export interface RequestOptions {
+  /** Overrides the default request timeout (ms) for slow actions. */
+  timeout?: number
+}
+
+// Authentication is the API key, added outside the browser: by the dev proxy
+// (vite.common.ts), or in multi-admin mode by its backend (apps/multiadmin).
+// In plugin mode it is the login session's cookie, which the browser sends.
+const http = axios.create({ baseURL: '/api', timeout: 15000 })
+
+// Multi-admin: every request names the firewall it is for.
+http.interceptors.request.use((config) => {
+  if (multiMode) {
+    const id = useInstanceStore().currentId
+    if (id) config.headers.set('X-Instance-Id', id)
+  }
+  return config
+})
+
+// Plugin mode: the firewall refuses a POST, PUT or DELETE without the session's
+// CSRF token in this header (ApiControllerBase::beforeExecuteRoute).
+const readOnly = (method?: string) => ['get', 'head', 'options'].includes(method ?? 'get')
+
+if (pluginMode) {
+  http.interceptors.request.use(async (config) => {
+    if (!readOnly(config.method)) {
+      const session = useSessionStore()
+      await session.ensure()
+      if (session.csrf) config.headers.set('X-CSRFToken', session.csrf)
+    }
+    return config
+  })
+}
+
+/**
+ * Plugin mode: a session request's JSON comes HTML-escaped, keys and values
+ * alike (htmlspecialchars with ENT_NOQUOTES over the encoded text, in
+ * OPNsense\Mvc\Response::send). One pass, so `&amp;lt;` becomes `&lt;`, as sent.
+ */
+const ENTITIES: Record<string, string> = { '&lt;': '<', '&gt;': '>', '&amp;': '&' }
+const unescapeText = (text: string) => text.replace(/&(?:lt|gt|amp);/g, (e) => ENTITIES[e]!)
+
+export function unescapeJson(value: unknown): unknown {
+  if (typeof value === 'string') return unescapeText(value)
+  if (Array.isArray(value)) return value.map(unescapeJson)
+  if (value !== null && typeof value === 'object' && value.constructor === Object) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [unescapeText(key), unescapeJson(item)])
+    )
+  }
+  return value
+}
+
+const isJson = (response: AxiosResponse) =>
+  String(response.headers['content-type'] ?? '').startsWith('application/json')
+const isHtml = (response: AxiosResponse) =>
+  String(response.headers['content-type'] ?? '').startsWith('text/html')
+
+/** The response as an error with another status, for the callers' usual checks. */
+function refusal(response: AxiosResponse, status: 401 | 403): AxiosError {
+  const refused = { ...response, status, data: {} }
+  return new AxiosError(
+    'Refused',
+    AxiosError.ERR_BAD_RESPONSE,
+    response.config,
+    response.request,
+    refused
+  )
+}
+
+if (pluginMode) {
+  http.interceptors.response.use(async (response) => {
+    // A request without a session, or without the privilege, is redirected to
+    // the login page (/?url=/api/...), which the browser follows: what arrives
+    // is that page with a 200. The session endpoint tells the two apart.
+    if (isHtml(response)) {
+      const status = await useSessionStore()
+        .refresh()
+        .catch(() => 'unknown')
+      if (status === 'signedOut') {
+        bus.emit('session:lost')
+        throw refusal(response, 401)
+      }
+      throw refusal(response, 403)
+    }
+    // String answers (downloads, streams) are left as they come: the firewall
+    // escapes some and not others.
+    if (isJson(response)) response.data = unescapeJson(response.data)
+    return response
+  })
+
+  // A 403 to a POST is a CSRF token that does not match (a missing privilege is
+  // the redirect above, which keeps its HTML content type): the session may have been replaced since the token was
+  // read, e.g. by logging in again in another tab. Fetch it again, retry once.
+  http.interceptors.response.use(undefined, async (error: unknown) => {
+    const config = isAxiosError(error)
+      ? (error.config as (InternalAxiosRequestConfig & { csrfRetried?: boolean }) | undefined)
+      : undefined
+    if (
+      !isAxiosError(error) ||
+      error.response?.status !== 403 ||
+      isHtml(error.response) ||
+      !config ||
+      readOnly(config.method) ||
+      config.csrfRetried
+    ) {
+      return Promise.reject(error)
+    }
+    config.csrfRetried = true
+    const status = await useSessionStore().refresh()
+    if (status === 'signedOut') {
+      bus.emit('session:lost')
+      return Promise.reject(error)
+    }
+    return http.request(config)
+  })
+}
+
+/** The backend's codes for "the selected instance can't be used". */
+const LOST_INSTANCE = ['instance_required', 'instance_not_found', 'instance_disabled']
+
+// 401: the key is not accepted. A 403 (missing privilege) is left to the caller.
+// In plugin mode a lost session leads to the login page instead (see above).
+http.interceptors.response.use(undefined, (error: unknown) => {
+  if (isAxiosError(error)) {
+    if (error.response?.status === 401 && !pluginMode) bus.emit('api:unauthorized')
+    const code = (error.response?.data as { code?: unknown } | undefined)?.code
+    if (typeof code === 'string' && LOST_INSTANCE.includes(code)) bus.emit('instance:lost')
+  }
+  return Promise.reject(error)
+})
+
+/**
+ * One segment of a path. The firewall does not decode the path (upstream bug),
+ * so the characters that a path may hold as they are stay so: `a%40b.com` would
+ * be another user than `a@b.com`. The others stay encoded, to keep a value from
+ * adding a segment or a query; the firewall does not understand them, nor a
+ * literal `%`.
+ */
+const pathSegment = (value: string) =>
+  encodeURIComponent(value).replace(/%(?:3A|40|2B|3D|2C)/g, decodeURIComponent)
+
+/** Fills `{name}` placeholders, so `/x/get/{uuid}` becomes `/x/get/<uuid>`. */
+export function fillPath(path: string, params: PathParams = {}): string {
+  return path.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = params[name]
+    if (value === undefined) throw new Error(`Missing path parameter "${name}" for ${path}`)
+    return pathSegment(value)
+  })
+}
+
+/** Returns `unknown` on purpose: stores validate responses at this boundary. */
+export async function getJson(
+  path: GetPath,
+  params?: PathParams,
+  /** Query string parameters. */
+  query?: Record<string, string>,
+  options?: RequestOptions
+): Promise<unknown> {
+  const response = await http.get<unknown>(fillPath(path, params), { ...options, params: query })
+  return response.data
+}
+
+/**
+ * POSTs a JSON body. Mutating endpoints answer 200 even when validation
+ * fails, so callers must check `result` / `validations` in the response.
+ */
+export async function postJson(
+  path: PostPath,
+  body: unknown = {},
+  params?: PathParams,
+  options?: RequestOptions
+): Promise<unknown> {
+  const response = await http.post<unknown>(fillPath(path, params), body, options)
+  return response.data
+}
+
+/** Bootgrid's search parameters. */
+export interface SearchParams {
+  current?: number
+  /**
+   * Leave it out to get every row. Don't send bootgrid's -1 for that:
+   * `syslog/service/stats` then drops the last row (upstream bug).
+   */
+  rowCount?: number
+  searchPhrase?: string
+  sort?: Record<string, 'asc' | 'desc'>
+}
+
+/**
+ * Searches with POST: some search endpoints accept nothing else, and many
+ * ignore search parameters in a query string. Asks for every row by default.
+ */
+export function postSearch(
+  path: PostPath,
+  search: SearchParams = {},
+  options?: RequestOptions
+): Promise<unknown> {
+  return postJson(path, search, undefined, options)
+}
+
+export interface FileResponse {
+  blob: Blob
+  /** Response headers, empty if missing. */
+  contentType: string
+  disposition: string
+}
+
+/** Fetches a file. The body can still be something else: see `downloadFile`. */
+export function getFile(
+  path: GetPath,
+  params?: PathParams,
+  options?: RequestOptions
+): Promise<FileResponse> {
+  return fileResponse(http.get<Blob>(fillPath(path, params), { ...options, responseType: 'blob' }))
+}
+
+/** `getFile` for an endpoint that takes its options in a POST. */
+export function postFile(
+  path: PostPath,
+  body: unknown,
+  options?: RequestOptions
+): Promise<FileResponse> {
+  return fileResponse(http.post<Blob>(fillPath(path), body, { ...options, responseType: 'blob' }))
+}
+
+async function fileResponse(
+  request: Promise<{ data: Blob; headers: Record<string, unknown> }>
+): Promise<FileResponse> {
+  try {
+    const { data, headers } = await request
+    return {
+      blob: data,
+      contentType: String(headers['content-type'] ?? ''),
+      disposition: String(headers['content-disposition'] ?? ''),
+    }
+  } catch (error) {
+    await unpackErrorBody(error)
+    throw error
+  }
+}
+
+/** An error's body arrives as a blob too. Parses it, so `failure` can read it. */
+async function unpackErrorBody(error: unknown) {
+  if (!isAxiosError<unknown>(error) || !(error.response?.data instanceof Blob)) return
+  try {
+    error.response.data = JSON.parse(await error.response.data.text()) as unknown
+  } catch {
+    // Not JSON, so there is no message in it.
+  }
+}

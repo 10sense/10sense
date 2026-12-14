@@ -1,0 +1,5 @@
+{
+  "status": "ok",
+  "descr": "Lab CA",
+  "payload": "-----BEGIN CERTIFICATE-----\nMIIBsampleSAMPLEsampleSAMPLEsampleSAMPLE\n(sample data, not a real certificate)\n-----END CERTIFICATE-----"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@10sense/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "openapi-typescript ../../openapi/opnsense-core.yaml -o api/generated/opnsense.d.ts && node api/rules.mjs",
+    "type-check": "tsc --noEmit",
+    "test": "vitest --run"
+  },
+  "dependencies": {
+    "i18next": "catalog:",
+    "i18next-icu": "catalog:",
+    "i18next-vue": "catalog:",
+    "intl-messageformat": "catalog:",
+    "vue": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "catalog:",
+    "@types/node": "catalog:",
+    "js-yaml": "^5.5.1",
+    "openapi-typescript": "7.13.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

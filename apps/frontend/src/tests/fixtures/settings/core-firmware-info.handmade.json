@@ -1,0 +1,144 @@
+{
+  "product_id": "opnsense",
+  "product_version": "26.1.2",
+  "package": [
+    {
+      "name": "base",
+      "version": "26.1",
+      "comment": "OPNsense 26.1 userland set",
+      "flatsize": "720.4MiB",
+      "locked": "1",
+      "automatic": "N/A",
+      "license": "BSD2CLAUSE",
+      "repository": "OPNsense",
+      "origin": "opnsense/base",
+      "provided": "0",
+      "installed": "1",
+      "path": "OPNsense/opnsense/base",
+      "configured": "0"
+    },
+    {
+      "name": "curl",
+      "version": "8.17.0",
+      "comment": "Command line tool and library for transferring data with URLs",
+      "flatsize": "4.2MiB",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "MIT",
+      "repository": "OPNsense",
+      "origin": "ftp/curl",
+      "provided": "1",
+      "installed": "1",
+      "path": "OPNsense/ftp/curl",
+      "configured": "0"
+    },
+    {
+      "name": "kernel",
+      "version": "26.1",
+      "comment": "OPNsense 26.1 kernel set",
+      "flatsize": "85.2MiB",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "BSD2CLAUSE",
+      "repository": "OPNsense",
+      "origin": "opnsense/kernel",
+      "provided": "0",
+      "installed": "1",
+      "path": "OPNsense/opnsense/kernel",
+      "configured": "0"
+    },
+    {
+      "name": "libc++",
+      "version": "19.1",
+      "comment": "Not in any repository and odd",
+      "flatsize": "",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "",
+      "repository": "N/A",
+      "origin": "N/A",
+      "provided": "0",
+      "installed": "1",
+      "path": "N/A/N/A",
+      "configured": "0"
+    },
+    {
+      "name": "os-acme-client",
+      "version": "4.10",
+      "comment": "ACME Client",
+      "flatsize": "1.9MiB",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "BSD2CLAUSE",
+      "repository": "OPNsense",
+      "origin": "security/acme-client",
+      "provided": "1",
+      "installed": "0",
+      "path": "OPNsense/security/acme-client",
+      "configured": "0"
+    },
+    {
+      "name": "openssl",
+      "version": "3.0.18",
+      "comment": "TLS and crypto library",
+      "flatsize": "12.0MiB",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "APACHE20",
+      "repository": "OPNsense",
+      "origin": "security/openssl",
+      "provided": "1",
+      "installed": "0",
+      "path": "OPNsense/security/openssl",
+      "configured": "0"
+    }
+  ],
+  "plugin": [
+    {
+      "name": "os-acme-client",
+      "version": "4.10",
+      "comment": "ACME Client",
+      "flatsize": "1.9MiB",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "BSD2CLAUSE",
+      "repository": "OPNsense",
+      "origin": "security/acme-client",
+      "provided": "1",
+      "installed": "0",
+      "path": "OPNsense/security/acme-client",
+      "configured": "0",
+      "tier": "3"
+    },
+    {
+      "name": "os-orphan",
+      "version": "1.0",
+      "comment": "Installed, no repository offers it",
+      "flatsize": "10KiB",
+      "locked": "N/A",
+      "automatic": "N/A",
+      "license": "BSD2CLAUSE",
+      "repository": "OPNsense",
+      "origin": "misc/orphan",
+      "provided": "0",
+      "installed": "1",
+      "path": "OPNsense/misc/orphan",
+      "configured": "1",
+      "tier": ""
+    }
+  ],
+  "changelog": [
+    {
+      "series": "26.1",
+      "version": "26.1.2",
+      "date": "2026-02-11"
+    }
+  ],
+  "product": {
+    "CORE_ARCH": "amd64",
+    "product_name": "OPNsense",
+    "product_check": null,
+    "product_license": [],
+    "product_log": 0
+  }
+}

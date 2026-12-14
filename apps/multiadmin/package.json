@@ -1,0 +1,37 @@
+{
+  "name": "@10sense/multiadmin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "type-check": "tsc --noEmit",
+    "test": "vitest --run",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fastify/reply-from": "12.9.2",
+    "@prisma/adapter-better-sqlite3": "catalog:",
+    "@prisma/client": "catalog:",
+    "@10sense/shared": "workspace:*",
+    "fastify": "5.12.8",
+    "linkedom": "0.18.15",
+    "undici": "7.30.5",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@tsconfig/node24": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "prisma": "catalog:",
+    "tsx": "4.23.15",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}

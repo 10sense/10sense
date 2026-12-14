@@ -1,0 +1,218 @@
+import { computed, ref } from 'vue'
+import { defineStore } from 'pinia'
+import { getJson, postJson } from '@/lib/api'
+import { saveText } from '@/lib/download'
+import { actionSlice, dataSlice, listSlice } from '@/store/slices'
+import { msg } from '@shared/i18n/message'
+import { StatusResultSchema } from '@shared/zod/common.dto'
+import {
+  DropResultSchema,
+  GeneratedVouchersSchema,
+  NameListSchema,
+  VoucherListSchema,
+  type GeneratedVoucher,
+} from '@shared/zod/services/captiveportal.dto'
+
+export type VoucherState = 'unused' | 'valid' | 'expired'
+
+export interface Voucher {
+  /** The voucher's code, which is its user name. */
+  id: string
+  group: string
+  state: VoucherState
+  /** Validity in seconds, from the first login. */
+  validity: number
+  /** Times in milliseconds; `from` and `to` 0 while unused, `expires` 0 for never. */
+  from: number
+  to: number
+  expires: number
+}
+
+export interface VoucherRequest {
+  count: number
+  /** Seconds. */
+  validity: number
+  /** Seconds from now; 0 for never. */
+  expiresIn: number
+  group: string
+}
+
+const stateOf = (state: string): VoucherState =>
+  state === 'valid' || state === 'expired' ? state : 'unused'
+
+/** As upstream's download: what a voucher needs to log in, in CSV. */
+export function vouchersCsv(vouchers: readonly GeneratedVoucher[]): string {
+  const quote = (value: string | number) => `"${String(value).replaceAll('"', '""')}"`
+  const rows = vouchers.map((v) =>
+    [v.username, v.password, v.vouchergroup, v.expirytime, v.validity].map(quote).join(',')
+  )
+  return ['username,password,vouchergroup,expirytime,validity', ...rows].join('\n') + '\n'
+}
+
+/**
+ * Vouchers (VoucherController) of a voucher server, an authentication server
+ * of type Voucher: listed by group, generated in batches whose passwords the
+ * firewall returns only once, so they are saved as CSV straight away.
+ */
+export const useCaptivePortalVouchersStore = defineStore('services/captive-portal/vouchers', () => {
+  const providers = dataSlice<string[]>({
+    loadFailed: msg('services.captive_portal.vouchers.errors.providers'),
+    async fetch() {
+      return NameListSchema.parse(await getJson('/captiveportal/voucher/list_providers'))
+    },
+  })
+  /** The voucher server shown; the first one unless chosen. */
+  const chosen = ref('')
+  const provider = computed(() =>
+    providers.data?.includes(chosen.value) ? chosen.value : (providers.data?.[0] ?? '')
+  )
+
+  /** Every group's vouchers: upstream lists them a group at a time. */
+  const list = listSlice<Voucher>({
+    loadFailed: msg('services.captive_portal.vouchers.errors.load'),
+    async fetch() {
+      if (!providers.data) await providers.load()
+      const server = provider.value
+      if (!server) return []
+      const groups = NameListSchema.parse(
+        await getJson('/captiveportal/voucher/list_voucher_groups/{provider}', {
+          provider: server,
+        })
+      )
+      const lists = await Promise.all(
+        groups.map(async (group) =>
+          VoucherListSchema.parse(
+            await getJson('/captiveportal/voucher/list_vouchers/{provider}/{group}', {
+              provider: server,
+              group,
+            })
+          ).map((row): Voucher => {
+            const state = stateOf(row.state)
+            const used = state !== 'unused'
+            return {
+              id: row.username,
+              group,
+              state,
+              validity: row.validity,
+              from: used ? row.starttime * 1000 : 0,
+              to: used ? row.endtime * 1000 : 0,
+              expires: row.expirytime * 1000,
+            }
+          })
+        )
+      )
+      return lists.flat()
+    },
+  })
+
+  const groups = computed(() => [...new Set(list.rows.map((row) => row.group))].sort())
+
+  function choose(name: string) {
+    chosen.value = name
+    void list.load()
+  }
+
+  const generate = actionSlice<[request: VoucherRequest]>({
+    failed: msg('services.captive_portal.vouchers.errors.generate'),
+    done: ({ count, group }) =>
+      msg('services.captive_portal.vouchers.notify.generated', { count, group }),
+    async run({ count, validity, expiresIn, group }) {
+      const response = await postJson(
+        '/captiveportal/voucher/generate_vouchers/{provider}',
+        {
+          count,
+          validity,
+          // Upstream takes the moment of expiry, in seconds, or 0.
+          expirytime: expiresIn ? Math.floor(Date.now() / 1000) + expiresIn : 0,
+          vouchergroup: group,
+        },
+        { provider: provider.value }
+      )
+      const parsed = GeneratedVouchersSchema.safeParse(response)
+      if (!parsed.success || parsed.data.length === 0) return []
+      saveText(vouchersCsv(parsed.data), `${group.toLowerCase() || 'vouchers'}.csv`)
+      await list.load()
+    },
+  })
+
+  const expire = actionSlice<[id: string]>({
+    failed: (id) => msg('services.captive_portal.vouchers.errors.expire', { id }),
+    done: (id) => msg('services.captive_portal.vouchers.notify.expired', { id }),
+    async run(username) {
+      const response = await postJson(
+        '/captiveportal/voucher/expire_voucher/{provider}',
+        { username },
+        { provider: provider.value }
+      )
+      if (StatusResultSchema.parse(response).status !== 'ok') return []
+      await list.load()
+    },
+  })
+
+  /** Expires several vouchers, one call each as upstream; stops at the first refusal. */
+  const expireMany = actionSlice<[ids: string[]]>({
+    failed: (ids) =>
+      msg('services.captive_portal.vouchers.errors.expire_many', { count: ids.length }),
+    done: (ids) =>
+      msg('services.captive_portal.vouchers.notify.expired_many', { count: ids.length }),
+    async run(usernames) {
+      try {
+        for (const username of usernames) {
+          const response = await postJson(
+            '/captiveportal/voucher/expire_voucher/{provider}',
+            { username },
+            { provider: provider.value }
+          )
+          if (StatusResultSchema.parse(response).status !== 'ok') return []
+        }
+      } finally {
+        // Some may have expired before a failure.
+        await list.load()
+      }
+    },
+  })
+
+  const dropExpired = actionSlice<[group: string]>({
+    failed: (group) => msg('services.captive_portal.vouchers.errors.drop_expired', { group }),
+    done: (group) => msg('services.captive_portal.vouchers.notify.dropped_expired', { group }),
+    async run(group) {
+      const response = await postJson(
+        '/captiveportal/voucher/drop_expired_vouchers/{provider}/{group}',
+        {},
+        { provider: provider.value, group }
+      )
+      if (DropResultSchema.parse(response).status !== 'drop') return []
+      await list.load()
+    },
+  })
+
+  const dropGroup = actionSlice<[group: string]>({
+    failed: (group) => msg('services.captive_portal.vouchers.errors.drop_group', { group }),
+    done: (group) => msg('services.captive_portal.vouchers.notify.dropped_group', { group }),
+    async run(group) {
+      const response = await postJson(
+        '/captiveportal/voucher/drop_voucher_group/{provider}/{group}',
+        {},
+        { provider: provider.value, group }
+      )
+      if (DropResultSchema.parse(response).status !== 'drop') return []
+      await list.load()
+    },
+  })
+
+  const isLoaded = computed(() => list.empty !== null)
+
+  return {
+    providers,
+    provider,
+    choose,
+    list,
+    groups,
+    isLoaded,
+    generate,
+    expire,
+    expireMany,
+    dropExpired,
+    dropGroup,
+  }
+})

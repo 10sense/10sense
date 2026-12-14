@@ -1,0 +1,37 @@
+{
+  "rows": [
+    {
+      "uuid": "1cbf8ae6-1a13-414c-a941-d36db8a147d1",
+      "uid": "0",
+      "name": "root",
+      "disabled": "0",
+      "scope": "system",
+      "expires": "",
+      "authorizedkeys": "REDACTED",
+      "%authorizedkeys": "REDACTED",
+      "otp_seed": "",
+      "shell": "/usr/local/bin/bash",
+      "password": "REDACTED",
+      "%password": "",
+      "scrambled_password": "0",
+      "pwd_changed_at": "",
+      "landing_page": "",
+      "comment": "",
+      "email": "",
+      "apikeys": "REDACTED|REDACTED\nREDACTED|REDACTED",
+      "%apikeys": "",
+      "priv": "",
+      "language": "",
+      "group_memberships": "1999",
+      "%group_memberships": "admins",
+      "descr": "System Administrator",
+      "dashboard": "",
+      "menu_favorites": "",
+      "is_admin": "1",
+      "shell_warning": "0"
+    }
+  ],
+  "rowCount": 1,
+  "total": 1,
+  "current": 1
+}

@@ -1,0 +1,5 @@
+{
+  "status": "ok",
+  "descr": "Web GUI TLS certificate",
+  "payload": "-----BEGIN CERTIFICATE-----\nMIIBsampleSAMPLEsampleSAMPLE\n(sample data, not a real certificate)\n-----END CERTIFICATE-----"
+}

@@ -1,0 +1,115 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, reactive } from 'vue'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { text as message } from '@shared/i18n/message'
+import type { FormValidator } from '@/features/app/validation/formValidator'
+import type { ModelValues } from '@/lib/modelForm'
+import { bool, defineModel, list, option, text, type ModelForm } from '@/lib/modelSchema'
+import { editorSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
+import { useRecordForm } from '../useRecordForm'
+
+enableAutoUnmount(afterEach)
+
+const model = defineModel({
+  enabled: bool(),
+  name: text(),
+  description: text(),
+  action: option(),
+  networks: list(),
+  later: text({ optional: true }),
+})
+type Form = ModelForm<typeof model>
+
+const saved: ModelValues = {
+  enabled: true,
+  name: 'lan',
+  description: '',
+  action: 'allow',
+  networks: ['10.0.0.0/8'],
+}
+const check = vi.fn<FormValidator<ModelValues>['check']>()
+let form: ReturnType<typeof useRecordForm<typeof model>>
+
+async function open() {
+  check.mockReset().mockReturnValue({})
+  const editor = reactive(
+    editorSlice<ModelValues, ModelDetail>({
+      errors: { load: message('Load.'), save: message('Save.'), rejected: message('Rejected.') },
+      notify: { created: 'common.save', saved: 'common.save' },
+      prefix: 'acl',
+      read: async (id) => ({
+        id: id ?? null,
+        form: { ...saved },
+        options: { action: [{ value: 'allow', label: 'Allow' }] },
+      }),
+      write: async () => ({ result: 'saved' }),
+      describe: (values) => String(values.name),
+      validator: { check, required: () => ['description'], covers: () => true },
+      onSaved: async () => {},
+    })
+  ) as EditorSlice<ModelValues, ModelDetail>
+
+  const Drawer = defineComponent({
+    setup() {
+      form = useRecordForm({
+        schema: model,
+        editor,
+        id: () => 'a1',
+        closeTo: '/list',
+        idPrefix: 'acl',
+        textBase: 'services.unbound.acls',
+        applies: { networks: (draft: Form) => draft.enabled },
+      })
+      return () => h('p')
+    },
+  })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/', component: Drawer }],
+  })
+  await router.push('/')
+  mount(Drawer, { global: { plugins: [router] } })
+  await flushPromises()
+}
+
+beforeEach(open)
+
+describe('useRecordForm', () => {
+  it('binds a field: its id, texts, value and updates', () => {
+    const name = form.text('name')
+    expect(name).toMatchObject({
+      id: 'acl-name',
+      label: 'Access List Name',
+      modelValue: 'lan',
+      required: false,
+    })
+    name['onUpdate:modelValue']('wan')
+    expect(form.draft?.name).toBe('wan')
+    expect(form.check('enabled').modelValue).toBe(true)
+  })
+
+  it('gives a select its options, and marks a required field', () => {
+    expect(form.select('action').options).toEqual([{ value: 'allow', label: 'Allow' }])
+    expect(form.text('description')).toMatchObject({ required: true, placeholder: 'Required' })
+  })
+
+  it('neither shows nor checks a field whose condition fails', async () => {
+    expect(form.applies('networks')).toBe(true)
+    form.check('enabled')['onUpdate:modelValue'](false)
+    await flushPromises()
+    expect(form.applies('networks')).toBe(false)
+    expect(check).toHaveBeenLastCalledWith(expect.anything(), ['networks'])
+  })
+
+  it('does not show a field the record lacks', () => {
+    expect(form.applies('later')).toBe(false)
+  })
+
+  it('reveals an advanced field in advanced mode, or while it is required and empty', () => {
+    expect(form.revealed('name')).toBe(false)
+    expect(form.revealed('description')).toBe(true)
+    form.advanced = true
+    expect(form.revealed('name')).toBe(true)
+  })
+})

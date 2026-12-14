@@ -1,0 +1,117 @@
+{
+  "crl": {
+    "caref": "6b17224b09bf4",
+    "descr": "Lab CA revocation list",
+    "serial": "3",
+    "lifetime": "9999",
+    "text": "-----BEGIN X509 CRL-----\nMIIBsample\n-----END X509 CRL-----\n",
+    "crlmethod": {
+      "internal": {
+        "value": "Internal",
+        "selected": "1"
+      },
+      "existing": {
+        "value": "Import existing",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_0": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "0"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_1": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "0"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_2": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "0"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_3": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "0"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_4": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "1"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_5": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "0"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    },
+    "revoked_reason_6": {
+      "5e3a9c1d2b4f7": {
+        "value": "Web GUI TLS certificate",
+        "selected": "0"
+      },
+      "5e3a9c1d2b500": {
+        "value": "Retired VPN client (sample)",
+        "selected": "0"
+      },
+      "5e3a9c1d2b501": {
+        "value": "Spare client (sample)",
+        "selected": "0"
+      }
+    }
+  }
+}

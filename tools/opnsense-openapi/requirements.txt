@@ -1,0 +1,4 @@
+# Dev tooling for the spec: the generator (PyYAML) and its check.
+# python3 -m venv .venv && .venv/bin/pip install -r tools/opnsense-openapi/requirements.txt
+PyYAML==6.0.4
+openapi-spec-validator==0.9.0

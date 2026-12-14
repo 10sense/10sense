@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "uuid": "b3a1d6c2-0f44-4a52-9d1e-5d9c1f0a7e11",
+      "descr": "Web GUI TLS certificate",
+      "caref": "6b17224b09bf4",
+      "valid_to": "1827619200",
+      "refid": "6b1722a1b2c3d"
+    },
+    {
+      "uuid": "c7e2f0a9-31b8-4c7d-8a10-2f6e9b4d5c22",
+      "descr": "Self-signed sample",
+      "caref": "",
+      "valid_to": "1893456000",
+      "refid": "6b1722a1b2c3e"
+    },
+    {
+      "uuid": "d9f4a1b8-5c3e-4e2f-b7a6-1c8d0e3f4a33",
+      "descr": "Imported sample",
+      "caref": "0123456789abc",
+      "valid_to": "",
+      "refid": "6b1722a1b2c3f"
+    }
+  ],
+  "rowCount": 3,
+  "total": 3,
+  "current": 1
+}

@@ -1,0 +1,4 @@
+{
+  "seed": "SAMPLESEED234567SAMPLESEED234567",
+  "otp_uri_template": "otpauth://totp/|USER|@fw.example.com?secret=SAMPLESEED234567SAMPLESEED234567&issuer=OPNsense"
+}

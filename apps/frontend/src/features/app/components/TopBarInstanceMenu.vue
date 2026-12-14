@@ -1,0 +1,81 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { BDropdown, BDropdownDivider, BDropdownItem, BDropdownItemButton } from 'bootstrap-vue-next'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faCheck } from '@fortawesome/free-solid-svg-icons'
+import { useMessage } from '@/lib/useMessage'
+import { useInstanceStore } from '@/store/instanceStore'
+import { instanceRowStatus } from './instanceStatus'
+import StatusDot from './table/StatusDot.vue'
+
+/** Multi-admin: names the connected firewall and switches to another. */
+const instances = useInstanceStore()
+const { render } = useMessage()
+
+onMounted(async () => {
+  await instances.ensureLoaded()
+  await instances.refreshStatuses()
+})
+
+// The list too: another tab may have changed it.
+async function refresh() {
+  await instances.list.load()
+  await instances.refreshStatuses()
+}
+
+function choose(id: string) {
+  if (id !== instances.currentId) instances.connect(id)
+}
+
+const statusOf = (id: string) => instanceRowStatus(instances.statuses[id])
+</script>
+
+<template>
+  <div
+    class="d-flex align-items-center px-2"
+    data-testid="instance-menu"
+  >
+    <BDropdown
+      size="sm"
+      variant="link"
+      placement="bottom"
+      toggle-class="text-body text-decoration-none"
+      @show="refresh"
+    >
+      <template #button-content>
+        <template v-if="instances.current">
+          <StatusDot :status="statusOf(instances.current.id)" />{{ instances.current.name }}
+        </template>
+        <template v-else>{{ $t('multiadmin.menu.select') }}</template>
+      </template>
+      <BDropdownItemButton
+        v-for="instance in instances.enabled"
+        :key="instance.id"
+        :aria-current="instance.id === instances.currentId ? 'true' : undefined"
+        @click="choose(instance.id)"
+      >
+        <span class="d-flex align-items-center">
+          <StatusDot :status="statusOf(instance.id)" />
+          <span class="flex-grow-1">{{ instance.name }}</span>
+          <!-- Spelled out when something is wrong. StatusDot already says it
+               to screen readers. -->
+          <span
+            v-if="['offline', 'key_rejected'].includes(instances.statuses[instance.id] ?? '')"
+            class="ms-3 small text-body-secondary"
+            aria-hidden="true"
+          >
+            {{ render(statusOf(instance.id).label) }}
+          </span>
+          <FontAwesomeIcon
+            v-if="instance.id === instances.currentId"
+            :icon="faCheck"
+            class="ms-3"
+            aria-hidden="true"
+          />
+        </span>
+      </BDropdownItemButton>
+      <BDropdownDivider v-if="instances.enabled.length > 0" />
+      <BDropdownItem to="/multiadmin">{{ $t('multiadmin.menu.edit') }}</BDropdownItem>
+    </BDropdown>
+  </div>
+</template>

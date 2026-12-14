@@ -1,0 +1,7 @@
+{
+  "response": {
+    "base": { "version": "26.1" },
+    "firmware": { "version": "26.1.2", "_my_version": "26.1.2" },
+    "kernel": { "version": "26.1" }
+  }
+}

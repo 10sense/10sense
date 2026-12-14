@@ -1,0 +1,14 @@
+{
+  "valid_from": 1572303246,
+  "valid_to": 1887836046,
+  "name": "/CN=REDACTED",
+  "serialNumber": "00",
+  "commonname": "REDACTED",
+  "issuer": {
+    "commonname": "REDACTED"
+  },
+  "rfc3280_purpose": "",
+  "cert_type": "",
+  "key_type": 2048,
+  "digest": "sha256"
+}

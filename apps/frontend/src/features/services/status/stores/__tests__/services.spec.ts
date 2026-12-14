@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+
+const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => api)
+
+import { useServicesStatusStore } from '../services'
+
+const row = (id: string, running: number, locked = 0) => ({
+  id,
+  name: id.split('/')[0],
+  description: id,
+  running,
+  locked,
+})
+
+describe('Services status store', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.resetAllMocks()
+  })
+
+  it('reads the services and their state', async () => {
+    api.postSearch.mockResolvedValue({ rows: [row('configd', 1, 1), row('kea-dhcp/v4', 0)] })
+    const { list } = useServicesStatusStore()
+    await list.load()
+    expect(list.rows).toEqual([
+      { id: 'configd', name: 'configd', description: 'configd', running: true, locked: true },
+      {
+        id: 'kea-dhcp/v4',
+        name: 'kea-dhcp',
+        description: 'kea-dhcp/v4',
+        running: false,
+        locked: false,
+      },
+    ])
+  })
+
+  it('posts a command for an instance by name and id', async () => {
+    api.postJson.mockResolvedValue({ result: 'ok' })
+    api.postSearch.mockResolvedValue({ rows: [row('kea-dhcp/v4', 1)] })
+    const { command } = useServicesStatusStore()
+    command.attach()
+    expect(await command.run('kea-dhcp/v4', 'start', 'KEA DHCPv4 server')).toBe(true)
+    expect(api.postJson).toHaveBeenCalledWith(
+      '/core/service/start/{name}/{id}',
+      {},
+      { name: 'kea-dhcp', id: 'v4' }
+    )
+  })
+
+  it('gives a row the state and the command that runs', async () => {
+    api.postSearch.mockResolvedValue({ rows: [row('cron', 0)] })
+    let resolve: (value: unknown) => void = () => undefined
+    api.postJson.mockReturnValue(new Promise((r) => (resolve = r)))
+    const store = useServicesStatusStore()
+    await store.list.load()
+    const cron = store.list.rows[0]!
+    expect(store.controlOf(cron)).toMatchObject({ status: 'stopped', busy: null })
+    const started = store.controlOf(cron).run('start')
+    expect(store.controlOf(cron).busy).toBe('start')
+    api.postSearch.mockResolvedValue({ rows: [row('cron', 1)] })
+    resolve({ result: 'ok' })
+    await started
+    expect(store.controlOf(store.list.rows[0]!)).toMatchObject({ status: 'running', busy: null })
+  })
+
+  it('fails a stop that leaves the service running', async () => {
+    api.postJson.mockResolvedValue({ result: 'ok' })
+    api.postSearch.mockResolvedValue({ rows: [row('cron', 1)] })
+    const { command } = useServicesStatusStore()
+    command.attach()
+    expect(await command.run('cron', 'stop', 'Cron')).toBe(false)
+    expect(api.postJson).toHaveBeenCalledWith('/core/service/stop/{name}', {}, { name: 'cron' })
+    expect(command.error?.map((m) => ('key' in m ? m.key : ''))).toEqual([
+      'services.status.errors.stop',
+      'app.service_control.errors.still_running',
+    ])
+  })
+})

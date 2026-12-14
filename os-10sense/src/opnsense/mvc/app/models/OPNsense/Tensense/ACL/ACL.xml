@@ -1,0 +1,17 @@
+<acl>
+    <page-10sense-settings>
+        <name>System: Settings API (10sense)</name>
+        <authority>unrestricted</authority>
+        <patterns>
+            <pattern>api/tensense/settings/*</pattern>
+            <pattern>api/tensense/backup/*</pattern>
+            <pattern>api/tensense/crash_reporter/*</pattern>
+        </patterns>
+    </page-10sense-settings>
+    <page-10sense-model>
+        <name>System: Record checks API (10sense)</name>
+        <patterns>
+            <pattern>api/tensense/model/*</pattern>
+        </patterns>
+    </page-10sense-model>
+</acl>

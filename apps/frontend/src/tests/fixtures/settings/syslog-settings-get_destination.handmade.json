@@ -1,0 +1,63 @@
+{
+  "destination": {
+    "enabled": "1",
+    "transport": {
+      "udp4": { "value": "UDP(4)", "selected": 1 },
+      "tcp4": { "value": "TCP(4)", "selected": 0 },
+      "udp6": { "value": "UDP(6)", "selected": 0 },
+      "tcp6": { "value": "TCP(6)", "selected": 0 },
+      "tls4": { "value": "TLS(4)", "selected": 0 },
+      "tls6": { "value": "TLS(6)", "selected": 0 }
+    },
+    "program": {
+      "audit": { "value": "audit (audit)", "selected": 1 },
+      "configd.py": { "value": "configd (configd.py)", "selected": 0 },
+      "filterlog": { "value": "filter (filterlog)", "selected": 0 },
+      "unbound": { "value": "resolver (unbound)", "selected": 1 }
+    },
+    "level": {
+      "debug": { "value": "debug", "selected": 0 },
+      "info": { "value": "info", "selected": 0 },
+      "notice": { "value": "notice", "selected": 0 },
+      "warn": { "value": "warn", "selected": 0 },
+      "err": { "value": "error", "selected": 1 },
+      "crit": { "value": "critical", "selected": 1 },
+      "alert": { "value": "alert", "selected": 0 },
+      "emerg": { "value": "emergency", "selected": 0 }
+    },
+    "facility": {
+      "kern": { "value": "kernel messages", "selected": 0 },
+      "user": { "value": "user-level messages", "selected": 0 },
+      "mail": { "value": "mail system", "selected": 0 },
+      "daemon": { "value": "system daemons", "selected": 0 },
+      "auth": { "value": "security/authorization messages", "selected": 0 },
+      "syslog": { "value": "messages generated internally by syslogd", "selected": 0 },
+      "lpr": { "value": "line printer subsystem", "selected": 0 },
+      "news": { "value": "network news subsystem", "selected": 0 },
+      "uucp": { "value": "UUCP subsystem", "selected": 0 },
+      "cron": { "value": "clock daemon", "selected": 0 },
+      "authpriv": { "value": "security/authorization messages", "selected": 0 },
+      "ftp": { "value": "FTP daemon", "selected": 0 },
+      "ntp": { "value": "NTP subsystem", "selected": 0 },
+      "security": { "value": "log audit", "selected": 0 },
+      "console": { "value": "log alert", "selected": 0 },
+      "local0": { "value": "locally used (0)", "selected": 0 },
+      "local1": { "value": "locally used (1)", "selected": 0 },
+      "local2": { "value": "locally used (2)", "selected": 0 },
+      "local3": { "value": "locally used (3)", "selected": 0 },
+      "local4": { "value": "locally used (4)", "selected": 0 },
+      "local5": { "value": "locally used (5)", "selected": 0 },
+      "local6": { "value": "locally used (6)", "selected": 0 },
+      "local7": { "value": "locally used (7)", "selected": 0 }
+    },
+    "hostname": "192.0.2.20",
+    "certificate": {
+      "": { "value": "None", "selected": 1 },
+      "5f1e2d3c4b5a6": { "value": "Web GUI TLS certificate", "selected": 0 }
+    },
+    "port": "514",
+    "rfc5424": "0",
+    "suppress": "1",
+    "description": "Central syslog"
+  }
+}

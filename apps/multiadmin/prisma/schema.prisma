@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// One managed firewall. The key and secret are stored in plain text (PoC).
+model Instance {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  url       String   @unique
+  apiKey    String
+  apiSecret String
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

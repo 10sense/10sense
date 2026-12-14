@@ -1,0 +1,68 @@
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+import { getJson, postJson } from '@/lib/api'
+import { actionSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { msg } from '@shared/i18n/message'
+import { SaveResultSchema } from '@shared/zod/common.dto'
+import type { ModelValues } from '@/lib/modelForm'
+import { schemaFields } from '@/lib/modelSchema'
+import { aliasModel } from '../models'
+import { useUnboundOverridesStore } from './overrides'
+
+const name = (form: ModelValues) =>
+  [form.hostname, form.domain].filter((part) => typeof part === 'string' && part).join('.')
+
+/**
+ * Aliases of host overrides, one at a time (SettingsController, `*HostAlias`).
+ * They are listed with their overrides, so a change reloads that list.
+ */
+export const useUnboundAliasesStore = defineStore('services/unbound/aliases', () => {
+  const overrides = useUnboundOverridesStore()
+
+  /** The override a new alias starts on, as upstream's "Add alias" on an override's row. */
+  const newFor = ref<string | null>(null)
+
+  const editor = modelEditorSlice({
+    fields: schemaFields(aliasModel),
+    node: 'alias',
+    get: (id) =>
+      id
+        ? getJson('/unbound/settings/get_host_alias/{uuid}', { uuid: id })
+        : // The firewall selects the override given as `host`.
+          getJson(
+            '/unbound/settings/get_host_alias',
+            undefined,
+            newFor.value ? { host: newFor.value } : undefined
+          ),
+    set: (id, body) =>
+      id
+        ? postJson('/unbound/settings/set_host_alias/{uuid}', body, { uuid: id })
+        : postJson('/unbound/settings/add_host_alias', body),
+    verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'aliases.alias' }),
+    errors: {
+      load: msg('services.unbound.aliases.errors.load_one'),
+      save: msg('services.unbound.aliases.errors.save'),
+      rejected: msg('services.unbound.aliases.errors.rejected'),
+    },
+    notify: {
+      created: 'services.unbound.aliases.notify.created',
+      saved: 'services.unbound.aliases.notify.saved',
+    },
+    describe: name,
+    onSaved: () => overrides.changed(),
+  })
+
+  const removal = actionSlice<[id: string, name: string]>({
+    failed: (_, name) => msg('services.unbound.aliases.errors.remove', { name }),
+    done: (_, name) => msg('services.unbound.aliases.notify.removed', { name }),
+    async run(uuid) {
+      const { result } = SaveResultSchema.parse(
+        await postJson('/unbound/settings/del_host_alias/{uuid}', {}, { uuid })
+      )
+      if (result !== 'deleted') return []
+      await overrides.changed()
+    },
+  })
+
+  return { newFor, editor, removal }
+})

@@ -1,0 +1,159 @@
+import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
+import type { FieldMessages } from '@/store/slices/editor'
+import { useMessage } from '@/lib/useMessage'
+
+const isSame = (a: unknown, b: unknown) =>
+  Array.isArray(a) && Array.isArray(b) ? a.join('\n') === b.join('\n') : a === b
+
+const isEmpty = (value: unknown) =>
+  value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
+
+/**
+ * The firewall's own checks of a form (`EditorSlice.verify`): once a record
+ * has loaded, then after `delay` ms without a change, the draft goes to the
+ * firewall, which checks it as saving would and saves nothing. An answer that
+ * arrives after a newer change is dropped.
+ *
+ * The answer to the first check sets the baseline. An empty field with a
+ * message then is `required`, and its marker says so, filled in or not; the
+ * message itself shows only once the user changes the field, as
+ * `useLiveChecks` does. Any other message shows at once, such as one that an
+ * edit to another field caused (a forward zone needs a DNS server). `valid`
+ * lists the changed fields the firewall's last answer accepts. `invalid` is
+ * true while that answer has a message, to keep Save disabled.
+ *
+ * A message shows only while its field holds the value the firewall judged:
+ * once the user edits it, it waits for the next answer rather than show one
+ * about the old value. `pending` is true from an edit until that answer, so
+ * Save waits for it too.
+ *
+ * Messages on the fields `skip` names, those that do not apply to the draft,
+ * count for nothing: they neither show nor keep Save disabled.
+ */
+export function useRemoteChecks<F extends object>(
+  draft: Ref<F | null>,
+  /** The values as loaded or saved, to tell what changed. */
+  saved: MaybeRefOrGetter<F | null | undefined>,
+  verify: () => ((form: F) => Promise<FieldMessages | null>) | undefined,
+  skip: () => readonly string[] = () => [],
+  delay = 300
+) {
+  const { render } = useMessage()
+  const messages = ref<FieldMessages>({})
+  const checking = ref(false)
+  /** A change waits for its answer: from the edit until the firewall's reply. */
+  const pending = ref(false)
+  /** The values the last answer judged: a message shows only while its field keeps them. */
+  const answered = ref<Record<string, unknown>>({})
+  /** The answer to the check on load. */
+  const initial = ref<FieldMessages>({})
+  /** Fields that were empty with a message on load: the firewall wants a value. */
+  const wanted = ref<string[]>([])
+  let timer: ReturnType<typeof setTimeout> | undefined
+  /** Counts the requests and the drafts, so that a late answer is dropped. */
+  let latest = 0
+  /** Counts the records: the answer on load sets the baseline of its own record only. */
+  let record = 0
+
+  function forget() {
+    clearTimeout(timer)
+    latest++
+    record++
+    messages.value = {}
+    checking.value = false
+    pending.value = false
+    answered.value = {}
+    initial.value = {}
+    wanted.value = []
+  }
+
+  async function check(form: F, first = false) {
+    const run = verify()
+    if (!run) {
+      pending.value = false
+      return
+    }
+    const call = ++latest
+    const of = record
+    // A copy: the draft changes on, and the answer is about these values.
+    const sent = JSON.parse(JSON.stringify(form)) as Record<string, unknown>
+    checking.value = true
+    const answer = await run(form)
+    // The baseline holds for the record as loaded, even when the user has
+    // typed since: only its messages are then out of date.
+    if (first && of === record) {
+      initial.value = answer ?? {}
+      wanted.value = Object.keys(initial.value).filter((field) => isEmpty(sent[field]))
+    }
+    if (call !== latest) return
+    checking.value = false
+    pending.value = false
+    // Unable to check: the form's own checks and saving remain.
+    messages.value = answer ?? {}
+    answered.value = sent
+  }
+
+  watch(
+    draft,
+    (form, before) => {
+      if (!form) return forget()
+      clearTimeout(timer)
+      latest++
+      pending.value = verify() !== undefined
+      // A record that has just loaded is checked at once: its required fields.
+      if (!before) void check(form, true)
+      else timer = setTimeout(() => void check(form), delay)
+    },
+    { deep: true }
+  )
+  onScopeDispose(forget)
+
+  const changed = (field: string) => {
+    const now = (draft.value ?? {}) as Record<string, unknown>
+    const then = (toValue(saved) ?? {}) as Record<string, unknown>
+    return !isSame(now[field], then[field])
+  }
+
+  /** A message the field already had on load: "a value is required", in practice. */
+  const asLoaded = (field: string, message: FieldMessages[string]) =>
+    JSON.stringify(initial.value[field]) === JSON.stringify(message)
+
+  /** The messages on fields that apply to the draft. */
+  const applying = computed(() => {
+    const skipped = new Set(skip())
+    return Object.fromEntries(
+      Object.entries(messages.value).filter(([field]) => !skipped.has(field))
+    ) as FieldMessages
+  })
+
+  const errors = computed(() => {
+    const now = (draft.value ?? {}) as Record<string, unknown>
+    const shown: Record<string, string> = {}
+    for (const [field, message] of Object.entries(applying.value)) {
+      // Edited since it was checked: the message may no longer hold.
+      if (!isSame(now[field], answered.value[field])) continue
+      if (changed(field) || !isEmpty(now[field]) || !asLoaded(field, message)) {
+        shown[field] = typeof message === 'string' ? message : render(message)
+      }
+    }
+    return shown
+  })
+
+  /** They stay marked once filled in, as required fields do. */
+  const required = computed(() => {
+    const skipped = new Set(skip())
+    return wanted.value.filter((field) => !skipped.has(field))
+  })
+
+  const valid = computed(() =>
+    pending.value
+      ? []
+      : Object.keys(draft.value ?? {}).filter(
+          (field) => changed(field) && applying.value[field] === undefined
+        )
+  )
+
+  const invalid = computed(() => Object.keys(applying.value).length > 0)
+
+  return { errors, required, valid, invalid, pending, checking }
+}

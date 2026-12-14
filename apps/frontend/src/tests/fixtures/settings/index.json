@@ -1,0 +1,272 @@
+[
+  {
+    "operation": "GET /api/core/tunables/search_item",
+    "status": 200,
+    "file": "core-tunables-search_item.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/tunables/get_item/{tunable}",
+    "status": 200,
+    "file": "core-tunables-get_item.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/syslog/settings/get",
+    "status": 200,
+    "file": "syslog-settings-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/syslog/settings/search_destinations",
+    "status": 200,
+    "file": "syslog-settings-search_destinations.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/syslog/settings/get_destination/{uuid}",
+    "status": null,
+    "file": null,
+    "note": "skipped: no value for its parameter"
+  },
+  {
+    "operation": "POST /api/syslog/service/stats",
+    "status": 200,
+    "file": "syslog-service-stats.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/hasync/get",
+    "status": 200,
+    "file": "core-hasync-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/hasync_status/version",
+    "status": 200,
+    "file": "core-hasync_status-version.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/hasync_status/services",
+    "status": 200,
+    "file": "core-hasync_status-services.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/user/search",
+    "status": 200,
+    "file": "auth-user-search.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/user/get/{uuid}",
+    "status": 200,
+    "file": "auth-user-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/user/search_api_key",
+    "status": 200,
+    "file": "auth-user-search_api_key.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/group/search",
+    "status": 200,
+    "file": "auth-group-search.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/group/get/{uuid}",
+    "status": 200,
+    "file": "auth-group-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/priv/search",
+    "status": 200,
+    "file": "auth-priv-search.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/auth/priv/get_item/{privilege}",
+    "status": 200,
+    "file": "auth-priv-get_item.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/ca/get",
+    "status": 200,
+    "file": "trust-ca-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/ca/ca_list",
+    "status": 200,
+    "file": "trust-ca-ca_list.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/crl/search",
+    "status": 200,
+    "file": "trust-crl-search.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/ca/ca_info/{caref}",
+    "status": 200,
+    "file": "trust-ca-ca_info.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/ca/raw_dump/{uuid}",
+    "status": null,
+    "file": null,
+    "note": "skipped: no value for its parameter"
+  },
+  {
+    "operation": "GET /api/trust/cert/get",
+    "status": 200,
+    "file": "trust-cert-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/cert/ca_list",
+    "status": 200,
+    "file": "trust-cert-ca_list.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/cert/ca_info/{caref}",
+    "status": 200,
+    "file": "trust-cert-ca_info.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/cert/raw_dump/{uuid}",
+    "status": null,
+    "file": null,
+    "note": "skipped: no value for its parameter"
+  },
+  {
+    "operation": "GET /api/trust/crl/get/{caref}",
+    "status": 200,
+    "file": "trust-crl-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/crl/raw_dump/{caref}",
+    "status": 200,
+    "file": "trust-crl-raw_dump.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/crl/get_ocsp_info_data/{caref}",
+    "status": 200,
+    "file": "trust-crl-get_ocsp_info_data.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/trust/settings/get",
+    "status": 200,
+    "file": "trust-settings-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/firmware/status",
+    "status": 200,
+    "file": "core-firmware-status.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/firmware/upgradestatus",
+    "status": 200,
+    "file": "core-firmware-upgradestatus.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/firmware/get_options",
+    "status": 200,
+    "file": "core-firmware-get_options.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/firmware/get",
+    "status": 200,
+    "file": "core-firmware-get.json",
+    "note": null
+  },
+  {
+    "operation": "POST /api/core/firmware/details/{package}",
+    "status": 200,
+    "file": "core-firmware-details.json",
+    "note": null
+  },
+  {
+    "operation": "POST /api/core/firmware/license/{package}",
+    "status": 200,
+    "file": "core-firmware-license.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/backup/backups/this",
+    "status": 200,
+    "file": "core-backup-backups-this.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/backup/diff/this/{backup1}/{backup2}",
+    "status": 200,
+    "file": "core-backup-diff-this.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/backup/download/this/{backup}",
+    "status": 200,
+    "file": "core-backup-download-this.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/snapshots/is_supported",
+    "status": 200,
+    "file": "core-snapshots-is_supported.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/snapshots/search",
+    "status": 200,
+    "file": "core-snapshots-search.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/core/snapshots/get/{uuid}",
+    "status": 200,
+    "file": "core-snapshots-get.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/cron/settings/search_jobs",
+    "status": 200,
+    "file": "cron-settings-search_jobs.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/cron/settings/get_job/{uuid}",
+    "status": null,
+    "file": null,
+    "note": "skipped: no value for its parameter"
+  },
+  {
+    "operation": "GET /api/diagnostics/activity/get_activity",
+    "status": 200,
+    "file": "diagnostics-activity-get_activity.json",
+    "note": null
+  },
+  {
+    "operation": "GET /api/diagnostics/system/memory",
+    "status": 200,
+    "file": "diagnostics-system-memory.json",
+    "note": null
+  }
+]

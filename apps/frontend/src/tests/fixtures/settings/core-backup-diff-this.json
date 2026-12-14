@@ -1,0 +1,17 @@
+{
+  "items": [
+    "--- /conf/backup/config-1796856246.7649.xml\t2026-12-09 22:44:06.766295000 +0000",
+    "+++ /conf/backup/config-1796862816.2065.xml\t2026-12-10 00:33:36.208305000 +0000",
+    "@@ -319,8 +319,8 @@",
+    "   &lt;revision&gt;",
+    "     &lt;username&gt;REDACTED&lt;/username&gt;",
+    "     &lt;user_apitoken&gt;REDACTED&lt;/user_apitoken&gt;",
+    "-    &lt;description&gt;REDACTED&lt;/description&gt;",
+    "-    &lt;time&gt;1796856246.76&lt;/time&gt;",
+    "+    &lt;description&gt;REDACTED&lt;/description&gt;",
+    "+    &lt;time&gt;1796862816.21&lt;/time&gt;",
+    "   &lt;/revision&gt;",
+    "   &lt;OPNsense&gt;",
+    "     &lt;wireguard&gt;"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "rows": [
+    {
+      "uuid": "6f0d8c1e-3a52-4c7b-9a35-0d1c2b3a4f50",
+      "enabled": "1",
+      "transport": "udp4",
+      "%transport": "UDP(4)",
+      "program": "audit,unbound",
+      "%program": "audit (audit), resolver (unbound)",
+      "level": "err,crit",
+      "%level": "error, critical",
+      "facility": "",
+      "hostname": "192.0.2.20",
+      "certificate": "",
+      "port": "514",
+      "rfc5424": "0",
+      "suppress": "1",
+      "description": "Central syslog"
+    }
+  ],
+  "rowCount": 1,
+  "total": 1,
+  "current": 1
+}

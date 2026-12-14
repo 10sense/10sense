@@ -1,0 +1,804 @@
+{
+  "items": [
+    {
+      "time": "1796862816.21",
+      "time_iso": "2026-12-10T00:33:36+00:00",
+      "description": "/api/routing/group_settings/set/669e9121-83ad-4c6b-83ec-c978965c9ef6 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67521,
+      "id": "config-1796862816.2065.xml"
+    },
+    {
+      "time": "1796856246.76",
+      "time_iso": "2026-12-09T22:44:06+00:00",
+      "description": "/api/routes/routes/setroute/3babf5e8-dbba-48a0-896e-cea87da74481 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67517,
+      "id": "config-1796856246.7649.xml"
+    },
+    {
+      "time": "1796856239.64",
+      "time_iso": "2026-12-09T22:43:59+00:00",
+      "description": "/api/routes/routes/setroute/9669def7-e3d0-470d-825c-4e0b8dfb4a1a made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67517,
+      "id": "config-1796856239.6442.xml"
+    },
+    {
+      "time": "1796856078.42",
+      "time_iso": "2026-12-09T22:41:18+00:00",
+      "description": "/api/routing/settings/set_gateway/189aacc5-f542-42d4-9517-8a0475972fa6 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67523,
+      "id": "config-1796856078.4177.xml"
+    },
+    {
+      "time": "1796854637.88",
+      "time_iso": "2026-12-09T22:17:17+00:00",
+      "description": "/api/routing/settings/set_gateway/189aacc5-f542-42d4-9517-8a0475972fa6 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67523,
+      "id": "config-1796854637.8758.xml"
+    },
+    {
+      "time": "1796852467.56",
+      "time_iso": "2026-12-09T21:41:07+00:00",
+      "description": "/api/routing/settings/del_gateway/7382b8f5-4e0b-459c-8f5a-366c07499039 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67523,
+      "id": "config-1796852467.5631.xml"
+    },
+    {
+      "time": "1796852457.34",
+      "time_iso": "2026-12-09T21:40:57+00:00",
+      "description": "/api/routing/group_settings/del/1313a18d-88c1-4bd1-b40c-88a3a0269c73 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68415,
+      "id": "config-1796852457.3351.xml"
+    },
+    {
+      "time": "1796852435.54",
+      "time_iso": "2026-12-09T21:40:35+00:00",
+      "description": "/api/routes/routes/delroute/d5beaf2a-6482-4a71-9d53-8f7515586a1e made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68720,
+      "id": "config-1796852435.5439.xml"
+    },
+    {
+      "time": "1796852435.46",
+      "time_iso": "2026-12-09T21:40:35+00:00",
+      "description": "/api/routes/routes/delroute/334da673-2d7d-4f32-896e-45181e33ca4f made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68928,
+      "id": "config-1796852435.4595.xml"
+    },
+    {
+      "time": "1796852324.37",
+      "time_iso": "2026-12-09T21:38:44+00:00",
+      "description": "/api/routes/routes/setroute/334da673-2d7d-4f32-896e-45181e33ca4f made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69140,
+      "id": "config-1796852324.3703.xml"
+    },
+    {
+      "time": "1796852305.17",
+      "time_iso": "2026-12-09T21:38:25+00:00",
+      "description": "REDACTED made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69138,
+      "id": "config-1796852305.1704.xml"
+    },
+    {
+      "time": "1796852305.08",
+      "time_iso": "2026-12-09T21:38:25+00:00",
+      "description": "REDACTED made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69138,
+      "id": "config-1796852305.0834.xml"
+    },
+    {
+      "time": "1796852298.95",
+      "time_iso": "2026-12-09T21:38:18+00:00",
+      "description": "REDACTED made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69138,
+      "id": "config-1796852298.9466.xml"
+    },
+    {
+      "time": "1796852298.85",
+      "time_iso": "2026-12-09T21:38:18+00:00",
+      "description": "REDACTED made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69138,
+      "id": "config-1796852298.8491.xml"
+    },
+    {
+      "time": "1796852285.64",
+      "time_iso": "2026-12-09T21:38:05+00:00",
+      "description": "/api/routes/routes/addroute made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69096,
+      "id": "config-1796852285.6366.xml"
+    },
+    {
+      "time": "1796852265.20",
+      "time_iso": "2026-12-09T21:37:45+00:00",
+      "description": "/api/routes/routes/addroute made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68888,
+      "id": "config-1796852265.2038.xml"
+    },
+    {
+      "time": "1796852234.97",
+      "time_iso": "2026-12-09T21:37:14+00:00",
+      "description": "/api/routing/group_settings/set/1313a18d-88c1-4bd1-b40c-88a3a0269c73 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68724,
+      "id": "config-1796852234.9688.xml"
+    },
+    {
+      "time": "1796852224.43",
+      "time_iso": "2026-12-09T21:37:04+00:00",
+      "description": "/api/routing/group_settings/add made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68656,
+      "id": "config-1796852224.4316.xml"
+    },
+    {
+      "time": "1796852204.31",
+      "time_iso": "2026-12-09T21:36:44+00:00",
+      "description": "REDACTED made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68422,
+      "id": "config-1796852204.3112.xml"
+    },
+    {
+      "time": "1796852196.05",
+      "time_iso": "2026-12-09T21:36:36+00:00",
+      "description": "REDACTED made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68422,
+      "id": "config-1796852196.0485.xml"
+    },
+    {
+      "time": "1796852182.21",
+      "time_iso": "2026-12-09T21:36:22+00:00",
+      "description": "/api/routing/settings/set_gateway/7382b8f5-4e0b-459c-8f5a-366c07499039 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68417,
+      "id": "config-1796852182.2074.xml"
+    },
+    {
+      "time": "1796852174.53",
+      "time_iso": "2026-12-09T21:36:14+00:00",
+      "description": "/api/routing/settings/add_gateway made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68378,
+      "id": "config-1796852174.5334.xml"
+    },
+    {
+      "time": "1796776333.99",
+      "time_iso": "2026-12-09T00:32:13+00:00",
+      "description": "/api/wireguard/client/set_client/fb33c607-d79c-4dbc-84af-c00cabfee1a3 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67522,
+      "id": "config-1796776333.9922.xml"
+    },
+    {
+      "time": "1796775850.95",
+      "time_iso": "2026-12-09T00:24:10+00:00",
+      "description": "/api/wireguard/server/set_server/bf2330fc-1386-444c-8c5b-60ac43a24a18 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67466,
+      "id": "config-1796775850.9526.xml"
+    },
+    {
+      "time": "1796775839.81",
+      "time_iso": "2026-12-09T00:23:59+00:00",
+      "description": "/api/wireguard/server/set_server/a8d5e096-342a-4bc8-a455-5016bb7403c0 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67429,
+      "id": "config-1796775839.8059.xml"
+    },
+    {
+      "time": "1796775728.57",
+      "time_iso": "2026-12-09T00:22:08+00:00",
+      "description": "/api/wireguard/client/add_client_builder made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67379,
+      "id": "config-1796775728.5691.xml"
+    },
+    {
+      "time": "1796775618.81",
+      "time_iso": "2026-12-09T00:20:18+00:00",
+      "description": "/api/wireguard/client/add_client_builder made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 66828,
+      "id": "config-1796775618.8089.xml"
+    },
+    {
+      "time": "1796775516.81",
+      "time_iso": "2026-12-09T00:18:36+00:00",
+      "description": "Updated plugin interface configuration",
+      "username": "(root)",
+      "filesize": 66180,
+      "id": "config-1796775516.8061.xml"
+    },
+    {
+      "time": "1796775512.96",
+      "time_iso": "2026-12-09T00:18:32+00:00",
+      "description": "/api/wireguard/server/add_server made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 66077,
+      "id": "config-1796775512.9636.xml"
+    },
+    {
+      "time": "1796775101.50",
+      "time_iso": "2026-12-09T00:11:41+00:00",
+      "description": "/api/wireguard/general/set made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65379,
+      "id": "config-1796775101.4987.xml"
+    },
+    {
+      "time": "1796774911.00",
+      "time_iso": "2026-12-09T00:08:31+00:00",
+      "description": "/api/wireguard/client/add_client_builder made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65393,
+      "id": "config-1796774910.9971.xml"
+    },
+    {
+      "time": "1796774775.34",
+      "time_iso": "2026-12-09T00:06:15+00:00",
+      "description": "Updated plugin interface configuration",
+      "username": "(root)",
+      "filesize": 64739,
+      "id": "config-1796774775.337.xml"
+    },
+    {
+      "time": "1796774772.29",
+      "time_iso": "2026-12-09T00:06:12+00:00",
+      "description": "/api/wireguard/general/set made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65104,
+      "id": "config-1796774772.2924.xml"
+    },
+    {
+      "time": "1796773369.37",
+      "time_iso": "2026-12-08T23:42:49+00:00",
+      "description": "/api/wireguard/client/add_client_builder made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65118,
+      "id": "config-1796773369.3657.xml"
+    },
+    {
+      "time": "1796771241.94",
+      "time_iso": "2026-12-08T23:07:21+00:00",
+      "description": "/api/wireguard/server/del_server/2763124d-b303-4c4d-9178-338a39cc7785 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64632,
+      "id": "config-1796771241.9364.xml"
+    },
+    {
+      "time": "1796771241.86",
+      "time_iso": "2026-12-08T23:07:21+00:00",
+      "description": "/api/wireguard/client/del_client/8f756901-0ab3-4f19-b05e-65edabfca6d4 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65354,
+      "id": "config-1796771241.8552.xml"
+    },
+    {
+      "time": "1796771241.77",
+      "time_iso": "2026-12-08T23:07:21+00:00",
+      "description": "/api/wireguard/client/del_client/4c41650e-d68b-4d95-95b0-41dc4bf9dc26 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65872,
+      "id": "config-1796771241.7729.xml"
+    },
+    {
+      "time": "1796771230.16",
+      "time_iso": "2026-12-08T23:07:10+00:00",
+      "description": "/api/wireguard/server/set_server/2763124d-b303-4c4d-9178-338a39cc7785 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 66423,
+      "id": "config-1796771230.1614.xml"
+    },
+    {
+      "time": "1796771230.04",
+      "time_iso": "2026-12-08T23:07:10+00:00",
+      "description": "/api/wireguard/client/add_client_builder made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 66364,
+      "id": "config-1796771230.0442.xml"
+    },
+    {
+      "time": "1796771200.14",
+      "time_iso": "2026-12-08T23:06:40+00:00",
+      "description": "/api/wireguard/client/add_client made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65805,
+      "id": "config-1796771200.1386.xml"
+    },
+    {
+      "time": "1796771200.05",
+      "time_iso": "2026-12-08T23:06:40+00:00",
+      "description": "/api/wireguard/server/add_server made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65287,
+      "id": "config-1796771200.0526.xml"
+    },
+    {
+      "time": "1796769937.72",
+      "time_iso": "2026-12-08T22:45:37+00:00",
+      "description": "/api/wireguard/client/del_client/d4bd9b5e-d3e1-42fb-9ef3-99c8d5cba6a0 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64632,
+      "id": "config-1796769937.7233.xml"
+    },
+    {
+      "time": "1796769936.11",
+      "time_iso": "2026-12-08T22:45:36+00:00",
+      "description": "/api/wireguard/server/set_server/bf2330fc-1386-444c-8c5b-60ac43a24a18 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65200,
+      "id": "config-1796769936.1119.xml"
+    },
+    {
+      "time": "1796769933.73",
+      "time_iso": "2026-12-08T22:45:33+00:00",
+      "description": "/api/wireguard/client/add_client_builder made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65171,
+      "id": "config-1796769933.7348.xml"
+    },
+    {
+      "time": "1796769574.60",
+      "time_iso": "2026-12-08T22:39:34+00:00",
+      "description": "/api/wireguard/server/add_server made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64595,
+      "id": "config-1796769574.5952.xml"
+    },
+    {
+      "time": "1796769315.70",
+      "time_iso": "2026-12-08T22:35:15+00:00",
+      "description": "/api/wireguard/client/del_client/e9dee821-c0a8-40df-a40f-ea7e6454c737 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63943,
+      "id": "config-1796769315.6956.xml"
+    },
+    {
+      "time": "1796769308.28",
+      "time_iso": "2026-12-08T22:35:08+00:00",
+      "description": "/api/wireguard/server/del_server/b08c11ea-a57a-4f9a-bf62-f3b2ebf8a702 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64410,
+      "id": "config-1796769308.2797.xml"
+    },
+    {
+      "time": "1796769226.23",
+      "time_iso": "2026-12-08T22:33:46+00:00",
+      "description": "/api/wireguard/client/add_client made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65153,
+      "id": "config-1796769226.2269.xml"
+    },
+    {
+      "time": "1796769150.50",
+      "time_iso": "2026-12-08T22:32:30+00:00",
+      "description": "/api/wireguard/client/del_client/fb452572-a26f-4b98-b07d-5b39f7864f63 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64680,
+      "id": "config-1796769150.4955.xml"
+    },
+    {
+      "time": "1796769136.09",
+      "time_iso": "2026-12-08T22:32:16+00:00",
+      "description": "/api/wireguard/server/add_server made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65108,
+      "id": "config-1796769136.0874.xml"
+    },
+    {
+      "time": "1796769026.80",
+      "time_iso": "2026-12-08T22:30:26+00:00",
+      "description": "/api/wireguard/server/del_server/cee0e393-82c9-47ee-8f9e-9b021e18ad89 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64408,
+      "id": "config-1796769026.7961.xml"
+    },
+    {
+      "time": "1796768658.68",
+      "time_iso": "2026-12-08T22:24:18+00:00",
+      "description": "/system_advanced_firewall.php made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64924,
+      "id": "config-1796768658.6772.xml"
+    },
+    {
+      "time": "1796768540.51",
+      "time_iso": "2026-12-08T22:22:20+00:00",
+      "description": "/api/firewall/filter/add_rule/ made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64756,
+      "id": "config-1796768540.5078.xml"
+    },
+    {
+      "time": "1796768237.05",
+      "time_iso": "2026-12-08T22:17:17+00:00",
+      "description": "/system_general.php made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62522,
+      "id": "config-1796768237.0465.xml"
+    },
+    {
+      "time": "1796768062.74",
+      "time_iso": "2026-12-08T22:14:22+00:00",
+      "description": "DUID-based DHCPv4 client identifier and DHCPv6 client FQDN",
+      "username": "(root)",
+      "filesize": 62567,
+      "id": "config-1796768062.7374.xml"
+    },
+    {
+      "time": "1796767455.77",
+      "time_iso": "2026-12-08T22:04:15+00:00",
+      "description": "/api/interfaces/settings/set made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62345,
+      "id": "config-1796767455.7693.xml"
+    },
+    {
+      "time": "1796762168.49",
+      "time_iso": "2026-12-08T20:36:08+00:00",
+      "description": "/api/wireguard/server/set_server/cee0e393-82c9-47ee-8f9e-9b021e18ad89 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62449,
+      "id": "config-1796762168.4854.xml"
+    },
+    {
+      "time": "1796761199.09",
+      "time_iso": "2026-12-08T20:19:59+00:00",
+      "description": "/api/ipsec/connections/del_connection/df121d6a-57a6-483b-8584-4c188fd91cc7 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62454,
+      "id": "config-1796761199.0862.xml"
+    },
+    {
+      "time": "1796761199.08",
+      "time_iso": "2026-12-08T20:19:59+00:00",
+      "description": "/api/ipsec/connections/del_connection/df121d6a-57a6-483b-8584-4c188fd91cc7 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63192,
+      "id": "config-1796761199.0838.xml"
+    },
+    {
+      "time": "1796761197.43",
+      "time_iso": "2026-12-08T20:19:57+00:00",
+      "description": "/api/ipsec/connections/set_connection/df121d6a-57a6-483b-8584-4c188fd91cc7 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63563,
+      "id": "config-1796761197.4277.xml"
+    },
+    {
+      "time": "1796761187.03",
+      "time_iso": "2026-12-08T20:19:47+00:00",
+      "description": "/api/ipsec/connections/add_local made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63497,
+      "id": "config-1796761187.0254.xml"
+    },
+    {
+      "time": "1796761185.38",
+      "time_iso": "2026-12-08T20:19:45+00:00",
+      "description": "/api/ipsec/connections/add_connection made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63131,
+      "id": "config-1796761185.3758.xml"
+    },
+    {
+      "time": "1796761156.03",
+      "time_iso": "2026-12-08T20:19:16+00:00",
+      "description": "/api/wireguard/client/del_client/8d95e22e-4a76-489c-a9ca-7531753e7bfe made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62449,
+      "id": "config-1796761156.0329.xml"
+    },
+    {
+      "time": "1796761155.98",
+      "time_iso": "2026-12-08T20:19:15+00:00",
+      "description": "/api/openvpn/instances/del/ac4894a2-d55d-4ec5-ad84-25fb4560da9b made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62898,
+      "id": "config-1796761155.983.xml"
+    },
+    {
+      "time": "1796761155.89",
+      "time_iso": "2026-12-08T20:19:15+00:00",
+      "description": "/api/openvpn/instances/set/ac4894a2-d55d-4ec5-ad84-25fb4560da9b made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64911,
+      "id": "config-1796761155.8874.xml"
+    },
+    {
+      "time": "1796761155.82",
+      "time_iso": "2026-12-08T20:19:15+00:00",
+      "description": "/api/openvpn/instances/add made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64874,
+      "id": "config-1796761155.8168.xml"
+    },
+    {
+      "time": "1796761155.68",
+      "time_iso": "2026-12-08T20:19:15+00:00",
+      "description": "/api/wireguard/client/set_client/8d95e22e-4a76-489c-a9ca-7531753e7bfe made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62904,
+      "id": "config-1796761155.6847.xml"
+    },
+    {
+      "time": "1796761155.61",
+      "time_iso": "2026-12-08T20:19:15+00:00",
+      "description": "/api/wireguard/client/add_client made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62867,
+      "id": "config-1796761155.6093.xml"
+    },
+    {
+      "time": "1796761146.46",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/wireguard/server/del_server/1c5e12de-45f4-431e-b118-67143d023623 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 62449,
+      "id": "config-1796761146.4575.xml"
+    },
+    {
+      "time": "1796761146.41",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/openvpn/instances/del_static_key/3dc41d6c-0542-4d19-9fa5-ace9fcad011d made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63140,
+      "id": "config-1796761146.4063.xml"
+    },
+    {
+      "time": "1796761146.36",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/openvpn/client_overwrites/del/bc6afc00-9e53-4323-beb0-10dc1976636e made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63977,
+      "id": "config-1796761146.3611.xml"
+    },
+    {
+      "time": "1796761146.28",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/ipsec/pools/del/f85205a5-82af-4be8-9c5f-1532b1313f53 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64655,
+      "id": "config-1796761146.2795.xml"
+    },
+    {
+      "time": "1796761146.21",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/ipsec/pre_shared_keys/del_item/a831ecc9-e978-4b88-8f63-937051b397bc made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64880,
+      "id": "config-1796761146.2051.xml"
+    },
+    {
+      "time": "1796761146.15",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/ipsec/key_pairs/del_item/8f4be4b9-f1de-47d3-9d65-9b0d79eb1c57 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65173,
+      "id": "config-1796761146.153.xml"
+    },
+    {
+      "time": "1796761146.06",
+      "time_iso": "2026-12-08T20:19:06+00:00",
+      "description": "/api/ipsec/vti/del/fdb76810-1955-40a5-8830-0d5d393ec453 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67691,
+      "id": "config-1796761146.0585.xml"
+    },
+    {
+      "time": "1796761145.94",
+      "time_iso": "2026-12-08T20:19:05+00:00",
+      "description": "/api/ipsec/connections/del_connection/6fa72b8b-878b-4ebd-9b2b-ef5c717a7915 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68170,
+      "id": "config-1796761145.945.xml"
+    },
+    {
+      "time": "1796761145.84",
+      "time_iso": "2026-12-08T20:19:05+00:00",
+      "description": "/api/ipsec/connections/del_local/8dd9da09-5990-41d9-9b0f-71a122c3e8ab made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68899,
+      "id": "config-1796761145.8382.xml"
+    },
+    {
+      "time": "1796761145.73",
+      "time_iso": "2026-12-08T20:19:05+00:00",
+      "description": "/api/ipsec/connections/del_remote/02f1abe1-8205-4a59-8de8-554c957e1233 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69275,
+      "id": "config-1796761145.7314.xml"
+    },
+    {
+      "time": "1796761145.62",
+      "time_iso": "2026-12-08T20:19:05+00:00",
+      "description": "/api/ipsec/connections/del_child/a3d8523f-762a-476a-888d-a9074201d0a8 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69693,
+      "id": "config-1796761145.6238.xml"
+    },
+    {
+      "time": "1796761145.43",
+      "time_iso": "2026-12-08T20:19:05+00:00",
+      "description": "/api/ipsec/connections/set_child/a3d8523f-762a-476a-888d-a9074201d0a8 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 70370,
+      "id": "config-1796761145.4273.xml"
+    },
+    {
+      "time": "1796761145.22",
+      "time_iso": "2026-12-08T20:19:05+00:00",
+      "description": "/api/ipsec/connections/add_child made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 70333,
+      "id": "config-1796761145.215.xml"
+    },
+    {
+      "time": "1796761144.98",
+      "time_iso": "2026-12-08T20:19:04+00:00",
+      "description": "/api/ipsec/connections/set_remote/02f1abe1-8205-4a59-8de8-554c957e1233 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69694,
+      "id": "config-1796761144.9753.xml"
+    },
+    {
+      "time": "1796761144.80",
+      "time_iso": "2026-12-08T20:19:04+00:00",
+      "description": "/api/ipsec/connections/add_remote made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69657,
+      "id": "config-1796761144.8034.xml"
+    },
+    {
+      "time": "1796761144.58",
+      "time_iso": "2026-12-08T20:19:04+00:00",
+      "description": "/api/ipsec/connections/set_local/8dd9da09-5990-41d9-9b0f-71a122c3e8ab made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69274,
+      "id": "config-1796761144.5801.xml"
+    },
+    {
+      "time": "1796761144.41",
+      "time_iso": "2026-12-08T20:19:04+00:00",
+      "description": "/api/ipsec/connections/add_local made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 69237,
+      "id": "config-1796761144.414.xml"
+    },
+    {
+      "time": "1796761144.17",
+      "time_iso": "2026-12-08T20:19:04+00:00",
+      "description": "/api/ipsec/connections/set_connection/6fa72b8b-878b-4ebd-9b2b-ef5c717a7915 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68904,
+      "id": "config-1796761144.166.xml"
+    },
+    {
+      "time": "1796761143.98",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/connections/add_connection made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68867,
+      "id": "config-1796761143.9811.xml"
+    },
+    {
+      "time": "1796761143.75",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/vti/set/fdb76810-1955-40a5-8830-0d5d393ec453 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68151,
+      "id": "config-1796761143.7465.xml"
+    },
+    {
+      "time": "1796761143.58",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/vti/add made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 68114,
+      "id": "config-1796761143.5839.xml"
+    },
+    {
+      "time": "1796761143.41",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/key_pairs/set_item/8f4be4b9-f1de-47d3-9d65-9b0d79eb1c57 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67702,
+      "id": "config-1796761143.4061.xml"
+    },
+    {
+      "time": "1796761143.36",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/key_pairs/add_item made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 67665,
+      "id": "config-1796761143.3551.xml"
+    },
+    {
+      "time": "1796761143.18",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/pre_shared_keys/set_item/a831ecc9-e978-4b88-8f63-937051b397bc made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65179,
+      "id": "config-1796761143.1777.xml"
+    },
+    {
+      "time": "1796761143.13",
+      "time_iso": "2026-12-08T20:19:03+00:00",
+      "description": "/api/ipsec/pre_shared_keys/add_item made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 65142,
+      "id": "config-1796761143.1305.xml"
+    },
+    {
+      "time": "1796761142.99",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/ipsec/pools/set/f85205a5-82af-4be8-9c5f-1532b1313f53 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64865,
+      "id": "config-1796761142.9875.xml"
+    },
+    {
+      "time": "1796761142.79",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/ipsec/pools/add made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64828,
+      "id": "config-1796761142.7934.xml"
+    },
+    {
+      "time": "1796761142.63",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/openvpn/client_overwrites/set/bc6afc00-9e53-4323-beb0-10dc1976636e made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64669,
+      "id": "config-1796761142.6284.xml"
+    },
+    {
+      "time": "1796761142.57",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/openvpn/client_overwrites/add made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 64632,
+      "id": "config-1796761142.5653.xml"
+    },
+    {
+      "time": "1796761142.44",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/openvpn/instances/set_static_key/3dc41d6c-0542-4d19-9fa5-ace9fcad011d made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63980,
+      "id": "config-1796761142.4446.xml"
+    },
+    {
+      "time": "1796761142.37",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/openvpn/instances/add_static_key made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63943,
+      "id": "config-1796761142.366.xml"
+    },
+    {
+      "time": "1796761142.21",
+      "time_iso": "2026-12-08T20:19:02+00:00",
+      "description": "/api/wireguard/server/set_server/1c5e12de-45f4-431e-b118-67143d023623 made changes",
+      "username": "root@10.11.10.156",
+      "filesize": 63135,
+      "id": "config-1796761142.208.xml"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "result": "ok",
+  "hostname": "fw01.example.test",
+  "key": "SAMPLE+KEY/1",
+  "secret": "SAMPLE+SECRET/1",
+  "created": "1780000000",
+  "descr": ""
+}

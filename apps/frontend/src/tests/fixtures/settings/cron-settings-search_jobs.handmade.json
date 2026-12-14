@@ -1,0 +1,53 @@
+{
+  "rows": [
+    {
+      "uuid": "11111111-1111-4111-8111-111111111111",
+      "origin": "cron",
+      "enabled": "1",
+      "%enabled": "Yes",
+      "minutes": "0",
+      "hours": "3",
+      "days": "*",
+      "months": "*",
+      "weekdays": "*",
+      "who": "root",
+      "command": "firmware auto-update",
+      "%command": "Automatic firmware update",
+      "parameters": "",
+      "description": "Nightly update"
+    },
+    {
+      "uuid": "22222222-2222-4222-8222-222222222222",
+      "origin": "IDS",
+      "enabled": "0",
+      "minutes": "0",
+      "hours": "0",
+      "days": "*",
+      "months": "*",
+      "weekdays": "*",
+      "who": "root",
+      "command": "ids update",
+      "%command": "Update and reload intrusion detection rules",
+      "parameters": "",
+      "description": "ids rule updates"
+    },
+    {
+      "uuid": "33333333-3333-4333-8333-333333333333",
+      "origin": "cron",
+      "enabled": "1",
+      "%enabled": "Yes",
+      "minutes": "*/15",
+      "hours": "*",
+      "days": "*",
+      "months": "*",
+      "weekdays": "1-5",
+      "who": "root",
+      "command": "acmeclient cron-auto-renew",
+      "parameters": "",
+      "description": "Renew certificates"
+    }
+  ],
+  "rowCount": 3,
+  "total": 3,
+  "current": 1
+}

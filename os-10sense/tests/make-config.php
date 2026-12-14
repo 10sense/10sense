@@ -1,0 +1,53 @@
+<?php
+
+/* A config.xml with one user per access level. Every user's API secret is "secret". */
+$hash = crypt('secret', '$6$10sensetest$');
+$users = [
+    'admin' => 'page-all',
+    'general' => 'page-10sense-settings,page-system-generalsetup',
+    'pluginonly' => 'page-10sense-settings',
+    'readonly' => 'page-all,user-config-readonly',
+    'outsider' => 'page-system-generalsetup',
+    'restorer' => 'page-10sense-settings,page-diagnostics-backup-restore',
+];
+$userXml = '';
+$uid = 2000;
+foreach ($users as $name => $priv) {
+    $uid++;
+    $userXml .= "<user uuid=\"00000000-0000-4000-8000-00000000{$uid}\"><uid>{$uid}</uid><name>{$name}</name>" .
+        "<scope>user</scope><priv>{$priv}</priv><apikeys>{$name}-key|{$hash}</apikeys></user>\n";
+}
+echo <<<XML
+<?xml version="1.0"?>
+<opnsense>
+  <theme>opnsense</theme>
+  <system>
+    <hostname>fw</hostname>
+    <domain>home.arpa</domain>
+    <timezone>Etc/UTC</timezone>
+    <language>en_US</language>
+    <dnsserver>192.0.2.1</dnsserver>
+    <dnsserver>192.0.2.2</dnsserver>
+    <dns1gw>WAN_ONE</dns1gw>
+    <dns2gw>WAN_TWO</dns2gw>
+    <dnsallowoverride>1</dnsallowoverride>
+    <serialspeed>115200</serialspeed>
+    <primaryconsole>video</primaryconsole>
+    <webgui>
+      <protocol>https</protocol>
+      <port>443</port>
+      <ssl-certref>cert1</ssl-certref>
+      <interfaces>lan</interfaces>
+    </webgui>
+    <ssh><enabled>enabled</enabled><port>22</port></ssh>
+    <group><name>admins</name><gid>1999</gid></group>
+    {$userXml}
+  </system>
+  <interfaces>
+    <lan><enable>1</enable><descr>LAN</descr><if>em0</if></lan>
+    <wan><enable>1</enable><descr>WAN</descr><if>em1</if></wan>
+  </interfaces>
+  <cert><refid>cert1</refid><descr>Web GUI certificate</descr></cert>
+</opnsense>
+
+XML;

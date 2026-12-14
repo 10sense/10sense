@@ -1,0 +1,267 @@
+<script setup lang="ts">
+import { computed, watch } from 'vue'
+import { BBadge, BButton } from 'bootstrap-vue-next'
+import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
+import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
+import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
+import RelativeTime from '@/features/app/components/RelativeTime.vue'
+import ActionError from '@/features/settings/components/common/ActionError.vue'
+import DrawerFooter from '@/features/settings/components/common/DrawerFooter.vue'
+import StateNotice from '@/features/settings/components/common/StateNotice.vue'
+import { formatBytes, formatDateTime } from '@/lib/format'
+import { useMessage } from '@/lib/useMessage'
+import { vpnPaths } from '../../paths'
+import { useIpsecSessionsStore, type IpsecSession } from '../stores/ipsecSessions'
+import FactItem from './FactItem.vue'
+import FactList from './FactList.vue'
+
+/** A connection, read-only, its child SAs while it is up, and bringing it up or down. */
+const props = defineProps<{ id: string }>()
+const store = useIpsecSessionsStore()
+const { render } = useMessage()
+
+const session = computed(() => store.list.rows.find(({ id }) => id === props.id))
+/** This connection's child SAs, once loaded. */
+const children = computed(() =>
+  store.children.data?.connection === props.id ? store.children.data.rows : undefined
+)
+
+// Loads again when the connection changes, e.g. after Refresh or a connect.
+watch(
+  session,
+  (current) => {
+    if (current?.connected) void store.children.load(current.id)
+  },
+  { immediate: true }
+)
+// A failed action belongs to the connection it was run on.
+watch(
+  () => props.id,
+  () => store.act.clear()
+)
+const running = (action: 'connect' | 'disconnect') => store.act.running === `${props.id}:${action}`
+function run(session: IpsecSession, action: 'connect' | 'disconnect') {
+  void store.act.run(session, action)
+}
+</script>
+
+<template>
+  <DetailDrawer
+    :loading="!session && !store.isLoaded && !store.list.error"
+    :title="$t('vpn.status.ipsec.titles.connection')"
+    :close-to="vpnPaths.statusIpsec"
+  >
+    <template v-if="session">
+      <section class="card card-body mb-3">
+        <h2 class="fs-5 fw-semibold text-break mb-3">{{ session.name }}</h2>
+        <FactList>
+          <FactItem :label="$t('vpn.status.ipsec.fields.status')">
+            <BBadge :variant="session.status.severity">{{ render(session.status.label) }}</BBadge>
+          </FactItem>
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.version')"
+            :empty="!session.version"
+          >
+            <BBadge
+              v-if="session.deprecated"
+              variant="warning"
+              >{{ $t('vpn.status.ipsec.version_deprecated', { version: session.version }) }}</BBadge
+            >
+            <template v-else>{{ session.version }}</template>
+          </FactItem>
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.local_address')"
+            :empty="!session.localAddress"
+          >
+            <CopyableLabel>{{ session.localAddress }}</CopyableLabel>
+          </FactItem>
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.remote_address')"
+            :empty="!session.remoteAddress"
+          >
+            <CopyableLabel>{{ session.remoteAddress }}</CopyableLabel>
+          </FactItem>
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.local_id')"
+            :empty="!session.localId"
+            >{{ session.localId }}</FactItem
+          >
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.remote_id')"
+            :empty="!session.remoteId"
+            >{{ session.remoteId }}</FactItem
+          >
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.local_auth')"
+            :empty="!session.localAuth"
+            >{{ session.localAuth }}</FactItem
+          >
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.remote_auth')"
+            :empty="!session.remoteAuth"
+            >{{ session.remoteAuth }}</FactItem
+          >
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.time')"
+            wide
+            :empty="session.installed === null"
+          >
+            <CopyableLabel :content="formatDateTime(session.installed ?? 0)"
+              ><RelativeTime :time="session.installed ?? 0"
+            /></CopyableLabel>
+          </FactItem>
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.bytes_in')"
+            :empty="session.bytesIn === null"
+            >{{ formatBytes(session.bytesIn ?? 0) }}</FactItem
+          >
+          <FactItem
+            :label="$t('vpn.status.ipsec.fields.bytes_out')"
+            :empty="session.bytesOut === null"
+            >{{ formatBytes(session.bytesOut ?? 0) }}</FactItem
+          >
+        </FactList>
+      </section>
+
+      <section
+        v-if="session.connected"
+        class="mb-3"
+        aria-labelledby="vpn-status-ipsec-phase2"
+      >
+        <h2
+          id="vpn-status-ipsec-phase2"
+          class="fs-6 fw-semibold mb-3"
+        >
+          {{ $t('vpn.status.ipsec.phase2.title') }}
+        </h2>
+        <LoadErrorAlert
+          v-if="store.children.error"
+          :message="render(store.children.error)"
+          @retry="store.children.load(session.id)"
+        />
+        <p
+          v-else-if="!children"
+          class="text-body-secondary mb-0"
+          role="status"
+        >
+          {{ $t('common.loading') }}
+        </p>
+        <p
+          v-else-if="children.length === 0"
+          class="small text-body-secondary mb-0"
+        >
+          {{ $t('vpn.status.ipsec.phase2.empty') }}
+        </p>
+        <template v-else>
+          <section
+            v-for="child in children"
+            :key="child.id"
+            class="card card-body mb-3"
+          >
+            <h3 class="fs-6 fw-semibold text-break mb-3">{{ child.name }}</h3>
+            <FactList>
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.local_subnets')"
+                :empty="child.localSubnets.length === 0"
+              >
+                <div
+                  v-for="subnet in child.localSubnets"
+                  :key="subnet"
+                >
+                  <CopyableLabel>{{ subnet }}</CopyableLabel>
+                </div>
+              </FactItem>
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.remote_subnets')"
+                :empty="child.remoteSubnets.length === 0"
+              >
+                <div
+                  v-for="subnet in child.remoteSubnets"
+                  :key="subnet"
+                >
+                  <CopyableLabel>{{ subnet }}</CopyableLabel>
+                </div>
+              </FactItem>
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.state')"
+                :empty="!child.state"
+                >{{ child.state }}</FactItem
+              >
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.time')"
+                :empty="child.installed === null"
+              >
+                <CopyableLabel :content="formatDateTime(child.installed ?? 0)"
+                  ><RelativeTime :time="child.installed ?? 0"
+                /></CopyableLabel>
+              </FactItem>
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.spi_in')"
+                :empty="!child.spiIn"
+                >{{ child.spiIn }}</FactItem
+              >
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.spi_out')"
+                :empty="!child.spiOut"
+                >{{ child.spiOut }}</FactItem
+              >
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.bytes_in')"
+                :empty="child.bytesIn === null"
+                >{{ formatBytes(child.bytesIn ?? 0) }}</FactItem
+              >
+              <FactItem
+                :label="$t('vpn.status.ipsec.phase2.fields.bytes_out')"
+                :empty="child.bytesOut === null"
+                >{{ formatBytes(child.bytesOut ?? 0) }}</FactItem
+              >
+            </FactList>
+          </section>
+        </template>
+      </section>
+
+      <ActionError :action="store.act" />
+      <BButton
+        v-if="!session.connected"
+        variant="secondary"
+        :disabled="store.act.busy"
+        :loading="running('connect')"
+        :loading-text="$t('common.loading')"
+        @click="run(session, 'connect')"
+        >{{ $t('vpn.status.actions.connect') }}</BButton
+      >
+      <DangerZoneSection
+        v-else
+        aria-labelledby="vpn-status-ipsec-danger"
+      >
+        <h2
+          id="vpn-status-ipsec-danger"
+          class="fs-6 fw-semibold mb-3"
+        >
+          {{ $t('vpn.status.danger_zone') }}
+        </h2>
+        <div>
+          <ConfirmingButton
+            variant="danger"
+            size="sm"
+            :title="$t('vpn.status.confirm.disconnect.title', { name: session.name })"
+            :message="$t('vpn.status.confirm.disconnect.message')"
+            :confirm-label="$t('vpn.status.actions.disconnect')"
+            :loading="running('disconnect')"
+            :disabled="store.act.busy"
+            @confirm="run(session, 'disconnect')"
+            >{{ $t('vpn.status.actions.disconnect') }}</ConfirmingButton
+          >
+        </div>
+      </DangerZoneSection>
+    </template>
+    <StateNotice
+      v-else-if="store.isLoaded"
+      state="empty"
+      :message="$t('vpn.status.gone')"
+    />
+    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
+  </DetailDrawer>
+</template>

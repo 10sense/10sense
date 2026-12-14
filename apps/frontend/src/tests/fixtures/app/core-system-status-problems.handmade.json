@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "system": {
+      "status": "ERROR",
+      "message": "No pending messages",
+      "title": "System"
+    },
+    "translations": {
+      "dialogTitle": "System Status",
+      "dialogCloseButton": "Close"
+    },
+    "subsystems": []
+  },
+  "subsystems": {
+    "rootlock": {
+      "title": "Root lock",
+      "statusCode": -1,
+      "message": "Strict security mode disabled, but requires \"/var/run/www_non_root\" to be removed manually from disk. Refusing to run as root in the meantime.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "ERROR"
+    },
+    "diskspace": {
+      "title": "Disk Space",
+      "statusCode": -1,
+      "message": "Disk space on the root filesystem is critically full (18G or 96% used, 802M available). Please consider cleaning up or expanding storage.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": false,
+      "priority": 5,
+      "status": "ERROR"
+    },
+    "crashreporter": {
+      "title": "Crash Reporter",
+      "statusCode": -1,
+      "message": "An issue was detected and can be reviewed using the firmware crash reporter.",
+      "location": "/crash_reporter.php",
+      "timestamp": 1797110400,
+      "persistent": false,
+      "isBanner": false,
+      "priority": 10,
+      "status": "ERROR",
+      "age": "2 hours ago"
+    },
+    "firewall": {
+      "title": "Firewall",
+      "statusCode": -1,
+      "message": "There were error(s) loading the rules: /tmp/rules.debug:112: syntax error - The line in question reads [112]: pass in quick on vtnet1 proto tcp from <missing_alias> to any port 443 keep state\n",
+      "location": "/ui/diagnostics/log/core/firewall",
+      "timestamp": 1797117660,
+      "persistent": false,
+      "isBanner": false,
+      "priority": 20,
+      "status": "ERROR",
+      "age": "4 minutes ago"
+    },
+    "unboundblocklist": {
+      "title": "Incompatible blocklist",
+      "statusCode": 0,
+      "message": "The Unbound blocklist has an incompatible format. Please manually re-apply the blocklist settings.",
+      "location": "/ui/unbound/dnsbl/index#blocklists",
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": false,
+      "priority": 2,
+      "status": "WARNING"
+    }
+  }
+}

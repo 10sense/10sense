@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Reused by release.yml so a release is only built after the same checks pass.
+  workflow_call:
+    inputs:
+      # release.yml builds the package itself, so it leaves this off. Push and
+      # pull_request runs have no inputs and decide in the `version` job.
+      package:
+        description: Also build the package and test that it installs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # github.workflow is the caller's name when release.yml calls this, so a
+  # release run never queues behind (or cancels) a push run on the same ref.
+  group: ${{ github.workflow }}-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The plugin tests run against this opnsense/core tag.
+  OPNSENSE_CORE_REF: '26.7.11'
+
+jobs:
+  # Reads the version for the package job (`with:` cannot read files) and
+  # decides whether packaging could have changed.
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      package: ${{ steps.v.outputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The full history is needed to diff a pull request against its base.
+          fetch-depth: 0
+          persist-credentials: false
+      - id: v
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          INPUT_PACKAGE: ${{ inputs.package }}
+        run: |
+          set -eu
+          version=$(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' os-10sense/Makefile)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          case "$EVENT_NAME" in
+            pull_request)
+              # Only build the package when something that goes into it changed.
+              if git diff --name-only "origin/$BASE_REF...HEAD" \
+                | grep -Eq '^(os-10sense/|\.github/workflows/(package|ci|release)\.yml$|apps/frontend/|packages/)'; then
+                package=true
+              else
+                package=false
+              fi
+              ;;
+            push)
+              package=true
+              ;;
+            *)
+              # Called from release.yml, which builds the package itself:
+              # the caller's `package` input (false unless it asks).
+              package=${INPUT_PACKAGE:-false}
+              ;;
+          esac
+          echo "package=$package" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: version
+    if: needs.version.outputs.package == 'true'
+    uses: ./.github/workflows/package.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # upstream/opnsense-core is gitignored, not a submodule, so fetch it here.
+      - name: Fetch opnsense/core
+        run: |
+          set -eu
+          git clone --depth 1 --branch "$OPNSENSE_CORE_REF" \
+            https://github.com/opnsense/core upstream/opnsense-core
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The web GUI test serves the built frontend, so build it first.
+      - run: pnpm build:plugin
+      - run: os-10sense/tests/run.sh upstream/opnsense-core
+      - run: os-10sense/tests/run-webgui.sh upstream/opnsense-core

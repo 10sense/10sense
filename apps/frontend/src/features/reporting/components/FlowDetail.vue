@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { BBadge, BButton } from 'bootstrap-vue-next'
+import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import RelativeTime from '@/features/app/components/RelativeTime.vue'
+import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import DrawerFooter from '@/features/settings/components/common/DrawerFooter.vue'
+import StateNotice from '@/features/settings/components/common/StateNotice.vue'
+import { formatBytes } from '@/lib/format'
+import { useMessage } from '@/lib/useMessage'
+import { reportingPaths } from '../paths'
+import { useInsightDetailsStore, type Flow } from '../stores/insightDetails'
+
+const props = defineProps<{ id: string }>()
+const store = useInsightDetailsStore()
+const { render } = useMessage()
+
+const flow = computed(() => store.list.rows.find(({ id }) => id === props.id))
+/** Once they are looked up. */
+const names = computed(() =>
+  store.names.data?.flowId === props.id ? store.names.data.names : undefined
+)
+
+/** The flow whose lookup ran last: a failure is shown on that flow only. */
+const triedId = ref<string>()
+/** A lookup that failed (not one that found no name). */
+const failedError = computed(() =>
+  store.names.error && triedId.value === props.id ? store.names.error : undefined
+)
+function lookUp(flow: Flow) {
+  triedId.value = flow.id
+  void store.names.load(flow)
+}
+</script>
+
+<template>
+  <DetailDrawer
+    :loading="!flow && !store.isLoaded && !store.list.error"
+    :title="$t('reporting.insight.details.flow.title')"
+    :close-to="reportingPaths.insightDetails"
+  >
+    <template v-if="flow">
+      <section class="card card-body mb-3">
+        <h2 class="fs-5 fw-semibold text-break mb-3">
+          {{ flow.service || $t('reporting.common.other') }}
+        </h2>
+        <dl class="facts mb-0">
+          <div class="wide">
+            <dt class="small fw-normal text-body-secondary">
+              {{ $t('reporting.insight.details.columns.source') }}
+            </dt>
+            <dd class="mb-0">
+              <CopyableLabel>{{ flow.source }}</CopyableLabel>
+              <div v-if="names">
+                <CopyableLabel v-if="names.get(flow.source)"
+                  ><BBadge variant="success">{{ names.get(flow.source) }}</BBadge></CopyableLabel
+                >
+                <BBadge
+                  v-else
+                  variant="warning"
+                  >{{ $t('reporting.insight.details.lookup.no_result') }}</BBadge
+                >
+              </div>
+            </dd>
+          </div>
+          <div class="wide">
+            <dt class="small fw-normal text-body-secondary">
+              {{ $t('reporting.insight.details.columns.destination') }}
+            </dt>
+            <dd class="mb-0">
+              <CopyableLabel>{{ flow.destination }}</CopyableLabel>
+              <div v-if="names">
+                <CopyableLabel v-if="names.get(flow.destination)"
+                  ><BBadge variant="success">{{
+                    names.get(flow.destination)
+                  }}</BBadge></CopyableLabel
+                >
+                <BBadge
+                  v-else
+                  variant="warning"
+                  >{{ $t('reporting.insight.details.lookup.no_result') }}</BBadge
+                >
+              </div>
+            </dd>
+          </div>
+          <div>
+            <dt class="small fw-normal text-body-secondary">
+              {{ $t('reporting.insight.details.columns.bytes') }}
+            </dt>
+            <dd class="mb-0">{{ formatBytes(flow.bytes) }}</dd>
+          </div>
+          <div>
+            <dt class="small fw-normal text-body-secondary">
+              {{ $t('reporting.insight.details.columns.last_seen') }}
+            </dt>
+            <dd class="mb-0">
+              <RelativeTime
+                v-if="flow.lastSeen !== null"
+                :time="flow.lastSeen"
+              />
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <BButton
+        v-if="flow.source || flow.destination"
+        :variant="failedError ? 'warning' : 'secondary'"
+        :title="failedError ? render(failedError) : undefined"
+        :disabled="store.names.loading || !!failedError"
+        :loading="store.names.loading"
+        :loading-text="$t('common.loading')"
+        @click="lookUp(flow)"
+      >
+        {{
+          failedError
+            ? $t('reporting.insight.details.lookup.failed_label')
+            : $t('reporting.insight.details.lookup.label')
+        }}
+      </BButton>
+    </template>
+    <StateNotice
+      v-else-if="store.isLoaded"
+      state="empty"
+      :message="$t('reporting.insight.details.gone')"
+    />
+    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
+  </DetailDrawer>
+</template>
+
+<style scoped>
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 1rem;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+</style>

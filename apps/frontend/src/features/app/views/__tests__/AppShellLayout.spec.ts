@@ -1,0 +1,405 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
+import { createBootstrap } from 'bootstrap-vue-next'
+import { routes } from '@/router'
+import { getJson, postJson } from '@/lib/api'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+
+const GW = '6b0f4b5e-5a0e-4a8e-9a43-0f1f3d6c2a11'
+const gatewayRow = (uuid: string, name: string, status: string, labelClass: string) => ({
+  uuid,
+  name,
+  interface_descr: 'WAN',
+  gateway: '10.11.70.1',
+  defaultgw: false,
+  ipprotocol: 'inet',
+  status,
+  label_class: labelClass,
+  delay: '~',
+  stddev: '~',
+  loss: '~',
+})
+const apiResponses: Record<string, unknown> = {
+  '/routing/settings/search_gateway': {
+    rows: [
+      gatewayRow(GW, 'WAN_GW', 'Online', 'fa fa-plug text-success'),
+      gatewayRow('LAN_GW', 'LAN_GW', 'Online', 'fa fa-plug text-success'),
+      gatewayRow('WAN_GW6', 'WAN_GW6', 'Offline', 'fa fa-plug text-danger'),
+    ],
+  },
+  '/routing/settings/get_gateway/{uuid}': {
+    gateway_item: {
+      disabled: '0',
+      name: 'WAN_GW',
+      descr: '',
+      interface: { wan: { value: 'WAN', selected: 1 } },
+      ipprotocol: { inet: { value: 'IPv4', selected: 1 }, inet6: { value: 'IPv6', selected: 0 } },
+      gateway: '10.11.70.1',
+      defaultgw: '1',
+      fargw: '0',
+      monitor_disable: '1',
+      monitor: '',
+      priority: '255',
+    },
+  },
+}
+
+// A small stateful stand-in for the static routes API (RoutesController).
+interface FakeRoute {
+  network: string
+  gateway: string
+  descr: string
+  enabled: string
+}
+let fakeRoutes: Map<string, FakeRoute>
+const gatewayOptions = (selected: string) => ({
+  WAN_GW: { value: 'WAN_GW - 10.11.70.1', selected: selected === 'WAN_GW' ? 1 : 0 },
+  LAN_GW: { value: 'LAN_GW - 10.11.11.254', selected: selected === 'LAN_GW' ? 1 : 0 },
+})
+function resetFakeRoutes() {
+  fakeRoutes = new Map([
+    ['1', { network: '10.11.80.81/32', gateway: 'WAN_GW', descr: 'lab', enabled: '1' }],
+    ['2', { network: '10.11.11.1/32', gateway: 'LAN_GW', descr: '', enabled: '1' }],
+    ['3', { network: 'fd00::/64', gateway: 'WAN_GW', descr: 'v6 lab', enabled: '0' }],
+  ])
+}
+function fakeGet(path: string, params: Record<string, string> = {}): unknown {
+  switch (path) {
+    case '/routes/routes/searchroute':
+      return { rows: [...fakeRoutes].map(([uuid, r]) => ({ uuid, ...r })) }
+    case '/routes/routes/ecmp_enabled':
+      return { status: 'on' }
+    case '/routes/routes/getroute':
+      return { route: { network: '', gateway: gatewayOptions(''), descr: '', enabled: '1' } }
+    case '/routes/routes/getroute/{uuid}': {
+      const r = fakeRoutes.get(params.uuid!)!
+      return { route: { ...r, gateway: gatewayOptions(r.gateway) } }
+    }
+    default:
+      return apiResponses[path]
+  }
+}
+let nextId = 10
+function fakePost(path: string, body: unknown, params: Record<string, string> = {}): unknown {
+  const route = (body as { route?: FakeRoute } | undefined)?.route
+  // The firewall's live check (os-10sense model/validate) accepts every record here.
+  if (path.startsWith('/tensense/model/validate/')) return { result: 'saved' }
+  switch (path) {
+    case '/routes/routes/addroute':
+    case '/routes/routes/setroute/{uuid}':
+      if (!route?.network) {
+        return {
+          result: 'failed',
+          validations: {
+            'route.network': 'Specify a valid network matching the gateways ip protocol.',
+          },
+        }
+      }
+      fakeRoutes.set(params.uuid ?? String(nextId++), route)
+      return { result: 'saved' }
+    case '/routes/routes/delroute/{uuid}':
+      return { result: fakeRoutes.delete(params.uuid!) ? 'deleted' : 'not found' }
+    case '/routes/routes/toggleroute/{uuid}/{enabled}':
+      fakeRoutes.get(params.uuid!)!.enabled = params.enabled!
+      return { result: params.enabled === '1' ? 'Enabled' : 'Disabled', changed: true }
+    case '/routes/routes/reconfigure':
+    case '/routing/settings/reconfigure':
+      return { status: 'ok' }
+    default:
+      return undefined
+  }
+}
+
+const Root = defineComponent({ render: () => h(RouterView) })
+
+let wrapper: VueWrapper
+let router: Router
+
+async function open(path: string) {
+  router = createRouter({ history: createMemoryHistory(), routes })
+  await router.push(path)
+  await router.isReady()
+  wrapper = mount(Root, {
+    attachTo: document.body,
+    global: { plugins: [createPinia(), router, createBootstrap()] },
+  })
+  await flushPromises()
+}
+
+const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')
+/** The open confirmation popover. */
+function popover(): HTMLElement {
+  const found = document.querySelector<HTMLElement>('.popover')
+  if (!found) throw new Error('No popover')
+  return found
+}
+const tableRows = () => wrapper.findAll('main tbody tr')
+
+/** A button anywhere in the document (the drawer and popovers live outside the wrapper). */
+function button(text: string, root: ParentNode = document): HTMLButtonElement {
+  const found = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => b.textContent?.trim() === text
+  )
+  if (!found) throw new Error(`No button "${text}"`)
+  return found
+}
+
+async function click(el: HTMLElement) {
+  el.click()
+  await flushPromises()
+}
+
+/** Clicks Proceed in the open confirmation popover. */
+async function proceed() {
+  await vi.waitFor(() => button('Proceed'))
+  await click(button('Proceed'))
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  resetFakeRoutes()
+  vi.mocked(getJson).mockImplementation(async (path, params) => fakeGet(path, params))
+  vi.mocked(postJson).mockReset()
+  vi.mocked(postJson).mockImplementation(async (path, body, params) => fakePost(path, body, params))
+  // The app must never fall back to the browser's own dialogs.
+  vi.spyOn(window, 'confirm').mockImplementation(() => {
+    throw new Error('window.confirm called')
+  })
+})
+
+afterEach(() => {
+  wrapper.unmount()
+  vi.restoreAllMocks()
+})
+
+// Each test mounts the whole app, which can pass the default 5 s when the other
+// spec files are competing for the CPU.
+describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
+  it('renders rail, section nav, tabs and list, without a context panel or drawer', async () => {
+    await open('/routing')
+
+    expect(router.currentRoute.value.path).toBe('/routing/routes/static')
+    expect(wrapper.get('a[aria-current="page"][href="/routing"]').text()).toContain('Routing')
+    expect(wrapper.get('aside[aria-label="Routing navigation"]').text()).toContain('Gateways')
+    expect(wrapper.find('aside[aria-label="Page tools"]').exists()).toBe(false)
+    expect(wrapper.get('main nav[aria-label="Route views"]').text()).toContain('Routing table')
+    expect(tableRows()).toHaveLength(3)
+    expect(drawer()).toBeNull()
+  })
+
+  it('shows items without a page as disabled', async () => {
+    await open('/routing/routes/static')
+    const disabled = wrapper.get('[aria-disabled="true"]')
+    expect(disabled.text()).toContain('Policy routing')
+    expect(disabled.element.tagName).toBe('SPAN')
+  })
+
+  it('filters the list from the filter bar above it', async () => {
+    await open('/routing/routes/static')
+    const families = wrapper.findAll('#listbox-route-family li[role=option] .multiselect__option')
+    expect(families.map((o) => o.text())).toEqual(['IPv4 + IPv6 (3)', 'IPv4 (2)', 'IPv6 (1)'])
+    await families[2]!.trigger('click')
+    expect(tableRows()).toHaveLength(1)
+    await wrapper
+      .findAll('#listbox-route-family li[role=option] .multiselect__option')[0]!
+      .trigger('click')
+    expect(tableRows()).toHaveLength(3)
+  })
+
+  it('opens a record in the drawer and saves it back to the list', async () => {
+    await open('/routing/routes/static')
+    await wrapper.get('a[href="/routing/routes/static/edit/2"]').trigger('click')
+    // The drawer view is lazy-loaded, so the navigation outlasts one flush.
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.path).toBe('/routing/routes/static/edit/2')
+    )
+    await flushPromises()
+
+    expect(document.querySelector<HTMLInputElement>('#route-network')!.value).toBe('10.11.11.1/32')
+
+    const description = document.querySelector<HTMLInputElement>('#route-descr')!
+    description.value = 'edited'
+    description.dispatchEvent(new Event('input'))
+    document.querySelector<HTMLFormElement>('#route-form')!.requestSubmit()
+    await flushPromises()
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
+    expect(postJson).toHaveBeenCalledWith(
+      '/routes/routes/setroute/{uuid}',
+      {
+        route: expect.objectContaining({
+          enabled: '1',
+          network: '10.11.11.1/32',
+          gateway: 'LAN_GW',
+          descr: 'edited',
+        }),
+      },
+      { uuid: '2' }
+    )
+    expect(tableRows()[1]!.text()).toContain('edited')
+    expect(wrapper.text()).toContain('Saved, not applied.')
+
+    await click(button('Apply changes'))
+    expect(postJson).toHaveBeenLastCalledWith('/routes/routes/reconfigure')
+    expect(wrapper.text()).not.toContain('Saved, not applied.')
+  })
+
+  it('keeps the drawer open and shows errors for an invalid new record', async () => {
+    await open('/routing/routes/static/create')
+    expect(drawer()?.textContent).toContain('New route')
+
+    document.querySelector<HTMLFormElement>('#route-form')!.requestSubmit()
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe('/routing/routes/static/create')
+    const network = document.querySelector('#route-network')!
+    expect(network.getAttribute('aria-invalid')).toBe('true')
+    expect(drawer()?.textContent).toContain(
+      'Specify a valid network matching the gateways ip protocol.'
+    )
+  })
+
+  it('closes the drawer with its close button and returns to the list', async () => {
+    await open('/routing/routes/static/edit/1')
+    document.querySelector<HTMLButtonElement>('.offcanvas.detail-drawer .btn-close')!.click()
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
+  })
+
+  it('discards edits on Cancel without asking', async () => {
+    await open('/routing/routes/static/edit/1')
+    const description = document.querySelector<HTMLInputElement>('#route-descr')!
+    description.value = 'changed'
+    description.dispatchEvent(new Event('input'))
+    await click(button('Cancel', drawer()!))
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
+    expect(tableRows()[0]!.text()).not.toContain('changed')
+  })
+
+  it('removes a route from the drawer after confirming in a popover', async () => {
+    await open('/routing/routes/static/edit/1')
+    await click(button('Remove route', drawer()!))
+    expect(document.body.textContent).toContain('Remove "lab"?')
+    // The popover's proceed button repeats the action's label.
+    await vi.waitFor(() => popover())
+    await click(button('Remove route', popover()))
+
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
+    expect(tableRows()).toHaveLength(2)
+  })
+
+  it('cancels a removal from the popover', async () => {
+    await open('/routing/routes/static/edit/1')
+    await click(button('Remove route', drawer()!))
+    await vi.waitFor(() => popover())
+    await click(button('Cancel', popover()))
+
+    expect(router.currentRoute.value.path).toBe('/routing/routes/static/edit/1')
+    expect(tableRows()).toHaveLength(3)
+  })
+
+  it('manages rows: select, disable, remove, done', async () => {
+    await open('/routing/routes/static')
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+
+    await click(button('Manage'))
+    expect(wrapper.findAll('tbody input[type="checkbox"]')).toHaveLength(3)
+    expect(() => button('Remove')).toThrow() // no actions until something is selected
+    button('Done')
+
+    await wrapper.get('#route-select-2').setValue(true)
+    const selectAll = wrapper.get<HTMLInputElement>('input[aria-label="Select all routes"]')
+    expect(selectAll.element.indeterminate).toBe(true)
+
+    await click(button('Disable'))
+    expect(postJson).toHaveBeenCalledWith(
+      '/routes/routes/toggleroute/{uuid}/{enabled}',
+      {},
+      { uuid: '2', enabled: '0' }
+    )
+    expect(tableRows()[1]!.text()).toContain('Disabled')
+    expect(button('Enable')).toBeTruthy()
+
+    await click(button('Remove'))
+    expect(document.body.textContent).toContain('Remove "10.11.11.1/32"?')
+    await proceed()
+    expect(tableRows()).toHaveLength(2)
+
+    await selectAll.setValue(true)
+    expect(wrapper.findAll('tbody input:checked')).toHaveLength(2)
+    await click(button('Remove'))
+    expect(document.body.textContent).toContain('Remove 2 routes?')
+
+    await click(button('Done'))
+    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+    expect(tableRows()).toHaveLength(2)
+  })
+
+  it('renders no side panel at all for power', async () => {
+    await open('/power')
+    expect(wrapper.find('aside').exists()).toBe(false)
+    expect(wrapper.find('main').text()).toContain('Shut down')
+  })
+
+  it('edits a gateway through the API and shows server validations', async () => {
+    await open(`/routing/gateways/edit/${GW}`)
+    await vi.waitFor(() => expect(document.querySelector('#gateway-priority')).not.toBeNull())
+    expect(getJson).toHaveBeenCalledWith('/routing/settings/get_gateway/{uuid}', { uuid: GW })
+    // Monitoring is off, so the monitor IP field is hidden (as upstream).
+    expect(document.querySelector('#gateway-monitor')).toBeNull()
+    // The model's `disabled` is "0", shown as an "Enabled" switch that is on.
+    const enabled = document.querySelector<HTMLInputElement>('#gateway-disabled')!
+    expect(enabled.checked).toBe(true)
+
+    const saves: unknown[] = [
+      {
+        result: 'failed',
+        validations: { 'gateway_item.priority': 'Priority must be a value between 1 and 255.' },
+      },
+      { result: 'saved' },
+    ]
+    const setGateway = '/routing/settings/set_gateway/{uuid}'
+    vi.mocked(postJson).mockImplementation(async (path, body, params) =>
+      path === setGateway ? saves.shift() : fakePost(path, body, params)
+    )
+    const priority = document.querySelector<HTMLInputElement>('#gateway-priority')!
+    priority.value = '999'
+    priority.dispatchEvent(new Event('input'))
+    document.querySelector<HTMLFormElement>('#gateway-form')!.requestSubmit()
+    await flushPromises()
+
+    expect(router.currentRoute.value.path).toBe(`/routing/gateways/edit/${GW}`)
+    expect(priority.getAttribute('aria-invalid')).toBe('true')
+    expect(drawer()?.textContent).toContain('Priority must be a value between 1 and 255.')
+
+    priority.value = '10'
+    priority.dispatchEvent(new Event('input'))
+    enabled.click()
+    document.querySelector<HTMLFormElement>('#gateway-form')!.requestSubmit()
+    await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/gateways'))
+    const sets = vi.mocked(postJson).mock.calls.filter(([path]) => path === setGateway)
+    expect(sets).toHaveLength(2)
+    expect(sets[1]![1]).toMatchObject({
+      gateway_item: { priority: '10', defaultgw: '1', monitor_disable: '1', disabled: '1' },
+    })
+    expect(wrapper.text()).toContain('Saved, not applied.')
+
+    await click(button('Apply changes'))
+    expect(postJson).toHaveBeenLastCalledWith('/routing/settings/reconfigure')
+    expect(wrapper.text()).not.toContain('Saved, not applied.')
+  })
+
+  it('collapses a side panel', async () => {
+    await open('/routing/routes/static')
+    const toggle = wrapper.get('button[aria-label="Hide Routing navigation"]')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('aside[aria-label="Routing navigation"] .panel-content').isVisible()).toBe(
+      false
+    )
+  })
+})

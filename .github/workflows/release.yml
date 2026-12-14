@@ -1,0 +1,200 @@
+name: Release
+
+on:
+  # Manual only. Without `release` it builds the package as an artifact; with
+  # it, it also creates the v<version> tag and release on the commit it ran on.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version (empty uses PLUGIN_VERSION from os-10sense/Makefile)
+        type: string
+        required: false
+      release:
+        description: Create the GitHub release and push it to the publisher
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: v
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          makefile_version=$(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' os-10sense/Makefile)
+          version=${INPUT_VERSION#v}
+          if [ -z "$version" ]; then
+            version=$makefile_version
+          elif [ "$version" != "$makefile_version" ]; then
+            echo "::warning::Version $version differs from PLUGIN_VERSION $makefile_version in os-10sense/Makefile; the input wins."
+          fi
+          # pkg needs a plain dotted number, so reject anything else early.
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
+            echo "::error::'$version' is not a valid package version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: [version, test, ci]
+    uses: ./.github/workflows/package.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    needs: [version, package]
+    if: inputs.release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: dist
+      # The tag is created on the commit this run built. A rerun on that same
+      # commit replaces the assets; a tag on any other commit is an error, so a
+      # version is never silently re-released from different code.
+      - name: Create or update the release
+        run: |
+          set -eu
+          # On a 404, gh still prints the JSON error body to stdout, so the
+          # output of a failed call cannot be trusted: discard it on failure.
+          # The commits endpoint also peels an annotated tag to its commit.
+          tagged=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha 2>/dev/null) || tagged=
+          if [ -z "$tagged" ]; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
+          elif [ "$tagged" = "$GITHUB_SHA" ]; then
+            gh release upload "$TAG" --clobber dist/*
+          else
+            echo "::error::$TAG already points at $tagged, not $GITHUB_SHA. Bump the version."
+            exit 1
+          fi
+
+  # A separate publisher repo owns the signed pkg catalog and its Pages site.
+  # This job replaces that repo's `packages` branch with one commit holding the
+  # five newest versions under releases/v<version>/ (the package and its
+  # SHA256SUMS) plus the packages-pushed.yml workflow, using a deploy key that
+  # can write to that repo only. The push starts packages-pushed.yml there,
+  # which starts the publisher on main; the publisher signs and deploys.
+  # Without the PUBLISHER_REPO variable the job is skipped.
+  publish:
+    needs: [release, version]
+    if: inputs.release && vars.PUBLISHER_REPO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: dist
+      # The credentials stay in the checkout because the next step pushes.
+      # main is only read here (for packages-pushed.yml): the deploy key is
+      # blocked from writing to it by a ruleset.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.PUBLISHER_REPO }}
+          ref: main
+          path: publisher
+          ssh-key: ${{ secrets.PUBLISHER_DEPLOY_KEY }}
+          persist-credentials: true
+          fetch-depth: 1
+      # The `packages` branch is always a single orphan commit that is
+      # force-pushed, so the history never grows. The previous versions come
+      # from that branch itself: the step stages them, adds this one, prunes
+      # to the newest few and rewrites the branch from the staged tree. A
+      # version is never published twice with different content: a rerun that
+      # finds identical files is a no-op; anything else is an error.
+      - name: Replace the packages branch of the publisher
+        run: |
+          set -eu
+          # How many versions the branch keeps.
+          KEEP=5
+          stage=$RUNNER_TEMP/stage
+          mkdir -p "$stage/releases"
+
+          # Stage what the branch holds now. It does not exist before the
+          # first release.
+          if git -C publisher ls-remote --exit-code --heads origin packages >/dev/null; then
+            git -C publisher fetch --depth 1 origin packages
+            if ! git -C publisher archive FETCH_HEAD releases | tar -x -C "$stage"; then
+              echo "::warning::The packages branch has no releases/ directory; starting empty."
+            fi
+          fi
+
+          dest=$stage/releases/v$VERSION
+          if [ -d "$dest" ]; then
+            same=1
+            for f in dist/*.pkg dist/SHA256SUMS; do
+              cmp -s "$f" "$dest/$(basename "$f")" || same=0
+            done
+            if [ "$same" = 1 ]; then
+              echo "::notice::v$VERSION is already published."
+              exit 0
+            fi
+            echo "::error::v$VERSION already exists on the packages branch with different content. Bump the version."
+            exit 1
+          fi
+          mkdir -p "$dest"
+          cp dist/*.pkg dist/SHA256SUMS "$dest/"
+          (cd "$dest" && sha256sum --strict -c SHA256SUMS)
+
+          # Keep the newest versions only (version order, not date). The one
+          # just added is the highest in any normal release, and is never
+          # removed in any case.
+          for old in $(ls -1 "$stage/releases" | sort -V | head -n -"$KEEP"); do
+            [ "$old" = "v$VERSION" ] && continue
+            rm -rf "${stage:?}/releases/$old"
+          done
+
+          # The workflow that starts the publisher lives on the branch too,
+          # copied from main so that main stays its only source.
+          wf=publisher/.github/workflows/packages-pushed.yml
+          if [ ! -f "$wf" ]; then
+            echo "::error::$wf is missing on main of the publisher"
+            exit 1
+          fi
+          mkdir -p "$stage/.github/workflows"
+          cp "$wf" "$stage/.github/workflows/"
+
+          # Rebuild the branch as a fresh orphan commit holding only the stage.
+          cd publisher
+          git checkout -q --orphan packages-new
+          git rm -rq --cached .
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$stage"/. .
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "os-10sense $VERSION from $GITHUB_REPOSITORY@$GITHUB_SHA"
+          git push --force origin HEAD:refs/heads/packages

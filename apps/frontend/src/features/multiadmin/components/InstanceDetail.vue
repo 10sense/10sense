@@ -1,0 +1,237 @@
+<script setup lang="ts">
+import { computed, onUnmounted, ref, toRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useTranslation } from 'i18next-vue'
+import { BAlert, BButton, BFormRadioGroup } from 'bootstrap-vue-next'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
+import DetailForm from '@/features/app/components/DetailForm.vue'
+import DetailSection from '@/features/app/components/DetailSection.vue'
+import RemoveButton from '@/features/app/components/RemoveButton.vue'
+import CheckField from '@/features/app/components/form/CheckField.vue'
+import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
+import { useFieldText } from '@/features/app/composables/useFieldText'
+import { useMessage } from '@/lib/useMessage'
+import { useInstanceStore } from '@/store/instanceStore'
+import type { ErrorCode } from '@shared/zod/multiadmin/instance.dto'
+import { errorKey } from '@/lib/multiadminErrors'
+import { useInstanceEditor, type InstanceForm } from '../stores/instanceEditor'
+import { parseKeyFile } from '../keyFile'
+import { instancesPath } from '../paths'
+
+/** Drawer to add (no `id`) or edit one managed firewall. */
+const props = defineProps<{ id?: string }>()
+
+const router = useRouter()
+const { t } = useTranslation()
+const { render } = useMessage()
+const text = useFieldText('multiadmin.instances')
+const editor = useInstanceEditor()
+const instances = useInstanceStore()
+
+const draft = ref<InstanceForm | null>(null)
+const { errors, markSubmitted } = useFieldErrors(draft, toRef(editor, 'validations'))
+/** The field errors as text; the store holds codes. */
+const messages = computed<Record<string, string>>(() =>
+  Object.fromEntries(
+    Object.entries(errors.value).map(([field, code]) => [field, t(errorKey(code as ErrorCode))])
+  )
+)
+
+/** Host and any port of a URL; '' while it is not one yet. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url.trim()).host
+  } catch {
+    return ''
+  }
+}
+
+/** The name last taken from the URL. A name the user typed is left alone. */
+let autoName = ''
+function prefillName(url: string) {
+  const form = draft.value
+  const host = hostOf(url)
+  if (!form || !host) return
+  if (form.name === '' || form.name === autoName) form.name = host
+  autoName = host
+}
+
+watch(
+  () => props.id,
+  async (id) => {
+    draft.value = null
+    await editor.open(id)
+    draft.value = editor.detail ? { ...editor.detail.form } : null
+    autoName = hostOf(draft.value?.url ?? '')
+  },
+  { immediate: true }
+)
+onUnmounted(() => editor.close())
+
+// Named as saved, not as edited.
+const name = computed(() => editor.detail?.form.name ?? '')
+const title = computed(() =>
+  props.id ? name.value || t('multiadmin.instances.title_one') : t('multiadmin.instances.new')
+)
+
+const choices = computed(() =>
+  (props.id ? ['keep', 'login', 'key'] : ['login', 'key']).map((value) => ({
+    value,
+    text: text.option('credentials', value),
+  }))
+)
+
+const keyFileError = computed(() => {
+  const pasted = draft.value?.keyFile.trim()
+  return pasted && !parseKeyFile(pasted)
+    ? t('multiadmin.instances.fields.key_file.validation.format')
+    : messages.value.keyFile
+})
+
+const testResult = computed(() => (draft.value ? editor.testResult(draft.value) : null))
+const testVariant = computed(() => {
+  if (testResult.value === 'passed') return 'success'
+  return testResult.value === 'failed' ? 'warning' : 'outline-primary'
+})
+
+async function test() {
+  if (!draft.value) return
+  markSubmitted()
+  await editor.test(draft.value)
+}
+
+async function save() {
+  if (!draft.value || !editor.canSave(draft.value)) return
+  markSubmitted()
+  if (await editor.save(draft.value)) await router.push(instancesPath)
+}
+
+async function remove() {
+  if (!props.id) return
+  if (await instances.remove(props.id)) await router.push(instancesPath)
+}
+</script>
+
+<template>
+  <DetailForm
+    :title="title"
+    :close-to="instancesPath"
+    form-id="instance-form"
+    :editor="editor"
+    :save-disabled="!draft || !editor.canSave(draft)"
+    @submit="save"
+  >
+    <template #actions>
+      <BButton
+        :variant="testVariant"
+        :disabled="!draft || !editor.canTest(draft) || editor.testing"
+        @click="test"
+      >
+        <FontAwesomeIcon
+          v-if="testResult"
+          :icon="testResult === 'passed' ? faCheck : faXmark"
+          class="me-2"
+          aria-hidden="true"
+        />
+        {{
+          editor.testing
+            ? $t('multiadmin.instances.test.pending')
+            : $t('multiadmin.instances.test.label')
+        }}
+      </BButton>
+    </template>
+    <template v-if="draft">
+      <DetailSection>
+        <CheckField
+          id="instance-enabled"
+          v-model="draft.enabled"
+          :label="text.label('enabled')"
+          :error="messages.enabled"
+          switch
+        />
+        <TextField
+          id="instance-url"
+          v-model="draft.url"
+          :label="text.label('url')"
+          :help="text.help('url')"
+          :error="messages.url"
+          @update:model-value="prefillName"
+        />
+        <TextField
+          id="instance-name"
+          v-model="draft.name"
+          :label="text.label('name')"
+          :error="messages.name"
+        />
+      </DetailSection>
+
+      <DetailSection :legend="text.label('credentials')">
+        <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
+        <BAlert
+          :model-value="!!editor.credentialsError"
+          variant="danger"
+        >
+          {{ render(editor.credentialsError) }}
+        </BAlert>
+        <BFormRadioGroup
+          id="instance-credentials"
+          v-model="draft.choice"
+          name="instance-credentials"
+          :aria-label="text.label('credentials')"
+          :options="choices"
+          stacked
+          :class="{ 'mb-3': draft.choice !== 'keep' }"
+        />
+        <template v-if="draft.choice === 'login'">
+          <TextField
+            id="instance-username"
+            v-model="draft.username"
+            :label="text.label('username')"
+            :help="text.help('username')"
+            :error="messages.username"
+          />
+          <TextField
+            id="instance-password"
+            v-model="draft.password"
+            type="password"
+            :label="text.label('password')"
+            :help="text.help('password')"
+            :error="messages.password"
+          />
+        </template>
+        <template v-else-if="draft.choice === 'key'">
+          <TextAreaField
+            id="instance-key-file"
+            v-model="draft.keyFile"
+            :label="text.label('keyFile')"
+            :help="text.help('keyFile')"
+            :placeholder="text.placeholder('keyFile')"
+            :error="keyFileError"
+            :rows="5"
+            monospace
+          />
+        </template>
+        <!-- The button shows a pass by colour and icon; this says it aloud. A
+             failure is announced by the alert above. -->
+        <p
+          class="visually-hidden"
+          role="status"
+        >
+          {{ testResult === 'passed' ? $t('multiadmin.instances.test.succeeded') : '' }}
+        </p>
+      </DetailSection>
+
+      <DetailSection v-if="id">
+        <RemoveButton
+          :title="$t('multiadmin.instances.remove.title', { name })"
+          :message="$t('multiadmin.instances.remove.message', { name })"
+          :label="$t('multiadmin.instances.remove.label')"
+          @confirm="remove"
+        />
+      </DetailSection>
+    </template>
+  </DetailForm>
+</template>

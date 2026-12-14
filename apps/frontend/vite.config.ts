@@ -1,0 +1,58 @@
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig, loadEnv } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import mkcert from 'vite-plugin-mkcert'
+import vueDevTools from 'vite-plugin-vue-devtools'
+import {
+  devServerOptions,
+  hostname,
+  mdnsName,
+  multiadminProxy,
+  opnsenseProxy,
+} from '../../packages/shared/vite.common'
+
+// Where .env lives. Only VITE_* variables from it reach the browser bundle.
+const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
+
+export default defineConfig(({ mode }) => {
+  // The same flag the app reads from import.meta.env (src/lib/mode.ts).
+  const multi = loadEnv(mode, repoRoot, 'VITE_').VITE_10SENSE_MODE === 'multi'
+
+  return {
+    envDir: repoRoot,
+    // The devtools toolbar is served by the dev server only; builds leave it out.
+    // mkcert serves HTTPS with a certificate from a local CA, which it creates and installs
+    // on first run. It keeps them in ~/.vite-plugin-mkcert, so the CA key stays out of the repo.
+    plugins: [vue(), vueDevTools(), mkcert({ hosts: [hostname, mdnsName] })],
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // Bootstrap 5.3's own Sass still uses these, and so does importing it.
+          silenceDeprecations: ['import', 'color-functions', 'global-builtin', 'if-function'],
+          quietDeps: true,
+        },
+      },
+    },
+    resolve: {
+      alias: {
+        '@': fileURLToPath(new URL('./src', import.meta.url)),
+        '@shared': fileURLToPath(new URL('../../packages/shared', import.meta.url)),
+      },
+    },
+    server: {
+      ...devServerOptions,
+      // Multi-admin has no login and reaches every stored firewall: this machine only.
+      ...(multi ? { host: 'localhost' } : {}),
+      port: 5173,
+      strictPort: true,
+      proxy: multi
+        ? multiadminProxy()
+        : {
+            // The API is reached with the key only.
+            ...opnsenseProxy(mode, ['/api'], { useApiKey: true }),
+            // The login page drives the firewall's own form with the browser's session.
+            ...opnsenseProxy(mode, ['/index.php', '/ui']),
+          },
+    },
+  }
+})

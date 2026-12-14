@@ -1,0 +1,29 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "noUpdateNotifier": true,
+  "tasks": {
+    "generate": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/openapi/opnsense-core.yaml"],
+      "outputs": ["api/generated/**", "src/generated/**"]
+    },
+    "build": {
+      "dependsOn": ["^generate", "^build"],
+      "outputs": ["dist/**"],
+      "env": ["VITE_10SENSE_MODE"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env"]
+    },
+    "build:plugin": {
+      "dependsOn": ["^generate", "^build"],
+      "cache": false
+    },
+    "type-check": {
+      "dependsOn": ["generate", "^generate", "^type-check"]
+    },
+    "test": {
+      "dependsOn": ["generate", "^generate", "^test"]
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+import { z } from 'zod'
+
+/**
+ * The answer of `tensense/session/get` (os-10sense's SessionController.php): who
+ * the login session belongs to, and the token that POSTs must send back in
+ * `X-CSRFToken`. Without a session the endpoint answers 401.
+ */
+export const SessionSchema = z.object({
+  username: z.string(),
+  csrf: z.string().min(1),
+  password_change_required: z.enum(['0', '1']),
+})

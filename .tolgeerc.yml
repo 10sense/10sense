@@ -1,0 +1,14 @@
+# Tolgee CLI configuration. Not in use until a Tolgee project exists.
+# apiUrl and projectId come from the environment; never commit the API key.
+# Verify against the Tolgee version in use: the format name, namespace mapping,
+# export ordering, and that `delimiter: .` round-trips our nested files.
+# After every pull, run `pnpm i18n:sort`.
+format: JSON_ICU
+push:
+  filesTemplate: packages/shared/i18n/locales/{namespace}/{languageTag}.json
+  forceMode: KEEP
+  tagNewKeys: [draft]
+pull:
+  path: packages/shared/i18n/locales
+  fileStructureTemplate: '{namespace}/{languageTag}.{extension}'
+  delimiter: .

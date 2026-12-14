@@ -1,0 +1,4 @@
+Adds /api/tensense, a JSON API for the system settings, backups and crash
+reports that OPNsense only offers as legacy PHP pages, and the 10sense web
+interface, which "configctl 10sense gui enable" serves instead of the legacy
+GUI. Proof of concept.

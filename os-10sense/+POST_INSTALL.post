@@ -1,0 +1,32 @@
+# os-10sense: harden the modes of the plugin's own files. The package records
+# whatever modes the build tree had, so a build under a group-writable umask
+# (002) ships 0664/0775 root:wheel files. configd, the install hooks and the
+# boot hook run several of them (webgui.sh, finish_restore.php, export_rrd.php,
+# actions_10sense.conf) as root, and pkg installs whatever the repository in
+# 10sense.conf, signed with the key in fingerprints/10sense, offers. So a
+# group-writable file lets any wheel member get root. Strip group and other
+# write on every install and upgrade; this keeps the executable bit, leaving
+# 0644/0755.
+for path in \
+    /usr/local/opnsense/scripts/OPNsense/Tensense \
+    /usr/local/opnsense/mvc/app/controllers/OPNsense/Tensense \
+    /usr/local/opnsense/mvc/app/library/OPNsense/Tensense \
+    /usr/local/opnsense/mvc/app/models/OPNsense/Tensense \
+    /usr/local/www/10sense \
+    /usr/local/opnsense/service/conf/actions.d/actions_10sense.conf \
+    /usr/local/etc/rc.syshook.d/start/50-10sense \
+    /usr/local/etc/pkg/repos/10sense.conf \
+    /usr/local/etc/pkg/fingerprints/10sense
+do
+	[ -e "${path}" ] && chmod -R go-w "${path}"
+done
+
+# A new install switches the GUI on. An upgrade (PKG_UPGRADE set by pkg) keeps
+# the setting: when on, put the new overlay in place, check it and restart the
+# web GUI. When that fails (a package without the frontend, an overlay lighttpd
+# rejects), go back to the legacy GUI.
+if [ "${PKG_UPGRADE}" != "true" ] ||
+    [ -f /usr/local/etc/lighttpd_webgui/conf.d/10sense.conf ]; then
+	/usr/local/opnsense/scripts/OPNsense/Tensense/webgui.sh enable ||
+	    /usr/local/opnsense/scripts/OPNsense/Tensense/webgui.sh disable
+fi

@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+coverage/
+# The frontend staged into the plugin by `pnpm build:plugin`
+os-10sense/src/www/10sense/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*creds*.txt
+.claude/settings.local.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.swp
+
+# Turbo
+.turbo/
+
+# Generated API types
+packages/shared/api/generated/
+
+# Multi-admin: generated Prisma client and the database (holds API secrets)
+apps/multiadmin/src/generated/
+apps/multiadmin/data/
+
+CLAUDE.md
+unifi-lab/
+upstream/

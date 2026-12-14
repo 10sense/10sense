@@ -1,0 +1,219 @@
+import { reactive } from 'vue'
+import { isAxiosError } from 'axios'
+import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
+import type { ParseKeys } from 'i18next'
+import { msg, type Message, type MessageParams } from '@shared/i18n/message'
+import { failure } from '@/lib/apiErrors'
+import { bus } from '@/lib/bus'
+import type { FormValidator } from '@/features/app/validation/formValidator'
+import { splitRejection } from './rejection'
+
+/**
+ * Messages by field: the firewall's text, shown verbatim, or a message of the
+ * form's own checks, translated where it is shown.
+ */
+export type FieldMessages = Record<string, string | Message>
+
+export interface EditorSlice<Form, Detail> {
+  /** null until a record has loaded. */
+  detail: Detail | null
+  loading: boolean
+  loadError: Message[] | null
+  /** Messages by field of the form. */
+  validations: FieldMessages
+  /** The form's own checks, for the form to run as the user types; null without. */
+  validator: FormValidator<Form> | null
+  saving: boolean
+  /** Why the record was not saved, beyond `validations`. */
+  saveError: Message[] | null
+  /** Loads a record for editing, or the defaults when `id` is omitted. */
+  open(id?: string): Promise<void>
+  /** Returns true when the firewall accepted the record. */
+  save(form: Form): Promise<boolean>
+  /** Drops the record: its drawer is gone. A save that still runs goes on. */
+  close(): void
+  /**
+   * The firewall's own checks of the form, as saving would run them, without
+   * saving: messages by field (none when it passes), or null when it could not
+   * check. Absent when the store has no such request, or once the firewall
+   * lacks it (the plugin's `model/validate`).
+   */
+  verify?(form: Form): Promise<FieldMessages | null>
+}
+
+export interface SavedMessage {
+  key: ParseKeys
+  params?: MessageParams
+}
+
+export interface EditorOptions<Form, Detail> {
+  /** Complete sentences for the failures, e.g. "Could not save the route." */
+  errors: {
+    load: Message
+    save: Message
+    /** The firewall answered but did not save. Any messages that belong to no field follow. */
+    rejected: Message
+  }
+  /**
+   * Notifications after a save. Each takes `{name}` (see `describe`) and ends
+   * by telling the user to apply.
+   */
+  notify: { created: ParseKeys; saved: ParseKeys }
+  /** Model path prefix of the validation keys. */
+  prefix: string
+  /** Returns the detail or throws. */
+  read(id?: string): Promise<Detail>
+  /**
+   * Returns the raw response, parsed with `SaveResultSchema`. A `messages` array
+   * of strings in it is for what belongs to no field: shown as it is in the save
+   * error, after `errors.rejected`.
+   */
+  write(detail: Detail, form: Form): Promise<unknown>
+  /**
+   * Posts the form to the firewall's check without saving (see `verify` of
+   * the slice); returns the raw response, parsed with `SaveResultSchema`.
+   */
+  verify?(detail: Detail, form: Form): Promise<unknown>
+  /** Client-side validations. A non-empty result blocks the request. */
+  check?(form: Form): FieldMessages
+  /** Checks to run as the user types; also those before the request, without `check`. */
+  validator?: FormValidator<Form>
+  /** Rewrites field keys, e.g. folds several model fields into one control. */
+  mapErrors?(errors: Record<string, string>): Record<string, string>
+  /** The record's name in the "saved" notification, without quotes. */
+  describe(form: Form, detail: Detail): string
+  /**
+   * Runs after an accepted save, e.g. reload the list and mark pending. May
+   * return another notification message (given `name` as a parameter), for
+   * when the save did more than save, as in "saved without GW_OLD".
+   */
+  onSaved(detail: Detail, form: Form): void | SavedMessage | Promise<void | SavedMessage>
+}
+
+/** The messages that a `write` adds to its answer, for what belongs to no field. */
+function refusalMessages(result: object): string[] {
+  const { messages } = result as { messages?: unknown }
+  return Array.isArray(messages) ? messages.filter((m): m is string => typeof m === 'string') : []
+}
+
+export function editorSlice<Form extends object, Detail extends { id: string | null }>(
+  options: EditorOptions<Form, Detail>
+): EditorSlice<Form, Detail> {
+  /** Counts the records opened and closed. */
+  let latest = 0
+
+  function reset() {
+    latest++
+    state.detail = null
+    state.loading = false
+    state.loadError = null
+    state.validations = {}
+    state.saving = false
+    state.saveError = null
+  }
+
+  /** Why a save failed whose record is no longer open, so that nothing shows it. */
+  function notifyFailure(message: Message[]) {
+    bus.emit('notify', { severity: 'danger', message })
+  }
+
+  const state = reactive({
+    detail: null as Detail | null,
+    validator: options.validator ?? null,
+    loading: false,
+    loadError: null as Message[] | null,
+    validations: {} as FieldMessages,
+    saving: false,
+    saveError: null as Message[] | null,
+    async open(id?: string) {
+      reset()
+      const call = latest
+      state.loading = true
+      try {
+        const detail = await options.read(id)
+        if (call !== latest) return
+        state.detail = detail
+      } catch (error) {
+        if (call !== latest) return
+        state.loadError = failure(error, options.errors.load)
+      } finally {
+        if (call === latest) state.loading = false
+      }
+    },
+    async save(form: Form): Promise<boolean> {
+      const detail = state.detail as Detail | null
+      if (!detail) return false
+      const call = latest
+      state.saveError = null
+      state.validations = {}
+      const blocked = (options.check ?? options.validator?.check)?.(form) ?? {}
+      if (Object.keys(blocked).length > 0) {
+        state.validations = blocked
+        return false
+      }
+      state.saving = true
+      try {
+        const result = SaveResultSchema.parse(await options.write(detail, form))
+        if (result.result !== 'saved') {
+          const isOpen = call === latest
+          const errors = fieldErrors(result, options.prefix)
+          // Once the record is closed, no field is there to show its message.
+          const { validations, error } = splitRejection(
+            isOpen ? form : {},
+            options.errors.rejected,
+            {
+              validations: options.mapErrors ? options.mapErrors(errors) : errors,
+              messages: refusalMessages(result),
+            }
+          )
+          if (isOpen) {
+            state.validations = validations
+            state.saveError = error
+          } else if (error) {
+            notifyFailure(error)
+          }
+          return false
+        }
+        // Both are read first: reloading may change what they look at.
+        const name = options.describe(form, detail)
+        const key = detail.id === null ? options.notify.created : options.notify.saved
+        const override = await options.onSaved(detail, form)
+        bus.emit('notify', {
+          severity: 'success',
+          message: override ? msg(override.key, { name, ...override.params }) : msg(key, { name }),
+        })
+        return true
+      } catch (error) {
+        const message = failure(error, options.errors.save)
+        if (call === latest) state.saveError = message
+        else notifyFailure(message)
+        return false
+      } finally {
+        if (call === latest) state.saving = false
+      }
+    },
+    close: reset,
+  }) as unknown as EditorSlice<Form, Detail>
+
+  const verify = options.verify
+  if (verify) {
+    state.verify = async (form: Form) => {
+      const detail = state.detail as Detail | null
+      if (!detail) return null
+      try {
+        const all = fieldErrors(SaveResultSchema.parse(await verify(detail, form)), options.prefix)
+        const errors = options.mapErrors ? options.mapErrors(all) : all
+        // Only the form's own fields: a message on one it does not have could
+        // be neither shown nor fixed, yet would keep Save disabled (a new
+        // OpenVPN instance's `vpnid`, which add_* numbers). A save still
+        // reports it, in the rejected alert.
+        return Object.fromEntries(Object.entries(errors).filter(([key]) => key in form))
+      } catch (error) {
+        // A firewall without the plugin: stop asking it.
+        if (isAxiosError(error) && error.response?.status === 404) delete state.verify
+        return null
+      }
+    }
+  }
+  return state
+}

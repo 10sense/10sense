@@ -1,0 +1,220 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { createBootstrap } from 'bootstrap-vue-next'
+import { getJson, postJson, postSearch } from '@/lib/api'
+import itemFixture from '@/tests/fixtures/settings/auth-group-get.json'
+import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
+import GroupDetail from '../GroupDetail.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+const list = '/settings/users/groups'
+const systemGroup = { group: itemFixture.group }
+const userGroup = { group: { ...itemFixture.group, name: 'ops', scope: 'user', gid: '2000' } }
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  vi.mocked(getJson).mockReset().mockResolvedValue(userGroup)
+  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved' })
+  vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
+})
+
+async function openDrawer(id?: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push(id ? `${list}/edit/${id}` : `${list}/create`)
+  mount(GroupDetail, {
+    props: { id },
+    attachTo: document.body,
+    global: { plugins: [createPinia(), router, createBootstrap()] },
+  })
+  await flushPromises()
+  // A long list starts closed, with its checkboxes not in the document.
+  document.getElementById('group-priv-toggle')?.click()
+  await flushPromises()
+  return { path: () => router.currentRoute.value.path }
+}
+
+const $ = <E extends Element = HTMLElement>(selector: string) =>
+  document.body.querySelector<E>(selector)
+const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement>(selector)]
+const text = (el: Element | null | undefined) => el?.textContent?.trim()
+const button = (name: string) => all('button').find((b) => text(b) === name)
+const field = (name: string) => $<HTMLInputElement>(`#group-${name}`)!
+const describedBy = (el: Element) =>
+  el
+    .getAttribute('aria-describedby')
+    ?.split(' ')
+    .map((id) => text(document.getElementById(id)))
+    .join(' ')
+const checkbox = (fieldset: string, label: string) => {
+  const found = all(`#group-${fieldset} label`).find((l) => text(l) === label)
+  return document.getElementById(found!.getAttribute('for')!) as HTMLInputElement
+}
+
+async function type(name: string, value: string) {
+  field(name).value = value
+  field(name).dispatchEvent(new Event('input', { bubbles: true }))
+  await flushPromises()
+}
+
+async function submit() {
+  $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+  await flushPromises()
+}
+
+describe('GroupDetail', () => {
+  it('shows a group in the cards of the mock', async () => {
+    vi.mocked(getJson).mockResolvedValue(systemGroup)
+    await openDrawer('a')
+    expect(text($('.offcanvas-title'))).toBe('admins')
+    expect(all('.settings-card > legend, .settings-card > h2').map(text)).toEqual([
+      'Group',
+      'Access',
+      'Remove',
+    ])
+    expect(all('dl dt, dl dd').map(text)).toEqual(['Defined By', 'system', 'GID', '1999'])
+    expect(field('name').value).toBe('admins')
+    expect(field('description').value).toBe('System Administrators')
+    expect(checkbox('priv', 'All pages').checked).toBe(true)
+    expect(checkbox('priv', 'Diagnostics: ARP Table').checked).toBe(false)
+    expect(checkbox('member', 'root').checked).toBe(true)
+    expect(button('Save')).toBeDefined()
+    expect(button('Cancel')).toBeDefined()
+  })
+
+  it('labels and describes its fields', async () => {
+    await openDrawer('a')
+    const labels = ['name', 'description', 'source_networks'].map((f) =>
+      text($(`label[for="group-${f}"]`))
+    )
+    expect(labels).toEqual(['Group name', 'Description', 'Source Networks'])
+    expect(['priv', 'member'].map((f) => text($(`#group-${f} > legend`)))).toEqual([
+      'Privileges',
+      'Members',
+    ])
+    expect(describedBy(field('description'))).toContain('for your reference (not parsed).')
+    expect(describedBy(field('member'))).toContain('users that are a member of this group')
+    expect(describedBy(field('source_networks'))).toContain('prevent a non admin user')
+  })
+
+  it('creates a group: without values that only an existing one has, and without Remove', async () => {
+    vi.mocked(getJson).mockResolvedValue({
+      group: { ...userGroup.group, name: '', description: '', priv: {}, member: [] },
+    })
+    const { path } = await openDrawer()
+    expect(text($('.offcanvas-title'))).toBe('Add group')
+    expect($('dl')).toBeNull()
+    expect(all('.settings-card > legend, .settings-card > h2').map(text)).toEqual([
+      'Group',
+      'Access',
+    ])
+    await type('name', 'ops')
+    await submit()
+    expect(postJson).toHaveBeenCalledExactlyOnceWith('/auth/group/add', {
+      group: { name: 'ops', description: '', priv: '', member: '', source_networks: '' },
+    })
+    expect(path()).toBe(list)
+  })
+
+  it('saves what was changed, the last member and privilege included', async () => {
+    const { path } = await openDrawer('a')
+    checkbox('priv', 'All pages').click()
+    checkbox('member', 'root').click()
+    await flushPromises()
+    await submit()
+    expect(vi.mocked(postJson).mock.calls[0]!.slice(1)).toEqual([
+      {
+        group: {
+          name: 'ops',
+          description: 'System Administrators',
+          priv: '',
+          member: '',
+          source_networks: '',
+        },
+      },
+      { uuid: 'a' },
+    ])
+    expect(path()).toBe(list)
+  })
+
+  it('shows rejected fields', async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: {
+        'group.name': 'Bad name.',
+        'group.priv': 'Bad privilege.',
+        'group.source_networks': 'Bad network.',
+      },
+    })
+    const { path } = await openDrawer('a')
+    await submit()
+    for (const [name, message] of [
+      ['name', 'Bad name.'],
+      ['source_networks', 'Bad network.'],
+    ] as const) {
+      expect(field(name).getAttribute('aria-invalid')).toBe('true')
+      expect(describedBy(field(name))).toContain(message)
+    }
+    expect(checkbox('priv', 'All pages').getAttribute('aria-invalid')).toBe('true')
+    expect(describedBy(field('priv'))).toContain('Bad privilege.')
+    expect(path()).toBe(`${list}/edit/a`)
+  })
+
+  it('does not save while a source network is not an address', async () => {
+    await openDrawer('a')
+    await type('source_networks', '10.0.0.999')
+    button('Save')!.focus()
+    await submit()
+    expect(postJson).not.toHaveBeenCalled()
+    expect(describedBy(field('source_networks'))).toContain('Invalid IP address')
+    expect(document.activeElement).toBe(field('source_networks'))
+  })
+
+  it('says that a system group cannot be removed', async () => {
+    vi.mocked(getJson).mockResolvedValue(systemGroup)
+    await openDrawer('a')
+    const remove = button('Remove group')!
+    expect(remove.hasAttribute('disabled')).toBe(true)
+    expect($('.offcanvas')?.textContent).toContain(
+      'This group is defined by the system and cannot be removed.'
+    )
+    remove.click()
+    await flushPromises()
+    expect($('.popover')).toBeNull()
+  })
+
+  it('removes a group only after a confirmation, then closes', async () => {
+    vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
+    const { path } = await openDrawer('a')
+    await type('name', 'edited')
+    button('Remove group')!.click()
+    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
+    expect(text($('.popover strong'))).toBe('Remove "ops"?')
+    expect($('.popover')!.textContent).toContain(
+      'Its members lose the privileges they have through it. This action is not reversible.'
+    )
+    expect(postJson).not.toHaveBeenCalled()
+
+    button('Proceed')!.click()
+    await flushPromises()
+    expect(postJson).toHaveBeenCalledExactlyOnceWith('/auth/group/del/{uuids}', {}, { uuids: 'a' })
+    expect(path()).toBe(list)
+  })
+
+  it('stays open and says why when the group cannot be removed', async () => {
+    vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
+    const { path } = await openDrawer('a')
+    button('Remove group')!.click()
+    await vi.waitFor(() => expect(button('Proceed')).toBeDefined())
+    button('Proceed')!.click()
+    await flushPromises()
+    expect(text($('.settings-card [role="alert"]'))).toBe('Could not remove group "ops".')
+    expect(path()).toBe(`${list}/edit/a`)
+  })
+})

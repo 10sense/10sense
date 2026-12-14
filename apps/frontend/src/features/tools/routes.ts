@@ -1,0 +1,27 @@
+import type { RouteComponent, RouteRecordRaw } from 'vue-router'
+
+const traceRoute = () => import('./views/TraceRouteView.vue')
+const ping = () => import('./views/PingView.vue')
+
+/**
+ * Ping and trace-route records for a host section. `base` is the path prefix
+ * (without a leading slash) and `section` the section navigation component,
+ * which the host feature owns.
+ */
+export function toolRoutes(
+  base: string,
+  section: RouteComponent | (() => Promise<RouteComponent>)
+): RouteRecordRaw[] {
+  return [
+    {
+      path: `${base}/trace-route`,
+      name: 'RoutingTraceRoute',
+      components: { section, default: traceRoute },
+    },
+    {
+      path: `${base}/ping`,
+      name: 'RoutingPing',
+      components: { section, default: ping },
+    },
+  ]
+}

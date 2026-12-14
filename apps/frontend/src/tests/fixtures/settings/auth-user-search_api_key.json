@@ -1,0 +1,17 @@
+{
+  "total": 2,
+  "rowCount": 2,
+  "current": 1,
+  "rows": [
+    {
+      "username": "root",
+      "key": "REDACTED-KEY-1",
+      "id": "UkVEQUNURUQtS0VZLTE="
+    },
+    {
+      "username": "root",
+      "key": "REDACTED-KEY-2",
+      "id": "UkVEQUNURUQtS0VZLTI="
+    }
+  ]
+}

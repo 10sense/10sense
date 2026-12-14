@@ -1,0 +1,50 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  # Used by apps/multiadmin. Pinned: npm's `latest` tag is an 8.0 release candidate.
+  '@prisma/adapter-better-sqlite3': 7.10.1
+  '@prisma/client': 7.10.1
+  prisma: 7.10.1
+
+  '@eslint/js': 10.0.1
+  '@tsconfig/node24': 24.0.4
+  '@types/node': 24.12.3
+  '@formatjs/icu-messageformat-parser': ^3.5.0
+  '@vitejs/plugin-vue': 6.0.11
+  '@vue/test-utils': 2.6.0
+  '@vue/tsconfig': 0.8.1
+  '@vueuse/core': 15.1.0
+  bootstrap: 5.3.8
+  bootstrap-vue-next: 1.5.0
+  eslint: 10.3.0
+  eslint-plugin-vue: 10.12.1
+  globals: 17.6.0
+  i18next: 27.2.11
+  i18next-icu: 2.7.1
+  i18next-vue: 5.4.0
+  intl-messageformat: 12.2.1
+  jsdom: 28.1.0
+  pinia: 3.0.4
+  prettier: 3.8.3
+  typescript: 5.9.3
+  typescript-eslint: 8.59.2
+  vite: 6.4.6
+  vite-plugin-mkcert: 2.1.0
+  vite-plugin-vue-devtools: 8.2.1
+  vitest: 4.1.12
+  vue: 3.5.46
+  vue-tsc: 3.2.8
+  zod: ^4.6.7
+
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - better-sqlite3
+  - esbuild
+
+ignoredBuiltDependencies:
+  # postinstall only reports telemetry
+  - '@scarf/scarf'
+  # preinstall only checks the Node version
+  - prisma

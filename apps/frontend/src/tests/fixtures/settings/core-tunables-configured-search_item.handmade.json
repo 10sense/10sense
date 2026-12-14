@@ -1,0 +1,31 @@
+{
+  "rows": [
+    {
+      "uuid": "0add3c58db981d0d24d5d4ab322e3695",
+      "tunable": "vfs.read_max",
+      "value": "32",
+      "descr": "Cluster read-ahead max block count",
+      "default_value": "32",
+      "type": "w"
+    },
+    {
+      "uuid": "3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11",
+      "tunable": "net.inet.tcp.tso",
+      "value": "0",
+      "descr": "TCP Offload Engine",
+      "default_value": "1",
+      "type": "w"
+    },
+    {
+      "uuid": "9c1b7a52-84f3-4d6e-8d1f-2b6f0c9e7d22",
+      "tunable": "kern.randompid",
+      "value": "",
+      "descr": "Random PID modulus",
+      "default_value": "1",
+      "type": "w"
+    }
+  ],
+  "rowCount": 3,
+  "total": 3,
+  "current": 1
+}

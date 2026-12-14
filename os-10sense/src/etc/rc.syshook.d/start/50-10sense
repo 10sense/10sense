@@ -1,0 +1,8 @@
+#!/bin/sh
+
+# os-10sense: at the end of boot, after rc.bootup has written the web GUI's
+# lighttpd.conf and started it, remove the 10sense overlay again if lighttpd
+# rejects the configuration with it (after a core or lighttpd update, say),
+# so the web GUI comes back with the legacy pages.
+
+exec /usr/local/opnsense/scripts/OPNsense/Tensense/webgui.sh check

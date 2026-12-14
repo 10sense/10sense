@@ -1,0 +1,617 @@
+{
+  "total": 61,
+  "rowCount": 9999,
+  "current": 1,
+  "rows": [
+    {
+      "#": "92b5447b7a3ee592ac99cfa4a6bd0473",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "scratch_buffers_count",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "queued",
+      "Number": "3"
+    },
+    {
+      "#": "62be7e881e7e52c9a62ceae5bccb3add",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "truncated_count",
+      "Number": "0"
+    },
+    {
+      "#": "dc8625141d1619c991279c10b3c514f6",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_ntpd",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "259"
+    },
+    {
+      "#": "6e7c40f983189f21b3978a2286606199",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_portalauth",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "ecff4e4c980c1b844f0c1bd2aa960372",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_config_changed_event",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "55"
+    },
+    {
+      "#": "211e4c12b9a48a8e7b9f586abc716cf7",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "internal_source",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "dropped",
+      "Number": "0"
+    },
+    {
+      "#": "cadc796840901034b284c9533d3a1c8a",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "internal_source",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "280"
+    },
+    {
+      "#": "bb0c86888c8979d6625d1a6822983aa0",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "internal_source",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "queued",
+      "Number": "0"
+    },
+    {
+      "#": "f7da89d2dbf4b3a65238616d94274a1c",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "processed",
+      "Number": "55"
+    },
+    {
+      "#": "87176dcd06bb91aff6d52b5ba6bc4e58",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_dnsmasq",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "227"
+    },
+    {
+      "#": "a9f80a1b7a5c2f369f0cc49efda8d36b",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_firewall",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "f95716ff55acb7b8dc82a2d0d3d397a5",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "sdata_updates",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "2c49caad266e173e131d3214ffd76573",
+      "Description": "",
+      "SourceName": "center",
+      "SourceId": "",
+      "SourceInstance": "received",
+      "State": "a",
+      "Type": "processed",
+      "Number": "386746"
+    },
+    {
+      "#": "be675eb6b275b773ecd701679aaa5ed8",
+      "Description": "",
+      "SourceName": "center",
+      "SourceId": "",
+      "SourceInstance": "queued",
+      "State": "a",
+      "Type": "processed",
+      "Number": "494675"
+    },
+    {
+      "#": "27d7d4d74c7299a5c726ff7e61a0165f",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_wireguard",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "32"
+    },
+    {
+      "#": "2b6d6b683585e4b73338d351b57d04aa",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_lockout_auth",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "116626"
+    },
+    {
+      "#": "5e45b9afa86c77d39f21b1e51eb2fa74",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "eps_last_1h",
+      "Number": "0"
+    },
+    {
+      "#": "20c3c130509a149c258e762b37b600ca",
+      "Description": "",
+      "SourceName": "source",
+      "SourceId": "s_all",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "386746"
+    },
+    {
+      "#": "59f2c40c27f339008b4fe8b50003e827",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_resolver",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "26"
+    },
+    {
+      "#": "5d6c8118bb5a31240dcce95a803011f7",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "processed",
+      "Number": "116626"
+    },
+    {
+      "#": "b48fa9618b8be80517a332a550e642f6",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "truncated_count",
+      "Number": "0"
+    },
+    {
+      "#": "82bc2931231f35062426e4421bc99b69",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "msg_size_max",
+      "Number": "121"
+    },
+    {
+      "#": "77c9675ac7e466c6e07ba338f26607cb",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "msg_size_avg",
+      "Number": "109"
+    },
+    {
+      "#": "773674fd494e32df1645909afa8d6798",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_kea",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "7133d71b28df3b62c5a06d5aed52bf9d",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "msg_size_max",
+      "Number": "311"
+    },
+    {
+      "#": "9382be811ed1cfa4be5929d5690b47b0",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_gateways",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "136907"
+    },
+    {
+      "#": "fffab662937e521071e20534ea75320f",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "eps_last_24h",
+      "Number": "1"
+    },
+    {
+      "#": "82f3877beb9ccf34ddb64388c954e865",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "msg_clones",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "8895136"
+    },
+    {
+      "#": "6c48bc57860b94e11d4dfaa65b9d93d7",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_suricata",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "53e3700b180484e74b29b62886dc37a7",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_routing",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "b92cec64bd65541f842d87bd1f1f9eb7",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "dropped",
+      "Number": "0"
+    },
+    {
+      "#": "be8fc8ecafae30330b39ddd2dd9be520",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "queued",
+      "Number": "0"
+    },
+    {
+      "#": "f2b0773417e6bcbdcf4b2be1b0b6904a",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "written",
+      "Number": "116626"
+    },
+    {
+      "#": "b2e8b6ba2064f0a606ba062bfd521f7c",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "msg_size_avg",
+      "Number": "120"
+    },
+    {
+      "#": "8d5af5bd03c87e77ac496d5a656aa0b8",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_dhcrelay",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "5d84ed178f6e488d9d3e84df13d4506c",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_vpn",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "12ebb01683575115b00ff615e8844050",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_hostwatch",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "21"
+    },
+    {
+      "#": "e2e15e71514170731dd20257f086fe00",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "eps_last_1h",
+      "Number": "0"
+    },
+    {
+      "#": "8ffb5d3c77f4a3319a7e6aba5233d5bd",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "memory_usage",
+      "Number": "0"
+    },
+    {
+      "#": "5f545f135f3b6e273db48da4bd8d457a",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_filter",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "6070"
+    },
+    {
+      "#": "e4d1c86689d33e27c0f3cb0f37f5af21",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_configd",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "116759"
+    },
+    {
+      "#": "66d4af23ac12c650b774829e1ccfd327",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "truncated_bytes",
+      "Number": "0"
+    },
+    {
+      "#": "d7eb1467bdb80ea4d6ac81607f28da39",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_monit",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "6ecccf148625f658c4843d934f73cf76",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "eps_last_24h",
+      "Number": "0"
+    },
+    {
+      "#": "71cb33a95f53e14595144428087ebb67",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "eps_since_start",
+      "Number": "0"
+    },
+    {
+      "#": "f996fbd4e6804fe4445f256dab09fa20",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_pkg",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "75266169b9b83c4c3b3700790d0c9973",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "dropped",
+      "Number": "0"
+    },
+    {
+      "#": "6c19ac69953c1a6b81cc9e0e80a669d4",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "queued",
+      "Number": "0"
+    },
+    {
+      "#": "6dfeed92df7084077896d0b61f64db41",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "written",
+      "Number": "55"
+    },
+    {
+      "#": "9879908df05ceb54005c790b6230ac51",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "truncated_bytes",
+      "Number": "0"
+    },
+    {
+      "#": "350b841d97e9656e4dc79ad94eff7680",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_ipsec",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "88d4ff03f5ba22a061c24cfb6494dddc",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "scratch_buffers_bytes",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "queued",
+      "Number": "0"
+    },
+    {
+      "#": "6401ea4a735c58237ea8107fac7d8a67",
+      "Description": "",
+      "SourceName": "host-1.example.invalid",
+      "SourceId": "s_all#0",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "280"
+    },
+    {
+      "#": "c6df206208f7b9d653e4178f2e0dbcb7",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_config_changed_event#0",
+      "SourceInstance": "/usr/local/sbin/configctl -e -t 0.5 system event config_changed",
+      "State": "a",
+      "Type": "memory_usage",
+      "Number": "0"
+    },
+    {
+      "#": "0323536f9316b55c0072482143f99bb9",
+      "Description": "",
+      "SourceName": "dst.program",
+      "SourceId": "d_local_lockout_auth#0",
+      "SourceInstance": "/usr/local/opnsense/scripts/syslog/lockout_handler",
+      "State": "a",
+      "Type": "eps_since_start",
+      "Number": "0"
+    },
+    {
+      "#": "7f723c87e17c7589a1da99bca5e9cf29",
+      "Description": "",
+      "SourceName": "host-1.example.invalid",
+      "SourceId": "s_all#0",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "stamp",
+      "Number": "1796904717"
+    },
+    {
+      "#": "90a76a2e5df5c4068123fae6cc6fb432",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_openvpn",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "0"
+    },
+    {
+      "#": "de57497b7fa6569cf3191d35a367a819",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_audit",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "116628"
+    },
+    {
+      "#": "217eae77fb341a0d15b22f8634a5ecc9",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_lighttpd",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "2"
+    },
+    {
+      "#": "c1b370b1175fd5367339f0cb3d34f4a7",
+      "Description": "",
+      "SourceName": "global",
+      "SourceId": "payload_reallocs",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "912"
+    },
+    {
+      "#": "0938e6206805e5c0abe79d5da98b1cce",
+      "Description": "",
+      "SourceName": "destination",
+      "SourceId": "d_local_system",
+      "SourceInstance": "",
+      "State": "a",
+      "Type": "processed",
+      "Number": "1063"
+    }
+  ]
+}

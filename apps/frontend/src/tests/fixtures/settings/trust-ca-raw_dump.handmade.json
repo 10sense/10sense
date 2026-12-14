@@ -1,0 +1,5 @@
+{
+  "stdout": "Certificate:\n    Data:\n        Version: 3 (0x2)\n        Issuer: C=NL, ST=Sample, L=Sample, O=Example, CN=Lab CA\n        Subject: C=NL, ST=Sample, L=Sample, O=Example, CN=Lab CA\n(sample openssl output)\n",
+  "stderr": "",
+  "exit_status": 0
+}

@@ -1,0 +1,11 @@
+{
+  "firmware": {
+    "mirror": "",
+    "flavour": "",
+    "plugins": "",
+    "type": "",
+    "subscription": "",
+    "reboot": "0",
+    "aux": "0"
+  }
+}

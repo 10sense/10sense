@@ -1,0 +1,39 @@
+{
+  "families": {
+    "business": "Business",
+    "": "Community",
+    "devel": "Development"
+  },
+  "families_has_subscription": ["business"],
+  "flavours": {
+    "": "(default)"
+  },
+  "flavours_has_subscription": [""],
+  "mirrors": {
+    "": "(default)",
+    "https://mirrors.dotsrc.org/opnsense": "Aalborg University (HTTPS, Aalborg, DK)",
+    "https://opnsense.aivian.org": "Aivian (HTTPS, Shaoxing, CN)",
+    "https://opnsense-update.deciso.com": "Deciso (HTTPS, Commercial)",
+    "https://nl.opnsense-update.deciso.com": "Deciso (HTTPS, NL, Commercial)",
+    "https://us-east.opnsense-update.deciso.com": "Deciso (HTTPS, US, Commercial)",
+    "https://opnsense.c0urier.net": "c0urier.net (HTTPS, Horsens, DK)",
+    "https://mirror.cloudfence.com.br/opnsense": "Cloudfence (HTTPS, Sao Paulo, Brazil)",
+    "https://opnsense-mirror.hiho.ch": "HiHo (HTTPS, Zurich, CH)",
+    "https://mirror-opnsense.serverbase.ch": "ServerBase AG (HTTPS, Zurich, CH)",
+    "https://mirror.ams1.nl.leaseweb.net/opnsense": "LeaseWeb (HTTPS, Amsterdam, NL)",
+    "https://mirror.fra10.de.leaseweb.net/opnsense": "LeaseWeb (HTTPS, Frankfurt, DE)",
+    "https://mirror.sfo12.us.leaseweb.net/opnsense": "LeaseWeb (HTTPS, San Francisco, US)",
+    "https://mirror.wdc1.us.leaseweb.net/opnsense": "LeaseWeb (HTTPS, Washington, D.C., US)",
+    "http://quantum-mirror.hu/mirrors/pub/opnsense": "Quantum Mirror (HTTP, Hungary, HU)",
+    "http://mirror.marwan.ma/opnsense/": "MARWAN (HTTP, Rabat, MA)",
+    "https://mirrors.nycbug.org/pub/opnsense": "NYC*BUG (HTTPS, New York, US)",
+    "https://pkg.opnsense.org": "OPNsense (HTTPS, Amsterdam, NL)",
+    "https://www.mirrorservice.org/sites/opnsense.org": "University of Kent (HTTPS, Kent, GB)",
+    "http://mirror.venturasystems.tech/opnsense": "Ventura Systems (HTTP, Medellin, CO)"
+  },
+  "mirrors_has_subscription": [
+    "https://opnsense-update.deciso.com",
+    "https://nl.opnsense-update.deciso.com",
+    "https://us-east.opnsense-update.deciso.com"
+  ]
+}

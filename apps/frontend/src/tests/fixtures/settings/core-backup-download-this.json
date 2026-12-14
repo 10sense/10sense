@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/octet-stream",
+    "content-length": "67521",
+    "pragma": "no-cache",
+    "expires": "0",
+    "content-disposition": "attachment; filename=config-host.example.invalid-1700000000.xml"
+  }
+}

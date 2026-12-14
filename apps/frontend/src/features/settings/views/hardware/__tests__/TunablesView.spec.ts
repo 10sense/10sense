@@ -1,0 +1,126 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { createBootstrap } from 'bootstrap-vue-next'
+import { postJson, postSearch } from '@/lib/api'
+import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
+import { useTunablesStore } from '../../../stores/hardware/tunables'
+import TunablesView from '../TunablesView.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+
+enableAutoUnmount(afterEach)
+
+const list = '/settings/hardware/tunables'
+const configuredId = '3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11'
+const defaultId = '0add3c58db981d0d24d5d4ab322e3695'
+
+beforeEach(() => {
+  vi.mocked(postSearch).mockReset().mockResolvedValue(rows)
+  vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
+})
+
+async function mountView(path = list) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: `${list}/edit/:id`, component: TunablesView },
+      { path: '/:p(.*)*', component: TunablesView },
+    ],
+  })
+  await router.push(path)
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const wrapper = mount(TunablesView, {
+    attachTo: document.body,
+    global: { plugins: [pinia, router, createBootstrap()] },
+  })
+  await flushPromises()
+  const button = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)
+  return { wrapper, router, button, store: useTunablesStore() }
+}
+
+describe('TunablesView', () => {
+  it('shows the tunables in a table with a caption and header cells', async () => {
+    const { wrapper } = await mountView()
+    const table = wrapper.get('table')
+    expect(table.get('caption').text()).toBe('Tunables')
+    expect(table.findAll('thead th').map((th) => [th.text(), th.attributes('scope')])).toEqual([
+      ['Tunable', 'col'],
+      ['Value', 'col'],
+      ['Description', 'col'],
+    ])
+    expect(
+      table
+        .findAll('tbody tr')
+        .map((tr) => tr.findAll('th, td').map((cell) => cell.text().replace(/\s+/g, ' ')))
+    ).toEqual([
+      ['kern.randompid', '1', 'Random PID modulus'],
+      ['net.inet.tcp.tso', '0', 'TCP Offload Engine'],
+      ['vfs.read_max System default', '32', 'Cluster read-ahead max block count'],
+    ])
+    expect(table.findAll('tbody th').every((th) => th.attributes('scope') === 'row')).toBe(true)
+  })
+
+  it('links configured tunables and system defaults to their drawers', async () => {
+    const { wrapper } = await mountView()
+    expect(wrapper.findAll('tbody a').map((a) => a.attributes('href'))).toEqual([
+      `${list}/edit/9c1b7a52-84f3-4d6e-8d1f-2b6f0c9e7d22`,
+      `${list}/edit/${configuredId}`,
+      `${list}/edit/${defaultId}`,
+    ])
+  })
+
+  it('fades the system defaults, and marks them with an icon and a text', async () => {
+    const { wrapper } = await mountView()
+    const trs = wrapper.findAll('tbody tr')
+    expect(trs.map((tr) => tr.classes('is-faded'))).toEqual([false, false, true])
+    expect(trs.map((tr) => tr.find('th svg[aria-hidden=true]').exists())).toEqual([
+      false,
+      false,
+      true,
+    ])
+  })
+
+  it('marks the row of the open drawer', async () => {
+    const { wrapper } = await mountView(`${list}/edit/${configuredId}`)
+    expect(wrapper.get('tr[aria-current]').text()).toContain('net.inet.tcp.tso')
+  })
+
+  it('links a tunable without a name all the same', async () => {
+    vi.mocked(postSearch).mockResolvedValue({ rows: [{ ...rows.rows[0], tunable: '' }] })
+    const { wrapper } = await mountView()
+    expect(wrapper.get('tbody a').text()).toBe('–')
+  })
+
+  it('has "Add tunable", and no Save', async () => {
+    const { wrapper, button } = await mountView()
+    const links = wrapper.findAll('a').filter((a) => a.text() === 'Add tunable')
+    expect(links.map((a) => a.attributes('href'))).toEqual([`${list}/create`])
+    expect(button('Save')).toBeUndefined()
+  })
+
+  it('shows that changes are pending until they are applied', async () => {
+    const { button, store } = await mountView()
+    expect(button('Apply changes')).toBeUndefined()
+
+    store.apply.mark()
+    await flushPromises()
+    await button('Apply changes')!.trigger('click')
+    await flushPromises()
+    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/tunables/reconfigure')
+    expect(button('Apply changes')).toBeUndefined()
+  })
+
+  it('says why the list could not be loaded, and loads it again on Retry', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
+    const { wrapper, button } = await mountView()
+    expect(wrapper.get('[role=alert]').text()).toContain('Could not load the tunables.')
+    expect(wrapper.text()).not.toContain('No tunables.')
+
+    await button('Retry')!.trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
+  })
+})

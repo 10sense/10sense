@@ -1,0 +1,33 @@
+{
+  "total": 7,
+  "rowCount": 7,
+  "current": 1,
+  "rows": [
+    { "name": "unbound", "description": "Unbound DNS", "status": true, "uid": "unbound" },
+    { "name": "kea", "description": "Kea DHCP", "status": false, "uid": "kea" },
+    {
+      "name": "openvpn",
+      "description": "OpenVPN server",
+      "id": "1",
+      "status": true,
+      "uid": "openvpn_1"
+    },
+    {
+      "name": "openvpn",
+      "description": "Road &amp; Warrior",
+      "id": "2",
+      "status": false,
+      "uid": "openvpn_2"
+    },
+    { "name": "pf", "description": "Packet Filter", "status": true, "nocheck": true, "uid": "pf" },
+    {
+      "name": "dpinger",
+      "description": "Gateway Watcher",
+      "id": ":watcher:",
+      "status": true,
+      "locked": true,
+      "uid": "dpinger_:watcher:"
+    },
+    { "name": "webgui", "description": "Web GUI", "status": true, "locked": true, "uid": "webgui" }
+  ]
+}

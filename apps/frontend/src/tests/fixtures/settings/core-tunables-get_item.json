@@ -1,0 +1,9 @@
+{
+  "sysctl": {
+    "tunable": "net.inet.tcp.drop_synfin",
+    "value": "1",
+    "descr": "Drop TCP packets with SYN+FIN set",
+    "default_value": "1",
+    "type": "w"
+  }
+}

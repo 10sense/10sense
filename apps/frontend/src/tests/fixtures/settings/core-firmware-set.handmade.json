@@ -1,0 +1,7 @@
+{
+  "status": "failure",
+  "status_msg": [
+    "A valid subscription is required for this firmware mirror",
+    "Unable to set invalid firmware release type"
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "metadata": {
+    "system": {
+      "status": "ERROR",
+      "message": "No pending messages",
+      "title": "System"
+    },
+    "translations": {
+      "dialogTitle": "System Status",
+      "dialogCloseButton": "Close"
+    },
+    "subsystems": []
+  },
+  "subsystems": {
+    "rootlock": {
+      "title": "Root lock",
+      "statusCode": -1,
+      "message": "Strict security mode disabled, but requires \"/var/run/www_non_root\" to be removed manually from disk. Refusing to run as root in the meantime.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "ERROR"
+    },
+    "diskspace": {
+      "title": "Disk Space",
+      "statusCode": -1,
+      "message": "Disk space on the root filesystem is critically full (18G or 96% used, 802M available). Please consider cleaning up or expanding storage.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": false,
+      "priority": 5,
+      "status": "ERROR"
+    },
+    "crashreporter": {
+      "title": "Crash Reporter",
+      "statusCode": -1,
+      "message": "An issue was detected and can be reviewed using the firmware crash reporter.",
+      "location": "/crash_reporter.php",
+      "timestamp": 1797110400,
+      "persistent": false,
+      "isBanner": false,
+      "priority": 10,
+      "status": "ERROR",
+      "age": "2 hours ago"
+    },
+    "firewall": {
+      "title": "Firewall",
+      "statusCode": -1,
+      "message": "There were error(s) loading the rules: /tmp/rules.debug:112: syntax error - The line in question reads [112]: pass in quick on vtnet1 proto tcp from <missing_alias> to any port 443 keep state\n",
+      "location": "/ui/diagnostics/log/core/firewall",
+      "timestamp": 1797117660,
+      "persistent": false,
+      "isBanner": false,
+      "priority": 20,
+      "status": "ERROR",
+      "age": "4 minutes ago"
+    },
+    "systembooting": {
+      "title": "System Booting",
+      "statusCode": 0,
+      "message": "The system is currently booting. Not all services have been started yet.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 1,
+      "status": "WARNING"
+    },
+    "captiveportal": {
+      "title": "Captive Portal IPv6 support",
+      "statusCode": 0,
+      "message": "The host discovery service is disabled, which is required for Captive Portal IPv6 compatibility. You can enable it under Interfaces -> Neighbors -> Automatic Discovery.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "WARNING"
+    },
+    "hostdiscovery": {
+      "title": "Host discovery status",
+      "statusCode": 0,
+      "message": "Host discovery service is disabled, the hosts currently known by this firewall are fetched via ARP and NDP",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "WARNING"
+    },
+    "unboundblocklist": {
+      "title": "Incompatible blocklist",
+      "statusCode": 0,
+      "message": "The Unbound blocklist has an incompatible format. Please manually re-apply the blocklist settings.",
+      "location": "/ui/unbound/dnsbl/index#blocklists",
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": false,
+      "priority": 2,
+      "status": "WARNING"
+    },
+    "configdproxyoverride": {
+      "title": "Configd proxy configured",
+      "statusCode": 1,
+      "message": "The configd environment contains custom proxy settings, these may interfere with the settings configured here.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "dnsmasqoverride": {
+      "title": "Configuration override",
+      "statusCode": 1,
+      "message": "The configuration contains manual overwrites, these may interfere with the settings configured here.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "idsoverride": {
+      "title": "IDS config override",
+      "statusCode": 1,
+      "message": "The configuration contains manual overwrites, these may interfere with the settings configured here.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "ipsecoverride": {
+      "title": "Configuration override",
+      "statusCode": 1,
+      "message": "The configuration contains manual overwrites, these may interfere with the settings configured here.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "livemedia": {
+      "title": "Live Media",
+      "statusCode": 1,
+      "message": "You are currently running in live media mode. A reboot will reset the configuration. SSH remote login is enabled for the users \"root\" and \"installer\" using the same password.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "monitoverride": {
+      "title": "Configuration override",
+      "statusCode": 1,
+      "message": "The configuration contains manual overwrites, these may interfere with the settings configured here.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "opensshoverride": {
+      "title": "OpenSSH config override",
+      "statusCode": 1,
+      "message": "The OpenSSH GUI configuration may be overridden by currently provided files on the disk.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "resolvconfoverride": {
+      "title": "/etc/resolv.conf override",
+      "statusCode": 1,
+      "message": "The system may use custom content in /etc/resolv.conf to provide DNS resolution.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "unboundoverride": {
+      "title": "Configuration override",
+      "statusCode": 1,
+      "message": "The configuration contains manual overwrites, these may interfere with the settings configured here.",
+      "location": null,
+      "timestamp": null,
+      "persistent": true,
+      "isBanner": true,
+      "priority": 2,
+      "status": "NOTICE"
+    },
+    "ipsecikev1": {
+      "title": "IPsec IKEv1 deprecation",
+      "statusCode": 1,
+      "message": "One or more enabled IPsec connections allow IKEv1, which is deprecated and will be removed in a future release. Please consider switching to IKEv2.",
+      "location": null,
+      "timestamp": null,
+      "persistent": false,
+      "isBanner": true,
+      "priority": 3,
+      "status": "NOTICE"
+    }
+  }
+}
