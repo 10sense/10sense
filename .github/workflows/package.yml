@@ -135,6 +135,12 @@ jobs:
             test -x /usr/local/etc/rc.syshook.d/start/50-10sense
             test -f /usr/local/etc/pkg/repos/10sense.conf
             test -f /usr/local/etc/pkg/fingerprints/10sense/trusted/10sense.github.io
+            echo ">>> Checking that the package does not own the pkg repository"
+            # pkg deletes a package's own files on removal; the repository has to stay.
+            if pkg info -l os-10sense | grep -E '/etc/pkg/(repos|fingerprints)/'; then
+              echo "os-10sense owns its pkg repository files, pkg delete would remove them" >&2
+              exit 1
+            fi
             echo ">>> Checking for group- or other-writable installed files"
             writable=$(find /usr/local/opnsense/mvc/app/controllers/OPNsense/Tensense \
               /usr/local/opnsense/scripts/OPNsense/Tensense \
@@ -159,6 +165,9 @@ jobs:
               echo "$left" >&2
               exit 1
             fi
+            echo ">>> Checking that the pkg repository is kept"
+            test -f /usr/local/etc/pkg/repos/10sense.conf
+            test -f /usr/local/etc/pkg/fingerprints/10sense/trusted/10sense.github.io
             echo ">>> Install test passed"
       - name: Collect the package
         run: |

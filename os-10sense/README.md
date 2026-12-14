@@ -186,9 +186,13 @@ pkg add https://10sense.github.io/pkg/All/os-10sense-<version>.pkg
 /usr/local/opnsense/scripts/firmware/register.php install os-10sense
 ```
 
-`register.php` adds it to the configured plugins, as the Plugins tab does. The package installs the repository (`/usr/local/etc/pkg/repos/10sense.conf`) and the fingerprint of its signing key (`/usr/local/etc/pkg/fingerprints/10sense/`). From then on, System: Firmware updates it with the rest of the system, and the Plugins tab lists it. While 10sense.github.io/pkg is unreachable, the firmware update check fails, as it does for any other repository.
+`register.php` adds it to the configured plugins, as the Plugins tab does. Its install script puts the repository (`/usr/local/etc/pkg/repos/10sense.conf`) and the fingerprint of its signing key (`/usr/local/etc/pkg/fingerprints/10sense/`) in place, from copies in `/usr/local/opnsense/scripts/OPNsense/Tensense/pkg/`, on every install and upgrade. They are not files of the package, so removing it leaves them. From then on, System: Firmware updates it with the rest of the system, and the Plugins tab lists it. While 10sense.github.io/pkg is unreachable, the firmware update check fails, as it does for any other repository.
 
-Removing it (`pkg delete os-10sense`, or the Plugins tab) switches the GUI back first, and also removes the repository and the fingerprint.
+Removing it (`pkg delete os-10sense`, or the Plugins tab) switches the GUI back first. The repository and the fingerprint stay, so the Plugins tab still lists os-10sense and can install it again. To stop trusting the repository as well:
+
+```sh
+rm -r /usr/local/etc/pkg/repos/10sense.conf /usr/local/etc/pkg/fingerprints/10sense /var/db/pkg/repos/10sense
+```
 
 ## Release
 
