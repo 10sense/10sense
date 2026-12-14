@@ -16,6 +16,8 @@
     "source=10sense-gh,target=/home/node/.config/gh,type=volume",
     "source=10sense-mkcert,target=/home/node/.vite-plugin-mkcert,type=volume",
     "source=10sense-pnpm-store,target=/home/node/.pnpm-store,type=volume",
+    // The VM user's Claude Code settings, layered over the volume above. Read-only so the container can't change the VM's copy.
+    "source=/home/user/.claude/settings.json,target=/home/node/.claude/settings.json,type=bind,readonly",
     // The Docker host's trusted CAs, including the private one that signs the firewall's certificate.
     "source=/etc/ssl/certs/ca-certificates.crt,target=/etc/ssl/certs/host-ca.crt,type=bind,readonly"
   ],
