@@ -6733,7 +6733,7 @@
         "fields": {
           "authmode": {
             "help": "Select one or more authentication servers to validate user credentials against. Multiple servers can make sense with remote authentication methods to provide a fallback during connectivity issues. When nothing is specified the default of \"Local Database\" is used.",
-            "label": "Server"
+            "label": "Authentication servers"
           },
           "noroot": {
             "help": "Make security stricter by running the web GUI as a non-root user. Requires a reboot to fully enforce file permissions.",
@@ -6741,7 +6741,7 @@
           },
           "sudo_allow_wheel": {
             "help": "Permit sudo usage for administrators with shell access.",
-            "label": "Sudo"
+            "label": "Allow sudo for administrators"
           },
           "user_allow_gen_token": {
             "help": "Permit users to generate their own OTP seed on the password page of OPNsense's own web GUI.",
@@ -7717,7 +7717,7 @@
           },
           "thermal_hardware": {
             "help": "If you have a supported CPU, selecting a thermal sensor will load the appropriate driver to read its temperature. Setting this to 'None' will attempt to read the temperature from an ACPI-compliant motherboard sensor instead, if one is present.\nIf you do not have a supported thermal sensor chip in your system, this option will have no effect. To unload the selected module, set this option to 'none' and then reboot.",
-            "label": "Hardware"
+            "label": "Thermal sensor"
           }
         },
         "sections": {
@@ -7853,11 +7853,11 @@
           },
           "synchronizetoip": {
             "help": "Enter the IP address of the firewall to which the selected configuration sections should be synchronized. This should be empty on the backup machine. When an IP address is offered, both web GUI configurations should be equal (port and protocol).",
-            "label": "Synchronize config"
+            "label": "Synchronize config to"
           },
           "syncitems": {
             "help": "Select the services that should be sent to the other host.",
-            "label": "Services"
+            "label": "Services to synchronize"
           },
           "username": {
             "help": "Enter the web GUI username of the system entered above for synchronizing your configuration.",
@@ -8261,7 +8261,7 @@
           },
           "loglighttpd": {
             "help": "If this is checked, errors from the web GUI will appear in the main system log.",
-            "label": "Server Log"
+            "label": "Log web GUI errors"
           },
           "session_timeout": {
             "help": "Time in minutes to expire idle management sessions. The default is 4 hours (240 minutes).",
