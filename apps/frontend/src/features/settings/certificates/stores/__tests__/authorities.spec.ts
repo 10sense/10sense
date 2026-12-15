@@ -319,6 +319,13 @@ describe('authority editor', () => {
 })
 
 describe('authority creator', () => {
+  it.each([[[]], [{}]])('fails to open when the firewall gives %j to start from', async (empty) => {
+    answers['/trust/ca/get'] = empty
+    await store.creator.open()
+    expect(store.creator.detail).toBeNull()
+    expect(store.creator.loadError).not.toBeNull()
+  })
+
   it('opens with the options and the defaults of the firewall', async () => {
     await store.creator.open()
 
