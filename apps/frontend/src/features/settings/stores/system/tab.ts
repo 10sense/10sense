@@ -79,6 +79,17 @@ export function systemTab<const F extends Fields>(
       Object.entries(form as Record<string, Value>).map(([name, value]) => [name, toWire(value)])
     )
 
+  /** The fields that differ from what the firewall holds, as `{ page: { tab: fields } }`. */
+  const changes = (wire: Record<string, string>) => ({
+    settings: {
+      [page]: {
+        [tab]: Object.fromEntries(
+          Object.entries(wire).filter(([name, value]) => value !== stored[name])
+        ),
+      },
+    },
+  })
+
   const state = reactive({
     missing: false,
     blank: {
@@ -122,16 +133,16 @@ export function systemTab<const F extends Fields>(
       },
       async write(form) {
         const wire = wireOf(form)
-        const changed = Object.fromEntries(
-          Object.entries(wire).filter(([name, value]) => value !== stored[name])
-        )
         const outcome = saveOutcome(
-          await postJson('/tensense/settings/set', { settings: { [page]: { [tab]: changed } } }),
+          await postJson('/tensense/settings/set', changes(wire)),
           `settings.${page}.${tab}`
         )
         if (outcome.saved) stored = wire
         return outcome
       },
+      // What a save would send, to the check that saves nothing and applies nothing.
+      verify: (form) => postJson('/tensense/settings/validate', changes(wireOf(form))),
+      prefix: `settings.${page}.${tab}`,
       reconfigure: () =>
         postJson('/tensense/settings/reconfigure', {}, undefined, { timeout: APPLY_TIMEOUT }),
     }),

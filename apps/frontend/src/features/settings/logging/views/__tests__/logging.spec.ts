@@ -141,12 +141,35 @@ describe('Logging / Local', () => {
     await open(loggingLocal)
     await click(field('Enable local logging'))
     await type(field('Maximum file size (MB)'), '10')
+    await vi.waitFor(() => expect((button('Save') as HTMLButtonElement).disabled).toBe(false))
     await click(button('Save'))
-    expect(vi.mocked(postJson).mock.calls[0]).toEqual([
+    expect(saves()[0]).toEqual([
       '/syslog/settings/set',
       { syslog: { general: { loglocal: '0', maxpreserve: '31', maxfilesize: '10' } } },
     ])
     expect(posts()).toEqual(['/syslog/settings/set', '/syslog/service/reconfigure'])
+  })
+
+  it('has the firewall check the settings as they are edited, and shows its message', async () => {
+    await open(loggingLocal)
+    const rejected = {
+      result: 'failed',
+      validations: { 'general.maxpreserve': ['Invalid integer value.'] },
+    }
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      isCheck(path) ? rejected : answers[path as string]
+    )
+    await type(field('Maximum preserved files'), '9')
+    await vi.waitFor(() =>
+      expect(description(field('Maximum preserved files'))).toContain('Invalid integer value.')
+    )
+    expect((button('Save') as HTMLButtonElement).disabled).toBe(true)
+    expect(vi.mocked(postJson)).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { general: { loglocal: '1', maxpreserve: '9', maxfilesize: '' } },
+      { module: 'syslog', controller: 'settings', path: 'general' }
+    )
+    expect(saves()).toEqual([])
   })
 
   it.each([
