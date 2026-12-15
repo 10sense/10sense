@@ -518,7 +518,7 @@ describe('plugin drawer', () => {
   it('says that the firewall has no details', async () => {
     vi.mocked(postJson).mockResolvedValue([])
     await open(`${LIST}/edit/os-frr`)
-    expect(drawer().textContent).toContain('Sorry, plugin details are currently not available.')
+    expect(drawer().textContent).toContain('Plugin details are not available.')
     expect(details()).toBeNull()
   })
 

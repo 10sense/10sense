@@ -107,7 +107,7 @@ describe('Updates / Status / update drawer', () => {
     expect(button('Update')).toBeDefined()
   })
 
-  it('lists the changes by kind, with N/A for a version that is not there', async () => {
+  it('lists the changes by kind, with None for a version that is not there', async () => {
     await open()
     expect(tables()).toEqual([
       {
@@ -117,7 +117,7 @@ describe('Updates / Status / update drawer', () => {
           ['opnsense', '26.7.7', '26.7.8'],
         ],
       },
-      { caption: 'New packages', rows: [['py313-babel', 'N/A', '2.19.0']] },
+      { caption: 'New packages', rows: [['py313-babel', 'None', '2.19.0']] },
     ])
     const headers = [...drawer().querySelectorAll('thead th')].slice(0, 3)
     expect(headers.map((th) => [th.textContent?.trim(), th.getAttribute('scope')])).toEqual([

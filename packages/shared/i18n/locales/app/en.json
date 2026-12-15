@@ -6878,7 +6878,7 @@
               }
             },
             "rrd": {
-              "label": "Do not backup RRD data"
+              "label": "Do not back up RRD data"
             }
           },
           "label": "Download configuration",
@@ -6940,7 +6940,7 @@
           "partial_warning": "Selecting specific restore areas during a configuration import may cause loss of configuration integrity due to external references not being restored. It is recommended to keep this set to the default unless you know what you are doing.",
           "result": {
             "area_restored": "The configuration area has been restored.",
-            "interface_mismatch": "Interfaces do not seem to match, please check the assignments now for missing devices.",
+            "interface_mismatch": "Interfaces do not seem to match. Please check the assignments now for missing devices.",
             "reboot_postponed": "Postponing reboot.",
             "rebooting": "The system is rebooting now. This may take one minute.",
             "restored": "The configuration has been restored.",
@@ -7525,11 +7525,11 @@
         },
         "fields": {
           "fetch_crls": {
-            "help": "Schedule an hourly job to download CRLs using the defined Distributionpoints in the CAs deployed in our trust store.",
+            "help": "Schedule an hourly job to download CRLs using the defined distribution points in the CAs deployed in the trust store.",
             "label": "Fetch certificate revocation lists"
           },
           "store_intermediate_certs": {
-            "help": "Allow local defined intermediate certificate authorities to be used in the local trust store. We advise to only store root certificates to prevent cross signed ones causing breakage when included but expired later in the chain.",
+            "help": "Allow locally defined intermediate certificate authorities to be used in the local trust store. We advise to only store root certificates to prevent cross-signed ones from causing breakage when included but expired later in the chain.",
             "label": "Store intermediate certificates"
           }
         },
@@ -7580,19 +7580,19 @@
         },
         "email": {
           "label": "Email",
-          "placeholder": "your@email.com"
+          "placeholder": "name@example.com"
         }
       },
       "messages": {
         "detected": "An issue was detected.",
-        "development": "Development deployment is configured so crash reports cannot be sent.",
+        "development": "Crash reports cannot be sent while the deployment type is Development.",
         "dismissed": "Please consider submitting a crash report if the error persists.",
         "none": "No issues were detected.",
         "submitted": "Thank you for submitting this crash report."
       },
       "question": "Would you like to submit this crash report to the developers?",
       "report_issue": "Report an issue",
-      "review": "Please double-check the following contents to ensure you are comfortable submitting the following information.",
+      "review": "Check the contents below before you submit them.",
       "sections": {
         "crash_reporter": "Crash reporter"
       },
@@ -8348,7 +8348,7 @@
           "placeholder": "Select a command"
         },
         "days": {
-          "help": "Enter the days of the month for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,20,28 or 1-28)",
+          "help": "Enter the days of the month the job runs. A comma-separated list, * (each) or a range also works (e.g. 1,20,28 or 1-28).",
           "label": "Day of the month"
         },
         "description": {
@@ -8360,15 +8360,15 @@
           "label": "Enabled"
         },
         "hours": {
-          "help": "Enter the hours for the job to act, can also be a comma-separated list, * (each) or a range (ex. 10,11,12 or 10-12)",
+          "help": "Enter the hours the job runs. A comma-separated list, * (each) or a range also works (e.g. 10,11,12 or 10-12).",
           "label": "Hours"
         },
         "minutes": {
-          "help": "Enter the minutes for the job to act, can also be a comma-separated list, * (each) or a range (ex. 10,20,30 or 10-30)",
+          "help": "Enter the minutes the job runs. A comma-separated list, * (each) or a range also works (e.g. 10,20,30 or 10-30).",
           "label": "Minutes"
         },
         "months": {
-          "help": "Enter the months for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,2,3 or 1-3)",
+          "help": "Enter the months the job runs. A comma-separated list, * (each) or a range also works (e.g. 1,2,3 or 1-3).",
           "label": "Months"
         },
         "parameters": {
@@ -8376,7 +8376,7 @@
           "label": "Parameters"
         },
         "weekdays": {
-          "help": "Enter the days of the week for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,2,3 or 1-3) 0 and 7 are Sunday.",
+          "help": "Enter the days of the week the job runs, 0 and 7 being Sunday. A comma-separated list, * (each) or a range also works (e.g. 1,2,3 or 1-3).",
           "label": "Days of the week"
         }
       },
@@ -8537,7 +8537,7 @@
           "errors": {
             "load": "Could not load the license."
           },
-          "none": "Sorry, the package does not have an associated license file.",
+          "none": "This package has no license file.",
           "output": "License text",
           "unavailable": "The license of a package with this name cannot be read."
         },
@@ -8585,7 +8585,7 @@
           "errors": {
             "load": "Could not load the plugin details."
           },
-          "none": "Sorry, plugin details are currently not available.",
+          "none": "Plugin details are not available.",
           "unavailable": "The details of a plugin with this name cannot be read."
         },
         "empty": "No plugins were found.",
@@ -8681,7 +8681,7 @@
         "sections": {
           "firmware": "Firmware settings"
         },
-        "usage": "In order to apply these settings a firmware update must be performed after save, which can include a reboot of the system."
+        "usage": "To apply these settings, run a firmware update after saving. It may reboot the system."
       },
       "status": {
         "actions": {
@@ -8713,14 +8713,14 @@
               "name": "Package name",
               "next": "New version"
             },
-            "none": "N/A"
+            "none": "None"
           },
           "counts": "{updated, plural, one {# package to update} other {# packages to update}}, {added, number} to install, {removed, number} to remove{reinstalled, plural, =0 {} other {, # to reinstall}}{downgraded, plural, =0 {} other {, # to downgrade}}.",
           "details": {
             "errors": {
               "load": "Could not load the package details."
             },
-            "none": "Sorry, package details are currently not available."
+            "none": "Package details are not available."
           },
           "download_size": "The total download size is {size}.",
           "empty": "The last check found nothing to install.",
