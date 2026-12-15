@@ -196,27 +196,27 @@ export const settingsRoutes: RouteRecordRaw[] = [
   ...tabRoutes({
     path: settingsPaths.certificatesAuthorities,
     titleKey: 'settings.certificates.document_titles.authorities',
-    view: () => import('./views/certificates/AuthoritiesView.vue'),
-    create: () => import('./components/certificates/AuthorityCreate.vue'),
-    edit: () => import('./components/certificates/AuthorityDetail.vue'),
+    view: () => import('./certificates/views/AuthoritiesView.vue'),
+    create: () => import('./certificates/components/AuthorityCreate.vue'),
+    edit: () => import('./certificates/components/AuthorityDetail.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.certificatesCertificates,
     titleKey: 'settings.certificates.document_titles.certificates',
-    view: () => import('./views/certificates/CertificatesView.vue'),
-    create: () => import('./components/certificates/CertificateCreate.vue'),
-    edit: () => import('./components/certificates/CertificateDetail.vue'),
+    view: () => import('./certificates/views/CertificatesView.vue'),
+    create: () => import('./certificates/components/CertificateCreate.vue'),
+    edit: () => import('./certificates/components/CertificateDetail.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.certificatesRevocation,
     titleKey: 'settings.certificates.document_titles.revocation',
-    view: () => import('./views/certificates/RevocationView.vue'),
-    edit: () => import('./components/certificates/RevocationDetail.vue'),
+    view: () => import('./certificates/views/RevocationView.vue'),
+    edit: () => import('./certificates/components/RevocationDetail.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.certificatesTrustStore,
     titleKey: 'settings.certificates.document_titles.trust_store',
-    view: () => import('./views/certificates/TrustStoreView.vue'),
+    view: () => import('./certificates/views/TrustStoreView.vue'),
   }),
 
   // Updates
