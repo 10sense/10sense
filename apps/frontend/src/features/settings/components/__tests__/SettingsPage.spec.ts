@@ -87,9 +87,9 @@ const newSlice = (verify?: (form: LogForm) => Promise<unknown>) =>
 const labels: Record<string, string> = { files: 'Preserved files', levels: 'Levels' }
 
 const components = {
-  // A generic component is not assignable to Component.
-  SettingsPage: SettingsPage as unknown as Component,
+  SettingsPage,
   SettingsCard,
+  // A generic component is not assignable to Component.
   SettingsForm: SettingsForm as unknown as Component,
   TextField,
   MultiSelectField: MultiSelectField as Component,

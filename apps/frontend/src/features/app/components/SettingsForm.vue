@@ -14,10 +14,11 @@ import SaveButton from './SaveButton.vue'
 import { keepFocus } from '../composables/keepFocus'
 
 /**
- * The form of a tab that saves; part of `SettingsPage`. Under the fields, next
- * to the Save button the user just pressed: the error summary, the "saved but
- * not applied" notice and Save. The fields are blocked while the form loads or
- * saves.
+ * The form of a tab that saves. A form tab puts it in the default slot of its
+ * page frame (`SettingsPage`, `ServicePage`, `TabbedPage` or `ReportingPage`).
+ * Under the fields, next to the Save button the user just pressed: the error
+ * summary, the "saved but not applied" notice and Save. The fields are blocked
+ * while the form loads or saves.
  */
 const props = defineProps<{
   form: SettingsFormSlice<Form, Options>

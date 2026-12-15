@@ -165,6 +165,13 @@ describe('privileges tab', () => {
     expect(wrapper.get('[role=status]').text()).toBe('')
   })
 
+  it('does not say that the filter matches nothing when the list could not be loaded', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
+    const wrapper = await open(LIST)
+    await wrapper.get('input[type=search]').setValue('dash')
+    expect(wrapper.get('main').text()).not.toContain('No privileges match the search.')
+  })
+
   it('shows why the list could not be loaded, and loads it again', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
     const wrapper = await open(LIST)

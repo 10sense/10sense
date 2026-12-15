@@ -264,6 +264,31 @@ describe('editorSlice', () => {
     )
   })
 
+  it('shows the message of a read-only field in the general error, not at a field', async () => {
+    const { editor } = makeEditor(
+      async () => ({ result: 'failed', validations: { 'thing.uid': 'Invalid.' } }),
+      { readonly: ['uid'] }
+    )
+    await editor.open('a')
+    expect(await editor.save({ name: 'x', uid: '1' } as Form)).toBe(false)
+    expect(editor.validations).toEqual({})
+    expect(rendered(editor.saveError)).toContain('uid')
+    expect(rendered(editor.saveError)).toContain('Invalid.')
+  })
+
+  it('does not let a live check hold Save for a read-only field', async () => {
+    const { editor } = makeEditor(async () => ({ result: 'saved' }), {
+      readonly: ['uid'],
+      verify: async () => ({
+        result: 'failed',
+        validations: { 'thing.uid': 'Invalid.', 'thing.name': 'Required.' },
+      }),
+    })
+    await editor.open('a')
+    const form = { name: '', uid: '1' } as Form
+    expect(await editor.verify?.(form)).toEqual({ name: 'Required.' })
+  })
+
   it('finishes a save that is answered when another record is open', async () => {
     const answer = deferred<unknown>()
     const { editor, saved } = makeEditor(() => answer.promise)

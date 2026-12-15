@@ -198,6 +198,10 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
     set advanced(value: boolean) {
       advanced.value = value
     },
+    /** The messages to show, by field. */
+    get errors() {
+      return record.errors.value
+    },
     /** A check fails: Save stays disabled. */
     get invalid() {
       return record.invalid.value

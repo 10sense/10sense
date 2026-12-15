@@ -187,6 +187,17 @@ describe('tunables editor', () => {
     )
   })
 
+  it('has the firewall check a system default as a new tunable: its id is no uuid', async () => {
+    vi.mocked(getJson).mockResolvedValue(defaultItem)
+    await store.editor.open(defaultId)
+    await store.editor.verify!({ ...store.editor.detail!.form, value: 'x y' })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { sysctl: expect.objectContaining({ tunable: 'net.inet.tcp.drop_synfin', value: 'x y' }) },
+      { module: 'core', controller: 'tunables', path: 'item' }
+    )
+  })
+
   it('says why a tunable could not be loaded', async () => {
     vi.mocked(getJson).mockRejectedValue(forbidden())
     await store.editor.open(configuredId)

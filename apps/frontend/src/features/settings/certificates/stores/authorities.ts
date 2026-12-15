@@ -16,7 +16,7 @@ import type { ModelForm } from '@/lib/modelSchema'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { authorityModel, newAuthorityModel } from '../models'
-import { epochOf, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
+import { epochOf, isNode, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
 
 /** What the issuer column says about a row. */
 export type AuthorityIssuer =
@@ -187,7 +187,9 @@ export const useAuthoritiesStore = defineStore('settings/authorities', () => {
     node: 'ca',
     async get() {
       const answer = (await getJson('/trust/ca/get')) as { ca?: { action?: OptionList } }
-      return { ca: { ...answer.ca, action: onlyMethods(answer.ca?.action, authorityMethods) } }
+      // An empty answer is a failed load, not a record with nothing in it.
+      if (!isNode(answer.ca)) throw new Error('The firewall gave no authority to start from.')
+      return { ca: { ...answer.ca, action: onlyMethods(answer.ca.action, authorityMethods) } }
     },
     initial: (form) => ({ ...form, action: isMethod(form.action) ? form.action : 'internal' }),
     set: (_id, body, form) => postJson('/trust/ca/add', { ca: wireOf(form) }, undefined, SLOW),
