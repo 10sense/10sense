@@ -100,7 +100,8 @@ jobs:
   # A separate publisher repo owns the signed pkg catalog and its Pages site.
   # This job replaces that repo's `packages` branch with one commit holding the
   # five newest versions under releases/v<version>/ (the package and its
-  # SHA256SUMS) plus the packages-pushed.yml workflow, using a deploy key that
+  # SHA256SUMS), release.json naming the version being released, and the
+  # packages-pushed.yml workflow, using a deploy key that
   # can write to that repo only. The push starts packages-pushed.yml there,
   # which starts the publisher on main; the publisher signs and deploys.
   # Without the PUBLISHER_REPO variable the job is skipped.
@@ -176,6 +177,15 @@ jobs:
             [ "$old" = "v$VERSION" ] && continue
             rm -rf "${stage:?}/releases/$old"
           done
+
+          # The release this push publishes. The publisher renders it on its
+          # install page and serves it at the fixed download URL; the branch
+          # holds several versions, so it cannot tell which one is current.
+          # VERSION is a plain dotted number (checked in the version job), so
+          # it needs no JSON escaping.
+          printf '{"version": "%s", "tag": "v%s", "source": "%s@%s"}\n' \
+            "$VERSION" "$VERSION" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > "$stage/release.json"
+
 
           # The workflow that starts the publisher lives on the branch too,
           # copied from main so that main stays its only source.
