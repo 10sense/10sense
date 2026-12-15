@@ -112,7 +112,7 @@ describe('UserDetail', () => {
     expect(cards('basic')).toEqual(['User', 'Membership', 'Danger zone'])
     expect(cards('otp')).toEqual(['One-time password'])
     expect(cards('ssh')).toEqual(['Secure Shell'])
-    expect(byId('user-tab-basic').textContent).toContain('Defined By')
+    expect(byId('user-tab-basic').textContent).toContain('Defined by')
     expect(byId('user-tab-basic').textContent).toContain('2000')
     expect(button('Save')).toBeDefined()
   })
@@ -129,7 +129,7 @@ describe('UserDetail', () => {
     expect(document.querySelector('.offcanvas-title')?.textContent).toBe('Add user')
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH'])
     expect(cards('basic')).toEqual(['User', 'Membership'])
-    expect(byId('user-tab-basic').textContent).not.toContain('Defined By')
+    expect(byId('user-tab-basic').textContent).not.toContain('Defined by')
     await type('name', 'bob')
     await submit()
     expect(postJson).toHaveBeenCalledWith('/auth/user/add', expect.anything())
@@ -142,16 +142,16 @@ describe('UserDetail', () => {
       disabled: 'Disabled',
       name: 'Username',
       password: 'Password',
-      scrambled_password: 'Scrambled Password',
+      scrambled_password: 'Scrambled password',
       descr: 'Full name',
-      email: 'E-mail',
+      email: 'Email',
       comment: 'Comment',
       landing_page: 'Preferred landing page',
       language: 'Language',
       shell: 'Login shell',
       expires: 'Expiration date',
       otp_seed: 'OTP seed',
-      authorizedkeys: 'Authorized Keys',
+      authorizedkeys: 'Authorized keys',
     }
     expect(Object.keys(texts).map((name) => labelOf(`user-${name}`))).toEqual(Object.values(texts))
     for (const [name, label] of [

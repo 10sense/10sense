@@ -129,12 +129,12 @@ describe('RevocationDetail of an authority with a key and a list', () => {
     expect(optionLabels(reason('Retired VPN client (sample)'))).toEqual([
       'Not revoked',
       'Unspecified',
-      'Key Compromise',
-      'CA Compromise',
-      'Affiliation Changed',
+      'Key compromise',
+      'CA compromise',
+      'Affiliation changed',
       'Superseded',
-      'Cessation of Operation',
-      'Certificate Hold',
+      'Cessation of operation',
+      'Certificate hold',
     ])
     expect(query('pre, .output-block')?.textContent ?? document.body.textContent).toContain(
       'Revoked Certificates'

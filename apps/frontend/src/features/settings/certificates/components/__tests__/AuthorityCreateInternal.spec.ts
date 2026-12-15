@@ -29,17 +29,17 @@ describe('AuthorityCreateInternal', () => {
     expect(cards()).toEqual(['Key', 'General'])
     expect(labels()).toEqual([
       'Key type',
-      'Digest Algorithm',
+      'Digest algorithm',
       'Issuer',
       'Lifetime (days)',
-      'Country Code',
-      'State or Province',
+      'Country code',
+      'State or province',
       'City',
       'Organization',
-      'Organizational Unit',
-      'Email Address',
-      'Common Name',
-      'OCSP uri',
+      'Organizational unit',
+      'Email address',
+      'Common name',
+      'OCSP URI',
     ])
   })
 

@@ -108,7 +108,7 @@ describe('SnapshotDetail: a snapshot that is not active', () => {
     expect(title()).toBe('before-upgrade')
     expect(field('Name').value).toBe('before-upgrade')
     expect(field('Note').value).toBe('Old')
-    expect(info()).toMatchObject({ Active: 'Not active', Mountpoint: '/', Size: '1.27G' })
+    expect(info()).toMatchObject({ Active: 'Not active', 'Mount point': '/', Size: '1.27G' })
     expect(info().Created).toMatch(/Mar 25, 2026/)
     expect(drawer().textContent).toContain('Activate or remove')
   })
