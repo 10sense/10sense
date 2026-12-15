@@ -11,11 +11,11 @@ import {
 import { useMessage } from '@/lib/useMessage'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import InfoList from '../common/InfoList.vue'
+import InfoList from '../../components/common/InfoList.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import { useApiKeysStore, type ApiKey, type NewApiKey as NewKey } from '../../stores/users/apiKeys'
+import { useApiKeysStore, type ApiKey, type NewApiKey as NewKey } from '../stores/apiKeys'
 import NewApiKey from './NewApiKey.vue'
 
 /**

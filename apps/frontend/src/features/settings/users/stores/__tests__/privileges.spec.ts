@@ -10,8 +10,8 @@ import {
   PrivilegeItemSchema,
   PrivilegeSearchSchema,
 } from '@shared/zod/settings/users/privileges.dto'
-import { usePrivilegesStore } from '../users/privileges'
-import { usePrivilegeFilterStore } from '../users/privilegeFilter'
+import { usePrivilegesStore } from '../privileges'
+import { usePrivilegeFilterStore } from '../privilegeFilter'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 

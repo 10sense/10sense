@@ -6,7 +6,7 @@ import { bus } from '@/lib/bus'
 import { rendered, rendersAs } from '@/tests/messages'
 import itemFixture from '@/tests/fixtures/settings/auth-group-get.json'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
-import { useGroupsStore } from '../users/groups'
+import { useGroupsStore } from '../groups'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 

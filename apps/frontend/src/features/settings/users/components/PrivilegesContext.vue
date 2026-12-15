@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TextFilter from '@/features/app/components/panel/TextFilter.vue'
-import { usePrivilegeFilterStore } from '../../stores/users/privilegeFilter'
-import { usePrivilegesStore } from '../../stores/users/privileges'
+import { usePrivilegeFilterStore } from '../stores/privilegeFilter'
+import { usePrivilegesStore } from '../stores/privileges'
 
 const privileges = usePrivilegesStore()
 const filter = usePrivilegeFilterStore()

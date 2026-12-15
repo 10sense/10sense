@@ -12,7 +12,7 @@ import { rendersAs } from '@/tests/messages'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
 import searchFixture from '@/tests/fixtures/settings/auth-user-search.json'
 import seedFixture from '@/tests/fixtures/settings/auth-user-new_otp_seed.handmade.json'
-import { useUsersStore, type UserForm } from '../users/users'
+import { useUsersStore, type UserForm } from '../users'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 

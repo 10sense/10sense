@@ -4,11 +4,11 @@ import { msg } from '@shared/i18n/message'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
-import InfoList from '../common/InfoList.vue'
-import OutputBlock from '../common/OutputBlock.vue'
+import InfoList from '../../components/common/InfoList.vue'
+import OutputBlock from '../../components/common/OutputBlock.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { settingsPaths } from '../../paths'
-import { usePrivilegesStore } from '../../stores/users/privileges'
+import { usePrivilegesStore } from '../stores/privileges'
 
 /**
  * Drawer for one privilege. What it is comes from the list, which the tab

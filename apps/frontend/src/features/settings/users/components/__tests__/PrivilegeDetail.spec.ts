@@ -7,7 +7,7 @@ import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
-import PrivilegesView from '../../../views/users/PrivilegesView.vue'
+import PrivilegesView from '../../views/PrivilegesView.vue'
 import PrivilegeDetail from '../PrivilegeDetail.vue'
 import PrivilegesContext from '../PrivilegesContext.vue'
 

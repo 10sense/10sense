@@ -182,9 +182,9 @@ const viewFiles = {
   '/settings/logging/statistics': 'views/logging/StatisticsView.vue',
   '/settings/high-availability/status': 'views/high-availability/StatusView.vue',
   '/settings/high-availability/configuration': 'views/high-availability/ConfigurationView.vue',
-  '/settings/users/users': 'views/users/UsersView.vue',
-  '/settings/users/groups': 'views/users/GroupsView.vue',
-  '/settings/users/privileges': 'views/users/PrivilegesView.vue',
+  '/settings/users/users': 'users/views/UsersView.vue',
+  '/settings/users/groups': 'users/views/GroupsView.vue',
+  '/settings/users/privileges': 'users/views/PrivilegesView.vue',
   '/settings/authentication/servers': 'views/authentication/ServersView.vue',
   '/settings/authentication/policy': 'views/authentication/PolicyView.vue',
   '/settings/authentication/tester': 'views/authentication/TesterView.vue',
@@ -208,7 +208,7 @@ const viewFiles = {
 
 /** The file of each context panel. */
 const contextFiles = {
-  '/settings/users/privileges': 'components/users/PrivilegesContext.vue',
+  '/settings/users/privileges': 'users/components/PrivilegesContext.vue',
 }
 
 /**
@@ -222,11 +222,11 @@ const drawerFiles = {
   '/settings/logging/remote/edit/:id': 'components/logging/DestinationDetail.vue',
   '/settings/logging/statistics/edit/:id': 'components/logging/StatisticsDetail.vue',
   '/settings/high-availability/status/edit/:id': 'components/high-availability/ServiceDetail.vue',
-  '/settings/users/users/create': 'components/users/UserDetail.vue',
-  '/settings/users/users/edit/:id': 'components/users/UserDetail.vue',
-  '/settings/users/groups/create': 'components/users/GroupDetail.vue',
-  '/settings/users/groups/edit/:id': 'components/users/GroupDetail.vue',
-  '/settings/users/privileges/edit/:id': 'components/users/PrivilegeDetail.vue',
+  '/settings/users/users/create': 'users/components/UserDetail.vue',
+  '/settings/users/users/edit/:id': 'users/components/UserDetail.vue',
+  '/settings/users/groups/create': 'users/components/GroupDetail.vue',
+  '/settings/users/groups/edit/:id': 'users/components/GroupDetail.vue',
+  '/settings/users/privileges/edit/:id': 'users/components/PrivilegeDetail.vue',
   '/settings/authentication/servers/create': 'components/authentication/ServerCreate.vue',
   '/settings/certificates/authorities/create': 'components/certificates/AuthorityCreate.vue',
   '/settings/certificates/authorities/edit/:id': 'components/certificates/AuthorityDetail.vue',
@@ -296,6 +296,7 @@ const regions = (path: string) => regionsByPath.get(path) ?? {}
 const files = import.meta.glob<{ default: unknown }>([
   '../views/**/*.vue',
   '../components/**/*.vue',
+  '../users/**/*.vue',
 ])
 
 /** The component a lazy loader (of a route, or of a file) resolves to. */

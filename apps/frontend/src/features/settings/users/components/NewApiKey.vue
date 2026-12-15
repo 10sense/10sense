@@ -5,7 +5,7 @@ import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { saveText } from '@/lib/download'
 import { useMessage } from '@/lib/useMessage'
-import type { NewApiKey } from '../../stores/users/apiKeys'
+import type { NewApiKey } from '../stores/apiKeys'
 
 /** A key that was just created, with its secret: the one time that it is shown. */
 const props = defineProps<{ username: string; apiKey: NewApiKey }>()

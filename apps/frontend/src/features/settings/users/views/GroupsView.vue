@@ -7,7 +7,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { editPath, settingsPaths } from '../../paths'
-import { useGroupsStore } from '../../stores/users/groups'
+import { useGroupsStore } from '../stores/groups'
 
 const { list } = useGroupsStore()
 onMounted(() => void list.load())

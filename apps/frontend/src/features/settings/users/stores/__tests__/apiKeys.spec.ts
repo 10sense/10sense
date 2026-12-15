@@ -7,7 +7,7 @@ import { bus } from '@/lib/bus'
 import { rendersAs } from '@/tests/messages'
 import createdFixture from '@/tests/fixtures/settings/auth-user-add_api_key.handmade.json'
 import searchFixture from '@/tests/fixtures/settings/auth-user-search_api_key.json'
-import { useApiKeysStore } from '../users/apiKeys'
+import { useApiKeysStore } from '../apiKeys'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
