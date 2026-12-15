@@ -203,6 +203,8 @@ The Release workflow (`.github/workflows/release.yml`, run by hand) does the fol
 3. It installs and removes the package on that FreeBSD machine as a test.
 4. With `release` checked, it creates the release `v<version>` with the package and `SHA256SUMS`. Then it replaces the `packages` branch of the publisher repository (`PUBLISHER_REPO`) with one commit holding the last five versions under `releases/` (each with its package and `SHA256SUMS`). It pushes with the deploy key `PUBLISHER_DEPLOY_KEY`, which can write to that repository only (not to its `main`). That push starts the publisher, which signs and deploys from `main`.
 
+A release can only be made from `main`; the workflow fails early on any other branch. `PUBLISHER_DEPLOY_KEY` is a secret of the `release` environment, whose deployment branches are limited to `main`, so no workflow on another branch can read it. It must not exist as a repository secret too.
+
 The publisher, 10sense/pkg, checks each release on the `packages` branch against its `SHA256SUMS`. It signs the catalog with `pkg repo` and the key in its `PKG_SIGNING_KEY` secret, then deploys it to GitHub Pages. pkg verifies the catalog's signature and the package checksums the catalog lists. A package file installed with `pkg add` is not verified.
 
 CI builds and install-tests the package on pull requests that touch it. Raise `PLUGIN_VERSION` for each release: pkg only upgrades to a higher version, and the workflow refuses to reuse a tag on another commit.

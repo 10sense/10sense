@@ -40,8 +40,15 @@ jobs:
       - id: v
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          INPUT_RELEASE: ${{ inputs.release }}
         run: |
           set -eu
+          # A release tags and publishes the commit this run is on, so it must
+          # be reviewed code. A build without `release` may run on any branch.
+          if [ "$INPUT_RELEASE" = true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::A release can only be made from main, not $GITHUB_REF"
+            exit 1
+          fi
           makefile_version=$(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' os-10sense/Makefile)
           version=${INPUT_VERSION#v}
           if [ -z "$version" ]; then
@@ -105,9 +112,14 @@ jobs:
   # can write to that repo only. The push starts packages-pushed.yml there,
   # which starts the publisher on main; the publisher signs and deploys.
   # Without the PUBLISHER_REPO variable the job is skipped.
+  #
+  # PUBLISHER_DEPLOY_KEY is a secret of the `release` environment, which only
+  # main may use. As a repository secret, any workflow on any branch could
+  # read it and push a package that the publisher would then sign.
   publish:
     needs: [release, version]
     if: inputs.release && vars.PUBLISHER_REPO != ''
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
