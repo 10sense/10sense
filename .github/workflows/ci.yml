@@ -24,8 +24,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  # The plugin tests run against this opnsense/core tag.
-  OPNSENSE_CORE_REF: '26.7.11'
+  # The plugin tests run against opnsense/core at tag 26.7.11, pinned by
+  # commit: a tag can be moved. To update, take the commit of the new tag:
+  #   gh api repos/opnsense/core/commits/<tag> --jq .sha
+  OPNSENSE_CORE_REF: 92892df20aa292957c5609b75c0d7c2bfd29ada6
 
 jobs:
   # Reads the version for the package job (`with:` cannot read files) and
@@ -87,11 +89,15 @@ jobs:
         with:
           persist-credentials: false
       # upstream/opnsense-core is gitignored, not a submodule, so fetch it here.
+      # git clone --branch takes no commit, so fetch the pinned commit directly.
       - name: Fetch opnsense/core
         run: |
           set -eu
-          git clone --depth 1 --branch "$OPNSENSE_CORE_REF" \
-            https://github.com/opnsense/core upstream/opnsense-core
+          git init -q upstream/opnsense-core
+          git -C upstream/opnsense-core fetch -q --depth 1 \
+            https://github.com/opnsense/core "$OPNSENSE_CORE_REF"
+          git -C upstream/opnsense-core checkout -q FETCH_HEAD
+          test "$(git -C upstream/opnsense-core rev-parse HEAD)" = "$OPNSENSE_CORE_REF"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

@@ -15,7 +15,10 @@ permissions:
   contents: read
 
 env:
-  OPNSENSE_PLUGINS_REF: '26.7.11'
+  # opnsense/plugins at tag 26.7.11, pinned by commit: a tag can be moved.
+  # To update, take the commit of the new tag:
+  #   gh api repos/opnsense/plugins/commits/<tag> --jq .sha
+  OPNSENSE_PLUGINS_REF: 79dbe8caaa0445850861a360923566638a10ec7f
   FREEBSD_RELEASE: '15.0'
 
 jobs:
@@ -94,10 +97,20 @@ jobs:
           release: ${{ env.FREEBSD_RELEASE }}
           envs: PKG_VERSION GITHUB_SHA
           copyback: true
+          # pkg bootstrap installs whatever pkg FreeBSD currently ships; it
+          # cannot be pinned. The version is logged, and a new major version
+          # stops the build: firewalls (pkg 2.8 on OPNsense 26.7) must be able
+          # to read what it writes. Check that before raising PKG_MAJOR.
           prepare: |
             set -eu
             env ASSUME_ALWAYS_YES=yes pkg bootstrap -f
             test -x /usr/local/sbin/pkg
+            v=$(pkg -v)
+            echo "pkg $v"
+            case "$v" in
+              2.*) ;;
+              *) echo "pkg $v is not 2.x: check that OPNsense can read its packages, then update this check" >&2; exit 1 ;;
+            esac
           run: |
             set -eu
             umask 022
