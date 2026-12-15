@@ -16,9 +16,9 @@ const filter = usePrivilegeFilterStore()
 
 const detailPath = ({ id }: Privilege) => `${settingsPaths.usersPrivileges}/edit/${id}`
 
-/** The filter hides the rows there are. */
+/** The filter hides the rows there are: not the empty list of a load that failed. */
 const noMatches = computed(() =>
-  filter.isActive && filter.filtered.length === 0
+  filter.isActive && list.rows.length > 0 && filter.filtered.length === 0
     ? t('settings.users.privileges.empty_filtered')
     : undefined
 )

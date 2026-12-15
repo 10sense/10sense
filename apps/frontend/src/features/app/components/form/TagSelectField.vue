@@ -83,11 +83,27 @@ function onEscape(event: KeyboardEvent) {
           placeholder ?? (isTyped ? $t('app.multiselect.add') : $t('app.multiselect.select'))
         "
         :aria-describedby="describedBy"
+        :aria-invalid="error ? 'true' : undefined"
         @update:model-value="choose"
         @search-change="typed = isTyped ? $event : ''"
         @tag="add"
         @close="add(typed)"
       >
+        <template #tag="{ option, remove }">
+          <span
+            class="multiselect__tag"
+            @mousedown.prevent
+          >
+            <span>{{ option.label }}</span>
+            <button
+              type="button"
+              class="multiselect__tag-icon"
+              :aria-label="$t('app.multiselect.remove', { value: option.label })"
+              @mousedown.prevent="remove(option)"
+              @keydown.enter.prevent="remove(option)"
+            ></button>
+          </span>
+        </template>
         <template #noResult>{{ $t('app.multiselect.no_matches') }}</template>
         <template #noOptions>{{ $t('app.multiselect.no_options') }}</template>
         <template
@@ -102,6 +118,12 @@ function onEscape(event: KeyboardEvent) {
 
 <style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>
 <style scoped>
+/* The remove button of a tag looks as the icon of the component does. */
+:deep(button.multiselect__tag-icon) {
+  border: 0;
+  padding: 0;
+  background: none;
+}
 /* Nothing to choose from: no list to open. */
 .typed :deep(.multiselect__select) {
   display: none;
