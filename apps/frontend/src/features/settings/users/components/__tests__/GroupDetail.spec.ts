@@ -164,6 +164,24 @@ describe('GroupDetail', () => {
     expect(path()).toBe(`${list}/edit/a`)
   })
 
+  it('marks the source networks invalid, and names the remove button of each', async () => {
+    vi.mocked(getJson).mockResolvedValue({
+      group: { ...systemGroup.group, source_networks: '10.0.0.0/8,192.168.0.0/16' },
+    })
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'group.source_networks': 'Bad network.' },
+    })
+    await openDrawer('a')
+    await submit()
+    expect(field('source_networks').getAttribute('aria-invalid')).toBe('true')
+    const removers = all('button.multiselect__tag-icon')
+    expect(removers.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Remove 10.0.0.0/8',
+      'Remove 192.168.0.0/16',
+    ])
+  })
+
   it('has the firewall check the group as it is edited, and shows what it says', async () => {
     await openDrawer('a')
     vi.mocked(postJson).mockResolvedValue({
