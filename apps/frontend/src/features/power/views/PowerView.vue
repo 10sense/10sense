@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
 import { BButton, BModal } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPowerOff, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
+import { mdiPower, mdiRefresh } from '@mdi/js'
 
 /**
  * Shut down or restart the firewall. A modal asks first; once confirmed it stays
@@ -52,8 +51,8 @@ watch(
       aria-haspopup="dialog"
       @click="ask('halt')"
     >
-      <FontAwesomeIcon
-        :icon="faPowerOff"
+      <v-icon
+        :icon="mdiPower"
         aria-hidden="true"
       />
       {{ $t('power.halt.button') }}
@@ -66,8 +65,8 @@ watch(
       aria-haspopup="dialog"
       @click="ask('reboot')"
     >
-      <FontAwesomeIcon
-        :icon="faRotateRight"
+      <v-icon
+        :icon="mdiRefresh"
         aria-hidden="true"
       />
       {{ $t('power.reboot.button') }}

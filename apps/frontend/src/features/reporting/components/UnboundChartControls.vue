@@ -2,9 +2,8 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { BButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faSuperscript } from '@fortawesome/free-solid-svg-icons'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
+import { mdiFormatSuperscript } from '@mdi/js'
 
 /** The time span and scale of one chart, after its title. */
 defineProps<{ id: string }>()
@@ -40,8 +39,8 @@ const spans = computed(() => [
     :title="$t('reporting.common.logarithmic')"
     @click="logarithmic = !logarithmic"
   >
-    <FontAwesomeIcon
-      :icon="faSuperscript"
+    <v-icon
+      :icon="mdiFormatSuperscript"
       aria-hidden="true"
     />
   </BButton>

@@ -2,8 +2,6 @@
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -14,6 +12,7 @@ import SettingsPage from '../../components/SettingsPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useFirmwareInfoStore, type FirmwarePackage } from '../../stores/updates/firmwareInfo'
 import { usePackageFilterStore } from '../../stores/updates/packageFilter'
+import { mdiLock } from '@mdi/js'
 
 const { t } = useTranslation()
 const info = useFirmwareInfoStore()
@@ -87,8 +86,8 @@ onMounted(() => void info.load())
             role="img"
             :aria-label="$t('settings.updates.packages.lock_state.locked')"
           >
-            <FontAwesomeIcon
-              :icon="faLock"
+            <v-icon
+              :icon="mdiLock"
               aria-hidden="true"
             />
           </span>

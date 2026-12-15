@@ -4,10 +4,9 @@ import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { BBadge, BButton, BFormInput, BFormInvalidFeedback } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import HelpTip from './HelpTip.vue'
 import { anyNetworks, parseIp } from './ipToken'
+import { mdiClose } from '@mdi/js'
 
 /**
  * Labelled input for IP addresses or subnets, entered as tokens. Enter, Tab,
@@ -193,8 +192,8 @@ const describedBy = computed(
           :aria-label="$t('app.ip_field.remove', { token: tokenLabel(token) })"
           @click="remove(token)"
         >
-          <FontAwesomeIcon
-            :icon="faXmark"
+          <v-icon
+            :icon="mdiClose"
             aria-hidden="true"
           />
         </BButton>

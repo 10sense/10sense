@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabbedPage from '../../components/TabbedPage.vue'
 import { usePfsyncStore } from '../stores/pfsync'
+import { mdiCheck } from '@mdi/js'
 
 /** The nodes pfsync shares state with, this firewall among them. */
 const { list } = usePfsyncStore()
@@ -42,10 +41,9 @@ onMounted(() => void list.load())
         <template #row="{ row }">
           <BTh scope="row">{{ row.hostId }}</BTh>
           <BTd>
-            <FontAwesomeIcon
+            <v-icon
               v-if="row.self"
-              :icon="faCheck"
-              fixed-width
+              :icon="mdiCheck"
               aria-hidden="true"
             />
             <span class="visually-hidden">{{

@@ -1,38 +1,37 @@
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { ParseKeys } from 'i18next'
 import {
-  faChartLine,
-  faCircleQuestion,
-  faGaugeHigh,
-  faGear,
-  faGears,
-  faLock,
-  faNetworkWired,
-  faPowerOff,
-  faRoute,
-  faShieldHalved,
-} from '@fortawesome/free-solid-svg-icons'
+  mdiChartLine,
+  mdiCog,
+  mdiCogs,
+  mdiHelpCircle,
+  mdiLan,
+  mdiLock,
+  mdiPower,
+  mdiRoutes,
+  mdiShieldHalfFull,
+  mdiSpeedometer,
+} from '@mdi/js'
 
 /** A tier 0 section: one item in the nav rail. Its URL is `/<id>`. */
 export interface Section {
   id: string
-  icon: IconDefinition
+  icon: string
   position: 'top' | 'bottom'
 }
 
 // Fixed list. The texts of a section are in
 // the catalog under `app.sections.<id>` (see `sectionKey`).
 export const sections: readonly Section[] = [
-  { id: 'dashboard', icon: faGaugeHigh, position: 'top' },
-  { id: 'reporting', icon: faChartLine, position: 'top' },
-  { id: 'interfaces', icon: faNetworkWired, position: 'top' },
-  { id: 'routing', icon: faRoute, position: 'top' },
-  { id: 'firewall', icon: faShieldHalved, position: 'top' },
-  { id: 'vpn', icon: faLock, position: 'top' },
-  { id: 'services', icon: faGears, position: 'top' },
-  { id: 'settings', icon: faGear, position: 'bottom' },
-  { id: 'power', icon: faPowerOff, position: 'bottom' },
-  { id: 'help', icon: faCircleQuestion, position: 'bottom' },
+  { id: 'dashboard', icon: mdiSpeedometer, position: 'top' },
+  { id: 'reporting', icon: mdiChartLine, position: 'top' },
+  { id: 'interfaces', icon: mdiLan, position: 'top' },
+  { id: 'routing', icon: mdiRoutes, position: 'top' },
+  { id: 'firewall', icon: mdiShieldHalfFull, position: 'top' },
+  { id: 'vpn', icon: mdiLock, position: 'top' },
+  { id: 'services', icon: mdiCogs, position: 'top' },
+  { id: 'settings', icon: mdiCog, position: 'bottom' },
+  { id: 'power', icon: mdiPower, position: 'bottom' },
+  { id: 'help', icon: mdiHelpCircle, position: 'bottom' },
 ]
 
 /** Texts of a section, all complete strings (see `app.sections.<id>` in the catalog). */

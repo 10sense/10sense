@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { BCollapse } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
+import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
 
 /** A section under a heading that opens and closes it, closed at first. */
 defineProps<{ title: string }>()
@@ -22,9 +21,8 @@ const id = useId()
         :aria-controls="id"
         @click="open = !open"
       >
-        <FontAwesomeIcon
-          :icon="open ? faChevronDown : faChevronRight"
-          fixed-width
+        <v-icon
+          :icon="open ? mdiChevronDown : mdiChevronRight"
           aria-hidden="true"
         />
         {{ title }}

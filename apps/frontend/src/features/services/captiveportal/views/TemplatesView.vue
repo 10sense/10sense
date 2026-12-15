@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BButton, BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -15,6 +13,7 @@ import { createPath, editPath, servicesPaths } from '../../paths'
 import { useCaptivePortalServiceStore } from '../stores/service'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
 import { useCaptivePortalZonesStore } from '../stores/zones'
+import { mdiDownload } from '@mdi/js'
 
 /** Login page templates, and the default one to start a new one from. */
 const store = useCaptivePortalTemplatesStore()
@@ -77,8 +76,8 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
               :disabled="store.download.busy"
               @click="store.download.run(row.fileid)"
             >
-              <FontAwesomeIcon
-                :icon="faDownload"
+              <v-icon
+                :icon="mdiDownload"
                 aria-hidden="true"
               />
             </BButton>
@@ -95,8 +94,8 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
           :loading="store.download.busy"
           @confirm="store.download.run()"
         >
-          <FontAwesomeIcon
-            :icon="faDownload"
+          <v-icon
+            :icon="mdiDownload"
             class="me-2"
             aria-hidden="true"
           />

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { BButton, BDropdown, BDropdownForm, BFormCheckbox } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faArrowRotateLeft, faListUl } from '@fortawesome/free-solid-svg-icons'
+import { mdiFormatListBulleted, mdiUndo } from '@mdi/js'
 
 /** An icon button with a menu that chooses the columns a table shows. */
 defineProps<{
@@ -21,8 +20,8 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
     :title="$t('common.columns')"
   >
     <template #button-content>
-      <FontAwesomeIcon
-        :icon="faListUl"
+      <v-icon
+        :icon="mdiFormatListBulleted"
         aria-hidden="true"
       />
       <span class="visually-hidden">{{ $t('common.columns') }}</span>
@@ -35,8 +34,8 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
         :disabled="isDefault"
         @click="emit('reset')"
       >
-        <FontAwesomeIcon
-          :icon="faArrowRotateLeft"
+        <v-icon
+          :icon="mdiUndo"
           class="me-2"
           aria-hidden="true"
         />{{ $t('common.reset_columns') }}

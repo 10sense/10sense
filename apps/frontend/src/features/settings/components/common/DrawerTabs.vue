@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { BTab, BTabs } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons'
+import { mdiAlertCircle } from '@mdi/js'
 
 /**
  * The cards of a drawer on tabs: one slot per tab, named by the tab's id. A
@@ -40,8 +39,8 @@ const panelId = (tab: string) => `${props.idPrefix}-tab-${tab}`
       <template #title>
         {{ tab.title }}
         <template v-if="invalid?.includes(tab.id)">
-          <FontAwesomeIcon
-            :icon="faCircleExclamation"
+          <v-icon
+            :icon="mdiAlertCircle"
             class="text-danger"
             aria-hidden="true"
           />

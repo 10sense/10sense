@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { BBadge } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
@@ -19,6 +17,7 @@ import {
   isThirdParty,
   pluginState,
 } from '../../stores/updates/pluginState'
+import { mdiPlus } from '@mdi/js'
 import ContentPlaceholder from '../common/ContentPlaceholder.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
@@ -267,8 +266,8 @@ const installConfirm = computed(() => {
           :disabled="blocked"
           @confirm="run()"
         >
-          <FontAwesomeIcon
-            :icon="faPlus"
+          <v-icon
+            :icon="mdiPlus"
             class="me-1"
             aria-hidden="true"
           />{{ $t('settings.updates.plugins.actions.install') }}

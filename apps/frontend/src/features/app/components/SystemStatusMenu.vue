@@ -2,13 +2,12 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { BButton, BDropdown, BDropdownHeader, BSpinner } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faClipboardList, faXmark } from '@fortawesome/free-solid-svg-icons'
 import type { StatusLevel } from '@shared/zod/core/system-status.dto'
 import { useMessage } from '@/lib/useMessage'
 import { useSystemStatusStore } from '../stores/systemStatusStore'
 import { appPageFor } from '../systemStatusPaths'
 import RelativeTime from './RelativeTime.vue'
+import { mdiClipboardList, mdiClose } from '@mdi/js'
 
 /** The firewall's system status messages, which upstream shows in a dialog. */
 const store = useSystemStatusStore()
@@ -49,8 +48,8 @@ const level = computed(() => {
     @show="store.load()"
   >
     <template #button-content>
-      <FontAwesomeIcon
-        :icon="faClipboardList"
+      <v-icon
+        :icon="mdiClipboardList"
         aria-hidden="true"
       />
       <span
@@ -128,8 +127,8 @@ const level = computed(() => {
           :disabled="store.dismissal.busy"
           @click="store.dismissal.run(message.id)"
         >
-          <FontAwesomeIcon
-            :icon="faXmark"
+          <v-icon
+            :icon="mdiClose"
             aria-hidden="true"
           />
         </BButton>

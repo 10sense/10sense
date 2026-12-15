@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import {
-  faCircleExclamation,
-  faCircleInfo,
-  faTriangleExclamation,
-} from '@fortawesome/free-solid-svg-icons'
+import { mdiAlert, mdiAlertCircle, mdiInformation } from '@mdi/js'
 
 /**
  * A message next to the content, as part of the page: the slot is its text.
@@ -38,9 +33,9 @@ defineSlots<{
 
 /** `secondary` is a plain remark, without a meaning that only its colour would tell. */
 const icons = {
-  info: faCircleInfo,
-  warning: faTriangleExclamation,
-  danger: faCircleExclamation,
+  info: mdiInformation,
+  warning: mdiAlert,
+  danger: mdiAlertCircle,
   secondary: undefined,
 }
 const icon = computed(() => icons[props.variant])
@@ -57,7 +52,7 @@ const icon = computed(() => icons[props.variant])
         class="me-2"
         role="img"
         :aria-label="$t(`settings.common.notice.variants.${variant}`)"
-        ><FontAwesomeIcon
+        ><v-icon
           :icon="icon"
           aria-hidden="true"
       /></span>

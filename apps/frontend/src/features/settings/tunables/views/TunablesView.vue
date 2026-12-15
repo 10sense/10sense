@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BTd, BTh } from 'bootstrap-vue-next'
-import { faGear } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -10,6 +8,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useTunablesStore } from '../stores/tunables'
+import { mdiCog } from '@mdi/js'
 
 const store = useTunablesStore()
 onMounted(() => void store.list.load())
@@ -47,8 +46,8 @@ onMounted(() => void store.list.load())
               class="ms-2"
               :title="$t('settings.hardware.tunables.system_default_label')"
             >
-              <FontAwesomeIcon
-                :icon="faGear"
+              <v-icon
+                :icon="mdiCog"
                 aria-hidden="true"
               />
               <span class="visually-hidden">

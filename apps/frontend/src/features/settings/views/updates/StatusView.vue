@@ -3,8 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { BButton, BPlaceholder, BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -23,6 +21,7 @@ import {
   useFirmwareInfoStore,
   type FirmwareRelease,
 } from '../../stores/updates/firmwareInfo'
+import { mdiCheckCircle } from '@mdi/js'
 import { useFirmwareJobStore } from '../../stores/updates/job'
 import { useFirmwareOptionsStore } from '../../stores/updates/firmwareOptions'
 import { useFirmwareStatusStore, type MirrorState } from '../../stores/updates/firmwareStatus'
@@ -269,8 +268,8 @@ onMounted(() => {
               class="mb-0"
               :class="{ 'opacity-50': stale }"
             >
-              <FontAwesomeIcon
-                :icon="faCircleCheck"
+              <v-icon
+                :icon="mdiCheckCircle"
                 class="text-success me-2"
                 aria-hidden="true"
               />{{ $t('settings.updates.status.up_to_date') }}

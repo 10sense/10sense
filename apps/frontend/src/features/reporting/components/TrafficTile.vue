@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { FontAwesomeIcon, type FontAwesomeIconProps } from '@fortawesome/vue-fontawesome'
 import LiveSparkline from '@/features/app/components/charts/LiveSparkline.vue'
 import type { LiveSeries } from '@/features/app/components/charts/chart'
 import { formatBitrate, formatBytes } from '@/lib/format'
@@ -7,7 +6,8 @@ import { formatBitrate, formatBytes } from '@/lib/format'
 /** The traffic in one direction: the rate now, its course, and what it adds up to. */
 defineProps<{
   label: string
-  icon: FontAwesomeIconProps['icon']
+  /** An `@mdi/js` path. */
+  icon: string
   /** Bits per second. */
   rate: number
   max: number
@@ -26,7 +26,7 @@ const DELAY = 5000
   <section class="tile rounded">
     <div class="px-3 pt-3">
       <h3 class="small fw-normal text-body-secondary mb-1">
-        <FontAwesomeIcon
+        <v-icon
           :icon="icon"
           aria-hidden="true"
           class="me-1"

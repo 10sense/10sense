@@ -2,13 +2,12 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type { ParseKeys } from 'i18next'
 import { BButton, BSpinner } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCopy } from '@fortawesome/free-solid-svg-icons'
 import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
 import { useFirmwareJobStore, type FirmwareJobState } from '../../stores/updates/job'
 import OutputBlock from '../common/OutputBlock.vue'
+import { mdiContentCopy } from '@mdi/js'
 
 /**
  * The firmware job: what it does, how it goes, and its output. Every Updates
@@ -133,8 +132,8 @@ watch(
           :title="$t('settings.updates.job.copy')"
           @click="copy"
         >
-          <FontAwesomeIcon
-            :icon="faCopy"
+          <v-icon
+            :icon="mdiContentCopy"
             aria-hidden="true"
           />
         </BButton>

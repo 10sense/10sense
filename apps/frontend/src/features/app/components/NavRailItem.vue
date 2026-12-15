@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { vBTooltip } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { sectionKey, type Section } from '../sections'
 
 defineProps<{ section: Section; active: boolean }>()
@@ -15,9 +14,8 @@ defineProps<{ section: Section; active: boolean }>()
       :class="{ active }"
       :aria-current="active ? 'page' : undefined"
     >
-      <FontAwesomeIcon
+      <v-icon
         :icon="section.icon"
-        fixed-width
         aria-hidden="true"
       />
       <span class="visually-hidden">{{ $t(sectionKey(section.id, 'label')) }}</span>

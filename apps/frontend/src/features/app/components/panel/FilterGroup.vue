@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons'
 import { BButton } from 'bootstrap-vue-next'
+import { mdiChevronDown, mdiChevronUp } from '@mdi/js'
 
 /** Titled group of filter controls, optionally collapsible. */
 const props = defineProps<{ title: string; collapsible?: boolean }>()
@@ -22,8 +21,8 @@ const bodyId = useId()
         @click="open = !open"
       >
         {{ title }}
-        <FontAwesomeIcon
-          :icon="open ? faChevronUp : faChevronDown"
+        <v-icon
+          :icon="open ? mdiChevronUp : mdiChevronDown"
           aria-hidden="true"
         />
       </BButton>

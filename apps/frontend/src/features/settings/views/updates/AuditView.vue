@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { BButton, BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faLock } from '@fortawesome/free-solid-svg-icons'
 import { useMessage } from '@/lib/useMessage'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/common/OutputBlock.vue'
@@ -11,6 +9,7 @@ import SettingsPage from '../../components/SettingsPage.vue'
 import { useFirmwareInfoStore } from '../../stores/updates/firmwareInfo'
 import { useFirmwareLogStore } from '../../stores/updates/firmwareLog'
 import { useFirmwareJobStore } from '../../stores/updates/job'
+import { mdiLock } from '@mdi/js'
 
 /**
  * Upstream's "Run an audit" menu: the audits run as firmware jobs, and their
@@ -55,8 +54,8 @@ onMounted(() => void info.load())
       :disabled="job.busy"
     >
       <template #button-content>
-        <FontAwesomeIcon
-          :icon="faLock"
+        <v-icon
+          :icon="mdiLock"
           class="me-2"
           aria-hidden="true"
         />{{ $t('settings.updates.audit.run') }}

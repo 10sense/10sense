@@ -3,8 +3,6 @@ import { computed, onUnmounted, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { BAlert, BButton, BFormRadioGroup } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import DetailSection from '@/features/app/components/DetailSection.vue'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
@@ -20,6 +18,7 @@ import { errorKey } from '@/lib/multiadminErrors'
 import { useInstanceEditor, type InstanceForm } from '../stores/instanceEditor'
 import { parseKeyFile } from '../keyFile'
 import { instancesPath } from '../paths'
+import { mdiCheck, mdiClose } from '@mdi/js'
 
 /** Drawer to add (no `id`) or edit one managed firewall. */
 const props = defineProps<{ id?: string }>()
@@ -130,9 +129,9 @@ async function remove() {
         :disabled="!draft || !editor.canTest(draft) || editor.testing"
         @click="test"
       >
-        <FontAwesomeIcon
+        <v-icon
           v-if="testResult"
-          :icon="testResult === 'passed' ? faCheck : faXmark"
+          :icon="testResult === 'passed' ? mdiCheck : mdiClose"
           class="me-2"
           aria-hidden="true"
         />

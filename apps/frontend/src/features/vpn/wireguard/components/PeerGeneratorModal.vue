@@ -2,8 +2,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import QRCode from 'qrcode'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faGear } from '@fortawesome/free-solid-svg-icons'
 import { BAlert, BButton, BForm, BFormTextarea, BModal, BTab, BTabs } from 'bootstrap-vue-next'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
@@ -14,6 +12,7 @@ import { useRemoteChecks } from '@/features/app/composables/useRemoteChecks'
 import { endpointOf, usePeerGeneratorStore, type PeerMode } from '../stores/peerGenerator'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
+import { mdiCog } from '@mdi/js'
 
 const { t } = useTranslation()
 const { render } = useMessage()
@@ -399,8 +398,8 @@ async function copy() {
                     :title="$t('vpn.generate.new_keypair')"
                     @click="store.generatePeerKeys()"
                   >
-                    <FontAwesomeIcon
-                      :icon="faGear"
+                    <v-icon
+                      :icon="mdiCog"
                       aria-hidden="true"
                     />
                   </BButton>
@@ -439,8 +438,8 @@ async function copy() {
                   :title="$t('vpn.generate.new_psk')"
                   @click="store.generatePeerPsk()"
                 >
-                  <FontAwesomeIcon
-                    :icon="faGear"
+                  <v-icon
+                    :icon="mdiCog"
                     aria-hidden="true"
                   />
                 </BButton>

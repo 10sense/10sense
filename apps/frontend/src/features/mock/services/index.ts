@@ -1,18 +1,18 @@
-import {
-  faAddressBook,
-  faClock,
-  faDoorClosed,
-  faGlobe,
-  faHeartPulse,
-  faListCheck,
-  faRightLeft,
-  faServer,
-  faShieldVirus,
-  faSignature,
-  faTowerBroadcast,
-} from '@fortawesome/free-solid-svg-icons'
 import type { MockSection } from '../types'
 import { networkTimeTabs } from './networkTime'
+import {
+  mdiBookAccount,
+  mdiClockOutline,
+  mdiDoorClosed,
+  mdiFormatListChecks,
+  mdiHeartPulse,
+  mdiRadioTower,
+  mdiServer,
+  mdiShieldBug,
+  mdiSignatureFreehand,
+  mdiSwapHorizontal,
+  mdiWeb,
+} from '@mdi/js'
 
 /** Services, with sample data. One page per upstream menu; Kea has one per daemon. */
 export const servicesSection: MockSection = {
@@ -20,39 +20,39 @@ export const servicesSection: MockSection = {
   label: 'Services',
   groups: [
     // Real: features/services/status.
-    { pages: [{ id: 'status', label: 'Status', icon: faListCheck, implemented: true }] },
+    { pages: [{ id: 'status', label: 'Status', icon: mdiFormatListChecks, implemented: true }] },
     {
       pages: [
         // Real: features/services/captiveportal.
-        { id: 'captive-portal', label: 'Captive Portal', icon: faDoorClosed, implemented: true },
+        { id: 'captive-portal', label: 'Captive Portal', icon: mdiDoorClosed, implemented: true },
         // Real: features/services/dhcrelay.
-        { id: 'dhcp-relay', label: 'DHCP Relay', icon: faRightLeft, implemented: true },
+        { id: 'dhcp-relay', label: 'DHCP Relay', icon: mdiSwapHorizontal, implemented: true },
         // Real: features/services/dnsmasq.
-        { id: 'dnsmasq', label: 'Dnsmasq DNS & DHCP', icon: faAddressBook, implemented: true },
+        { id: 'dnsmasq', label: 'Dnsmasq DNS & DHCP', icon: mdiBookAccount, implemented: true },
         // Real: features/services/ids.
         {
           id: 'intrusion-detection',
           label: 'Intrusion Detection',
-          icon: faShieldVirus,
+          icon: mdiShieldBug,
           implemented: true,
         },
         // Real: features/services/kea/dhcpv4 and dhcpv6.
-        { id: 'kea-dhcpv4', label: 'Kea DHCPv4', icon: faServer, implemented: true },
-        { id: 'kea-dhcpv6', label: 'Kea DHCPv6', icon: faServer, implemented: true },
+        { id: 'kea-dhcpv4', label: 'Kea DHCPv4', icon: mdiServer, implemented: true },
+        { id: 'kea-dhcpv6', label: 'Kea DHCPv6', icon: mdiServer, implemented: true },
         // Real: features/services/kea/ddns.
-        { id: 'kea-ddns', label: 'Kea DDNS Agent', icon: faSignature, implemented: true },
+        { id: 'kea-ddns', label: 'Kea DDNS Agent', icon: mdiSignatureFreehand, implemented: true },
         // Real: features/services/monit.
-        { id: 'monit', label: 'Monit', icon: faHeartPulse, implemented: true },
-        { id: 'network-time', label: 'Network Time', icon: faClock, tabs: networkTimeTabs },
+        { id: 'monit', label: 'Monit', icon: mdiHeartPulse, implemented: true },
+        { id: 'network-time', label: 'Network Time', icon: mdiClockOutline, tabs: networkTimeTabs },
         // Real: features/services/radvd.
         {
           id: 'router-advertisements',
           label: 'Router Advertisements',
-          icon: faTowerBroadcast,
+          icon: mdiRadioTower,
           implemented: true,
         },
         // Real: features/services/unbound.
-        { id: 'unbound', label: 'Unbound DNS', icon: faGlobe, implemented: true },
+        { id: 'unbound', label: 'Unbound DNS', icon: mdiWeb, implemented: true },
       ],
     },
   ],

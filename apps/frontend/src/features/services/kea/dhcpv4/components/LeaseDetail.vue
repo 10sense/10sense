@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BBadge, BButton, BDropdown, BDropdownItem } from 'bootstrap-vue-next'
@@ -17,6 +15,7 @@ import { formatDateTime } from '@/lib/format'
 import { createPath, servicesPaths } from '../../../paths'
 import { leaseStateKey, leaseTypeKey, leaseVariant } from '../leaseText'
 import { useKeaLeases4Store, type Lease4 } from '../stores/leases'
+import { mdiPlus } from '@mdi/js'
 
 /**
  * A lease, read-only: what Kea handed out to whom, and until when. Below it, a
@@ -196,8 +195,8 @@ async function remove(lease: Lease4) {
           placement="bottom-end"
         >
           <template #button-content>
-            <FontAwesomeIcon
-              :icon="faPlus"
+            <v-icon
+              :icon="mdiPlus"
               class="me-1"
               aria-hidden="true"
             />{{ $t('services.kea.dhcpv4.leases.add_reservation') }}

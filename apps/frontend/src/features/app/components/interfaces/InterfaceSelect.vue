@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import Multiselect from '@/features/app/components/multiselect'
 import type { Option } from '@shared/zod/common.dto'
 import InterfaceBadge from './InterfaceBadge.vue'
+import { mdiClose } from '@mdi/js'
 
 /**
  * Chooses one network interface, shown as a badge in the colour that
@@ -59,8 +58,8 @@ const width = computed(() => {
             @mousedown.prevent.stop
             @click.stop="model = ''"
           >
-            <FontAwesomeIcon
-              :icon="faXmark"
+            <v-icon
+              :icon="mdiClose"
               aria-hidden="true"
             />
           </button>

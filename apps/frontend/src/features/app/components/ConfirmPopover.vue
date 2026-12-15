@@ -2,8 +2,7 @@
 import { nextTick, ref, useId, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { unrefElement } from '@vueuse/core'
 import { BButton, BPopover, type BvTriggerableEvent } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
+import { mdiClose } from '@mdi/js'
 
 /**
  * Confirmation anchored to the button that asks for it (replaces
@@ -119,8 +118,8 @@ function proceed() {
         :aria-label="$t('common.close')"
         @click="close"
       >
-        <FontAwesomeIcon
-          :icon="faXmark"
+        <v-icon
+          :icon="mdiClose"
           aria-hidden="true"
         />
       </BButton>

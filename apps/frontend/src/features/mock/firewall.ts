@@ -1,17 +1,17 @@
-import {
-  faArrowDownUpAcrossLine,
-  faCalendarDays,
-  faFileLines,
-  faGaugeHigh,
-  faGear,
-  faList,
-  faRightLeft,
-  faShieldHalved,
-  faTags,
-  faUsersRectangle,
-  faWaveSquare,
-} from '@fortawesome/free-solid-svg-icons'
 import { table, type MockSection } from './types'
+import {
+  mdiAccountGroup,
+  mdiCalendarMonth,
+  mdiCog,
+  mdiFileDocument,
+  mdiFormatListBulletedSquare,
+  mdiShieldHalfFull,
+  mdiSpeedometer,
+  mdiSquareWave,
+  mdiSwapHorizontal,
+  mdiSwapVertical,
+  mdiTagMultiple,
+} from '@mdi/js'
 
 /** Firewall, with sample data. Labels follow upstream's forms. */
 export const firewallSection: MockSection = {
@@ -24,7 +24,7 @@ export const firewallSection: MockSection = {
         {
           id: 'rules',
           label: 'Rules',
-          icon: faShieldHalved,
+          icon: mdiShieldHalfFull,
           create: 'Add rule',
           table: table(
             ['Description', 'Action', 'Interface', 'Protocol', 'Source', 'Destination', 'Port'],
@@ -36,7 +36,7 @@ export const firewallSection: MockSection = {
         {
           id: 'nat',
           label: 'NAT',
-          icon: faRightLeft,
+          icon: mdiSwapHorizontal,
           tabs: [
             {
               id: 'destination',
@@ -99,7 +99,7 @@ export const firewallSection: MockSection = {
         {
           id: 'shaper',
           label: 'Traffic shaper',
-          icon: faGaugeHigh,
+          icon: mdiSpeedometer,
           tabs: [
             {
               id: 'rules',
@@ -140,7 +140,7 @@ export const firewallSection: MockSection = {
         {
           id: 'aliases',
           label: 'Aliases',
-          icon: faList,
+          icon: mdiFormatListBulletedSquare,
           tabs: [
             {
               id: 'aliases',
@@ -180,7 +180,7 @@ export const firewallSection: MockSection = {
         {
           id: 'groups',
           label: 'Interface groups',
-          icon: faUsersRectangle,
+          icon: mdiAccountGroup,
           create: 'Add group',
           table: table(
             ['Name', 'Members', 'Sequence', 'Description'],
@@ -190,14 +190,14 @@ export const firewallSection: MockSection = {
         {
           id: 'schedules',
           label: 'Schedules',
-          icon: faCalendarDays,
+          icon: mdiCalendarMonth,
           create: 'Add schedule',
           table: table(['Name', 'Active', 'Description'], ['office_hours', 'Yes', 'Mon–Fri']),
         },
         {
           id: 'categories',
           label: 'Categories',
-          icon: faTags,
+          icon: mdiTagMultiple,
           create: 'Add category',
           table: table(['Name', 'Color', 'Automatic'], ['Lab', '#0d6efd', 'No']),
         },
@@ -209,7 +209,7 @@ export const firewallSection: MockSection = {
         {
           id: 'live-log',
           label: 'Live log',
-          icon: faFileLines,
+          icon: mdiFileDocument,
           tabs: [
             {
               id: 'view',
@@ -230,7 +230,7 @@ export const firewallSection: MockSection = {
         {
           id: 'connections',
           label: 'Connections',
-          icon: faArrowDownUpAcrossLine,
+          icon: mdiSwapVertical,
           tabs: [
             {
               id: 'states',
@@ -253,7 +253,7 @@ export const firewallSection: MockSection = {
         {
           id: 'statistics',
           label: 'Statistics',
-          icon: faWaveSquare,
+          icon: mdiSquareWave,
           table: table(
             ['Counter', 'Value'],
             ['Current states', '214'],
@@ -267,7 +267,7 @@ export const firewallSection: MockSection = {
         {
           id: 'settings',
           label: 'Settings',
-          icon: faGear,
+          icon: mdiCog,
           tabs: [
             {
               id: 'filtering',

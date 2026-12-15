@@ -2,8 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTimeoutFn } from '@vueuse/core'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { BButton, BTh } from 'bootstrap-vue-next'
 import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
@@ -20,6 +18,7 @@ import MockSelect from '../components/MockSelect.vue'
 import MockNotice from '../components/MockNotice.vue'
 import type { PanelTabDef } from '@/features/app/nav'
 import { hasAdvanced, hasContent, mockRowId, type MockView } from '../types'
+import { mdiPlus } from '@mdi/js'
 
 /**
  * L for a mocked page: tabs and page actions, a notice, sample cards and/or a
@@ -147,8 +146,8 @@ const emptyText = computed(() =>
           variant="outline-primary"
           size="sm"
         >
-          <FontAwesomeIcon
-            :icon="faPlus"
+          <v-icon
+            :icon="mdiPlus"
             class="me-2"
             aria-hidden="true"
           />

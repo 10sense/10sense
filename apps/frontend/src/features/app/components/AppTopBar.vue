@@ -9,13 +9,7 @@ import {
   BDropdownItem,
   BDropdownItemButton,
 } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import {
-  faCircleHalfStroke,
-  faKey,
-  faRightFromBracket,
-  faUser,
-} from '@fortawesome/free-solid-svg-icons'
+import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
@@ -55,7 +49,7 @@ async function logout() {
       v-if="section"
       class="d-flex align-items-center gap-2 px-3 border-end shell-section-tab"
     >
-      <FontAwesomeIcon
+      <v-icon
         :icon="section.icon"
         aria-hidden="true"
       />
@@ -76,8 +70,8 @@ async function logout() {
         :title="$t('app.top_bar.dark_theme')"
         @click="shell.toggleTheme()"
       >
-        <FontAwesomeIcon
-          :icon="faCircleHalfStroke"
+        <v-icon
+          :icon="mdiCircleHalfFull"
           aria-hidden="true"
         />
       </BButton>
@@ -92,8 +86,8 @@ async function logout() {
         :toggle-text="$t('app.top_bar.user_menu')"
       >
         <template #button-content>
-          <FontAwesomeIcon
-            :icon="faUser"
+          <v-icon
+            :icon="mdiAccount"
             aria-hidden="true"
           />
           <span class="visually-hidden">{{ $t('app.top_bar.user_menu') }}</span>
@@ -101,19 +95,17 @@ async function logout() {
         <BDropdownItemButton disabled>{{ username }}</BDropdownItemButton>
         <BDropdownDivider />
         <BDropdownItem to="/password">
-          <FontAwesomeIcon
-            :icon="faKey"
+          <v-icon
+            :icon="mdiKey"
             class="me-2"
-            fixed-width
             aria-hidden="true"
           />
           {{ $t('app.top_bar.password') }}
         </BDropdownItem>
         <BDropdownItemButton @click="logout">
-          <FontAwesomeIcon
-            :icon="faRightFromBracket"
+          <v-icon
+            :icon="mdiLogout"
             class="me-2"
-            fixed-width
             aria-hidden="true"
           />
           {{ $t('app.top_bar.logout') }}

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faKey } from '@fortawesome/free-solid-svg-icons'
 import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -19,6 +17,7 @@ import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
 import { usePeersStore, type Peer } from '../stores/peers'
 import { useWireguardServiceStore } from '../stores/service'
+import { mdiKey } from '@mdi/js'
 
 /** Every peer, with the instances it belongs to. */
 const { t } = useTranslation()
@@ -96,8 +95,8 @@ const card = useRowCard(
               class="ms-2 text-body-secondary"
               :title="$t('vpn.record_list.key_stored')"
             >
-              <FontAwesomeIcon
-                :icon="faKey"
+              <v-icon
+                :icon="mdiKey"
                 aria-hidden="true"
               />
               <span class="visually-hidden">{{ $t('vpn.record_list.key_stored_hidden') }}</span>

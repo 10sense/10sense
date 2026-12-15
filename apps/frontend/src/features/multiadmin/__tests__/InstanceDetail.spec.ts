@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mdiCheck, mdiClose } from '@mdi/js'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -302,7 +303,7 @@ describe('test result', () => {
     expect(testButton().classList).toContain('btn-outline-primary')
     await readyToSave()
     expect(testButton().classList).toContain('btn-success')
-    expect(testButton().querySelector('[data-icon=check]')).not.toBeNull()
+    expect(testButton().querySelector(`path[d="${mdiCheck}"]`)).not.toBeNull()
     expect(live().textContent?.trim()).toBe('Connection successful.')
     expect(live().classList).toContain('visually-hidden')
   })
@@ -314,12 +315,12 @@ describe('test result', () => {
     await drawer()
     await readyToSave()
     expect(testButton().classList).toContain('btn-warning')
-    expect(testButton().querySelector('[data-icon=xmark]')).not.toBeNull()
+    expect(testButton().querySelector(`path[d="${mdiClose}"]`)).not.toBeNull()
 
     // The result no longer applies once the key is edited.
     await fill('instance-key-file', keyFile('other'))
     expect(testButton().classList).toContain('btn-outline-primary')
-    expect(testButton().querySelector('[data-icon]')).toBeNull()
+    expect(testButton().querySelector('.v-icon')).toBeNull()
   })
 
   it.each(['invalid_credentials', 'key_rejected', 'login_rejected', 'password_change_required'])(

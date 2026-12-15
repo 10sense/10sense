@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useInterfaceColors } from '@/features/app/components/interfaces/interfaceColors'
 import type { Talker } from '../stores/traffic'
 import TrafficTile from './TrafficTile.vue'
+import { mdiArrowDown, mdiArrowUp } from '@mdi/js'
 
 /** A host and its traffic. */
 const props = defineProps<{
@@ -56,7 +56,7 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
     <div class="tiles">
       <TrafficTile
         :label="$t('reporting.traffic.top_talkers.host.in')"
-        :icon="faArrowDown"
+        :icon="mdiArrowDown"
         :rate="host.in"
         :max="host.maxIn"
         :total="host.totalIn"
@@ -65,7 +65,7 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
       />
       <TrafficTile
         :label="$t('reporting.traffic.top_talkers.host.out')"
-        :icon="faArrowUp"
+        :icon="mdiArrowUp"
         :rate="host.out"
         :max="host.maxOut"
         :total="host.totalOut"

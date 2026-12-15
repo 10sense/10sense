@@ -2,8 +2,7 @@
 import { ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { onClickOutside, useTimeoutFn } from '@vueuse/core'
 import { BButton, BPopover } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faInfo } from '@fortawesome/free-solid-svg-icons'
+import { mdiInformationVariant } from '@mdi/js'
 
 /**
  * (i) button next to a field label. Its help shows in a popover on hover
@@ -114,8 +113,8 @@ function onEscape(event: KeyboardEvent) {
         @keydown.esc="onEscape"
       >
         <span class="help-tip-icon">
-          <FontAwesomeIcon
-            :icon="faInfo"
+          <v-icon
+            :icon="mdiInformationVariant"
             aria-hidden="true"
           />
         </span>

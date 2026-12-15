@@ -4,8 +4,6 @@ import { useTranslation } from 'i18next-vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import { BTd, BTh, BButton } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -22,6 +20,7 @@ import { useFirmwareInfoStore, type FirmwarePlugin } from '../../stores/updates/
 import { useFirmwareJobStore } from '../../stores/updates/job'
 import { usePluginFilterStore, type InstalledChoice } from '../../stores/updates/pluginFilter'
 import { isOffered, pluginState } from '../../stores/updates/pluginState'
+import { mdiCheckCircle } from '@mdi/js'
 
 const { t } = useTranslation()
 const info = useFirmwareInfoStore()
@@ -285,9 +284,9 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
                 row.installed ? $t('settings.updates.plugins.states.installed') : undefined
               "
             >
-              <FontAwesomeIcon
+              <v-icon
                 v-if="row.installed"
-                :icon="faCircleCheck"
+                :icon="mdiCheckCircle"
                 class="text-success"
                 aria-hidden="true"
               />

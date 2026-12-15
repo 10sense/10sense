@@ -2,8 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faKey, faPaste } from '@fortawesome/free-solid-svg-icons'
 import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -22,6 +20,7 @@ import { useInstancesStore, type Instance } from '../stores/instances'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
 import { usePeersStore, type Peer } from '../stores/peers'
 import { useWireguardServiceStore } from '../stores/service'
+import { mdiContentPaste, mdiKey } from '@mdi/js'
 
 /** The instances, each with its peers listed under it. */
 const { t } = useTranslation()
@@ -187,8 +186,8 @@ const cardName = (line: Line) =>
                 class="ms-2 text-body-secondary"
                 :title="$t('vpn.record_list.key_stored')"
               >
-                <FontAwesomeIcon
-                  :icon="faKey"
+                <v-icon
+                  :icon="mdiKey"
                   aria-hidden="true"
                 />
                 <span class="visually-hidden">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
@@ -225,8 +224,8 @@ const cardName = (line: Line) =>
           size="sm"
           @click="pasting = true"
         >
-          <FontAwesomeIcon
-            :icon="faPaste"
+          <v-icon
+            :icon="mdiContentPaste"
             class="me-2"
             aria-hidden="true"
           />

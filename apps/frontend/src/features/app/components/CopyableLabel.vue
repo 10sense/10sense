@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
 import { useTimeoutFn } from '@vueuse/core'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCopy } from '@fortawesome/free-solid-svg-icons'
 import { copyText, type CopyResult } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
+import { mdiContentCopy } from '@mdi/js'
 
 /**
  * Text that is copied to the clipboard when it is clicked or touched. A
@@ -50,8 +49,8 @@ async function copy() {
       ><span
         class="icon"
         :class="{ hidden: result }"
-        ><FontAwesomeIcon
-          :icon="faCopy"
+        ><v-icon
+          :icon="mdiContentCopy"
           aria-hidden="true"
         /><span class="visually-hidden">{{ $t('app.clipboard.copy') }}</span></span
       ><span

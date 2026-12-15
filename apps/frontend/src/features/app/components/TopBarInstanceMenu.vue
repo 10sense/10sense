@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BDropdown, BDropdownDivider, BDropdownItem, BDropdownItemButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCheck } from '@fortawesome/free-solid-svg-icons'
 import { useMessage } from '@/lib/useMessage'
 import { useInstanceStore } from '@/store/instanceStore'
 import { instanceRowStatus } from './instanceStatus'
 import StatusDot from './table/StatusDot.vue'
+import { mdiCheck } from '@mdi/js'
 
 /** Multi-admin: names the connected firewall and switches to another. */
 const instances = useInstanceStore()
@@ -66,9 +65,9 @@ const statusOf = (id: string) => instanceRowStatus(instances.statuses[id])
           >
             {{ render(statusOf(instance.id).label) }}
           </span>
-          <FontAwesomeIcon
+          <v-icon
             v-if="instance.id === instances.currentId"
-            :icon="faCheck"
+            :icon="mdiCheck"
             class="ms-3"
             aria-hidden="true"
           />

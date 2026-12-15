@@ -1,11 +1,5 @@
-import {
-  faArrowsLeftRight,
-  faDatabase,
-  faKey,
-  faListCheck,
-  faLock,
-} from '@fortawesome/free-solid-svg-icons'
 import { table, type MockSection } from './types'
+import { mdiArrowLeftRight, mdiDatabase, mdiFormatListChecks, mdiKey, mdiLock } from '@mdi/js'
 
 /**
  * VPN. Implemented pages and tabs are real (features/vpn/routes.ts); the rest
@@ -20,7 +14,7 @@ export const vpnSection: MockSection = {
         {
           id: 'status',
           label: 'Status',
-          icon: faListCheck,
+          icon: mdiFormatListChecks,
           implemented: true,
           tabs: [
             { id: 'wireguard', label: 'WireGuard' },
@@ -38,7 +32,7 @@ export const vpnSection: MockSection = {
         {
           id: 'wireguard',
           label: 'WireGuard',
-          icon: faArrowsLeftRight,
+          icon: mdiArrowLeftRight,
           implemented: true,
           tabs: [
             { id: 'instances', label: 'Instances' },
@@ -48,7 +42,7 @@ export const vpnSection: MockSection = {
         {
           id: 'openvpn',
           label: 'OpenVPN',
-          icon: faKey,
+          icon: mdiKey,
           tabs: [
             { id: 'instances', label: 'Instances', implemented: true },
             { id: 'overrides', label: 'Client overrides', implemented: true },
@@ -74,7 +68,7 @@ export const vpnSection: MockSection = {
         {
           id: 'ipsec',
           label: 'IPsec',
-          icon: faLock,
+          icon: mdiLock,
           tabs: [
             { id: 'connections', label: 'Connections', implemented: true },
             { id: 'pools', label: 'Pools', implemented: true },
@@ -106,7 +100,7 @@ export const vpnSection: MockSection = {
         {
           id: 'ipsec-databases',
           label: 'IPsec databases',
-          icon: faDatabase,
+          icon: mdiDatabase,
           tabs: [
             {
               id: 'sad',

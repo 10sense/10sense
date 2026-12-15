@@ -15,9 +15,6 @@
   },
   "dependencies": {
     "@10sense/shared": "workspace:*",
-    "@fortawesome/fontawesome-svg-core": "7.2.0",
-    "@fortawesome/free-solid-svg-icons": "7.2.0",
-    "@fortawesome/vue-fontawesome": "3.2.0",
     "@mdi/js": "7.4.47",
     "@tanstack/vue-table": "9.3.1",
     "@vuepic/vue-datepicker": "14.1.0",

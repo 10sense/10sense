@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { BButton, BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -17,6 +15,7 @@ import { memberStatus } from '../memberStatus'
 import { routingPaths } from '../paths'
 import { MAX_TIERS, useGatewayGroupsStore } from '../stores/gatewayGroups'
 import { useGatewaysStore } from '../stores/gateways'
+import { mdiClose, mdiPlus } from '@mdi/js'
 
 /**
  * Drawer of a gateway group (upstream's dialogEditGatewayGroup.xml); adds one
@@ -214,8 +213,8 @@ function remove(id: string) {
                   "
                   @click="removeMember(i, name)"
                 >
-                  <FontAwesomeIcon
-                    :icon="faXmark"
+                  <v-icon
+                    :icon="mdiClose"
                     aria-hidden="true"
                   />
                 </BButton>
@@ -249,8 +248,8 @@ function remove(id: string) {
           :disabled="!canAddTier"
           @click="addTier"
         >
-          <FontAwesomeIcon
-            :icon="faPlus"
+          <v-icon
+            :icon="mdiPlus"
             class="me-2"
             aria-hidden="true"
           />

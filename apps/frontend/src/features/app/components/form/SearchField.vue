@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { BFormInput } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import { mdiMagnify } from '@mdi/js'
 
 /** Search input of a view. It only holds the text; the view does the searching. */
 defineProps<{
@@ -13,8 +12,8 @@ const model = defineModel<string>({ required: true })
 
 <template>
   <div class="search-field">
-    <FontAwesomeIcon
-      :icon="faMagnifyingGlass"
+    <v-icon
+      :icon="mdiMagnify"
       class="search-field-icon text-body-secondary"
       aria-hidden="true"
     />

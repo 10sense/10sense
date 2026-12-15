@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, inject, useId } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import ApiNotice from './ApiNotice.vue'
 import { tabNoticeKey } from './apiNotice'
+import { mdiAlert } from '@mdi/js'
 
 /**
  * One card of a settings tab or drawer. With fields (the default slot) it is a
@@ -73,8 +72,8 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
         class="text-danger me-1"
         role="img"
         :aria-label="$t('settings.common.card.danger')"
-        ><FontAwesomeIcon
-          :icon="faTriangleExclamation"
+        ><v-icon
+          :icon="mdiAlert"
           aria-hidden="true"
       /></span>
       <slot name="title">{{ title }}</slot>

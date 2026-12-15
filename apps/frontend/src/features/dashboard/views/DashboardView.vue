@@ -3,13 +3,12 @@ import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
 import { BButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPause, faPlay, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import SystemCard from '../components/SystemCard.vue'
 import InterfacesCard from '../components/InterfacesCard.vue'
 import GatewaysCard from '../components/GatewaysCard.vue'
+import { mdiPause, mdiPlay, mdiRefresh } from '@mdi/js'
 
 // The default tick of upstream's dashboard widgets.
 const POLL_INTERVAL_MS = 10_000
@@ -44,8 +43,8 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
       variant="secondary"
       @click="paused = !paused"
     >
-      <FontAwesomeIcon
-        :icon="paused ? faPlay : faPause"
+      <v-icon
+        :icon="paused ? mdiPlay : mdiPause"
         class="me-2"
         aria-hidden="true"
       />
@@ -55,8 +54,8 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
       variant="primary"
       @click="store.reload()"
     >
-      <FontAwesomeIcon
-        :icon="faRotateRight"
+      <v-icon
+        :icon="mdiRefresh"
         class="me-2"
         aria-hidden="true"
       />

@@ -2,8 +2,6 @@
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
-import { faPlug, faPlugCircleXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -16,6 +14,7 @@ import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
 import { useInterfacesOverviewStore } from '../stores/overview'
+import { mdiPowerPlug, mdiPowerPlugOff } from '@mdi/js'
 
 /** The assigned interfaces and their state; below, the devices not assigned yet. */
 const { list } = useInterfacesOverviewStore()
@@ -37,7 +36,7 @@ const unassignedEmpty = computed(() =>
 )
 
 /** Upstream's assignment icon: a plug, green while enabled; unplugged and grey until applied. */
-const iconOf = (row: InterfaceRow) => (row.pending ? faPlugCircleXmark : faPlug)
+const iconOf = (row: InterfaceRow) => (row.pending ? mdiPowerPlugOff : mdiPowerPlug)
 function stateOf(row: InterfaceRow): string {
   if (row.pending) {
     return row.enabled
@@ -113,7 +112,7 @@ function onApply() {
               class="me-2"
               :title="stateOf(row)"
             >
-              <FontAwesomeIcon
+              <v-icon
                 :icon="iconOf(row)"
                 :class="row.enabled && !row.pending ? 'text-success' : 'text-secondary'"
                 aria-hidden="true"

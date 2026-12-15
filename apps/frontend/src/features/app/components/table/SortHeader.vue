@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faSort, faSortDown, faSortUp } from '@fortawesome/free-solid-svg-icons'
+import { mdiSort, mdiSortAscending, mdiSortDescending } from '@mdi/js'
 
 /** A column heading that sorts the table when clicked. */
 const props = defineProps<{ sorted: false | 'asc' | 'desc' }>()
@@ -10,7 +9,7 @@ const emit = defineEmits<{ sort: [] }>()
 defineSlots<{ default(): unknown }>()
 
 const icon = computed(() =>
-  props.sorted === 'asc' ? faSortUp : props.sorted === 'desc' ? faSortDown : faSort
+  props.sorted === 'asc' ? mdiSortAscending : props.sorted === 'desc' ? mdiSortDescending : mdiSort
 )
 const ariaSort = computed(() =>
   props.sorted === 'asc' ? 'ascending' : props.sorted === 'desc' ? 'descending' : undefined
@@ -28,7 +27,7 @@ const ariaSort = computed(() =>
       @click="emit('sort')"
     >
       <slot />
-      <FontAwesomeIcon
+      <v-icon
         :icon="icon"
         class="ms-2"
         :class="{ 'opacity-50': !sorted }"

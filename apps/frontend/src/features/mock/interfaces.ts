@@ -1,19 +1,19 @@
 import { defineAsyncComponent } from 'vue'
-import {
-  faAddressCard,
-  faBinoculars,
-  faBarsStaggered,
-  faCircleNodes,
-  faEthernet,
-  faGear,
-  faNetworkWired,
-  faPhoneVolume,
-  faStethoscope,
-  faCubes,
-  faUsers,
-  faWifi,
-} from '@fortawesome/free-solid-svg-icons'
 import { table, type MockSection } from './types'
+import {
+  mdiAccountMultiple,
+  mdiBinoculars,
+  mdiCardAccountDetails,
+  mdiCog,
+  mdiCubeOutline,
+  mdiEthernet,
+  mdiFormatAlignLeft,
+  mdiGraphOutline,
+  mdiLan,
+  mdiPhoneInTalk,
+  mdiStethoscope,
+  mdiWifi,
+} from '@mdi/js'
 
 /** Interfaces, with sample data. The network tests are the real tools. */
 export const interfacesSection: MockSection = {
@@ -24,33 +24,38 @@ export const interfacesSection: MockSection = {
       heading: 'Network',
       pages: [
         // Real: features/interfaces.
-        { id: 'interfaces', label: 'Interfaces', icon: faNetworkWired, implemented: true },
+        { id: 'interfaces', label: 'Interfaces', icon: mdiLan, implemented: true },
         // Real: features/interfaces/vips.
-        { id: 'virtual-ips', label: 'Virtual IPs', icon: faAddressCard, implemented: true },
+        { id: 'virtual-ips', label: 'Virtual IPs', icon: mdiCardAccountDetails, implemented: true },
         // Real: features/interfaces/hostwatch.
-        { id: 'hostwatch', label: 'Hostwatch', icon: faBinoculars, implemented: true },
+        { id: 'hostwatch', label: 'Hostwatch', icon: mdiBinoculars, implemented: true },
         // Real: features/interfaces/neighbors.
-        { id: 'neighbors', label: 'Neighbors', icon: faUsers, implemented: true },
+        { id: 'neighbors', label: 'Neighbors', icon: mdiAccountMultiple, implemented: true },
       ],
     },
     {
       heading: 'Devices',
       pages: [
         // Real: features/interfaces/devices.
-        { id: 'virtual-devices', label: 'Virtual devices', icon: faCubes, implemented: true },
+        {
+          id: 'virtual-devices',
+          label: 'Virtual devices',
+          icon: mdiCubeOutline,
+          implemented: true,
+        },
         // Real: features/interfaces/devices.
-        { id: 'tunnels', label: 'Tunnels', icon: faCircleNodes, implemented: true },
+        { id: 'tunnels', label: 'Tunnels', icon: mdiGraphOutline, implemented: true },
         {
           id: 'point-to-point',
           label: 'Point-to-point',
-          icon: faPhoneVolume,
+          icon: mdiPhoneInTalk,
           create: 'Add device',
           table: table(['Device', 'Type', 'Ports'], ['pppoe0', 'PPPoE', 'vtnet1']),
         },
         {
           id: 'wireless',
           label: 'Wireless',
-          icon: faWifi,
+          icon: mdiWifi,
           tabs: [
             {
               id: 'devices',
@@ -76,7 +81,7 @@ export const interfacesSection: MockSection = {
         {
           id: 'tests',
           label: 'Network tests',
-          icon: faStethoscope,
+          icon: mdiStethoscope,
           tabs: [
             {
               id: 'ping',
@@ -109,14 +114,14 @@ export const interfacesSection: MockSection = {
         {
           id: 'packet-capture',
           label: 'Packet capture',
-          icon: faEthernet,
+          icon: mdiEthernet,
           create: 'New capture',
           table: table(['Interface', 'Filter', 'Status'], ['LAN', 'port 53', 'Stopped']),
         },
         {
           id: 'netstat',
           label: 'Netstat',
-          icon: faBarsStaggered,
+          icon: mdiFormatAlignLeft,
           table: table(
             ['Protocol', 'Local address', 'Remote address', 'State'],
             ['tcp4', '10.11.11.1.443', '10.11.11.20.40122', 'ESTABLISHED']
@@ -127,7 +132,7 @@ export const interfacesSection: MockSection = {
     {
       pages: [
         // Real: features/interfaces/settings.
-        { id: 'settings', label: 'Settings', icon: faGear, implemented: true },
+        { id: 'settings', label: 'Settings', icon: mdiCog, implemented: true },
       ],
     },
   ],

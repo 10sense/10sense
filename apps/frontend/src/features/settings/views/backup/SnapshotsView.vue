@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { BTd, BTh, BButton } from 'bootstrap-vue-next'
@@ -12,6 +10,7 @@ import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
 import { useSnapshotsStore, type Snapshot } from '../../stores/backup/snapshots'
+import { mdiPlus } from '@mdi/js'
 
 const { t } = useTranslation()
 const { render } = useMessage()
@@ -43,8 +42,8 @@ const notice = computed(() =>
         variant="outline-primary"
         size="sm"
       >
-        <FontAwesomeIcon
-          :icon="faPlus"
+        <v-icon
+          :icon="mdiPlus"
           class="me-2"
           aria-hidden="true"
         />

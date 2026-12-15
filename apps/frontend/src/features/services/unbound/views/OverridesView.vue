@@ -2,8 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faTurnUp } from '@fortawesome/free-solid-svg-icons'
 import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -25,6 +23,7 @@ import {
   type HostAlias,
   type HostOverride,
 } from '../stores/overrides'
+import { mdiSubdirectoryArrowRight } from '@mdi/js'
 import { useUnboundServiceStore } from '../stores/service'
 import { useFirewallVersionStore } from '@/store/firewallVersion'
 
@@ -167,10 +166,9 @@ const value = (row: HostOverride) =>
             scope="row"
             :class="{ 'ps-4': row.kind === 'alias' }"
           >
-            <FontAwesomeIcon
+            <v-icon
               v-if="row.kind === 'alias'"
-              :icon="faTurnUp"
-              :rotation="90"
+              :icon="mdiSubdirectoryArrowRight"
               class="me-2 text-body-secondary"
               aria-hidden="true"
             />

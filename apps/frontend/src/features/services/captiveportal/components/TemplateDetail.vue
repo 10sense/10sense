@@ -2,8 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BButton, BFormFile } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailForm from '@/features/app/components/DetailForm.vue'
@@ -15,6 +13,7 @@ import { formatList } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
 import { useCaptivePortalZonesStore } from '../stores/zones'
+import { mdiDownload } from '@mdi/js'
 
 /**
  * A login page template: its name and zip file, as upstream's upload dialog,
@@ -156,8 +155,8 @@ async function remove() {
             :disabled="store.download.busy"
             @click="store.download.run(template.fileid)"
           >
-            <FontAwesomeIcon
-              :icon="faDownload"
+            <v-icon
+              :icon="mdiDownload"
               class="me-2"
               aria-hidden="true"
             />

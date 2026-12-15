@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faTag } from '@fortawesome/free-solid-svg-icons'
 import Multiselect from '@/features/app/components/multiselect'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import type { Option } from '@shared/zod/common.dto'
 import { useDnsmasqSettingsStore } from '../stores/settings'
 import { useDnsmasqTagListStore } from '../stores/tagList'
+import { mdiTag } from '@mdi/js'
 
 /**
  * Upstream's "Tags & Interfaces" filter: chooses DHCP tags (by uuid) and
@@ -102,8 +101,8 @@ const width = computed(() => {
           :name="option.label"
         />
         <span v-else
-          ><FontAwesomeIcon
-            :icon="faTag"
+          ><v-icon
+            :icon="mdiTag"
             class="me-1 text-body-secondary"
             aria-hidden="true"
           />{{ option.label }}</span

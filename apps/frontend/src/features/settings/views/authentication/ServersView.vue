@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { BTh, BButton } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
+import { mdiPlus } from '@mdi/js'
 
 // Authentication / Servers. OPNsense has no API for authentication servers (legacy
 // system_authservers.php), so the tab is static: the list never has rows.
@@ -21,8 +20,8 @@ import { settingsPaths } from '../../paths'
         variant="outline-primary"
         size="sm"
       >
-        <FontAwesomeIcon
-          :icon="faPlus"
+        <v-icon
+          :icon="mdiPlus"
           class="me-2"
           aria-hidden="true"
         />

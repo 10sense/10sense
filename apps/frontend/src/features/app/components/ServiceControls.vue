@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { BButton, BSpinner } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlay, faRotateRight, faStop } from '@fortawesome/free-solid-svg-icons'
 import type { ServiceControl } from '@/store/slices'
+import { mdiPlay, mdiRefresh, mdiStop } from '@mdi/js'
 
 /**
  * Start, Restart and Stop of a service (as upstream's service bar next to a
@@ -44,10 +43,9 @@ const busy = computed(() => props.control.busy !== null)
         v-if="control.busy === 'start'"
         small
       />
-      <FontAwesomeIcon
+      <v-icon
         v-else
-        :icon="faPlay"
-        fixed-width
+        :icon="mdiPlay"
         aria-hidden="true"
       />
       <span
@@ -68,10 +66,9 @@ const busy = computed(() => props.control.busy !== null)
         v-if="control.busy === 'restart'"
         small
       />
-      <FontAwesomeIcon
+      <v-icon
         v-else
-        :icon="faRotateRight"
-        fixed-width
+        :icon="mdiRefresh"
         aria-hidden="true"
       />
     </BButton>
@@ -88,10 +85,9 @@ const busy = computed(() => props.control.busy !== null)
         v-if="control.busy === 'stop'"
         small
       />
-      <FontAwesomeIcon
+      <v-icon
         v-else
-        :icon="faStop"
-        fixed-width
+        :icon="mdiStop"
         aria-hidden="true"
       />
     </BButton>

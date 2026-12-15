@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { BButton, vBTooltip } from 'bootstrap-vue-next'
 import { computed, ref, watch } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faLock, faLockOpen } from '@fortawesome/free-solid-svg-icons'
 import { useTranslation } from 'i18next-vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import { useMessage } from '@/lib/useMessage'
@@ -20,6 +18,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../common/OutputBlock.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
 
 /**
  * Read-only drawer of one installed package. The package comes from the list
@@ -179,8 +178,8 @@ const reinstallConfirm = computed(() => {
                 tabindex="0"
                 :aria-label="lockHint"
               >
-                <FontAwesomeIcon
-                  :icon="pkg.locked ? faLock : faLockOpen"
+                <v-icon
+                  :icon="pkg.locked ? mdiLock : mdiLockOpenVariant"
                   aria-hidden="true"
                 />
               </span>
@@ -250,8 +249,8 @@ const reinstallConfirm = computed(() => {
             :disabled="blocked"
             @click="run('lock')"
           >
-            <FontAwesomeIcon
-              :icon="pkg.locked ? faLockOpen : faLock"
+            <v-icon
+              :icon="pkg.locked ? mdiLockOpenVariant : mdiLock"
               class="me-1"
               aria-hidden="true"
             />{{ lockLabel }}

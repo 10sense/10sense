@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BAlert, BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCircleInfo, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabbedPage from '../../components/TabbedPage.vue'
 import CarpControls from '../components/CarpControls.vue'
 import { useVipStatusStore, type VipStatus } from '../stores/vipStatus'
+import { mdiClose, mdiInformation, mdiPlay } from '@mdi/js'
 
 /** The CARP state of each address with a VHID, as Diagnostics' Virtual IPs status. */
 const store = useVipStatusStore()
@@ -17,10 +16,10 @@ onMounted(() => void list.load())
 
 /** Upstream's status icons; the firewall's text names the status. */
 function iconOf(row: VipStatus) {
-  if (row.status === 'MASTER') return { icon: faPlay, class: 'text-success' }
-  if (row.status === 'BACKUP') return { icon: faPlay, class: 'text-secondary' }
-  if (row.status === 'DISABLED') return { icon: faXmark, class: 'text-danger' }
-  return { icon: faCircleInfo, class: 'text-secondary' }
+  if (row.status === 'MASTER') return { icon: mdiPlay, class: 'text-success' }
+  if (row.status === 'BACKUP') return { icon: mdiPlay, class: 'text-secondary' }
+  if (row.status === 'DISABLED') return { icon: mdiClose, class: 'text-danger' }
+  return { icon: mdiInformation, class: 'text-secondary' }
 }
 </script>
 
@@ -62,10 +61,9 @@ function iconOf(row: VipStatus) {
           <BTd>{{ row.vhid }}</BTd>
           <BTd class="text-break">{{ row.address }}</BTd>
           <BTd>
-            <FontAwesomeIcon
+            <v-icon
               :icon="iconOf(row).icon"
               :class="iconOf(row).class"
-              fixed-width
               aria-hidden="true"
             />
             {{ row.statusText }}

@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { useId, useTemplateRef } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import { BButton, BFormInput, BInputGroup } from 'bootstrap-vue-next'
 import FilterGroup from './FilterGroup.vue'
+import { mdiClose } from '@mdi/js'
 
 /**
  * Filter group that filters a list by a text. With a `count`, it also says how
@@ -53,8 +52,8 @@ function clear() {
         :aria-label="$t('app.text_filter.clear')"
         @click="clear"
       >
-        <FontAwesomeIcon
-          :icon="faXmark"
+        <v-icon
+          :icon="mdiClose"
           aria-hidden="true"
         />
       </BButton>

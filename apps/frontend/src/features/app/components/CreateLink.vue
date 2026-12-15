@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { mdiPlus } from '@mdi/js'
 
 /** "Create new …" link under a list. The slot is the visible label. */
 defineProps<{ to: string }>()
@@ -11,8 +10,8 @@ defineProps<{ to: string }>()
     :to="to"
     class="btn btn-sm btn-outline-primary mt-3"
   >
-    <FontAwesomeIcon
-      :icon="faPlus"
+    <v-icon
+      :icon="mdiPlus"
       class="me-2"
       aria-hidden="true"
     />
