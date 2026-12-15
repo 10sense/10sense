@@ -1,4 +1,6 @@
-import type { IssuedForm } from './subject'
+import type { ModelForm } from '@/lib/modelSchema'
+import type { certificateModel, newCertificateModel } from '../models'
+import { epochOf, isSubjectComplete, subjectOf } from './subject'
 
 // What `trust/cert/add` and `set` are sent. Pure, so that what each case posts
 // can be pinned by a spec: a wrong `action` here reissues or creates a certificate.
@@ -14,32 +16,13 @@ export const certificateMethods: CertificateMethod[] = [
   'sign_csr',
 ]
 
-export interface AltNamesForm {
-  altnames_dns: string
-  altnames_ip: string
-  altnames_uri: string
-  altnames_email: string
-}
+/** The fields of the create drawer, as it holds them. */
+export type CertificateNewForm = ModelForm<typeof newCertificateModel>
 
-/**
- * The fields of the create drawer. A method uses some of them, and its builder
- * sends those: changing the method keeps what was typed in the others.
- *
- * `prv_payload` is a private key. It lives in the drawer's draft and goes to the
- * firewall; the store keeps nothing of it.
- */
-export interface CertificateNewForm extends IssuedForm, AltNamesForm {
-  action: CertificateMethod
-  descr: string
-  cert_type: string
-  private_key_location: string
-  /** The certificate to import, in PEM. */
-  crt_payload: string
-  /** The request to sign, in PEM. */
-  csr_payload: string
-  /** The private key to import, in PEM. */
-  prv_payload: string
-}
+type AltNamesForm = Pick<
+  CertificateNewForm,
+  'altnames_dns' | 'altnames_ip' | 'altnames_uri' | 'altnames_email'
+>
 
 const subject = (form: CertificateNewForm) => ({
   country: form.country,
@@ -120,7 +103,7 @@ export function createWire(form: CertificateNewForm): Record<string, string> {
       return externalWire(form)
     case 'sign_csr':
       return signCsrWire(form)
-    case 'import':
+    default:
       return importWire(form)
   }
 }
@@ -193,6 +176,14 @@ export interface ReissueContent {
   defaultLifetime: string
 }
 
+const DAY = 86_400
+
+/** Whole days between two dates; null when either is missing. */
+function daysBetween(from: number | null, to: number | null): number | null {
+  if (from === null || to === null || to <= from) return null
+  return Math.ceil((to - from) / DAY)
+}
+
 /** Why a certificate cannot be reissued. */
 export type ReissueRefusal =
   | 'no_key'
@@ -241,4 +232,20 @@ export function reissueOffer(record: ReissueContent): ReissueOffer {
       digest: record.digest,
     },
   }
+}
+
+/** What reissuing a certificate that exists needs, read from the drawer's record. */
+export function reissueOffered(record: ModelForm<typeof certificateModel>): ReissueOffer {
+  return reissueOffer({
+    hasCertificate: record.crt_payload.trim() !== '',
+    hasKey: record.has_key === '1',
+    issuer: record.caref,
+    certType: record.cert_type,
+    digest: record.digest,
+    country: subjectOf(record).country,
+    keyEncrypted: record.key_encrypted === '1',
+    subjectComplete: isSubjectComplete(record.name || undefined),
+    lifetimeDays: daysBetween(epochOf(record.valid_from), epochOf(record.valid_to)),
+    defaultLifetime: record.lifetime,
+  })
 }

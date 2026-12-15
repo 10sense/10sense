@@ -111,7 +111,7 @@ describe('RevocationView', () => {
     expect(document.body.textContent).toContain('There are no certificate authorities.')
     expect(
       document
-        .querySelector('.alert a[href="/settings/certificates/authorities"]')
+        .querySelector('.border.rounded a[href="/settings/certificates/authorities"]')
         ?.textContent?.trim()
     ).toBe('Open Authorities')
     expect(document.querySelector('table')).toBeNull()

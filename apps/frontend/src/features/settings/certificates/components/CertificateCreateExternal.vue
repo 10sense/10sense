@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import FormCard from '@/features/app/components/record/FormCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import type { CertificateNewForm } from '../stores/certificateWire'
-import type { CertificateNewDetail } from '../stores/certificates'
+import type { RecordForm } from '@/features/app/composables/useRecordForm'
+import type { newCertificateModel } from '../models'
 import AltNameFields from './AltNameFields.vue'
 import KeyFields from './KeyFields.vue'
 import SubjectFields from './SubjectFields.vue'
@@ -13,42 +13,19 @@ import SubjectFields from './SubjectFields.vue'
  * for how long are not the request's to say. Goes below the card with the method
  * and the description.
  */
-defineProps<{
-  options: CertificateNewDetail['options']
-  errors: Record<string, string>
-}>()
-const draft = defineModel<CertificateNewForm>({ required: true })
+defineProps<{ form: RecordForm<typeof newCertificateModel> }>()
 
-const textBase = 'settings.certificates.certificates' as const
-const text = useFieldText(textBase)
+const text = useFieldText('settings.certificates.certificates')
 </script>
 
 <template>
-  <SettingsCard :title="text.section('key')">
-    <KeyFields
-      v-model="draft"
-      id-prefix="certificate"
-      :text-base="textBase"
-      :key-types="options.key_type"
-      :digests="options.digest"
-      :errors="errors"
-    />
-  </SettingsCard>
-  <SettingsCard :title="text.section('general')">
-    <SubjectFields
-      v-model="draft"
-      id-prefix="certificate"
-      :text-base="textBase"
-      :countries="options.country"
-      :errors="errors"
-    />
-  </SettingsCard>
-  <SettingsCard :title="text.section('alt_names')">
-    <AltNameFields
-      v-model="draft"
-      id-prefix="certificate"
-      :text-base="textBase"
-      :errors="errors"
-    />
-  </SettingsCard>
+  <FormCard :title="text.section('key')">
+    <KeyFields :form="form" />
+  </FormCard>
+  <FormCard :title="text.section('general')">
+    <SubjectFields :form="form" />
+  </FormCard>
+  <FormCard :title="text.section('alt_names')">
+    <AltNameFields :form="form" />
+  </FormCard>
 </template>

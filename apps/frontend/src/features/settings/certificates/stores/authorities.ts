@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { msg, text } from '@shared/i18n/message'
-import { SaveResultSchema, selectedOf, type Option } from '@shared/zod/common.dto'
+import { SaveResultSchema, type OptionList } from '@shared/zod/common.dto'
 import {
   AuthorityItemSchema,
   AuthoritySearchSchema,
@@ -12,17 +12,11 @@ import {
 } from '@shared/zod/settings/certificates/shared.dto'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
-import { actionSlice, editorSlice, listSlice } from '@/store/slices'
-import {
-  epochOf,
-  issuerPrefillOf,
-  labelOf,
-  optionsFrom,
-  subjectOf,
-  type IssuedForm,
-  type IssuerPrefill,
-  type SubjectForm,
-} from './subject'
+import type { ModelForm } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/modelSchema'
+import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { authorityModel, newAuthorityModel } from '../models'
+import { epochOf, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
 
 /** What the issuer column says about a row. */
 export type AuthorityIssuer =
@@ -46,106 +40,51 @@ export interface Authority {
   hasKey: boolean
 }
 
-/** The fields of the edit drawer, and no others: see `editorSlice`. */
-export interface AuthorityForm {
-  descr: string
-  serial: string
-}
-
-export interface AuthorityDetail {
-  id: string
-  form: AuthorityForm
-  /** The name as saved, for messages. */
-  name: string
-  issuer: string
-  validFrom: number | null
-  validTo: number | null
-  keyType: string
-  digest: string
-  /** Resources that use the authority: it cannot be removed while there are any. */
-  usages: number
-  /** Read from the certificate. Upstream does not save a change to it: see `set`. */
-  ocspUri: string
-  subject: SubjectForm
-  /** The certificate, in PEM. */
-  certificate: string
-  /** A private key is stored on the firewall. The key itself is never read here. */
-  hasKey: boolean
-  /** openssl's account of the certificate; null when there is none. */
-  info: string | null
-}
+/** A new authority's form, as the drawer holds it. */
+export type AuthorityNewForm = ModelForm<typeof newAuthorityModel>
 
 /** How the firewall makes the authority. */
 export type AuthorityMethod = 'internal' | 'existing' | 'ocsp'
 
-/**
- * The fields of the create drawer. A method uses some of them, and `wireOf`
- * sends those: changing the method keeps what was typed in the others.
- *
- * `prv_payload` is a private key. It lives in the drawer's draft and goes to
- * the firewall. The store keeps nothing of it; `useFieldErrors` keeps a copy of the
- * draft as last submitted until the next submit or the drawer closes.
- */
-export interface AuthorityNewForm extends IssuedForm {
-  action: AuthorityMethod
-  descr: string
-  /** The certificate to import, in PEM. */
-  crt_payload: string
-  /** The private key to import, in PEM. */
-  prv_payload: string
-}
-
-export interface AuthorityNewDetail {
-  id: null
-  form: AuthorityNewForm
-  options: Record<'action' | 'key_type' | 'digest' | 'caref' | 'country', Option[]>
-}
-
 /** The methods, in the order the select shows them. */
 export const authorityMethods: AuthorityMethod[] = ['internal', 'existing', 'ocsp']
 
-const isMethod = (value: string): value is AuthorityMethod =>
-  (authorityMethods as string[]).includes(value)
+const isMethod = (value: unknown): value is AuthorityMethod =>
+  (authorityMethods as unknown[]).includes(value)
 
 /** The fields that an authority made by the firewall has, whoever signs it. */
-const issuedWire = (form: AuthorityNewForm) => ({
-  action: form.action,
-  descr: form.descr,
-  key_type: form.key_type,
-  digest: form.digest,
-  caref: form.caref,
-  lifetime: form.lifetime,
-  country: form.country,
-  state: form.state,
-  city: form.city,
-  organization: form.organization,
-  organizationalunit: form.organizationalunit,
-  email: form.email,
-  commonname: form.commonname,
-})
-
-const internalWire = (form: AuthorityNewForm) => ({ ...issuedWire(form), ocsp_uri: form.ocsp_uri })
-
-// An OCSP signing certificate has no OCSP address of its own.
-const ocspWire = issuedWire
-
-const existingWire = (form: AuthorityNewForm) => ({
-  action: form.action,
-  descr: form.descr,
-  crt_payload: form.crt_payload,
-  prv_payload: form.prv_payload,
-})
+const issuedWire = (form: Record<string, unknown>) =>
+  pick(form, [
+    'action',
+    'descr',
+    'key_type',
+    'digest',
+    'caref',
+    'lifetime',
+    'country',
+    'state',
+    'city',
+    'organization',
+    'organizationalunit',
+    'email',
+    'commonname',
+  ])
 
 /** The fields of the chosen method, and no others. */
-export function wireOf(form: AuthorityNewForm): Record<string, string> {
+export function wireOf(form: Record<string, unknown>): Record<string, string> {
   switch (form.action) {
     case 'internal':
-      return internalWire(form)
+      return { ...issuedWire(form), ...pick(form, ['ocsp_uri']) }
+    // An OCSP signing certificate has no OCSP address of its own.
     case 'ocsp':
-      return ocspWire(form)
-    case 'existing':
-      return existingWire(form)
+      return issuedWire(form)
+    default:
+      return pick(form, ['action', 'descr', 'crt_payload', 'prv_payload'])
   }
+}
+
+function pick(form: Record<string, unknown>, keys: string[]): Record<string, string> {
+  return Object.fromEntries(keys.map((key) => [key, String(form[key] ?? '')]))
 }
 
 /**
@@ -183,18 +122,12 @@ export const useAuthoritiesStore = defineStore('settings/authorities', () => {
     },
   })
 
-  const editor = editorSlice<AuthorityForm, AuthorityDetail>({
-    errors: {
-      load: msg('settings.certificates.authorities.errors.load_one'),
-      save: msg('settings.certificates.authorities.errors.save'),
-      rejected: msg('settings.certificates.authorities.errors.rejected'),
-    },
-    notify: {
-      created: 'settings.certificates.authorities.notify.created',
-      saved: 'settings.certificates.authorities.notify.saved',
-    },
-    prefix: 'ca',
-    async read(id) {
+  const check = modelCheck({ module: 'trust', controller: 'ca', path: 'ca' })
+
+  const editor = modelEditorSlice({
+    fields: schemaFields(authorityModel),
+    node: 'ca',
+    async get(id) {
       if (!id) throw new Error('An authority is opened by its id.')
       const [item, dump] = await Promise.all([
         getJson('/trust/ca/get/{uuid}', { uuid: id }),
@@ -204,22 +137,12 @@ export const useAuthoritiesStore = defineStore('settings/authorities', () => {
           .catch(() => null),
       ])
       const { ca } = AuthorityItemSchema.parse(item)
-      const issuer = labelOf(ca.caref)
       return {
-        id,
-        form: { descr: ca.descr, serial: ca.serial },
-        name: ca.descr,
-        issuer: issuer,
-        validFrom: epochOf(ca.valid_from),
-        validTo: epochOf(ca.valid_to),
-        keyType: labelOf(ca.key_type),
-        digest: labelOf(ca.digest),
-        usages: Number(ca.refcount) || 0,
-        ocspUri: ca.ocsp_uri,
-        subject: subjectOf(ca),
-        certificate: ca.crt_payload,
-        hasKey: ca.has_key,
-        info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : null,
+        ca: {
+          ...ca,
+          has_key: ca.has_key ? '1' : '',
+          info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : '',
+        },
       }
     },
     // Upstream saves the description and the serial only. The OCSP address of an
@@ -232,24 +155,48 @@ export const useAuthoritiesStore = defineStore('settings/authorities', () => {
     // the certificate that the record loaded with, and refuses when there is none.
     // The serial is sent only when changed: the firewall raises it with every
     // certificate it issues, and an unchanged copy would roll it back.
-    write: ({ id, form: saved }, form) =>
+    set: (id, _, form, saved) =>
       postJson(
         '/trust/ca/set/{uuid}',
         {
           ca: {
             action: 'existing',
             descr: form.descr,
-            ...(form.serial !== saved.serial && { serial: form.serial }),
+            ...(form.serial !== saved?.serial && { serial: form.serial }),
           },
         },
-        { uuid: id },
+        { uuid: id! },
         SLOW
       ),
-    describe: (form) => form.descr,
+    verify: (id, body) => check(id, { ca: { action: 'existing', ...(body.ca as object) } }),
+    errors: {
+      load: msg('settings.certificates.authorities.errors.load_one'),
+      save: msg('settings.certificates.authorities.errors.save'),
+      rejected: msg('settings.certificates.authorities.errors.rejected'),
+    },
+    notify: {
+      created: 'settings.certificates.authorities.notify.created',
+      saved: 'settings.certificates.authorities.notify.saved',
+    },
+    describe: (form) => String(form.descr),
     onSaved: () => list.load(),
   })
 
-  const creator = editorSlice<AuthorityNewForm, AuthorityNewDetail>({
+  const creator = modelEditorSlice({
+    fields: schemaFields(newAuthorityModel),
+    node: 'ca',
+    async get() {
+      const answer = (await getJson('/trust/ca/get')) as { ca?: { action?: OptionList } }
+      return { ca: { ...answer.ca, action: onlyMethods(answer.ca?.action, authorityMethods) } }
+    },
+    initial: (form) => ({ ...form, action: isMethod(form.action) ? form.action : 'internal' }),
+    set: (_id, body, form) => postJson('/trust/ca/add', { ca: wireOf(form) }, undefined, SLOW),
+    // The key is not sent for the check: it is for the save.
+    verify: (_id, body) => {
+      const wire = wireOf(body.ca as Record<string, unknown>)
+      delete wire.prv_payload
+      return check(null, { ca: wire })
+    },
     errors: {
       load: msg('settings.certificates.authorities.errors.load_options'),
       save: msg('settings.certificates.authorities.errors.create'),
@@ -259,48 +206,7 @@ export const useAuthoritiesStore = defineStore('settings/authorities', () => {
       created: 'settings.certificates.authorities.notify.created',
       saved: 'settings.certificates.authorities.notify.saved',
     },
-    prefix: 'ca',
-    async read() {
-      const { ca } = AuthorityItemSchema.parse(await getJson('/trust/ca/get'))
-      const action = selectedOf(ca.action ?? {})
-      const options = {
-        // The labels are the firewall's; the order and the choice are the drawer's.
-        action: optionsFrom(ca.action).filter(({ value }) => isMethod(value)),
-        key_type: optionsFrom(ca.key_type),
-        digest: optionsFrom(ca.digest),
-        caref: optionsFrom(ca.caref),
-        country: optionsFrom(ca.country),
-      }
-      options.action.sort(
-        (a, b) =>
-          authorityMethods.indexOf(a.value as AuthorityMethod) -
-          authorityMethods.indexOf(b.value as AuthorityMethod)
-      )
-      return {
-        id: null,
-        options,
-        form: {
-          action: isMethod(action) ? action : 'internal',
-          descr: ca.descr,
-          key_type: selectedOf(ca.key_type ?? {}),
-          digest: selectedOf(ca.digest ?? {}),
-          caref: selectedOf(ca.caref ?? {}),
-          lifetime: ca.lifetime,
-          country: selectedOf(ca.country ?? {}),
-          state: ca.state,
-          city: ca.city,
-          organization: ca.organization,
-          organizationalunit: ca.organizationalunit,
-          email: ca.email,
-          commonname: ca.commonname,
-          ocsp_uri: ca.ocsp_uri,
-          crt_payload: '',
-          prv_payload: '',
-        },
-      }
-    },
-    write: (_, form) => postJson('/trust/ca/add', { ca: wireOf(form) }, undefined, SLOW),
-    describe: (form) => form.descr,
+    describe: (form) => String(form.descr),
     onSaved: () => list.load(),
   })
 

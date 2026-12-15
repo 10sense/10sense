@@ -1,4 +1,4 @@
-import { optionsOf, selectedOf, type Option, type OptionList } from '@shared/zod/common.dto'
+import type { OptionList } from '@shared/zod/common.dto'
 import type { IssuerSubjectSchema } from '@shared/zod/settings/certificates/shared.dto'
 import type { z } from 'zod'
 
@@ -23,28 +23,11 @@ export interface SubjectForm {
   commonname: string
 }
 
-/** The key that the firewall makes. */
-export interface KeyForm {
-  key_type: string
-  digest: string
-}
-
-/** Who signs, and for how long. */
-export interface SigningForm {
-  /** The reference of the issuing authority; empty for self-signed. */
-  caref: string
-  /** Days. */
-  lifetime: string
-}
-
-/** What a form that creates something issued by the firewall holds in common. */
-export interface IssuedForm extends SubjectForm, KeyForm, SigningForm {
-  ocsp_uri: string
-}
-
 /** What choosing an issuer fills in, as upstream's page does. */
 export type IssuerPrefill = Partial<
-  Pick<IssuedForm, 'country' | 'state' | 'city' | 'organization' | 'email' | 'ocsp_uri'>
+  Pick<SubjectForm, 'country' | 'state' | 'city' | 'organization' | 'email'> & {
+    ocsp_uri: string
+  }
 >
 
 /** Seconds since the epoch, from the string the model holds. */
@@ -53,21 +36,20 @@ export function epochOf(value: string): number | null {
   return Number.isFinite(seconds) ? seconds : null
 }
 
-/** The label of the selected option; '' when none is. */
-export function labelOf(list: OptionList | undefined): string {
-  return (
-    Object.values(list ?? {}).find((option) => option.selected === 1 || option.selected === true)
-      ?.value ?? ''
+/** The options of the methods that the drawer offers, in its order; the labels are the firewall's. */
+export function onlyMethods(list: OptionList | undefined, methods: readonly string[]): OptionList {
+  return Object.fromEntries(
+    methods.flatMap((method) => {
+      const entry = list?.[method]
+      return entry ? [[method, entry]] : []
+    })
   )
 }
 
-export const optionsFrom = (list: OptionList | undefined): Option[] => (list ? optionsOf(list) : [])
-
-/** The fields of a record of `get` that make up its subject. */
-export interface SubjectRecord extends Omit<SubjectForm, 'country'> {
-  country?: OptionList | undefined
-  /** The certificate's own subject, as `/C=NL/CN=...`. */
-  name?: string | undefined
+/** The fields of a record that make up its subject. */
+export interface SubjectRecord extends SubjectForm {
+  /** The certificate's own subject, as `/C=NL/CN=...`; '' when the firewall gave none. */
+  name: string
 }
 
 /** The value of an attribute in a certificate's name (`/C=NL/CN=x`); undefined when it has none. */
@@ -83,11 +65,10 @@ function attributeOf(name: string, key: string): string | undefined {
  * certificate does not have. Without a name there is nothing to check it against.
  */
 export function subjectOf(record: SubjectRecord): SubjectForm {
-  const selected = selectedOf(record.country ?? {})
-  const hasCountry = record.name === undefined || attributeOf(record.name, 'C') === selected
+  const hasCountry = !record.name || attributeOf(record.name, 'C') === record.country
   return {
     commonname: record.commonname,
-    country: hasCountry ? selected : '',
+    country: hasCountry ? record.country : '',
     state: record.state,
     city: record.city,
     organization: record.organization,

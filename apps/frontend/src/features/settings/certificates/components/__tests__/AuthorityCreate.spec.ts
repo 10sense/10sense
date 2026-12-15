@@ -25,7 +25,13 @@ beforeEach(() => {
     .mockImplementation(async (path) =>
       structuredClone(path === '/trust/ca/get' ? blankFixture : { city: 'Berlin' })
     )
-  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved', uuid: 'new' })
+  vi.mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : { result: 'saved', uuid: 'new' }
+    )
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
 })
 
@@ -48,8 +54,15 @@ async function open() {
 
 const methods = () => optionLabels(query('#authority-action'))
 
+/** The requests that save; the live checks post too. */
+const saves = () =>
+  vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
+/** The live checks. */
+const checks = () =>
+  vi.mocked(postJson).mock.calls.filter(([path]) => String(path).startsWith('/tensense/model/'))
+
 /** What the form sends: the one request to add. */
-const sent = () => (vi.mocked(postJson).mock.calls[0]![1] as { ca: Record<string, string> }).ca
+const sent = () => (saves()[0]![1] as { ca: Record<string, string> }).ca
 
 describe('AuthorityCreate', () => {
   it('opens as an internal authority, with the methods of the firewall', async () => {
@@ -106,14 +119,7 @@ describe('AuthorityCreate', () => {
     await enter('authority-commonname', 'Sub CA')
     await submit()
 
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/trust/ca/add',
-      expect.anything(),
-      undefined,
-      {
-        timeout: 120_000,
-      }
-    )
+    expect(saves()).toEqual([['/trust/ca/add', expect.anything(), undefined, { timeout: 120_000 }]])
     expect(sent()).toEqual({
       action: 'internal',
       descr: 'Sub CA',
@@ -198,6 +204,19 @@ describe('AuthorityCreate', () => {
       expect(JSON.stringify(vi.mocked(postJson).mock.calls)).not.toContain('NOT-A-REAL-KEY')
     })
 
+    it('is never sent to the check, which still sees the certificate', async () => {
+      await open()
+      await enter('authority-action', 'existing')
+      await enter('authority-crt_payload', 'CERT')
+      await enter('authority-prv_payload', KEY)
+      await vi.waitFor(() =>
+        expect(checks().at(-1)![1]).toMatchObject({
+          ca: { action: 'existing', crt_payload: 'CERT' },
+        })
+      )
+      expect(JSON.stringify(checks())).not.toContain('NOT-A-REAL-KEY')
+    })
+
     it('is not in the message when the firewall refuses the import', async () => {
       vi.mocked(postJson).mockResolvedValue({
         result: 'failed',
@@ -226,6 +245,26 @@ describe('AuthorityCreate', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(input.getAttribute('aria-describedby')).toBe('authority-descr-error')
     expect(path()).toBe(`${list}/create`)
+  })
+
+  it('has the firewall check the fields of the chosen method as they are edited', async () => {
+    await open()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ca.lifetime': ['Invalid integer value.'] },
+    })
+    await enter('authority-lifetime', 'abc')
+    await vi.waitFor(() =>
+      expect(query('#authority-lifetime')!.getAttribute('aria-invalid')).toBe('true')
+    )
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { ca: expect.objectContaining({ action: 'internal', lifetime: 'abc' }) },
+      { module: 'trust', controller: 'ca', path: 'ca' }
+    )
+    // The check is not a save.
+    expect(saves()).toEqual([])
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
   })
 
   it('says why the options could not be loaded, and has nothing to save', async () => {

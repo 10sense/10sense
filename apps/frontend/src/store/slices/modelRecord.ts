@@ -28,8 +28,16 @@ export interface ModelEditorOptions {
   node: string
   /** Returns the raw `get_*` response; without `id`, that of a new record. */
   get(id?: string): Promise<unknown>
-  /** Posts `{ [node]: body }` to `set_*` (with `id`) or `add_*`; `form` is what was edited. */
-  set(id: string | null, body: Record<string, unknown>, form: ModelValues): Promise<unknown>
+  /**
+   * Posts `{ [node]: body }` to `set_*` (with `id`) or `add_*`; `form` is what was edited,
+   * `saved` what the record was as loaded or last saved (none for a new one).
+   */
+  set(
+    id: string | null,
+    body: Record<string, unknown>,
+    form: ModelValues,
+    saved?: ModelValues
+  ): Promise<unknown>
   /** Posts the body `set` would to the firewall's check without saving (see `EditorSlice.verify`). */
   verify?(id: string | null, body: Record<string, unknown>): Promise<unknown>
   errors: { load: Message; save: Message; rejected: Message }
@@ -85,7 +93,8 @@ export function modelEditorSlice(
       return { id: id ?? null, form, options: choices }
     },
     validator: options.rules ? modelValidator(fields, options.rules) : undefined,
-    write: ({ id }, form) => options.set(id, { [node]: writeModel(form, fields) }, form),
+    write: ({ id, form: saved }, form) =>
+      options.set(id, { [node]: writeModel(form, fields) }, form, id === null ? undefined : saved),
     verify: options.verify
       ? ({ id }, form) => options.verify!(id, { [node]: writeModel(form, fields) })
       : undefined,

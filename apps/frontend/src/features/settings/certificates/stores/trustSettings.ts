@@ -30,6 +30,9 @@ const toWire = (form: TrustSettingsForm): Record<keyof TrustSettingsForm, string
 
 /** The trust store's settings (OPNsense\Trust\Api\SettingsController). */
 export const useTrustSettingsStore = defineStore('settings/trustSettings', () => {
+  // TODO(live-validation): no live check yet. The settings are a single node, which the
+  // plugin's `model/validate` does not accept (it answers a bare `failed`), so the slice has
+  // no `verify`; see plans/live-validation-form-tabs.md, which covers this form tab.
   const settings = settingsFormSlice<TrustSettingsForm>({
     errors: {
       load: msg('settings.certificates.trust_store.errors.load'),

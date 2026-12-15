@@ -7231,7 +7231,6 @@
           "info": "Certificate info",
           "key": "Key",
           "pem": "Output (PEM format)",
-          "remove": "Remove",
           "subject": "Subject"
         },
         "title_one": "Authority"
@@ -7398,7 +7397,6 @@
           "key": "Key",
           "pem": "Output (PEM format)",
           "reissue": "Reissue",
-          "remove": "Remove",
           "subject": "Subject"
         },
         "title_one": "Certificate"

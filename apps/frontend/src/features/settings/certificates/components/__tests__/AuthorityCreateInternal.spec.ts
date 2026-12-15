@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
-import { getJson } from '@/lib/api'
+import { getJson, postJson } from '@/lib/api'
 import AuthorityCreateInternal from '../AuthorityCreateInternal.vue'
-import { cards, enter, labels, mountOnForm, options, query } from './helpers'
+import { cards, enter, labels, mountOnForm, query } from './helpers'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -18,17 +18,14 @@ const subject = {
   ocsp_uri: 'http://ocsp.example.org',
 }
 
-beforeEach(() => {
-  document.body.innerHTML = ''
-  vi.mocked(getJson).mockReset().mockResolvedValue(subject)
-})
+beforeEach(() => void (document.body.innerHTML = ''))
 
-const mountIt = (errors: Record<string, string> = {}) =>
-  mountOnForm(AuthorityCreateInternal, { options, errors })
+const mountIt = (issuer: unknown = subject) => mountOnForm(AuthorityCreateInternal, issuer)
+const asked = () => vi.mocked(getJson).mock.calls.filter(([path]) => path !== '/trust/ca/get')
 
 describe('AuthorityCreateInternal', () => {
-  it('has the key, the issuer, the subject and the OCSP address', () => {
-    mountIt()
+  it('has the key, the issuer, the subject and the OCSP address', async () => {
+    await mountIt()
     expect(cards()).toEqual(['Key', 'General'])
     expect(labels()).toEqual([
       'Key type',
@@ -47,32 +44,32 @@ describe('AuthorityCreateInternal', () => {
   })
 
   it('edits the form it is given', async () => {
-    const { form } = mountIt()
+    const { form } = await mountIt()
     await enter('authority-key_type', 'prime256v1')
     await enter('authority-commonname', 'Sub CA')
     await enter('authority-ocsp_uri', 'http://ocsp.example.org')
-    expect(form).toMatchObject({
+    expect(form.draft).toMatchObject({
       key_type: 'prime256v1',
       commonname: 'Sub CA',
       ocsp_uri: 'http://ocsp.example.org',
     })
   })
 
-  it('asks nothing when it opens', async () => {
-    mountIt()
+  it('asks nothing of an issuer when it opens', async () => {
+    await mountIt()
     await flushPromises()
-    expect(getJson).not.toHaveBeenCalled()
+    expect(asked()).toEqual([])
   })
 
   describe('choosing an issuer', () => {
     it('fills in its subject, but not the common name', async () => {
-      const { form } = mountIt()
+      const { form } = await mountIt()
       await enter('authority-commonname', 'Sub CA')
-      await enter('authority-caref', 'lab')
+      await enter('authority-caref', '6b17224b09bf4')
 
-      expect(getJson).toHaveBeenCalledExactlyOnceWith('/trust/ca/ca_info/{caref}', { caref: 'lab' })
-      expect(form).toMatchObject({
-        caref: 'lab',
+      expect(asked()).toEqual([['/trust/ca/ca_info/{caref}', { caref: '6b17224b09bf4' }]])
+      expect(form.draft).toMatchObject({
+        caref: '6b17224b09bf4',
         country: 'DE',
         state: 'Berlin',
         city: 'Berlin',
@@ -84,59 +81,64 @@ describe('AuthorityCreateInternal', () => {
     })
 
     it('keeps what the issuer does not say', async () => {
-      vi.mocked(getJson).mockResolvedValue({ city: 'Utrecht' })
-      const { form } = mountIt()
+      const { form } = await mountIt({ city: 'Utrecht' })
       await enter('authority-state', 'Zuid')
-      await enter('authority-caref', 'lab')
-      expect(form).toMatchObject({ city: 'Utrecht', state: 'Zuid', country: 'NL' })
+      await enter('authority-caref', '6b17224b09bf4')
+      expect(form.draft).toMatchObject({ city: 'Utrecht', state: 'Zuid', country: 'NL' })
     })
 
     it('leaves a country that is not one of the choices', async () => {
-      vi.mocked(getJson).mockResolvedValue({ country: 'XX', city: 'Utrecht' })
-      const { form } = mountIt()
-      await enter('authority-caref', 'lab')
-      expect(form).toMatchObject({ country: 'NL', city: 'Utrecht' })
+      const { form } = await mountIt({ country: 'XX', city: 'Utrecht' })
+      await enter('authority-caref', '6b17224b09bf4')
+      expect(form.draft).toMatchObject({ country: 'NL', city: 'Utrecht' })
     })
 
     it('fills in nothing for self-signed', async () => {
-      const { form } = mountIt()
-      await enter('authority-caref', 'lab')
+      const { form } = await mountIt()
+      await enter('authority-caref', '6b17224b09bf4')
       await enter('authority-state', 'Mine')
       await enter('authority-caref', '')
-      expect(form.state).toBe('Mine')
+      expect(form.draft?.state).toBe('Mine')
     })
 
     it('uses the answer to the last choice only', async () => {
+      const { form } = await mountIt()
       let resolveFirst!: (value: unknown) => void
       vi.mocked(getJson).mockImplementationOnce(
         () => new Promise((resolve) => (resolveFirst = resolve))
       )
-      const { form } = mountIt()
-      await enter('authority-caref', 'lab')
+      await enter('authority-caref', '6b17224b09bf4')
       vi.mocked(getJson).mockResolvedValue({ city: 'Second' })
-      await enter('authority-caref', 'other')
+      await enter('authority-caref', '6b17225f884d9')
       resolveFirst({ city: 'First' })
       await flushPromises()
-      expect(form.city).toBe('Second')
+      expect(form.draft?.city).toBe('Second')
     })
 
     it('does not touch a form that has gone', async () => {
+      const { form, wrapper } = await mountIt()
       let resolve!: (value: unknown) => void
       vi.mocked(getJson).mockImplementationOnce(() => new Promise((r) => (resolve = r)))
-      const { form, wrapper } = mountIt()
-      await enter('authority-caref', 'lab')
+      await enter('authority-caref', '6b17224b09bf4')
       wrapper.unmount()
       resolve({ city: 'Late' })
       await flushPromises()
-      expect(form.city).toBe('')
+      expect(form.draft?.city).toBe('')
     })
   })
 
-  it('ties a message to its field', () => {
-    mountIt({ lifetime: 'Not a number.' })
+  it('ties a message of the firewall to its field', async () => {
+    await mountIt()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ca.lifetime': ['Invalid integer value.'] },
+    })
+    await enter('authority-lifetime', 'abc')
+    await vi.waitFor(() =>
+      expect(query('#authority-lifetime')!.getAttribute('aria-invalid')).toBe('true')
+    )
     const input = query('#authority-lifetime')!
-    expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(input.getAttribute('aria-describedby')).toBe('authority-lifetime-error')
-    expect(query('#authority-lifetime-error')?.textContent?.trim()).toBe('Not a number.')
+    expect(query('#authority-lifetime-error')?.textContent?.trim()).toBe('Invalid integer value.')
   })
 })
