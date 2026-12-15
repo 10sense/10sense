@@ -10,6 +10,8 @@ import type { RecordFormFrame } from './recordForm'
 defineProps<{
   form: RecordFormFrame
   title: string
+  /** The record can be looked at and not saved, e.g. one that the firewall keeps outside its configuration. */
+  readOnly?: boolean
 }>()
 defineSlots<{ default(): unknown }>()
 </script>
@@ -21,6 +23,7 @@ defineSlots<{ default(): unknown }>()
     :close-to="form.closeTo"
     :form-id="form.id('form')"
     :editor="form.editor"
+    :read-only="readOnly"
     :save-disabled="form.invalid || form.pending"
     :save-hint="form.invalid ? $t('app.form.invalid_hint') : undefined"
     @submit="form.save"

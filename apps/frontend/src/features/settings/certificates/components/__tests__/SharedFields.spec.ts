@@ -1,11 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { defineComponent, h, reactive, type Component } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createBootstrap } from 'bootstrap-vue-next'
 import KeyFields from '../KeyFields.vue'
 import SigningFields from '../SigningFields.vue'
 import SubjectInfo from '../SubjectInfo.vue'
-import { info, labels, newForm, options } from './helpers'
+import { info, labels, mountOnForm } from './helpers'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
 enableAutoUnmount(afterEach)
 
@@ -13,35 +14,19 @@ beforeEach(() => void (document.body.innerHTML = ''))
 
 const base = 'settings.certificates.authorities' as const
 
-/** Mounts a form part on a form that it edits in place. */
-const mountPart = (component: Component, props: Record<string, unknown>) =>
-  mount(
-    defineComponent({
-      render: () =>
-        h(component, {
-          modelValue: reactive(newForm()),
-          idPrefix: 'thing',
-          textBase: base,
-          errors: {},
-          ...props,
-        }),
-    }),
-    { attachTo: document.body, global: { plugins: [createBootstrap()] } }
-  )
-
 describe('KeyFields', () => {
-  it('is the key type and the digest, and nothing about who signs', () => {
-    mountPart(KeyFields, { keyTypes: options.key_type, digests: options.digest })
+  it('is the key type and the digest, and nothing about who signs', async () => {
+    await mountOnForm(KeyFields)
     expect(labels()).toEqual(['Key type', 'Digest Algorithm'])
-    expect(document.getElementById('thing-key_type')).not.toBeNull()
+    expect(document.getElementById('authority-key_type')).not.toBeNull()
   })
 })
 
 describe('SigningFields', () => {
-  it('is the issuer and the lifetime, and nothing about the key', () => {
-    mountPart(SigningFields, { issuers: options.caref })
+  it('is the issuer and the lifetime, and nothing about the key', async () => {
+    await mountOnForm(SigningFields)
     expect(labels()).toEqual(['Issuer', 'Lifetime (days)'])
-    expect(document.getElementById('thing-caref')).not.toBeNull()
+    expect(document.getElementById('authority-caref')).not.toBeNull()
   })
 })
 

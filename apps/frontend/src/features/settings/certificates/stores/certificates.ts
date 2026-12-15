@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { msg, text } from '@shared/i18n/message'
-import { SaveResultSchema, selectedOf, type Option } from '@shared/zod/common.dto'
+import { SaveResultSchema, type OptionList } from '@shared/zod/common.dto'
 import {
   CertificateAddSchema,
   CertificateFileSchema,
@@ -15,26 +15,16 @@ import {
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { downloadFailure, saveBase64, saveText } from '@/lib/download'
-import { actionSlice, editorSlice, listSlice } from '@/store/slices'
+import { schemaFields } from '@/lib/modelSchema'
+import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { certificateModel, newCertificateModel } from '../models'
 import {
   certificateMethods,
   createWire,
   descriptionWire,
-  reissueOffer,
-  type CertificateMethod,
   type CertificateNewForm,
-  type ReissueOffer,
 } from './certificateWire'
-import {
-  epochOf,
-  isSubjectComplete,
-  issuerPrefillOf,
-  labelOf,
-  optionsFrom,
-  subjectOf,
-  type IssuerPrefill,
-  type SubjectForm,
-} from './subject'
+import { epochOf, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
 
 /** What the issuer column says about a row. */
 export type CertificateIssuer =
@@ -54,53 +44,8 @@ export interface Certificate {
   validTo: number | null
 }
 
-/** The fields of the edit drawer, and no others: see `editorSlice`. */
-export interface CertificateForm {
-  descr: string
-}
-
-export interface CertificateDetail {
-  id: string
-  form: CertificateForm
-  /** The name as saved, for messages. */
-  name: string
-  /** The issuer's name; '' when self-signed. */
-  issuer: string
-  validFrom: number | null
-  validTo: number | null
-  /** The purpose's label; '' when the firewall found none. */
-  certType: string
-  /** The purpose, as the firewall names it; '' when it found none. */
-  purpose: string
-  hasCertificate: boolean
-  /** Something other than a user refers to it: it cannot be removed. */
-  inUse: boolean
-  subject: SubjectForm
-  /** The alternative names, a line each. */
-  altNames: { dns: string; ip: string; uri: string; email: string }
-  /** The certificate, in PEM; '' for a pending request. */
-  certificate: string
-  /** A private key is stored on the firewall. The key itself is never read here. */
-  hasKey: boolean
-  /** Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it. */
-  external: boolean
-  hasRequest: boolean
-  /** openssl's account of the certificate or request; null when there is none. */
-  info: string | null
-  reissue: ReissueOffer
-}
-
-export interface CertificateNewDetail {
-  id: null
-  form: CertificateNewForm
-  options: Record<
-    'action' | 'cert_type' | 'private_key_location' | 'key_type' | 'digest' | 'caref' | 'country',
-    Option[]
-  >
-}
-
-const isMethod = (value: string): value is CertificateMethod =>
-  (certificateMethods as string[]).includes(value)
+const isMethod = (value: unknown): value is string =>
+  (certificateMethods as unknown[]).includes(value)
 
 /**
  * `add`, `set`, `del` and a reissue make or drop a key and then wait for the
@@ -109,14 +54,6 @@ const isMethod = (value: string): value is CertificateMethod =>
  * generous.
  */
 const SLOW = { timeout: 120_000 }
-
-const DAY = 86_400
-
-/** Whole days between two dates; null when either is missing. */
-function daysBetween(from: number | null, to: number | null): number | null {
-  if (from === null || to === null || to <= from) return null
-  return Math.ceil((to - from) / DAY)
-}
 
 /** The files that a certificate drawer saves. */
 export type CertificateFile = 'crt' | 'csr' | 'prv' | 'pkcs12'
@@ -154,18 +91,12 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
     },
   })
 
-  const editor = editorSlice<CertificateForm, CertificateDetail>({
-    errors: {
-      load: msg('settings.certificates.certificates.errors.load_one'),
-      save: msg('settings.certificates.certificates.errors.save'),
-      rejected: msg('settings.certificates.certificates.errors.rejected'),
-    },
-    notify: {
-      created: 'settings.certificates.certificates.notify.created',
-      saved: 'settings.certificates.certificates.notify.saved',
-    },
-    prefix: 'cert',
-    async read(id) {
+  const check = modelCheck({ module: 'trust', controller: 'cert', path: 'cert' })
+
+  const editor = modelEditorSlice({
+    fields: schemaFields(certificateModel),
+    node: 'cert',
+    async get(id) {
       if (!id) throw new Error('A certificate is opened by its id.')
       const [item, dump] = await Promise.all([
         getJson('/trust/cert/get/{uuid}', { uuid: id }),
@@ -175,71 +106,95 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
           .catch(() => null),
       ])
       const { cert } = CertificateItemSchema.parse(item)
-      const subject = subjectOf(cert)
-      const validFrom = epochOf(cert.valid_from)
-      const validTo = epochOf(cert.valid_to)
-      const hasCertificate = cert.crt_payload.trim() !== ''
-      const caref = selectedOf(cert.caref ?? {})
-      const purpose = selectedOf(cert.cert_type ?? {})
       return {
-        id,
-        form: { descr: cert.descr },
-        name: cert.descr,
-        issuer: caref ? labelOf(cert.caref) : '',
-        validFrom,
-        validTo,
-        certType: labelOf(cert.cert_type),
-        purpose,
-        hasCertificate,
-        inUse: cert.in_use === '1',
-        subject,
-        altNames: {
-          dns: cert.altnames_dns,
-          ip: cert.altnames_ip,
-          uri: cert.altnames_uri,
-          email: cert.altnames_email,
+        cert: {
+          ...cert,
+          has_key: cert.has_key ? '1' : '',
+          key_encrypted: cert.key_encrypted ? '1' : '',
+          info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : '',
         },
-        certificate: cert.crt_payload,
-        hasKey: cert.has_key,
-        external: !id.includes('-'),
-        hasRequest: cert.csr_payload.trim() !== '',
-        info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : null,
-        reissue: reissueOffer({
-          hasCertificate,
-          hasKey: cert.has_key,
-          issuer: caref,
-          certType: purpose,
-          digest: selectedOf(cert.digest ?? {}),
-          country: subject.country,
-          keyEncrypted: cert.key_encrypted,
-          subjectComplete: isSubjectComplete(cert.name),
-          lifetimeDays: daysBetween(validFrom, validTo),
-          defaultLifetime: cert.lifetime,
-        }),
       }
     },
     // What a save of the description may post is decided in `descriptionWire`.
-    async write({ id, hasCertificate, purpose, external }, form) {
+    async set(id, _, form, saved) {
+      // Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it.
       // Upstream answers as if it had saved, and writes nothing.
-      if (external) return { result: 'failed' }
+      if (!id!.includes('-')) return { result: 'failed' }
+      // What the record holds, not what was edited: only the description can be.
+      const record = {
+        hasCertificate: String(saved?.crt_payload).trim() !== '',
+        certType: String(saved?.cert_type),
+      }
       // `manual` does not notice a record that has vanished, and `set` would
       // create it: look first. (A short window remains. `import` needs no look.)
-      if (!hasCertificate) {
-        const found = await getJson('/trust/cert/get/{uuid}', { uuid: id })
+      if (!record.hasCertificate) {
+        const found = await getJson('/trust/cert/get/{uuid}', { uuid: id! })
         if (!CertificateItemSchema.safeParse(found).success) return { result: 'failed' }
       }
       return postJson(
         '/trust/cert/set/{uuid}',
-        { cert: descriptionWire({ hasCertificate, certType: purpose }, form.descr) },
-        { uuid: id },
+        { cert: descriptionWire(record, String(form.descr)) },
+        { uuid: id! },
         SLOW
       )
     },
-    describe: (form) => form.descr,
+    // The description is all that is written, and all that there is to check.
+    verify: (id, body) => check(id, body),
+    errors: {
+      load: msg('settings.certificates.certificates.errors.load_one'),
+      save: msg('settings.certificates.certificates.errors.save'),
+      rejected: msg('settings.certificates.certificates.errors.rejected'),
+    },
+    notify: {
+      created: 'settings.certificates.certificates.notify.created',
+      saved: 'settings.certificates.certificates.notify.saved',
+    },
+    describe: (form) => String(form.descr),
     onSaved: () => list.load(),
   })
 
-  const creator = editorSlice<CertificateNewForm, CertificateNewDetail>({
+  const creator = modelEditorSlice({
+    fields: schemaFields(newCertificateModel),
+    node: 'cert',
+    async get() {
+      const answer = (await getJson('/trust/cert/get')) as { cert?: { action?: OptionList } }
+      return {
+        cert: { ...answer.cert, action: onlyMethods(answer.cert?.action, certificateMethods) },
+      }
+    },
+    initial: (form) => ({ ...form, action: isMethod(form.action) ? form.action : 'internal' }),
+    /**
+     * With the key kept off the firewall, `add` answers with it, once. It goes
+     * from the answer to a file here and is not returned, so the editor, the
+     * notifications and the store never see it. If the file cannot be saved the
+     * certificate exists all the same: the user is told so, and the save is not a
+     * failure.
+     */
+    async set(_id, _body, form) {
+      const wire = createWire(form as CertificateNewForm)
+      const name = String(form.descr)
+      const { private_key, ...answer } = CertificateAddSchema.parse(
+        await postJson('/trust/cert/add', { cert: wire }, undefined, SLOW)
+      )
+      if (private_key) {
+        try {
+          saveText(private_key, `${name}_prv.pem`)
+        } catch {
+          bus.emit('notify', {
+            severity: 'danger',
+            // Alone: a cause such as "check the connection" would be false.
+            message: msg('settings.certificates.certificates.errors.key_not_saved', { name }),
+          })
+        }
+      }
+      return answer
+    },
+    // The key is not sent for the check: it is for the save.
+    verify: (_id, body) => {
+      const wire = createWire(body.cert as CertificateNewForm)
+      delete wire.prv_payload
+      return check(null, { cert: wire })
+    },
     errors: {
       load: msg('settings.certificates.certificates.errors.load_options'),
       save: msg('settings.certificates.certificates.errors.create'),
@@ -249,82 +204,7 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
       created: 'settings.certificates.certificates.notify.created',
       saved: 'settings.certificates.certificates.notify.saved',
     },
-    prefix: 'cert',
-    async read() {
-      const { cert } = CertificateItemSchema.parse(await getJson('/trust/cert/get'))
-      const action = selectedOf(cert.action ?? {})
-      const options = {
-        // The labels are the firewall's; the order and the choice are the drawer's.
-        action: optionsFrom(cert.action).filter(({ value }) => isMethod(value)),
-        cert_type: optionsFrom(cert.cert_type),
-        private_key_location: optionsFrom(cert.private_key_location),
-        key_type: optionsFrom(cert.key_type),
-        digest: optionsFrom(cert.digest),
-        caref: optionsFrom(cert.caref),
-        country: optionsFrom(cert.country),
-      }
-      options.action.sort(
-        (a, b) =>
-          certificateMethods.indexOf(a.value as CertificateMethod) -
-          certificateMethods.indexOf(b.value as CertificateMethod)
-      )
-      return {
-        id: null,
-        options,
-        form: {
-          action: isMethod(action) ? action : 'internal',
-          descr: cert.descr,
-          cert_type: selectedOf(cert.cert_type ?? {}),
-          private_key_location: selectedOf(cert.private_key_location ?? {}),
-          key_type: selectedOf(cert.key_type ?? {}),
-          digest: selectedOf(cert.digest ?? {}),
-          caref: selectedOf(cert.caref ?? {}),
-          lifetime: cert.lifetime,
-          country: selectedOf(cert.country ?? {}),
-          state: cert.state,
-          city: cert.city,
-          organization: cert.organization,
-          organizationalunit: cert.organizationalunit,
-          email: cert.email,
-          commonname: cert.commonname,
-          ocsp_uri: cert.ocsp_uri,
-          altnames_dns: cert.altnames_dns,
-          altnames_ip: cert.altnames_ip,
-          altnames_uri: cert.altnames_uri,
-          altnames_email: cert.altnames_email,
-          crt_payload: '',
-          csr_payload: '',
-          prv_payload: '',
-        },
-      }
-    },
-    /**
-     * With the key kept off the firewall, `add` answers with it, once. It goes
-     * from the answer to a file here and is not returned, so the editor, the
-     * notifications and the store never see it. If the file cannot be saved the
-     * certificate exists all the same: the user is told so, and the save is not a
-     * failure.
-     */
-    async write(_, form) {
-      const { private_key, ...answer } = CertificateAddSchema.parse(
-        await postJson('/trust/cert/add', { cert: createWire(form) }, undefined, SLOW)
-      )
-      if (private_key) {
-        try {
-          saveText(private_key, `${form.descr}_prv.pem`)
-        } catch {
-          bus.emit('notify', {
-            severity: 'danger',
-            // Alone: a cause such as "check the connection" would be false.
-            message: msg('settings.certificates.certificates.errors.key_not_saved', {
-              name: form.descr,
-            }),
-          })
-        }
-      }
-      return answer
-    },
-    describe: (form) => form.descr,
+    describe: (form) => String(form.descr),
     onSaved: () => list.load(),
   })
 

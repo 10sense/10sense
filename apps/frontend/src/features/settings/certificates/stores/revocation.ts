@@ -269,6 +269,11 @@ export const useRevocationStore = defineStore('settings/revocation', () => {
     },
   })
 
+  // TODO(live-validation): no live check yet, and `check` below stays client-side. `trust/crl`
+  // is not an MVC model controller (it extends ApiControllerBase), so the plugin's
+  // `model/validate` answers 404. To be addressed with the other non-MVC pages (privileges,
+  // firmware settings, ...): they need a check endpoint of the plugin of their own, and then
+  // a `verify` here. See plans/live-validation-form-tabs.md.
   const editor = editorSlice<RevocationForm, RevocationDetail>({
     errors: {
       load: msg('settings.certificates.revocation.errors.load_one'),

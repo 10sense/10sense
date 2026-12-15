@@ -23,6 +23,11 @@ import {
   type RevocationReason,
 } from '../stores/revocation'
 
+// TODO(live-validation): stays on `DetailForm` and `useRecordDrawer`, as `useRecordForm` needs a
+// model editor and a revocation list is not a model record (its form holds a reason per
+// certificate). Move it to `RecordForm` with the live check of the non-MVC pages: see
+// `stores/revocation.ts`.
+
 /**
  * Drawer of an authority's revocation list: the list's settings, one reason per
  * certificate, what openssl says of the list, and the actions on it.

@@ -30,6 +30,10 @@ const KEY = '-----BEGIN PRIVATE KEY-----\nNOT-A-REAL-KEY\n-----END PRIVATE KEY--
 
 let record: unknown
 
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+/** The requests that save, remove, reissue or download; the live checks post too. */
+const calls = () => vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+
 /** The record of the fixture: a certificate whose key the firewall holds, in clear. */
 function withContent(
   content: { key?: boolean; csr?: boolean; inUse?: boolean; issuer?: string } = { key: true }
@@ -64,7 +68,9 @@ beforeEach(() => {
             : record
       )
     )
-  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved' })
+  vi.mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : { result: 'saved' }))
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
   vi.mocked(saveText).mockReset()
   vi.mocked(saveBase64).mockReset()
@@ -105,6 +111,10 @@ async function askTo(label: string) {
   await vi.waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Cancel'), 5000)
 }
 
+/** The confirmation's own buttons: the label of the one that proceeds can repeat the trigger's. */
+const popoverButton = (label: string) =>
+  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+
 describe('CertificateDetail', () => {
   it('is read-only for a certificate managed outside the configuration', async () => {
     await open('d41d8cd98f00b204e9800998ecf8427e')
@@ -131,7 +141,7 @@ describe('CertificateDetail', () => {
       'Output (PEM format)',
       'Certificate info',
       'Reissue',
-      'Remove',
+      'Danger zone',
     ])
     expect(info().slice(0, 5)).toEqual([
       ['Issuer', 'froggleca'],
@@ -174,13 +184,34 @@ describe('CertificateDetail', () => {
     await enter('certificate-descr', 'Web GUI')
     await submit()
 
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/trust/cert/set/{uuid}',
-      { cert: { action: 'import', descr: 'Web GUI' } },
-      { uuid: id },
-      { timeout: 120_000 }
-    )
+    expect(calls()).toEqual([
+      [
+        '/trust/cert/set/{uuid}',
+        { cert: { action: 'import', descr: 'Web GUI' } },
+        { uuid: id },
+        { timeout: 120_000 },
+      ],
+    ])
     expect(path()).toBe(list)
+  })
+
+  it('has the firewall check the description as it is edited', async () => {
+    await open()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'cert.descr': 'A value is required.' },
+    })
+    await enter('certificate-descr', '')
+    await vi.waitFor(() =>
+      expect(query('#certificate-descr')!.getAttribute('aria-invalid')).toBe('true')
+    )
+    expect(query('#certificate-descr-error')?.textContent?.trim()).toBe('A value is required.')
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { cert: { descr: '' } },
+      { module: 'trust', controller: 'cert', path: 'cert', uuid: id }
+    )
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
   })
 
   it('ties a rejected field to its message and stays open', async () => {
@@ -275,11 +306,13 @@ describe('CertificateDetail', () => {
       button('Download PKCS #12')!.click()
       await flushPromises()
 
-      expect(postJson).toHaveBeenCalledExactlyOnceWith(
-        '/trust/cert/generate_file/{uuid}/{type}',
-        { password: 'secret' },
-        { uuid: id, type: 'pkcs12' }
-      )
+      expect(calls()).toEqual([
+        [
+          '/trust/cert/generate_file/{uuid}/{type}',
+          { password: 'secret' },
+          { uuid: id, type: 'pkcs12' },
+        ],
+      ])
       expect(saveBase64).toHaveBeenCalledExactlyOnceWith('QUJD', 'Web_cert.p12')
     })
 
@@ -312,18 +345,25 @@ describe('CertificateDetail', () => {
       const { path } = await open()
       await askTo('Reissue and replace')
       expect(query('.popover')!.textContent).toContain('Reissue "Web GUI TLS certificate"?')
-      expect(postJson).not.toHaveBeenCalled()
+      expect(calls()).toEqual([])
 
       button('Reissue')!.click()
       await flushPromises()
-      expect(postJson).toHaveBeenCalledExactlyOnceWith(
-        '/trust/cert/set/{uuid}',
-        {
-          cert: { action: 'reissue', cert_type: 'server_cert', lifetime: '365', digest: 'sha256' },
-        },
-        { uuid: id },
-        { timeout: 120_000 }
-      )
+      expect(calls()).toEqual([
+        [
+          '/trust/cert/set/{uuid}',
+          {
+            cert: {
+              action: 'reissue',
+              cert_type: 'server_cert',
+              lifetime: '365',
+              digest: 'sha256',
+            },
+          },
+          { uuid: id },
+          { timeout: 120_000 },
+        ],
+      ])
       expect(path()).toBe(list)
     })
 
@@ -332,7 +372,7 @@ describe('CertificateDetail', () => {
       await askTo('Reissue and replace')
       ;(document.activeElement as HTMLElement).click()
       await flushPromises()
-      expect(postJson).not.toHaveBeenCalled()
+      expect(calls()).toEqual([])
       expect(path()).toBe(edit)
     })
 
@@ -386,7 +426,7 @@ describe('CertificateDetail', () => {
       button('Remove certificate')!.click()
       await flushPromises()
       expect(query('.popover')).toBeNull()
-      expect(postJson).not.toHaveBeenCalled()
+      expect(calls()).toEqual([])
     })
 
     it('removes the certificate once confirmed, and closes', async () => {
@@ -394,15 +434,12 @@ describe('CertificateDetail', () => {
       const { path } = await open()
       await askTo('Remove certificate')
       expect(query('.popover')!.textContent).toContain('Remove "Web GUI TLS certificate"?')
-      button('Proceed')!.click()
+      popoverButton('Remove certificate').click()
       await flushPromises()
 
-      expect(postJson).toHaveBeenCalledExactlyOnceWith(
-        '/trust/cert/del/{uuids}',
-        {},
-        { uuids: id },
-        { timeout: 120_000 }
-      )
+      expect(calls()).toEqual([
+        ['/trust/cert/del/{uuids}', {}, { uuids: id }, { timeout: 120_000 }],
+      ])
       expect(path()).toBe(list)
     })
 
@@ -410,7 +447,7 @@ describe('CertificateDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
       const { path } = await open()
       await askTo('Remove certificate')
-      button('Proceed')!.click()
+      popoverButton('Remove certificate').click()
       await flushPromises()
       await vi.waitFor(() =>
         expect(alerts()).toContain('Could not remove the certificate "Web GUI TLS certificate".')

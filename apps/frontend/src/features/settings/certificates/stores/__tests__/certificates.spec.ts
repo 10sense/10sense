@@ -18,7 +18,9 @@ import {
   CertificateSearchSchema,
 } from '@shared/zod/settings/certificates/certificates.dto'
 import { useCertificatesStore } from '../certificates'
-import type { CertificateNewForm } from '../certificateWire'
+import type { ModelForm } from '@/lib/modelSchema'
+import { certificateModel } from '../../models'
+import { reissueOffered, type CertificateNewForm } from '../certificateWire'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 // Saving a file needs a browser.
@@ -60,6 +62,9 @@ function record(
 }
 
 let store: ReturnType<typeof useCertificatesStore>
+
+/** What reissuing the open certificate would do. */
+const offer = () => reissueOffered(store.editor.detail!.form as ModelForm<typeof certificateModel>)
 let answers: Record<string, unknown>
 
 beforeEach(() => {
@@ -161,37 +166,40 @@ describe('certificate editor', () => {
 
     expect(getJson).toHaveBeenCalledWith('/trust/cert/get/{uuid}', { uuid: webId })
     expect(getJson).toHaveBeenCalledWith('/trust/cert/raw_dump/{uuid}', { uuid: webId })
-    expect(store.editor.detail).toEqual({
-      id: webId,
-      form: { descr: 'Web GUI TLS certificate' },
-      name: 'Web GUI TLS certificate',
-      issuer: 'froggleca',
-      validFrom: 1796083200,
-      validTo: 1827619200,
-      certType: 'Server Certificate',
-      purpose: 'server_cert',
-      hasCertificate: true,
-      inUse: false,
-      subject: {
-        commonname: 'fw01.lab.internal',
-        country: 'NL',
-        state: 'Sample',
-        city: 'Sample',
-        organization: 'Example',
-        organizationalunit: '',
-        email: '',
-      },
-      altNames: { dns: 'fw01.lab.internal\nfw01', ip: '', uri: '', email: '' },
-      certificate: existingFixture.cert.crt_payload,
-      hasKey: true,
-      external: false,
-      hasRequest: false,
+    expect(store.editor.detail?.id).toBe(webId)
+    expect(store.editor.detail?.form).toMatchObject({
+      descr: 'Web GUI TLS certificate',
+      cert_type: 'server_cert',
+      digest: 'sha256',
+      country: 'NL',
+      state: 'Sample',
+      city: 'Sample',
+      organization: 'Example',
+      organizationalunit: '',
+      email: '',
+      commonname: 'fw01.lab.internal',
+      altnames_dns: 'fw01.lab.internal\nfw01',
+      altnames_ip: '',
+      altnames_uri: '',
+      altnames_email: '',
+      crt_payload: existingFixture.cert.crt_payload,
+      csr_payload: '',
+      valid_from: '1796083200',
+      valid_to: '1827619200',
+      in_use: '0',
+      has_key: '1',
+      key_encrypted: '',
       info: dumpFixture.stdout,
-      reissue: {
-        available: true,
-        // 365 days between the dates, the purpose and the digest of the record.
-        wire: { action: 'reissue', cert_type: 'server_cert', lifetime: '365', digest: 'sha256' },
-      },
+    })
+    // The labels are the firewall's.
+    expect(store.editor.detail?.options.cert_type).toContainEqual({
+      value: 'server_cert',
+      label: 'Server Certificate',
+    })
+    expect(offer()).toEqual({
+      available: true,
+      // 365 days between the dates, the purpose and the digest of the record.
+      wire: { action: 'reissue', cert_type: 'server_cert', lifetime: '365', digest: 'sha256' },
     })
   })
 
@@ -200,14 +208,13 @@ describe('certificate editor', () => {
     expect(JSON.stringify(store.editor.detail)).not.toContain('NOT-A-REAL-KEY')
   })
 
-  it('shows no country for a certificate that has none', async () => {
+  it('does not reissue a certificate that has no country in its name', async () => {
     // The model defaults the country to NL; the certificate's own name has no C.
     const item = record()
     item.cert.name = '/CN=fw01.lab.internal'
     answers['/trust/cert/get/{uuid}'] = item
     await store.editor.open(webId)
-    expect(store.editor.detail?.subject.country).toBe('')
-    expect(store.editor.detail?.reissue).toEqual({ available: false, reason: 'no_country' })
+    expect(offer()).toEqual({ available: false, reason: 'no_country' })
   })
 
   it('opens without the info when asking for it fails', async () => {
@@ -217,7 +224,7 @@ describe('certificate editor', () => {
     })
     await store.editor.open(webId)
     expect(store.editor.loadError).toBeNull()
-    expect(store.editor.detail?.info).toBeNull()
+    expect(store.editor.detail?.form.info).toBe('')
   })
 
   it('does not log the key when the answer is not as expected', async () => {
@@ -316,20 +323,38 @@ describe('certificate editor', () => {
   })
 })
 
+describe('certificate editor live check', () => {
+  it('has the firewall check the description without saving', async () => {
+    await store.editor.open(webId)
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'cert.descr': 'A value is required.' },
+    })
+    expect(await store.editor.verify!({ ...store.editor.detail!.form, descr: '' })).toEqual({
+      descr: 'A value is required.',
+    })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { cert: { descr: '' } },
+      { module: 'trust', controller: 'cert', path: 'cert', uuid: webId }
+    )
+  })
+})
+
 describe('certificate creator', () => {
   it('opens with the four methods that upstream offers for a new record', async () => {
     await store.creator.open()
 
     expect(getJson).toHaveBeenCalledWith('/trust/cert/get')
     const detail = store.creator.detail!
-    expect(detail.options.action.map(({ value }) => value)).toEqual([
+    expect(detail.options.action!.map(({ value }) => value)).toEqual([
       'internal',
       'external',
       'import',
       'sign_csr',
     ])
     expect(detail.options.cert_type).toHaveLength(4)
-    expect(detail.options.private_key_location.map(({ value }) => value)).toEqual([
+    expect(detail.options.private_key_location!.map(({ value }) => value)).toEqual([
       'firewall',
       'local',
     ])
@@ -370,6 +395,40 @@ describe('certificate creator', () => {
       severity: 'success',
       message: rendersAs('Certificate "Sample" created.'),
     })
+  })
+
+  it('has the firewall check the fields of the chosen method without saving', async () => {
+    const form = await filled()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'cert.lifetime': ['Invalid integer value.'] },
+    })
+    expect(await store.creator.verify!({ ...form, lifetime: 'abc' })).toEqual({
+      lifetime: 'Invalid integer value.',
+    })
+    const [path, body, params] = vi.mocked(postJson).mock.lastCall!
+    expect(path).toBe('/tensense/model/validate/{module}/{controller}/{path}')
+    expect(params).toEqual({ module: 'trust', controller: 'cert', path: 'cert' })
+    expect(body).toEqual({
+      cert: expect.objectContaining({ action: 'internal', lifetime: 'abc', commonname: 'fw' }),
+    })
+    // Nothing of an import in the check of an internal certificate.
+    expect((body as { cert: object }).cert).not.toHaveProperty('crt_payload')
+    expect(postSearch).not.toHaveBeenCalled()
+  })
+
+  it('never sends a private key to the check, but does send it with a save', async () => {
+    const form = await filled({ action: 'import', crt_payload: 'CERT', prv_payload: KEY })
+    vi.mocked(postJson).mockResolvedValue({ result: 'ok' })
+    await store.creator.verify!(form)
+    expect(JSON.stringify(vi.mocked(postJson).mock.lastCall)).not.toContain('NOT-A-REAL-KEY')
+    expect(vi.mocked(postJson).mock.lastCall![1]).toEqual({
+      cert: { action: 'import', descr: 'Sample', crt_payload: 'CERT' },
+    })
+
+    vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
+    await store.creator.save(form)
+    expect(JSON.stringify(vi.mocked(postJson).mock.lastCall)).toContain('NOT-A-REAL-KEY')
   })
 
   describe('the private key that is not kept on the firewall', () => {
@@ -579,23 +638,20 @@ describe('what a reissue cannot reproduce', () => {
     item.cert.name = name
     answers['/trust/cert/get/{uuid}'] = item
   }
-  const offer = async () => {
+  const offered = async () => {
     await store.editor.open(webId)
-    return store.editor.detail?.reissue
+    return offer()
   }
 
   it('shows no country when the certificate has one that the firewall does not list, and does not reissue it', async () => {
     // C=UK is not an ISO code: upstream keeps the default NL instead.
     nameOf('/C=UK/ST=Sample/CN=fw01.lab.internal')
-    expect(await offer()).toEqual({ available: false, reason: 'no_country' })
-    expect(store.editor.detail?.subject.country).toBe('')
+    expect(await offered()).toEqual({ available: false, reason: 'no_country' })
   })
 
   it('keeps the country when the name has the selected one', async () => {
     nameOf('/C=NL/CN=fw01.lab.internal')
-    await store.editor.open(webId)
-    expect(store.editor.detail?.subject.country).toBe('NL')
-    expect(store.editor.detail?.reissue.available).toBe(true)
+    expect(await offered()).toMatchObject({ available: true })
   })
 
   it.each([
@@ -604,7 +660,7 @@ describe('what a reissue cannot reproduce', () => {
     ['a repeated unit', '/C=NL/OU=a/OU=b/CN=fw01.lab.internal'],
   ])('is not offered when the subject has %s that the firewall would lose', async (_, name) => {
     nameOf(name)
-    expect(await offer()).toEqual({ available: false, reason: 'subject' })
+    expect(await offered()).toEqual({ available: false, reason: 'subject' })
   })
 
   it('is not offered when the stored key is protected by a passphrase, and keeps nothing of it', async () => {
@@ -612,8 +668,8 @@ describe('what a reissue cannot reproduce', () => {
     ;(item.cert as Record<string, unknown>).prv_payload =
       '-----BEGIN ENCRYPTED PRIVATE KEY-----\nNOT-A-REAL-KEY\n-----END ENCRYPTED PRIVATE KEY-----'
     answers['/trust/cert/get/{uuid}'] = item
-    expect(await offer()).toEqual({ available: false, reason: 'encrypted_key' })
-    expect(store.editor.detail?.hasKey).toBe(true)
+    expect(await offered()).toEqual({ available: false, reason: 'encrypted_key' })
+    expect(store.editor.detail?.form.has_key).toBe('1')
     expect(JSON.stringify(store.editor.detail)).not.toContain('NOT-A-REAL-KEY')
   })
 
@@ -622,7 +678,7 @@ describe('what a reissue cannot reproduce', () => {
     ;(item.cert as Record<string, unknown>).prv_payload =
       '-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00\n\nNOT-A-REAL-KEY\n-----END RSA PRIVATE KEY-----'
     answers['/trust/cert/get/{uuid}'] = item
-    expect(await offer()).toEqual({ available: false, reason: 'encrypted_key' })
+    expect(await offered()).toEqual({ available: false, reason: 'encrypted_key' })
   })
 })
 
@@ -630,16 +686,15 @@ describe('a certificate managed outside the configuration', () => {
   // Its id is a hash, not a uuid (CertificatesField static children, cert.volt:51).
   const outside = 'd41d8cd98f00b204e9800998ecf8427e'
 
-  it('is marked, and cannot be saved: upstream never writes it', async () => {
+  it('cannot be saved: upstream never writes it', async () => {
     await store.editor.open(outside)
-    expect(store.editor.detail?.external).toBe(true)
 
     expect(await store.editor.save({ descr: 'New' })).toBe(false)
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('is not marked when its id is a uuid', async () => {
+  it('can be saved when its id is a uuid', async () => {
     await store.editor.open(webId)
-    expect(store.editor.detail?.external).toBe(false)
+    expect(await store.editor.save({ descr: 'New' })).toBe(true)
   })
 })

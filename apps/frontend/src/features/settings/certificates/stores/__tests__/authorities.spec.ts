@@ -173,29 +173,33 @@ describe('authority editor', () => {
 
     expect(getJson).toHaveBeenCalledWith('/trust/ca/get/{uuid}', { uuid: labId })
     expect(getJson).toHaveBeenCalledWith('/trust/ca/raw_dump/{uuid}', { uuid: labId })
-    expect(store.editor.detail).toEqual({
-      id: labId,
-      form: { descr: 'Lab CA', serial: '2' },
-      name: 'Lab CA',
-      issuer: 'self-signed',
-      validFrom: 1735689600,
-      validTo: 2051222400,
-      keyType: 'RSA-2048',
-      digest: 'SHA256',
-      usages: 1,
-      ocspUri: '',
-      subject: {
-        commonname: 'Lab CA',
-        country: 'NL',
-        state: 'Sample',
-        city: 'Sample',
-        organization: 'Example',
-        organizationalunit: '',
-        email: '',
-      },
-      certificate: existingFixture.ca.crt_payload,
-      hasKey: false,
+    expect(store.editor.detail?.id).toBe(labId)
+    expect(store.editor.detail?.form).toEqual({
+      descr: 'Lab CA',
+      serial: '2',
+      caref: '',
+      key_type: '2048',
+      digest: 'sha256',
+      country: 'NL',
+      state: 'Sample',
+      city: 'Sample',
+      organization: 'Example',
+      organizationalunit: '',
+      email: '',
+      commonname: 'Lab CA',
+      ocsp_uri: '',
+      name: '/C=NL/ST=Sample/L=Sample/O=Example/CN=Lab CA',
+      crt_payload: existingFixture.ca.crt_payload,
+      refcount: '1',
+      valid_from: '1735689600',
+      valid_to: '2051222400',
+      has_key: '',
       info: dumpFixture.stdout,
+    })
+    // The labels are the firewall's.
+    expect(store.editor.detail?.options.key_type).toContainEqual({
+      value: '2048',
+      label: 'RSA-2048',
     })
   })
 
@@ -203,7 +207,7 @@ describe('authority editor', () => {
     answers['/trust/ca/get/{uuid}'] = withKey()
     await store.editor.open(labId)
 
-    expect(store.editor.detail?.hasKey).toBe(true)
+    expect(store.editor.detail?.form.has_key).toBe('1')
     const kept = JSON.stringify(store.editor.detail)
     expect(kept).not.toContain('NOT-A-REAL-KEY')
     expect(kept).not.toContain('BASE64-KEY')
@@ -226,7 +230,7 @@ describe('authority editor', () => {
   ])('has no certificate info when there is %s', async (_, dump) => {
     answers['/trust/ca/raw_dump/{uuid}'] = dump
     await store.editor.open(labId)
-    expect(store.editor.detail?.info).toBeNull()
+    expect(store.editor.detail?.form.info).toBe('')
   })
 
   it('opens without the info when asking for it fails', async () => {
@@ -236,7 +240,7 @@ describe('authority editor', () => {
     })
     await store.editor.open(labId)
     expect(store.editor.loadError).toBeNull()
-    expect(store.editor.detail).toMatchObject({ name: 'Lab CA', info: null })
+    expect(store.editor.detail?.form).toMatchObject({ descr: 'Lab CA', info: '' })
   })
 
   it('says why an authority could not be loaded', async () => {
@@ -277,22 +281,21 @@ describe('authority editor', () => {
     )
   })
 
-  it('shows no country for a certificate that has none', async () => {
-    // The model defaults the country to NL; the certificate's own name has no C.
-    answers['/trust/ca/get/{uuid}'] = {
-      ca: { ...existingFixture.ca, name: '/CN=Lab CA' },
-    }
+  it('has the firewall check the description and the serial without saving', async () => {
     await store.editor.open(labId)
-    expect(store.editor.detail?.subject.country).toBe('')
-  })
-
-  it('shows no country for a certificate whose country is not in the list', async () => {
-    // C=UK is not an ISO code: upstream keeps the default NL instead.
-    answers['/trust/ca/get/{uuid}'] = {
-      ca: { ...existingFixture.ca, name: '/C=UK/CN=Lab CA' },
-    }
-    await store.editor.open(labId)
-    expect(store.editor.detail?.subject.country).toBe('')
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ca.serial': ['Invalid integer value.'] },
+    })
+    const form = store.editor.detail!.form
+    expect(await store.editor.verify!({ ...form, serial: 'abc' })).toEqual({
+      serial: 'Invalid integer value.',
+    })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { ca: { action: 'existing', descr: 'Lab CA', serial: 'abc' } },
+      { module: 'trust', controller: 'ca', path: 'ca', uuid: labId }
+    )
   })
 
   it('puts a validation on its field', async () => {
@@ -328,15 +331,15 @@ describe('authority creator', () => {
       { value: 'existing', label: 'Import an existing Certificate Authority' },
       { value: 'ocsp', label: 'Create an OCSP signing certificate' },
     ])
-    expect(detail.options.caref.map(({ value }) => value)).toEqual([
+    expect(detail.options.caref!.map(({ value }) => value)).toEqual([
       '',
       '6b17224b09bf4',
       '6b17225f884d9',
     ])
-    expect(detail.options.caref[0]!.label).toBe('self-signed')
+    expect(detail.options.caref![0]!.label).toBe('self-signed')
     expect(detail.options.key_type).toHaveLength(10)
     expect(detail.options.digest).toHaveLength(5)
-    expect(detail.options.country.length).toBeGreaterThan(200)
+    expect(detail.options.country!.length).toBeGreaterThan(200)
     expect(detail.form).toEqual({
       action: 'internal',
       descr: '',
@@ -409,6 +412,38 @@ describe('authority creator', () => {
       crt_payload: 'CERT',
       prv_payload: KEY,
     })
+  })
+
+  it('has the firewall check the fields of the chosen method without saving', async () => {
+    await store.creator.open()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ca.country': 'Option [] not in list.' },
+    })
+    expect(await store.creator.verify!({ ...filled(), country: '' })).toEqual({
+      country: 'Option [] not in list.',
+    })
+    const [path, body, params] = vi.mocked(postJson).mock.lastCall!
+    expect(path).toBe('/tensense/model/validate/{module}/{controller}/{path}')
+    expect(params).toEqual({ module: 'trust', controller: 'ca', path: 'ca' })
+    expect(body).toEqual({ ca: expect.objectContaining({ action: 'internal', country: '' }) })
+    // Nothing of an import in the check of an internal authority.
+    expect((body as { ca: object }).ca).not.toHaveProperty('crt_payload')
+  })
+
+  it('never sends a private key to the check, but does send it with a save', async () => {
+    await store.creator.open()
+    const form = { ...filled(), action: 'existing' }
+    vi.mocked(postJson).mockResolvedValue({ result: 'ok' })
+    await store.creator.verify!(form)
+    expect(JSON.stringify(vi.mocked(postJson).mock.lastCall)).not.toContain('NOT-A-REAL-KEY')
+    expect(vi.mocked(postJson).mock.lastCall![1]).toEqual({
+      ca: { action: 'existing', descr: 'Sub CA', crt_payload: 'CERT' },
+    })
+
+    vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
+    await store.creator.save(form)
+    expect(JSON.stringify(vi.mocked(postJson).mock.lastCall)).toContain('NOT-A-REAL-KEY')
   })
 
   it('creates an authority, reloads the list and says so', async () => {

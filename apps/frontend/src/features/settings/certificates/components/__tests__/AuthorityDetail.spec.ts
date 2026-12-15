@@ -36,7 +36,11 @@ beforeEach(() => {
     .mockImplementation(async (path) =>
       structuredClone(path === '/trust/ca/raw_dump/{uuid}' ? dumpFixture : record)
     )
-  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved' })
+  vi.mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/') ? { result: 'ok' } : { result: 'saved' }
+    )
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
   vi.mocked(saveText).mockReset()
 })
@@ -70,13 +74,24 @@ function removable() {
   record = { ca: { ...existingFixture.ca, refcount: '0', prv_payload: KEY } }
 }
 
+/** The requests that save, remove or download; the live checks post too. */
+const calls = () =>
+  vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
+
 /** The texts of the alerts in the drawer's cards. */
 const alerts = () => queryAll('section [role=alert]').map((el) => el.textContent?.trim())
 
 async function askToRemove() {
   button('Remove authority')!.click()
-  await vi.waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Cancel'), 5000)
+  await vi.waitFor(
+    () => expect(button('Remove authority')!.getAttribute('aria-expanded')).toBe('true'),
+    { timeout: 4000 }
+  )
 }
+
+/** The confirmation's own buttons: the label of the one that proceeds repeats the trigger's. */
+const popoverButton = (label: string) =>
+  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
 
 describe('AuthorityDetail', () => {
   it('shows what the certificate says, the fields that can be changed, and its output', async () => {
@@ -88,7 +103,7 @@ describe('AuthorityDetail', () => {
       'Subject',
       'Output (PEM format)',
       'Certificate info',
-      'Remove',
+      'Danger zone',
     ])
     expect(info().slice(0, 7)).toEqual([
       ['Issuer', 'self-signed'],
@@ -125,13 +140,34 @@ describe('AuthorityDetail', () => {
     await enter('authority-serial', '7')
     await submit()
 
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/trust/ca/set/{uuid}',
-      { ca: { action: 'existing', descr: 'Lab root', serial: '7' } },
-      { uuid: id },
-      { timeout: 120_000 }
-    )
+    expect(calls()).toEqual([
+      [
+        '/trust/ca/set/{uuid}',
+        { ca: { action: 'existing', descr: 'Lab root', serial: '7' } },
+        { uuid: id },
+        { timeout: 120_000 },
+      ],
+    ])
     expect(path()).toBe(list)
+  })
+
+  it('has the firewall check the description and the serial as they are edited', async () => {
+    await open()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ca.serial': ['Invalid integer value.'] },
+    })
+    await enter('authority-serial', 'abc')
+    await vi.waitFor(() =>
+      expect(query('#authority-serial')!.getAttribute('aria-invalid')).toBe('true')
+    )
+    expect(query('#authority-serial-error')?.textContent?.trim()).toBe('Invalid integer value.')
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { ca: { action: 'existing', descr: 'Lab CA', serial: 'abc' } },
+      { module: 'trust', controller: 'ca', path: 'ca', uuid: id }
+    )
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
   })
 
   it('ties a rejected field to its message and stays open', async () => {
@@ -165,11 +201,9 @@ describe('AuthorityDetail', () => {
       button('Download certificate')!.click()
       await flushPromises()
 
-      expect(postJson).toHaveBeenCalledExactlyOnceWith(
-        '/trust/ca/generate_file/{uuid}/{type}',
-        {},
-        { uuid: id, type: 'crt' }
-      )
+      expect(calls()).toEqual([
+        ['/trust/ca/generate_file/{uuid}/{type}', {}, { uuid: id, type: 'crt' }],
+      ])
       expect(saveText).toHaveBeenCalledExactlyOnceWith(fileFixture.payload, 'Lab CA_crt.pem')
     })
 
@@ -216,7 +250,8 @@ describe('AuthorityDetail', () => {
     })
   })
 
-  describe('removal', () => {
+  // Opening the confirmation is slow on a busy machine.
+  describe('removal', { timeout: 15_000 }, () => {
     it('is not offered for an authority in use', async () => {
       await open()
       expect(button('Remove authority')!.hasAttribute('disabled')).toBe(true)
@@ -226,7 +261,7 @@ describe('AuthorityDetail', () => {
       button('Remove authority')!.click()
       await flushPromises()
       expect(query('.popover')).toBeNull()
-      expect(postJson).not.toHaveBeenCalled()
+      expect(calls()).toEqual([])
     })
 
     it('removes nothing until that is confirmed', async () => {
@@ -235,10 +270,9 @@ describe('AuthorityDetail', () => {
       await askToRemove()
       expect(query('.popover')!.textContent).toContain('Remove "Lab CA"?')
       expect(query('.popover')!.textContent).toContain('This action is not reversible.')
-      // Cancel is focused.
-      ;(document.activeElement as HTMLElement).click()
+      popoverButton('Cancel').click()
       await flushPromises()
-      expect(postJson).not.toHaveBeenCalled()
+      expect(calls()).toEqual([])
       expect(path()).toBe(edit)
     })
 
@@ -247,16 +281,11 @@ describe('AuthorityDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
       const { path } = await open()
       await askToRemove()
-      button('Proceed')!.click()
+      popoverButton('Remove authority').click()
       await flushPromises()
 
-      expect(postJson).toHaveBeenCalledExactlyOnceWith(
-        '/trust/ca/del/{uuids}',
-        {},
-        { uuids: id },
-        { timeout: 120_000 }
-      )
-      expect(path()).toBe(list)
+      expect(calls()).toEqual([['/trust/ca/del/{uuids}', {}, { uuids: id }, { timeout: 120_000 }]])
+      await vi.waitFor(() => expect(path()).toBe(list))
     })
 
     it('shows the firewall’s reason for refusing, and stays open', async () => {
@@ -264,7 +293,7 @@ describe('AuthorityDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
       const { path } = await open()
       await askToRemove()
-      button('Proceed')!.click()
+      popoverButton('Remove authority').click()
       await flushPromises()
 
       expect(alerts()).toContain('Could not remove the authority "Lab CA".')

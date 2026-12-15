@@ -1,9 +1,15 @@
 import { chooseValue, chosenValue, isSelect } from '@/tests/select'
-import { defineComponent, h, reactive, type Component } from 'vue'
+import { defineComponent, h, type Component } from 'vue'
+import { vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { createBootstrap } from 'bootstrap-vue-next'
-import type { AuthorityNewForm } from '../../stores/authorities'
+import { useRecordForm, type RecordForm } from '@/features/app/composables/useRecordForm'
+import { getJson, postJson } from '@/lib/api'
+import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
+import { newAuthorityModel } from '../../models'
+import { useAuthoritiesStore } from '../../stores/authorities'
 
 /** What the specs of the drawers of authorities (and later certificates) read and do in the DOM. */
 export const query = <E extends Element>(selector: string) => document.querySelector<E>(selector)
@@ -48,59 +54,40 @@ export async function submit() {
   await flushPromises()
 }
 
-/** A form as the firewall's defaults fill it, for a method component on its own. */
-export const newForm = (): AuthorityNewForm => ({
-  action: 'internal',
-  descr: '',
-  key_type: '2048',
-  digest: 'sha256',
-  caref: '',
-  lifetime: '825',
-  country: 'NL',
-  state: '',
-  city: '',
-  organization: '',
-  organizationalunit: '',
-  email: '',
-  commonname: '',
-  ocsp_uri: '',
-  crt_payload: '',
-  prv_payload: '',
-})
-
-export const options = {
-  action: [],
-  key_type: [
-    { value: '2048', label: 'RSA-2048' },
-    { value: 'prime256v1', label: 'Elliptic Curve prime256v1' },
-  ],
-  digest: [
-    { value: 'sha256', label: 'SHA256' },
-    { value: 'sha384', label: 'SHA384' },
-  ],
-  caref: [
-    { value: '', label: 'self-signed' },
-    { value: 'lab', label: 'Lab CA' },
-    { value: 'other', label: 'Other CA' },
-  ],
-  country: [
-    { value: 'DE', label: 'Germany' },
-    { value: 'NL', label: 'Netherlands' },
-  ],
-}
-
 /**
- * Mounts a method component on a form that it edits in place, as the drawer's
- * draft is. The form is returned for the spec to read.
+ * Mounts a part of the create drawer of authorities on a real form: the
+ * creator opens on the captured blank record, and the part is given the form,
+ * as the drawer does. `form` is the draft, for the spec to read; it is null
+ * until the record has loaded, so the specs wait with `flushPromises`.
+ *
+ * The answer to the issuer's subject (`ca_info`) is `issuer`.
  */
-export function mountOnForm(
-  component: Component,
-  props: Record<string, unknown> = {},
-  form = reactive(newForm())
-) {
+export async function mountOnForm(component: Component, issuer: unknown = {}) {
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) =>
+      structuredClone(path === '/trust/ca/get' ? blankFixture : issuer)
+    )
+  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'ok' })
+  const router = createRouter({ history: createMemoryHistory(), routes: [] })
+  let form!: RecordForm<typeof newAuthorityModel>
   const wrapper = mount(
-    defineComponent({ render: () => h(component, { modelValue: form, ...props }) }),
-    { attachTo: document.body, global: { plugins: [createPinia(), createBootstrap()] } }
+    defineComponent({
+      setup() {
+        const { creator } = useAuthoritiesStore()
+        form = useRecordForm({
+          schema: newAuthorityModel,
+          editor: creator,
+          id: () => undefined,
+          closeTo: '/settings/certificates/authorities',
+          idPrefix: 'authority',
+          textBase: 'settings.certificates.authorities',
+        })
+        return () => (form.draft ? h(component, { form }) : null)
+      },
+    }),
+    { attachTo: document.body, global: { plugins: [createPinia(), router, createBootstrap()] } }
   )
+  await flushPromises()
   return { wrapper, form }
 }

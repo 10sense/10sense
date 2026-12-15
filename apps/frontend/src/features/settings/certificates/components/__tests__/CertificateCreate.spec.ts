@@ -26,6 +26,15 @@ const list = '/settings/certificates/certificates'
 /** Not a key: a text to look for. */
 const KEY = '-----BEGIN PRIVATE KEY-----\nNOT-A-REAL-KEY\n-----END PRIVATE KEY-----'
 
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+
+/** What the requests that save are answered; the live checks are answered `ok`. */
+const answerSaves = (answer: unknown) =>
+  vi
+    .mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : answer))
+
 beforeEach(() => {
   document.body.innerHTML = ''
   vi.mocked(getJson)
@@ -33,7 +42,7 @@ beforeEach(() => {
     .mockImplementation(async (path) =>
       structuredClone(path === '/trust/cert/get' ? blankFixture : { city: 'Berlin' })
     )
-  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved', uuid: 'new' })
+  answerSaves({ result: 'saved', uuid: 'new' })
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
   vi.mocked(saveText).mockReset()
 })
@@ -57,8 +66,13 @@ async function open() {
 
 const methods = () => optionLabels(query('#certificate-action'))
 
+/** The requests that save; the live checks post too. */
+const saves = () => vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+/** The live checks. */
+const checks = () => vi.mocked(postJson).mock.calls.filter(([path]) => isCheck(path))
+
 /** What the form sends: the one request to add. */
-const sent = () => (vi.mocked(postJson).mock.calls[0]![1] as { cert: Record<string, string> }).cert
+const sent = () => (saves()[0]![1] as { cert: Record<string, string> }).cert
 
 describe('CertificateCreate', () => {
   it('opens as an internal certificate, with the four methods that apply to a new one', async () => {
@@ -172,14 +186,9 @@ describe('CertificateCreate', () => {
     await enter('certificate-altnames_dns', 'fw\nfw.example')
     await submit()
 
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/trust/cert/add',
-      expect.anything(),
-      undefined,
-      {
-        timeout: 120_000,
-      }
-    )
+    expect(saves()).toEqual([
+      ['/trust/cert/add', expect.anything(), undefined, { timeout: 120_000 }],
+    ])
     expect(sent()).toEqual({
       action: 'internal',
       descr: 'Web',
@@ -315,7 +324,7 @@ describe('CertificateCreate', () => {
 
   describe('the key that the firewall does not keep', () => {
     it('is saved as a file straight from the answer, and the drawer closes', async () => {
-      vi.mocked(postJson).mockResolvedValue({ result: 'saved', uuid: 'new', private_key: KEY })
+      answerSaves({ result: 'saved', uuid: 'new', private_key: KEY })
       const { path } = await open()
       await enter('certificate-descr', 'Web')
       await enter('certificate-private_key_location', 'local')
@@ -328,7 +337,7 @@ describe('CertificateCreate', () => {
     })
 
     it('tells the user the certificate exists when the file could not be saved', async () => {
-      vi.mocked(postJson).mockResolvedValue({ result: 'saved', uuid: 'new', private_key: KEY })
+      answerSaves({ result: 'saved', uuid: 'new', private_key: KEY })
       vi.mocked(saveText).mockImplementation(() => {
         throw new Error('no space')
       })
@@ -363,6 +372,39 @@ describe('CertificateCreate', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true')
     expect(input.getAttribute('aria-describedby')).toBe('certificate-descr-error')
     expect(path()).toBe(`${list}/create`)
+  })
+
+  it('has the firewall check the fields of the chosen method as they are edited', async () => {
+    await open()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'cert.lifetime': ['Invalid integer value.'] },
+    })
+    await enter('certificate-lifetime', 'abc')
+    await vi.waitFor(() =>
+      expect(query('#certificate-lifetime')!.getAttribute('aria-invalid')).toBe('true')
+    )
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { cert: expect.objectContaining({ action: 'internal', lifetime: 'abc' }) },
+      { module: 'trust', controller: 'cert', path: 'cert' }
+    )
+    // The check is not a save.
+    expect(saves()).toEqual([])
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('never sends a private key to the check, which still sees the certificate', async () => {
+    await open()
+    await enter('certificate-action', 'import')
+    await enter('certificate-crt_payload', 'CERT')
+    await enter('certificate-prv_payload', KEY)
+    await vi.waitFor(() =>
+      expect(checks().at(-1)![1]).toMatchObject({
+        cert: { action: 'import', crt_payload: 'CERT' },
+      })
+    )
+    expect(JSON.stringify(checks())).not.toContain('NOT-A-REAL-KEY')
   })
 
   it('says why the options could not be loaded, and has nothing to save', async () => {
