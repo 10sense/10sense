@@ -9,7 +9,6 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import PrivilegesView from '../../views/PrivilegesView.vue'
 import PrivilegeDetail from '../PrivilegeDetail.vue'
-import PrivilegesContext from '../PrivilegesContext.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -58,18 +57,14 @@ const item = {
   },
 }
 
-// The tab, its filter and its drawer, as the shell shows them.
+// The tab and its drawer, as the shell shows them.
 const Shell = defineComponent({
-  render: () => [
-    h(RouterView, { name: 'context' }),
-    h('main', h(RouterView)),
-    h(RouterView, { name: 'detail' }),
-  ],
+  render: () => [h('main', h(RouterView)), h(RouterView, { name: 'detail' })],
 })
 let router: Router
 
 async function open(path: string) {
-  const components = { default: PrivilegesView, context: PrivilegesContext }
+  const components = { default: PrivilegesView }
   router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -148,21 +143,13 @@ describe('privileges tab', () => {
     expect(title()).toBe('All pages')
   })
 
-  it('filters the list from the context panel', async () => {
+  it('filters the list from the toolbar', async () => {
     const wrapper = await open(LIST)
     const input = wrapper.get('input[type=search]')
     await input.setValue('dash')
     expect(wrapper.findAll('main tbody th').map((th) => th.text())).toEqual(['Dashboard'])
-    expect(wrapper.get('[role=status]').text()).toBe('1 row matches.')
     await input.setValue('nothing like it')
     expect(wrapper.get('main').text()).toContain('No privileges match the search.')
-  })
-
-  it('does not count matches before the list has loaded', async () => {
-    vi.mocked(postSearch).mockReturnValue(new Promise(() => {}))
-    const wrapper = await open(LIST)
-    await wrapper.get('input[type=search]').setValue('dash')
-    expect(wrapper.get('[role=status]').text()).toBe('')
   })
 
   it('does not say that the filter matches nothing when the list could not be loaded', async () => {

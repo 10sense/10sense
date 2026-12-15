@@ -168,7 +168,6 @@ export const settingsRoutes: RouteRecordRaw[] = [
     path: settingsPaths.usersPrivileges,
     titleKey: 'settings.users.document_titles.privileges',
     view: () => import('./users/views/PrivilegesView.vue'),
-    context: () => import('./users/components/PrivilegesContext.vue'),
     edit: () => import('./users/components/PrivilegeDetail.vue'),
   }),
 

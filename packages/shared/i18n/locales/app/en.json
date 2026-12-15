@@ -8901,8 +8901,7 @@
           }
         },
         "filter": {
-          "label": "Search privileges by name, id, match, user or group",
-          "title": "Search"
+          "label": "Search privileges by name, id, match, user or group"
         },
         "saved": "Privilege \"{name}\" saved. The change applies at once.",
         "sections": {
