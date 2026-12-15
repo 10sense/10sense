@@ -11,7 +11,7 @@ import { saveText } from '@/lib/download'
 import { msg } from '@shared/i18n/message'
 import { rendersAs } from '@/tests/messages'
 import created from '@/tests/fixtures/settings/auth-user-add_api_key.handmade.json'
-import { useApiKeysStore } from '../../../stores/users/apiKeys'
+import { useApiKeysStore } from '../../stores/apiKeys'
 import UserApiKeys from '../UserApiKeys.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))

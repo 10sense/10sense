@@ -155,21 +155,21 @@ export const settingsRoutes: RouteRecordRaw[] = [
   ...tabRoutes({
     path: settingsPaths.usersUsers,
     titleKey: 'settings.users.document_titles.users',
-    view: () => import('./views/users/UsersView.vue'),
-    detail: () => import('./components/users/UserDetail.vue'),
+    view: () => import('./users/views/UsersView.vue'),
+    detail: () => import('./users/components/UserDetail.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.usersGroups,
     titleKey: 'settings.users.document_titles.groups',
-    view: () => import('./views/users/GroupsView.vue'),
-    detail: () => import('./components/users/GroupDetail.vue'),
+    view: () => import('./users/views/GroupsView.vue'),
+    detail: () => import('./users/components/GroupDetail.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.usersPrivileges,
     titleKey: 'settings.users.document_titles.privileges',
-    view: () => import('./views/users/PrivilegesView.vue'),
-    context: () => import('./components/users/PrivilegesContext.vue'),
-    edit: () => import('./components/users/PrivilegeDetail.vue'),
+    view: () => import('./users/views/PrivilegesView.vue'),
+    context: () => import('./users/components/PrivilegesContext.vue'),
+    edit: () => import('./users/components/PrivilegeDetail.vue'),
   }),
 
   // Authentication

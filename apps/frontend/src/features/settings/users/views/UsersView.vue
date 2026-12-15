@@ -7,7 +7,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
-import { useUsersStore } from '../../stores/users/users'
+import { useUsersStore } from '../stores/users'
 
 const { list } = useUsersStore()
 onMounted(() => void list.load())

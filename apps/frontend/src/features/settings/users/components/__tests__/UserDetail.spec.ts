@@ -10,7 +10,7 @@ import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
 import seedFixture from '@/tests/fixtures/settings/auth-user-new_otp_seed.handmade.json'
 import UserApiKeys from '../UserApiKeys.vue'
 import UserDetail from '../UserDetail.vue'
-import { useUsersStore } from '../../../stores/users/users'
+import { useUsersStore } from '../../stores/users'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 

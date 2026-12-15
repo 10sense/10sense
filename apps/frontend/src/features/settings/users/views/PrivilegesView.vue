@@ -6,8 +6,8 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
-import { usePrivilegeFilterStore } from '../../stores/users/privilegeFilter'
-import { usePrivilegesStore, type Privilege } from '../../stores/users/privileges'
+import { usePrivilegeFilterStore } from '../stores/privilegeFilter'
+import { usePrivilegesStore, type Privilege } from '../stores/privileges'
 
 const { t } = useTranslation()
 const { list } = usePrivilegesStore()
