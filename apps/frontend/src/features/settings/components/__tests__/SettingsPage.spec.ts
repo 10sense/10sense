@@ -66,7 +66,7 @@ beforeEach(() => {
 })
 
 /** The real slice, as a store holds it: the page's contract is with it. */
-const newSlice = () =>
+const newSlice = (verify?: (form: LogForm) => Promise<unknown>) =>
   reactive(
     settingsFormSlice<LogForm, { levels: string[] }>({
       errors: {
@@ -79,6 +79,8 @@ const newSlice = () =>
       read,
       write,
       reconfigure,
+      verify,
+      prefix: 'general',
     })
   )
 
@@ -606,5 +608,88 @@ describe('SettingsPage saved but not applied', () => {
     await slice.save()
     const { wrapper } = await mountForm(slice)
     expect(wrapper.text()).toContain('no such service')
+  })
+})
+
+describe('SettingsForm firewall checks', () => {
+  const verify = vi.fn<(form: LogForm) => Promise<unknown>>()
+  const answer = (files: string, message: string) => ({
+    result: 'failed',
+    validations: { 'general.files': message, [`general.${files}`]: 'Not a field.' },
+  })
+  beforeEach(() => {
+    vi.useFakeTimers()
+    verify.mockReset().mockResolvedValue({ result: 'ok' })
+  })
+  afterEach(() => vi.useRealTimers())
+
+  async function mountChecked() {
+    const slice = newSlice(verify)
+    await slice.load()
+    const mounted = await mountForm(slice)
+    await vi.advanceTimersByTimeAsync(0)
+    return { ...mounted, slice }
+  }
+  const settle = () => vi.advanceTimersByTimeAsync(350)
+
+  it('checks the form as it was loaded, then as the user edits it', async () => {
+    const { wrapper, slice } = await mountChecked()
+    // The tab loads the form each time it is shown.
+    await slice.load()
+    await settle()
+    expect(verify).toHaveBeenCalledExactlyOnceWith({ files: '31', levels: [] })
+    await wrapper.get('#log-files').setValue('3')
+    await settle()
+    expect(verify).toHaveBeenLastCalledWith({ files: '3', levels: [] })
+    expect(write).not.toHaveBeenCalled()
+    expect(reconfigure).not.toHaveBeenCalled()
+  })
+
+  it("shows the firewall's message at the field, and keeps Save disabled", async () => {
+    const { wrapper } = await mountChecked()
+    verify.mockResolvedValue(answer('nope', 'Must be a number.'))
+    await wrapper.get('#log-files').setValue('x')
+    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    await settle()
+    expect(wrapper.text()).toContain('Must be a number.')
+    expect((save() as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('shows no message about a value that has changed since, and enables Save when the answer passes', async () => {
+    const { wrapper } = await mountChecked()
+    verify.mockResolvedValue(answer('nope', 'Must be a number.'))
+    await wrapper.get('#log-files').setValue('x')
+    await settle()
+    verify.mockResolvedValue({ result: 'ok' })
+    await wrapper.get('#log-files').setValue('4')
+    expect(wrapper.text()).not.toContain('Must be a number.')
+    await settle()
+    expect(wrapper.text()).not.toContain('Must be a number.')
+    expect((save() as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('keeps Save disabled from an edit until its answer', async () => {
+    const { wrapper } = await mountChecked()
+    await wrapper.get('#log-files').setValue('4')
+    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    await settle()
+    expect((save() as HTMLButtonElement).disabled).toBe(false)
+  })
+
+  it('saves what the user has checked', async () => {
+    const { wrapper } = await mountChecked()
+    await wrapper.get('#log-files').setValue('4')
+    await settle()
+    save().click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(write).toHaveBeenCalledExactlyOnceWith({ files: '4', levels: [] })
+  })
+
+  it('works as before when the firewall cannot check', async () => {
+    verify.mockRejectedValue(new Error('down'))
+    const { wrapper } = await mountChecked()
+    await wrapper.get('#log-files').setValue('4')
+    await settle()
+    expect((save() as HTMLButtonElement).disabled).toBe(false)
   })
 })

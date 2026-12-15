@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { isAxiosError } from 'axios'
 import type { ParseKeys } from 'i18next'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
@@ -22,6 +23,13 @@ export interface SettingsFormSlice<Form, Options = null> {
   saved: Form | null
   /** The form's own checks, for the form to run as the user types; null without. */
   validator: FormValidator<Form> | null
+  /**
+   * The firewall's own checks of the form, as saving would run them, without
+   * saving or applying: messages by field (none when it passes), or null when
+   * it could not check. Absent when the store has no such request, or once the
+   * firewall lacks it (the plugin's `model/validate`, `settings/validate`).
+   */
+  verify?(form: Form): Promise<FieldMessages | null>
   /** True until the settings are saved and, where needed, applied. */
   saving: boolean
   /** Why the settings were not saved, beyond `validations`. */
@@ -84,6 +92,13 @@ export interface SettingsFormOptions<Form, Options = null> {
   reconfigure?(): Promise<unknown>
   /** Keeps `pending` in localStorage, as in `ApplyOptions`. */
   storageKey?: string
+  /**
+   * Posts the form as `write` would, to a request that checks it and saves
+   * nothing, and returns the raw `{ result, validations }`. Never reconfigures.
+   */
+  verify?(form: Form): Promise<unknown>
+  /** The model path to remove from the messages of `verify`, as in `fieldErrors`. */
+  prefix?: string
   /** Client-side validations. A non-empty result blocks the request. */
   check?(form: Form): FieldMessages
   /** Checks to run as the user types; also those before the request, without `check`. */
@@ -197,5 +212,21 @@ export function settingsFormSlice<Form extends object, Options = null>(
       applier?.settle()
     },
   }) as unknown as SettingsFormSlice<Form, Options>
+
+  const verify = options.verify
+  if (verify) {
+    state.verify = async (form: Form) => {
+      try {
+        const all = fieldErrors(SaveResultSchema.parse(await verify(form)), options.prefix ?? '')
+        // Only the form's own fields: one the form lacks could be neither shown
+        // nor fixed, yet would keep Save disabled. A save still reports it.
+        return Object.fromEntries(Object.entries(all).filter(([key]) => key in form))
+      } catch (error) {
+        // A firewall without the plugin: stop asking it.
+        if (isAxiosError(error) && error.response?.status === 404) delete state.verify
+        return null
+      }
+    }
+  }
   return state
 }

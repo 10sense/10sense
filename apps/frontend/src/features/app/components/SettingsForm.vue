@@ -7,6 +7,7 @@ import { BAlert, BButton, BForm, BLink } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
 import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
+import { useRemoteChecks } from '@/features/app/composables/useRemoteChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import SaveButton from './SaveButton.vue'
@@ -60,7 +61,25 @@ const live = useLiveChecks(
   () => props.form.saved,
   () => props.form.validator
 )
-const errors = computed(() => ({ ...answered.errors.value, ...live.errors.value }))
+/** The firewall's own checks, shortly after the user stops typing (`SettingsFormSlice.verify`). */
+const remote = useRemoteChecks(
+  values,
+  () => props.form.saved,
+  () => props.form.verify
+)
+const errors = computed(() => ({
+  ...answered.errors.value,
+  ...live.errors.value,
+  ...remote.errors.value,
+}))
+const required = computed(() => [...new Set([...live.required.value, ...remote.required.value])])
+const valid = computed(() =>
+  [...new Set([...live.valid.value, ...remote.valid.value])].filter(
+    (field) => errors.value[field] === undefined
+  )
+)
+/** A check fails: Save stays disabled, and says why. */
+const invalid = computed(() => live.invalid.value || remote.invalid.value)
 /** In the order of the form's fields; those a save got back, not those as the user types. */
 const fieldErrors = computed(() =>
   Object.keys(values.value ?? {}).flatMap((field) => {
@@ -137,8 +156,8 @@ function applyAgain() {
         :form="values"
         :options="form.options as Options"
         :errors="errors"
-        :required="live.required.value"
-        :valid="live.valid.value"
+        :required="required"
+        :valid="valid"
       />
     </AsyncStateFeedback>
 
@@ -224,12 +243,12 @@ function applyAgain() {
       </div>
 
       <div class="d-flex justify-content-end mb-3">
-        <DisabledHint :hint="live.invalid.value ? $t('app.form.invalid_hint') : undefined">
+        <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
           <SaveButton
             ref="saveButton"
             v-bind="save"
             :label="submitLabel"
-            :disabled="!values || live.invalid.value"
+            :disabled="!values || invalid || remote.pending.value"
           />
         </DisabledHint>
       </div>
