@@ -163,9 +163,6 @@ const edits = [
   '/settings/activity/statistics',
 ]
 
-/** Lists with filters in the shell's context panel. */
-const filtered = ['/settings/users/privileges']
-
 /** The file of each tab, relative to `features/settings`. */
 const viewFiles = {
   '/settings/general/identity': 'views/general/IdentityView.vue',
@@ -204,11 +201,6 @@ const viewFiles = {
   '/settings/activity/processes': 'views/activity/ProcessesView.vue',
   '/settings/activity/statistics': 'views/activity/StatisticsView.vue',
   '/settings/crash-reports': 'views/crash-reports/CrashReportsView.vue',
-}
-
-/** The file of each context panel. */
-const contextFiles = {
-  '/settings/users/privileges': 'users/components/PrivilegesContext.vue',
 }
 
 /**
@@ -398,22 +390,20 @@ describe('settings routes', () => {
 
   // Compares what the routes load, not the loaders: two loaders of one file
   // are different functions.
-  it.each([
-    ...fileCases('default', viewFiles),
-    ...fileCases('context', contextFiles),
-    ...fileCases('detail', drawerFiles),
-  ])('$path loads $file as $region', async ({ path, region, file }) => {
-    expect(await load(regions(path)[region])).toBe(await load(files[`../${file}`]))
-  })
+  it.each([...fileCases('default', viewFiles), ...fileCases('detail', drawerFiles)])(
+    '$path loads $file as $region',
+    async ({ path, region, file }) => {
+      expect(await load(regions(path)[region])).toBe(await load(files[`../${file}`]))
+    }
+  )
 
-  it('names a file for every tab, filter panel and drawer, and no file twice', () => {
+  it('names a file for every tab and drawer, and no file twice', () => {
     const routed = (region: string) =>
       [...regionsByPath]
         .filter(([path, record]) => path.startsWith('/settings') && region in record)
         .map(([path]) => path)
         .sort()
     expect(Object.keys(viewFiles).sort()).toEqual(routed('default').filter(isTab))
-    expect(Object.keys(contextFiles).sort()).toEqual(routed('context').filter(isTab))
     expect(Object.keys(drawerFiles).sort()).toEqual(routed('detail'))
 
     expect(new Set(Object.values(viewFiles)).size).toBe(Object.keys(viewFiles).length)
@@ -436,15 +426,10 @@ describe('settings routes', () => {
     }
   })
 
-  it('gives a context panel to the filtered lists only', () => {
+  it('gives no list a context panel: filters sit in the table toolbar', () => {
     const withContext = contentPages
       .map(({ path }) => path)
       .filter((path) => 'context' in regions(path))
-    expect(withContext.sort()).toEqual([...filtered].sort())
-  })
-
-  it.each(filtered)('%s fills the context panel', async (path) => {
-    await open(path)
-    expect(wrapper.get('#context').text()).not.toBe('')
+    expect(withContext).toEqual([])
   })
 })
