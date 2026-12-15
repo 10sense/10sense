@@ -15,6 +15,9 @@ use OPNsense\Core\Type;
  *     { "<post field>": { …the body the set or add endpoint takes… } }
  *
  * e.g. `validate/firewall/filter/rules.rule/<uuid>` with `{"rule": {…}}`.
+ * A path that is one node, with no uuid, checks the settings that `set` takes
+ * under it (`validate/syslog/settings/general` with `{"general": {…}}`); so does
+ * the controller's own model name for a model that is that node (`trust`).
  * It uses the target controller's own model and `validate()`, the code
  * `setBase` / `addBase` run, so the messages are the firewall's own: its XML
  * rules, its field classes, the option lists of its configuration and its
@@ -56,20 +59,31 @@ class ModelController extends ApiControllerBase
         $target = new $class();
         $model = $this->invoke($target, 'getModel');
         $node = $uuid !== null ? $model->getNodeByReference("$path.$uuid") : null;
+        $whole = false;
         if ($node === null) {
-            // A new record, as add (no uuid) or set's upsert (an unknown uuid) make it.
             $list = $model->getNodeByReference($path);
-            if (!$list instanceof BaseField || !$list->isArrayType() || ($uuid !== null && !Type::isUUID($uuid))) {
+            if ($uuid === null && !$list instanceof BaseField && $path === $this->modelName($class)) {
+                // A controller whose model is the one node, as `set` takes it (`trust`, `hasync`).
+                $node = $model;
+                $whole = true;
+            } elseif (!$list instanceof BaseField || ($uuid !== null && !Type::isUUID($uuid))) {
                 return ['result' => 'failed'];
-            }
-            $node = $list->Add();
-            if ($uuid !== null) {
-                $node->setAttributeValue('uuid', $uuid);
+            } elseif ($list->isArrayType()) {
+                // A new record, as add (no uuid) or set's upsert (an unknown uuid) make it.
+                $node = $list->Add();
+                if ($uuid !== null) {
+                    $node->setAttributeValue('uuid', $uuid);
+                }
+            } elseif ($uuid === null && $list->isContainer()) {
+                // A single node of the model, as `set` takes it (`syslog.general`).
+                $node = $list;
+            } else {
+                return ['result' => 'failed'];
             }
         }
         $node->setNodes($body[$field]);
         // As setBase (the whole model) or addBase (what changed) validate.
-        $result = $this->invoke($target, 'validate', $node, $field, $uuid !== null);
+        $result = $this->invoke($target, 'validate', $whole ? null : $node, $field, $uuid !== null);
         $result['result'] = empty($result['validations']) ? 'ok' : 'failed';
         return $result;
     }
@@ -118,6 +132,12 @@ class ModelController extends ApiControllerBase
             }
         }
         return $urls ?: ["/api/$module/$controller/set"];
+    }
+
+    /** The name the controller gives its model, the key `set` reads the body under. */
+    private function modelName(string $class): string
+    {
+        return (new \ReflectionProperty($class, 'internalModelName'))->getValue();
     }
 
     /** Calls one of the target controller's protected methods. */

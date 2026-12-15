@@ -146,6 +146,37 @@ check('read-only user may not save', $status >= 400, $status);
 check('nor apply', $status >= 400, $status);
 check('still unchanged', file_get_contents('/conf/config.xml') === $before);
 
+echo "validate: the answer of set, saved nowhere\n";
+function validate(array $settings, string $user = 'admin'): array
+{
+    return call('POST', 'settings/validate', $user, ['settings' => $settings])[1] ?? [];
+}
+
+$bad = [
+    'general' => ['identity' => ['hostname' => 'not valid!', 'timezone' => 'Mars/Olympus'],
+                  'network' => ['dnsservers' => 'nonsense']],
+    'management' => ['web' => ['webguiport' => '70000'], 'ssh' => ['nope' => '1']],
+    'hardware' => ['storage' => ['max_mfs_tmp' => '101', 'use_mfs_tmp' => '1']],
+];
+forgetCommands();
+$checked = validate($bad);
+check('failed', ($checked['result'] ?? null) === 'failed', $checked);
+check('the messages of set, by the same keys', ($checked['validations'] ?? null) === (set($bad)['validations'] ?? []), $checked);
+check('ok for what set would save', (validate(['general' => ['identity' => ['hostname' => 'other']]])['result'] ?? null) === 'ok');
+check('ok for nothing', (validate([])['result'] ?? null) === 'ok');
+check('hostname is required', !empty(validate(['general' => ['identity' => ['hostname' => '']]])['validations']['settings.general.identity.hostname']));
+check('a valid change is not saved', xml('system/hostname') === 'fw');
+check('nor applied', commands() === []);
+check('config.xml untouched', file_get_contents('/conf/config.xml') === $before);
+[, $result] = call('GET', 'settings/validate');
+check('validate refuses GET', ($result['result'] ?? null) === 'failed', $result);
+[$status] = call('POST', 'settings/validate', 'readonly', ['settings' => ['general' => ['identity' => ['hostname' => 'x']]]]);
+check('read-only user may not check', $status >= 400, $status);
+[$status] = call('POST', 'settings/validate', 'admin', ['settings' => []], 'wrong');
+check('wrong API secret: 401', $status == 401, $status);
+$result = validate(['general' => ['identity' => ['hostname' => 'x']]], 'pluginonly');
+check('without the field privilege: the message of set', !empty($result['validations']['settings.general.identity.hostname']), $result);
+
 echo "privileges\n";
 check('plugin privilege alone shows nothing', get('pluginonly') === []);
 $result = set(['general' => ['identity' => ['hostname' => 'x']]], 'pluginonly');
