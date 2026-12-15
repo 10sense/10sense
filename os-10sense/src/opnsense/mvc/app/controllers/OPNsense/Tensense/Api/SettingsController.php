@@ -13,6 +13,7 @@ use OPNsense\Tensense\Settings;
  *
  *   GET  /api/tensense/settings/get          {"settings": {page: {tab: {field: value}}}}
  *   POST /api/tensense/settings/set          the same tree, or any part of it
+ *   POST /api/tensense/settings/validate     checks the same body as set, saves nothing
  *   POST /api/tensense/settings/reconfigure  applies what was saved
  *
  * The URL needs page-10sense-settings. Every field additionally needs the
@@ -50,6 +51,33 @@ class SettingsController extends ApiControllerBase
         }
         $config->unlock();
         return ['result' => 'saved'];
+    }
+
+    /**
+     * What set would answer for the same body, without saving or marking anything
+     * pending: `{"result": "ok"}` or `{"result": "failed", "validations": {…}}`,
+     * keyed as set keys them. Refused to whom set refuses.
+     */
+    public function validateAction()
+    {
+        if (!$this->request->isPost()) {
+            return ['result' => 'failed'];
+        }
+        $this->throwReadOnly();
+        $input = $this->request->getPost('settings');
+        if (!is_array($input)) {
+            return ['result' => 'failed'];
+        }
+
+        $config = Config::getInstance()->lock();
+        try {
+            $changed = false;
+            $validations = $this->settings()->write($input, $changed);
+        } finally {
+            // Never saved: what write() put into the in-memory configuration goes with the request.
+            $config->unlock();
+        }
+        return empty($validations) ? ['result' => 'ok'] : ['result' => 'failed', 'validations' => $validations];
     }
 
     public function reconfigureAction()
