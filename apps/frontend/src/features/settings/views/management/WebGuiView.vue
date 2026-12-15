@@ -13,7 +13,7 @@ import { useManagementSettingsStore } from '../../stores/system/management'
 //
 // HTTP Redirect, DNS Rebind Check and HTTP_REFERER enforcement are phrased positively, as in the
 // mock. Upstream's checkboxes mean the opposite ("Disable web GUI redirect rule"), so these three
-// help texts are inverted here, and the plugin inverts the values. Login Messages keeps upstream's
+// help texts are inverted here, and the plugin inverts the values. Login messages keep upstream's
 // meaning: checked, successful logins are not logged.
 
 const store = useManagementSettingsStore()

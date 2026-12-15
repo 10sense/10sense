@@ -114,7 +114,7 @@ const tabs: Tab[] = [
           ['multi', 'Listen Interfaces'],
           ['check', 'HTTP Redirect'],
           ['text', 'Session Timeout'],
-          ['check', 'Login Messages'],
+          ['check', 'Do not log successful logins'],
         ],
       },
       {
@@ -360,7 +360,7 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
 })
 
 // The mock phrases three of upstream's "Disable ..." checkboxes positively, which turns their
-// help around. Login Messages and the beep keep upstream's meaning.
+// help around. The login messages and the beep keep upstream's meaning.
 it.each<{ view: Component; label: string; help: string }>([
   {
     view: WebGuiView,
@@ -394,7 +394,7 @@ it.each<{ view: Component; label: string; help: string }>([
   },
   {
     view: WebGuiView,
-    label: 'Login Messages',
+    label: 'Do not log successful logins',
     help: 'When this is checked, successful logins to the web GUI will not be logged.',
   },
   {

@@ -6601,14 +6601,14 @@
         "statistics": "Activity: Statistics"
       },
       "processes": {
-        "caption": "Threads",
+        "caption": "Processes",
         "columns": {
           "command": "Command",
           "cpu": "CPU",
           "pid": "PID",
           "user": "User"
         },
-        "empty": "The firewall reported no threads.",
+        "empty": "The firewall reported no processes.",
         "errors": {
           "load": "Could not load the processes."
         },
@@ -6654,7 +6654,7 @@
           "summary": "Summary",
           "thread": "Thread"
         },
-        "summary_label": "Summary lines of top",
+        "summary_label": "System summary",
         "title_fallback": "Thread {id}",
         "title_with_pid": "{command} (PID {pid})"
       },
@@ -6943,7 +6943,7 @@
             "reboot_postponed": "Postponing reboot.",
             "rebooting": "The system is rebooting now. This may take one minute.",
             "restored": "The configuration has been restored.",
-            "unfinished": "The steps after saving it failed, so the firewall was not rebooted."
+            "unfinished": "The restore was saved, but a later step failed, so the firewall was not rebooted."
           },
           "submit": "Restore configuration"
         },
@@ -8257,7 +8257,7 @@
           },
           "login_messages": {
             "help": "When this is checked, successful logins to the web GUI will not be logged.",
-            "label": "Login Messages"
+            "label": "Do not log successful logins"
           },
           "loglighttpd": {
             "help": "If this is checked, errors from the web GUI will appear in the main system log.",

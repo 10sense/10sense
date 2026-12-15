@@ -33,7 +33,7 @@ beforeEach(() => {
 describe('ProcessesView', () => {
   it('shows the summary lines of top and one row per thread', async () => {
     const wrapper = await mountView()
-    expect(wrapper.get('caption').text()).toBe('Threads')
+    expect(wrapper.get('caption').text()).toBe('Processes')
     expect(wrapper.findAll('th[scope=col]').map((th) => th.text())).toEqual([
       'PID',
       'User',
@@ -90,16 +90,16 @@ describe('ProcessesView', () => {
     expect(wrapper.get('pre').text()).toBe('fresh')
   })
 
-  it('says so when there are no threads', async () => {
+  it('says so when there are no processes', async () => {
     vi.mocked(getJson).mockResolvedValue({ headers: [], details: [] })
     const wrapper = await mountView()
-    expect(wrapper.text()).toContain('The firewall reported no threads.')
+    expect(wrapper.text()).toContain('The firewall reported no processes.')
   })
 
   it('does not say there are none when they could not be read', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
-    expect(wrapper.text()).not.toContain('The firewall reported no threads.')
+    expect(wrapper.text()).not.toContain('The firewall reported no processes.')
     expect(wrapper.text()).toContain('Could not load the processes.')
   })
 
