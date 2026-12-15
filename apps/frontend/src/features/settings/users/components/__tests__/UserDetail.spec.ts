@@ -162,6 +162,12 @@ describe('UserDetail', () => {
     }
     const help = field('expires').getAttribute('aria-describedby')!
     expect(byId(help).textContent).toContain('MM/DD/YYYY')
+    for (const [name, text] of [
+      ['authorizedkeys', 'One public key per line.'],
+      ['otp_seed', 'Base32 seed for an authenticator app.'],
+    ] as const) {
+      expect(byId(field(name).getAttribute('aria-describedby')!).textContent).toContain(text)
+    }
   })
 
   it('masks the password and leaves it alone when it is not typed', async () => {

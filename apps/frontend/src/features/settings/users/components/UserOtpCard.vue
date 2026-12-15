@@ -53,6 +53,7 @@ function generate() {
       :readonly="isHidden"
       :placeholder="isHidden ? $t('settings.users.users.seed.hidden') : undefined"
       :label="text.label('otp_seed')"
+      :help="text.help('otp_seed')"
       :error="error"
     >
       <template

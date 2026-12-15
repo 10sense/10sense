@@ -6686,6 +6686,7 @@
             "label": "Memory type"
           }
         },
+        "intro": "Kernel memory in use, in total and by type and zone.",
         "missing": "Not reported",
         "sections": {
           "totals": "Totals",
@@ -8044,6 +8045,7 @@
             "label": "Facilities"
           },
           "hostname": {
+            "help": "Hostname or IP address of the log server.",
             "label": "Hostname"
           },
           "level": {
@@ -8066,7 +8068,7 @@
             "label": "Suppress duplicate messages"
           },
           "transport": {
-            "help": "Transport protocol",
+            "help": "How messages are sent.",
             "label": "Transport"
           }
         },
@@ -8374,7 +8376,7 @@
           "label": "Parameters"
         },
         "weekdays": {
-          "help": "Enter the days of the week for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,2,3 or 1-3)",
+          "help": "Enter the days of the week for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,2,3 or 1-3) 0 and 7 are Sunday.",
           "label": "Days of the week"
         }
       },
@@ -8976,6 +8978,7 @@
         },
         "fields": {
           "authorizedkeys": {
+            "help": "One public key per line.",
             "label": "Authorized keys"
           },
           "comment": {
@@ -9013,6 +9016,7 @@
             "label": "Username"
           },
           "otp_seed": {
+            "help": "Base32 seed for an authenticator app.",
             "label": "OTP seed"
           },
           "password": {

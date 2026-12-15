@@ -93,10 +93,16 @@ describe('StatisticsView', () => {
     expect(zones!.find('a').exists()).toBe(false)
   })
 
+  it('says what the totals are of', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.text()).toContain('Kernel memory in use, in total and by type and zone.')
+  })
+
   it('shows nothing of the totals or the zones before the first load answers', async () => {
     vi.mocked(getJson).mockReturnValue(new Promise(() => undefined))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('Totals')
+    expect(wrapper.text()).not.toContain('Kernel memory in use')
     expect(wrapper.text()).not.toContain('Memory zones')
     expect(wrapper.findAll('table')).toHaveLength(1)
   })
