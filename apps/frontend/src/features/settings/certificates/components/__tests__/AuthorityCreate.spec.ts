@@ -270,7 +270,7 @@ describe('AuthorityCreate', () => {
   it('says why the options could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain(
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
       'Could not load the options for a new authority.'
     )
     expect(button('Save')).toBeUndefined()

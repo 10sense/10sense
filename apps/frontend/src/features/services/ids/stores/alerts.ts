@@ -120,7 +120,7 @@ export const useIdsAlertsStore = defineStore('services/ids/alerts', () => {
       const response = AlertQuerySchema.parse(
         await postJson('/ids/service/query_alerts', {
           current: query.page,
-          rowCount: query.pageSize,
+          rowCount: query.itemsPerPage,
           searchPhrase,
           ...(filters.log ? { fileid: filters.log } : {}),
         })

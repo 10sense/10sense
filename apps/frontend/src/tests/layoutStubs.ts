@@ -1,0 +1,38 @@
+import { defineComponent, h } from 'vue'
+
+/**
+ * Vuetify's layout parts (`v-app-bar`, `v-navigation-drawer`, `v-main`) need a
+ * `v-app` above them, which a mounted component doesn't have. In specs they
+ * are their tag with their slots and attributes: the specs test what is in
+ * them, not Vuetify's layout.
+ */
+const layoutStub = (name: string, tag: string) =>
+  defineComponent({
+    name,
+    inheritAttrs: false,
+    props: {
+      tag: { type: String, default: tag },
+      modelValue: { type: Boolean, default: undefined },
+      rail: Boolean,
+      persistent: Boolean,
+    },
+    emits: ['update:modelValue'],
+    setup(props, { attrs, slots }) {
+      return () =>
+        h(
+          props.tag,
+          {
+            ...attrs,
+            'data-rail': props.rail || undefined,
+            'data-persistent': props.persistent || undefined,
+          },
+          [slots.prepend?.(), slots.default?.(), slots.append?.()]
+        )
+    },
+  })
+
+export const layoutStubs = {
+  VAppBar: layoutStub('VAppBar', 'header'),
+  VNavigationDrawer: layoutStub('VNavigationDrawer', 'nav'),
+  VMain: layoutStub('VMain', 'main'),
+}

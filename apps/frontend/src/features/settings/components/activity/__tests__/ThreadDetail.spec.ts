@@ -51,9 +51,7 @@ const terms = () =>
 describe('ThreadDetail', () => {
   it('shows every column of the thread, titled with its command and PID', async () => {
     await openDrawer('100260')
-    expect(drawer().querySelector('h1, h2, .offcanvas-title')?.textContent).toContain(
-      '/usr/local/bin/php (PID 13447)'
-    )
+    expect(drawer().querySelector('h2')?.textContent).toContain('/usr/local/bin/php (PID 13447)')
     expect(terms()).toEqual([
       ['Command', '/usr/local/bin/php'],
       ['PID', '13447'],

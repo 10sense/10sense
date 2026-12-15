@@ -1,24 +1,22 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import { BButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { useDefaults } from 'vuetify'
+import { mdiPlus } from '@mdi/js'
 
-/** The "Add …" button of a list: always below it and its pager, also while it is empty. */
+/**
+ * The "Add …" button of a list: below it and its pager, or in its empty state.
+ * Its look is the `AddButton` defaults.
+ */
 defineProps<{ to: RouteLocationRaw }>()
 defineSlots<{ default(): unknown }>()
+useDefaults()
 </script>
 
 <template>
-  <BButton
+  <v-btn
     :to="to"
-    variant="primary"
+    :prepend-icon="mdiPlus"
   >
-    <FontAwesomeIcon
-      :icon="faPlus"
-      class="me-2"
-      aria-hidden="true"
-    />
     <slot />
-  </BButton>
+  </v-btn>
 </template>

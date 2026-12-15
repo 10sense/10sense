@@ -3,11 +3,9 @@ import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import { computed, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
-import { BAlert, BButton, BForm, BLink } from 'bootstrap-vue-next'
+import { BAlert, BButton, BLink } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
-import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
-import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
-import { useRemoteChecks } from '@/features/app/composables/useRemoteChecks'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import SaveButton from './SaveButton.vue'
@@ -53,37 +51,23 @@ const values = computed(() => props.form.form)
 const submitted = ref(props.form.saving)
 const validations = computed(() => (submitted.value ? props.form.validations : {}))
 const saveError = computed(() => (submitted.value ? props.form.saveError : null))
-const answered = useFieldErrors(values, validations)
-const markSubmitted = answered.markSubmitted
-/** The form's own checks, as the user types: a failure keeps Save disabled. */
-const live = useLiveChecks(
+/**
+ * The firewall's answer to a save, the form's own checks as the user types and
+ * the firewall's checks shortly after (`SettingsFormSlice.verify`). The fields
+ * in the slot read theirs by name; a failure keeps Save disabled.
+ */
+const checks = useFormChecks({
   values,
-  () => props.form.saved,
-  () => props.form.validator
-)
-/** The firewall's own checks, shortly after the user stops typing (`SettingsFormSlice.verify`). */
-const remote = useRemoteChecks(
-  values,
-  () => props.form.saved,
-  () => props.form.verify
-)
-const errors = computed(() => ({
-  ...answered.errors.value,
-  ...live.errors.value,
-  ...remote.errors.value,
-}))
-const required = computed(() => [...new Set([...live.required.value, ...remote.required.value])])
-const valid = computed(() =>
-  [...new Set([...live.valid.value, ...remote.valid.value])].filter(
-    (field) => errors.value[field] === undefined
-  )
-)
-/** A check fails: Save stays disabled, and says why. */
-const invalid = computed(() => live.invalid.value || remote.invalid.value)
+  saved: () => props.form.saved,
+  validator: () => props.form.validator,
+  verify: () => props.form.verify,
+  validations,
+})
+const { errors, required, valid, invalid, markSubmitted } = checks
 /** In the order of the form's fields; those a save got back, not those as the user types. */
 const fieldErrors = computed(() =>
   Object.keys(values.value ?? {}).flatMap((field) => {
-    const message = answered.errors.value[field]
+    const message = checks.submitErrors.value[field]
     return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
   })
 )
@@ -124,10 +108,11 @@ function applyAgain() {
 </script>
 
 <template>
-  <BForm
+  <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
+  <v-form
     class="settings-form"
     :class="{ 'settings-form-wide': wide }"
-    novalidate
+    :readonly="isBlocked"
     @submit.prevent="submit"
   >
     <span
@@ -248,12 +233,12 @@ function applyAgain() {
             ref="saveButton"
             v-bind="save"
             :label="submitLabel"
-            :disabled="!values || invalid || remote.pending.value"
+            :disabled="!values || invalid || checks.pending.value"
           />
         </DisabledHint>
       </div>
     </div>
-  </BForm>
+  </v-form>
 </template>
 
 <style scoped>

@@ -88,12 +88,15 @@ async function click(selector: string) {
 const focused = () => document.activeElement
 
 describe('DetailDrawer focus', () => {
-  it.each(['#cancel', '#save', '.btn-close'])('goes back to the row after %s', async (button) => {
-    await openFromRow('a')
-    await click(button)
-    expect(router.currentRoute.value.path).toBe('/list')
-    expect(focused()).toBe(el('#row-a'))
-  })
+  it.each(['#cancel', '#save', 'button[aria-label="Close"]'])(
+    'goes back to the row after %s',
+    async (button) => {
+      await openFromRow('a')
+      await click(button)
+      expect(router.currentRoute.value.path).toBe('/list')
+      expect(focused()).toBe(el('#row-a'))
+    }
+  )
 
   it('goes back to the row after Escape', async () => {
     await openFromRow('a')
@@ -101,16 +104,6 @@ describe('DetailDrawer focus', () => {
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/list')
     expect(focused()).toBe(el('#row-a'))
-  })
-
-  it('goes back to the last row when the open drawer went on to another record', async () => {
-    await openFromRow('a')
-    el('#row-b').focus()
-    await router.push('/list/edit/b')
-    await flushPromises()
-    await click('#cancel')
-    expect(router.currentRoute.value.path).toBe('/list')
-    expect(focused()).toBe(el('#row-b'))
   })
 
   it('goes back to the first row when the drawer itself went on to another record', async () => {

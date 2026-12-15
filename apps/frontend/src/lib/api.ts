@@ -242,6 +242,31 @@ export interface SearchParams {
 }
 
 /**
+ * The page a data table shows, as `v-data-table-server`'s `update:options`
+ * gives it: `page` counts from 1, `sortBy[0].key` is a column's key (the
+ * firewall's field name).
+ */
+export interface TableOptions {
+  page: number
+  itemsPerPage: number
+  sortBy: readonly { key: string; order?: boolean | 'asc' | 'desc' }[]
+  search?: string
+}
+
+/** A data table's options as the body of an OPNsense search request. */
+export function toSearchParams(options: TableOptions): SearchParams {
+  const [sort] = options.sortBy
+  const phrase = options.search?.trim()
+  return {
+    current: options.page,
+    // Vuetify's "All" is -1: leave the count out instead (see `SearchParams`).
+    ...(options.itemsPerPage > 0 ? { rowCount: options.itemsPerPage } : {}),
+    ...(sort ? { sort: { [sort.key]: sort.order === 'desc' ? 'desc' : 'asc' } } : {}),
+    ...(phrase ? { searchPhrase: phrase } : {}),
+  }
+}
+
+/**
  * Searches with POST: some search endpoints accept nothing else, and many
  * ignore search parameters in a query string. Asks for every row by default.
  */

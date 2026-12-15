@@ -21,7 +21,7 @@ export const queryAll = <E extends Element>(selector: string) => [
 export const button = (label: string) =>
   queryAll<HTMLButtonElement>('button').find((b) => b.textContent?.trim() === label)
 
-export const title = () => query('.offcanvas-title')?.textContent
+export const title = () => query('[role="dialog"] h2')?.textContent
 
 export const cards = () =>
   queryAll('legend, section > h2').map((el) => el.textContent?.replace(/\s+/g, ' ').trim())

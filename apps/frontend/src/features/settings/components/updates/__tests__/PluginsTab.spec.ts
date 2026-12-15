@@ -58,8 +58,8 @@ async function open(path: string) {
   return { wrapper, job: useFirmwareJobStore() }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')!
-const title = () => drawer().querySelector('.offcanvas-title')?.textContent?.trim()
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
 const buttonIn = (root: ParentNode, name: string) =>
   [...root.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim() === name) as
     | HTMLElement
@@ -443,7 +443,7 @@ describe('plugin drawer', () => {
     expect(details()?.textContent?.trim()).toBe(detailsFixture.details.trim())
     expect(drawer().querySelector('pre')).toBeNull()
     expect(button('Install plugin')).toBeUndefined()
-    expect(drawer().querySelector('.border-top')?.textContent?.trim()).toBe('Close')
+    expect(drawer().querySelector('.border-t')?.textContent?.trim()).toBe('Close')
     expect(button('Uninstall')?.classList).toContain('btn-outline-danger')
     expect(drawer().querySelectorAll('.settings-card')).toHaveLength(1)
   })

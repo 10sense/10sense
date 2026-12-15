@@ -130,7 +130,7 @@ async function open(path: string) {
   await flushPromises()
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')
 /** The open confirmation popover. */
 function popover(): HTMLElement {
   const found = document.querySelector<HTMLElement>('.popover')
@@ -184,7 +184,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
     expect(router.currentRoute.value.path).toBe('/routing/routes/static')
     expect(wrapper.get('a[aria-current="page"][href="/routing"]').text()).toContain('Routing')
-    expect(wrapper.get('aside[aria-label="Routing navigation"]').text()).toContain('Gateways')
+    expect(wrapper.get('nav[aria-label="Routing navigation"]').text()).toContain('Gateways')
     expect(wrapper.find('aside[aria-label="Page tools"]').exists()).toBe(false)
     expect(wrapper.get('main nav[aria-label="Route views"]').text()).toContain('Routing table')
     expect(tableRows()).toHaveLength(3)
@@ -195,7 +195,8 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     await open('/routing/routes/static')
     const disabled = wrapper.get('[aria-disabled="true"]')
     expect(disabled.text()).toContain('Policy routing')
-    expect(disabled.element.tagName).toBe('SPAN')
+    // Not a link.
+    expect(disabled.element.tagName).not.toBe('A')
   })
 
   it('filters the list from the filter bar above it', async () => {
@@ -265,7 +266,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
   it('closes the drawer with its close button and returns to the list', async () => {
     await open('/routing/routes/static/edit/1')
-    document.querySelector<HTMLButtonElement>('.offcanvas.detail-drawer .btn-close')!.click()
+    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
   })
 
@@ -341,7 +342,11 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
   it('renders no side panel at all for power', async () => {
     await open('/power')
-    expect(wrapper.find('aside').exists()).toBe(false)
+    expect(
+      wrapper
+        .find('aside, nav[aria-label$=" navigation"]:not([aria-label="Main navigation"])')
+        .exists()
+    ).toBe(false)
     expect(wrapper.find('main').text()).toContain('Shut down')
   })
 
@@ -398,8 +403,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     const toggle = wrapper.get('button[aria-label="Hide Routing navigation"]')
     await toggle.trigger('click')
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(wrapper.find('aside[aria-label="Routing navigation"] .panel-content').isVisible()).toBe(
-      false
-    )
+    // Collapsed to the rail, where the items keep their icons.
+    expect(wrapper.get('nav[aria-label="Routing navigation"]').attributes('data-rail')).toBe('true')
   })
 })

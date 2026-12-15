@@ -29,10 +29,10 @@ async function openDrawer() {
 
 type Control = HTMLInputElement
 const all = <E extends Element = HTMLElement>(selector: string) => [
-  ...document.body.querySelectorAll<E>(`.offcanvas ${selector}`),
+  ...document.body.querySelectorAll<E>(`.detail-drawer ${selector}`),
 ]
 const text = (element: Element | null | undefined) => element?.textContent?.trim()
-const controls = () => all<Control>(':is(input, textarea)')
+const controls = () => all<Control>(':is(input:not([type=hidden]), textarea)')
 const labelOf = (control: Control) => text(control.labels?.[0])
 const helpOf = (control: Control) =>
   text(document.getElementById(control.getAttribute('aria-describedby') ?? ''))
@@ -41,10 +41,10 @@ const notice = () => all('[role=status].alert')
 describe('ServerCreate', () => {
   it('shows the cards and fields of the mock', async () => {
     await openDrawer()
-    expect(text(document.querySelector('.offcanvas-title'))).toBe('Add server')
+    expect(text(document.querySelector('.detail-drawer h2'))).toBe('Add server')
     const cards = all('fieldset').map((card) => [
       text(card.querySelector('legend')),
-      [...card.querySelectorAll<Control>('input')].map((control) => [
+      [...card.querySelectorAll<Control>('input:not([type=hidden])')].map((control) => [
         isSelect(control) ? 'select' : control.type,
         labelOf(control),
       ]),
@@ -138,7 +138,7 @@ describe('ServerCreate', () => {
 
   it('has no Save, and returns to the list with Close', async () => {
     const router = await openDrawer()
-    const buttons = all('button').filter((b) => !b.matches('.help-tip, .btn-close'))
+    const buttons = all('button').filter((b) => !b.matches('.help-tip, [aria-label="Close"]'))
     expect(buttons.map(text)).toEqual(['Close'])
     buttons[0]!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))

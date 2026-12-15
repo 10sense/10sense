@@ -185,6 +185,9 @@
       "show_level": "Show system status ({level, select, error {errors} warning {warnings} other {notices}} pending)",
       "title": "System Status"
     },
+    "table": {
+      "no_matches": "Nothing matches the search or the filters."
+    },
     "text_filter": {
       "clear": "Clear",
       "matches": "{count, plural, =0 {No rows match.} one {# row matches.} other {# rows match.}}"
@@ -10832,5 +10835,22 @@
       },
       "title_one": "Peer"
     }
+  },
+  "vuetify": {
+    "data_footer": {
+      "first_page": "First page",
+      "items_per_page_text": "Rows per page:",
+      "last_page": "Last page",
+      "next_page": "Next page",
+      "page_text": "{0}–{1} of {2}",
+      "prev_page": "Previous page"
+    },
+    "data_table": {
+      "aria_label": {
+        "select_all": "Select all rows on this page",
+        "select_row": "Select row"
+      }
+    },
+    "no_data_text": "No matches."
   }
 }

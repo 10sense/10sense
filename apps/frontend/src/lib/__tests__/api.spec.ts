@@ -164,3 +164,22 @@ describe('fillPath', () => {
     expect(transport.mock.lastCall![0].url).toBe('/auth/user/add_api_key/a+b@example.com')
   })
 })
+
+describe('toSearchParams', () => {
+  it("maps a data table's options to the search body", () => {
+    expect(
+      api.toSearchParams({
+        page: 3,
+        itemsPerPage: 50,
+        sortBy: [{ key: 'msg', order: 'desc' }],
+        search: ' ssh ',
+      })
+    ).toEqual({ current: 3, rowCount: 50, sort: { msg: 'desc' }, searchPhrase: 'ssh' })
+  })
+
+  it('leaves out an empty search, no sort, and the count of "All" (-1)', () => {
+    expect(api.toSearchParams({ page: 1, itemsPerPage: -1, sortBy: [], search: '  ' })).toEqual({
+      current: 1,
+    })
+  })
+})

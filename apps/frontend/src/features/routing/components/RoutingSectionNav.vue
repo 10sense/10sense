@@ -40,9 +40,5 @@ const groups = computed<NavGroupDef[]>(() => [
 </script>
 
 <template>
-  <SectionNav
-    :label="$t('app.sections.routing.label')"
-    :groups="groups"
-  >
-  </SectionNav>
+  <SectionNav :groups="groups"> </SectionNav>
 </template>

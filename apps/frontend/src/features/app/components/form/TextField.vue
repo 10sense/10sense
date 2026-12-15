@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import RequiredMark from './RequiredMark.vue'
-import { computed } from 'vue'
 import HelpTip from './HelpTip.vue'
-import { BFormInput, BFormInvalidFeedback, BInputGroup } from 'bootstrap-vue-next'
+import { useFieldState } from './useFieldState'
 
 /**
  * Labelled text input with an (i) help popover and a server/client error
- * message. The `prepend` and `append` slots add buttons joined to the input,
- * before and after it.
+ * message. The `prepend` and `append` slots add buttons beside the input.
+ * Given a `name` inside a form, its message, required and valid state come
+ * from the form's checks.
  */
 const props = defineProps<{
   id: string
   label: string
+  name?: string
   /** Marks the label: the field must have a value. */
   required?: boolean
   /** Passed its checks: the control shows so. */
@@ -26,21 +27,17 @@ const props = defineProps<{
   readonly?: boolean
 }>()
 const model = defineModel<string>({ required: true })
-
-const describedBy = computed(
-  () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+const { error, required, valid, describedBy } = useFieldState(props)
 </script>
 
 <template>
-  <div class="mb-3">
-    <div class="d-flex align-items-center gap-1 mb-2">
+  <div class="field">
+    <div class="d-flex align-center ga-1 mb-1">
+      <!-- Vuetify labels its input by `<id>-label`. -->
       <label
+        :id="`${id}-label`"
         :for="id"
-        class="form-label mb-0"
+        class="field-label"
         >{{ label
         }}<RequiredMark
           v-if="required"
@@ -53,27 +50,43 @@ const describedBy = computed(
         :text="help"
       />
     </div>
-    <component :is="$slots.prepend || $slots.append ? BInputGroup : 'div'">
-      <slot name="prepend" />
-      <BFormInput
-        :id="id"
-        v-model="model"
-        :type="type ?? 'text'"
-        :state="error ? false : valid ? true : null"
-        :aria-describedby="describedBy"
-        :placeholder="placeholder"
-        :inputmode="inputmode"
-        :readonly="readonly"
-        :autocomplete="autocomplete ?? (type === 'password' ? 'new-password' : 'off')"
-      />
-      <slot name="append" />
-    </component>
-    <BFormInvalidFeedback
+    <v-text-field
+      :id="id"
+      v-model="model"
+      :name="name"
+      :type="type ?? 'text'"
+      :placeholder="placeholder"
+      :inputmode="inputmode"
+      :readonly="readonly || undefined"
+      :autocomplete="autocomplete ?? (type === 'password' ? 'new-password' : 'off')"
+      :error-messages="error"
+      :base-color="valid ? 'success' : undefined"
+      :color="valid ? 'success' : undefined"
+      :aria-describedby="describedBy"
+      :aria-invalid="error ? 'true' : undefined"
+      hide-details
+    >
+      <template
+        v-if="$slots.prepend"
+        #prepend
+      >
+        <slot name="prepend" />
+      </template>
+      <template
+        v-if="$slots.append"
+        #append
+      >
+        <slot name="append" />
+      </template>
+    </v-text-field>
+    <div
       v-if="error"
       :id="`${id}-error`"
-      force-show
+      class="field-message text-error"
     >
       {{ error }}
-    </BFormInvalidFeedback>
+    </div>
   </div>
 </template>
+
+<style scoped src="./field.css"></style>

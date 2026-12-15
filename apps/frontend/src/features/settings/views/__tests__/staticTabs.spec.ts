@@ -287,12 +287,16 @@ const isAction = (button: Element) =>
 /** What a card shows, read through its labels. */
 const readCard = (card: Element): Required<Card> => ({
   title: textOf(card.querySelector('legend')) ?? '',
-  fields: [...card.querySelectorAll<Control>('input, fieldset')].map((control) => [
-    kindOf(control),
-    textOf(
-      control instanceof HTMLFieldSetElement ? control.querySelector('legend') : control.labels?.[0]
-    ) ?? '',
-  ]),
+  fields: [...card.querySelectorAll<Control>('input:not([type=hidden]), fieldset')].map(
+    (control) => [
+      kindOf(control),
+      textOf(
+        control instanceof HTMLFieldSetElement
+          ? control.querySelector('legend')
+          : control.labels?.[0]
+      ) ?? '',
+    ]
+  ),
   actions: [...card.querySelectorAll('button')].filter(isAction).map((b) => textOf(b) ?? ''),
 })
 

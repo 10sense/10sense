@@ -102,7 +102,7 @@ async function open(recordId = id) {
 
 /** The texts of the alerts in the drawer's cards (a card with fields is a fieldset). */
 const alerts = () =>
-  queryAll('.offcanvas [role=alert]')
+  queryAll('.detail-drawer [role=alert]')
     .map((el) => el.textContent?.trim())
     .filter(Boolean)
 
@@ -119,7 +119,7 @@ describe('CertificateDetail', () => {
   it('is read-only for a certificate managed outside the configuration', async () => {
     await open('d41d8cd98f00b204e9800998ecf8427e')
 
-    expect(query('.offcanvas')?.textContent).toContain(
+    expect(query('.detail-drawer')?.textContent).toContain(
       'This certificate is managed outside the configuration of OPNsense and cannot be changed here.'
     )
     // No field, no Save, no reissue, no removal; looking at it and downloading it still work.
@@ -233,7 +233,7 @@ describe('CertificateDetail', () => {
   it('says why it could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain(
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
       'Could not load the certificate.'
     )
     expect(button('Save')).toBeUndefined()
@@ -260,7 +260,7 @@ describe('CertificateDetail', () => {
       expect(button('Download private key')).toBeUndefined()
       expect(button('Download PKCS #12')).toBeUndefined()
       expect(query('#certificate-pkcs12-password')).toBeNull()
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'The private key is not stored on this firewall.'
       )
     })
@@ -380,7 +380,7 @@ describe('CertificateDetail', () => {
       withContent({ key: false })
       await open()
       expect(button('Reissue and replace')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'A certificate can be reissued only when its private key is stored on this firewall.'
       )
       button('Reissue and replace')!.click()
@@ -392,7 +392,7 @@ describe('CertificateDetail', () => {
       withContent({ key: true, issuer: '' })
       await open()
       expect(button('Reissue and replace')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'This certificate has no issuing authority on this firewall'
       )
     })
@@ -420,7 +420,7 @@ describe('CertificateDetail', () => {
       withContent({ key: true, inUse: true })
       await open()
       expect(button('Remove certificate')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'This certificate is in use and cannot be removed.'
       )
       button('Remove certificate')!.click()
@@ -461,6 +461,8 @@ describe('CertificateDetail', () => {
       structuredClone(path === '/trust/cert/raw_dump/{uuid}' ? [] : record)
     )
     await open()
-    expect(query('.offcanvas')?.textContent).toContain('No certificate information is available.')
+    expect(query('.detail-drawer')?.textContent).toContain(
+      'No certificate information is available.'
+    )
   })
 })

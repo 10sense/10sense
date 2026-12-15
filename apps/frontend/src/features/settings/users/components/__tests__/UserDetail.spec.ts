@@ -107,7 +107,7 @@ const sent = () => (vi.mocked(postJson).mock.lastCall![1] as { user: Record<stri
 describe('UserDetail', () => {
   it('has the tabs and cards of the mock', async () => {
     await open()
-    expect(document.querySelector('.offcanvas-title')?.textContent).toBe('alice')
+    expect(document.querySelector('.detail-drawer h2')?.textContent).toBe('alice')
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH', 'API'])
     expect(cards('basic')).toEqual(['User', 'Membership', 'Danger zone'])
     expect(cards('otp')).toEqual(['One-time password'])
@@ -126,7 +126,7 @@ describe('UserDetail', () => {
 
   it('creates a user without an API tab, removal or ids', async () => {
     await open('create')
-    expect(document.querySelector('.offcanvas-title')?.textContent).toBe('Add user')
+    expect(document.querySelector('.detail-drawer h2')?.textContent).toBe('Add user')
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH'])
     expect(cards('basic')).toEqual(['User', 'Membership'])
     expect(byId('user-tab-basic').textContent).not.toContain('Defined by')

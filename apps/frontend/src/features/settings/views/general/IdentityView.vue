@@ -21,21 +21,21 @@ const text = useFieldText('settings.general.identity')
     id-prefix="general"
     :field-label="text.label"
   >
-    <template #default="{ form, options, errors }">
+    <template #default="{ form, options }">
       <SettingsCard :title="$t('settings.general.identity.sections.system')">
         <TextField
           id="general-hostname"
           v-model="form.hostname"
           :label="text.label('hostname')"
           :help="text.help('hostname')"
-          :error="errors.hostname"
+          name="hostname"
         />
         <TextField
           id="general-domain"
           v-model="form.domain"
           :label="text.label('domain')"
           :help="text.help('domain')"
-          :error="errors.domain"
+          name="domain"
         />
         <SelectField
           id="general-timezone"
@@ -43,7 +43,7 @@ const text = useFieldText('settings.general.identity')
           :options="options.timezone"
           :label="text.label('timezone')"
           :help="text.help('timezone')"
-          :error="errors.timezone"
+          name="timezone"
         />
         <SelectField
           v-if="'deployment' in form"
@@ -52,7 +52,7 @@ const text = useFieldText('settings.general.identity')
           :options="options.deployment"
           :label="text.label('deployment')"
           :help="text.help('deployment')"
-          :error="errors.deployment"
+          name="deployment"
         />
       </SettingsCard>
       <SettingsCard

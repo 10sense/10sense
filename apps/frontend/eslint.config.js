@@ -21,6 +21,8 @@ export default defineConfig([
   },
   { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: tseslint.parser } } },
   { files: ['**/*.{ts,vue}'], rules: { 'no-undef': 'off' } },
+  // Vuetify's data tables name their cell slots `item.<key>`, which reads as a modifier.
+  { files: ['**/*.vue'], rules: { 'vue/valid-v-slot': ['error', { allowModifiers: true }] } },
   {
     // Every user-facing string lives in the catalog (CLAUDE.md, i18n). The
     // mockups are out of scope until their sections become real.

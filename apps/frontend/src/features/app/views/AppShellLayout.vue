@@ -41,74 +41,79 @@ const pagePath = computed(() => route.path.replace(/\/(create|edit)(\/.*)?$/, ''
     >{{ $t('app.skip_to_content') }}</a
   >
 
-  <div class="shell">
-    <AppTopBar />
-    <div class="shell-body">
-      <NavRail v-if="showRail" />
-      <SidePanel
-        v-if="hasSection && section"
-        :panel-key="`section:${section?.id}`"
-        :label="$t(sectionKey(section.id, 'navigation'))"
-        width="var(--shell-section-w)"
+  <!-- A Vuetify layout: the top bar, then the drawers from the left, and the
+       main content in the room they leave. The document scrolls. -->
+  <v-app-bar
+    tag="div"
+    :height="48"
+    flat
+    border="b"
+  >
+    <AppTopBar class="flex-grow-1" />
+  </v-app-bar>
+  <v-navigation-drawer
+    v-if="showRail"
+    tag="div"
+    permanent
+    :width="56"
+  >
+    <NavRail />
+  </v-navigation-drawer>
+  <SidePanel
+    v-if="hasSection && section"
+    :panel-key="`section:${section?.id}`"
+    :label="$t(sectionKey(section.id, 'navigation'))"
+    :width="256"
+    tag="nav"
+    rail
+  >
+    <RouterView name="section" />
+  </SidePanel>
+  <SidePanel
+    v-if="hasContext"
+    :panel-key="`context:${pagePath}`"
+    :label="$t('app.panel.page_tools')"
+    :width="280"
+    tag="aside"
+  >
+    <RouterView name="context" />
+  </SidePanel>
+  <v-main
+    id="main-content"
+    tabindex="-1"
+    class="shell-main"
+  >
+    <div class="shell-content">
+      <UseOnline v-slot="{ isOnline }">
+        <div role="status">
+          <p
+            v-if="!isOnline"
+            class="alert alert-warning"
+          >
+            {{ $t('errors.offline') }}
+          </p>
+        </div>
+      </UseOnline>
+      <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
+      <BAlert
+        :model-value="unauthorized"
+        variant="danger"
       >
-        <RouterView name="section" />
-      </SidePanel>
-      <SidePanel
-        v-if="hasContext"
-        :panel-key="`context:${pagePath}`"
-        :label="$t('app.panel.page_tools')"
-        width="var(--shell-context-w)"
-      >
-        <RouterView name="context" />
-      </SidePanel>
-      <main
-        id="main-content"
-        tabindex="-1"
-        class="shell-main"
-      >
-        <UseOnline v-slot="{ isOnline }">
-          <div role="status">
-            <p
-              v-if="!isOnline"
-              class="alert alert-warning"
-            >
-              {{ $t('errors.offline') }}
-            </p>
-          </div>
-        </UseOnline>
-        <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-        <BAlert
-          :model-value="unauthorized"
-          variant="danger"
-        >
-          {{ $t('errors.unauthorized') }}
-        </BAlert>
-        <SystemStatusBanner />
-        <RouterView />
-      </main>
+        {{ $t('errors.unauthorized') }}
+      </BAlert>
+      <SystemStatusBanner />
+      <RouterView />
     </div>
-    <RouterView name="detail" />
-  </div>
+  </v-main>
+  <RouterView name="detail" />
 </template>
 
 <style scoped>
-.shell {
-  display: grid;
-  grid-template-rows: var(--shell-top-h) minmax(0, 1fr);
-  height: 100vh;
-  min-width: 1280px;
-}
-.shell-body {
-  display: flex;
-  min-height: 0;
-}
-.shell-main {
-  flex: 1;
-  min-width: 0;
-  overflow-y: auto;
-  padding: 1rem 1.5rem;
-}
 .shell-main:focus {
   outline: none;
+}
+/* v-main's own padding is the room the bar and drawers take. */
+.shell-content {
+  padding: 1rem 1.5rem;
 }
 </style>

@@ -48,7 +48,7 @@ const terms = () =>
     dt.textContent,
     dt.nextElementSibling?.textContent,
   ])
-const title = () => drawer().querySelector('h1, h2, .offcanvas-title')?.textContent
+const title = () => drawer().querySelector('h2')?.textContent
 
 describe('MemoryTypeDetail', () => {
   it('shows every value of the type, titled with its name', async () => {

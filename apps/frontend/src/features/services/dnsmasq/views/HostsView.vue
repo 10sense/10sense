@@ -2,16 +2,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
@@ -46,42 +44,22 @@ const rows = computed(() =>
 )
 
 const columns = computed((): DataColumn<Host>[] => [
+  { key: 'host', title: t('services.dnsmasq.hosts.columns.host'), rowHeader: true },
+  { key: 'domain', title: t('services.dnsmasq.hosts.columns.domain') },
   {
-    id: 'host',
-    label: t('services.dnsmasq.hosts.columns.host'),
-    value: (row) => row.host,
-    fixed: true,
+    key: 'ip',
+    title: t('services.dnsmasq.hosts.columns.ip'),
+    value: (row) => formatList(row.ips),
   },
   {
-    id: 'domain',
-    label: t('services.dnsmasq.hosts.columns.domain'),
-    value: (row) => row.domain,
+    key: 'mac',
+    title: t('services.dnsmasq.hosts.columns.mac'),
+    value: (row) => formatList(row.macs),
   },
-  {
-    id: 'ip',
-    label: t('services.dnsmasq.hosts.columns.ip'),
-    value: (row) => row.ips.join(', '),
-  },
-  {
-    id: 'mac',
-    label: t('services.dnsmasq.hosts.columns.mac'),
-    value: (row) => row.macs.join(', '),
-  },
-  {
-    id: 'description',
-    label: t('services.dnsmasq.hosts.columns.description'),
-    value: (row) => row.description,
-  },
-  {
-    id: 'tag',
-    label: t('services.dnsmasq.hosts.columns.tag'),
-    value: (row) => row.tag,
-    hidden: true,
-  },
+  { key: 'description', title: t('services.dnsmasq.hosts.columns.description') },
+  { key: 'tag', title: t('services.dnsmasq.hosts.columns.tag'), hidden: true },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
-
-const filtered = computed(() => search.value !== '' || tags.value.length > 0)
+const table = useColumns(columns)
 </script>
 
 <template>
@@ -123,29 +101,15 @@ const filtered = computed(() => search.value !== '' || tags.value.length > 0)
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('services.dnsmasq.hosts.caption')"
         :to="(row) => editPath(servicesPaths.dnsmasqHosts, row.id)"
         :loading="list.loading"
       >
-        <template #cell="{ id, row, to }">
-          <BTh
-            v-if="id === 'host'"
-            scope="row"
-          >
-            <RowLink :to="to">{{ row.host || '–' }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'domain'">{{ row.domain }}</BTd>
-          <BTd v-else-if="id === 'ip'">{{ formatList(row.ips) }}</BTd>
-          <BTd v-else-if="id === 'mac'">{{ formatList(row.macs) }}</BTd>
-          <BTd v-else-if="id === 'description'">{{ row.description }}</BTd>
-          <BTd v-else>{{ row.tag }}</BTd>
-        </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
-          />
+        <template #item.host="{ item, to }">
+          <RowLink :to="to">{{ item.host || '–' }}</RowLink>
         </template>
       </DataTable>
       <template #add>

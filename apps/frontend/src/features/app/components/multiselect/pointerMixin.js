@@ -83,9 +83,11 @@ export default {
       if (this.pointer < this.filteredOptions.length - 1) {
         this.pointer++
         /* istanbul ignore next */
+        // Prototype only: the list may not be rendered (a toolbar mounted hidden).
         if (
+          this.$refs.list &&
           this.$refs.list.scrollTop <=
-          this.pointerPosition - (this.visibleElements - 1) * this.optionHeight
+            this.pointerPosition - (this.visibleElements - 1) * this.optionHeight
         ) {
           this.$refs.list.scrollTop =
             this.pointerPosition - (this.visibleElements - 1) * this.optionHeight
@@ -104,7 +106,7 @@ export default {
       if (this.pointer > 0) {
         this.pointer--
         /* istanbul ignore else */
-        if (this.$refs.list.scrollTop >= this.pointerPosition) {
+        if (this.$refs.list && this.$refs.list.scrollTop >= this.pointerPosition) {
           this.$refs.list.scrollTop = this.pointerPosition
         }
         /* istanbul ignore else */

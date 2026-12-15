@@ -86,8 +86,8 @@ async function open(path: string) {
   return wrapper
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')!
-const title = () => drawer().querySelector('.offcanvas-title')?.textContent?.trim()
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
 const button = (name: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === name)
 const checkbox = (name: string) =>

@@ -61,7 +61,7 @@ async function open(path: string) {
 const query = <E extends Element>(selector: string) => document.querySelector<E>(selector)
 const button = (label: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
-const title = () => query('.offcanvas-title')?.textContent
+const title = () => query('.detail-drawer h2')?.textContent
 const cards = () =>
   [...document.querySelectorAll('legend, section > h2')].map((el) =>
     el.textContent?.replace(/\s+/g, ' ').trim()
@@ -203,7 +203,7 @@ describe('TunableDetail of a system default', () => {
     expect(cards()).toEqual(['Tunable', 'Danger zone'])
     const remove = button('Remove tunable')!
     expect(remove.hasAttribute('disabled')).toBe(true)
-    expect(query('.offcanvas')?.textContent).toContain(
+    expect(query('.detail-drawer')?.textContent).toContain(
       'This is a system default. Saving it stores your value as a new entry; there is nothing to remove.'
     )
 
@@ -300,6 +300,6 @@ describe('TunableDetail of a new tunable', () => {
 it('says why a tunable could not be loaded, and has nothing to save', async () => {
   vi.mocked(getJson).mockRejectedValue(new Error('down'))
   await open(configured)
-  expect(query('.offcanvas [role=alert]')?.textContent).toContain('Could not load the tunable.')
+  expect(query('.detail-drawer [role=alert]')?.textContent).toContain('Could not load the tunable.')
   expect(button('Save')).toBeUndefined()
 })

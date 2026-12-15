@@ -62,7 +62,7 @@ async function openDrawer(path: string) {
 }
 
 const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
-const title = () => drawer().querySelector('.offcanvas-title')?.textContent
+const title = () => drawer().querySelector('.detail-drawer h2')?.textContent
 const field = <E extends HTMLInputElement | HTMLTextAreaElement>(label: string) => {
   const el = [...drawer().querySelectorAll('label')].find((l) => l.textContent === label)
   return document.getElementById(el?.htmlFor ?? '') as E

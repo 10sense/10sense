@@ -111,7 +111,7 @@ async function choose(value: string) {
 describe('BackupDetail: a backup that is not the newest', () => {
   it('shows what it is', async () => {
     await openDrawer(second.id)
-    expect(drawer().querySelector('.offcanvas-title')?.textContent).toMatch(/Dec 9, 2026/)
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent).toMatch(/Dec 9, 2026/)
     expect(info()).toMatchObject({
       User: second.username,
       Change: second.description,

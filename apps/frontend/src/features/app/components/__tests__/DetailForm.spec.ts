@@ -117,7 +117,7 @@ describe('DetailForm', () => {
     const wrapper = mountForm(editor(), { readOnly: true })
     await flushPromises()
     const labels = () =>
-      [...body().querySelectorAll('.offcanvas button')].map((b) => b.textContent?.trim())
+      [...body().querySelectorAll('.detail-drawer button')].map((b) => b.textContent?.trim())
     expect(labels()).not.toContain('Cancel')
     expect(body().querySelector('button[type=submit]')).toBeNull()
     // Without a submit button, Enter in the only text field still submits.
@@ -126,7 +126,7 @@ describe('DetailForm', () => {
       .dispatchEvent(new Event('submit', { cancelable: true }))
     expect(wrapper.emitted('submit')).toBeUndefined()
 
-    const buttons = [...body().querySelectorAll<HTMLElement>('.offcanvas button')]
+    const buttons = [...body().querySelectorAll<HTMLElement>('.detail-drawer button')]
     const close = buttons.find((b) => b.textContent?.trim() === 'Close')!
     close.focus()
     // Whether the record is read-only can be known only once it has loaded.

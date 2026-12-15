@@ -2,22 +2,21 @@
 import type { NavGroupDef } from '../nav'
 import NavGroup from './NavGroup.vue'
 
-/** Tier 1 content for sections that navigate: grouped items. */
+/**
+ * Tier 1 content for sections that navigate: grouped items. The panel around
+ * it (`SidePanel`) is the navigation landmark.
+ */
 defineProps<{
-  label: string
   groups: NavGroupDef[]
 }>()
 </script>
 
 <template>
-  <div class="d-flex flex-column h-100">
-    <nav :aria-label="label">
-      <NavGroup
-        v-for="(group, i) in groups"
-        :key="group.heading ?? i"
-        :group="group"
-        :class="{ 'border-top pt-2 mt-2': i > 0 }"
-      />
-    </nav>
-  </div>
+  <template
+    v-for="(group, i) in groups"
+    :key="group.heading ?? i"
+  >
+    <v-divider v-if="i > 0" />
+    <NavGroup :group="group" />
+  </template>
 </template>

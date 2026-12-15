@@ -7,33 +7,21 @@ defineProps<{ group: NavGroupDef }>()
 const headingId = useId()
 </script>
 
+<!-- The heading stays outside the list: a list holds list items only. -->
 <template>
-  <div>
-    <h2
+  <div class="nav-group">
+    <v-list-subheader
       v-if="group.heading"
       :id="headingId"
-      class="nav-heading"
+      tag="h2"
+      >{{ group.heading }}</v-list-subheader
     >
-      {{ group.heading }}
-    </h2>
-    <ul
-      class="list-unstyled mb-0"
-      :aria-labelledby="group.heading ? headingId : undefined"
-    >
+    <v-list :aria-labelledby="group.heading ? headingId : undefined">
       <NavItem
         v-for="item in group.items"
         :key="item.label"
         :item="item"
       />
-    </ul>
+    </v-list>
   </div>
 </template>
-
-<style scoped>
-.nav-heading {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--bs-secondary-color);
-  margin: 0.25rem 0.5rem;
-}
-</style>

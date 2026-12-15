@@ -1,0 +1,68 @@
+import { createVuetify, type VuetifyOptions } from 'vuetify'
+import { VEmptyState } from 'vuetify/components'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { createI18nextAdapter } from './vuetifyLocale'
+
+/** Paging that every data table shares. */
+const table = { hover: true, itemsPerPage: 25, itemsPerPageOptions: [25, 50, 100] }
+
+/** Only a field with a message reserves room under it. */
+const fields = Object.fromEntries(
+  [
+    'VInput',
+    'VTextField',
+    'VTextarea',
+    'VSelect',
+    'VAutocomplete',
+    'VCombobox',
+    'VCheckbox',
+    'VSwitch',
+    'VRadioGroup',
+    'VFileInput',
+    'VDateInput',
+  ].map((key) => [key, { hideDetails: 'auto' }])
+)
+
+/**
+ * The app's appearance, set once. Call sites pass data and behaviour; a prop
+ * written in a template overrides what is here, so appearance props don't go
+ * in templates. Defaults under a wrapper's name (`DataTable`, `SidePanel`, …)
+ * apply inside that wrapper, which calls `useDefaults()`.
+ */
+export const vuetifyOptions = (): VuetifyOptions => ({
+  // The shell is at least 1280px wide: no mobile layouts (temporary drawers, card tables).
+  display: { mobileBreakpoint: 0 },
+  locale: { adapter: createI18nextAdapter() },
+  icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
+  theme: { defaultTheme: 'light' },
+  aliases: { VListEmpty: VEmptyState, VNoMatches: VEmptyState },
+  defaults: {
+    global: { density: 'compact' },
+    AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
+    ListTable: { VTable: { hover: true } },
+    DataTable: { VDataTable: table, VDataTableServer: table },
+    SidePanel: {
+      VNavigationDrawer: { permanent: true, railWidth: 44 },
+      VList: { nav: true },
+    },
+    DetailDrawer: {
+      VNavigationDrawer: {
+        location: 'end',
+        temporary: true,
+        // First in the layout: above the side panels and the top bar, and so is its
+        // scrim (registered last, it would lie under the permanent drawers).
+        order: -1,
+        width: 420,
+        disableRouteWatcher: true,
+        // Modal: focus moves in on open (captureFocus) and Tab stays in (retainFocus).
+        captureFocus: true,
+        retainFocus: true,
+      },
+    },
+    VListEmpty: { justify: 'start', size: 40 },
+    VNoMatches: { justify: 'start', size: 32 },
+    ...fields,
+  },
+})
+
+export default () => createVuetify(vuetifyOptions())

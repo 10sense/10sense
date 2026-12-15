@@ -190,7 +190,9 @@ describe('AuthorityDetail', () => {
   it('says why it could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain('Could not load the authority.')
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
+      'Could not load the authority.'
+    )
     expect(button('Save')).toBeUndefined()
   })
 
@@ -222,7 +224,7 @@ describe('AuthorityDetail', () => {
       await open()
       expect(button('Download certificate')).toBeDefined()
       expect(button('Download private key')).toBeUndefined()
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'The private key is not stored on this firewall.'
       )
     })
@@ -255,7 +257,7 @@ describe('AuthorityDetail', () => {
     it('is not offered for an authority in use', async () => {
       await open()
       expect(button('Remove authority')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'This authority is in use and cannot be removed.'
       )
       button('Remove authority')!.click()
@@ -306,6 +308,8 @@ describe('AuthorityDetail', () => {
       structuredClone(path === '/trust/ca/raw_dump/{uuid}' ? [] : record)
     )
     await open()
-    expect(query('.offcanvas')?.textContent).toContain('No certificate information is available.')
+    expect(query('.detail-drawer')?.textContent).toContain(
+      'No certificate information is available.'
+    )
   })
 })

@@ -9,7 +9,7 @@ import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import DataTable from '@/features/app/components/table/DataTable.vue'
+import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
 import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -104,7 +104,7 @@ const table = useDataTable({
   server: { total: () => list.total },
 })
 
-const query = () => ({ page: table.page, pageSize: table.pageSize, sort: null })
+const query = () => ({ page: table.page, itemsPerPage: table.pageSize, sortBy: [] })
 watch(
   () => [table.page, table.pageSize],
   () => void list.load(query())

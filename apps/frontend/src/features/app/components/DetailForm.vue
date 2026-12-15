@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
-import { BAlert, BButton, BForm } from 'bootstrap-vue-next'
+import { BAlert, BButton } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import DetailDrawer from './DetailDrawer.vue'
 import DisabledHint from './DisabledHint.vue'
@@ -92,12 +92,12 @@ function submit() {
     >
       {{ render(editor.loadError) }}
     </div>
-    <BForm
+    <v-form
       v-else-if="editor.detail"
       :id="formId"
       ref="form"
       class="detail-form"
-      novalidate
+      :readonly="editor.saving"
       @submit.prevent="submit"
     >
       <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
@@ -116,7 +116,7 @@ function submit() {
         </p>
       </BAlert>
       <slot :detail="editor.detail as D" />
-    </BForm>
+    </v-form>
 
     <template #footer="{ close }">
       <BButton

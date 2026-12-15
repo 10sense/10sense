@@ -1,19 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faAnglesLeft, faAnglesRight } from '@fortawesome/free-solid-svg-icons'
+import { useDefaults } from 'vuetify'
+import { mdiChevronDoubleLeft, mdiChevronDoubleRight } from '@mdi/js'
 import { useShellStore } from '../stores/shellStore'
-import { BButton } from 'bootstrap-vue-next'
 
-/** Frame for tier 1 and tier 2: fixed width, collapsible to a thin strip. */
+/**
+ * Frame for tier 1 and tier 2: a drawer of fixed width, collapsible to a rail.
+ * Its look is the `SidePanel` defaults.
+ */
 const props = defineProps<{
   /** Key the collapsed state is remembered under. */
   panelKey: string
-  /** Accessible name of the panel. */
+  /** Accessible name of the panel (its landmark). */
   label: string
-  width: string
+  /** In pixels. */
+  width: number
+  /** The landmark: `nav` for a section's navigation, `aside` for a page's tools. */
+  tag: 'nav' | 'aside'
+  /**
+   * The content stays when collapsed, narrowed to the rail: a list whose
+   * items show their icons. Otherwise collapsing hides it.
+   */
+  rail?: boolean
 }>()
+
+useDefaults()
 
 const shell = useShellStore()
 const collapsed = computed(() => shell.isCollapsed(props.panelKey))
@@ -28,63 +40,41 @@ const contentId = computed(() => `panel-${props.panelKey.replace(/[^a-z0-9-]/gi,
 </script>
 
 <template>
-  <aside
-    class="side-panel border-end"
+  <v-navigation-drawer
+    class="side-panel"
     :class="{ collapsed }"
-    :style="{ width: collapsed ? undefined : width }"
+    :rail="collapsed"
+    :width="width"
+    :tag="tag"
     :aria-label="label"
   >
-    <BButton
-      variant="outline-secondary"
-      size="sm"
-      class="panel-toggle"
-      :aria-expanded="!collapsed"
-      :aria-controls="contentId"
-      :aria-label="toggleLabel"
-      :title="toggleLabel"
-      @click="shell.setCollapsed(panelKey, !collapsed)"
-    >
-      <FontAwesomeIcon
-        :icon="collapsed ? faAnglesRight : faAnglesLeft"
-        aria-hidden="true"
-      />
-    </BButton>
+    <template #prepend>
+      <div class="d-flex justify-end pa-1">
+        <v-btn
+          :icon="collapsed ? mdiChevronDoubleRight : mdiChevronDoubleLeft"
+          variant="text"
+          size="small"
+          :aria-expanded="!collapsed"
+          :aria-controls="contentId"
+          :aria-label="toggleLabel"
+          :title="toggleLabel"
+          @click="shell.setCollapsed(panelKey, !collapsed)"
+        />
+      </div>
+    </template>
     <div
-      v-show="!collapsed"
+      v-show="rail || !collapsed"
       :id="contentId"
-      class="panel-content"
     >
       <slot />
     </div>
-  </aside>
+  </v-navigation-drawer>
 </template>
 
 <style scoped>
-.side-panel {
-  position: relative;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.side-panel.collapsed {
-  width: 2.25rem;
-}
-.panel-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 0.75rem;
-}
-.panel-toggle {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.25rem;
-  z-index: 1;
-  padding: 0.1rem 0.35rem;
-  font-size: 0.75rem;
-}
-/* Leaves room for the toggle in the top-right corner. */
-.panel-content > :deep(:first-child) {
-  margin-right: 2rem;
+/* In the rail: the items' icons only, without the group headings and link markers. */
+.side-panel.collapsed :deep(.v-list-subheader),
+.side-panel.collapsed :deep(.v-list-item__append) {
+  display: none;
 }
 </style>

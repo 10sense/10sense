@@ -268,7 +268,7 @@ describe('StatusView', () => {
 describe('ServiceDetail', () => {
   it('shows a running service with Synchronize and restart and Stop', async () => {
     await openPage(`${list}/edit/unbound`)
-    expect(drawer().querySelector('.offcanvas-title')?.textContent).toBe('Unbound DNS')
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent).toBe('Unbound DNS')
     expect(info()).toEqual({
       Service: 'unbound',
       Description: 'Unbound DNS',
