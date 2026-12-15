@@ -205,7 +205,7 @@ The Release workflow (`.github/workflows/release.yml`, run by hand) does the fol
 
 A release can only be made from `main`; the workflow fails early on any other branch. `PUBLISHER_DEPLOY_KEY` is a secret of the `release` environment, whose deployment branches are limited to `main`, so no workflow on another branch can read it. It must not exist as a repository secret too.
 
-The publisher, 10sense/pkg, checks each release on the `packages` branch against its `SHA256SUMS`. It signs the catalog with `pkg repo` and the key in its `PKG_SIGNING_KEY` secret, then deploys it to GitHub Pages. pkg verifies the catalog's signature and the package checksums the catalog lists. A package file installed with `pkg add` is not verified.
+The publisher, 10sense/pkg, checks each release on the `packages` branch against its `SHA256SUMS`, and signs only packages that are byte-identical to the asset of the same name on this repo's `v<version>` release. A package that differs stops the publish; a version without a release here is left out of the catalog, so deleting a release withdraws that version on the next publish. It signs the catalog with `pkg repo` and the key in its `PKG_SIGNING_KEY` secret, then deploys it to GitHub Pages. pkg verifies the catalog's signature and the package checksums the catalog lists. A package file installed with `pkg add` is not verified.
 
 CI builds and install-tests the package on pull requests that touch it. Raise `PLUGIN_VERSION` for each release: pkg only upgrades to a higher version, and the workflow refuses to reuse a tag on another commit.
 
