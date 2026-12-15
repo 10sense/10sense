@@ -470,3 +470,64 @@ describe('saveOutcome', () => {
     expect(() => saveOutcome({ status: 'ok' }, 'x')).toThrow(ZodError)
   })
 })
+
+describe('settingsFormSlice verify', () => {
+  const notFound = () =>
+    new AxiosError('no', '404', undefined, undefined, { status: 404, data: {} } as AxiosResponse)
+
+  it('is absent without a request', async () => {
+    expect((await loadedSettings()).verify).toBeUndefined()
+  })
+
+  it('posts the form and returns the messages of its fields, without the model path', async () => {
+    const verify = vi.fn(async () => ({
+      result: 'failed',
+      validations: { 'general.host': ['Invalid host.', 'Too long.'], 'general.other': 'Not ours.' },
+    }))
+    const settings = await loadedSettings({ verify, prefix: 'general' })
+    const form = { host: 'x', enabled: true }
+    expect(await settings.verify!(form)).toEqual({ host: 'Invalid host. Too long.' })
+    expect(verify).toHaveBeenCalledExactlyOnceWith(form)
+  })
+
+  it('has no messages when the firewall accepts the form', async () => {
+    const settings = await loadedSettings({ verify: async () => ({ result: 'ok' }) })
+    expect(await settings.verify!({ host: 'x', enabled: true })).toEqual({})
+  })
+
+  it('saves nothing, applies nothing and leaves nothing pending', async () => {
+    const write = vi.fn(async () => ({ saved: true }))
+    const reconfigure = vi.fn(async () => ({ status: 'ok' }))
+    const settings = await loadedSettings({
+      verify: async () => ({ result: 'ok' }),
+      write,
+      reconfigure,
+      storageKey: 'test.verify.pending',
+    })
+    await settings.verify!({ host: 'x', enabled: true })
+    expect(write).not.toHaveBeenCalled()
+    expect(reconfigure).not.toHaveBeenCalled()
+    expect(settings.pending).toBe(false)
+    expect(settings.saved).toEqual({ host: 'a', enabled: true })
+  })
+
+  it('cannot check when the request fails', async () => {
+    const settings = await loadedSettings({
+      verify: async () => {
+        throw forbidden()
+      },
+    })
+    expect(await settings.verify!({ host: 'x', enabled: true })).toBeNull()
+    expect(settings.verify).toBeDefined()
+  })
+
+  it('stops asking a firewall without the plugin', async () => {
+    const settings = await loadedSettings({
+      verify: async () => {
+        throw notFound()
+      },
+    })
+    expect(await settings.verify!({ host: 'x', enabled: true })).toBeNull()
+    expect(settings.verify).toBeUndefined()
+  })
+})

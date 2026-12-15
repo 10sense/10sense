@@ -18,6 +18,7 @@ type PluginGetPath =
   | '/tensense/backup/areas'
 type PluginPostPath =
   | '/tensense/settings/set'
+  | '/tensense/settings/validate'
   | '/tensense/settings/reconfigure'
   | '/tensense/crash_reporter/submit'
   | '/tensense/crash_reporter/dismiss'
