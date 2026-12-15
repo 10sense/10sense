@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version (empty uses PLUGIN_VERSION from os-10sense/Makefile)
+        description: Package version for a test build (empty uses PLUGIN_VERSION from os-10sense/Makefile; a release must match it)
         type: string
         required: false
       release:
@@ -22,10 +22,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The checks wait for the version job, so a release with a bad version, on
+  # the wrong branch, or for a tag already on another commit fails in seconds
+  # instead of after the tests.
   test:
+    needs: version
     uses: ./.github/workflows/test.yml
 
   ci:
+    needs: version
     uses: ./.github/workflows/ci.yml
 
   version:
@@ -41,6 +46,7 @@ jobs:
         env:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_RELEASE: ${{ inputs.release }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           # A release tags and publishes the commit this run is on, so it must
@@ -49,17 +55,32 @@ jobs:
             echo "::error::A release can only be made from main, not $GITHUB_REF"
             exit 1
           fi
+          # PLUGIN_VERSION in os-10sense/Makefile is the version. The input
+          # only relabels a test build: a release must match the Makefile, so
+          # the tagged source always says the version it was released as.
           makefile_version=$(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' os-10sense/Makefile)
           version=${INPUT_VERSION#v}
           if [ -z "$version" ]; then
             version=$makefile_version
           elif [ "$version" != "$makefile_version" ]; then
-            echo "::warning::Version $version differs from PLUGIN_VERSION $makefile_version in os-10sense/Makefile; the input wins."
+            if [ "$INPUT_RELEASE" = true ]; then
+              echo "::error::Version $version differs from PLUGIN_VERSION $makefile_version in os-10sense/Makefile. Raise PLUGIN_VERSION on main, or leave the version input empty."
+              exit 1
+            fi
+            echo "::warning::Test build labelled $version; PLUGIN_VERSION in os-10sense/Makefile is $makefile_version."
           fi
           # pkg needs a plain dotted number, so reject anything else early.
           if ! printf '%s' "$version" | grep -Eq '^[0-9]+(\.[0-9]+)*$'; then
             echo "::error::'$version' is not a valid package version"
             exit 1
+          fi
+          # The release job checks this again; failing here saves the tests.
+          if [ "$INPUT_RELEASE" = true ]; then
+            tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$version" --jq .sha 2>/dev/null) || tagged=
+            if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::v$version already points at $tagged, not $GITHUB_SHA. Raise PLUGIN_VERSION."
+              exit 1
+            fi
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

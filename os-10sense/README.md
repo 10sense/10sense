@@ -199,7 +199,7 @@ rm -r /usr/local/etc/pkg/repos/10sense.conf /usr/local/etc/pkg/fingerprints/10se
 The Release workflow (`.github/workflows/release.yml`, run by hand) does the following:
 
 1. It runs the frontend and plugin checks.
-2. It builds the frontend and the package on FreeBSD (`package.yml`). The version comes from `PLUGIN_VERSION`, or from the `version` input.
+2. It builds the frontend and the package on FreeBSD (`package.yml`). The version is `PLUGIN_VERSION`. The `version` input only relabels a test build; with `release` checked it must match `PLUGIN_VERSION`. A release from a branch other than `main`, or for a tag already on another commit, fails before the checks run.
 3. It installs and removes the package on that FreeBSD machine as a test.
 4. With `release` checked, it creates the release `v<version>` with the package and `SHA256SUMS`. Then it replaces the `packages` branch of the publisher repository (`PUBLISHER_REPO`) with one commit holding the last five versions under `releases/` (each with its package and `SHA256SUMS`). It pushes with the deploy key `PUBLISHER_DEPLOY_KEY`, which can write to that repository only (not to its `main`). That push starts the publisher, which signs and deploys from `main`.
 
