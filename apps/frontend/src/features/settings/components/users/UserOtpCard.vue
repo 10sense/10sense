@@ -3,8 +3,8 @@ import { computed, ref } from 'vue'
 import { BButton } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import ActionError from '../common/ActionError.vue'
-import SettingsCard from '../SettingsCard.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useUsersStore } from '../../stores/users/users'
 
 /**

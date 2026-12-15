@@ -11,8 +11,8 @@ import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import { settingsPaths } from '../../paths'
 import { useJobsStore } from '../../stores/scheduled-tasks/jobs'
-import ActionError from '../common/ActionError.vue'
-import SettingsCard from '../SettingsCard.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import JobSummary from './JobSummary.vue'
 
 /** Drawer for one job (upstream's dialogEdit.xml). Without `id` it creates one. */

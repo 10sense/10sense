@@ -20,11 +20,11 @@ import {
   pluginState,
 } from '../../stores/updates/pluginState'
 import ContentPlaceholder from '../common/ContentPlaceholder.vue'
-import DrawerFooter from '../common/DrawerFooter.vue'
+import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
-import Notice from '../common/Notice.vue'
-import StateNotice from '../common/StateNotice.vue'
-import SettingsCard from '../SettingsCard.vue'
+import Notice from '@/features/app/components/Notice.vue'
+import StateNotice from '@/features/app/components/StateNotice.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 /**
  * Read-only drawer of one plugin, installed or not. The plugin comes from the

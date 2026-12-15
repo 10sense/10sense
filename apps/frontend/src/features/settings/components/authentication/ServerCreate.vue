@@ -5,10 +5,10 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { settingsPaths } from '../../paths'
-import ApiNotice from '../ApiNotice.vue'
-import { tabNoticeKey } from '../apiNotice'
-import DrawerFooter from '../common/DrawerFooter.vue'
-import SettingsCard from '../SettingsCard.vue'
+import ApiNotice from '@/features/app/components/ApiNotice.vue'
+import { tabNoticeKey } from '@/features/app/components/apiNotice'
+import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 // OPNsense has no API for authentication servers (legacy system_authservers.php), so the drawer is
 // read-only. It shows the fields of an LDAP server, as the mock does.

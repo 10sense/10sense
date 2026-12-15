@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import type { CertificateNewForm } from '../../stores/certificates/certificateWire'
 
 /**

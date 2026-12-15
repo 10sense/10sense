@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '../../components/SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { useTrustSettingsStore } from '../../stores/certificates/trustSettings'
 

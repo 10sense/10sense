@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useAuthoritiesStore, type AuthorityNewDetail } from '../../stores/certificates/authorities'
 import KeyFields from './KeyFields.vue'
 import SigningFields from './SigningFields.vue'

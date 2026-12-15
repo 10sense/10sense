@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { BAlert, BLink, BTab, BTabs } from 'bootstrap-vue-next'
-import { focusField } from './focusField'
+import { focusField } from '@/features/app/composables/focusField'
 
 /**
  * The cards of a drawer on tabs: one slot per tab, named by the tab's id.

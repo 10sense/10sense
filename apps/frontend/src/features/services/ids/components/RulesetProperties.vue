@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { BButton, BSpinner } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import { useIdsRulesetsStore } from '../stores/rulesets'
 
 /**

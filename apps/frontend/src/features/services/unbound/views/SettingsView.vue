@@ -5,8 +5,8 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/settings/components/SettingsCard.vue'
-import SettingsForm from '@/features/settings/components/SettingsForm.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import {
   sectionFields,

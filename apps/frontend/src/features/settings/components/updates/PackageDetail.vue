@@ -14,12 +14,12 @@ import { isAddressablePackageName } from '../../stores/updates/packageName'
 import { usePackageLicenseStore } from '../../stores/updates/packageLicense'
 import CollapsibleSection from '../common/CollapsibleSection.vue'
 import ContentPlaceholder from '../common/ContentPlaceholder.vue'
-import DrawerFooter from '../common/DrawerFooter.vue'
+import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
-import Notice from '../common/Notice.vue'
+import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../common/OutputBlock.vue'
-import StateNotice from '../common/StateNotice.vue'
-import SettingsCard from '../SettingsCard.vue'
+import StateNotice from '@/features/app/components/StateNotice.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 /**
  * Read-only drawer of one installed package. The package comes from the list

@@ -8,10 +8,10 @@ import { useMessage } from '@/lib/useMessage'
 import { settingsPaths } from '../../paths'
 import { releaseDay, releaseUrl, useFirmwareInfoStore } from '../../stores/updates/firmwareInfo'
 import { useReleaseNotesStore } from '../../stores/updates/releaseNotes'
-import DrawerFooter from '../common/DrawerFooter.vue'
+import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
 import ContentPlaceholder from '../common/ContentPlaceholder.vue'
-import StateNotice from '../common/StateNotice.vue'
+import StateNotice from '@/features/app/components/StateNotice.vue'
 import ReleaseNotesText from './ReleaseNotesText.vue'
 
 /**

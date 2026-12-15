@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import type { ActionSlice } from '@/store/slices'
 
 /** The danger zone of a page or drawer: a button that erases something. */

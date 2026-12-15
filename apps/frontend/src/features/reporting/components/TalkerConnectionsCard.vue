@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BTableSimple, BTbody, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import SettingsCard from '@/features/settings/components/SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { formatBitrate, formatBytes } from '@/lib/format'
 import { PEER_TTL, type RecentPeer } from '../composables/useTalkerHistory'
 

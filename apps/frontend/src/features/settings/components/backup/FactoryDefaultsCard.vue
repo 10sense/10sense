@@ -2,8 +2,8 @@
 import { BButton } from 'bootstrap-vue-next'
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useMessage } from '@/lib/useMessage'
-import Notice from '../common/Notice.vue'
-import SettingsCard from '../SettingsCard.vue'
+import Notice from '@/features/app/components/Notice.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import TypedConfirmDialog from '../TypedConfirmDialog.vue'
 import { useFactoryDefaultsStore } from '../../stores/backup/defaults'
 

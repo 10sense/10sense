@@ -5,7 +5,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '../../components/SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { useHasyncStore } from '../../stores/high-availability/hasync'
 

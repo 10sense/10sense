@@ -9,7 +9,7 @@ import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/st
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsPage from '../SettingsPage.vue'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 
 enableAutoUnmount(afterEach)

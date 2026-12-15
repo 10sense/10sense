@@ -8,9 +8,9 @@ import { useMessage } from '@/lib/useMessage'
 import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
 import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
 import type { SettingsFormSlice } from '@/store/slices'
-import { focusField } from './common/focusField'
+import { focusField } from '../composables/focusField'
 import SaveButton from './SaveButton.vue'
-import { keepFocus } from './common/keepFocus'
+import { keepFocus } from '../composables/keepFocus'
 
 /**
  * The form of a tab that saves; part of `SettingsPage`. Under the fields, next

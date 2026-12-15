@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import type { CertificateNewForm } from '../../stores/certificates/certificateWire'
 import type { CertificateNewDetail } from '../../stores/certificates/certificates'
 import AltNameFields from './AltNameFields.vue'

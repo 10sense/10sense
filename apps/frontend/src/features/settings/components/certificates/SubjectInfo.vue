@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import InfoList from '../common/InfoList.vue'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import type { SubjectForm, TextBase } from '../../stores/certificates/subject'
 
 /**
