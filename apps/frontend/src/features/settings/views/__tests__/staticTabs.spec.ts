@@ -132,7 +132,7 @@ const tabs: Tab[] = [
         fields: [
           ['select', 'HTTP compression'],
           ['check', 'Access log'],
-          ['check', 'Server Log'],
+          ['check', 'Log web GUI errors'],
         ],
       },
     ],
@@ -186,7 +186,7 @@ const tabs: Tab[] = [
     view: PerformanceView,
     cards: [
       { title: 'Cryptography', fields: [['multi', 'Hardware acceleration']] },
-      { title: 'Thermal sensors', fields: [['select', 'Hardware']] },
+      { title: 'Thermal sensors', fields: [['select', 'Thermal sensor']] },
       {
         title: 'Power savings',
         fields: [
@@ -220,8 +220,8 @@ const tabs: Tab[] = [
       {
         title: 'Authentication',
         fields: [
-          ['multi', 'Server'],
-          ['select', 'Sudo'],
+          ['multi', 'Authentication servers'],
+          ['select', 'Allow sudo for administrators'],
           ['multi', 'Allow users to generate their own OTP seed'],
           ['check', 'Strict security'],
         ],

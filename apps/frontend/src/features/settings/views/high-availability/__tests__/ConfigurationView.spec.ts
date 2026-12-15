@@ -83,7 +83,7 @@ const stateFields = [
   'Defer pfsync',
 ]
 const configFields = [
-  'Synchronize config',
+  'Synchronize config to',
   'Remote system username',
   'Remote system password',
   'Verify peer',
@@ -99,7 +99,9 @@ describe('High availability / Configuration', () => {
     expect(labels('State synchronization')).toEqual(stateFields)
     const configCard = 'Configuration synchronization (XMLRPC Sync)'
     expect(labels(configCard)).toEqual(configFields)
-    expect(card(wrapper, configCard).get('#hasync-syncitems legend').text()).toBe('Services')
+    expect(card(wrapper, configCard).get('#hasync-syncitems legend').text()).toBe(
+      'Services to synchronize'
+    )
     expect(wrapper.findAll('fieldset.card')).toHaveLength(2)
   })
 
@@ -121,7 +123,7 @@ describe('High availability / Configuration', () => {
     expect(wrapper.get('#hasync-syncitems-toggle').text()).toBe('Nothing selected')
     await openServices(wrapper)
     const group = wrapper.get('#hasync-syncitems')
-    expect(group.get('legend').text()).toBe('Services')
+    expect(group.get('legend').text()).toBe('Services to synchronize')
     expect(descriptions(wrapper, group)).toEqual([
       'Select the services that should be sent to the other host.',
     ])
@@ -161,7 +163,7 @@ describe('High availability / Configuration', () => {
     await control(wrapper, 'Disable preempt').setValue(true)
     await control(wrapper, 'Disconnect dialup interfaces').setValue(true)
     await control(wrapper, 'Defer pfsync').setValue(true)
-    await control(wrapper, 'Synchronize config').setValue('10.0.0.3')
+    await control(wrapper, 'Synchronize config to').setValue('10.0.0.3')
     await control(wrapper, 'Remote system username').setValue('sync')
     await control(wrapper, 'Remote system password').setValue('secret')
     await control(wrapper, 'Verify peer').setValue(true)
@@ -204,7 +206,10 @@ describe('High availability / Configuration', () => {
     expect(descriptions(wrapper, services)).toContain('Specify valid list of applications to sync.')
 
     const links = wrapper.findAll('[role="alert"] a')
-    expect(links.map((link) => link.text())).toEqual(['Synchronize peer IP', 'Services'])
+    expect(links.map((link) => link.text())).toEqual([
+      'Synchronize peer IP',
+      'Services to synchronize',
+    ])
     await links[0]?.trigger('click')
     expect(document.activeElement).toBe(peer.element)
     await links[1]?.trigger('click')
@@ -216,7 +221,7 @@ describe('High availability / Configuration', () => {
     ['disablepreempt', 'Disable preempt'],
     ['disconnectppps', 'Disconnect dialup interfaces'],
     ['pfsyncdefer', 'Defer pfsync'],
-    ['synchronizetoip', 'Synchronize config'],
+    ['synchronizetoip', 'Synchronize config to'],
     ['username', 'Remote system username'],
     ['password', 'Remote system password'],
     ['verifypeer', 'Verify peer'],
