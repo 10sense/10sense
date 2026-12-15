@@ -203,7 +203,8 @@ onMounted(() => {
 <template>
   <SettingsPage
     page="updates"
-    :list="page"
+    :error="page.error"
+    :retry="page.load"
   >
     <!-- Stacked below `lg`, side by side from there where there is room. -->
     <div class="d-flex flex-column flex-lg-row flex-lg-wrap align-items-lg-start column-gap-3">

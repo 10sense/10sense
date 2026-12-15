@@ -38,7 +38,8 @@ onMounted(() => void info.load())
 <template>
   <SettingsPage
     page="updates"
-    :list="page"
+    :error="page.error"
+    :retry="page.load"
   >
     <!-- Always there: it follows the job that runs, and the actions of the drawer wait for it. -->
     <FirmwareJobPanel />

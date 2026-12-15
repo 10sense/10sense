@@ -28,7 +28,8 @@ const isEmpty = computed(
 <template>
   <SettingsPage
     page="certificates"
-    :list="store.list"
+    :error="store.list.error"
+    :retry="store.list.load"
   >
     <StateNotice
       v-if="isEmpty"

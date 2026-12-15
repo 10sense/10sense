@@ -28,7 +28,8 @@ onMounted(() => void list.load())
 <template>
   <SettingsPage
     page="activity"
-    :list="list"
+    :error="list.error"
+    :retry="list.load"
   >
     <template #actions>
       <RefreshButton

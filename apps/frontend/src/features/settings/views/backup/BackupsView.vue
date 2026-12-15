@@ -29,11 +29,8 @@ onMounted(() => {
 <template>
   <SettingsPage
     page="backup"
-    :list="
-      retention.missing
-        ? undefined
-        : { error: retention.settings.loadError, load: retention.settings.load }
-    "
+    :error="retention.missing ? undefined : retention.settings.loadError"
+    :retry="retention.settings.load"
   >
     <DownloadCard />
 

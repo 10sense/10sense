@@ -20,7 +20,8 @@ onMounted(() => void list.load())
 <template>
   <SettingsPage
     page="logging"
-    :list="list"
+    :error="list.error"
+    :retry="list.load"
     :apply="apply"
   >
     <template #actions>

@@ -145,7 +145,8 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
 <template>
   <SettingsPage
     page="updates"
-    :list="page"
+    :error="page.error"
+    :retry="page.load"
   >
     <!-- Always there: it follows the job that runs, and the actions wait for it. -->
     <FirmwareJobPanel />

@@ -17,7 +17,8 @@ onMounted(() => void list.load())
 <template>
   <SettingsPage
     page="certificates"
-    :list="list"
+    :error="list.error"
+    :retry="list.load"
   >
     <template #actions>
       <BButton
