@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { BCard, BForm, BFormCheckbox, BFormGroup, BFormInput } from 'bootstrap-vue-next'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import { useVipStatusStore } from '../stores/vipStatus'
 
 /**

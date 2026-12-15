@@ -2,8 +2,8 @@
 import { useTranslation } from 'i18next-vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import ActionError from '../common/ActionError.vue'
-import SettingsCard from '../SettingsCard.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import type { ReissueOffer } from '../../stores/certificates/certificateWire'
 import { useCertificatesStore } from '../../stores/certificates/certificates'
 

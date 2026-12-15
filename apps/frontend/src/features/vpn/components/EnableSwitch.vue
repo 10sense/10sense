@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BFormCheckbox } from 'bootstrap-vue-next'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
 import type { EnableSwitchSlice } from '../serviceSlices'
 

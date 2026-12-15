@@ -3,7 +3,7 @@ import { useTemplateRef } from 'vue'
 import { BButton } from 'bootstrap-vue-next'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faDownload, faUpload } from '@fortawesome/free-solid-svg-icons'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import type { ActionSlice } from '@/store/slices'
 
 /**

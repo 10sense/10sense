@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { BLink } from 'bootstrap-vue-next'
-import Notice from '@/features/settings/components/common/Notice.vue'
+import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../../paths'
 import { useKeaDhcpv4SettingsStore } from '../stores/settings'
 

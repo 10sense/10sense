@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '../ConfirmingButton.vue'
 import DangerZoneSection from '../DangerZoneSection.vue'
 import type { ActionSlice } from '@/store/slices'

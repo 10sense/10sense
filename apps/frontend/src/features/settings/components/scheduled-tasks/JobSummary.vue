@@ -2,8 +2,8 @@
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { JobForm } from '../../stores/scheduled-tasks/jobs'
 import InfoList from '../common/InfoList.vue'
-import Notice from '../common/Notice.vue'
-import SettingsCard from '../SettingsCard.vue'
+import Notice from '@/features/app/components/Notice.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 /** The cards of a job that another module created: its values as text. */
 defineProps<{

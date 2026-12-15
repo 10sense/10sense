@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
 import InfoList from '../common/InfoList.vue'
 import OutputBlock from '../common/OutputBlock.vue'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { settingsPaths } from '../../paths'
 import { usePrivilegesStore } from '../../stores/users/privileges'
 

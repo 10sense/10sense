@@ -7,10 +7,10 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import TextField from '@/features/app/components/form/TextField.vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { useMessage } from '@/lib/useMessage'
-import ActionError from '../common/ActionError.vue'
-import Notice from '../common/Notice.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
+import Notice from '@/features/app/components/Notice.vue'
 import StaticAction from '../common/StaticAction.vue'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useRestoreStore } from '../../stores/backup/restore'
 
 /**

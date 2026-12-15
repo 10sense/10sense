@@ -10,10 +10,10 @@ import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import { settingsPaths } from '../../paths'
 import { useGroupsStore } from '../../stores/users/groups'
-import ActionError from '../common/ActionError.vue'
-import { focusField } from '../common/focusField'
+import ActionError from '@/features/app/components/ActionError.vue'
+import { focusField } from '@/features/app/composables/focusField'
 import InfoList from '../common/InfoList.vue'
-import SettingsCard from '../SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 /** Drawer for one group (upstream's dialogGroup.xml). Without `id` it creates one. */
 const props = defineProps<{ id?: string }>()

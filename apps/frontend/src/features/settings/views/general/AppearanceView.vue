@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import StaticAction from '../../components/common/StaticAction.vue'
-import SettingsCard from '../../components/SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
 import { useGeneralSettingsStore } from '../../stores/system/general'

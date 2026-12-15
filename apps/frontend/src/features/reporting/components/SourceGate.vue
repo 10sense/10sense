@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { BButton } from 'bootstrap-vue-next'
-import Notice from '@/features/settings/components/common/Notice.vue'
+import Notice from '@/features/app/components/Notice.vue'
 
 /**
  * Shows its content unless the firewall is known not to collect the data, then

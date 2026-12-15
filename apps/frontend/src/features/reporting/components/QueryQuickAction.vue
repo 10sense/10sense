@@ -10,10 +10,10 @@ import {
   BTr,
   BPlaceholder,
 } from 'bootstrap-vue-next'
-import SettingsCard from '@/features/settings/components/SettingsCard.vue'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
-import Notice from '@/features/settings/components/common/Notice.vue'
-import StateNotice from '@/features/settings/components/common/StateNotice.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
+import Notice from '@/features/app/components/Notice.vue'
+import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { policyAction, useUnboundQueriesStore, type DnsQuery } from '../stores/unboundQueries'

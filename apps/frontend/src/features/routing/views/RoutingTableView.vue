@@ -12,7 +12,7 @@ import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import type { Option } from '@shared/zod/common.dto'
 import RoutingPage from '../components/RoutingPage.vue'
 import {

@@ -2,7 +2,7 @@
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import StaticAction from '../../components/common/StaticAction.vue'
-import SettingsCard from '../../components/SettingsCard.vue'
+import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 
 // Authentication / Tester. OPNsense has no API to test a login (legacy diag_authentication.php), so the tab

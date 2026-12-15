@@ -6,12 +6,12 @@ import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import { useMessage } from '@/lib/useMessage'
 import type { ApplySlice, ListSlice, SettingsFormSlice } from '@/store/slices'
 import { settingsPages, type SettingsPageId } from '../pages'
-import ApiNotice from './ApiNotice.vue'
-import PageActions from './common/PageActions.vue'
-import { keepFocus } from './common/keepFocus'
-import SettingsForm from './SettingsForm.vue'
+import ApiNotice from '@/features/app/components/ApiNotice.vue'
+import PageActions from '@/features/app/components/PageActions.vue'
+import { keepFocus } from '@/features/app/composables/keepFocus'
+import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsTabs from './SettingsTabs.vue'
-import { tabNoticeKey } from './apiNotice'
+import { tabNoticeKey } from '@/features/app/components/apiNotice'
 
 /**
  * The frame of every settings tab: the page's title and tabs, its actions, and

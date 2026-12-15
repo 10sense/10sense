@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { BButton } from 'bootstrap-vue-next'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import ActionError from '@/features/settings/components/common/ActionError.vue'
+import ActionError from '@/features/app/components/ActionError.vue'
 import type { RuleInfo } from '../stores/rules'
 import { useIdsRulesStore } from '../stores/rules'
 
