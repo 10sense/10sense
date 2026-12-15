@@ -3,6 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
@@ -44,7 +45,7 @@ const text = useFieldText('settings.management.web')
           :help="text.help('webguiport')"
           :error="errors.webguiport"
         />
-        <MultiSelectField
+        <InterfacesField
           id="management-webguiinterfaces"
           v-model="form.webguiinterfaces"
           :options="options.webguiinterfaces"
