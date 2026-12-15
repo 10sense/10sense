@@ -75,23 +75,22 @@ describe('groups editor', () => {
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/auth/group/get/{uuid}', { uuid: adminsId })
     expect(editor.detail).toMatchObject({
       id: adminsId,
-      scope: 'system',
-      gid: '1999',
-      isSystem: true,
       form: {
+        scope: 'system',
+        gid: '1999',
         name: 'admins',
         description: 'System Administrators',
         priv: ['page-all'],
         member: ['0'],
-        source_networks: '',
+        source_networks: [],
       },
     })
     expect(editor.detail?.options.member).toEqual([{ value: '0', label: 'root' }])
     expect(editor.detail?.options.priv).toHaveLength(141)
-    expect(editor.detail?.options.priv[0]).toEqual({ value: 'page-all', label: 'All pages' })
+    expect(editor.detail?.options.priv?.[0]).toEqual({ value: 'page-all', label: 'All pages' })
   })
 
-  it('reads several source networks as a comma-separated list', async () => {
+  it('reads several source networks as a list', async () => {
     const source_networks = {
       '10.0.0.0/8': { value: '10.0.0.0/8', selected: 1 },
       'fd00::/8': { value: 'fd00::/8', selected: 1 },
@@ -99,7 +98,7 @@ describe('groups editor', () => {
     vi.mocked(getJson).mockResolvedValue({ group: { ...itemFixture.group, source_networks } })
     const { editor } = useGroupsStore()
     await editor.open(adminsId)
-    expect(editor.detail?.form.source_networks).toBe('10.0.0.0/8,fd00::/8')
+    expect(editor.detail?.form.source_networks).toEqual(['10.0.0.0/8', 'fd00::/8'])
   })
 
   it('saves only the fields of the drawer, reloads the list and says so', async () => {
@@ -110,7 +109,7 @@ describe('groups editor', () => {
       description: 'Operators',
       priv: ['page-all', 'page-diagnostics-arptable'],
       member: ['0', '2000'],
-      source_networks: '10.0.0.0/8,fd00::/8',
+      source_networks: ['10.0.0.0/8', 'fd00::/8'],
     })
     expect(saved).toBe(true)
     expect(postJson).toHaveBeenCalledExactlyOnceWith(
@@ -133,11 +132,30 @@ describe('groups editor', () => {
     })
   })
 
+  it('has the firewall check a group without saving it', async () => {
+    const { editor } = useGroupsStore()
+    await editor.open(adminsId)
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: {
+        'group.name': 'A groupname must contain a maximum of 32 alphanumeric characters.',
+      },
+    })
+    expect(await editor.verify!({ ...editor.detail!.form, name: 'bad name!' })).toEqual({
+      name: 'A groupname must contain a maximum of 32 alphanumeric characters.',
+    })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { group: expect.objectContaining({ name: 'bad name!', member: '0' }) },
+      { module: 'auth', controller: 'group', path: 'group', uuid: adminsId }
+    )
+  })
+
   // Upstream skips a field that is missing from the request.
   it('sends empty strings to remove the last member, privilege and network', async () => {
     const { editor } = useGroupsStore()
     await editor.open(adminsId)
-    await editor.save({ name: 'a', description: '', priv: [], member: [], source_networks: '' })
+    await editor.save({ name: 'a', description: '', priv: [], member: [], source_networks: [] })
     expect(vi.mocked(postJson).mock.calls[0]![1]).toEqual({
       group: { name: 'a', description: '', priv: '', member: '', source_networks: '' },
     })
@@ -179,8 +197,8 @@ describe('groups editor', () => {
   it.each([
     [{ result: 'failed' }, 'The firewall did not save the group.'],
     [
-      { result: 'failed', validations: { 'group.gid': 'Invalid group ID.' } },
-      'The firewall did not save the group. gid: Invalid group ID.',
+      { result: 'failed', validations: { 'group.sequence': 'Invalid sequence.' } },
+      'The firewall did not save the group. sequence: Invalid sequence.',
     ],
   ])('reports a rejection that no field shows', async (answer, message) => {
     vi.mocked(postJson).mockResolvedValue(answer)

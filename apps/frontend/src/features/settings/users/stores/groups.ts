@@ -1,15 +1,11 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, editorSlice, listSlice } from '@/store/slices'
+import { schemaFields } from '@/lib/modelSchema'
+import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import {
-  optionsOf,
-  SaveResultSchema,
-  selectedListOf,
-  selectedOf,
-  type Option,
-} from '@shared/zod/common.dto'
-import { GroupItemSchema, GroupSearchSchema } from '@shared/zod/settings/users/groups.dto'
+import { SaveResultSchema } from '@shared/zod/common.dto'
+import { GroupSearchSchema } from '@shared/zod/settings/users/groups.dto'
+import { groupModel } from '../models'
 
 export interface Group {
   id: string
@@ -17,40 +13,6 @@ export interface Group {
   members: number
   description: string
 }
-
-/** The fields of the drawer, and no others: see `editorSlice`. */
-export interface GroupForm {
-  name: string
-  description: string
-  /** Privilege ids. */
-  priv: string[]
-  /** User ids. */
-  member: string[]
-  /** Comma-separated, as `IpField` takes them. */
-  source_networks: string
-}
-
-interface GroupRecord {
-  /** null for a new one. */
-  id: string | null
-  /** Who defined it: "system" or "user". */
-  scope: string
-  gid: string
-  /** Part of OPNsense; the firewall refuses to remove it. */
-  isSystem: boolean
-  form: GroupForm
-  options: { priv: Option[]; member: Option[] }
-}
-
-/**
- * The wire value of the drawer's fields. Every field is sent, also when it is
- * empty: upstream leaves a field that is missing as it is.
- */
-const toWire = ({ priv, member, ...fields }: GroupForm) => ({
-  ...fields,
-  priv: priv.join(','),
-  member: member.join(','),
-})
 
 /**
  * Groups (OPNsense\Auth\Api\GroupController). Saving and removing apply at
@@ -78,7 +40,18 @@ export const useGroupsStore = defineStore('settings/groups', () => {
     },
   })
 
-  const editor = editorSlice<GroupForm, GroupRecord>({
+  // Every field is sent, also when it is empty: upstream leaves a field that is
+  // missing as it is.
+  const editor = modelEditorSlice({
+    fields: schemaFields(groupModel),
+    verify: modelCheck({ module: 'auth', controller: 'group', path: 'group' }),
+    node: 'group',
+    get: (id) =>
+      id ? getJson('/auth/group/get/{uuid}', { uuid: id }) : getJson('/auth/group/get'),
+    set: (id, body) =>
+      id
+        ? postJson('/auth/group/set/{uuid}', body, { uuid: id })
+        : postJson('/auth/group/add', body),
     errors: {
       load: msg('settings.users.groups.errors.load_one'),
       save: msg('settings.users.groups.errors.save'),
@@ -88,33 +61,7 @@ export const useGroupsStore = defineStore('settings/groups', () => {
       created: 'settings.users.groups.notify.created',
       saved: 'settings.users.groups.notify.saved',
     },
-    prefix: 'group',
-    async read(id) {
-      const { group } = GroupItemSchema.parse(
-        id
-          ? await getJson('/auth/group/get/{uuid}', { uuid: id })
-          : await getJson('/auth/group/get')
-      )
-      return {
-        id: id ?? null,
-        scope: group.scope,
-        gid: group.gid,
-        isSystem: group.scope === 'system',
-        form: {
-          name: group.name,
-          description: group.description,
-          priv: selectedListOf(group.priv),
-          member: selectedListOf(group.member),
-          source_networks: selectedOf(group.source_networks),
-        },
-        options: { priv: optionsOf(group.priv), member: optionsOf(group.member) },
-      }
-    },
-    write: ({ id }, form) =>
-      id
-        ? postJson('/auth/group/set/{uuid}', { group: toWire(form) }, { uuid: id })
-        : postJson('/auth/group/add', { group: toWire(form) }),
-    describe: (form) => form.name,
+    describe: (form) => String(form.name ?? ''),
     onSaved: () => list.load(),
   })
 

@@ -4,6 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
 import { usePrivilegeFilterStore } from '../stores/privilegeFilter'
@@ -15,13 +16,12 @@ const filter = usePrivilegeFilterStore()
 
 const detailPath = ({ id }: Privilege) => `${settingsPaths.usersPrivileges}/edit/${id}`
 
-const emptyText = computed(() => {
-  // The filter hides the rows there are; without rows, a failed load is why.
-  if (list.rows.length === 0 && list.error) return undefined
-  return filter.isActive
+/** The filter hides the rows there are. */
+const noMatches = computed(() =>
+  filter.isActive && filter.filtered.length === 0
     ? t('settings.users.privileges.empty_filtered')
-    : t('settings.users.privileges.empty')
-})
+    : undefined
+)
 
 onMounted(() => void list.load())
 </script>
@@ -32,26 +32,29 @@ onMounted(() => void list.load())
     :error="list.error"
     :retry="list.load"
   >
-    <ListTable
-      :caption="$t('settings.users.privileges.caption')"
-      :rows="filter.filtered"
-      :row-key="({ id }) => id"
-      :to="detailPath"
-      :loading="list.loading"
-      :empty-text="emptyText"
-    >
-      <template #header>
-        <BTh scope="col">{{ $t('settings.users.privileges.columns.privilege') }}</BTh>
-        <BTh scope="col">{{ $t('settings.users.privileges.columns.users') }}</BTh>
-        <BTh scope="col">{{ $t('settings.users.privileges.columns.groups') }}</BTh>
-      </template>
-      <template #row="{ row, to }">
-        <BTh scope="row">
-          <RowLink :to="to">{{ row.name }}</RowLink>
-        </BTh>
-        <BTd>{{ row.users.length }}</BTd>
-        <BTd>{{ row.groups.length }}</BTd>
-      </template>
-    </ListTable>
+    <TableContainer :empty="list.empty">
+      <template #empty>{{ $t('settings.users.privileges.empty') }}</template>
+      <ListTable
+        :caption="$t('settings.users.privileges.caption')"
+        :rows="filter.filtered"
+        :row-key="({ id }) => id"
+        :to="detailPath"
+        :loading="list.loading"
+        :empty-text="noMatches"
+      >
+        <template #header>
+          <BTh scope="col">{{ $t('settings.users.privileges.columns.privilege') }}</BTh>
+          <BTh scope="col">{{ $t('settings.users.privileges.columns.users') }}</BTh>
+          <BTh scope="col">{{ $t('settings.users.privileges.columns.groups') }}</BTh>
+        </template>
+        <template #row="{ row, to }">
+          <BTh scope="row">
+            <RowLink :to="to">{{ row.name }}</RowLink>
+          </BTh>
+          <BTd>{{ row.users.length }}</BTd>
+          <BTd>{{ row.groups.length }}</BTd>
+        </template>
+      </ListTable>
+    </TableContainer>
   </SettingsPage>
 </template>

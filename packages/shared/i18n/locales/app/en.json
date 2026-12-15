@@ -7548,9 +7548,6 @@
       "drawer": {
         "not_found": "This entry was not found."
       },
-      "drawer_tabs": {
-        "error_link": "{tab}: {field}"
-      },
       "not_applied": {
         "apply": "Apply again",
         "earlier": "Earlier changes are saved, but not active yet.",

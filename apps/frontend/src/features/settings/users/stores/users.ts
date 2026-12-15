@@ -1,19 +1,11 @@
 import { defineStore } from 'pinia'
 import { msg } from '@shared/i18n/message'
-import {
-  optionsOf,
-  SaveResultSchema,
-  selectedListOf,
-  selectedOf,
-  type Option,
-} from '@shared/zod/common.dto'
-import {
-  NewOtpSeedSchema,
-  UserItemSchema,
-  UserSearchSchema,
-} from '@shared/zod/settings/users/users.dto'
+import { SaveResultSchema } from '@shared/zod/common.dto'
+import { NewOtpSeedSchema, UserSearchSchema } from '@shared/zod/settings/users/users.dto'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, editorSlice, listSlice } from '@/store/slices'
+import { schemaFields } from '@/lib/modelSchema'
+import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { userModel } from '../models'
 
 /** A row of the list. */
 export interface User {
@@ -24,38 +16,16 @@ export interface User {
   groups: string
 }
 
-/** The fields of the drawer, and no others: see `editorSlice`. */
-export interface UserForm {
-  disabled: boolean
-  name: string
-  /** Empty leaves the password as it is. */
-  password: string
-  /** The firewall replaces the password with a random one. */
-  scrambled_password: boolean
-  descr: string
-  email: string
-  comment: string
-  landing_page: string
-  language: string
-  shell: string
-  expires: string
-  group_memberships: string[]
-  priv: string[]
-  otp_seed: string
-  authorizedkeys: string
+/**
+ * The body of a check or a save, but for an empty password: that leaves it as it
+ * is, where the firewall would set it to nothing.
+ */
+function withoutEmptyPassword(body: Record<string, unknown>) {
+  const { password, ...rest } = body.user as Record<string, unknown>
+  return { user: password === '' ? rest : { ...rest, password } }
 }
 
-export interface UserDetail {
-  /** null for a new one. */
-  id: string | null
-  form: UserForm
-  /** What defines the user: `system` or `user`. */
-  scope: string
-  uid: string
-  options: Record<'language' | 'shell' | 'group_memberships' | 'priv', Option[]>
-}
-
-const flag = (value: boolean) => (value ? '1' : '0')
+const check = modelCheck({ module: 'auth', controller: 'user', path: 'user' })
 
 /**
  * Users (OPNsense\Auth\Api\UserController). Saving or removing one takes effect
@@ -77,7 +47,24 @@ export const useUsersStore = defineStore('settings/users', () => {
     },
   })
 
-  const editor = editorSlice<UserForm, UserDetail>({
+  const editor = modelEditorSlice({
+    fields: schemaFields(userModel),
+    verify: (id, body) => check(id, withoutEmptyPassword(body)),
+    node: 'user',
+    async get(id) {
+      const answer = (await (id
+        ? getJson('/auth/user/get/{uuid}', { uuid: id })
+        : getJson('/auth/user/get'))) as { user?: object }
+      // The firewall sends no password; whatever it sent would stay out of the form.
+      const { user } = answer
+      return user ? { ...answer, user: { ...user, password: '' } } : answer
+    },
+    set: (id, body) => {
+      const user = withoutEmptyPassword(body)
+      return id
+        ? postJson('/auth/user/set/{uuid}', user, { uuid: id })
+        : postJson('/auth/user/add', user)
+    },
     errors: {
       load: msg('settings.users.users.errors.load_one'),
       save: msg('settings.users.users.errors.save'),
@@ -87,56 +74,7 @@ export const useUsersStore = defineStore('settings/users', () => {
       created: 'settings.users.users.notify.created',
       saved: 'settings.users.users.notify.saved',
     },
-    prefix: 'user',
-    async read(id) {
-      const { user } = UserItemSchema.parse(
-        id ? await getJson('/auth/user/get/{uuid}', { uuid: id }) : await getJson('/auth/user/get')
-      )
-      return {
-        id: id ?? null,
-        form: {
-          disabled: user.disabled === '1',
-          name: user.name,
-          password: '',
-          // An order to the firewall, which does not remember it.
-          scrambled_password: false,
-          descr: user.descr,
-          email: user.email,
-          comment: user.comment,
-          landing_page: user.landing_page,
-          language: selectedOf(user.language),
-          shell: selectedOf(user.shell),
-          expires: user.expires,
-          group_memberships: selectedListOf(user.group_memberships),
-          priv: selectedListOf(user.priv),
-          otp_seed: user.otp_seed,
-          authorizedkeys: user.authorizedkeys,
-        },
-        scope: user.scope,
-        uid: user.uid,
-        options: {
-          language: optionsOf(user.language),
-          shell: optionsOf(user.shell),
-          group_memberships: optionsOf(user.group_memberships),
-          priv: optionsOf(user.priv),
-        },
-      }
-    },
-    write({ id }, { password, ...form }) {
-      const user = {
-        ...form,
-        // Left out when untouched.
-        ...(password !== '' && { password }),
-        disabled: flag(form.disabled),
-        scrambled_password: flag(form.scrambled_password),
-        group_memberships: form.group_memberships.join(','),
-        priv: form.priv.join(','),
-      }
-      return id
-        ? postJson('/auth/user/set/{uuid}', { user }, { uuid: id })
-        : postJson('/auth/user/add', { user })
-    },
-    describe: (form) => form.name,
+    describe: (form) => String(form.name ?? ''),
     onSaved: () => list.load(),
   })
 
