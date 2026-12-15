@@ -6,6 +6,7 @@ import {
 } from '@shared/zod/settings/certificates/trustSettings.dto'
 import { getJson, postJson } from '@/lib/api'
 import { saveOutcome, settingsFormSlice } from '@/store/slices'
+import { modelCheck } from '@/store/slices/modelRecord'
 
 /**
  * The fields of the page, named as in the model. A save sends these and no
@@ -28,11 +29,10 @@ const toWire = (form: TrustSettingsForm): Record<keyof TrustSettingsForm, string
   fetch_crls: toFlag(form.fetch_crls),
 })
 
+const check = modelCheck({ module: 'trust', controller: 'settings', path: 'trust' })
+
 /** The trust store's settings (OPNsense\Trust\Api\SettingsController). */
 export const useTrustSettingsStore = defineStore('settings/trustSettings', () => {
-  // TODO(live-validation): no live check yet. The settings are a single node, which the
-  // plugin's `model/validate` does not accept (it answers a bare `failed`), so the slice has
-  // no `verify`; see plans/live-validation-form-tabs.md, which covers this form tab.
   const settings = settingsFormSlice<TrustSettingsForm>({
     errors: {
       load: msg('settings.certificates.trust_store.errors.load'),
@@ -47,6 +47,8 @@ export const useTrustSettingsStore = defineStore('settings/trustSettings', () =>
     },
     write: async (form) =>
       saveOutcome(await postJson('/trust/settings/set', { trust: toWire(form) }), 'trust'),
+    verify: (form) => check(null, { trust: toWire(form) }),
+    prefix: 'trust',
     reconfigure: () => postJson('/trust/settings/reconfigure'),
   })
   return { settings }

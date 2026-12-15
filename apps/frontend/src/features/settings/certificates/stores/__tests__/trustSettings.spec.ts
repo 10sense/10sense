@@ -161,3 +161,20 @@ describe('trust settings store: save', () => {
     expect(settings.pending).toBe(false)
   })
 })
+
+describe('trust settings store: live check', () => {
+  it("asks the firewall's check about the two fields, as a save sends them, and saves nothing", async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'trust.fetch_crls': 'Value should be a boolean (0,1).' },
+    })
+    const { settings, form } = await loaded()
+    form.fetch_crls = true
+    expect(await settings.verify!(form)).toEqual({ fetch_crls: 'Value should be a boolean (0,1).' })
+    expect(postJson).toHaveBeenCalledExactlyOnceWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { trust: { store_intermediate_certs: '1', fetch_crls: '1' } },
+      { module: 'trust', controller: 'settings', path: 'trust' }
+    )
+  })
+})

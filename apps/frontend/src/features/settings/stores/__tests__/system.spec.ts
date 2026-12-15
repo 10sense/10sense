@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { AxiosError, AxiosHeaders } from 'axios'
+import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { useManagementSettingsStore } from '../system/management'
 import { useGeneralSettingsStore } from '../system/general'
@@ -134,5 +134,30 @@ describe('system settings of the os-10sense plugin', () => {
     await tab.settings.load()
     expect(tab.missing).toBe(false)
     expect(tab.settings.loadError).not.toBeNull()
+  })
+
+  it('has the firewall check what a save would send, and saves and applies nothing', async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'settings.management.ssh.sshport': 'Bad port.' },
+    })
+    const tab = useManagementSettingsStore().ssh
+    await tab.settings.load()
+    tab.settings.form!.sshport = 'x'
+    expect(await tab.settings.verify!(tab.settings.form!)).toEqual({ sshport: 'Bad port.' })
+    expect(vi.mocked(postJson).mock.calls).toEqual([
+      ['/tensense/settings/validate', { settings: { management: { ssh: { sshport: 'x' } } } }],
+    ])
+    expect(tab.settings.pending).toBe(false)
+  })
+
+  it('stops checking on a firewall whose plugin has no check', async () => {
+    vi.mocked(postJson).mockRejectedValue(
+      new AxiosError('no', '404', undefined, undefined, { status: 404, data: {} } as AxiosResponse)
+    )
+    const tab = useManagementSettingsStore().ssh
+    await tab.settings.load()
+    expect(await tab.settings.verify!(tab.settings.form!)).toBeNull()
+    expect(tab.settings.verify).toBeUndefined()
   })
 })

@@ -268,3 +268,27 @@ describe('hasync store: save', () => {
     expect(settings.pending).toBe(false)
   })
 })
+
+describe('hasync store: live check', () => {
+  it("asks the firewall's check about the fields as a save sends them, and saves nothing", async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'hasync.synchronizetoip': 'Not an address.' },
+    })
+    const { settings, form } = await loaded()
+    expect(await settings.verify!(form)).toEqual({ synchronizetoip: 'Not an address.' })
+    expect(postJson).toHaveBeenCalledExactlyOnceWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { hasync: wire },
+      { module: 'core', controller: 'hasync', path: 'hasync' }
+    )
+  })
+
+  it('never sends a password to it', async () => {
+    vi.mocked(postJson).mockResolvedValue({ result: 'ok' })
+    const { settings, form } = await loaded()
+    form.password = 'p&ss'
+    await settings.verify!(form)
+    expect(JSON.stringify(vi.mocked(postJson).mock.calls)).not.toContain('p&ss')
+  })
+})

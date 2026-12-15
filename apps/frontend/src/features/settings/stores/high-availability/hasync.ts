@@ -4,6 +4,7 @@ import { optionsOf, selectedListOf, selectedOf, type Option } from '@shared/zod/
 import { HasyncSchema, type Hasync } from '@shared/zod/settings/high-availability/hasync.dto'
 import { getJson, postJson } from '@/lib/api'
 import { saveOutcome, settingsFormSlice } from '@/store/slices'
+import { modelCheck } from '@/store/slices/modelRecord'
 
 /**
  * The fields of the page, named as in the model. A save sends these and no
@@ -65,6 +66,8 @@ const toWire = ({ password, ...form }: HasyncForm) => ({
   syncitems: form.syncitems.join(','),
 })
 
+const check = modelCheck({ module: 'core', controller: 'hasync', path: 'hasync' })
+
 /** The high availability settings (OPNsense\Core\Api\HasyncController). */
 export const useHasyncStore = defineStore('settings/hasync', () => {
   const settings = settingsFormSlice<HasyncForm, HasyncOptions>({
@@ -87,6 +90,9 @@ export const useHasyncStore = defineStore('settings/hasync', () => {
     },
     write: async (form) =>
       saveOutcome(await postJson('/core/hasync/set', { hasync: toWire(form) }), 'hasync'),
+    // Without the password, which the firewall has no rule for, and which is not sent for nothing.
+    verify: (form) => check(null, { hasync: toWire({ ...form, password: '' }) }),
+    prefix: 'hasync',
     reconfigure: () => postJson('/core/hasync/reconfigure'),
   })
   return { settings }
