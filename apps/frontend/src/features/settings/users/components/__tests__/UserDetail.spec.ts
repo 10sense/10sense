@@ -95,13 +95,13 @@ async function submit() {
   byId<HTMLFormElement>('user-form').requestSubmit()
   await flushPromises()
 }
-/** The last user that was saved. */
 /** The requests that save; the live checks post too. */
 const saves = () =>
   vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
 /** The removal requests; the live checks post too. */
 const removals = () =>
   vi.mocked(postJson).mock.calls.filter(([path]) => String(path).startsWith('/auth/user/del'))
+/** The last user that was saved. */
 const sent = () => (vi.mocked(postJson).mock.lastCall![1] as { user: Record<string, unknown> }).user
 
 describe('UserDetail', () => {
@@ -220,6 +220,35 @@ describe('UserDetail', () => {
     expect((vi.mocked(postJson).mock.lastCall![1] as { user: object }).user).not.toHaveProperty(
       'password'
     )
+  })
+
+  it('hides the message of the password once the scrambled password is ticked', async () => {
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : { result: 'failed', validations: { 'user.password': 'A password is required.' } }
+    )
+    await open()
+    await submit()
+    expect(field('password').getAttribute('aria-invalid')).toBe('true')
+    field('scrambled_password').click()
+    await flushPromises()
+    expect(field('password').getAttribute('aria-invalid')).not.toBe('true')
+    expect(document.body.textContent).not.toContain('A password is required.')
+  })
+
+  it('marks a tab that is not shown when a field on it has a message', async () => {
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : { result: 'failed', validations: { 'user.authorizedkeys': 'Bad key.' } }
+    )
+    await open()
+    await submit()
+    const tab = (name: string) =>
+      [...document.querySelectorAll('[role=tab]')].find((t) => t.textContent?.includes(name))!
+    expect(tab('SSH').textContent).toContain('(has fields to correct)')
+    expect(tab('Basic').textContent).not.toContain('(has fields to correct)')
   })
 
   it('forgets every secret when the drawer is left', async () => {
@@ -408,6 +437,11 @@ describe('UserDetail', () => {
       await proceed()
       expect(byId('user-tab-basic').querySelector('[role=alert]')?.textContent).toContain(message)
       expect(router.currentRoute.value.path).toBe(`${list}/edit/u1`)
+    })
+
+    it('has no note for a user that can be removed', async () => {
+      await open()
+      expect(byId('user-tab-basic').querySelector('p.small')).toBeNull()
     })
 
     it('is disabled for a system user, and says why', async () => {

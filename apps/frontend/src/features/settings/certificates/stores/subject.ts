@@ -36,6 +36,16 @@ export function epochOf(value: string): number | null {
   return Number.isFinite(seconds) ? seconds : null
 }
 
+/** The answer has the record's node: an empty one (`[]`, `{}`) is not a record to start from. */
+export function isNode<T extends object>(value: T | undefined): value is T {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length > 0
+  )
+}
+
 /** The options of the methods that the drawer offers, in its order; the labels are the firewall's. */
 export function onlyMethods(list: OptionList | undefined, methods: readonly string[]): OptionList {
   return Object.fromEntries(

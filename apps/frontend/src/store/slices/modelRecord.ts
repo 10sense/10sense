@@ -40,8 +40,11 @@ export interface ModelEditorOptions {
     saved?: ModelValues,
     choices?: ModelOptions
   ): Promise<unknown>
-  /** Posts the body `set` would to the firewall's check without saving (see `EditorSlice.verify`). */
-  verify?(id: string | null, body: Record<string, unknown>): Promise<unknown>
+  /**
+   * Posts the body `set` would to the firewall's check without saving (see
+   * `EditorSlice.verify`); `saved` as for `set`.
+   */
+  verify?(id: string | null, body: Record<string, unknown>, saved?: ModelValues): Promise<unknown>
   errors: { load: Message; save: Message; rejected: Message }
   notify: { created: ParseKeys; saved: ParseKeys }
   /** The record's name in the notifications. */
@@ -89,6 +92,7 @@ export function modelEditorSlice(
     errors: options.errors,
     notify: options.notify,
     prefix: node,
+    readonly: fields.filter((field) => field.readonly).map((field) => field.key),
     async read(id) {
       const { values, options: choices } = readModel(nodeOf(await options.get(id), node), fields)
       const form = id === undefined && options.initial ? options.initial(values) : values
@@ -104,7 +108,8 @@ export function modelEditorSlice(
         choices
       ),
     verify: options.verify
-      ? ({ id }, form) => options.verify!(id, { [node]: writeModel(form, fields) })
+      ? ({ id, form: saved }, form) =>
+          options.verify!(id, { [node]: writeModel(form, fields) }, id === null ? undefined : saved)
       : undefined,
     describe: (form) => options.describe(form),
     onSaved: () => options.onSaved(),
