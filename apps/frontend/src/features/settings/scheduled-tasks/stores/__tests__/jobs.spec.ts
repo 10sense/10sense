@@ -215,6 +215,50 @@ describe('jobs editor', () => {
     })
   })
 
+  describe('the check of a job whose command the firewall no longer has', () => {
+    const rejected = {
+      result: 'failed',
+      validations: {
+        'job.command': 'Option not in list.',
+        'job.minutes': 'Not a minute.',
+      },
+    }
+
+    it('lets the command pass, as a save does, and keeps the other messages', async () => {
+      vi.mocked(getJson).mockResolvedValue(item({ command: noneSelected }))
+      const { editor } = useJobsStore()
+      await editor.open(renewId)
+      vi.mocked(postJson).mockResolvedValue(rejected)
+      expect(await editor.verify!({ ...editor.detail!.form, minutes: '70' })).toEqual({
+        minutes: 'Not a minute.',
+      })
+      vi.mocked(postJson).mockResolvedValue({
+        result: 'failed',
+        validations: { 'job.command': 'Option not in list.' },
+      })
+      expect(await editor.verify!(editor.detail!.form)).toEqual({})
+    })
+
+    it('speaks again once another command is chosen', async () => {
+      vi.mocked(getJson).mockResolvedValue(item({ command: noneSelected }))
+      const { editor } = useJobsStore()
+      await editor.open(renewId)
+      vi.mocked(postJson).mockResolvedValue(rejected)
+      expect(
+        await editor.verify!({ ...editor.detail!.form, command: 'firmware auto-update' })
+      ).toMatchObject({ command: 'Option not in list.' })
+    })
+
+    it('does not touch the message of a command that was never missing', async () => {
+      const { editor } = useJobsStore()
+      await editor.open(nightlyId)
+      vi.mocked(postJson).mockResolvedValue(rejected)
+      expect(await editor.verify!(editor.detail!.form)).toMatchObject({
+        command: 'Option not in list.',
+      })
+    })
+  })
+
   it('does not look for the command of a job that has one, nor of a new job', async () => {
     const { editor } = useJobsStore()
     await editor.open(nightlyId)
