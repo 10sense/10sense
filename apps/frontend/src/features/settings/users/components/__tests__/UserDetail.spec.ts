@@ -1,4 +1,3 @@
-import { choose } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
@@ -77,8 +76,8 @@ const button = (label: string) =>
 const tabNames = () =>
   [...document.querySelectorAll('[role=tab]')].map((t) => t.textContent?.trim())
 const cards = (tab: string) =>
-  [...byId(`user-tab-${tab}`).querySelectorAll('.settings-card')].map((card) =>
-    card.querySelector('legend, h2')?.textContent?.trim()
+  [...byId(`user-tab-${tab}`).querySelectorAll('.card > h2, .card > legend')].map((heading) =>
+    heading.textContent?.trim()
   )
 const labelOf = (id: string) => document.querySelector(`label[for="${id}"]`)?.textContent?.trim()
 
@@ -88,7 +87,6 @@ async function type(name: string, value: string) {
   input.dispatchEvent(new Event('input'))
   await flushPromises()
 }
-const selectShell = (label: string) => choose(byId('user-shell'), label)
 async function click(label: string) {
   button(label)!.click()
   await flushPromises()
@@ -98,6 +96,12 @@ async function submit() {
   await flushPromises()
 }
 /** The last user that was saved. */
+/** The requests that save; the live checks post too. */
+const saves = () =>
+  vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
+/** The removal requests; the live checks post too. */
+const removals = () =>
+  vi.mocked(postJson).mock.calls.filter(([path]) => String(path).startsWith('/auth/user/del'))
 const sent = () => (vi.mocked(postJson).mock.lastCall![1] as { user: Record<string, unknown> }).user
 
 describe('UserDetail', () => {
@@ -105,7 +109,7 @@ describe('UserDetail', () => {
     await open()
     expect(document.querySelector('.offcanvas-title')?.textContent).toBe('alice')
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH', 'API'])
-    expect(cards('basic')).toEqual(['User', 'Membership', 'Remove'])
+    expect(cards('basic')).toEqual(['User', 'Membership', 'Danger zone'])
     expect(cards('otp')).toEqual(['One-time password'])
     expect(cards('ssh')).toEqual(['Secure Shell'])
     expect(byId('user-tab-basic').textContent).toContain('Defined By')
@@ -176,23 +180,18 @@ describe('UserDetail', () => {
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 
-  it('shows one summary that leads to a rejected field on a hidden tab', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'user.name': 'Already exists.', 'user.authorizedkeys': 'Bad key.' },
-    })
+  it('shows a rejection at its field, also on a tab that is not shown', async () => {
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : {
+            result: 'failed',
+            validations: { 'user.name': 'Already exists.', 'user.authorizedkeys': 'Bad key.' },
+          }
+    )
     const router = await open()
     await submit()
     expect(router.currentRoute.value.path).toBe(`${list}/edit/u1`)
-    const summaries = () =>
-      [...document.querySelectorAll('.detail-drawer [role=alert]')].filter((a) =>
-        a.textContent?.includes('need to be corrected')
-      )
-    // BAlert renders its content a frame later.
-    await vi.waitFor(() => expect(summaries()).not.toEqual([]))
-    const alerts = summaries()
-    expect(alerts).toHaveLength(1)
-    expect(alerts[0]!.textContent).toContain('Already exists.')
     for (const [name, message] of [
       ['name', 'Already exists.'],
       ['authorizedkeys', 'Bad key.'],
@@ -201,29 +200,26 @@ describe('UserDetail', () => {
       const ids = field(name).getAttribute('aria-describedby')!.split(' ')
       expect(ids.map((id) => byId(id).textContent).join()).toContain(message)
     }
-
-    const link = [...alerts[0]!.querySelectorAll('a')].find(
-      (a) => a.textContent?.trim() === 'SSH: Authorized Keys'
-    )!
-    link.click()
-    await vi.waitFor(() => expect(document.activeElement).toBe(field('authorizedkeys')))
+    // The firewall's messages are at the fields, with no summary above the tabs.
+    expect(document.body.textContent).not.toContain('need to be corrected')
   })
 
-  it.each([
-    ['name', 'shell', () => selectShell('/bin/sh')],
-    ['password', 'scrambled_password', () => field('scrambled_password').click()],
-  ])('hides the message of %s once %s is changed', async (name, _, change) => {
+  it('has the firewall check the user as it is edited, and shows what it says', async () => {
+    await open()
     vi.mocked(postJson).mockResolvedValue({
       result: 'failed',
-      validations: { [`user.${name}`]: 'Not accepted.' },
+      validations: { 'user.name': 'A username must contain alphanumeric characters.' },
     })
-    await open()
-    await submit()
-    expect(field(name).getAttribute('aria-invalid')).toBe('true')
-    change()
-    await flushPromises()
-    expect(field(name).getAttribute('aria-invalid')).not.toBe('true')
-    expect(document.body.textContent).not.toContain('Not accepted.')
+    await type('name', 'bad name!')
+    await vi.waitFor(() => expect(field('name').getAttribute('aria-invalid')).toBe('true'))
+    expect(vi.mocked(postJson)).toHaveBeenCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { user: expect.objectContaining({ name: 'bad name!' }) },
+      { module: 'auth', controller: 'user', path: 'user', uuid: 'u1' }
+    )
+    expect((vi.mocked(postJson).mock.lastCall![1] as { user: object }).user).not.toHaveProperty(
+      'password'
+    )
   })
 
   it('forgets every secret when the drawer is left', async () => {
@@ -303,21 +299,6 @@ describe('UserDetail', () => {
       expect(sent().otp_seed).toBe('STOREDSEED')
     })
 
-    it('can be reached from the error summary while hidden', async () => {
-      user.otp_seed = 'STOREDSEED'
-      vi.mocked(postJson).mockResolvedValue({
-        result: 'failed',
-        validations: { 'user.otp_seed': 'Bad seed.' },
-      })
-      await open()
-      await submit()
-      const link = await vi.waitUntil(() =>
-        [...document.querySelectorAll('a')].find((a) => a.textContent?.trim() === '2FA: OTP seed')
-      )
-      link.click()
-      await vi.waitFor(() => expect(document.activeElement).toBe(field('otp_seed')))
-    })
-
     it('is hidden until the user asks for it, and can be hidden again', async () => {
       user.otp_seed = 'STOREDSEED'
       await open()
@@ -341,7 +322,7 @@ describe('UserDetail', () => {
       await open()
       await click('Generate new seed')
       expectShown(seedFixture.seed)
-      expect(postJson).not.toHaveBeenCalled()
+      expect(saves()).toEqual([])
       await submit()
       expect(sent().otp_seed).toBe(seedFixture.seed)
     })
@@ -390,26 +371,33 @@ describe('UserDetail', () => {
       )
     }
     beforeEach(() => void vi.mocked(postJson).mockResolvedValue({ result: 'deleted' }))
+    /** The confirmation's own buttons: the label of the one that proceeds repeats the trigger's. */
+    const popoverButton = (label: string) =>
+      [...document.querySelector('.popover')!.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === label
+      )!
+    async function proceed() {
+      popoverButton('Remove user').click()
+      await flushPromises()
+    }
 
     it('warns of a lockout and removes nothing until confirmed', async () => {
       const router = await open()
       await ask()
       expect(document.body.textContent).toContain('Remove "alice"?')
       expect(document.body.textContent).toContain('locks you out')
-      expect(postJson).not.toHaveBeenCalled()
-      await click('Proceed')
-      expect(postJson).toHaveBeenCalledWith('/auth/user/del/{uuids}', {}, { uuids: 'u1' })
+      expect(removals()).toEqual([])
+      await proceed()
+      expect(removals()).toEqual([['/auth/user/del/{uuids}', {}, { uuids: 'u1' }]])
       await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
     })
 
     it('removes nothing when cancelled', async () => {
       await open()
       await ask()
-      const cancel = document.querySelector('.popover')!.querySelectorAll('button')[1]!
-      expect(cancel.textContent?.trim()).toBe('Cancel')
-      cancel.click()
+      popoverButton('Cancel').click()
       await flushPromises()
-      expect(postJson).not.toHaveBeenCalled()
+      expect(removals()).toEqual([])
     })
 
     it('shows verbatim why the firewall refuses, and stays open', async () => {
@@ -417,7 +405,7 @@ describe('UserDetail', () => {
       vi.mocked(postJson).mockRejectedValue(refusal(message))
       const router = await open()
       await ask()
-      await click('Proceed')
+      await proceed()
       expect(byId('user-tab-basic').querySelector('[role=alert]')?.textContent).toContain(message)
       expect(router.currentRoute.value.path).toBe(`${list}/edit/u1`)
     })
@@ -425,7 +413,7 @@ describe('UserDetail', () => {
     it('is disabled for a system user, and says why', async () => {
       user.scope = 'system'
       await open()
-      expect(cards('basic')).toContain('Remove')
+      expect(cards('basic')).toContain('Danger zone')
       const remove = button('Remove user')!
       expect(remove.hasAttribute('disabled')).toBe(true)
       expect(byId('user-tab-basic').textContent).toContain(

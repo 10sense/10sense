@@ -1,18 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { AxiosError, type AxiosResponse } from 'axios'
-import {
-  NewOtpSeedSchema,
-  UserItemSchema,
-  UserSearchSchema,
-} from '@shared/zod/settings/users/users.dto'
+import { NewOtpSeedSchema, UserSearchSchema } from '@shared/zod/settings/users/users.dto'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { readModel } from '@/lib/modelForm'
+import { schemaFields, type ModelForm } from '@/lib/modelSchema'
 import { bus } from '@/lib/bus'
 import { rendersAs } from '@/tests/messages'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
 import searchFixture from '@/tests/fixtures/settings/auth-user-search.json'
 import seedFixture from '@/tests/fixtures/settings/auth-user-new_otp_seed.handmade.json'
-import { useUsersStore, type UserForm } from '../users'
+import { userModel } from '../../models'
+import { useUsersStore } from '../users'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -46,7 +45,10 @@ beforeEach(() => {
 afterEach(() => vi.clearAllMocks())
 
 /** Opens a user (a new one without `id`) and saves it with `changes`. */
-async function save(changes: Partial<UserForm> = {}, id: string | undefined = uuid) {
+async function save(
+  changes: Partial<ModelForm<typeof userModel>> = {},
+  id: string | undefined = uuid
+) {
   const store = useUsersStore()
   await store.editor.open(id)
   const saved = await store.editor.save({ ...store.editor.detail!.form, ...changes })
@@ -58,7 +60,7 @@ const sent = () => (vi.mocked(postJson).mock.lastCall![1] as { user: object }).u
 describe('schemas', () => {
   it('parse the captured answers', () => {
     expect(UserSearchSchema.safeParse(searchFixture).success).toBe(true)
-    expect(UserItemSchema.safeParse(userFixture).success).toBe(true)
+    expect(() => readModel(userFixture.user, schemaFields(userModel))).not.toThrow()
     expect(NewOtpSeedSchema.safeParse(seedFixture).success).toBe(true)
   })
 
@@ -116,8 +118,10 @@ describe('editor', () => {
     await store.editor.open(uuid)
     expect(getJson).toHaveBeenCalledWith('/auth/user/get/{uuid}', { uuid })
     const detail = store.editor.detail!
-    expect(detail).toMatchObject({ id: uuid, scope: 'system', uid: '0' })
+    expect(detail.id).toBe(uuid)
     expect(detail.form).toMatchObject({
+      scope: 'system',
+      uid: '0',
       disabled: false,
       scrambled_password: false,
       shell: '/usr/local/bin/bash',
@@ -126,7 +130,7 @@ describe('editor', () => {
       priv: [],
     })
     expect(detail.options.group_memberships).toEqual([{ value: '1999', label: 'admins' }])
-    expect(detail.options.language[0]).toEqual({ value: '', label: 'Default' })
+    expect(detail.options.language?.[0]).toEqual({ value: '', label: 'Default' })
   })
 
   it('converts them back, and sends no field that the drawer does not show', async () => {
@@ -169,6 +173,37 @@ describe('editor', () => {
     expect(JSON.stringify(store.$state)).not.toContain('argon2id')
   })
 
+  it('has the firewall check a user without saving it, and leaves an empty password out', async () => {
+    const store = useUsersStore()
+    await store.editor.open(uuid)
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'user.name': 'The name of a system user can not be changed.' },
+    })
+    const form = store.editor.detail!.form
+    expect(await store.editor.verify!({ ...form, name: 'root2' })).toEqual({
+      name: 'The name of a system user can not be changed.',
+    })
+    const [path, body, params] = vi.mocked(postJson).mock.lastCall!
+    expect(path).toBe('/tensense/model/validate/{module}/{controller}/{path}/{uuid}')
+    expect(params).toEqual({ module: 'auth', controller: 'user', path: 'user', uuid })
+    expect(body).toMatchObject({ user: { name: 'root2' } })
+    expect((body as { user: object }).user).not.toHaveProperty('password')
+    expect(store.editor.detail!.form.name).toBe('root')
+  })
+
+  it('has a typed password checked', async () => {
+    const store = useUsersStore()
+    await store.editor.open()
+    vi.mocked(postJson).mockResolvedValue({ result: 'ok' })
+    await store.editor.verify!({ ...store.editor.detail!.form, name: 'alice', password: 'secret' })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      { user: expect.objectContaining({ name: 'alice', password: 'secret' }) },
+      { module: 'auth', controller: 'user', path: 'user' }
+    )
+  })
+
   it('sends a password that was typed', async () => {
     await save({ password: 'new secret', scrambled_password: true })
     expect(sent()).toMatchObject({ password: 'new secret', scrambled_password: '1' })
@@ -199,7 +234,7 @@ describe('editor', () => {
       validations: {
         'user.name': 'This username already exist.',
         'user.password': 'A password is required',
-        'user.uid': 'Invalid user ID.',
+        'user.sequence': 'Invalid sequence.',
       },
     })
     const { store, saved } = await save()
@@ -209,7 +244,7 @@ describe('editor', () => {
       password: 'A password is required',
     })
     expect(store.editor.saveError).toEqual(
-      rendersAs('The firewall did not save the user. uid: Invalid user ID.')
+      rendersAs('The firewall did not save the user. sequence: Invalid sequence.')
     )
     expect(postSearch).not.toHaveBeenCalled()
   })

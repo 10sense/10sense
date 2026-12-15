@@ -4,15 +4,21 @@ import ConfirmingButton from '../ConfirmingButton.vue'
 import DangerZoneSection from '../DangerZoneSection.vue'
 import type { ActionSlice } from '@/store/slices'
 
-/** The danger zone of a record: removes it once confirmed. Emits `confirm`; the caller runs `action`. */
+/**
+ * The danger zone of a record: removes it once confirmed. Emits `confirm`; the
+ * caller runs `action`. A record that cannot be removed disables the button,
+ * and the default slot says why.
+ */
 defineProps<{
   id: string
   action: Pick<ActionSlice<never[]>, 'busy' | 'error' | 'clear' | 'attach'>
   title: string
   message: string
   label: string
+  disabled?: boolean
 }>()
 const emit = defineEmits<{ confirm: [] }>()
+defineSlots<{ default?(): unknown }>()
 </script>
 
 <template>
@@ -32,10 +38,17 @@ const emit = defineEmits<{ confirm: [] }>()
         :message="message"
         :confirm-label="label"
         :loading="action.busy"
+        :disabled="disabled"
         @confirm="emit('confirm')"
       >
         {{ label }}
       </ConfirmingButton>
     </div>
+    <p
+      v-if="$slots.default"
+      class="small text-body-secondary mt-2 mb-0"
+    >
+      <slot />
+    </p>
   </DangerZoneSection>
 </template>

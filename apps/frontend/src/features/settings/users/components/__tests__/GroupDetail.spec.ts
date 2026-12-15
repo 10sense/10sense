@@ -44,7 +44,13 @@ const $ = <E extends Element = HTMLElement>(selector: string) =>
   document.body.querySelector<E>(selector)
 const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement>(selector)]
 const text = (el: Element | null | undefined) => el?.textContent?.trim()
-const button = (name: string) => all('button').find((b) => text(b) === name)
+const button = (name: string, within: ParentNode = document.body) =>
+  [...within.querySelectorAll('button')].find((b) => text(b) === name)
+const headings = () => all('form h2').map(text)
+const validatePath = '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
+/** What was saved, not what was checked. */
+const saves = () =>
+  vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
 const field = (name: string) => $<HTMLInputElement>(`#group-${name}`)!
 const describedBy = (el: Element) =>
   el
@@ -73,11 +79,7 @@ describe('GroupDetail', () => {
     vi.mocked(getJson).mockResolvedValue(systemGroup)
     await openDrawer('a')
     expect(text($('.offcanvas-title'))).toBe('admins')
-    expect(all('.settings-card > legend, .settings-card > h2').map(text)).toEqual([
-      'Group',
-      'Access',
-      'Remove',
-    ])
+    expect(headings()).toEqual(['Group', 'Access', 'Danger zone'])
     expect(all('dl dt, dl dd').map(text)).toEqual(['Defined By', 'system', 'GID', '1999'])
     expect(field('name').value).toBe('admins')
     expect(field('description').value).toBe('System Administrators')
@@ -110,15 +112,15 @@ describe('GroupDetail', () => {
     const { path } = await openDrawer()
     expect(text($('.offcanvas-title'))).toBe('Add group')
     expect($('dl')).toBeNull()
-    expect(all('.settings-card > legend, .settings-card > h2').map(text)).toEqual([
-      'Group',
-      'Access',
-    ])
+    expect(headings()).toEqual(['Group', 'Access'])
     await type('name', 'ops')
     await submit()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith('/auth/group/add', {
-      group: { name: 'ops', description: '', priv: '', member: '', source_networks: '' },
-    })
+    expect(saves()).toEqual([
+      [
+        '/auth/group/add',
+        { group: { name: 'ops', description: '', priv: '', member: '', source_networks: '' } },
+      ],
+    ])
     expect(path()).toBe(list)
   })
 
@@ -128,7 +130,7 @@ describe('GroupDetail', () => {
     checkbox('member', 'root').click()
     await flushPromises()
     await submit()
-    expect(vi.mocked(postJson).mock.calls[0]!.slice(1)).toEqual([
+    expect(saves()[0]!.slice(1)).toEqual([
       {
         group: {
           name: 'ops',
@@ -154,26 +156,33 @@ describe('GroupDetail', () => {
     })
     const { path } = await openDrawer('a')
     await submit()
-    for (const [name, message] of [
-      ['name', 'Bad name.'],
-      ['source_networks', 'Bad network.'],
-    ] as const) {
-      expect(field(name).getAttribute('aria-invalid')).toBe('true')
-      expect(describedBy(field(name))).toContain(message)
-    }
+    expect(field('name').getAttribute('aria-invalid')).toBe('true')
+    expect(describedBy(field('name'))).toContain('Bad name.')
+    expect(text($('form'))).toContain('Bad network.')
     expect(checkbox('priv', 'All pages').getAttribute('aria-invalid')).toBe('true')
     expect(describedBy(field('priv'))).toContain('Bad privilege.')
     expect(path()).toBe(`${list}/edit/a`)
   })
 
-  it('does not save while a source network is not an address', async () => {
+  it('has the firewall check the group as it is edited, and shows what it says', async () => {
     await openDrawer('a')
-    await type('source_networks', '10.0.0.999')
-    button('Save')!.focus()
-    await submit()
-    expect(postJson).not.toHaveBeenCalled()
-    expect(describedBy(field('source_networks'))).toContain('Invalid IP address')
-    expect(document.activeElement).toBe(field('source_networks'))
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: {
+        'group.name': 'A groupname must contain a maximum of 32 alphanumeric characters.',
+      },
+    })
+    await type('name', 'bad name!')
+    await vi.waitFor(() => expect(field('name').getAttribute('aria-invalid')).toBe('true'))
+    expect(describedBy(field('name'))).toContain('maximum of 32 alphanumeric characters')
+    expect(vi.mocked(postJson)).toHaveBeenCalledWith(
+      validatePath,
+      { group: expect.objectContaining({ name: 'bad name!' }) },
+      { module: 'auth', controller: 'group', path: 'group', uuid: 'a' }
+    )
+    // A rejection of the check keeps Save from asking the firewall again.
+    expect(button('Save')!.matches(':disabled, [aria-disabled=true]')).toBe(true)
+    expect(saves()).toEqual([])
   })
 
   it('says that a system group cannot be removed', async () => {
@@ -199,11 +208,11 @@ describe('GroupDetail', () => {
     expect($('.popover')!.textContent).toContain(
       'Its members lose the privileges they have through it. This action is not reversible.'
     )
-    expect(postJson).not.toHaveBeenCalled()
+    expect(saves()).toEqual([])
 
-    button('Proceed')!.click()
+    button('Remove group', $('.popover')!)!.click()
     await flushPromises()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith('/auth/group/del/{uuids}', {}, { uuids: 'a' })
+    expect(saves()).toEqual([['/auth/group/del/{uuids}', {}, { uuids: 'a' }]])
     expect(path()).toBe(list)
   })
 
@@ -211,10 +220,10 @@ describe('GroupDetail', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await openDrawer('a')
     button('Remove group')!.click()
-    await vi.waitFor(() => expect(button('Proceed')).toBeDefined())
-    button('Proceed')!.click()
+    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
+    button('Remove group', $('.popover')!)!.click()
     await flushPromises()
-    expect(text($('.settings-card [role="alert"]'))).toBe('Could not remove group "ops".')
+    expect(text($('form [role="alert"]'))).toBe('Could not remove group "ops".')
     expect(path()).toBe(`${list}/edit/a`)
   })
 })
