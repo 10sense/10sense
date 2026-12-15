@@ -67,7 +67,7 @@ describe('Updates / Settings', () => {
   it('says that a firmware update must follow a save', async () => {
     const wrapper = await mountView()
     expect(wrapper.get('fieldset.card p').text()).toBe(
-      'In order to apply these settings a firmware update must be performed after save, which can include a reboot of the system.'
+      'To apply these settings, run a firmware update after saving. It may reboot the system.'
     )
   })
 

@@ -77,8 +77,8 @@ describe('Certificates / Trust store', () => {
   })
 
   it.each([
-    ['Store intermediate certificates', /^Allow local defined intermediate .* in the chain\.$/],
-    ['Fetch certificate revocation lists', /^Schedule an hourly job .* our trust store\.$/],
+    ['Store intermediate certificates', /^Allow locally defined intermediate .* in the chain\.$/],
+    ['Fetch certificate revocation lists', /^Schedule an hourly job .* the trust store\.$/],
   ])('describes "%s" with its help', async (label, help) => {
     const wrapper = await mountView()
     expect(descriptions(wrapper, checkbox(wrapper, label))).toEqual([expect.stringMatching(help)])

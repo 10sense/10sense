@@ -268,9 +268,7 @@ describe('package drawer', () => {
     vi.mocked(postJson).mockResolvedValue([])
     await open(`${LIST}/edit/kernel`)
     await openLicense()
-    expect(drawer().textContent).toContain(
-      'Sorry, the package does not have an associated license file.'
-    )
+    expect(drawer().textContent).toContain('This package has no license file.')
     expect(drawer().querySelector('pre')).toBeNull()
   })
 

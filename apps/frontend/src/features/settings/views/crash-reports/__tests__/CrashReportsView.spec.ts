@@ -117,7 +117,9 @@ describe('CrashReportsView', () => {
   it('cannot send from a development deployment', async () => {
     vi.mocked(getJson).mockResolvedValue(answer('1', '0'))
     const wrapper = await mountView()
-    expect(wrapper.text()).toContain('crash reports cannot be sent')
+    expect(wrapper.text()).toContain(
+      'Crash reports cannot be sent while the deployment type is Development.'
+    )
     expect(buttons(wrapper)).toEqual(['Dismiss this report'])
     expect(wrapper.find('#crash-email').exists()).toBe(false)
   })
