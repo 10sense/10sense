@@ -112,8 +112,8 @@ export const settingsRoutes: RouteRecordRaw[] = [
   ...tabRoutes({
     path: settingsPaths.hardwareTunables,
     titleKey: 'settings.hardware.document_titles.tunables',
-    view: () => import('./views/hardware/TunablesView.vue'),
-    detail: () => import('./components/hardware/TunableDetail.vue'),
+    view: () => import('./tunables/views/TunablesView.vue'),
+    detail: () => import('./tunables/components/TunableDetail.vue'),
   }),
 
   // Logging
@@ -121,19 +121,19 @@ export const settingsRoutes: RouteRecordRaw[] = [
   ...tabRoutes({
     path: settingsPaths.loggingLocal,
     titleKey: 'settings.logging.document_titles.local',
-    view: () => import('./views/logging/LocalView.vue'),
+    view: () => import('./logging/views/LocalView.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.loggingRemote,
     titleKey: 'settings.logging.document_titles.remote',
-    view: () => import('./views/logging/RemoteView.vue'),
-    detail: () => import('./components/logging/DestinationDetail.vue'),
+    view: () => import('./logging/views/RemoteView.vue'),
+    detail: () => import('./logging/components/DestinationDetail.vue'),
   }),
   ...tabRoutes({
     path: settingsPaths.loggingStatistics,
     titleKey: 'settings.logging.document_titles.statistics',
-    view: () => import('./views/logging/StatisticsView.vue'),
-    edit: () => import('./components/logging/StatisticsDetail.vue'),
+    view: () => import('./logging/views/StatisticsView.vue'),
+    edit: () => import('./logging/components/StatisticsDetail.vue'),
   }),
 
   // High availability
@@ -277,8 +277,8 @@ export const settingsRoutes: RouteRecordRaw[] = [
   ...tabRoutes({
     path: settingsPaths.scheduledTasks,
     titleKey: 'settings.scheduled_tasks.title',
-    view: () => import('./views/scheduled-tasks/ScheduledTasksView.vue'),
-    detail: () => import('./components/scheduled-tasks/JobDetail.vue'),
+    view: () => import('./scheduled-tasks/views/ScheduledTasksView.vue'),
+    detail: () => import('./scheduled-tasks/components/JobDetail.vue'),
   }),
 
   // Activity

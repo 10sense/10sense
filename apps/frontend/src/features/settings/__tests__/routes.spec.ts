@@ -176,10 +176,10 @@ const viewFiles = {
   '/settings/management/console': 'views/management/ConsoleView.vue',
   '/settings/hardware/performance': 'views/hardware/PerformanceView.vue',
   '/settings/hardware/storage': 'views/hardware/StorageView.vue',
-  '/settings/hardware/tunables': 'views/hardware/TunablesView.vue',
-  '/settings/logging/local': 'views/logging/LocalView.vue',
-  '/settings/logging/remote': 'views/logging/RemoteView.vue',
-  '/settings/logging/statistics': 'views/logging/StatisticsView.vue',
+  '/settings/hardware/tunables': 'tunables/views/TunablesView.vue',
+  '/settings/logging/local': 'logging/views/LocalView.vue',
+  '/settings/logging/remote': 'logging/views/RemoteView.vue',
+  '/settings/logging/statistics': 'logging/views/StatisticsView.vue',
   '/settings/high-availability/status': 'views/high-availability/StatusView.vue',
   '/settings/high-availability/configuration': 'views/high-availability/ConfigurationView.vue',
   '/settings/users/users': 'users/views/UsersView.vue',
@@ -200,7 +200,7 @@ const viewFiles = {
   '/settings/backup/backups': 'views/backup/BackupsView.vue',
   '/settings/backup/history': 'views/backup/HistoryView.vue',
   '/settings/backup/snapshots': 'views/backup/SnapshotsView.vue',
-  '/settings/scheduled-tasks': 'views/scheduled-tasks/ScheduledTasksView.vue',
+  '/settings/scheduled-tasks': 'scheduled-tasks/views/ScheduledTasksView.vue',
   '/settings/activity/processes': 'views/activity/ProcessesView.vue',
   '/settings/activity/statistics': 'views/activity/StatisticsView.vue',
   '/settings/crash-reports': 'views/crash-reports/CrashReportsView.vue',
@@ -216,11 +216,11 @@ const contextFiles = {
  * a form of its own.
  */
 const drawerFiles = {
-  '/settings/hardware/tunables/create': 'components/hardware/TunableDetail.vue',
-  '/settings/hardware/tunables/edit/:id': 'components/hardware/TunableDetail.vue',
-  '/settings/logging/remote/create': 'components/logging/DestinationDetail.vue',
-  '/settings/logging/remote/edit/:id': 'components/logging/DestinationDetail.vue',
-  '/settings/logging/statistics/edit/:id': 'components/logging/StatisticsDetail.vue',
+  '/settings/hardware/tunables/create': 'tunables/components/TunableDetail.vue',
+  '/settings/hardware/tunables/edit/:id': 'tunables/components/TunableDetail.vue',
+  '/settings/logging/remote/create': 'logging/components/DestinationDetail.vue',
+  '/settings/logging/remote/edit/:id': 'logging/components/DestinationDetail.vue',
+  '/settings/logging/statistics/edit/:id': 'logging/components/StatisticsDetail.vue',
   '/settings/high-availability/status/edit/:id': 'components/high-availability/ServiceDetail.vue',
   '/settings/users/users/create': 'users/components/UserDetail.vue',
   '/settings/users/users/edit/:id': 'users/components/UserDetail.vue',
@@ -240,8 +240,8 @@ const drawerFiles = {
   '/settings/backup/history/edit/:id': 'components/backup/BackupDetail.vue',
   '/settings/backup/snapshots/create': 'components/backup/SnapshotDetail.vue',
   '/settings/backup/snapshots/edit/:id': 'components/backup/SnapshotDetail.vue',
-  '/settings/scheduled-tasks/create': 'components/scheduled-tasks/JobDetail.vue',
-  '/settings/scheduled-tasks/edit/:id': 'components/scheduled-tasks/JobDetail.vue',
+  '/settings/scheduled-tasks/create': 'scheduled-tasks/components/JobDetail.vue',
+  '/settings/scheduled-tasks/edit/:id': 'scheduled-tasks/components/JobDetail.vue',
   '/settings/activity/processes/edit/:id': 'components/activity/ThreadDetail.vue',
   '/settings/activity/statistics/edit/:id': 'components/activity/MemoryTypeDetail.vue',
 }
@@ -298,6 +298,9 @@ const files = import.meta.glob<{ default: unknown }>([
   '../components/**/*.vue',
   '../users/**/*.vue',
   '../certificates/**/*.vue',
+  '../logging/**/*.vue',
+  '../scheduled-tasks/**/*.vue',
+  '../tunables/**/*.vue',
 ])
 
 /** The component a lazy loader (of a route, or of a file) resolves to. */
