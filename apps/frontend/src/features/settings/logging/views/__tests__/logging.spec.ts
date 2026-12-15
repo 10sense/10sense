@@ -211,7 +211,7 @@ describe('Logging / Local', () => {
     async () => {
       await open(loggingLocal)
       await ask('Reset log files')
-      expect(document.body.textContent).toContain('This will erase all local log data.')
+      expect(document.body.textContent).toContain('This erases all local log data.')
       expect(posts()).toEqual([])
       await answer('Reset')
       expect(posts()).toEqual(['/syslog/service/reset'])

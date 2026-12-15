@@ -151,7 +151,7 @@ describe('editorSlice', () => {
     await editor.save({ name: 'new' })
     expect(emit).toHaveBeenLastCalledWith('notify', {
       severity: 'success',
-      message: rendersAs('Route "new" created. Apply to activate.'),
+      message: rendersAs('Route "new" created. Apply changes to activate.'),
     })
 
     const more = makeEditor(async () => ({ result: 'saved' }), {
@@ -165,7 +165,7 @@ describe('editorSlice', () => {
     expect(emit).toHaveBeenLastCalledWith('notify', {
       severity: 'success',
       message: rendersAs(
-        'Gateway group "old" saved without x, which are disabled or no longer exist. Apply to activate.'
+        'Gateway group "old" saved without x, which are disabled or no longer exist. Apply changes to activate.'
       ),
     })
   })
@@ -585,7 +585,7 @@ describe('notifyBatch', () => {
     notifyBatch({ ...batch, verb: 'disabled', changed: ['a', 'b'] })
     expect(messages()).toEqual([
       { severity: 'success', message: rendersAs('Gateway 10.0.0.0/24 removed.') },
-      { severity: 'success', message: rendersAs('2 gateways disabled. Apply to activate.') },
+      { severity: 'success', message: rendersAs('2 gateways disabled. Apply changes to activate.') },
     ])
   })
 
@@ -603,7 +603,7 @@ describe('notifyBatch', () => {
     expect(messages()).toEqual([
       { severity: 'info', message: rendersAs('a was already disabled.') },
       { severity: 'info', message: rendersAs('2 gateways were already enabled.') },
-      { severity: 'success', message: rendersAs('Gateway c enabled. Apply to activate.') },
+      { severity: 'success', message: rendersAs('Gateway c enabled. Apply changes to activate.') },
     ])
   })
 })

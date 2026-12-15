@@ -6890,7 +6890,7 @@
         },
         "factory": {
           "confirm_word": "RESET",
-          "description": "Installs the default configuration (the admin user name and password are reset, LAN serves DHCP, WAN obtains its address by DHCP) and then shuts the firewall down.",
+          "description": "Installs the default configuration (LAN serves DHCP, WAN obtains its address by DHCP) and then shuts the firewall down.",
           "effect": "The configuration, its backups and the logs of this firewall are deleted, the defaults are installed and the firewall shuts down. Afterwards the admin user name and password are reset, and the firewall has to be switched on again by hand. This cannot be undone.",
           "label": "Reset to factory defaults",
           "lan_address": "The LAN IP address will be reset to {ip}.",
@@ -6917,22 +6917,22 @@
               "label": "Restore areas"
             },
             "encrypted": {
-              "label": "Configuration file is encrypted."
+              "label": "Configuration file is encrypted"
             },
             "file": {
               "label": "Configuration file"
             },
             "flush_history": {
-              "label": "Flush (full) local configuration history."
+              "label": "Flush (full) local configuration history"
             },
             "keep_console": {
-              "label": "Exclude console settings from import."
+              "label": "Exclude console settings from import"
             },
             "password": {
               "label": "Password"
             },
             "reboot": {
-              "label": "Reboot after a successful restore."
+              "label": "Reboot after a successful restore"
             }
           },
           "label": "Choose file and restore",
@@ -7025,7 +7025,7 @@
         },
         "remove": {
           "label": "Remove this backup",
-          "message": "This action is not reversible.",
+          "message": "This cannot be undone.",
           "title": "Remove the backup of {time, date, ::yMMMdjm}?"
         },
         "revert": {
@@ -7104,7 +7104,7 @@
         "remove": {
           "active_notice": "The active snapshot cannot be removed.",
           "label": "Remove snapshot",
-          "message": "This action is not reversible.",
+          "message": "This cannot be undone.",
           "title": "Remove \"{name}\"?"
         },
         "sections": {
@@ -7223,7 +7223,7 @@
         "remove": {
           "in_use": "This authority is in use and cannot be removed.",
           "label": "Remove authority",
-          "message": "This action is not reversible.",
+          "message": "This cannot be undone.",
           "title": "Remove \"{name}\"?"
         },
         "sections": {
@@ -7386,7 +7386,7 @@
         "remove": {
           "in_use": "This certificate is in use and cannot be removed.",
           "label": "Remove certificate",
-          "message": "This action is not reversible.",
+          "message": "This cannot be undone.",
           "title": "Remove \"{name}\"?"
         },
         "sections": {
@@ -7484,7 +7484,7 @@
         "open_authorities": "Open Authorities",
         "remove": {
           "label": "Remove revocation list",
-          "message": "Clients that check this list will no longer learn about revoked certificates. This action is not reversible.",
+          "message": "Clients that check this list will no longer learn about revoked certificates. This cannot be undone.",
           "title": "Remove the revocation list of \"{name}\"?"
         },
         "revoked": {
@@ -7570,7 +7570,7 @@
       "errors": {
         "dismiss": "Could not dismiss the crash report.",
         "load": "Could not load the crash report.",
-        "submit": "Could not send the crash report."
+        "submit": "Could not submit the crash report."
       },
       "fields": {
         "description": {
@@ -7799,13 +7799,13 @@
           }
         },
         "notify": {
-          "created": "Tunable \"{name}\" created. Apply to activate.",
-          "removed": "Tunable \"{name}\" removed. Apply to activate.",
-          "saved": "Tunable \"{name}\" saved. Apply to activate."
+          "created": "Tunable \"{name}\" created. Apply changes to activate.",
+          "removed": "Tunable \"{name}\" removed. Apply changes to activate.",
+          "saved": "Tunable \"{name}\" saved. Apply changes to activate."
         },
         "remove": {
           "label": "Remove tunable",
-          "message": "A runtime tunable with a system default returns to it after Apply changes. Any other tunable keeps its current value until the firewall restarts. This action is not reversible.",
+          "message": "A runtime tunable with a system default returns to it after Apply changes. Any other tunable keeps its current value until the firewall restarts. This cannot be undone.",
           "title": "Remove \"{name}\"?"
         },
         "sections": {
@@ -7917,7 +7917,7 @@
           "load": "Could not load the services of the backup firewall.",
           "load_versions": "Could not load the versions of the backup firewall.",
           "no_answer": "The answer of the backup firewall did not arrive, so it is not known whether the action worked.",
-          "no_peer_answer": "The backup firewall did not answer.",
+          "no_peer_answer": "The backup firewall could not be reached.",
           "restart": "Could not synchronize and restart {service} on the backup firewall.",
           "restart_all": "Could not synchronize and restart the services on the backup firewall.",
           "start": "Could not start {service} on the backup firewall.",
@@ -7953,7 +7953,7 @@
           "stopped": "Stopped"
         },
         "title_one": "Service",
-        "unreachable": "The backup firewall is not accessible (check user credentials).",
+        "unreachable": "The backup firewall could not be reached (check user credentials).",
         "versions": {
           "base": "Base",
           "differs": "The backup firewall runs a different version. Update it before you use the actions below, to avoid breakage.",
@@ -8001,7 +8001,7 @@
           "done": "The log files were reset.",
           "failed": "Could not reset the log files.",
           "label": "Reset log files",
-          "message": "Do you really want to reset the log files? This will erase all local log data.",
+          "message": "This erases all local log data.",
           "proceed": "Reset",
           "title": "Reset log files?"
         },
@@ -8072,13 +8072,13 @@
         },
         "notify": {
           "applied": "Destination changes applied.",
-          "created": "Destination \"{name}\" added. Apply to activate.",
-          "removed": "Destination \"{name}\" removed. Apply to activate.",
-          "saved": "Destination \"{name}\" saved. Apply to activate."
+          "created": "Destination \"{name}\" added. Apply changes to activate.",
+          "removed": "Destination \"{name}\" removed. Apply changes to activate.",
+          "saved": "Destination \"{name}\" saved. Apply changes to activate."
         },
         "remove": {
           "label": "Remove destination",
-          "message": "Logs stop going to this destination after Apply changes. This action is not reversible.",
+          "message": "Logs stop going to this destination after Apply changes. This cannot be undone.",
           "title": "Remove \"{name}\"?"
         },
         "sections": {
@@ -8379,14 +8379,14 @@
         }
       },
       "notify": {
-        "created": "Job \"{name}\" created. Apply to activate.",
-        "removed": "Job \"{name}\" removed. Apply to activate.",
-        "saved": "Job \"{name}\" saved. Apply to activate."
+        "created": "Job \"{name}\" created. Apply changes to activate.",
+        "removed": "Job \"{name}\" removed. Apply changes to activate.",
+        "saved": "Job \"{name}\" saved. Apply changes to activate."
       },
       "read_only": "This job belongs to {origin}. Change it there; it cannot be edited or removed here.",
       "remove": {
         "label": "Remove job",
-        "message": "The job stops running after Apply changes. This action is not reversible.",
+        "message": "The job stops running after Apply changes. This cannot be undone.",
         "title": "Remove \"{name}\"?"
       },
       "sections": {
@@ -8622,7 +8622,7 @@
           "message": "Check for updates to view available plugins."
         },
         "remove_confirm": {
-          "message": "Do you really want to remove this plugin? It is uninstalled in a firmware job. Packages that depend on it, and packages that nothing needs any more, are removed too.",
+          "message": "The plugin is uninstalled in a firmware job. Packages that depend on it, and packages that nothing needs any more, are removed too.",
           "title": "Uninstall {name}?"
         },
         "states": {
@@ -8855,7 +8855,7 @@
         },
         "remove": {
           "label": "Remove group",
-          "message": "Its members lose the privileges they have through it. This action is not reversible.",
+          "message": "Its members lose the privileges they have through it. This cannot be undone.",
           "system": "This group is defined by the system and cannot be removed.",
           "title": "Remove \"{name}\"?"
         },
@@ -8948,7 +8948,7 @@
           },
           "remove": {
             "button": "Remove API key",
-            "message": "Scripts and tools that use it can no longer reach the firewall. This action is not reversible.",
+            "message": "Scripts and tools that use it can no longer reach the firewall. This cannot be undone.",
             "title": "Remove this API key?"
           },
           "title": "API keys"
@@ -9042,7 +9042,7 @@
         },
         "remove": {
           "button": "Remove user",
-          "message": "Removing a user whose account or API key you are using locks you out. This action is not reversible.",
+          "message": "Removing a user whose account or API key you are using locks you out. This cannot be undone.",
           "system": "This user is defined by the system and cannot be removed.",
           "title": "Remove \"{name}\"?"
         },

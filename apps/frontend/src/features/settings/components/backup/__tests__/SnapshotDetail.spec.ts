@@ -143,7 +143,7 @@ describe('SnapshotDetail: a snapshot that is not active', () => {
     const router = await openDrawer(`${list}/edit/u2`)
     await ask('Remove snapshot')
     expect(document.body.textContent).toContain('Remove "before-upgrade"?')
-    expect(document.body.textContent).toContain('This action is not reversible.')
+    expect(document.body.textContent).toContain('This cannot be undone.')
     expect(postJson).not.toHaveBeenCalled()
 
     button('Proceed').click()

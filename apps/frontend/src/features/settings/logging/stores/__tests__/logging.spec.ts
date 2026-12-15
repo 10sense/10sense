@@ -576,7 +576,7 @@ describe('syslog destinations', () => {
     })
     expect(toast).toHaveBeenCalledWith('notify', {
       severity: 'success',
-      message: rendersAs('Destination "192.0.2.20" added. Apply to activate.'),
+      message: rendersAs('Destination "192.0.2.20" added. Apply changes to activate.'),
     })
   })
 

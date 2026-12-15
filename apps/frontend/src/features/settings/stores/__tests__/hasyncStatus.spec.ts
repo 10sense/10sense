@@ -330,7 +330,7 @@ describe('hasync status: actions', () => {
     expect(await act(store, { action: 'stop', service: service('unbound') })).toBe(false)
     expect(store.act.error).toEqual(
       rendersAs(
-        'Could not stop Unbound DNS on the backup firewall. The backup firewall did not answer.'
+        'Could not stop Unbound DNS on the backup firewall. The backup firewall could not be reached.'
       )
     )
     expect(toasts).toEqual([])

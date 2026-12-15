@@ -184,7 +184,7 @@ describe('routing store: gateways', () => {
     expect(ok).toBe(true)
     expect(bus.emit).toHaveBeenCalledWith('notify', {
       severity: 'success',
-      message: rendersAs('Gateway "WAN_GW" saved. Apply to activate.'),
+      message: rendersAs('Gateway "WAN_GW" saved. Apply changes to activate.'),
     })
     expect(postJson).toHaveBeenCalledWith(
       '/routing/settings/set_gateway/{uuid}',
@@ -224,7 +224,7 @@ describe('routing store: gateways', () => {
     expect(ok).toBe(true)
     expect(bus.emit).toHaveBeenCalledWith('notify', {
       severity: 'success',
-      message: rendersAs('Gateway "NEW_GW" created. Apply to activate.'),
+      message: rendersAs('Gateway "NEW_GW" created. Apply changes to activate.'),
     })
     expect(postJson).toHaveBeenCalledWith('/routing/settings/add_gateway', {
       gateway_item: expect.objectContaining({ name: 'NEW_GW', interface: 'wan' }),
@@ -413,7 +413,7 @@ describe('routing store: gateways', () => {
       // The list was never loaded, so the id stands in for the name.
       expect(bus.emit).toHaveBeenCalledExactlyOnceWith('notify', {
         severity: 'success',
-        message: rendersAs(`Gateway ${UUID} disabled. Apply to activate.`),
+        message: rendersAs(`Gateway ${UUID} disabled. Apply changes to activate.`),
       })
     })
 

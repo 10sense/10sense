@@ -290,7 +290,7 @@ describe('UserApiKeys', () => {
       await ask(1)
       expect(document.body.textContent).toContain('Remove this API key?')
       expect(document.body.textContent).toContain(
-        'Scripts and tools that use it can no longer reach the firewall. This action is not reversible.'
+        'Scripts and tools that use it can no longer reach the firewall. This cannot be undone.'
       )
       expect(postJson).not.toHaveBeenCalled()
       rows = [aliceKey]
