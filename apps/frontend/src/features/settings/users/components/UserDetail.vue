@@ -36,6 +36,8 @@ const form = useRecordForm({
   closeTo: settingsPaths.usersUsers,
   idPrefix: 'user',
   textBase: 'settings.users.users',
+  // A rejected name or password may be about the shell or the scrambled one.
+  dependsOn: { name: ['shell'], password: ['scrambled_password'] },
 })
 
 /** The name as saved, not as edited. */
@@ -52,6 +54,14 @@ const tabs = computed(() => [
   ...(props.id ? [{ id: 'api', title: t('settings.users.users.drawer_tabs.api') }] : []),
 ])
 
+/** The tabs with a message at one of their fields, which the open tab hides. */
+const invalidTabs = computed(() => {
+  const keys = Object.keys(form.errors)
+  const tabOf = (key: string) =>
+    key === 'otp_seed' ? 'otp' : key === 'authorizedkeys' ? 'ssh' : 'basic'
+  return [...new Set(keys.map(tabOf))]
+})
+
 function remove(id: string) {
   void form.closeAfter(() => removal.run(id, name.value))
 }
@@ -65,6 +75,7 @@ function remove(id: string) {
     <DrawerTabs
       id-prefix="user"
       :tabs="tabs"
+      :invalid="invalidTabs"
     >
       <template #basic>
         <FormCard :title="text.section('user')">
@@ -106,7 +117,11 @@ function remove(id: string) {
           :disabled="isSystem"
           @confirm="remove(id)"
         >
-          <template v-if="isSystem">{{ $t('settings.users.users.remove.system') }}</template>
+          <template
+            v-if="isSystem"
+            #default
+            >{{ $t('settings.users.users.remove.system') }}</template
+          >
         </RecordRemoval>
       </template>
 

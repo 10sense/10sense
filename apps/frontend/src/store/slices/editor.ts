@@ -61,6 +61,12 @@ export interface EditorOptions<Form, Detail> {
   notify: { created: ParseKeys; saved: ParseKeys }
   /** Model path prefix of the validation keys. */
   prefix: string
+  /**
+   * Keys of the form that are shown but not edited. A message on one has no
+   * control to show at, and nothing the user can fix: it goes to the general
+   * error of a save, and a live check ignores it.
+   */
+  readonly?: readonly string[]
   /** Returns the detail or throws. */
   read(id?: string): Promise<Detail>
   /**
@@ -101,6 +107,10 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
 ): EditorSlice<Form, Detail> {
   /** Counts the records opened and closed. */
   let latest = 0
+
+  /** The form without its read-only keys: where a message can show. */
+  const editable = (form: Form): object =>
+    Object.fromEntries(Object.entries(form).filter(([key]) => !options.readonly?.includes(key)))
 
   function reset() {
     latest++
@@ -159,7 +169,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
           const errors = fieldErrors(result, options.prefix)
           // Once the record is closed, no field is there to show its message.
           const { validations, error } = splitRejection(
-            isOpen ? form : {},
+            isOpen ? editable(form) : {},
             options.errors.rejected,
             {
               validations: options.mapErrors ? options.mapErrors(errors) : errors,
@@ -207,7 +217,8 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         // be neither shown nor fixed, yet would keep Save disabled (a new
         // OpenVPN instance's `vpnid`, which add_* numbers). A save still
         // reports it, in the rejected alert.
-        return Object.fromEntries(Object.entries(errors).filter(([key]) => key in form))
+        const known = editable(form)
+        return Object.fromEntries(Object.entries(errors).filter(([key]) => key in known))
       } catch (error) {
         // A firewall without the plugin: stop asking it.
         if (isAxiosError(error) && error.response?.status === 404) delete state.verify

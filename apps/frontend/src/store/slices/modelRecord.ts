@@ -87,6 +87,7 @@ export function modelEditorSlice(
     errors: options.errors,
     notify: options.notify,
     prefix: node,
+    readonly: fields.filter((field) => field.readonly).map((field) => field.key),
     async read(id) {
       const { values, options: choices } = readModel(nodeOf(await options.get(id), node), fields)
       const form = id === undefined && options.initial ? options.initial(values) : values
