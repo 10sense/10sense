@@ -62,7 +62,8 @@ function compose() {
   <SettingsPage
     v-else
     page="crash-reports"
-    :list="{ error: store.loadError, load: store.load }"
+    :error="store.loadError"
+    :retry="store.load"
   >
     <ActionError :action="store.submit" />
     <ActionError :action="store.dismiss" />

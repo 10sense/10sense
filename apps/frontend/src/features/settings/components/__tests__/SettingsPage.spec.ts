@@ -10,6 +10,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsPage from '../SettingsPage.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 
 enableAutoUnmount(afterEach)
@@ -87,6 +88,7 @@ const components = {
   // A generic component is not assignable to Component.
   SettingsPage: SettingsPage as unknown as Component,
   SettingsCard,
+  SettingsForm: SettingsForm as unknown as Component,
   TextField,
   MultiSelectField: MultiSelectField as Component,
   ConfirmingButton,
@@ -102,14 +104,16 @@ function mountTemplate(template: string, bindings: Record<string, unknown> = {})
 
 async function mountForm(slice = newSlice()) {
   const wrapper = mountTemplate(
-    `<SettingsPage page="logging" :form="slice" id-prefix="log" :field-label="label">
-      <template #form="{ form, options, errors }">
-        <SettingsCard title="Local">
-          <MultiSelectField id="log-levels" v-model="form.levels" label="Levels" help="Which."
-            :options="options.levels.map((value) => ({ value, label: value }))" :error="errors.levels" />
-          <TextField id="log-files" v-model="form.files" label="Preserved files" :error="errors.files" />
-        </SettingsCard>
-      </template>
+    `<SettingsPage page="logging" :error="slice.loadError" :retry="slice.load">
+      <SettingsForm :form="slice" id-prefix="log" :field-label="label">
+        <template #default="{ form, options, errors }">
+          <SettingsCard title="Local">
+            <MultiSelectField id="log-levels" v-model="form.levels" label="Levels" help="Which."
+              :options="options.levels.map((value) => ({ value, label: value }))" :error="errors.levels" />
+            <TextField id="log-files" v-model="form.files" label="Preserved files" :error="errors.files" />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
     </SettingsPage>`,
     { slice, label: (field: string) => labels[field] ?? field }
   )
@@ -171,8 +175,9 @@ describe('SettingsPage frame', () => {
   })
 })
 
-describe('SettingsPage list tab', () => {
-  const template = `<SettingsPage page="logging" :list="list" :apply="apply">Rows</SettingsPage>`
+describe('SettingsPage list and apply', () => {
+  const template = `<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`
+  const listTemplate = `<SettingsPage page="logging" :error="list.error" :retry="list.load">Rows</SettingsPage>`
   const newApply = (run: () => Promise<unknown>) =>
     applySlice({ applied: 'common.apply', id: 'test', run })
 
@@ -180,7 +185,7 @@ describe('SettingsPage list tab', () => {
     const fetch = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([])
     const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
     await list.load()
-    mountTemplate(template, { list })
+    mountTemplate(listTemplate, { list })
     expect(button('Retry')!.closest('[role=alert]')?.textContent).toContain(
       'Could not load the rows.'
     )

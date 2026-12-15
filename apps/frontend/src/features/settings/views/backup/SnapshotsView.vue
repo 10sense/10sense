@@ -31,7 +31,8 @@ const notice = computed(() =>
 <template>
   <SettingsPage
     page="backup"
-    :list="store.list"
+    :error="store.list.error"
+    :retry="store.list.load"
   >
     <template
       v-if="store.supported"

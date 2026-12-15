@@ -16,7 +16,8 @@ onMounted(() => void store.list.load())
 <template>
   <SettingsPage
     page="hardware"
-    :list="store.list"
+    :error="store.list.error"
+    :retry="store.list.load"
     :apply="store.apply"
   >
     <template #actions>

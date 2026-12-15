@@ -25,7 +25,8 @@ const summary = computed(() => store.summary.join('\n'))
 <template>
   <SettingsPage
     page="activity"
-    :list="list"
+    :error="list.error"
+    :retry="list.load"
   >
     <template #actions>
       <RefreshButton

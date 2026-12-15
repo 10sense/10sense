@@ -50,7 +50,8 @@ function restartAll() {
 <template>
   <SettingsPage
     page="high-availability"
-    :list="loadState"
+    :error="loadState.error"
+    :retry="loadState.load"
   >
     <template #actions>
       <ConfirmingButton

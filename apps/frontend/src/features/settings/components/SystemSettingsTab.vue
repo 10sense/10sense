@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 import type { SettingsPageId } from '../pages'
 import type { SystemTab } from '../stores/system/tab'
+import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPage from './SettingsPage.vue'
 
 /**
@@ -39,16 +40,21 @@ onMounted(() => void props.tab.settings.load())
   <SettingsPage
     v-else
     :page="page"
-    :form="tab.settings"
-    :id-prefix="idPrefix"
-    :field-label="fieldLabel"
+    :error="tab.settings.loadError"
+    :retry="tab.settings.load"
   >
-    <template #form="{ form, options, errors }">
-      <slot
-        :form="form"
-        :options="options"
-        :errors="errors"
-      />
-    </template>
+    <SettingsForm
+      :form="tab.settings"
+      :id-prefix="idPrefix"
+      :field-label="fieldLabel"
+    >
+      <template #default="{ form, options, errors }">
+        <slot
+          :form="form"
+          :options="options"
+          :errors="errors"
+        />
+      </template>
+    </SettingsForm>
   </SettingsPage>
 </template>

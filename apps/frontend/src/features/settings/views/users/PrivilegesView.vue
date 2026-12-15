@@ -29,7 +29,8 @@ onMounted(() => void list.load())
 <template>
   <SettingsPage
     page="users"
-    :list="list"
+    :error="list.error"
+    :retry="list.load"
   >
     <ListTable
       :caption="$t('settings.users.privileges.caption')"
