@@ -1,19 +1,15 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, editorSlice, listSlice } from '@/store/slices'
+import { schemaFields } from '@/lib/modelSchema'
+import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import {
-  optionsOf,
-  SaveResultSchema,
-  selectedListOf,
-  selectedOf,
-  type Option,
-} from '@shared/zod/common.dto'
+import { SaveResultSchema, selectedOf } from '@shared/zod/common.dto'
 import {
   DestinationItemSchema,
   DestinationSearchSchema,
   type DestinationSearchRow,
 } from '@shared/zod/settings/logging/destinations.dto'
+import { destinationModel } from '../models'
 import { useSyslogServiceStore } from './service'
 
 // Upstream notes:
@@ -30,33 +26,6 @@ export interface Destination {
   port: string
 }
 
-/** The fields of the drawer, and no others: see `editorSlice`. */
-export interface DestinationForm {
-  enabled: boolean
-  transport: string
-  hostname: string
-  port: string
-  /** '' for none. */
-  certificate: string
-  rfc5424: boolean
-  /** Absent when the firewall's release does not have it. */
-  suppress?: boolean
-  description: string
-  /** What to send; everything when empty. */
-  program: string[]
-  level: string[]
-  facility: string[]
-}
-
-type OptionField = 'transport' | 'certificate' | 'program' | 'level' | 'facility'
-
-export interface DestinationDetail {
-  /** null for a new one. */
-  id: string | null
-  form: DestinationForm
-  options: Record<OptionField, Option[]>
-}
-
 /** How a destination is named: its description is optional. */
 export function destinationLabel({
   description,
@@ -70,53 +39,25 @@ function toDestination(row: DestinationSearchRow): Destination {
   return { id, description, transport: row['%transport'] ?? row.transport, hostname, port }
 }
 
-async function readDestination(id?: string): Promise<DestinationDetail> {
-  const { destination } = DestinationItemSchema.parse(
+/**
+ * `get_destination`; for a new one, with the first transport chosen: the
+ * model's default, "udp", is not one of its options.
+ */
+async function readDestination(id?: string) {
+  const response = DestinationItemSchema.parse(
     id
       ? await getJson('/syslog/settings/get_destination/{uuid}', { uuid: id })
       : await getJson('/syslog/settings/get_destination')
   )
-  const { hostname, port, description } = destination
-  const options = {
-    transport: optionsOf(destination.transport),
-    certificate: optionsOf(destination.certificate),
-    program: optionsOf(destination.program),
-    level: optionsOf(destination.level),
-    facility: optionsOf(destination.facility),
-  }
-  const newTransport = id ? '' : (options.transport[0]?.value ?? '')
+  if (id) return response
+  const { transport } = response.destination
+  const [first] = Object.entries(transport)
+  if (!first || selectedOf(transport)) return response
   return {
-    id: id ?? null,
-    form: {
-      enabled: destination.enabled === '1',
-      transport: selectedOf(destination.transport) || newTransport,
-      hostname,
-      port,
-      certificate: selectedOf(destination.certificate),
-      rfc5424: destination.rfc5424 === '1',
-      // No key at all when it is absent: the keys are the fields that the drawer shows.
-      ...(destination.suppress !== undefined && { suppress: destination.suppress === '1' }),
-      description,
-      program: selectedListOf(destination.program),
-      level: selectedListOf(destination.level),
-      facility: selectedListOf(destination.facility),
+    destination: {
+      ...response.destination,
+      transport: { ...transport, [first[0]]: { ...first[1], selected: 1 } },
     },
-    options,
-  }
-}
-
-function toWire(form: DestinationForm, options: DestinationDetail['options']) {
-  const { enabled, rfc5424, suppress, program, level, facility, ...texts } = form
-  return {
-    ...texts,
-    enabled: enabled ? '1' : '0',
-    rfc5424: rfc5424 ? '1' : '0',
-    ...(suppress !== undefined && { suppress: suppress ? '1' : '0' }),
-    // Without options, configd could not list the applications: what is chosen is unknown, and ''
-    // would choose all of them.
-    ...(options.program.length > 0 && { program: program.join(',') }),
-    level: level.join(','),
-    facility: facility.join(','),
   }
 }
 
@@ -139,7 +80,23 @@ export const useSyslogDestinationsStore = defineStore('settings/logging/destinat
     await list.load()
   }
 
-  const editor = editorSlice<DestinationForm, DestinationDetail>({
+  const editor = modelEditorSlice({
+    fields: schemaFields(destinationModel),
+    verify: modelCheck({
+      module: 'syslog',
+      controller: 'settings',
+      path: 'destinations.destination',
+    }),
+    node: 'destination',
+    get: readDestination,
+    set(id, body, _form, _saved, choices) {
+      // Without options, configd could not list the applications: what is chosen is unknown, and ''
+      // would choose all of them.
+      if (!choices?.program?.length) delete (body.destination as Record<string, unknown>).program
+      return id
+        ? postJson('/syslog/settings/set_destination/{uuid}', body, { uuid: id })
+        : postJson('/syslog/settings/add_destination', body)
+    },
     errors: {
       load: msg('settings.logging.remote.errors.load_one'),
       save: msg('settings.logging.remote.errors.save'),
@@ -149,15 +106,11 @@ export const useSyslogDestinationsStore = defineStore('settings/logging/destinat
       created: 'settings.logging.remote.notify.created',
       saved: 'settings.logging.remote.notify.saved',
     },
-    prefix: 'destination',
-    read: readDestination,
-    write({ id, options }, form) {
-      const body = { destination: toWire(form, options) }
-      return id
-        ? postJson('/syslog/settings/set_destination/{uuid}', body, { uuid: id })
-        : postJson('/syslog/settings/add_destination', body)
-    },
-    describe: destinationLabel,
+    describe: (form) =>
+      destinationLabel({
+        description: String(form.description ?? ''),
+        hostname: String(form.hostname ?? ''),
+      }),
     onSaved: changed,
   })
 

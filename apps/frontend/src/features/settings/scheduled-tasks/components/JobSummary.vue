@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { JobForm } from '../stores/jobs'
+import type { ModelForm } from '@/lib/modelSchema'
+import type { jobModel } from '../models'
 import InfoList from '../../components/common/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 /** The cards of a job that another module created: its values as text. */
 defineProps<{
-  job: JobForm
-  /** Name of the module. */
-  origin: string
+  job: ModelForm<typeof jobModel>
   /** The command as the user knows it. */
   command: string
 }>()
@@ -21,7 +20,7 @@ const text = useFieldText('settings.scheduled_tasks')
   <SettingsCard :title="$t('settings.scheduled_tasks.sections.job')">
     <template #notice>
       <Notice variant="secondary">
-        {{ $t('settings.scheduled_tasks.read_only', { origin }) }}
+        {{ $t('settings.scheduled_tasks.read_only', { origin: job.origin }) }}
       </Notice>
     </template>
     <template #info>

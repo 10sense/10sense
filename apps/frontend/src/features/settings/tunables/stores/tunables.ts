@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, applySlice, editorSlice, listSlice } from '@/store/slices'
+import { schemaFields } from '@/lib/modelSchema'
+import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
-import { TunableItemSchema, TunableSearchSchema } from '@shared/zod/settings/hardware/tunables.dto'
+import { TunableSearchSchema } from '@shared/zod/settings/hardware/tunables.dto'
+import { tunableModel } from '../models'
 
 export interface Tunable {
   id: string
@@ -15,31 +17,15 @@ export interface Tunable {
   isSystemDefault: boolean
 }
 
-/** The fields of the drawer, and no others: see `editorSlice`. */
-export interface TunableForm {
-  tunable: string
-  value: string
-  descr: string
-}
-
 /** How a tunable is set. */
 export type TunableType = 'runtime' | 'boot_time' | 'read_only' | 'environment'
 
-export interface TunableDetail {
-  /** null for a new one. */
-  id: string | null
-  /** Not in the configuration: saving it adds an entry, and there is none to remove. */
-  isSystemDefault: boolean
-  type: TunableType
-  defaultValue: string
-  form: TunableForm
-}
-
 /**
  * The id of a system default is the MD5 hash of its name (upstream's
- * TunableField), that of an entry of the configuration a UUID.
+ * TunableField), that of an entry of the configuration a UUID. Saving a
+ * system default adds an entry, and there is none to remove.
  */
-const isSystemDefault = (id: string) => /^[0-9a-f]{32}$/.test(id)
+export const isSystemDefault = (id: string) => /^[0-9a-f]{32}$/.test(id)
 
 // Upstream's page expects "y" for a read-only tunable, but sysctl.py says "r": it
 // shows those as "environment" (upstream bug).
@@ -48,6 +34,9 @@ const types: Record<string, TunableType | undefined> = {
   t: 'boot_time',
   r: 'read_only',
 }
+
+/** The way a tunable is set, from the `type` the firewall gives. */
+export const typeOf = (type: string): TunableType => types[type] ?? 'environment'
 
 /** Tunables (OPNsense\Core\Api\TunablesController). */
 export const useTunablesStore = defineStore('settings/tunables', () => {
@@ -84,7 +73,18 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
     await list.load()
   }
 
-  const editor = editorSlice<TunableForm, TunableDetail>({
+  const editor = modelEditorSlice({
+    fields: schemaFields(tunableModel),
+    verify: modelCheck({ module: 'core', controller: 'tunables', path: 'item' }),
+    node: 'sysctl',
+    get: (id) =>
+      id
+        ? getJson('/core/tunables/get_item/{uuid}', { uuid: id })
+        : getJson('/core/tunables/get_item'),
+    set: (id, body) =>
+      id
+        ? postJson('/core/tunables/set_item/{uuid}', body, { uuid: id })
+        : postJson('/core/tunables/add_item', body),
     errors: {
       load: msg('settings.hardware.tunables.errors.load_one'),
       save: msg('settings.hardware.tunables.errors.save'),
@@ -94,26 +94,7 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
       created: 'settings.hardware.tunables.notify.created',
       saved: 'settings.hardware.tunables.notify.saved',
     },
-    prefix: 'sysctl',
-    async read(id) {
-      const { sysctl } = TunableItemSchema.parse(
-        id
-          ? await getJson('/core/tunables/get_item/{uuid}', { uuid: id })
-          : await getJson('/core/tunables/get_item')
-      )
-      return {
-        id: id ?? null,
-        isSystemDefault: id !== undefined && isSystemDefault(id),
-        type: types[sysctl.type] ?? 'environment',
-        defaultValue: sysctl.default_value,
-        form: { tunable: sysctl.tunable, value: sysctl.value, descr: sysctl.descr },
-      }
-    },
-    write: ({ id }, form) =>
-      id
-        ? postJson('/core/tunables/set_item/{uuid}', { sysctl: form }, { uuid: id })
-        : postJson('/core/tunables/add_item', { sysctl: form }),
-    describe: (form) => form.tunable,
+    describe: (form) => String(form.tunable ?? ''),
     onSaved: changed,
   })
 

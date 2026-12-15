@@ -7807,7 +7807,6 @@
           "title": "Remove \"{name}\"?"
         },
         "sections": {
-          "remove": "Remove",
           "tunable": "Tunable"
         },
         "system_default": "This is a system default. Saving it stores your value as a new entry; there is nothing to remove.",
@@ -8082,7 +8081,6 @@
         },
         "sections": {
           "destination": "Destination",
-          "remove": "Remove",
           "what_to_send": "What to send"
         },
         "title_one": "Destination"
@@ -8343,24 +8341,15 @@
         "command": {
           "help": "Select the command that needs to be executed at given time frame.",
           "label": "Command",
-          "placeholder": "Select a command",
-          "validation": {
-            "required": "Select a command from the list."
-          }
+          "placeholder": "Select a command"
         },
         "days": {
           "help": "Enter the days of the month for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,20,28 or 1-28)",
-          "label": "Day of the month",
-          "validation": {
-            "mask": "Value needs to be between 1 and 31; multiple values, ranges, L (last day of month), steps and asterisk are supported (ex. 1,2,8 or 1-28)."
-          }
+          "label": "Day of the month"
         },
         "description": {
           "help": "Enter a description to explain what this job is intended for.",
-          "label": "Description",
-          "validation": {
-            "length": "Description should be a string between 1 and 255 characters."
-          }
+          "label": "Description"
         },
         "enabled": {
           "help": "Select if job is enabled or not",
@@ -8368,38 +8357,23 @@
         },
         "hours": {
           "help": "Enter the hours for the job to act, can also be a comma-separated list, * (each) or a range (ex. 10,11,12 or 10-12)",
-          "label": "Hours",
-          "validation": {
-            "mask": "Value needs to be between 0 and 23; multiple values, ranges, steps and asterisk are supported (ex. 1,2,8 or 0-8)."
-          }
+          "label": "Hours"
         },
         "minutes": {
           "help": "Enter the minutes for the job to act, can also be a comma-separated list, * (each) or a range (ex. 10,20,30 or 10-30)",
-          "label": "Minutes",
-          "validation": {
-            "mask": "Value needs to be between 0 and 59; multiple values, ranges, steps and asterisk are supported (ex. 1,10,20,30 or 1-30)."
-          }
+          "label": "Minutes"
         },
         "months": {
           "help": "Enter the months for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,2,3 or 1-3)",
-          "label": "Months",
-          "validation": {
-            "mask": "Value needs to be between 1 and 12 or JAN to DEC, multiple values, ranges, steps and asterisk are supported (ex. JAN,2,10 or 3-8)."
-          }
+          "label": "Months"
         },
         "parameters": {
           "help": "Enter parameters for this job if required. Each line represents a parameter that will be quoted including whitespaces. An empty parameter is rendered when followed by a newline character.",
-          "label": "Parameters",
-          "validation": {
-            "length": "Input too long."
-          }
+          "label": "Parameters"
         },
         "weekdays": {
           "help": "Enter the days of the week for the job to act, can also be a comma-separated list, * (each) or a range (ex. 1,2,3 or 1-3)",
-          "label": "Days of the week",
-          "validation": {
-            "mask": "Value needs to be between 0 and 7 (Sunday to Sunday), multiple values, ranges, steps and asterisk are supported (ex. 1,2,4 or 0-4)."
-          }
+          "label": "Days of the week"
         }
       },
       "notify": {

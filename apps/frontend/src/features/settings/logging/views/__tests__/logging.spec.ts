@@ -26,6 +26,8 @@ const { loggingLocal, loggingRemote } = settingsPaths
 const id = searchFixture.rows[0]!.uuid
 const editUrl = `${loggingRemote}/edit/${id}`
 
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+
 let answers: Record<string, unknown>
 let router: Router
 
@@ -47,7 +49,7 @@ beforeEach(() => {
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
   vi.mocked(postJson)
     .mockReset()
-    .mockImplementation(async (path) => answers[path])
+    .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : answers[path]))
 })
 
 /** Opens a page of the app, its drawer included. */
@@ -93,7 +95,13 @@ const description = (element: Element | null | undefined) =>
     .split(' ')
     .map((ref) => textOf(document.getElementById(ref)))
     .join(' ')
-const posts = () => vi.mocked(postJson).mock.calls.map(([path]) => path)
+/** The paths posted to, but the live checks'. */
+const saves = () => vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+const posts = () =>
+  vi
+    .mocked(postJson)
+    .mock.calls.map(([path]) => path)
+    .filter((path) => !isCheck(path))
 
 async function click(element: HTMLElement | undefined) {
   element!.click()
@@ -281,9 +289,12 @@ describe('destination drawer', () => {
   it('shows the destination', async () => {
     await open(editUrl)
     expect(title()).toBe('Central syslog')
-    expect(all('.offcanvas fieldset > legend').map(textOf)).toEqual([
+    expect(all('.offcanvas section > h2').map(textOf)).toEqual([
       'Destination',
       'What to send',
+      'Danger zone',
+    ])
+    expect(all('.offcanvas fieldset > legend').map(textOf)).toEqual([
       'Applications',
       'Levels',
       'Facilities',
@@ -330,26 +341,29 @@ describe('destination drawer', () => {
     await click(checkbox('Levels', 'debug'))
     await openFacilities()
     await click(checkbox('Facilities', 'mail system'))
+    await vi.waitFor(() => expect(button('Save')!.hasAttribute('disabled')).toBe(false))
     await click(button('Save'))
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/syslog/settings/set_destination/{uuid}',
-      {
-        destination: {
-          enabled: '0',
-          transport: 'tls6',
-          hostname: '2001:db8::1',
-          port: '6514',
-          certificate: '5f1e2d3c4b5a6',
-          rfc5424: '1',
-          suppress: '0',
-          description: 'Archive',
-          program: 'unbound',
-          level: 'err,crit,debug',
-          facility: 'mail',
+    expect(saves()).toEqual([
+      [
+        '/syslog/settings/set_destination/{uuid}',
+        {
+          destination: {
+            enabled: '0',
+            transport: 'tls6',
+            hostname: '2001:db8::1',
+            port: '6514',
+            certificate: '5f1e2d3c4b5a6',
+            rfc5424: '1',
+            suppress: '0',
+            description: 'Archive',
+            program: 'unbound',
+            level: 'err,crit,debug',
+            facility: 'mail',
+          },
         },
-      },
-      { uuid: id }
-    )
+        { uuid: id },
+      ],
+    ])
     expect(router.currentRoute.value.path).toBe(loggingRemote)
   })
 
@@ -442,7 +456,7 @@ describe('destination drawer', () => {
         'Logs stop going to this destination after Apply changes.'
       )
       expect(posts()).toEqual([])
-      await answer('Proceed')
+      await answer('Remove destination')
       expect(posts()).toEqual(['/syslog/settings/del_destination/{uuid}'])
       expect(router.currentRoute.value.path).toBe(loggingRemote)
       expect(button('Apply changes')).toBeDefined()
@@ -456,7 +470,7 @@ describe('destination drawer', () => {
       answers['/syslog/settings/del_destination/{uuid}'] = { result: 'not found' }
       await open(editUrl)
       await ask('Remove destination')
-      await answer('Proceed')
+      await answer('Remove destination')
       expect(all('[role=alert]').map(textOf)).toContain('Could not remove "Central syslog".')
       expect(router.currentRoute.value.path).toBe(editUrl)
     },

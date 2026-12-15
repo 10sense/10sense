@@ -453,7 +453,7 @@ describe('catalog coverage', () => {
       ...['runtime', 'boot_time', 'read_only', 'environment'].map((type) =>
         fieldKey(base, 'type', `options.${type}`)
       ),
-      ...['tunable', 'remove'].map((slug) => sectionLegendKey(base, slug)),
+      sectionLegendKey(base, 'tunable'),
     ]
     expect(missing(keys)).toEqual([])
   })
