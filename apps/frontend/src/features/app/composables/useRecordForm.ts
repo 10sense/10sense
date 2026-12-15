@@ -86,11 +86,6 @@ export interface RecordFormOptions<S extends ModelSchema> {
   applies?: {
     [K in Exclude<keyof ModelForm<S>, 'constructor'>]?: (draft: ModelForm<S>) => boolean
   }
-  /**
-   * Per field, other fields its message depends on: changing one of those
-   * hides the message, as changing the field does (see `useFieldErrors`).
-   */
-  dependsOn?: { [K in keyof ModelForm<S> & string]?: (keyof ModelForm<S> & string)[] }
 }
 
 /**
@@ -130,7 +125,6 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
     next: options.next,
     dependsOn: options.dependsOn as Parameters<typeof useRecordDrawer>[0]['dependsOn'],
     skip: skipped,
-    dependsOn: options.dependsOn as Record<string, string[]> | undefined,
   })
   // The editor holds untyped values that `schema` read: typed here, once.
   const draft = record.draft as unknown as Ref<F | null>

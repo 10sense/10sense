@@ -59,6 +59,9 @@ export const useJobsStore = defineStore('settings/jobs', () => {
     await list.load()
   }
 
+  /** The commands that the firewall no longer has, by job: what `readJob` found. */
+  const missing = new Map<string, string>()
+
   /** The command of a job when `get_job` does not tell: the firewall no longer has it. */
   async function findMissingCommand(id: string) {
     return (await search()).find(({ uuid }) => uuid === id)?.command ?? null
@@ -75,18 +78,44 @@ export const useJobsStore = defineStore('settings/jobs', () => {
       await getJson('/cron/settings/get_job/{uuid}', { uuid: id })
     )
     const { job } = response
+    missing.delete(id)
     if (selectedOf(job.command)) return response
     const command = await findMissingCommand(id)
     if (command === null) return response
+    missing.set(id, command)
     const label = i18next.t('settings.scheduled_tasks.command_missing', { command })
     return {
       job: { ...job, command: { [command]: { value: label, selected: 1 }, ...job.command } },
     }
   }
 
+  const check = modelCheck({ module: 'cron', controller: 'settings', path: 'jobs.job' })
+
+  /**
+   * The firewall's check, less its objection to the command that `readJob` found
+   * missing: a save passes with it (see `readJob`), and the check, which looks at
+   * the whole record, must not hold Save back for what a save lets through. Once
+   * another command is chosen, the check speaks for it again.
+   */
+  async function verifyJob(id: string | null, body: Record<string, unknown>) {
+    const answer = await check(id, body)
+    const command = id === null ? undefined : missing.get(id)
+    const posted = (body.job as { command?: string } | undefined)?.command
+    if (command === undefined || posted !== command) return answer
+    const { validations = {} } = answer as { validations?: Record<string, unknown> }
+    const rest = Object.fromEntries(
+      Object.entries(validations).filter(([key]) => key !== 'job.command')
+    )
+    return {
+      ...(answer as object),
+      result: Object.keys(rest).length ? 'failed' : 'ok',
+      validations: rest,
+    }
+  }
+
   const editor = modelEditorSlice({
     fields: schemaFields(jobModel),
-    verify: modelCheck({ module: 'cron', controller: 'settings', path: 'jobs.job' }),
+    verify: verifyJob,
     node: 'job',
     get: readJob,
     set: (id, body) =>

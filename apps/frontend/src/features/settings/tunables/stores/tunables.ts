@@ -73,9 +73,13 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
     await list.load()
   }
 
+  const check = modelCheck({ module: 'core', controller: 'tunables', path: 'item' })
+
   const editor = modelEditorSlice({
     fields: schemaFields(tunableModel),
-    verify: modelCheck({ module: 'core', controller: 'tunables', path: 'item' }),
+    // A system default has a hash for its id, not a uuid: the firewall knows no such
+    // record and would answer nothing. Checked as a new one, which it is when saved.
+    verify: (id, body) => check(id?.includes('-') ? id : null, body),
     node: 'sysctl',
     get: (id) =>
       id
