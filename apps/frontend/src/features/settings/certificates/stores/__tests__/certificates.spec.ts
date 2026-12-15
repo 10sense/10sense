@@ -335,13 +335,35 @@ describe('certificate editor live check', () => {
     })
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
-      { cert: { descr: '' } },
+      { cert: { action: 'import', descr: '' } },
+      { module: 'trust', controller: 'cert', path: 'cert', uuid: webId }
+    )
+  })
+
+  it('checks what a save would post, with the purpose of a certificate that has none', async () => {
+    const item = record()
+    for (const key of Object.keys(item.cert.cert_type)) {
+      ;(item.cert.cert_type as Record<string, { selected: number }>)[key]!.selected = 0
+    }
+    answers['/trust/cert/get/{uuid}'] = item
+    await store.editor.open(webId)
+    await store.editor.verify!({ ...store.editor.detail!.form, descr: 'New' })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { cert: { action: 'import', descr: 'New', cert_type: 'usr_cert' } },
       { module: 'trust', controller: 'cert', path: 'cert', uuid: webId }
     )
   })
 })
 
 describe('certificate creator', () => {
+  it.each([[[]], [{}]])('fails to open when the firewall gives %j to start from', async (empty) => {
+    answers['/trust/cert/get'] = empty
+    await store.creator.open()
+    expect(store.creator.detail).toBeNull()
+    expect(store.creator.loadError).not.toBeNull()
+  })
+
   it('opens with the four methods that upstream offers for a new record', async () => {
     await store.creator.open()
 

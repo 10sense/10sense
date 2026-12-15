@@ -208,7 +208,7 @@ describe('CertificateDetail', () => {
     expect(query('#certificate-descr-error')?.textContent?.trim()).toBe('A value is required.')
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
-      { cert: { descr: '' } },
+      { cert: { action: 'import', descr: '' } },
       { module: 'trust', controller: 'cert', path: 'cert', uuid: id }
     )
     expect(button('Save')!.hasAttribute('disabled')).toBe(true)

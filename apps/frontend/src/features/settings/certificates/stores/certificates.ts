@@ -15,6 +15,7 @@ import {
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { downloadFailure, saveBase64, saveText } from '@/lib/download'
+import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { certificateModel, newCertificateModel } from '../models'
@@ -24,7 +25,7 @@ import {
   descriptionWire,
   type CertificateNewForm,
 } from './certificateWire'
-import { epochOf, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
+import { epochOf, isNode, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
 
 /** What the issuer column says about a row. */
 export type CertificateIssuer =
@@ -57,6 +58,12 @@ const SLOW = { timeout: 120_000 }
 
 /** The files that a certificate drawer saves. */
 export type CertificateFile = 'crt' | 'csr' | 'prv' | 'pkcs12'
+
+/** What the record holds, not what was edited: only the description can be. */
+const recordOf = (saved: ModelValues | undefined) => ({
+  hasCertificate: String(saved?.crt_payload).trim() !== '',
+  certType: String(saved?.cert_type),
+})
 
 /**
  * Certificates (OPNsense\Trust\Api\CertController). Creating, saving, reissuing
@@ -120,11 +127,7 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
       // Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it.
       // Upstream answers as if it had saved, and writes nothing.
       if (!id!.includes('-')) return { result: 'failed' }
-      // What the record holds, not what was edited: only the description can be.
-      const record = {
-        hasCertificate: String(saved?.crt_payload).trim() !== '',
-        certType: String(saved?.cert_type),
-      }
+      const record = recordOf(saved)
       // `manual` does not notice a record that has vanished, and `set` would
       // create it: look first. (A short window remains. `import` needs no look.)
       if (!record.hasCertificate) {
@@ -138,8 +141,12 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
         SLOW
       )
     },
-    // The description is all that is written, and all that there is to check.
-    verify: (id, body) => check(id, body),
+    // What `set` would post: the record's own purpose, which the form does not edit, is
+    // what the firewall checks, and a blank one is replaced as it is when saving.
+    verify: (id, body, saved) =>
+      check(id, {
+        cert: descriptionWire(recordOf(saved), String((body.cert as { descr?: string }).descr)),
+      }),
     errors: {
       load: msg('settings.certificates.certificates.errors.load_one'),
       save: msg('settings.certificates.certificates.errors.save'),
@@ -158,8 +165,10 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
     node: 'cert',
     async get() {
       const answer = (await getJson('/trust/cert/get')) as { cert?: { action?: OptionList } }
+      // An empty answer is a failed load, not a record with nothing in it.
+      if (!isNode(answer.cert)) throw new Error('The firewall gave no certificate to start from.')
       return {
-        cert: { ...answer.cert, action: onlyMethods(answer.cert?.action, certificateMethods) },
+        cert: { ...answer.cert, action: onlyMethods(answer.cert.action, certificateMethods) },
       }
     },
     initial: (form) => ({ ...form, action: isMethod(form.action) ? form.action : 'internal' }),

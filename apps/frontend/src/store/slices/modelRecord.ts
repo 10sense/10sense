@@ -38,8 +38,11 @@ export interface ModelEditorOptions {
     form: ModelValues,
     saved?: ModelValues
   ): Promise<unknown>
-  /** Posts the body `set` would to the firewall's check without saving (see `EditorSlice.verify`). */
-  verify?(id: string | null, body: Record<string, unknown>): Promise<unknown>
+  /**
+   * Posts the body `set` would to the firewall's check without saving (see
+   * `EditorSlice.verify`); `saved` as for `set`.
+   */
+  verify?(id: string | null, body: Record<string, unknown>, saved?: ModelValues): Promise<unknown>
   errors: { load: Message; save: Message; rejected: Message }
   notify: { created: ParseKeys; saved: ParseKeys }
   /** The record's name in the notifications. */
@@ -97,7 +100,8 @@ export function modelEditorSlice(
     write: ({ id, form: saved }, form) =>
       options.set(id, { [node]: writeModel(form, fields) }, form, id === null ? undefined : saved),
     verify: options.verify
-      ? ({ id }, form) => options.verify!(id, { [node]: writeModel(form, fields) })
+      ? ({ id, form: saved }, form) =>
+          options.verify!(id, { [node]: writeModel(form, fields) }, id === null ? undefined : saved)
       : undefined,
     describe: (form) => options.describe(form),
     onSaved: () => options.onSaved(),
