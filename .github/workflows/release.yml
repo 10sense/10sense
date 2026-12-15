@@ -85,24 +85,46 @@ jobs:
         with:
           name: package
           path: dist
-      # The tag is created on the commit this run built. A rerun on that same
-      # commit replaces the assets; a tag on any other commit is an error, so a
-      # version is never silently re-released from different code.
-      - name: Create or update the release
+      # The tag is created on the commit this run built; a tag on any other
+      # commit is an error, so a version is never silently re-released from
+      # different code.
+      #
+      # Release assets are never replaced. The publisher signs only packages
+      # identical to these assets, and pkg builds are not byte-reproducible, so
+      # "Re-run all jobs" (which rebuilds the package) must not swap the asset
+      # for a new build that no longer matches the packages branch. On a rerun
+      # an asset that is already there must be identical; a missing one (an
+      # earlier attempt failed mid-upload) is added.
+      - name: Create the release, or check the existing one
         run: |
           set -eu
           # On a 404, gh still prints the JSON error body to stdout, so the
           # output of a failed call cannot be trusted: discard it on failure.
           # The commits endpoint also peels an annotated tag to its commit.
           tagged=$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha 2>/dev/null) || tagged=
-          if [ -z "$tagged" ]; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
-          elif [ "$tagged" = "$GITHUB_SHA" ]; then
-            gh release upload "$TAG" --clobber dist/*
-          else
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
             echo "::error::$TAG already points at $tagged, not $GITHUB_SHA. Bump the version."
             exit 1
           fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
+            exit 0
+          fi
+          existing=$RUNNER_TEMP/existing
+          mkdir -p "$existing"
+          gh release download "$TAG" -D "$existing"
+          for f in dist/*; do
+            name=$(basename "$f")
+            if [ ! -f "$existing/$name" ]; then
+              gh release upload "$TAG" "$f"
+              echo "$name: uploaded"
+            elif cmp -s "$f" "$existing/$name"; then
+              echo "$name: already on $TAG"
+            else
+              echo "::error::$name on release $TAG differs from the package this run built. A full rerun rebuilds the package; use 'Re-run failed jobs' instead, or bump the version."
+              exit 1
+            fi
+          done
 
   # A separate publisher repo owns the signed pkg catalog and its Pages site.
   # This job replaces that repo's `packages` branch with one commit holding the
