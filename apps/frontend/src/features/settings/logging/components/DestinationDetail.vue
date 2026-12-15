@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
-import RemoveButton from '@/features/app/components/RemoveButton.vue'
-import ActionError from '@/features/app/components/ActionError.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import FormCard from '@/features/app/components/record/FormCard.vue'
+import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { settingsPaths } from '../../paths'
+import { destinationModel } from '../models'
 import { destinationLabel, useSyslogDestinationsStore } from '../stores/destinations'
 
 /**
  * Drawer for one remote destination (upstream's dialogDestination.xml). Without
- * `id` it creates one.
+ * `id` it creates one. The firewall checks it as it is edited, among them that
+ * the address is of the transport's IP version and that TLS has a certificate.
  *
  * Upstream shows the certificate for the TLS transports only; the approved mock
  * always shows it.
@@ -24,12 +24,15 @@ import { destinationLabel, useSyslogDestinationsStore } from '../stores/destinat
 const props = defineProps<{ id?: string }>()
 
 const { t } = useTranslation()
-const text = useFieldText('settings.logging.remote')
 const { editor, removal } = useSyslogDestinationsStore()
-const { draft, errors, save, closeAfter } = useRecordDrawer({
+
+const form = useRecordForm({
+  schema: destinationModel,
   editor,
   id: () => props.id,
   closeTo: settingsPaths.loggingRemote,
+  idPrefix: 'destination',
+  textBase: 'settings.logging.remote',
   // The address must be of the transport's IP version, and TLS needs a certificate.
   dependsOn: {
     transport: ['hostname', 'certificate'],
@@ -39,131 +42,57 @@ const { draft, errors, save, closeAfter } = useRecordDrawer({
 })
 
 /** The name as saved, not as edited. */
-const name = computed(() => (editor.detail ? destinationLabel(editor.detail.form) : ''))
+const name = computed(() =>
+  form.saved
+    ? destinationLabel({ description: form.saved.description, hostname: form.saved.hostname })
+    : ''
+)
 const title = computed(() =>
   props.id ? name.value || t('settings.logging.remote.title_one') : t('settings.logging.remote.add')
 )
 
 function remove(id: string) {
-  void closeAfter(() => removal.run(id, name.value))
+  void form.closeAfter(() => removal.run(id, name.value))
 }
 </script>
 
 <template>
-  <DetailForm
-    v-slot="{ detail }"
+  <RecordForm
+    :form="form"
     :title="title"
-    :close-to="settingsPaths.loggingRemote"
-    form-id="destination-form"
-    :editor="editor"
-    @submit="save"
   >
-    <!-- draft is null for a moment after the record has loaded. -->
-    <template v-if="draft">
-      <SettingsCard :title="$t('settings.logging.remote.sections.destination')">
-        <CheckField
-          id="destination-enabled"
-          v-model="draft.enabled"
-          :label="text.label('enabled')"
-          :help="text.help('enabled')"
-          :error="errors.enabled"
-        />
-        <SelectField
-          id="destination-transport"
-          v-model="draft.transport"
-          :label="text.label('transport')"
-          :help="text.help('transport')"
-          :options="detail.options.transport"
-          :error="errors.transport"
-        />
-        <TextField
-          id="destination-hostname"
-          v-model="draft.hostname"
-          :label="text.label('hostname')"
-          :error="errors.hostname"
-        />
-        <TextField
-          id="destination-port"
-          v-model="draft.port"
-          inputmode="numeric"
-          :label="text.label('port')"
-          :error="errors.port"
-        />
-        <SelectField
-          id="destination-certificate"
-          v-model="draft.certificate"
-          :label="text.label('certificate')"
-          :help="text.help('certificate')"
-          :options="detail.options.certificate"
-          :error="errors.certificate"
-        />
-        <CheckField
-          id="destination-rfc5424"
-          v-model="draft.rfc5424"
-          :label="text.label('rfc5424')"
-          :help="text.help('rfc5424')"
-          :error="errors.rfc5424"
-        />
-        <CheckField
-          v-if="draft.suppress !== undefined"
-          id="destination-suppress"
-          v-model="draft.suppress"
-          :label="text.label('suppress')"
-          :help="text.help('suppress')"
-          :error="errors.suppress"
-        />
-        <TextField
-          id="destination-description"
-          v-model="draft.description"
-          :label="text.label('description')"
-          :help="text.help('description')"
-          :error="errors.description"
-        />
-      </SettingsCard>
+    <FormCard :title="$t('settings.logging.remote.sections.destination')">
+      <CheckField v-bind="form.check('enabled')" />
+      <SelectField v-bind="form.select('transport')" />
+      <TextField v-bind="form.text('hostname')" />
+      <TextField
+        v-bind="form.text('port')"
+        inputmode="numeric"
+      />
+      <SelectField v-bind="form.select('certificate')" />
+      <CheckField v-bind="form.check('rfc5424')" />
+      <!-- Not in every release of the firewall. -->
+      <CheckField
+        v-if="form.applies('suppress')"
+        v-bind="form.check('suppress')"
+      />
+      <TextField v-bind="form.text('description')" />
+    </FormCard>
 
-      <SettingsCard :title="$t('settings.logging.remote.sections.what_to_send')">
-        <MultiSelectField
-          id="destination-program"
-          v-model="draft.program"
-          :label="text.label('program')"
-          :help="text.help('program')"
-          :options="detail.options.program"
-          :error="errors.program"
-        />
-        <MultiSelectField
-          id="destination-level"
-          v-model="draft.level"
-          :label="text.label('level')"
-          :help="text.help('level')"
-          :options="detail.options.level"
-          :error="errors.level"
-        />
-        <MultiSelectField
-          id="destination-facility"
-          v-model="draft.facility"
-          :label="text.label('facility')"
-          :help="text.help('facility')"
-          :options="detail.options.facility"
-          :error="errors.facility"
-        />
-      </SettingsCard>
+    <FormCard :title="$t('settings.logging.remote.sections.what_to_send')">
+      <MultiSelectField v-bind="form.multi('program')" />
+      <MultiSelectField v-bind="form.multi('level')" />
+      <MultiSelectField v-bind="form.multi('facility')" />
+    </FormCard>
 
-      <SettingsCard
-        v-if="id"
-        :title="$t('settings.logging.remote.sections.remove')"
-      >
-        <template #notice>
-          <ActionError :action="removal" />
-        </template>
-        <template #actions>
-          <RemoveButton
-            :title="$t('settings.logging.remote.remove.title', { name })"
-            :message="$t('settings.logging.remote.remove.message')"
-            :label="$t('settings.logging.remote.remove.label')"
-            @confirm="remove(id)"
-          />
-        </template>
-      </SettingsCard>
-    </template>
-  </DetailForm>
+    <RecordRemoval
+      v-if="id"
+      :id="form.id('danger')"
+      :action="removal"
+      :title="$t('settings.logging.remote.remove.title', { name })"
+      :message="$t('settings.logging.remote.remove.message')"
+      :label="$t('settings.logging.remote.remove.label')"
+      @confirm="remove(id)"
+    />
+  </RecordForm>
 </template>

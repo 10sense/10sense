@@ -66,6 +66,13 @@ export interface RecordFormOptions<S extends ModelSchema> {
   closeTo: string
   /** Where a save goes, read once it is accepted, e.g. a new record's own drawer; `closeTo` by default. */
   next?: () => string
+  /**
+   * Per field, the others whose editing hides its message from a save too (see
+   * `useFieldErrors`), e.g. a hostname of the wrong IP version, when the transport changes.
+   */
+  dependsOn?: {
+    [K in Exclude<keyof ModelForm<S>, 'constructor'>]?: (keyof ModelForm<S> & string)[]
+  }
   /** A field's element has the id `<idPrefix>-<key>`. */
   idPrefix: string
   /** A field's texts are `<textBase>.fields.<key>`. */
@@ -121,6 +128,7 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
     id: options.id,
     closeTo: options.closeTo,
     next: options.next,
+    dependsOn: options.dependsOn as Parameters<typeof useRecordDrawer>[0]['dependsOn'],
     skip: skipped,
     dependsOn: options.dependsOn as Record<string, string[]> | undefined,
   })

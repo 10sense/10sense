@@ -30,9 +30,12 @@ const saved: ModelValues = {
 }
 const check = vi.fn<FormValidator<ModelValues>['check']>()
 let form: ReturnType<typeof useRecordForm<typeof model>>
+/** What the firewall answers to a save. */
+let answer: unknown
 
 async function open() {
   check.mockReset().mockReturnValue({})
+  answer = { result: 'saved' }
   const editor = reactive(
     editorSlice<ModelValues, ModelDetail>({
       errors: { load: message('Load.'), save: message('Save.'), rejected: message('Rejected.') },
@@ -43,7 +46,7 @@ async function open() {
         form: { ...saved },
         options: { action: [{ value: 'allow', label: 'Allow' }] },
       }),
-      write: async () => ({ result: 'saved' }),
+      write: async () => answer,
       describe: (values) => String(values.name),
       validator: { check, required: () => ['description'], covers: () => true },
       onSaved: async () => {},
@@ -60,6 +63,7 @@ async function open() {
         idPrefix: 'acl',
         textBase: 'services.unbound.acls',
         applies: { networks: (draft: Form) => draft.enabled },
+        dependsOn: { name: ['description'] },
       })
       return () => h('p')
     },
@@ -100,6 +104,15 @@ describe('useRecordForm', () => {
     await flushPromises()
     expect(form.applies('networks')).toBe(false)
     expect(check).toHaveBeenLastCalledWith(expect.anything(), ['networks'])
+  })
+
+  it('drops the message of a save when a field that it depends on changes', async () => {
+    answer = { result: 'failed', validations: { 'acl.name': 'Taken.' } }
+    await form.save()
+    expect(form.text('name').error).toBe('Taken.')
+    form.text('description')['onUpdate:modelValue']('x')
+    await flushPromises()
+    expect(form.text('name').error).toBeUndefined()
   })
 
   it('does not show a field the record lacks', () => {

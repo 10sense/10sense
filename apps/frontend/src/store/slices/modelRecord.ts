@@ -30,13 +30,15 @@ export interface ModelEditorOptions {
   get(id?: string): Promise<unknown>
   /**
    * Posts `{ [node]: body }` to `set_*` (with `id`) or `add_*`; `form` is what was edited,
-   * `saved` what the record was as loaded or last saved (none for a new one).
+   * `saved` what the record was as loaded or last saved (none for a new one),
+   * `choices` the options the firewall gave the record.
    */
   set(
     id: string | null,
     body: Record<string, unknown>,
     form: ModelValues,
-    saved?: ModelValues
+    saved?: ModelValues,
+    choices?: ModelOptions
   ): Promise<unknown>
   /**
    * Posts the body `set` would to the firewall's check without saving (see
@@ -97,8 +99,14 @@ export function modelEditorSlice(
       return { id: id ?? null, form, options: choices }
     },
     validator: options.rules ? modelValidator(fields, options.rules) : undefined,
-    write: ({ id, form: saved }, form) =>
-      options.set(id, { [node]: writeModel(form, fields) }, form, id === null ? undefined : saved),
+    write: ({ id, form: saved, options: choices }, form) =>
+      options.set(
+        id,
+        { [node]: writeModel(form, fields) },
+        form,
+        id === null ? undefined : saved,
+        choices
+      ),
     verify: options.verify
       ? ({ id, form: saved }, form) =>
           options.verify!(id, { [node]: writeModel(form, fields) }, id === null ? undefined : saved)

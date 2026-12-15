@@ -8,7 +8,7 @@ import defaultItem from '@/tests/fixtures/settings/core-tunables-get_item.json'
 import defaultRows from '@/tests/fixtures/settings/core-tunables-search_item.json'
 import configuredItem from '@/tests/fixtures/settings/core-tunables-configured-get_item.handmade.json'
 import mixedRows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
-import { useTunablesStore } from '../tunables'
+import { isSystemDefault, typeOf, useTunablesStore } from '../tunables'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -112,26 +112,10 @@ describe('tunables list', () => {
   })
 })
 
-describe('tunables editor', () => {
-  it('opens a configured tunable', async () => {
-    await store.editor.open(configuredId)
-    expect(getJson).toHaveBeenCalledWith('/core/tunables/get_item/{uuid}', { uuid: configuredId })
-    expect(store.editor.detail).toEqual({
-      id: configuredId,
-      isSystemDefault: false,
-      type: 'runtime',
-      defaultValue: '1',
-      form: { tunable: 'net.inet.tcp.tso', value: '0', descr: 'TCP Offload Engine' },
-    })
-  })
-
-  it('opens a system default, from a captured answer', async () => {
-    vi.mocked(getJson).mockResolvedValue(defaultItem)
-    await store.editor.open(defaultId)
-    expect(store.editor.detail).toMatchObject({
-      isSystemDefault: true,
-      form: { tunable: 'net.inet.tcp.drop_synfin', value: '1' },
-    })
+describe('what an id and a type say', () => {
+  it('takes the hash of a name for a system default', () => {
+    expect(isSystemDefault(defaultId)).toBe(true)
+    expect(isSystemDefault(configuredId)).toBe(false)
   })
 
   it.each([
@@ -139,9 +123,42 @@ describe('tunables editor', () => {
     ['a digit too few', defaultId.slice(1)],
     ['a digit too many', `${defaultId}0`],
     ['a letter that is not a hex digit', `g${defaultId.slice(1)}`],
-  ])('does not take an id that is malformed (%s) for a system default', async (_, id) => {
-    await store.editor.open(id)
-    expect(store.editor.detail?.isSystemDefault).toBe(false)
+  ])('does not take an id that is malformed (%s) for a system default', (_, id) => {
+    expect(isSystemDefault(id)).toBe(false)
+  })
+
+  it.each([
+    ['w', 'runtime'],
+    ['t', 'boot_time'],
+    ['r', 'read_only'],
+    ['', 'environment'],
+  ])('reads type "%s" as %s', (type, expected) => {
+    expect(typeOf(type)).toBe(expected)
+  })
+})
+
+describe('tunables editor', () => {
+  it('opens a configured tunable', async () => {
+    await store.editor.open(configuredId)
+    expect(getJson).toHaveBeenCalledWith('/core/tunables/get_item/{uuid}', { uuid: configuredId })
+    expect(store.editor.detail).toMatchObject({
+      id: configuredId,
+      form: {
+        tunable: 'net.inet.tcp.tso',
+        value: '0',
+        descr: 'TCP Offload Engine',
+        type: 'w',
+        default_value: '1',
+      },
+    })
+  })
+
+  it('opens a system default, from a captured answer', async () => {
+    vi.mocked(getJson).mockResolvedValue(defaultItem)
+    await store.editor.open(defaultId)
+    expect(store.editor.detail).toMatchObject({
+      form: { tunable: 'net.inet.tcp.drop_synfin', value: '1' },
+    })
   })
 
   it('starts a new one empty', async () => {
@@ -150,20 +167,24 @@ describe('tunables editor', () => {
     expect(getJson).toHaveBeenCalledWith('/core/tunables/get_item')
     expect(store.editor.detail).toMatchObject({
       id: null,
-      isSystemDefault: false,
       form: { tunable: '', value: '', descr: '' },
     })
   })
 
-  it.each([
-    ['w', 'runtime'],
-    ['t', 'boot_time'],
-    ['r', 'read_only'],
-    ['', 'environment'],
-  ])('reads type "%s" as %s', async (type, expected) => {
-    vi.mocked(getJson).mockResolvedValue({ sysctl: { ...configuredItem.sysctl, type } })
+  it('has the firewall check a tunable without saving it', async () => {
     await store.editor.open(configuredId)
-    expect(store.editor.detail?.type).toBe(expected)
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'sysctl.tunable': 'Text may not contain spaces or tabs.' },
+    })
+    expect(await store.editor.verify!({ ...store.editor.detail!.form, tunable: 'a b' })).toEqual({
+      tunable: 'Text may not contain spaces or tabs.',
+    })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { sysctl: { tunable: 'a b', value: '0', descr: 'TCP Offload Engine' } },
+      { module: 'core', controller: 'tunables', path: 'item', uuid: configuredId }
+    )
   })
 
   it('says why a tunable could not be loaded', async () => {

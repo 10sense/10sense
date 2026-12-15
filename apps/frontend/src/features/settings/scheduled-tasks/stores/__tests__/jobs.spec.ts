@@ -8,7 +8,7 @@ import { rendered, rendersAs } from '@/tests/messages'
 import capturedSearch from '@/tests/fixtures/settings/cron-settings-search_jobs.json'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import itemFixture from '@/tests/fixtures/settings/cron-settings-get_job.handmade.json'
-import { useJobsStore, type JobForm } from '../jobs'
+import { useJobsStore } from '../jobs'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -106,9 +106,6 @@ describe('jobs editor', () => {
     expect(postSearch).not.toHaveBeenCalled()
     expect(editor.detail).toEqual({
       id: nightlyId,
-      origin: 'cron',
-      isForeign: false,
-      missingCommand: null,
       form: {
         enabled: true,
         description: 'Nightly update',
@@ -119,13 +116,16 @@ describe('jobs editor', () => {
         months: '*',
         weekdays: '*',
         parameters: '',
+        origin: 'cron',
       },
-      commands: [
-        { value: 'firmware auto-update', label: 'Automatic firmware update' },
-        { value: 'interface reconfigure', label: 'Periodic interface reset' },
-        { value: 'system remote backup', label: 'Remote backup' },
-        { value: 'ids update', label: 'Update and reload intrusion detection rules' },
-      ],
+      options: {
+        command: [
+          { value: 'firmware auto-update', label: 'Automatic firmware update' },
+          { value: 'interface reconfigure', label: 'Periodic interface reset' },
+          { value: 'system remote backup', label: 'Remote backup' },
+          { value: 'ids update', label: 'Update and reload intrusion detection rules' },
+        ],
+      },
     })
   })
 
@@ -133,13 +133,13 @@ describe('jobs editor', () => {
     vi.mocked(getJson).mockResolvedValue(item({ origin: 'IDS' }))
     const { editor } = useJobsStore()
     await editor.open(idsId)
-    expect(editor.detail).toMatchObject({ origin: 'IDS', isForeign: true })
+    expect(editor.detail?.form.origin).toBe('IDS')
   })
 
   it('saves the fields of the drawer, reloads the list and waits for Apply', async () => {
     const { editor, list, apply } = useJobsStore()
     await editor.open(nightlyId)
-    const form: JobForm = {
+    const form = {
       enabled: false,
       description: 'Backup',
       command: 'system remote backup',
@@ -172,14 +172,20 @@ describe('jobs editor', () => {
     expect(postSearch).not.toHaveBeenCalled()
     expect(editor.detail?.form).toMatchObject({ command: '', hours: '3', enabled: true })
 
-    const form = { ...editor.detail!.form, description: 'New' }
-    expect(await editor.save(form)).toBe(false)
-    expect(editor.validations).toEqual({ command: 'Select a command from the list.' })
-    expect(postJson).not.toHaveBeenCalled()
-
-    expect(await editor.save({ ...form, command: 'ids update' })).toBe(true)
+    const form = { ...editor.detail!.form, description: 'New', command: 'ids update' }
+    expect(await editor.save(form)).toBe(true)
     expect(postJson).toHaveBeenCalledExactlyOnceWith('/cron/settings/add_job', {
-      job: { ...form, command: 'ids update', enabled: '1' },
+      job: {
+        enabled: '1',
+        description: 'New',
+        command: 'ids update',
+        minutes: '0',
+        hours: '3',
+        days: '*',
+        months: '*',
+        weekdays: '*',
+        parameters: '',
+      },
     })
     expect(apply.pending).toBe(true)
     expect(emit).toHaveBeenCalledWith('notify', {
@@ -197,8 +203,11 @@ describe('jobs editor', () => {
     const { editor } = useJobsStore()
     await editor.open(renewId)
     expect(editor.detail).toMatchObject({
-      missingCommand: 'acmeclient cron-auto-renew',
       form: { command: 'acmeclient cron-auto-renew' },
+    })
+    expect(editor.detail?.options.command?.[0]).toEqual({
+      value: 'acmeclient cron-auto-renew',
+      label: 'No longer available: acmeclient cron-auto-renew',
     })
     expect(await editor.save({ ...editor.detail!.form, enabled: false })).toBe(true)
     expect(vi.mocked(postJson).mock.calls[0]![1]).toMatchObject({
@@ -206,41 +215,44 @@ describe('jobs editor', () => {
     })
   })
 
-  it.each([
-    ['minutes', ['0', '59', '00', '*', '*/15', '1,10,20', '10-30'], ['', '60', 'a', '1 2', '1;2']],
-    ['hours', ['0', '23', '08', '*', '*/2', '1,2,8', '0-8'], ['', '24', 'a']],
-    ['days', ['1', '31', '01', '*', 'L', '1,20,28', '1-28'], ['', '0', '32', 'l', '1,L']],
-    ['months', ['1', '12', '*', 'JAN', 'JAN,2,10', '3-8'], ['', '0', '13', 'jan']],
-    ['weekdays', ['0', '7', '*', '1,2,4', '0-4'], ['', '8', 'MON']],
-  ] as const)('checks the %s before saving', async (field, valid, invalid) => {
+  it('does not look for the command of a job that has one, nor of a new job', async () => {
     const { editor } = useJobsStore()
     await editor.open(nightlyId)
-    const { form } = editor.detail!
-    for (const value of invalid) {
-      expect(await editor.save({ ...form, [field]: value }), value).toBe(false)
-      expect(editor.validations[field]).toMatch(/^Value needs to be between .* are supported/)
-      expect(Object.keys(editor.validations)).toEqual([field])
-    }
-    expect(postJson).not.toHaveBeenCalled()
-    for (const value of valid) {
-      expect(await editor.save({ ...form, [field]: value }), value).toBe(true)
-    }
+    vi.mocked(getJson).mockResolvedValue(item({ command: noneSelected }))
+    await editor.open()
+    expect(postSearch).not.toHaveBeenCalled()
   })
 
-  it.each([
-    ['description', '', 'Description should be a string between 1 and 255 characters.'],
-    [
-      'description',
-      'x'.repeat(256),
-      'Description should be a string between 1 and 255 characters.',
-    ],
-    ['parameters', 'x\n'.repeat(512), 'Input too long.'],
-  ])('checks the length of the %s before saving', async (field, value, message) => {
+  it('has the firewall check a job without saving it', async () => {
     const { editor } = useJobsStore()
     await editor.open(nightlyId)
-    expect(await editor.save({ ...editor.detail!.form, [field]: value })).toBe(false)
-    expect(editor.validations).toEqual({ [field]: message })
-    expect(postJson).not.toHaveBeenCalled()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: {
+        'job.minutes':
+          'Value needs to be between 0 and 59; multiple values, ranges, steps and asterisk are supported (ex. 1,10,20,30 or 1-30).',
+      },
+    })
+    expect(await editor.verify!({ ...editor.detail!.form, minutes: '60' })).toEqual({
+      minutes: expect.stringMatching(/^Value needs to be between 0 and 59/),
+    })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      {
+        job: {
+          enabled: '1',
+          description: 'Nightly update',
+          command: 'firmware auto-update',
+          minutes: '60',
+          hours: '3',
+          days: '*',
+          months: '*',
+          weekdays: '*',
+          parameters: '',
+        },
+      },
+      { module: 'cron', controller: 'settings', path: 'jobs.job', uuid: nightlyId }
+    )
   })
 
   it('puts a rejected field next to the field, and leaves nothing to apply', async () => {

@@ -439,7 +439,7 @@ describe('syslog destinations', () => {
     expect(editor.detail?.id).toBe(id)
     expect(editor.detail?.form).toEqual(form)
     const options = editor.detail!.options
-    expect(options.transport.map((o) => o.label)).toEqual([
+    expect(options.transport!.map((o) => o.label)).toEqual([
       'UDP(4)',
       'TCP(4)',
       'UDP(6)',
@@ -447,7 +447,7 @@ describe('syslog destinations', () => {
       'TLS(4)',
       'TLS(6)',
     ])
-    expect(options.certificate[0]).toEqual({ value: '', label: 'None' })
+    expect(options.certificate![0]).toEqual({ value: '', label: 'None' })
     expect(options.program).toContainEqual({ value: 'unbound', label: 'resolver (unbound)' })
     expect(options.level).toHaveLength(8)
     expect(options.facility).toHaveLength(23)
@@ -578,6 +578,26 @@ describe('syslog destinations', () => {
       severity: 'success',
       message: rendersAs('Destination "192.0.2.20" added. Apply to activate.'),
     })
+  })
+
+  it('has the firewall check a destination without saving it', async () => {
+    const { editor } = useSyslogDestinationsStore()
+    await editor.open(id)
+    const path = '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
+    answers[path] = {
+      result: 'failed',
+      validations: {
+        'destination.hostname': 'Transport protocol does not match address in hostname',
+      },
+    }
+    expect(await editor.verify!({ ...editor.detail!.form, hostname: '::1' })).toEqual({
+      hostname: 'Transport protocol does not match address in hostname',
+    })
+    expect(postJson).toHaveBeenCalledExactlyOnceWith(
+      path,
+      { destination: { ...wire.destination, hostname: '::1' } },
+      { module: 'syslog', controller: 'settings', path: 'destinations.destination', uuid: id }
+    )
   })
 
   it('puts rejections on their fields and leaves nothing pending', async () => {

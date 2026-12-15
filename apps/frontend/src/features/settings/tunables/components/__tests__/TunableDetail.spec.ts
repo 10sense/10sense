@@ -18,10 +18,16 @@ const configured = `${list}/edit/3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11`
 const systemDefault = `${list}/edit/0add3c58db981d0d24d5d4ab322e3695`
 const create = `${list}/create`
 
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+/** The requests that save or remove; the live checks post too. */
+const calls = () => vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+
 beforeEach(() => {
   document.body.innerHTML = ''
   vi.mocked(getJson).mockReset().mockResolvedValue(configuredItem)
-  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved' })
+  vi.mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : { result: 'saved' }))
   vi.mocked(postSearch).mockReset().mockResolvedValue(rows)
 })
 
@@ -85,6 +91,10 @@ async function submit() {
   await flushPromises()
 }
 
+/** The confirmation's own buttons: the one that proceeds reads as the one that asks. */
+const popoverButton = (label: string) =>
+  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+
 /** Opens the confirmation of "Remove tunable". */
 async function askToRemove() {
   button('Remove tunable')!.click()
@@ -95,7 +105,7 @@ describe('TunableDetail of a configured tunable', () => {
   it('shows its read-only values and its fields', async () => {
     await open(configured)
     expect(title()).toBe('net.inet.tcp.tso')
-    expect(cards()).toEqual(['Tunable', 'Remove'])
+    expect(cards()).toEqual(['Tunable', 'Danger zone'])
     expect(info()).toEqual([
       ['Type', 'runtime'],
       ['Default', '1'],
@@ -111,11 +121,13 @@ describe('TunableDetail of a configured tunable', () => {
     const { path } = await open(configured)
     await type('tunable-value', '1')
     await submit()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/core/tunables/set_item/{uuid}',
-      { sysctl: { tunable: 'net.inet.tcp.tso', value: '1', descr: 'TCP Offload Engine' } },
-      { uuid: '3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11' }
-    )
+    expect(calls()).toEqual([
+      [
+        '/core/tunables/set_item/{uuid}',
+        { sysctl: { tunable: 'net.inet.tcp.tso', value: '1', descr: 'TCP Offload Engine' } },
+        { uuid: '3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11' },
+      ],
+    ])
     expect(path()).toBe(list)
   })
 
@@ -146,7 +158,7 @@ describe('TunableDetail of a configured tunable', () => {
     )
     ;(document.activeElement as HTMLElement).click()
     await flushPromises()
-    expect(postJson).not.toHaveBeenCalled()
+    expect(calls()).toEqual([])
     expect(path()).toBe(configured)
   })
 
@@ -161,13 +173,11 @@ describe('TunableDetail of a configured tunable', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
     const { path } = await open(configured)
     await askToRemove()
-    button('Proceed')!.click()
+    popoverButton('Remove tunable').click()
     await flushPromises()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/core/tunables/del_item/{uuid}',
-      {},
-      { uuid: '3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11' }
-    )
+    expect(calls()).toEqual([
+      ['/core/tunables/del_item/{uuid}', {}, { uuid: '3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11' }],
+    ])
     expect(path()).toBe(list)
   })
 
@@ -175,7 +185,7 @@ describe('TunableDetail of a configured tunable', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await open(configured)
     await askToRemove()
-    button('Proceed')!.click()
+    popoverButton('Remove tunable').click()
     await flushPromises()
     expect(query('section [role=alert]')?.textContent).toContain(
       'Could not remove the tunable "net.inet.tcp.tso".'
@@ -190,7 +200,7 @@ describe('TunableDetail of a system default', () => {
   it('shows Remove disabled, and says why', async () => {
     await open(systemDefault)
     expect(title()).toBe('net.inet.tcp.drop_synfin')
-    expect(cards()).toEqual(['Tunable', 'Remove'])
+    expect(cards()).toEqual(['Tunable', 'Danger zone'])
     const remove = button('Remove tunable')!
     expect(remove.hasAttribute('disabled')).toBe(true)
     expect(query('.offcanvas')?.textContent).toContain(
@@ -200,25 +210,53 @@ describe('TunableDetail of a system default', () => {
     remove.click()
     await flushPromises()
     expect(query('.popover')).toBeNull()
-    expect(postJson).not.toHaveBeenCalled()
+    expect(calls()).toEqual([])
   })
 
   it('can be saved', async () => {
     const { path } = await open(systemDefault)
     await type('tunable-value', '0')
     await submit()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/core/tunables/set_item/{uuid}',
-      {
-        sysctl: {
-          tunable: 'net.inet.tcp.drop_synfin',
-          value: '0',
-          descr: 'Drop TCP packets with SYN+FIN set',
+    expect(calls()).toEqual([
+      [
+        '/core/tunables/set_item/{uuid}',
+        {
+          sysctl: {
+            tunable: 'net.inet.tcp.drop_synfin',
+            value: '0',
+            descr: 'Drop TCP packets with SYN+FIN set',
+          },
         },
-      },
-      { uuid: '0add3c58db981d0d24d5d4ab322e3695' }
-    )
+        { uuid: '0add3c58db981d0d24d5d4ab322e3695' },
+      ],
+    ])
     expect(path()).toBe(list)
+  })
+})
+
+describe('TunableDetail live check', () => {
+  it('has the firewall check the fields as they are edited, and holds Save while one is wrong', async () => {
+    await open(configured)
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'sysctl.tunable': 'Text may not contain spaces or tabs.' },
+    })
+    await type('tunable-tunable', 'a b')
+    await vi.waitFor(() =>
+      expect(query('#tunable-tunable')!.getAttribute('aria-invalid')).toBe('true')
+    )
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      { sysctl: { tunable: 'a b', value: '0', descr: 'TCP Offload Engine' } },
+      {
+        module: 'core',
+        controller: 'tunables',
+        path: 'item',
+        uuid: '3a8f2f0e-6d1c-4b0e-9a55-0f6a2f7c1b11',
+      }
+    )
+    expect(calls()).toEqual([])
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
   })
 })
 
@@ -247,9 +285,14 @@ describe('TunableDetail of a new tunable', () => {
     await type('tunable-tunable', 'kern.maxproc')
     await type('tunable-value', '1000')
     await submit()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/tunables/add_item', {
-      sysctl: { tunable: 'kern.maxproc', value: '1000', descr: '' },
-    })
+    expect(calls()).toEqual([
+      [
+        '/core/tunables/add_item',
+        {
+          sysctl: { tunable: 'kern.maxproc', value: '1000', descr: '' },
+        },
+      ],
+    ])
     expect(path()).toBe(list)
   })
 })

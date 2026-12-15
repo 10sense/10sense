@@ -21,11 +21,19 @@ const noneSelected = Object.fromEntries(
 )
 const texts = ['description', 'minutes', 'hours', 'days', 'months', 'weekdays', 'parameters']
 
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+/** The requests that save or remove; the live checks post too. */
+const calls = () => vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+/** The live checks. */
+const checks = () => vi.mocked(postJson).mock.calls.filter(([path]) => isCheck(path))
+
 beforeEach(() => {
   document.body.innerHTML = ''
   localStorage.clear()
   vi.mocked(getJson).mockReset().mockResolvedValue(itemFixture)
-  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved' })
+  vi.mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : { result: 'saved' }))
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
 })
 
@@ -54,7 +62,7 @@ const button = (name: string) => all('button').find((b) => text(b) === name)
 const field = (name: string) => $<HTMLInputElement>(`#job-${name}`)!
 const command = () => $<HTMLInputElement>('#job-command')!
 const chosen = () => chosenLabel(command()) || command().placeholder
-const cards = () => all('.settings-card > legend, .settings-card > h2').map(text)
+const cards = () => all('legend, section > h2').map(text)
 const describedBy = (el: Element) =>
   el
     .getAttribute('aria-describedby')
@@ -70,6 +78,9 @@ async function type(name: string, value: string) {
 
 const choose = (label: string) => chooseOption(command(), label)
 
+/** The confirmation's own buttons: the one that proceeds reads as the one that asks. */
+const popoverButton = (label: string) => all('.popover button').find((b) => text(b) === label)!
+
 async function submit() {
   $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
@@ -79,7 +90,7 @@ describe('JobDetail', () => {
   it('shows a job in the cards of the mock', async () => {
     await openDrawer(nightlyId)
     expect(text($('.offcanvas-title'))).toBe('Nightly update')
-    expect(cards()).toEqual(['Job', 'Schedule', 'Remove'])
+    expect(cards()).toEqual(['Job', 'Schedule', 'Danger zone'])
     expect(field('enabled').checked).toBe(true)
     expect(chosen()).toBe('Automatic firmware update')
     expect(texts.map((name) => field(name).value)).toEqual([
@@ -122,23 +133,25 @@ describe('JobDetail', () => {
     await type('minutes', '*/15')
     await type('parameters', 'one\ntwo')
     await submit()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/cron/settings/set_job/{uuid}',
-      {
-        job: {
-          enabled: '0',
-          description: 'Nightly update',
-          command: 'system remote backup',
-          minutes: '*/15',
-          hours: '3',
-          days: '*',
-          months: '*',
-          weekdays: '*',
-          parameters: 'one\ntwo',
+    expect(calls()).toEqual([
+      [
+        '/cron/settings/set_job/{uuid}',
+        {
+          job: {
+            enabled: '0',
+            description: 'Nightly update',
+            command: 'system remote backup',
+            minutes: '*/15',
+            hours: '3',
+            days: '*',
+            months: '*',
+            weekdays: '*',
+            parameters: 'one\ntwo',
+          },
         },
-      },
-      { uuid: nightlyId }
-    )
+        { uuid: nightlyId },
+      ],
+    ])
     expect(path()).toBe(list)
     expect(apply.pending).toBe(true)
   })
@@ -151,36 +164,53 @@ describe('JobDetail', () => {
     expect(text($('.offcanvas-title'))).toBe('Add job')
     expect(cards()).toEqual(['Job', 'Schedule'])
     expect(chosen()).toBe('Select a command')
+    vi.mocked(postJson).mockImplementation(async (path, body) =>
+      isCheck(path)
+        ? (body as { job: { command: string } }).job.command === ''
+          ? { result: 'failed', validations: { 'job.command': 'Select a command from the list.' } }
+          : { result: 'ok' }
+        : { result: 'saved' }
+    )
     await type('description', 'New')
-    await submit()
-    expect(postJson).not.toHaveBeenCalled()
-    expect(command().getAttribute('aria-invalid')).toBe('true')
+    await vi.waitFor(() => expect(command().getAttribute('aria-invalid')).toBe('true'))
     expect(describedBy(command())).toContain('Select a command from the list.')
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
 
     await choose('Periodic interface reset')
+    await vi.waitFor(() => expect(button('Save')!.hasAttribute('disabled')).toBe(false))
     await submit()
-    expect(vi.mocked(postJson).mock.calls[0]).toMatchObject([
+    expect(calls()[0]).toMatchObject([
       '/cron/settings/add_job',
       { job: { description: 'New', command: 'interface reconfigure', enabled: '1' } },
     ])
     expect(path()).toBe(list)
   })
 
-  it('shows invalid fields, and announces that there are some', async () => {
+  it('shows what the firewall says of a field as it is edited, and of the fields on saving', async () => {
+    const { path } = await openDrawer(nightlyId)
     vi.mocked(postJson).mockResolvedValue({
       result: 'failed',
-      validations: Object.fromEntries(
-        ['command', ...texts].map((name) => [`job.${name}`, `Bad ${name}.`])
-      ),
+      validations: { 'job.weekdays': 'Value needs to be between 0 and 7.' },
     })
-    const { path } = await openDrawer(nightlyId)
     await type('weekdays', '8')
-    await submit()
-    expect(postJson).not.toHaveBeenCalled()
-    expect(field('weekdays').getAttribute('aria-invalid')).toBe('true')
+    await vi.waitFor(() => expect(field('weekdays').getAttribute('aria-invalid')).toBe('true'))
     expect(describedBy(field('weekdays'))).toContain('between 0 and 7')
+    expect(checks().at(-1)![1]).toMatchObject({ job: { weekdays: '8' } })
+    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(calls()).toEqual([])
 
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      isCheck(path)
+        ? { result: 'ok' }
+        : {
+            result: 'failed',
+            validations: Object.fromEntries(
+              ['command', ...texts].map((name) => [`job.${name}`, `Bad ${name}.`])
+            ),
+          }
+    )
     await type('weekdays', '7')
+    await vi.waitFor(() => expect(button('Save')!.hasAttribute('disabled')).toBe(false))
     await submit()
     for (const name of ['command', ...texts]) {
       expect(field(name).getAttribute('aria-invalid'), name).toBe('true')
@@ -197,7 +227,7 @@ describe('JobDetail', () => {
     expect(chosen()).toBe('No longer available: acmeclient cron-auto-renew')
     await type('minutes', '5')
     await submit()
-    expect(vi.mocked(postJson).mock.calls[0]![1]).toMatchObject({
+    expect(calls()[0]![1]).toMatchObject({
       job: { command: 'acmeclient cron-auto-renew', minutes: '5' },
     })
   })
@@ -212,15 +242,11 @@ describe('JobDetail', () => {
     expect($('.popover')!.textContent).toContain(
       'The job stops running after Apply changes. This action is not reversible.'
     )
-    expect(postJson).not.toHaveBeenCalled()
+    expect(calls()).toEqual([])
 
-    button('Proceed')!.click()
+    popoverButton('Remove job').click()
     await flushPromises()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(
-      '/cron/settings/del_job/{uuid}',
-      {},
-      { uuid: nightlyId }
-    )
+    expect(calls()).toEqual([['/cron/settings/del_job/{uuid}', {}, { uuid: nightlyId }]])
     expect(path()).toBe(list)
     expect(apply.pending).toBe(true)
   })
@@ -229,10 +255,10 @@ describe('JobDetail', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await openDrawer(nightlyId)
     button('Remove job')!.click()
-    await vi.waitFor(() => expect(button('Proceed')).toBeDefined())
-    button('Proceed')!.click()
+    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
+    popoverButton('Remove job').click()
     await flushPromises()
-    expect(text($('.settings-card [role="alert"]'))).toBe('Could not remove job "Nightly update".')
+    expect(text($('.offcanvas [role="alert"]'))).toBe('Could not remove job "Nightly update".')
     expect(path()).toBe(`${list}/edit/${nightlyId}`)
   })
 })
@@ -278,7 +304,7 @@ describe('JobDetail for a job of another module', () => {
       'Close',
     ])
     await submit()
-    expect(postJson).not.toHaveBeenCalled()
+    expect(calls()).toEqual([])
     button('Close')!.click()
     await flushPromises()
     expect(path()).toBe(list)
