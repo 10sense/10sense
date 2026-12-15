@@ -114,8 +114,13 @@ jobs:
       # identical to these assets, and pkg builds are not byte-reproducible, so
       # "Re-run all jobs" (which rebuilds the package) must not swap the asset
       # for a new build that no longer matches the packages branch. On a rerun
-      # an asset that is already there must be identical; a missing one (an
-      # earlier attempt failed mid-upload) is added.
+      # an asset that is already there must be identical.
+      #
+      # The repo has immutable releases on: once published, a release's assets
+      # and tag cannot change. gh release create uploads to a draft and
+      # publishes it last, so an attempt that failed mid-upload leaves a
+      # draft; a rerun adds the missing assets and publishes it. A published
+      # release missing an asset cannot be fixed; bump the version.
       - name: Create the release, or check the existing one
         run: |
           set -eu
@@ -131,12 +136,23 @@ jobs:
             gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
             exit 0
           fi
+          draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
+          # A draft has no tag yet, so the check above does not cover it.
+          target=$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)
+          if [ "$draft" = true ] && [ "$target" != "$GITHUB_SHA" ]; then
+            echo "::error::Draft release $TAG targets $target, not $GITHUB_SHA. Delete the draft or bump the version."
+            exit 1
+          fi
           existing=$RUNNER_TEMP/existing
           mkdir -p "$existing"
           gh release download "$TAG" -D "$existing"
           for f in dist/*; do
             name=$(basename "$f")
             if [ ! -f "$existing/$name" ]; then
+              if [ "$draft" != true ]; then
+                echo "::error::Release $TAG is published without $name, and published releases are immutable. Bump the version."
+                exit 1
+              fi
               gh release upload "$TAG" "$f"
               echo "$name: uploaded"
             elif cmp -s "$f" "$existing/$name"; then
@@ -146,6 +162,10 @@ jobs:
               exit 1
             fi
           done
+          if [ "$draft" = true ]; then
+            gh release edit "$TAG" --draft=false
+            echo "$TAG: published"
+          fi
 
   # A separate publisher repo owns the signed pkg catalog and its Pages site.
   # This job replaces that repo's `packages` branch with one commit holding the
