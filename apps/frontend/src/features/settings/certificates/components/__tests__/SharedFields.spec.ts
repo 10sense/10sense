@@ -17,7 +17,7 @@ const base = 'settings.certificates.authorities' as const
 describe('KeyFields', () => {
   it('is the key type and the digest, and nothing about who signs', async () => {
     await mountOnForm(KeyFields)
-    expect(labels()).toEqual(['Key type', 'Digest Algorithm'])
+    expect(labels()).toEqual(['Key type', 'Digest algorithm'])
     expect(document.getElementById('authority-key_type')).not.toBeNull()
   })
 })
@@ -43,20 +43,20 @@ describe('SubjectInfo', () => {
 
   it('shows the subject read-only, with what the caller adds', () => {
     mount(SubjectInfo, {
-      props: { textBase: base, subject, extra: [['Alternative Names', 'web.example.org']] },
+      props: { textBase: base, subject, extra: [['Alternative names', 'web.example.org']] },
       attachTo: document.body,
       global: { plugins: [createBootstrap()] },
     })
     expect(document.querySelector('h2, legend')?.textContent?.trim()).toBe('Subject')
     expect(info()).toEqual([
-      ['Common Name', 'Web'],
-      ['Country Code', 'NL'],
-      ['State or Province', '–'],
+      ['Common name', 'Web'],
+      ['Country code', 'NL'],
+      ['State or province', '–'],
       ['City', 'Utrecht'],
       ['Organization', '–'],
-      ['Organizational Unit', '–'],
-      ['Email Address', '–'],
-      ['Alternative Names', 'web.example.org'],
+      ['Organizational unit', '–'],
+      ['Email address', '–'],
+      ['Alternative names', 'web.example.org'],
     ])
   })
 })

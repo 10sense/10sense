@@ -6782,14 +6782,14 @@
           },
           "ldap_extended_query": {
             "help": "Example: &(objectClass=inetOrgPerson)(mail=*@example.com)",
-            "label": "Extended Query"
+            "label": "Extended query"
           },
           "ldap_host": {
             "help": "NOTE: When using SSL, this hostname MUST match the Common Name (CN) of the LDAP server's SSL Certificate.",
             "label": "Hostname or IP address"
           },
           "ldap_port": {
-            "label": "Port value"
+            "label": "Port"
           },
           "ldap_protver": {
             "label": "Protocol version"
@@ -6802,7 +6802,7 @@
             "label": "Search scope"
           },
           "ldap_tmpltype": {
-            "label": "Initial Template"
+            "label": "Initial template"
           },
           "ldap_urltype": {
             "help": "When choosing StartTLS or SSL, please configure the required private CAs on the Authorities tab of Certificates.",
@@ -6839,7 +6839,7 @@
       "tester": {
         "fields": {
           "authmode": {
-            "label": "Authentication Server"
+            "label": "Authentication server"
           },
           "password": {
             "label": "Password"
@@ -6951,7 +6951,7 @@
           "fields": {
             "count": {
               "help": "Enter the number of older configurations to keep in the local backup cache. Be aware of how much space is consumed by backups before adjusting this value.",
-              "label": "Backup Count"
+              "label": "Backup count"
             }
           }
         },
@@ -7082,7 +7082,7 @@
             "label": "Created"
           },
           "mountpoint": {
-            "label": "Mountpoint"
+            "label": "Mount point"
           },
           "name": {
             "label": "Name"
@@ -7157,10 +7157,10 @@
             "label": "City"
           },
           "commonname": {
-            "label": "Common Name"
+            "label": "Common name"
           },
           "country": {
-            "label": "Country Code"
+            "label": "Country code"
           },
           "crt_payload": {
             "label": "Certificate data"
@@ -7169,10 +7169,10 @@
             "label": "Description"
           },
           "digest": {
-            "label": "Digest Algorithm"
+            "label": "Digest algorithm"
           },
           "email": {
-            "label": "Email Address"
+            "label": "Email address"
           },
           "key_type": {
             "label": "Key type"
@@ -7181,13 +7181,13 @@
             "label": "Lifetime (days)"
           },
           "ocsp_uri": {
-            "label": "OCSP uri"
+            "label": "OCSP URI"
           },
           "organization": {
             "label": "Organization"
           },
           "organizationalunit": {
-            "label": "Organizational Unit"
+            "label": "Organizational unit"
           },
           "prv_payload": {
             "label": "Private key data"
@@ -7200,7 +7200,7 @@
             "label": "Serial for next certificate"
           },
           "state": {
-            "label": "State or Province"
+            "label": "State or province"
           },
           "valid_from": {
             "label": "Valid from"
@@ -7294,10 +7294,10 @@
             "label": "City"
           },
           "commonname": {
-            "label": "Common Name"
+            "label": "Common name"
           },
           "country": {
-            "label": "Country Code"
+            "label": "Country code"
           },
           "crt_payload": {
             "label": "Certificate data"
@@ -7309,10 +7309,10 @@
             "label": "Description"
           },
           "digest": {
-            "label": "Digest Algorithm"
+            "label": "Digest algorithm"
           },
           "email": {
-            "label": "Email Address"
+            "label": "Email address"
           },
           "in_use": {
             "label": "In use"
@@ -7324,13 +7324,13 @@
             "label": "Lifetime (days)"
           },
           "ocsp_uri": {
-            "label": "OCSP uri"
+            "label": "OCSP URI"
           },
           "organization": {
             "label": "Organization"
           },
           "organizationalunit": {
-            "label": "Organizational Unit"
+            "label": "Organizational unit"
           },
           "private_key_location": {
             "label": "Private key location"
@@ -7339,7 +7339,7 @@
             "label": "Private key data"
           },
           "state": {
-            "label": "State or Province"
+            "label": "State or province"
           },
           "valid_from": {
             "label": "Valid from"
@@ -7390,7 +7390,7 @@
           "title": "Remove \"{name}\"?"
         },
         "sections": {
-          "alt_names": "Alternative Names",
+          "alt_names": "Alternative names",
           "certificate": "Certificate",
           "csr": "Certificate signing request",
           "general": "General",
@@ -7453,11 +7453,11 @@
           },
           "reason": {
             "options": {
-              "affiliation_changed": "Affiliation Changed",
-              "ca_compromise": "CA Compromise",
-              "certificate_hold": "Certificate Hold",
-              "cessation_of_operation": "Cessation of Operation",
-              "key_compromise": "Key Compromise",
+              "affiliation_changed": "Affiliation changed",
+              "ca_compromise": "CA compromise",
+              "certificate_hold": "Certificate hold",
+              "cessation_of_operation": "Cessation of operation",
+              "key_compromise": "Key compromise",
               "not_revoked": "Not revoked",
               "superseded": "Superseded",
               "unspecified": "Unspecified"
@@ -7578,7 +7578,7 @@
           "placeholder": "A short problem description or steps to reproduce."
         },
         "email": {
-          "label": "E-mail",
+          "label": "Email",
           "placeholder": "your@email.com"
         }
       },
@@ -7706,10 +7706,10 @@
             "label": "Disable the startup/shutdown beep"
           },
           "powerd_ac_mode": {
-            "label": "On AC Power Mode"
+            "label": "On AC power mode"
           },
           "powerd_battery_mode": {
-            "label": "On Battery Power Mode"
+            "label": "On battery power mode"
           },
           "powerd_enable": {
             "help": "The powerd utility monitors the system state and sets various power control options accordingly. It offers four modes (maximum, minimum, adaptive and hiadaptive) that can be individually selected while on AC power or batteries. The modes maximum, minimum, adaptive and hiadaptive may be abbreviated max, min, adp, hadp. Maximum mode chooses the highest performance values. Minimum mode selects the lowest performance values to get the most power savings. Adaptive mode attempts to strike a balance by degrading performance when the system appears idle and increasing it when the system is busy. It offers a good balance between a small performance loss for greatly increased power savings. Hiadaptive mode is alike adaptive mode, but tuned for systems where performance and interactivity are more important than power consumption. It raises frequency faster, drops slower and keeps twice lower CPU load.",
@@ -7835,7 +7835,7 @@
           },
           "password": {
             "help": "Enter the web GUI password of the system entered above for synchronizing your configuration.",
-            "label": "Remote System Password",
+            "label": "Remote system password",
             "placeholder": "Leave empty to keep the current password"
           },
           "pfsyncdefer": {
@@ -7848,12 +7848,12 @@
           },
           "pfsyncpeerip": {
             "help": "Setting this option will force pfsync to synchronize its state table to this IP address. The default is directed multicast.",
-            "label": "Synchronize Peer IP",
+            "label": "Synchronize peer IP",
             "placeholder": "224.0.0.240"
           },
           "synchronizetoip": {
             "help": "Enter the IP address of the firewall to which the selected configuration sections should be synchronized. This should be empty on the backup machine. When an IP address is offered, both web GUI configurations should be equal (port and protocol).",
-            "label": "Synchronize Config"
+            "label": "Synchronize config"
           },
           "syncitems": {
             "help": "Select the services that should be sent to the other host.",
@@ -7861,7 +7861,7 @@
           },
           "username": {
             "help": "Enter the web GUI username of the system entered above for synchronizing your configuration.",
-            "label": "Remote System Username"
+            "label": "Remote system username"
           },
           "verifypeer": {
             "help": "In most cases the target host will be a directly attached neighbor in which case TLS verification can be ignored.",
@@ -8146,15 +8146,15 @@
           },
           "primaryconsole": {
             "help": "Select the primary console. This preferred console will show boot script output. All consoles display OS boot messages, console messages, and the console menu.",
-            "label": "Primary Console"
+            "label": "Primary console"
           },
           "secondaryconsole": {
             "help": "Select the secondary console if multiple consoles are present. All consoles display OS boot messages, console messages, and the console menu.",
-            "label": "Secondary Console"
+            "label": "Secondary console"
           },
           "serialspeed": {
             "help": "Allows selection of different speeds for the serial console port.",
-            "label": "Serial Speed"
+            "label": "Serial speed"
           },
           "serialusb": {
             "help": "Use USB-based serial ports",
@@ -8174,7 +8174,7 @@
       "ssh": {
         "fields": {
           "enablesshd": {
-            "label": "Enable Secure Shell"
+            "label": "Enable secure shell"
           },
           "ssh_ciphers": {
             "help": "The ciphers to encrypt the connection",
@@ -8198,7 +8198,7 @@
           },
           "ssh_rekeylimit": {
             "help": "Specifies the maximum amount of data that may be transmitted or received before the session key is renegotiated within a given time. The defaults depend on cipher and are usually the best option.",
-            "label": "Rekey Limit"
+            "label": "Rekey limit"
           },
           "sshdpermitrootlogin": {
             "help": "Root login is generally discouraged. It is advised to log in via another user and switch to root afterwards.",
@@ -8206,7 +8206,7 @@
           },
           "sshinterfaces": {
             "help": "Only accept connections from the selected interfaces. Leave empty to listen globally. Use with care.",
-            "label": "Listen Interfaces"
+            "label": "Listen interfaces"
           },
           "sshpasswordauth": {
             "help": "When disabled, authorized keys need to be configured for each user that has been granted secure shell access.",
@@ -8233,19 +8233,19 @@
         "fields": {
           "althostnames": {
             "help": "Alternate Hostnames for DNS Rebinding and HTTP_REFERER Checks.\nHere you can specify alternate hostnames by which the router may be queried, to bypass the DNS Rebinding Attack checks. Separate hostnames with spaces.",
-            "label": "Alternate Hostnames"
+            "label": "Alternate hostnames"
           },
           "compression": {
             "help": "Enable compression of HTTP pages and dynamic content.\nTransfer less data to the client for an additional cost in processing power.",
-            "label": "HTTP Compression"
+            "label": "HTTP compression"
           },
           "dns_rebind_check": {
             "help": "When this is checked, your system is protected against DNS Rebinding attacks. This blocks private IP responses from your configured DNS servers. Uncheck this box to disable this protection if it interferes with web GUI access or name resolution in your environment.",
-            "label": "DNS Rebind Check"
+            "label": "DNS rebind check"
           },
           "http_redirect": {
             "help": "When this is checked, access to the web GUI is always permitted even on port 80, regardless of the listening port configured. Uncheck this box to disable this automatically added redirect rule.",
-            "label": "HTTP Redirect"
+            "label": "HTTP redirect"
           },
           "http_referer_check": {
             "help": "When this is checked, access to the web GUI is protected against HTTP_REFERER redirection attempts. Uncheck this box to disable this protection if you find that it interferes with web GUI access in certain corner cases such as using external scripts to interact with this system.",
@@ -8265,15 +8265,15 @@
           },
           "session_timeout": {
             "help": "Time in minutes to expire idle management sessions. The default is 4 hours (240 minutes).",
-            "label": "Session Timeout"
+            "label": "Session timeout"
           },
           "ssl_certref": {
             "help": "The SSL certificate manager can be used to create or import certificates if required.",
-            "label": "SSL Certificate"
+            "label": "SSL certificate"
           },
           "ssl_ciphers": {
             "help": "Limit SSL cipher selection in case the system defaults are undesired. Note that restrictive use may lead to an inaccessible web GUI.",
-            "label": "SSL Ciphers"
+            "label": "SSL ciphers"
           },
           "ssl_hsts": {
             "help": "HTTP Strict Transport Security (HSTS) is a web security policy mechanism that helps to protect websites against protocol downgrade attacks and cookie hijacking.",
@@ -8281,7 +8281,7 @@
           },
           "webguiinterfaces": {
             "help": "Only accept connections from the selected interfaces. Leave empty to listen globally. Use with care.",
-            "label": "Listen Interfaces"
+            "label": "Listen interfaces"
           },
           "webguiport": {
             "help": "Enter a custom port number for the web GUI above if you want to override the default (80 for HTTP, 443 for HTTPS). Changes will take effect immediately after save.",
@@ -8841,11 +8841,11 @@
             "label": "Privileges"
           },
           "scope": {
-            "label": "Defined By"
+            "label": "Defined by"
           },
           "source_networks": {
             "help": "List of networks which constraint the membership of this group to their location (e.g. prevent a non admin user from logging in via internet)",
-            "label": "Source Networks"
+            "label": "Source networks"
           }
         },
         "notify": {
@@ -8976,7 +8976,7 @@
         },
         "fields": {
           "authorizedkeys": {
-            "label": "Authorized Keys"
+            "label": "Authorized keys"
           },
           "comment": {
             "help": "User comment, for your own information only",
@@ -8992,7 +8992,7 @@
           },
           "email": {
             "help": "User's e-mail address, for your own information only",
-            "label": "E-mail"
+            "label": "Email"
           },
           "expires": {
             "help": "Use the format MM/DD/YYYY.",
@@ -9022,11 +9022,11 @@
             "label": "Privileges"
           },
           "scope": {
-            "label": "Defined By"
+            "label": "Defined by"
           },
           "scrambled_password": {
             "help": "Generate a scrambled password to prevent local database logins for this user.",
-            "label": "Scrambled Password"
+            "label": "Scrambled password"
           },
           "shell": {
             "label": "Login shell"

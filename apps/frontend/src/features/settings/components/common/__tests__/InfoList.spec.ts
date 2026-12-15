@@ -21,7 +21,7 @@ describe('InfoList', () => {
     const wrapper = mount(InfoList, {
       props: {
         items: [
-          ['Alternative Names', ''],
+          ['Alternative names', ''],
           ['Failures', '0'],
         ],
       },

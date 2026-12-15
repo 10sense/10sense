@@ -85,24 +85,24 @@ describe('CertificateCreate', () => {
       'Import an existing Certificate',
       'Sign a Certificate Signing Request',
     ])
-    expect(cards()).toEqual(['Certificate', 'Key', 'General', 'Alternative Names'])
+    expect(cards()).toEqual(['Certificate', 'Key', 'General', 'Alternative names'])
     expect(labels()).toEqual([
       'Method',
       'Description',
       'Type',
       'Private key location',
       'Key type',
-      'Digest Algorithm',
+      'Digest algorithm',
       'Issuer',
       'Lifetime (days)',
-      'Country Code',
-      'State or Province',
+      'Country code',
+      'State or province',
       'City',
       'Organization',
-      'Organizational Unit',
-      'Email Address',
-      'Common Name',
-      'OCSP uri',
+      'Organizational unit',
+      'Email address',
+      'Common name',
+      'OCSP URI',
       'DNS domain names',
       'IP addresses',
       'URIs',
@@ -115,19 +115,19 @@ describe('CertificateCreate', () => {
     await open()
 
     await enter('certificate-action', 'external')
-    expect(cards()).toEqual(['Certificate', 'Key', 'General', 'Alternative Names'])
+    expect(cards()).toEqual(['Certificate', 'Key', 'General', 'Alternative names'])
     expect(labels()).toEqual([
       'Method',
       'Description',
       'Key type',
-      'Digest Algorithm',
-      'Country Code',
-      'State or Province',
+      'Digest algorithm',
+      'Country code',
+      'State or province',
       'City',
       'Organization',
-      'Organizational Unit',
-      'Email Address',
-      'Common Name',
+      'Organizational unit',
+      'Email address',
+      'Common name',
       'DNS domain names',
       'IP addresses',
       'URIs',
@@ -143,13 +143,13 @@ describe('CertificateCreate', () => {
       'Certificate',
       'Key',
       'Certificate signing request',
-      'Alternative Names',
+      'Alternative names',
     ])
     expect(labels()).toEqual([
       'Method',
       'Description',
       'Type',
-      'Digest Algorithm',
+      'Digest algorithm',
       'Issuer',
       'Lifetime (days)',
       'Certificate signing request',
@@ -160,7 +160,7 @@ describe('CertificateCreate', () => {
     ])
 
     await enter('certificate-action', 'internal')
-    expect(labels()).toContain('OCSP uri')
+    expect(labels()).toContain('OCSP URI')
   })
 
   it('keeps what was typed in the fields that the methods share', async () => {

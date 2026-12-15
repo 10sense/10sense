@@ -116,7 +116,7 @@ describe('BackupsView', () => {
     expect(restore.element.matches(':disabled')).toBe(true)
     const count = wrapper.get<HTMLInputElement>('#backup-count')
     expect(count.element.matches(':disabled')).toBe(true)
-    expect(count.element.labels?.[0]?.textContent).toBe('Backup Count')
+    expect(count.element.labels?.[0]?.textContent).toBe('Backup count')
     expect(
       wrapper.text().match(/OPNsense has no API for this yet, so it cannot be shown/g)
     ).toHaveLength(2)

@@ -151,13 +151,13 @@ describe('CertificateDetail', () => {
       ['In use', 'No'],
     ])
     expect(info().slice(5)).toEqual([
-      ['Common Name', 'fw01.lab.internal'],
-      ['Country Code', 'NL'],
-      ['State or Province', 'Sample'],
+      ['Common name', 'fw01.lab.internal'],
+      ['Country code', 'NL'],
+      ['State or province', 'Sample'],
       ['City', 'Sample'],
       ['Organization', 'Example'],
-      ['Organizational Unit', '–'],
-      ['Email Address', '–'],
+      ['Organizational unit', '–'],
+      ['Email address', '–'],
       ['DNS domain names', 'fw01.lab.internal, fw01'],
       ['IP addresses', '–'],
       ['URIs', '–'],

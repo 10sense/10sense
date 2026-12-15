@@ -77,15 +77,15 @@ const sent = () => {
 
 const stateFields = [
   'Synchronize all states via',
-  'Synchronize Peer IP',
+  'Synchronize peer IP',
   'Disable preempt',
   'Disconnect dialup interfaces',
   'Defer pfsync',
 ]
 const configFields = [
-  'Synchronize Config',
-  'Remote System Username',
-  'Remote System Password',
+  'Synchronize config',
+  'Remote system username',
+  'Remote system password',
   'Verify peer',
 ]
 
@@ -137,13 +137,13 @@ describe('High availability / Configuration', () => {
 
   it('hints at the default peer', async () => {
     const wrapper = await mountView()
-    expect(control(wrapper, 'Synchronize Peer IP').attributes('placeholder')).toBe('224.0.0.240')
+    expect(control(wrapper, 'Synchronize peer IP').attributes('placeholder')).toBe('224.0.0.240')
   })
 
   it('hides the password, and does not fill in the stored one', async () => {
     vi.mocked(getJson).mockResolvedValue({ hasync: { ...fixture.hasync, password: 'hunter2' } })
     const wrapper = await mountView()
-    const password = control(wrapper, 'Remote System Password')
+    const password = control(wrapper, 'Remote system password')
     expect(password.attributes()).toMatchObject({
       type: 'password',
       autocomplete: 'new-password',
@@ -157,13 +157,13 @@ describe('High availability / Configuration', () => {
   it('saves what was entered in every field', async () => {
     const wrapper = await mountView()
     await chooseValue(control(wrapper, 'Synchronize all states via').element, 'lan')
-    await control(wrapper, 'Synchronize Peer IP').setValue('10.0.0.2')
+    await control(wrapper, 'Synchronize peer IP').setValue('10.0.0.2')
     await control(wrapper, 'Disable preempt').setValue(true)
     await control(wrapper, 'Disconnect dialup interfaces').setValue(true)
     await control(wrapper, 'Defer pfsync').setValue(true)
-    await control(wrapper, 'Synchronize Config').setValue('10.0.0.3')
-    await control(wrapper, 'Remote System Username').setValue('sync')
-    await control(wrapper, 'Remote System Password').setValue('secret')
+    await control(wrapper, 'Synchronize config').setValue('10.0.0.3')
+    await control(wrapper, 'Remote system username').setValue('sync')
+    await control(wrapper, 'Remote system password').setValue('secret')
     await control(wrapper, 'Verify peer').setValue(true)
     await openServices(wrapper)
     await control(wrapper, 'Unbound DNS').setValue(true)
@@ -192,10 +192,10 @@ describe('High availability / Configuration', () => {
       },
     })
     const wrapper = await mountView()
-    await control(wrapper, 'Synchronize Peer IP').setValue('nonsense')
+    await control(wrapper, 'Synchronize peer IP').setValue('nonsense')
     await save(wrapper)
 
-    const peer = control(wrapper, 'Synchronize Peer IP')
+    const peer = control(wrapper, 'Synchronize peer IP')
     expect(peer.attributes('aria-invalid')).toBe('true')
     expect(descriptions(wrapper, peer)).toContain(
       'Please specify a valid network segment or IP address.'
@@ -204,7 +204,7 @@ describe('High availability / Configuration', () => {
     expect(descriptions(wrapper, services)).toContain('Specify valid list of applications to sync.')
 
     const links = wrapper.findAll('[role="alert"] a')
-    expect(links.map((link) => link.text())).toEqual(['Synchronize Peer IP', 'Services'])
+    expect(links.map((link) => link.text())).toEqual(['Synchronize peer IP', 'Services'])
     await links[0]?.trigger('click')
     expect(document.activeElement).toBe(peer.element)
     await links[1]?.trigger('click')
@@ -216,9 +216,9 @@ describe('High availability / Configuration', () => {
     ['disablepreempt', 'Disable preempt'],
     ['disconnectppps', 'Disconnect dialup interfaces'],
     ['pfsyncdefer', 'Defer pfsync'],
-    ['synchronizetoip', 'Synchronize Config'],
-    ['username', 'Remote System Username'],
-    ['password', 'Remote System Password'],
+    ['synchronizetoip', 'Synchronize config'],
+    ['username', 'Remote system username'],
+    ['password', 'Remote system password'],
     ['verifypeer', 'Verify peer'],
   ])('shows a message about %s on its control', async (field, label) => {
     vi.mocked(postJson).mockResolvedValue({

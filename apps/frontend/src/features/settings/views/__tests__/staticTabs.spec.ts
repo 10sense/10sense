@@ -109,28 +109,28 @@ const tabs: Tab[] = [
       {
         title: 'Web GUI',
         fields: [
-          ['select', 'SSL Certificate'],
+          ['select', 'SSL certificate'],
           ['text', 'TCP port'],
-          ['multi', 'Listen Interfaces'],
-          ['check', 'HTTP Redirect'],
-          ['text', 'Session Timeout'],
+          ['multi', 'Listen interfaces'],
+          ['check', 'HTTP redirect'],
+          ['text', 'Session timeout'],
           ['check', 'Do not log successful logins'],
         ],
       },
       {
         title: 'Security',
         fields: [
-          ['multi', 'SSL Ciphers'],
+          ['multi', 'SSL ciphers'],
           ['check', 'HTTP Strict Transport Security'],
-          ['check', 'DNS Rebind Check'],
-          ['text', 'Alternate Hostnames'],
+          ['check', 'DNS rebind check'],
+          ['text', 'Alternate hostnames'],
           ['check', 'HTTP_REFERER enforcement'],
         ],
       },
       {
         title: 'Server',
         fields: [
-          ['select', 'HTTP Compression'],
+          ['select', 'HTTP compression'],
           ['check', 'Access log'],
           ['check', 'Server Log'],
         ],
@@ -144,9 +144,9 @@ const tabs: Tab[] = [
       {
         title: 'Secure Shell',
         fields: [
-          ['check', 'Enable Secure Shell'],
+          ['check', 'Enable secure shell'],
           ['text', 'SSH port'],
-          ['multi', 'Listen Interfaces'],
+          ['multi', 'Listen interfaces'],
           ['check', 'Permit root user login'],
           ['check', 'Permit password login'],
         ],
@@ -159,7 +159,7 @@ const tabs: Tab[] = [
           ['multi', 'MACs'],
           ['multi', 'Host key algorithms'],
           ['multi', 'Public key signature algorithms'],
-          ['select', 'Rekey Limit'],
+          ['select', 'Rekey limit'],
         ],
       },
     ],
@@ -171,9 +171,9 @@ const tabs: Tab[] = [
       {
         title: 'Console',
         fields: [
-          ['select', 'Primary Console'],
-          ['select', 'Secondary Console'],
-          ['select', 'Serial Speed'],
+          ['select', 'Primary console'],
+          ['select', 'Secondary console'],
+          ['select', 'Serial speed'],
           ['check', 'USB-based serial'],
           ['check', 'Password protect the console menu'],
         ],
@@ -191,8 +191,8 @@ const tabs: Tab[] = [
         title: 'Power savings',
         fields: [
           ['check', 'Use PowerD'],
-          ['select', 'On AC Power Mode'],
-          ['select', 'On Battery Power Mode'],
+          ['select', 'On AC power mode'],
+          ['select', 'On battery power mode'],
         ],
       },
       { title: 'System sounds', fields: [['check', 'Disable the startup/shutdown beep']] },
@@ -237,7 +237,7 @@ const tabs: Tab[] = [
       {
         title: 'Test a login',
         fields: [
-          ['select', 'Authentication Server'],
+          ['select', 'Authentication server'],
           ['text', 'Username'],
           ['password', 'Password'],
         ],
@@ -364,22 +364,22 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
 it.each<{ view: Component; label: string; help: string }>([
   {
     view: WebGuiView,
-    label: 'HTTP Redirect',
+    label: 'HTTP redirect',
     help: 'When this is checked, access to the web GUI is always permitted even on port 80',
   },
   {
     view: WebGuiView,
-    label: 'HTTP Redirect',
+    label: 'HTTP redirect',
     help: 'Uncheck this box to disable this automatically added redirect rule.',
   },
   {
     view: WebGuiView,
-    label: 'DNS Rebind Check',
+    label: 'DNS rebind check',
     help: 'When this is checked, your system is protected',
   },
   {
     view: WebGuiView,
-    label: 'DNS Rebind Check',
+    label: 'DNS rebind check',
     help: 'Uncheck this box to disable this protection',
   },
   {

@@ -76,7 +76,7 @@ describe('AuthorityCreate', () => {
     ])
     expect(cards()).toEqual(['Authority', 'Key', 'General'])
     expect(labels().slice(0, 3)).toEqual(['Method', 'Description', 'Key type'])
-    expect(labels()).toContain('OCSP uri')
+    expect(labels()).toContain('OCSP URI')
     expect(query<HTMLInputElement>('#authority-lifetime')!.value).toBe('825')
   })
 
@@ -89,10 +89,10 @@ describe('AuthorityCreate', () => {
 
     await enter('authority-action', 'ocsp')
     expect(cards()).toEqual(['Authority', 'Key', 'General'])
-    expect(labels()).not.toContain('OCSP uri')
+    expect(labels()).not.toContain('OCSP URI')
 
     await enter('authority-action', 'internal')
-    expect(labels()).toContain('OCSP uri')
+    expect(labels()).toContain('OCSP URI')
   })
 
   it('keeps what was typed in the fields that the methods share', async () => {

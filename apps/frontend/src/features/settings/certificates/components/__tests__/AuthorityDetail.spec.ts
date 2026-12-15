@@ -110,9 +110,9 @@ describe('AuthorityDetail', () => {
       ['Valid from', expect.stringMatching(/2025/)],
       ['Valid to', expect.stringMatching(/2035/)],
       ['Key type', 'RSA-2048'],
-      ['Digest Algorithm', 'SHA256'],
+      ['Digest algorithm', 'SHA256'],
       // Upstream does not save it, so it is not a field.
-      ['OCSP uri', '–'],
+      ['OCSP URI', '–'],
       ['Usages', '1'],
     ])
     expect(fields()).toEqual([
@@ -120,13 +120,13 @@ describe('AuthorityDetail', () => {
       ['Serial for next certificate', '2'],
     ])
     expect(info().slice(7)).toEqual([
-      ['Common Name', 'Lab CA'],
-      ['Country Code', 'NL'],
-      ['State or Province', 'Sample'],
+      ['Common name', 'Lab CA'],
+      ['Country code', 'NL'],
+      ['State or province', 'Sample'],
       ['City', 'Sample'],
       ['Organization', 'Example'],
-      ['Organizational Unit', '–'],
-      ['Email Address', '–'],
+      ['Organizational unit', '–'],
+      ['Email address', '–'],
     ])
     expect(queryAll('pre').map((pre) => pre.textContent)).toEqual([
       existingFixture.ca.crt_payload,

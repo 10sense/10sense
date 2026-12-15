@@ -80,7 +80,7 @@ describe('GroupDetail', () => {
     await openDrawer('a')
     expect(text($('.offcanvas-title'))).toBe('admins')
     expect(headings()).toEqual(['Group', 'Access', 'Danger zone'])
-    expect(all('dl dt, dl dd').map(text)).toEqual(['Defined By', 'system', 'GID', '1999'])
+    expect(all('dl dt, dl dd').map(text)).toEqual(['Defined by', 'system', 'GID', '1999'])
     expect(field('name').value).toBe('admins')
     expect(field('description').value).toBe('System Administrators')
     expect(checkbox('priv', 'All pages').checked).toBe(true)
@@ -95,7 +95,7 @@ describe('GroupDetail', () => {
     const labels = ['name', 'description', 'source_networks'].map((f) =>
       text($(`label[for="group-${f}"]`))
     )
-    expect(labels).toEqual(['Group name', 'Description', 'Source Networks'])
+    expect(labels).toEqual(['Group name', 'Description', 'Source networks'])
     expect(['priv', 'member'].map((f) => text($(`#group-${f} > legend`)))).toEqual([
       'Privileges',
       'Members',
