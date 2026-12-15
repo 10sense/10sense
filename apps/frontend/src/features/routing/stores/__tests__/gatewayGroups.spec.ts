@@ -89,7 +89,7 @@ describe('routing store: gateway groups', () => {
     expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
       severity: 'success',
       message: rendersAs(
-        'Gateway group "failover" saved without OLD, which are disabled or no longer exist. Apply changes to activate.'
+        'Gateway group "failover" saved without OLD, which are disabled or no longer exist. Apply to activate.'
       ),
     })
   })
