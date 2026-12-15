@@ -224,7 +224,7 @@ describe('GroupDetail', () => {
     await vi.waitFor(() => expect($('.popover')).not.toBeNull())
     expect(text($('.popover strong'))).toBe('Remove "ops"?')
     expect($('.popover')!.textContent).toContain(
-      'Its members lose the privileges they have through it. This action is not reversible.'
+      'Its members lose the privileges they have through it. This cannot be undone.'
     )
     expect(saves()).toEqual([])
 

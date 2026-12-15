@@ -269,7 +269,7 @@ describe('AuthorityDetail', () => {
       const { path } = await open()
       await askToRemove()
       expect(query('.popover')!.textContent).toContain('Remove "Lab CA"?')
-      expect(query('.popover')!.textContent).toContain('This action is not reversible.')
+      expect(query('.popover')!.textContent).toContain('This cannot be undone.')
       popoverButton('Cancel').click()
       await flushPromises()
       expect(calls()).toEqual([])

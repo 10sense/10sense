@@ -225,7 +225,7 @@ describe('tunables editor', () => {
     expect(store.apply.pending).toBe(true)
     expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
       severity: 'success',
-      message: rendersAs('Tunable "net.inet.tcp.tso" saved. Apply to activate.'),
+      message: rendersAs('Tunable "net.inet.tcp.tso" saved. Apply changes to activate.'),
     })
   })
 
@@ -239,7 +239,7 @@ describe('tunables editor', () => {
     expect(store.apply.pending).toBe(true)
     expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
       severity: 'success',
-      message: rendersAs('Tunable "kern.maxproc" created. Apply to activate.'),
+      message: rendersAs('Tunable "kern.maxproc" created. Apply changes to activate.'),
     })
   })
 
@@ -292,7 +292,7 @@ describe('tunables removal', () => {
     expect(store.apply.pending).toBe(true)
     expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
       severity: 'success',
-      message: rendersAs('Tunable "net.inet.tcp.tso" removed. Apply to activate.'),
+      message: rendersAs('Tunable "net.inet.tcp.tso" removed. Apply changes to activate.'),
     })
   })
 

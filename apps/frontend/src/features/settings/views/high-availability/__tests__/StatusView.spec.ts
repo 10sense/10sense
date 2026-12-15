@@ -146,7 +146,7 @@ describe('StatusView', () => {
     it('says so, links to the configuration, and shows nothing else', async () => {
       await openPage()
       expect(page().textContent).toContain(
-        'The backup firewall is not accessible (check user credentials).'
+        'The backup firewall could not be reached (check user credentials).'
       )
       expect(
         document
@@ -165,7 +165,7 @@ describe('StatusView', () => {
       throw new Error('network')
     }
     await openPage()
-    expect(page().textContent).not.toContain('not accessible')
+    expect(page().textContent).not.toContain('could not be reached')
     expect(page().textContent).toContain('Could not load the versions of the backup firewall.')
     expect(findButton('Retry')).toBeDefined()
   })
@@ -316,11 +316,11 @@ describe('ServiceDetail', () => {
     expect(findButton('Stop')).toBeUndefined()
   })
 
-  it('says that the backup firewall is not accessible, not that the service is missing', async () => {
+  it('says that the backup firewall could not be reached, not that the service is missing', async () => {
     answers['/core/hasync_status/version'] = () => versionCapture
     answers['/core/hasync_status/services'] = () => servicesCapture
     await openPage(`${list}/edit/unbound`)
-    expect(drawer().textContent).toContain('The backup firewall is not accessible')
+    expect(drawer().textContent).toContain('The backup firewall could not be reached')
     expect(drawer().textContent).not.toContain('not found')
   })
 

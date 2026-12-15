@@ -160,14 +160,14 @@ describe('routing store: static routes', () => {
     })
     expect(emit).toHaveBeenLastCalledWith('notify', {
       severity: 'success',
-      message: rendersAs('Route "10.1.0.0/16" created. Apply to activate.'),
+      message: rendersAs('Route "10.1.0.0/16" created. Apply changes to activate.'),
     })
 
     await store.routes.editor.open('r1')
     await store.routes.editor.save({ ...store.routes.editor.detail!.form, descr: 'lab' })
     expect(emit).toHaveBeenLastCalledWith('notify', {
       severity: 'success',
-      message: rendersAs('Route "lab" saved. Apply to activate.'),
+      message: rendersAs('Route "lab" saved. Apply changes to activate.'),
     })
   })
 
@@ -252,7 +252,7 @@ describe('routing store: static routes', () => {
     expect(store.routes.apply.pending).toBe(true)
     expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
       severity: 'success',
-      message: rendersAs('Route 10.0.0.0/8 disabled. Apply to activate.'),
+      message: rendersAs('Route 10.0.0.0/8 disabled. Apply changes to activate.'),
     })
   })
 

@@ -154,7 +154,7 @@ describe('TunableDetail of a configured tunable', () => {
     const popover = query('.popover')!.textContent
     expect(popover).toContain('Remove "net.inet.tcp.tso"?')
     expect(popover).toContain(
-      'A runtime tunable with a system default returns to it after Apply changes. Any other tunable keeps its current value until the firewall restarts. This action is not reversible.'
+      'A runtime tunable with a system default returns to it after Apply changes. Any other tunable keeps its current value until the firewall restarts. This cannot be undone.'
     )
     ;(document.activeElement as HTMLElement).click()
     await flushPromises()

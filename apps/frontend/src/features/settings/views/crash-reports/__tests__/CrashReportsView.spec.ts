@@ -92,7 +92,7 @@ describe('CrashReportsView', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'failed', message: 'No route to host.' })
     const wrapper = await mountView()
     await press(wrapper, 'Submit this report')
-    expect(wrapper.text()).toContain('Could not send the crash report. No route to host.')
+    expect(wrapper.text()).toContain('Could not submit the crash report. No route to host.')
     expect(buttons(wrapper)).toContain('Submit this report')
   })
 

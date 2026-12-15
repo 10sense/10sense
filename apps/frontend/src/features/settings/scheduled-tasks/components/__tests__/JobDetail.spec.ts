@@ -240,7 +240,7 @@ describe('JobDetail', () => {
     await vi.waitFor(() => expect($('.popover')).not.toBeNull())
     expect(text($('.popover strong'))).toBe('Remove "Nightly update"?')
     expect($('.popover')!.textContent).toContain(
-      'The job stops running after Apply changes. This action is not reversible.'
+      'The job stops running after Apply changes. This cannot be undone.'
     )
     expect(calls()).toEqual([])
 
