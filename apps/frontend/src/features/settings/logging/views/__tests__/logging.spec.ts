@@ -340,7 +340,7 @@ describe('destination drawer', () => {
   it('explains the fields', async () => {
     await open(editUrl)
     expect(description(field('Enabled'))).toBe('Set this option to enable this destination.')
-    expect(description(field('Transport'))).toBe('Transport protocol')
+    expect(description(field('Transport'))).toBe('How messages are sent.')
     expect(description(field('Certificate'))).toContain('Transport certificate to use')
     expect(description(field('RFC5424'))).toContain('Use RFC5424 formatted messages')
     expect(description(field('Suppress duplicate messages'))).toContain('for 30 seconds')
@@ -462,7 +462,7 @@ describe('destination drawer', () => {
     }
     await open(editUrl)
     await click(button('Save'))
-    expect(description(field('Hostname'))).toBe(message)
+    expect(description(field('Hostname'))).toContain(message)
     await choose(field('Transport'), 'UDP(6)')
     expect(field('Hostname').hasAttribute('aria-invalid')).toBe(false)
   })

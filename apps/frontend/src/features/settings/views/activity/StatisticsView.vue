@@ -40,6 +40,7 @@ onMounted(() => void list.load())
     <SettingsCard
       v-if="store.isLoaded"
       :title="$t('settings.activity.statistics.sections.totals')"
+      :description="$t('settings.activity.statistics.intro')"
     >
       <template #info>
         <InfoList
