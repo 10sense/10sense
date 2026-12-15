@@ -132,6 +132,20 @@ const many = Array.from({ length: 16 }, (_, i) => ({
   label: `Service ${i + 1}`,
 }))
 
+describe('MultiSelectField, collapsed', () => {
+  it('renders closed with few options, behind the button', () => {
+    const wrapper = mountField({
+      id: 'few',
+      label: 'Few',
+      options: many.slice(0, 3),
+      modelValue: [],
+      collapsed: true,
+    })
+    expect(wrapper.find('#few-toggle').exists()).toBe(true)
+    expect(wrapper.find('input[type=checkbox]').exists()).toBe(false)
+  })
+})
+
 describe('MultiSelectField with many options', () => {
   const mountMany = (props: Record<string, unknown> = {}) =>
     mountField({ id: 'services', label: 'Services', options: many, modelValue: [], ...props })

@@ -10,7 +10,7 @@ import { BFormInvalidFeedback } from 'bootstrap-vue-next'
 /**
  * Labelled multiple choice: one checkbox per option in a fieldset, with an (i)
  * help popover and an error message. The model holds the selected values, in
- * the order they were chosen. More than `MAX_SHOWN` options are closed at first,
+ * the order they were chosen. More than `MAX_SHOWN` options, or `collapsed`, are closed at first,
  * behind a button that shows what is selected. The fieldset takes focus by script only, so that an
  * error summary can link to it.
  *
@@ -29,6 +29,8 @@ const props = defineProps<{
   options: Option[]
   help?: string
   error?: string
+  /** Renders closed, behind the button, whatever the number of options. */
+  collapsed?: boolean
   /** Disables the whole field, its help button included. */
   disabled?: boolean
   /** Ids of more descriptions, such as a notice; added to the help and error. */
@@ -77,7 +79,7 @@ const describedBy = computed(
       />
     </div>
     <MultiSelectDisclosure
-      v-if="options.length > MAX_SHOWN"
+      v-if="collapsed || options.length > MAX_SHOWN"
       :id="id"
       v-model="model"
       class="multi-select-options"

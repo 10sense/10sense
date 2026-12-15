@@ -3,6 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
@@ -37,7 +38,7 @@ const text = useFieldText('settings.management.ssh')
           :help="text.help('sshport')"
           :error="errors.sshport"
         />
-        <MultiSelectField
+        <InterfacesField
           id="management-sshinterfaces"
           v-model="form.sshinterfaces"
           :options="options.sshinterfaces"
@@ -63,6 +64,7 @@ const text = useFieldText('settings.management.ssh')
       <SettingsCard :title="$t('settings.management.ssh.sections.algorithms')">
         <MultiSelectField
           id="management-ssh_kex"
+          collapsed
           v-model="form.ssh_kex"
           :options="options.ssh_kex"
           :label="text.label('ssh_kex')"
@@ -71,6 +73,7 @@ const text = useFieldText('settings.management.ssh')
         />
         <MultiSelectField
           id="management-ssh_ciphers"
+          collapsed
           v-model="form.ssh_ciphers"
           :options="options.ssh_ciphers"
           :label="text.label('ssh_ciphers')"
@@ -79,6 +82,7 @@ const text = useFieldText('settings.management.ssh')
         />
         <MultiSelectField
           id="management-ssh_macs"
+          collapsed
           v-model="form.ssh_macs"
           :options="options.ssh_macs"
           :label="text.label('ssh_macs')"
@@ -87,6 +91,7 @@ const text = useFieldText('settings.management.ssh')
         />
         <MultiSelectField
           id="management-ssh_keys"
+          collapsed
           v-model="form.ssh_keys"
           :options="options.ssh_keys"
           :label="text.label('ssh_keys')"
@@ -95,6 +100,7 @@ const text = useFieldText('settings.management.ssh')
         />
         <MultiSelectField
           id="management-ssh_keysig"
+          collapsed
           v-model="form.ssh_keysig"
           :options="options.ssh_keysig"
           :label="text.label('ssh_keysig')"
