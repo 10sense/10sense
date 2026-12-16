@@ -162,7 +162,7 @@ describe('Updates / Status', () => {
   it('marks and fades nothing when the installed release is not listed', async () => {
     answers['/core/firmware/info'] = { ...info, product_version: '24.1', changelog: releases }
     const { wrapper } = await mountView()
-    expect(wrapper.findAll('tbody tr.fw-bold, tbody tr.opacity-50')).toHaveLength(0)
+    expect(wrapper.findAll('tbody tr.font-weight-bold, tbody tr.opacity-50')).toHaveLength(0)
     expect(wrapper.text()).not.toContain('(installed)')
   })
 

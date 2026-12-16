@@ -16,9 +16,9 @@ onMounted(() => void list.load())
 /** Upstream's status icons; the firewall's text names the status. */
 function iconOf(row: VipStatus) {
   if (row.status === 'MASTER') return { icon: mdiPlay, class: 'text-success' }
-  if (row.status === 'BACKUP') return { icon: mdiPlay, class: 'text-secondary' }
+  if (row.status === 'BACKUP') return { icon: mdiPlay, class: 'text-medium-emphasis' }
   if (row.status === 'DISABLED') return { icon: mdiClose, class: 'text-error' }
-  return { icon: mdiInformation, class: 'text-secondary' }
+  return { icon: mdiInformation, class: 'text-medium-emphasis' }
 }
 </script>
 

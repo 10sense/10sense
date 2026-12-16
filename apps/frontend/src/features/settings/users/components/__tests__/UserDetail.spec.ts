@@ -452,7 +452,7 @@ describe('UserDetail', () => {
 
     it('has no note for a user that can be removed', async () => {
       await open()
-      expect(byId('user-tab-basic').querySelector('p.small')).toBeNull()
+      expect(byId('user-tab-basic').textContent).not.toContain('cannot be removed')
     })
 
     it('is disabled for a system user, and says why', async () => {

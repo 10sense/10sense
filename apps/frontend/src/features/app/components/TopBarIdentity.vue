@@ -9,8 +9,9 @@ const hostname = window.location.hostname
 
 useIntervalFn(connection.check, 30_000, { immediateCallback: true })
 
-const severity = computed(
-  () => ({ unknown: 'secondary', online: 'success', offline: 'danger' })[connection.state]
+/** The dot's theme colour; grey while not known. */
+const colour = computed(
+  () => ({ unknown: 'grey', online: 'success', offline: 'error' })[connection.state]
 )
 </script>
 
@@ -18,7 +19,7 @@ const severity = computed(
   <div class="d-flex align-center ga-2 px-3">
     <span
       class="status-dot"
-      :class="`bg-${severity}`"
+      :class="`bg-${colour}`"
       aria-hidden="true"
     />
     <span class="text-body-small">{{ hostname }}</span>

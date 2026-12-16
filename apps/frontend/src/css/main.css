@@ -120,21 +120,11 @@
 
 /*
  * Content that is being loaded again: it stays, dimmed. The first load shows
- * placeholders instead (`BPlaceholder`).
+ * placeholders instead (`v-skeleton-loader`).
  */
 .reloading {
   opacity: 0.5;
   transition: opacity 0.2s;
-}
-
-/* Placeholders a quarter fainter than Bootstrap's (0.5, glowing down to 0.2). */
-.placeholder {
-  opacity: 0.375;
-}
-@keyframes placeholder-glow {
-  50% {
-    opacity: 0.15;
-  }
 }
 
 /* Coloured list rows (`RowColor`). */

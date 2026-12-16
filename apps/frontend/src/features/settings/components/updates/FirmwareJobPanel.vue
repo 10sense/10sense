@@ -50,7 +50,9 @@ const quiet = computed(
   () => props.compact && ['starting', 'running', 'rebooting', 'done'].includes(job.status)
 )
 const visible = computed(() => !props.dismissed && (statusKey.value !== null || job.error !== null))
-const layout = computed(() => (props.compact ? 'd-flex flex-column mb-3' : 'card card-body mb-3'))
+const layout = computed(() =>
+  props.compact ? 'd-flex flex-column mb-3' : 'border rounded pa-4 mb-3'
+)
 
 let unfollow: (() => void) | undefined
 onMounted(() => {

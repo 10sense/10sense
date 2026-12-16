@@ -61,7 +61,7 @@ async function open(path: string) {
 const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
 const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
 const buttonIn = (root: ParentNode, name: string) =>
-  [...root.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim() === name) as
+  [...root.querySelectorAll('button, a.v-btn')].find((b) => b.textContent?.trim() === name) as
     | HTMLElement
     | undefined
 const button = (name: string) => buttonIn(drawer(), name)
@@ -457,7 +457,6 @@ describe('plugin drawer', () => {
     expect(cards()).toEqual(['os-acme-client 4.10 Not installed'])
     expect(badge()).toBe('Not installed')
     expect(button('Uninstall')).toBeUndefined()
-    expect(drawer().querySelector('.settings-card.border-danger')).toBeNull()
   })
 
   it.each([

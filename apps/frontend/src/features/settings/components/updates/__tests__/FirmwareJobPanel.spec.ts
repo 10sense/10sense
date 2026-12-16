@@ -191,7 +191,7 @@ describe('FirmwareJobPanel', () => {
     expect(status.classes()).toContain('d-sr-only')
     expect(wrapper.find('.v-progress-circular').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Output shown here for diagnostic purposes.')
-    expect(wrapper.get('section').classes()).not.toContain('card')
+    expect(wrapper.get('section').classes()).not.toContain('border')
     log = `${header}\n***DONE***`
     await poll()
     expect(status.text()).toBe('The job has ended. Check the output for problems.')
