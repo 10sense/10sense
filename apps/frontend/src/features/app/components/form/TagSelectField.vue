@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
 import FieldFrame from './FieldFrame.vue'
 
@@ -38,6 +38,15 @@ function update(values: (string | Option)[] | null) {
   const typed = (values ?? []).map((value) => (typeof value === 'string' ? value : value.value))
   model.value = [...new Set(typed.map((value) => value.trim()).filter(Boolean))]
 }
+
+/** Typed text becomes a value on a comma or a space; Vuetify splits pasted text. */
+const combobox = useTemplateRef<{ search: string }>('combobox')
+function onKeydown(event: KeyboardEvent) {
+  if ((event.key !== ',' && event.key !== ' ') || event.isComposing || !combobox.value) return
+  event.preventDefault()
+  update([...model.value, combobox.value.search])
+  combobox.value.search = ''
+}
 </script>
 
 <template>
@@ -55,6 +64,7 @@ function update(values: (string | Option)[] | null) {
     <div @keydown.esc.stop>
       <v-combobox
         v-if="isTyped"
+        ref="combobox"
         :id="id"
         :model-value="model"
         :placeholder="placeholder ?? $t('app.multiselect.add')"
@@ -64,6 +74,7 @@ function update(values: (string | Option)[] | null) {
         :aria-invalid="error ? 'true' : undefined"
         :menu-icon="undefined"
         :hide-no-data="true"
+        @keydown="onKeydown"
         multiple
         chips
         hide-details

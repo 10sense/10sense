@@ -61,10 +61,7 @@ const groups = computed(() => {
 const choices = computed(() => groups.value.flatMap((group) => group.choices))
 /** The groups' names as subheaders, then their choices. */
 const items = computed(() =>
-  groups.value.flatMap(({ label, choices }) => [
-    { type: 'subheader' as const, title: label },
-    ...choices,
-  ])
+  groups.value.flatMap(({ label, choices }) => [{ type: 'subheader' as const, label }, ...choices])
 )
 const current = computed(() =>
   choices.value

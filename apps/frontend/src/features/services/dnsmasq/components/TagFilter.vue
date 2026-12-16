@@ -57,10 +57,7 @@ const groups = computed(() =>
 const choices = computed(() => groups.value.flatMap(({ items }) => items))
 /** The groups' names as subheaders, then their choices. */
 const items = computed(() =>
-  groups.value.flatMap(({ label, items }) => [
-    { type: 'subheader' as const, title: label },
-    ...items,
-  ])
+  groups.value.flatMap(({ label, items }) => [{ type: 'subheader' as const, label }, ...items])
 )
 /** As wide as its placeholder or longest choice, as `OptionSelect`. */
 const width = computed(() => {

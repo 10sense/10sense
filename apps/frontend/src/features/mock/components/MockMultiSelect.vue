@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 /**
  * Several values: chosen from `options`, or typed in when there are none. Typed
@@ -19,6 +19,15 @@ const isTyped = computed(() => !props.options)
 function update(values: string[] | null) {
   model.value = [...new Set((values ?? []).map((value) => value.trim()).filter(Boolean))]
 }
+
+/** Typed text becomes a value on a comma or a space; Vuetify splits pasted text. */
+const combobox = useTemplateRef<{ search: string }>('combobox')
+function onKeydown(event: KeyboardEvent) {
+  if ((event.key !== ',' && event.key !== ' ') || event.isComposing || !combobox.value) return
+  event.preventDefault()
+  update([...model.value, combobox.value.search])
+  combobox.value.search = ''
+}
 </script>
 
 <template>
@@ -26,12 +35,14 @@ function update(values: string[] | null) {
   <div @keydown.esc.stop>
     <v-combobox
       v-if="isTyped"
+      ref="combobox"
       :id="id"
       :model-value="model"
       :placeholder="placeholder ?? 'Add…'"
       :delimiters="[',', ' ']"
       :menu-icon="undefined"
       hide-no-data
+      @keydown="onKeydown"
       multiple
       chips
       closable-chips
