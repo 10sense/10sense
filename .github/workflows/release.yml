@@ -97,6 +97,10 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      # For the build provenance attestation below.
+      id-token: write
+      attestations: write
+      artifact-metadata: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -106,6 +110,16 @@ jobs:
         with:
           name: package
           path: dist
+      # A signed SLSA build provenance attestation for the package: it was
+      # made by this workflow (release.yml) on main, from this commit. Anyone
+      # with write access can upload a release asset by hand; only this
+      # workflow on main can produce this attestation, and the publisher
+      # signs no package without it. It is made before the release exists,
+      # so a published release always has one. A rerun adds another
+      # attestation for the same file, which is harmless.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/*.pkg
       # The tag is created on the commit this run built; a tag on any other
       # commit is an error, so a version is never silently re-released from
       # different code.
