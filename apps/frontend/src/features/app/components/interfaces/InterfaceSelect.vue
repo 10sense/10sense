@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Multiselect from '@/features/app/components/multiselect'
 import type { Option } from '@shared/zod/common.dto'
 import InterfaceBadge from './InterfaceBadge.vue'
-import { mdiClose } from '@mdi/js'
 
 /**
  * Chooses one network interface, shown as a badge in the colour that
@@ -19,11 +17,13 @@ const props = defineProps<{
 }>()
 const model = defineModel<string>({ required: true })
 
-const current = computed(() => props.options.find(({ value }) => value === model.value) ?? null)
+const chosen = computed(() =>
+  props.options.some(({ value }) => value === model.value) ? model.value : null
+)
 const width = computed(() => {
   const lengths = props.options.map(({ label }) => label.length)
   return props.small
-    ? `calc(${Math.max(props.placeholder.length, ...lengths)}ch + 5rem)`
+    ? `calc(${Math.max(props.placeholder.length, ...lengths)}ch + 6rem)`
     : undefined
 })
 </script>
@@ -31,56 +31,32 @@ const width = computed(() => {
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
   <div
-    :class="{ 'select-sm small': small }"
     :style="{ width }"
     @keydown.esc.stop
   >
-    <Multiselect
+    <v-autocomplete
       :id="id"
-      :model-value="current"
-      :options="options"
-      :custom-label="(option: Option) => option.label"
-      track-by="value"
-      :show-labels="false"
-      :max-height="240"
-      :placeholder="current?.label ?? placeholder"
-      @update:model-value="model = $event?.value ?? ''"
+      :model-value="chosen"
+      :items="options"
+      item-title="label"
+      item-value="value"
+      :placeholder="placeholder"
+      :no-data-text="$t('app.interfaces.no_matches')"
+      clearable
+      hide-details
+      @update:model-value="model = $event ?? ''"
     >
-      <template #singleLabel="{ option }">
-        <InterfaceBadge
-          :name="option.label"
-          @mousedown.prevent
+      <template #selection="{ internalItem: item }">
+        <InterfaceBadge :name="item.title" />
+      </template>
+      <template #item="{ props: itemProps, internalItem: item }">
+        <v-list-item
+          v-bind="itemProps"
+          :title="undefined"
         >
-          <button
-            type="button"
-            class="remove"
-            :aria-label="$t('app.interfaces.remove', { name: option.label })"
-            @mousedown.prevent.stop
-            @click.stop="model = ''"
-          >
-            <v-icon
-              :icon="mdiClose"
-              aria-hidden="true"
-            />
-          </button>
-        </InterfaceBadge>
+          <InterfaceBadge :name="item.title" />
+        </v-list-item>
       </template>
-      <template #option="{ option }">
-        <InterfaceBadge :name="option.label" />
-      </template>
-      <template #noResult>{{ $t('app.interfaces.no_matches') }}</template>
-      <template #noOptions>{{ $t('app.multiselect.no_options') }}</template>
-    </Multiselect>
+    </v-autocomplete>
   </div>
 </template>
-
-<style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>
-<style scoped>
-.remove {
-  margin-left: 0.35rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-</style>

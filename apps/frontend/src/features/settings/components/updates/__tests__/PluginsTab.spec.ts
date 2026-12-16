@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-
 import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { chooseAt, optionLabels } from '@/tests/select'
 import fixture from '@/tests/fixtures/settings/core-firmware-info-plugins.handmade.json'
 import detailsFixture from '@/tests/fixtures/settings/core-firmware-details.json'
 import PluginsView from '../../../views/updates/PluginsView.vue'
@@ -186,12 +187,10 @@ describe('plugins tab', () => {
 
 describe('plugin filter bar', () => {
   /** The options of a select of the bar, as it lists them. */
-  const options = (wrapper: ReturnType<typeof mount>, id: string) =>
-    wrapper.findAll(`#listbox-${id} li[role=option] .multiselect__option`)
   const labels = (wrapper: ReturnType<typeof mount>, id: string) =>
-    options(wrapper, id).map((o) => o.text())
+    optionLabels(wrapper.get(`#${id}`).element)
   const choose = (wrapper: ReturnType<typeof mount>, id: string, index: number) =>
-    options(wrapper, id)[index]!.trigger('click')
+    chooseAt(wrapper.get(`#${id}`).element, index)
   const names = (wrapper: ReturnType<typeof mount>) => rows(wrapper).map(([name]) => name)
 
   it('has the search first, then the tier and whether a plugin is installed, with counts', async () => {

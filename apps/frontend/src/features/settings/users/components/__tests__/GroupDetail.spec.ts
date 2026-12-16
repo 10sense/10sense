@@ -175,7 +175,7 @@ describe('GroupDetail', () => {
     await openDrawer('a')
     await submit()
     expect(field('source_networks').getAttribute('aria-invalid')).toBe('true')
-    const removers = all('button.multiselect__tag-icon')
+    const removers = all('.v-chip__close')
     expect(removers.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Remove 10.0.0.0/8',
       'Remove 192.168.0.0/16',

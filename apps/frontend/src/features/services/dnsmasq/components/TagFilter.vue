@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import Multiselect from '@/features/app/components/multiselect'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import type { Option } from '@shared/zod/common.dto'
 import { useDnsmasqSettingsStore } from '../stores/settings'
@@ -56,62 +55,66 @@ const groups = computed(() =>
   ].filter(({ items }) => items.length > 0)
 )
 const choices = computed(() => groups.value.flatMap(({ items }) => items))
-const current = computed(() => choices.value.filter(({ value }) => model.value.includes(value)))
+/** The groups' names as subheaders, then their choices. */
+const items = computed(() =>
+  groups.value.flatMap(({ label, items }) => [
+    { type: 'subheader' as const, title: label },
+    ...items,
+  ])
+)
 /** As wide as its placeholder or longest choice, as `OptionSelect`. */
 const width = computed(() => {
   const texts = [
     t('services.dnsmasq.filter.placeholder'),
     ...choices.value.map(({ label }) => label),
   ]
-  return `calc(${Math.max(...texts.map((text) => text.length))}ch + 3.5rem)`
+  return `calc(${Math.max(...texts.map((text) => text.length))}ch + 5rem)`
 })
 </script>
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
   <div
-    class="select-sm small"
     :style="{ minWidth: width }"
     @keydown.esc.stop
   >
-    <Multiselect
+    <v-autocomplete
       :id="id"
-      :model-value="current"
-      :options="groups"
-      group-values="items"
-      group-label="label"
-      :group-select="false"
-      track-by="value"
-      :custom-label="(option: Choice) => option.label"
-      multiple
-      :close-on-select="false"
-      :show-labels="false"
-      :max-height="240"
+      v-model="model"
+      :items="items"
+      item-title="label"
+      item-value="value"
       :placeholder="$t('services.dnsmasq.filter.placeholder')"
-      @update:model-value="model = ($event as Choice[]).map(({ value }) => value)"
+      :no-data-text="$t('app.multiselect.no_matches')"
+      multiple
+      chips
+      hide-details
     >
-      <template #option="{ option }">
-        <span
-          v-if="option.$isLabel"
-          class="fw-semibold"
-          >{{ option.$groupLabel }}</span
-        >
-        <InterfaceBadge
-          v-else-if="option.kind === 'interface'"
-          :name="option.label"
+      <template #chip="{ props: chipProps, internalItem: item }">
+        <v-chip
+          v-bind="chipProps"
+          :close-label="$t('app.multiselect.remove', { value: item.title })"
+          closable
         />
-        <span v-else
-          ><v-icon
-            :icon="mdiTag"
-            class="me-1 text-body-secondary"
-            aria-hidden="true"
-          />{{ option.label }}</span
-        >
       </template>
-      <template #noResult>{{ $t('app.multiselect.no_matches') }}</template>
-      <template #noOptions>{{ $t('app.multiselect.no_options') }}</template>
-    </Multiselect>
+      <template #item="{ props: itemProps, internalItem: item }">
+        <v-list-item
+          v-bind="itemProps"
+          :title="undefined"
+        >
+          <InterfaceBadge
+            v-if="'kind' in item.raw && item.raw.kind === 'interface'"
+            :name="item.title"
+          />
+          <span v-else
+            ><v-icon
+              :icon="mdiTag"
+              class="me-1 text-medium-emphasis"
+              aria-hidden="true"
+            />{{ item.title }}</span
+          >
+        </v-list-item>
+      </template>
+    </v-autocomplete>
   </div>
 </template>
-
-<style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>

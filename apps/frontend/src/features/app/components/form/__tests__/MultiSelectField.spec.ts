@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import MultiSelectField from '../MultiSelectField.vue'
 
 const options = [
@@ -23,7 +22,6 @@ function mountField(props: Record<string, unknown> = {}, attrs: Record<string, u
     },
     attrs,
     attachTo: document.body,
-    global: { plugins: [createBootstrap()] },
   })
   return wrapper
 }

@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import Multiselect from '@/features/app/components/multiselect'
+import { computed } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
 import FieldFrame from './FieldFrame.vue'
 
 /**
- * Several values, as tags in one field: chosen from `options`, or typed in when
+ * Several values, as chips in one field: chosen from `options`, or typed in when
  * there are none. Typed text becomes a value on Enter and on leaving the field;
  * commas and spaces separate values. `MultiSelectField` shows checkboxes instead.
  */
@@ -25,28 +24,19 @@ const props = defineProps<{
 const model = defineModel<string[]>({ required: true })
 
 const isTyped = computed(() => !props.options)
-const typed = ref('')
+/** Values the options do not have (any more) stay, under their own name. */
+const items = computed(() => {
+  const options = props.options ?? []
+  const known = new Set(options.map(({ value }) => value))
+  return [
+    ...options,
+    ...model.value.filter((v) => !known.has(v)).map((v) => ({ value: v, label: v })),
+  ]
+})
 
-const chosen = computed(() =>
-  model.value.map(
-    (value): Option => props.options?.find((o) => o.value === value) ?? { value, label: value }
-  )
-)
-function choose(options: Option[]) {
-  model.value = options.map(({ value }) => value)
-}
-
-function add(text: string) {
-  typed.value = ''
-  const values = text.split(/[\s,]+/).filter(Boolean)
-  if (values.length) model.value = [...new Set([...model.value, ...values])]
-}
-
-/** The component blurs on Escape, which must not add the text. */
-function onEscape(event: KeyboardEvent) {
-  typed.value = ''
-  // Escape closes the list, not the drawer around it.
-  event.stopPropagation()
+function update(values: (string | Option)[] | null) {
+  const typed = (values ?? []).map((value) => (typeof value === 'string' ? value : value.value))
+  model.value = [...new Set(typed.map((value) => value.trim()).filter(Boolean))]
 }
 </script>
 
@@ -61,74 +51,57 @@ function onEscape(event: KeyboardEvent) {
     :help-link="helpLink"
     :error="error"
   >
-    <div
-      :class="{ typed: isTyped }"
-      @keydown.esc="onEscape"
-    >
-      <Multiselect
+    <!-- Escape closes the list, not the drawer around it. -->
+    <div @keydown.esc.stop>
+      <v-combobox
+        v-if="isTyped"
         :id="id"
-        :model-value="chosen"
-        :options="options ?? []"
-        :custom-label="(option: Option) => option.label"
-        track-by="value"
-        multiple
-        :taggable="isTyped"
-        tag-placeholder=""
-        :close-on-select="false"
-        :show-labels="false"
-        :show-no-options="!isTyped"
-        :show-no-results="!isTyped"
-        :max-height="240"
-        :placeholder="
-          placeholder ?? (isTyped ? $t('app.multiselect.add') : $t('app.multiselect.select'))
-        "
+        :model-value="model"
+        :placeholder="placeholder ?? $t('app.multiselect.add')"
+        :delimiters="[',', ' ']"
+        :error="!!error"
         :aria-describedby="describedBy"
         :aria-invalid="error ? 'true' : undefined"
-        @update:model-value="choose"
-        @search-change="typed = isTyped ? $event : ''"
-        @tag="add"
-        @close="add(typed)"
+        :menu-icon="undefined"
+        :hide-no-data="true"
+        multiple
+        chips
+        hide-details
+        @update:model-value="update"
       >
-        <template #tag="{ option, remove }">
-          <span
-            class="multiselect__tag"
-            @mousedown.prevent
-          >
-            <span>{{ option.label }}</span>
-            <button
-              type="button"
-              class="multiselect__tag-icon"
-              :aria-label="$t('app.multiselect.remove', { value: option.label })"
-              @mousedown.prevent="remove(option)"
-              @keydown.enter.prevent="remove(option)"
-            ></button>
-          </span>
+        <template #chip="{ props: chipProps, internalItem: item }">
+          <v-chip
+            v-bind="chipProps"
+            :close-label="$t('app.multiselect.remove', { value: item.title })"
+            closable
+          />
         </template>
-        <template #noResult>{{ $t('app.multiselect.no_matches') }}</template>
-        <template #noOptions>{{ $t('app.multiselect.no_options') }}</template>
-        <template
-          v-if="isTyped"
-          #option="{ option }"
-          >{{ $t('app.multiselect.add_value', { value: option.label }) }}</template
-        >
-      </Multiselect>
+      </v-combobox>
+      <v-autocomplete
+        v-else
+        :id="id"
+        :model-value="model"
+        :items="items"
+        item-title="label"
+        item-value="value"
+        :placeholder="placeholder ?? $t('app.multiselect.select')"
+        :no-data-text="$t('app.multiselect.no_matches')"
+        :error="!!error"
+        :aria-describedby="describedBy"
+        :aria-invalid="error ? 'true' : undefined"
+        multiple
+        chips
+        hide-details
+        @update:model-value="update"
+      >
+        <template #chip="{ props: chipProps, internalItem: item }">
+          <v-chip
+            v-bind="chipProps"
+            :close-label="$t('app.multiselect.remove', { value: item.title })"
+            closable
+          />
+        </template>
+      </v-autocomplete>
     </div>
   </FieldFrame>
 </template>
-
-<style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>
-<style scoped>
-/* The remove button of a tag looks as the icon of the component does. */
-:deep(button.multiselect__tag-icon) {
-  border: 0;
-  padding: 0;
-  background: none;
-}
-/* Nothing to choose from: no list to open. */
-.typed :deep(.multiselect__select) {
-  display: none;
-}
-.typed :deep(.multiselect__content-wrapper:not(:has(.multiselect__element))) {
-  border: 0;
-}
-</style>

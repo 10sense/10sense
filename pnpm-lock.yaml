@@ -113,9 +113,6 @@ importers:
       '@tanstack/vue-table':
         specifier: 9.3.1
         version: 9.3.1(vue@3.5.46(typescript@5.9.3))
-      '@vuepic/vue-datepicker':
-        specifier: 14.1.0
-        version: 14.1.0(vue@3.5.46(typescript@5.9.3))
       '@vueuse/components':
         specifier: 15.1.0
         version: 15.1.0(vue@3.5.46(typescript@5.9.3))
@@ -528,9 +525,6 @@ packages:
   '@csstools/css-tokenizer@4.0.3':
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
-
-  '@date-fns/tz@1.5.0':
-    resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
 
   '@electric-sql/pglite-socket@0.1.3':
     resolution: {integrity: sha512-LAciWM0M1dCL8hlsxu2venbVZcdxema0BtDfpWYVqr+Y468UADw0pFWidhKw1M8sfJ8rdLT71tjMmnirf/IZRQ==}
@@ -1776,12 +1770,6 @@ packages:
       vue:
         optional: true
 
-  '@vuepic/vue-datepicker@14.1.0':
-    resolution: {integrity: sha512-7IdBAQAEi4/J1sE27+y3/78jq/uBSVkaf9hDca1ZzsTsx3YXej4UPDuFUT03+M5Ql6Gg7iM+ZurOtx6Avd6yiQ==}
-    engines: {node: '>=18.12.0'}
-    peerDependencies:
-      vue: '>=3.5.0'
-
   '@vuetify/loader-shared@2.1.2':
     resolution: {integrity: sha512-X+1jBLmXHkpQEnC0vyOb4rtX2QSkBiFhaFXz8yhQqN2A4vQ6k2nChxN4Ol7VAY5KoqMdFoRMnmNdp/1qYXDQig==}
     peerDependencies:
@@ -2278,9 +2266,6 @@ packages:
   data-urls@7.0.0:
     resolution: {integrity: sha512-23XHcCF+coGYevirZceTVD7NdJOqVn+49IHyxgszm+JIiHLoB2TkmPtsYkNWT1pvRSGkc35L6NHs0yHkN2SumA==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
-
-  date-fns@4.4.0:
-    resolution: {integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==}
 
   debug@4.4.3:
     resolution: {integrity: sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==}
@@ -4353,8 +4338,6 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.3': {}
 
-  '@date-fns/tz@1.5.0': {}
-
   '@electric-sql/pglite-socket@0.1.3(@electric-sql/pglite@0.4.3)':
     dependencies:
       '@electric-sql/pglite': 0.4.3
@@ -5512,14 +5495,6 @@ snapshots:
       typescript: 5.9.3
       vue: 3.5.46(typescript@5.9.3)
 
-  '@vuepic/vue-datepicker@14.1.0(vue@3.5.46(typescript@5.9.3))':
-    dependencies:
-      '@date-fns/tz': 1.5.0
-      '@floating-ui/vue': 2.0.1(vue@3.5.46(typescript@5.9.3))
-      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@5.9.3))
-      date-fns: 4.4.0
-      vue: 3.5.46(typescript@5.9.3)
-
   '@vuetify/loader-shared@2.1.2(vue@3.5.46(typescript@5.9.3))(vuetify@4.4.0)':
     dependencies:
       upath: 2.0.1
@@ -5952,8 +5927,6 @@ snapshots:
       whatwg-url: 16.0.1
     transitivePeerDependencies:
       - '@noble/hashes'
-
-  date-fns@4.4.0: {}
 
   debug@4.4.3(supports-color@10.2.2):
     dependencies:

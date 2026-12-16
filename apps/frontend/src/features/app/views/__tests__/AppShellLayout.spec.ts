@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-
 import { createBootstrap } from 'bootstrap-vue-next'
 import { routes } from '@/router'
 import { getJson, postJson } from '@/lib/api'
+import { chooseAt, optionLabels } from '@/tests/select'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -201,13 +202,11 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
   it('filters the list from the filter bar above it', async () => {
     await open('/routing/routes/static')
-    const families = wrapper.findAll('#listbox-route-family li[role=option] .multiselect__option')
-    expect(families.map((o) => o.text())).toEqual(['IPv4 + IPv6 (3)', 'IPv4 (2)', 'IPv6 (1)'])
-    await families[2]!.trigger('click')
+    const family = () => wrapper.get('#route-family').element
+    expect(optionLabels(family())).toEqual(['IPv4 + IPv6 (3)', 'IPv4 (2)', 'IPv6 (1)'])
+    await chooseAt(family(), 2)
     expect(tableRows()).toHaveLength(1)
-    await wrapper
-      .findAll('#listbox-route-family li[role=option] .multiselect__option')[0]!
-      .trigger('click')
+    await chooseAt(family(), 0)
     expect(tableRows()).toHaveLength(3)
   })
 

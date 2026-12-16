@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import TextAreaField from '../TextAreaField.vue'
 
 const mountField = (props: Partial<InstanceType<typeof TextAreaField>['$props']> = {}) =>
   mount(TextAreaField, {
     props: { id: 'user-keys', label: 'Authorized keys', modelValue: 'ssh-ed25519 AAAA', ...props },
-    global: { plugins: [createBootstrap()] },
   })
 const textarea = (field: ReturnType<typeof mountField>) => field.find('textarea')
 
@@ -46,10 +44,11 @@ describe('TextAreaField', () => {
   })
 
   it('shows keys in a fixed-width font without spell checking', () => {
-    expect(textarea(mountField()).classes()).not.toContain('font-monospace')
+    expect(mountField().get('.v-textarea').classes()).not.toContain('monospace')
     expect(textarea(mountField()).attributes('spellcheck')).toBeUndefined()
-    const keys = textarea(mountField({ monospace: true }))
-    expect(keys.classes()).toContain('font-monospace')
+    const field = mountField({ monospace: true })
+    expect(field.get('.v-textarea').classes()).toContain('monospace')
+    const keys = textarea(field)
     expect(keys.attributes('spellcheck')).toBe('false')
   })
 })

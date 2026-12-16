@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import TextField from '../TextField.vue'
 
 const mountField = (props: Partial<InstanceType<typeof TextField>['$props']> = {}) =>
   mount(TextField, {
     props: { id: 'user-password', label: 'Password', modelValue: 'secret', ...props },
-    global: { plugins: [createBootstrap()] },
   })
 
 describe('TextField', () => {

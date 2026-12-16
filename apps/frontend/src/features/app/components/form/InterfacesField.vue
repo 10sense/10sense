@@ -37,6 +37,7 @@ const chosen = computed({
 <template>
   <FieldFrame
     :id="id"
+    v-slot="{ describedBy }"
     :label="label"
     :required="required"
     :filled="model.length > 0"
@@ -48,6 +49,7 @@ const chosen = computed({
       v-model="chosen"
       :options="labels"
       :placeholder="placeholder"
+      :describedby="describedBy"
     />
   </FieldFrame>
 </template>

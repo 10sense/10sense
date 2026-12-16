@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import Multiselect from '@/features/app/components/multiselect'
 import InterfaceBadge from './InterfaceBadge.vue'
 import { mdiClose } from '@mdi/js'
 
@@ -15,64 +14,74 @@ const props = defineProps<{
   placeholder?: string
   required?: boolean
   small?: boolean
+  /** Ids of the field's help and message. */
+  describedby?: string
 }>()
 const model = defineModel<string[]>({ required: true })
 
 const removable = computed(() => !props.required || model.value.length > 1)
-/** In the order of the options, not of choosing. */
+/** In the order of the options, not of choosing; never none if required. */
 function choose(names: string[]) {
+  if (props.required && names.length === 0) return
   model.value = props.options.filter((name) => names.includes(name))
 }
+const remove = (name: string) => choose(model.value.filter((n) => n !== name))
 </script>
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
-  <div
-    :class="{ 'select-sm': small }"
-    @keydown.esc.stop
-  >
-    <Multiselect
+  <div @keydown.esc.stop>
+    <v-autocomplete
       :id="id"
       :model-value="model"
-      :options="options"
+      :items="options"
+      :placeholder="placeholder"
+      :aria-describedby="describedby"
+      :no-data-text="$t('app.interfaces.no_matches')"
       multiple
-      :allow-empty="!required"
-      :close-on-select="false"
-      :show-labels="false"
-      :max-height="240"
-      :placeholder="placeholder ?? ''"
+      hide-details
       @update:model-value="choose"
     >
-      <template #tag="{ option, remove }">
+      <template #selection="{ internalItem: item }">
         <InterfaceBadge
           class="me-1"
-          :name="option"
-          @mousedown.prevent
+          :name="item.title"
+          @mousedown.stop
         >
           <button
             v-if="removable"
             type="button"
             class="remove"
-            :aria-label="$t('app.interfaces.remove', { name: option })"
+            :aria-label="$t('app.interfaces.remove', { name: item.title })"
             @mousedown.prevent.stop
-            @click.stop="remove(option)"
+            @click.stop="remove(item.title)"
           >
             <v-icon
               :icon="mdiClose"
+              size="small"
               aria-hidden="true"
             />
           </button>
         </InterfaceBadge>
       </template>
-      <template #option="{ option }">
-        <InterfaceBadge :name="option" />
+      <template #item="{ props: itemProps, internalItem: item }">
+        <v-list-item
+          v-bind="itemProps"
+          :title="undefined"
+        >
+          <template #prepend="{ isSelected }">
+            <v-checkbox-btn
+              :model-value="isSelected"
+              tabindex="-1"
+            />
+          </template>
+          <InterfaceBadge :name="item.title" />
+        </v-list-item>
       </template>
-      <template #noResult>{{ $t('app.interfaces.no_matches') }}</template>
-    </Multiselect>
+    </v-autocomplete>
   </div>
 </template>
 
-<style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>
 <style scoped>
 .remove {
   margin-left: 0.35rem;

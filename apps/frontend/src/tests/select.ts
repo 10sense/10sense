@@ -6,7 +6,7 @@ import { flushPromises } from '@vue/test-utils'
  * `<label for>` points at, or the element of the field's id. A Vuetify select
  * (`SelectField`) renders its options only while its menu is open, teleported
  * and virtually scrolled, so the helpers read its items and set its value
- * through the component; the fields still on vue-multiselect through its DOM.
+ * through the component.
  */
 type Control = Element | null | undefined
 
@@ -35,10 +35,12 @@ function itemsOf(select: ComponentInternalInstance) {
     itemTitle: Key
     itemValue: Key
   }
-  return items.map((item) => ({
-    label: String(read(item, itemTitle)),
-    value: String(read(item, itemValue)),
-  }))
+  return items
+    .filter((item) => (item as { type?: string } | null)?.type !== 'subheader')
+    .map((item) => ({
+      label: String(read(item, itemTitle)),
+      value: String(read(item, itemValue)),
+    }))
 }
 
 async function set(select: ComponentInternalInstance, value: string) {
@@ -46,109 +48,54 @@ async function set(select: ComponentInternalInstance, value: string) {
   await flushPromises()
 }
 
-function box(control: Control): HTMLElement {
-  const found = control?.closest<HTMLElement>('.multiselect')
-  if (!found) throw new Error('not a select field')
-  return found
+/** Whether the control is a select field. */
+export const isSelect = (control: Control): boolean => !!vuetifySelect(control)
+
+function selectOf(control: Control): ComponentInternalInstance {
+  const select = vuetifySelect(control)
+  if (!select) throw new Error('not a select field')
+  return select
 }
 
-const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()
-
-/** Whether the control is a select field. */
-export const isSelect = (control: Control): boolean =>
-  !!vuetifySelect(control) || !!control?.closest('.multiselect')
+/** The value of the chosen option, or '' while nothing is chosen. */
+export const chosenValue = (control: Control): string =>
+  String(selectOf(control).props.modelValue ?? '')
 
 /** The label of the chosen option, or '' while nothing is chosen. */
 export function chosenLabel(control: Control): string {
-  const select = vuetifySelect(control)
-  if (select) {
-    const value = String(select.props.modelValue ?? '')
-    return itemsOf(select).find((item) => item.value === value)?.label ?? ''
-  }
-  const single = box(control).querySelector('.multiselect__single')
-  return single ? text(single) : ''
+  const value = chosenValue(control)
+  return itemsOf(selectOf(control)).find((item) => item.value === value)?.label ?? ''
 }
 
 /** The labels of the options, in order. */
-export function optionLabels(control: Control): string[] {
-  const select = vuetifySelect(control)
-  if (select) return itemsOf(select).map((item) => item.label)
-  return [...box(control).querySelectorAll('.multiselect__element .multiselect__option')].map(text)
-}
+export const optionLabels = (control: Control): string[] =>
+  itemsOf(selectOf(control)).map((item) => item.label)
+
+/** The values of the options, in order. */
+export const optionValues = (control: Control): string[] =>
+  itemsOf(selectOf(control)).map((item) => item.value)
+
+/** The position of the chosen option, or -1 while nothing is chosen. */
+export const chosenIndex = (control: Control): number =>
+  optionValues(control).indexOf(chosenValue(control))
 
 /** Chooses the option with this label, as a click would. */
 export async function choose(control: Control, label: string) {
-  const select = vuetifySelect(control)
-  if (select) {
-    const item = itemsOf(select).find((option) => option.label === label)
-    if (!item) throw new Error(`no option "${label}" in ${optionLabels(control).join(', ')}`)
-    return set(select, item.value)
-  }
-  const option = [
-    ...box(control).querySelectorAll<HTMLElement>('.multiselect__element .multiselect__option'),
-  ].find((o) => text(o) === label)
-  if (!option) throw new Error(`no option "${label}" in ${optionLabels(control).join(', ')}`)
-  option.click()
-  await flushPromises()
-}
-
-const optionsOf = (control: Control) => [
-  ...box(control).querySelectorAll<HTMLElement>('.multiselect__element .multiselect__option'),
-]
-
-/** The value of the chosen option (its `track-by` key), or '' while nothing is chosen. */
-export function chosenValue(control: Control): string {
-  const select = vuetifySelect(control)
-  if (select) return String(select.props.modelValue ?? '')
-  return (
-    optionsOf(control).find((o) => o.classList.contains('multiselect__option--selected'))?.dataset
-      .key ?? ''
-  )
-}
-
-/** The values of the options, in order. */
-export const optionValues = (control: Control): string[] => {
-  const select = vuetifySelect(control)
-  if (select) return itemsOf(select).map((item) => item.value)
-  return optionsOf(control).map((o) => o.dataset.key ?? '')
+  const item = itemsOf(selectOf(control)).find((option) => option.label === label)
+  if (!item) throw new Error(`no option "${label}" in ${optionLabels(control).join(', ')}`)
+  return set(selectOf(control), item.value)
 }
 
 /** Chooses the option with this value, as a click would. */
 export async function chooseValue(control: Control, value: string) {
-  const select = vuetifySelect(control)
-  if (select) {
-    if (!optionValues(control).includes(value))
-      throw new Error(`no option of value "${value}" in ${optionValues(control).join(', ')}`)
-    return set(select, value)
-  }
-  const option = optionsOf(control).find((o) => o.dataset.key === value)
-  if (!option)
+  if (!optionValues(control).includes(value))
     throw new Error(`no option of value "${value}" in ${optionValues(control).join(', ')}`)
-  option.click()
-  await flushPromises()
-}
-
-/** The position of the chosen option, or -1 while nothing is chosen. */
-export function chosenIndex(control: Control): number {
-  const select = vuetifySelect(control)
-  if (select) return optionValues(control).indexOf(String(select.props.modelValue ?? ''))
-  return [...box(control).querySelectorAll('.multiselect__element .multiselect__option')].findIndex(
-    (o) => o.classList.contains('multiselect__option--selected')
-  )
+  return set(selectOf(control), value)
 }
 
 /** Chooses the option at this position, as a click would. */
 export async function chooseAt(control: Control, index: number) {
-  const select = vuetifySelect(control)
-  if (select) {
-    const item = itemsOf(select)[index]
-    if (!item) throw new Error(`no option at ${index}`)
-    return set(select, item.value)
-  }
-  const option = box(control).querySelectorAll<HTMLElement>(
-    '.multiselect__element .multiselect__option'
-  )[index]
-  if (!option) throw new Error(`no option at ${index}`)
-  option.click()
-  await flushPromises()
+  const item = itemsOf(selectOf(control))[index]
+  if (!item) throw new Error(`no option at ${index}`)
+  return set(selectOf(control), item.value)
 }

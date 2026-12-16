@@ -272,8 +272,8 @@ async function mountTab(view: Component) {
 type Control = HTMLInputElement | HTMLFieldSetElement
 const kindOf = (control: Control): Kind => {
   if (control instanceof HTMLFieldSetElement) return 'multi'
-  // The interface selector is a multiple choice too, but a vue-multiselect like a select.
-  if (control.closest('.multiselect')?.querySelector('[aria-multiselectable=true]')) return 'multi'
+  // The interface selector is a multiple choice too, but an autocomplete like a select.
+  if (control.closest('.v-autocomplete--multiple')) return 'multi'
   if (isSelect(control)) return 'select'
   if (control.type === 'checkbox') return 'check'
   return control.type === 'password' ? 'password' : 'text'
@@ -322,7 +322,7 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     const texts = inputs.filter((i) => i.element.type !== 'checkbox' && !isSelect(i.element))
     expect(texts.map((i) => i.element.value + i.element.placeholder).join('')).toBe('')
     expect(inputs.some((i) => i.element.checked)).toBe(false)
-    expect(wrapper.find('.multiselect__element').exists()).toBe(false)
+    expect(document.querySelector('.v-autocomplete__content [role=option]')).toBeNull()
   })
 
   it('says that there is no API, and describes every card and button with it', async () => {
@@ -354,8 +354,6 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     for (const tip of tips) {
       const row = tip.element.closest('.mb-3')!
       const field = row.matches('fieldset') ? row : row.querySelector('input, select')!
-      // The interface selector does not carry its description yet.
-      if (field.closest('.multiselect') && !field.hasAttribute('aria-describedby')) continue
       const help = document.getElementById(field.getAttribute('aria-describedby') ?? '')
       // A missing catalog entry would render its key.
       expect(textOf(help)).toMatch(/^[A-Z].* /s)
