@@ -56,7 +56,7 @@ async function copy() {
       ><span
         v-if="result"
         :key="copies"
-        class="rounded px-2 py-1 text-label-small font-weight-bold fades"
+        class="copied-badge rounded px-2 py-1 text-label-small font-weight-bold fades"
         :class="result.copied ? 'bg-success' : 'bg-error'"
         :style="{ animationDuration: `${SHOWN}ms` }"
         aria-hidden="true"
@@ -94,7 +94,7 @@ async function copy() {
   line-height: 1;
   transform: translateY(-50%);
 }
-.badge {
+.copied-badge {
   position: absolute;
   top: 50%;
   left: 0;
