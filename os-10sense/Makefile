@@ -1,5 +1,5 @@
 PLUGIN_NAME=		10sense
-PLUGIN_VERSION=		0.12
+PLUGIN_VERSION=		0.13
 PLUGIN_COMMENT=		The 10sense GUI
 PLUGIN_MAINTAINER=	user@10sense.org
 PLUGIN_WWW=		https://10sense.github.io/pkg/
