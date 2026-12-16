@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import memoryFixture from '@/tests/fixtures/settings/diagnostics-system-memory.json'
 import { getJson } from '@/lib/api'
 import { useMemoryStore } from '../../../stores/activity/memory'
@@ -36,7 +35,7 @@ async function openDrawer(id: string, load = true) {
   await router.push(`${list}/edit/${encodeURIComponent(id)}`)
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { store }

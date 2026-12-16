@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Fragment, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import AsyncStateFeedback from '../AsyncStateFeedback.vue'
 
 type Props = { loading: boolean; hasData: boolean; busy?: boolean }
@@ -13,7 +12,6 @@ const mountWith = (props: Props, empty = true) =>
       default: '<section class="content"><input /></section>',
       ...(empty ? { empty: '<p class="empty">Nothing</p>' } : {}),
     },
-    global: { plugins: [createBootstrap()] },
   })
 
 describe('AsyncStateFeedback', () => {

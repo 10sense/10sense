@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
@@ -51,7 +50,7 @@ async function open(path: string) {
   setActivePinia(pinia)
   const wrapper = mount(Shell, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore() }

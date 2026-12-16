@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BFormFile } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailForm from '@/features/app/components/DetailForm.vue'
@@ -111,10 +110,9 @@ async function remove() {
               v-if="!id"
               :filled="file !== null"
           /></label>
-          <BFormFile
+          <v-file-input
             id="captive-portal-template-file"
             v-model="file"
-            plain
             accept=".zip"
             aria-describedby="captive-portal-template-file-help"
           />

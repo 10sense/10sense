@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
 import { reloadTo } from '@/lib/reload'
 import AppTopBar from '../AppTopBar.vue'
@@ -38,7 +37,7 @@ async function topBar() {
   await router.push('/dashboard')
   const pinia = createPinia()
   setActivePinia(pinia)
-  const wrapper = mount(AppTopBar, { global: { plugins: [pinia, router, createBootstrap()] } })
+  const wrapper = mount(AppTopBar, { global: { plugins: [pinia, router] } })
   await flushPromises()
   return wrapper
 }

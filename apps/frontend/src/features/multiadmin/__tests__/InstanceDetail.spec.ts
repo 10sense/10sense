@@ -3,7 +3,6 @@ import { mdiCheck, mdiClose } from '@mdi/js'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import {
   createInstance,
@@ -44,7 +43,7 @@ async function drawer(id?: string) {
   const mounted = mount(InstanceDetail, {
     props: { id },
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   wrapper = mounted
   await flushPromises()

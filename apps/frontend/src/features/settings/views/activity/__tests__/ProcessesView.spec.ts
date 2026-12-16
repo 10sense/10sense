@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import activityFixture from '@/tests/fixtures/settings/diagnostics-activity-get_activity.json'
 import { getJson } from '@/lib/api'
 import ProcessesView from '../ProcessesView.vue'
@@ -19,7 +18,7 @@ async function mountView() {
   await router.push('/settings/activity/processes')
   const wrapper = mount(ProcessesView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return wrapper

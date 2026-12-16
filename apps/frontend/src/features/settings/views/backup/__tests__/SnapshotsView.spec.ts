@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import searchFixture from '@/tests/fixtures/settings/core-snapshots-search.json'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { useSnapshotsStore } from '../../../stores/backup/snapshots'
@@ -27,7 +26,7 @@ async function mountView(path = '/settings/backup/snapshots') {
   await router.push(path)
   const wrapper = mount(SnapshotsView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   return wrapper
 }

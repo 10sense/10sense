@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -46,9 +45,8 @@ onMounted(() => void list.load())
         </template>
         <template #row="{ row, to }">
           <td>
-            <BFormCheckbox
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="$t('services.monit.services.toggle', { name: row.name })"
               @update:model-value="toggle.run(row.id, $event === true, row.name)"

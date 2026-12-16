@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import RecordForm from '../record/RecordForm.vue'
 import type { RecordFormFrame } from '../record/recordForm'
 
@@ -42,7 +41,7 @@ async function mountForm(form: RecordFormFrame, props: { readOnly?: boolean } = 
     props: { form, title: 'Edit', ...props },
     slots: { default: '<p id="fields">fields</p>' },
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
 }

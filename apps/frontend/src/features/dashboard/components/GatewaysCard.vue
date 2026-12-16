@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { storeToRefs } from 'pinia'
-import { BBadge } from 'bootstrap-vue-next'
 import { useDashboardStore } from '../stores/dashboardStore'
 import DashboardCard from './DashboardCard.vue'
 
@@ -45,7 +45,9 @@ const { gateways: data, gatewaysError: error } = storeToRefs(useDashboardStore()
             </small>
           </th>
           <td>
-            <BBadge :variant="gateway.severity">{{ gateway.status }}</BBadge>
+            <v-status-chip :color="severityColor(gateway.severity)">{{
+              gateway.status
+            }}</v-status-chip>
           </td>
           <td>{{ gateway.rtt ?? $t('dashboard.gateways.not_available') }}</td>
           <td>{{ gateway.rttd ?? $t('dashboard.gateways.not_available') }}</td>

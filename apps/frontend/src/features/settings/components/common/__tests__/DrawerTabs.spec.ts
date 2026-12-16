@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, type Component, type PropType } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -76,7 +75,7 @@ async function mountDrawer(props: Record<string, unknown> = {}) {
   const wrapper = mount(Drawer, {
     props,
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return wrapper
@@ -105,25 +104,29 @@ describe('DrawerTabs', () => {
       expect(panelOf(title).getAttribute('aria-labelledby')).toBe(tab(title).id)
     }
     expect(selected()).toEqual(['Basic'])
-    expect(panelOf('Basic').classList).toContain('active')
-    expect(panelOf('SSH').classList).not.toContain('active')
+    expect(panelOf('Basic').classList).toContain('v-window-item--active')
+    expect(panelOf('SSH').classList).not.toContain('v-window-item--active')
   })
 
-  it('follows the ARIA tabs keyboard pattern', async () => {
+  it('follows the ARIA tabs keyboard pattern, with manual activation', async () => {
     await mountDrawer()
     expect(all('[role=tab]').map((t) => t.tabIndex)).toEqual([0, -1, -1])
     tab('Basic').focus()
     for (const [key, title] of [
       ['ArrowRight', 'SSH'],
       ['ArrowRight', 'API'],
-      ['ArrowLeft', 'SSH'],
+      ['ArrowRight', 'Basic'],
+      ['ArrowLeft', 'API'],
       ['Home', 'Basic'],
       ['End', 'API'],
     ] as const) {
       await press(key)
-      expect(selected(), key).toEqual([title])
       expect(document.activeElement, key).toBe(tab(title))
     }
+    expect(selected()).toEqual(['Basic'])
+    tab('API').click()
+    await flushPromises()
+    expect(selected()).toEqual(['API'])
     expect(all('[role=tab]').map((t) => t.tabIndex)).toEqual([-1, -1, 0])
   })
 
@@ -139,7 +142,7 @@ describe('DrawerTabs', () => {
 
   it("shows a field's message at the field, also on a tab that is not shown", async () => {
     await mountDrawer({ errors: { keys: 'Not a key.' } })
-    expect(panelOf('SSH').classList).not.toContain('active')
+    expect(panelOf('SSH').classList).not.toContain('v-window-item--active')
     expect(panelOf('SSH').textContent).toContain('Not a key.')
     expect(all('[role=alert]')).toHaveLength(0)
   })

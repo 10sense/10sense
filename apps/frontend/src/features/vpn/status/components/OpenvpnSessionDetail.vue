@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BBadge } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -64,7 +64,9 @@ async function run(session: OpenvpnSession, action: SessionAction) {
         </h2>
         <FactList>
           <FactItem :label="$t('vpn.status.openvpn.fields.status')">
-            <BBadge :variant="session.status.severity">{{ render(session.status.label) }}</BBadge>
+            <v-status-chip :color="severityColor(session.status.severity)">{{
+              render(session.status.label)
+            }}</v-status-chip>
           </FactItem>
           <FactItem :label="$t('vpn.status.openvpn.fields.type')">{{
             render(session.type)

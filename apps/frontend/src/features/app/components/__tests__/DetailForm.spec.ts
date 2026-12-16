@@ -3,7 +3,6 @@ import { text } from '@shared/i18n/message'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import DetailForm from '../DetailForm.vue'
 import RemoveButton from '../RemoveButton.vue'
 import type { DetailFormEditor } from '../detailForm'
@@ -40,7 +39,7 @@ function mountForm(
       default: '<template #default="{ detail }"><p id="body">{{ detail.name }}</p></template>',
     },
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
 }
 
@@ -211,7 +210,6 @@ describe('RemoveButton', () => {
         label: 'Remove gateway',
       },
       attachTo: document.body,
-      global: { plugins: [createBootstrap()] },
     })
     const trigger = wrapper.find('button')
     expect(trigger.text()).toBe('Remove gateway')

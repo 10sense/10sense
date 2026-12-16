@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, reactive, type Component } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/store/slices'
@@ -99,8 +98,8 @@ const components = {
 function mountTemplate(template: string, bindings: Record<string, unknown> = {}) {
   return mount(defineComponent({ components, setup: () => bindings, template }), {
     attachTo: document.body,
-    // BAlert's `shown` event comes from its transition.
-    global: { plugins: [router, createBootstrap()], stubs: { transition: false } },
+    // The alerts open in their transitions.
+    global: { plugins: [router], stubs: { transition: false } },
   })
 }
 

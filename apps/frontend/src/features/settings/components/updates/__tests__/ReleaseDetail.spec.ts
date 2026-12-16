@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
@@ -57,7 +56,7 @@ async function open(version: string) {
   await router.push(`${TAB}/edit/${version}`)
   const pinia = createPinia()
   setActivePinia(pinia)
-  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router, createBootstrap()] } })
+  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router] } })
   await flushPromises()
 }
 

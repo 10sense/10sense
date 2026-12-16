@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useId, watch } from 'vue'
-import { BForm, BModal, BSpinner } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 
 /**
@@ -17,10 +17,6 @@ import TextField from '@/features/app/components/form/TextField.vue'
  *
  * The focus goes back to the button that opened the dialog, provided that it is
  * not natively disabled by the time the dialog closes.
- *
- * bootstrap-vue-next 1.5.0: BModal does not set aria-modal, hence the
- * attribute below. Its `lazy` is left out: a lazy modal keeps an empty extra
- * tab stop, meant for modals with nothing to focus.
  */
 const props = defineProps<{
   title: string
@@ -40,6 +36,7 @@ const open = defineModel<boolean>({ required: true })
 const id = useId()
 const formId = `${id}-form`
 const wordId = `${id}-word`
+const effectId = `${id}-effect`
 
 const typed = shallowRef('')
 /** Confirmed already, though the caller may not have set `busy` yet. */
@@ -105,22 +102,16 @@ function confirm() {
 </script>
 
 <template>
-  <BModal
+  <AppDialog
     v-model="open"
     :title="title"
-    title-tag="h2"
-    title-class="fs-5"
-    aria-modal="true"
-    :focus="`#${wordId}`"
-    :header-close-label="$t('common.close')"
-    :no-header-close="busy"
-    :no-close-on-backdrop="busy"
-    :no-close-on-esc="busy"
+    :locked="busy"
+    :initial-focus="`#${wordId}`"
+    :aria-describedby="effectId"
   >
-    <p>{{ effect }}</p>
-    <BForm
+    <p :id="effectId">{{ effect }}</p>
+    <v-form
       :id="formId"
-      novalidate
       @submit.prevent="confirm"
     >
       <TextField
@@ -129,7 +120,7 @@ function confirm() {
         :label="$t('settings.typed_confirm.fields.word.label', { word })"
         :readonly="busy"
       />
-    </BForm>
+    </v-form>
     <div role="alert">
       <!-- Not while busy, so that the same error is announced again. -->
       <v-alert
@@ -157,13 +148,12 @@ function confirm() {
         :disabled="!matches"
         v-bind="confirmAttrs"
       >
-        <BSpinner
+        <v-spinner
           v-if="busy"
-          small
-          :label="$t('common.loading')"
+          :aria-label="$t('common.loading')"
         />
         {{ confirmLabel }}
       </v-btn>
     </template>
-  </BModal>
+  </AppDialog>
 </template>

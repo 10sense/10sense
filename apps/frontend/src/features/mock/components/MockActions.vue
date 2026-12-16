@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import type { MockAction } from '../types'
 
@@ -49,14 +48,12 @@ const items = computed(() =>
       v-for="item in items"
       :key="item.label"
     >
-      <BFormCheckbox
+      <v-switch
         v-if="item.toggle !== undefined"
         :model-value="switched[item.label] ?? item.toggle"
-        switch
         @update:model-value="switched[item.label] = Boolean($event)"
-      >
-        {{ item.label }}
-      </BFormCheckbox>
+        :label="item.label"
+      />
       <ConfirmPopover
         v-else-if="item.confirm"
         :title="item.confirm.title"

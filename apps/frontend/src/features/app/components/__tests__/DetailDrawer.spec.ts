@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, ref, type Ref } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import DetailDrawer from '../DetailDrawer.vue'
 
 enableAutoUnmount(afterEach)
@@ -59,7 +58,7 @@ async function mountAt(path: string) {
   await router.push(path)
   mount(App, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
 }

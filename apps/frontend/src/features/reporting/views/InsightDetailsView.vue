@@ -2,7 +2,6 @@
 import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
-import { BFormInput } from 'bootstrap-vue-next'
 import DateField from '@/features/app/components/form/DateField.vue'
 import InterfaceSelect from '@/features/app/components/interfaces/InterfaceSelect.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -145,10 +144,9 @@ const cells: Record<string, (row: Flow) => string> = {
           id="insight-port"
           :label="$t('reporting.insight.details.filters.port')"
         >
-          <BFormInput
+          <v-text-field
             id="insight-port"
             v-model="store.filters.port"
-            size="sm"
             autocomplete="off"
           />
         </FilterField>
@@ -156,10 +154,9 @@ const cells: Record<string, (row: Flow) => string> = {
           id="insight-destination"
           :label="$t('reporting.insight.details.filters.destination')"
         >
-          <BFormInput
+          <v-text-field
             id="insight-destination"
             v-model="store.filters.destination"
-            size="sm"
             autocomplete="off"
           />
         </FilterField>
@@ -167,10 +164,9 @@ const cells: Record<string, (row: Flow) => string> = {
           id="insight-source"
           :label="$t('reporting.insight.details.filters.source')"
         >
-          <BFormInput
+          <v-text-field
             id="insight-source"
             v-model="store.filters.source"
-            size="sm"
             autocomplete="off"
           />
         </FilterField>

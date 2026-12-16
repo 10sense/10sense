@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
@@ -223,22 +222,31 @@ function remove(id: string) {
               </li>
             </ul>
             <div>
-              <BDropdown
-                :id="`group-add-${i + 1}`"
-                :text="$t('routing.gateway_groups.tiers.add_gateway')"
-                size="sm"
-                variant="outline-secondary"
-                :disabled="unassigned.length === 0"
-              >
-                <BDropdownItemButton
-                  v-for="option in unassigned"
-                  :key="option.value"
-                  @click="addMember(i, option.value)"
-                >
-                  <!-- The name alone: the firewall's label adds the address, which can be long. -->
-                  <StatusDot :status="gatewayStatus(option.value)" />{{ option.value }}
-                </BDropdownItemButton>
-              </BDropdown>
+              <v-menu>
+                <template #activator="{ props: activator }">
+                  <v-btn
+                    v-bind="activator"
+                    :id="`group-add-${i + 1}`"
+                    size="small"
+                    variant="outlined"
+                    :disabled="unassigned.length === 0"
+                    append-icon="$dropdown"
+                  >
+                    {{ $t('routing.gateway_groups.tiers.add_gateway') }}
+                  </v-btn>
+                </template>
+                <v-list role="menu">
+                  <v-list-item
+                    role="menuitem"
+                    v-for="option in unassigned"
+                    :key="option.value"
+                    @click="addMember(i, option.value)"
+                  >
+                    <!-- The name alone: the firewall's label adds the address, which can be long. -->
+                    <StatusDot :status="gatewayStatus(option.value)" />{{ option.value }}
+                  </v-list-item>
+                </v-list>
+              </v-menu>
             </div>
           </div>
         </template>

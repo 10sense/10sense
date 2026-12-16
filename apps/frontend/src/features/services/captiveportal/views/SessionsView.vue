@@ -84,7 +84,6 @@ const columns = computed((): DataColumn<Session>[] => [
   },
 ])
 const table = useColumns(columns)
-
 </script>
 
 <template>

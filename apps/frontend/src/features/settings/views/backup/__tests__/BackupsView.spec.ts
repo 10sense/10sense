@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFile, postDownload } from '@/lib/download'
@@ -28,8 +27,8 @@ async function mountView() {
   await router.push('/settings/backup/backups')
   const wrapper = mount(BackupsView, {
     attachTo: document.body,
-    // BModal opens and closes in the hooks of the real transition.
-    global: { plugins: [router, createBootstrap()], stubs: { transition: false } },
+    // The dialog opens and closes in the hooks of the real transition.
+    global: { plugins: [router], stubs: { transition: false } },
   })
   await flushPromises()
   return wrapper
@@ -274,7 +273,7 @@ describe('BackupsView: factory defaults', () => {
     await dialog().get('form').trigger('submit')
     await field().setValue('RESET')
     await dialogButton('Cancel').trigger('click')
-    await vi.waitFor(() => expect(dialog().isVisible()).toBe(false))
+    await vi.waitFor(() => expect(dialog().exists() && dialog().isVisible()).toBe(false))
     await flushPromises()
     expect(factoryCalls()).toHaveLength(0)
   })
@@ -289,7 +288,7 @@ describe('BackupsView: factory defaults', () => {
     await dialog().get('form').trigger('submit')
     await flushPromises()
     expect(factoryCalls()).toEqual([[FACTORY]])
-    await vi.waitFor(() => expect(dialog().isVisible()).toBe(false))
+    await vi.waitFor(() => expect(dialog().exists() && dialog().isVisible()).toBe(false))
     expect(wrapper.text()).toContain(
       'The firewall answered that it will reset its configuration and shut down. This page will stop answering.'
     )
@@ -297,7 +296,7 @@ describe('BackupsView: factory defaults', () => {
     expect(button.attributes('disabled')).toBeDefined()
     await button.trigger('click')
     await flushPromises()
-    expect(dialog().isVisible()).toBe(false)
+    expect(dialog().exists() && dialog().isVisible()).toBe(false)
   })
 
   it('keeps the dialog open with the reason when the firewall refuses, and asks again on retry', async () => {
@@ -350,7 +349,7 @@ describe('BackupsView: factory defaults', () => {
     const second = await mountView()
     await openDialog(second)
     answer({ status: 'ok' })
-    await vi.waitFor(() => expect(dialog().isVisible()).toBe(false))
+    await vi.waitFor(() => expect(dialog().exists() && dialog().isVisible()).toBe(false))
     expect(factoryCalls()).toHaveLength(1)
   })
 
@@ -362,7 +361,7 @@ describe('BackupsView: factory defaults', () => {
     await dialog().get('form').trigger('submit')
     await vi.waitFor(() => expect(dialog().get('[role=alert]').text()).not.toBe(''))
     await dialogButton('Cancel').trigger('click')
-    await vi.waitFor(() => expect(dialog().isVisible()).toBe(false))
+    await vi.waitFor(() => expect(dialog().exists() && dialog().isVisible()).toBe(false))
     await openDialog(wrapper)
     expect(dialog().get('[role=alert]').text()).toBe('')
     expect(factoryCalls()).toHaveLength(1)

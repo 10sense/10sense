@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { chooseAt, optionLabels } from '@/tests/select'
@@ -53,7 +52,7 @@ async function open(path: string) {
   setActivePinia(pinia)
   const wrapper = mount(Shell, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore() }
@@ -83,7 +82,7 @@ const info = (name: string) =>
     ?.textContent
 
 /** The state badge after the plugin's name and version. */
-const badge = () => drawer().querySelector('.settings-card h2 .badge')?.textContent?.trim()
+const badge = () => drawer().querySelector('.settings-card h2 .v-chip')?.textContent?.trim()
 
 const nothingRuns = { status: 'ready', log: '' }
 const answer = (infoAnswer: unknown) => (path: string) =>

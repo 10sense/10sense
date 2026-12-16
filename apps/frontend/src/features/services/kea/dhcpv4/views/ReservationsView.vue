@@ -78,7 +78,6 @@ const columns = computed((): DataColumn<Reservation4>[] => [
   },
 ])
 const table = useColumns(columns)
-
 </script>
 
 <template>

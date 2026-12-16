@@ -29,7 +29,7 @@ const slots = defineSlots<{
   default?(): unknown
   /** The heading's content with markup; `title` stays its plain text. */
   title?(): unknown
-  /** A message above the content, e.g. a `BAlert`. */
+  /** A message above the content, e.g. a `v-alert`. */
   notice?(): unknown
   /** Read-only content, e.g. an `InfoList`. */
   info?(): unknown

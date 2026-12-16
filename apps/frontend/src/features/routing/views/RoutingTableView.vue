@@ -2,7 +2,6 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -100,15 +99,12 @@ const routeName = (r: RoutingTableEntry) =>
             @update:model-value="family = $event as RouteTableFamily"
           />
           <div class="d-flex align-center ga-1">
-            <BFormCheckbox
+            <v-switch
               id="table-resolve"
               v-model="resolve"
-              :unchecked-value="false"
-              switch
               aria-describedby="table-resolve-help"
-            >
-              {{ $t('routing.table.filter.resolve.label') }}
-            </BFormCheckbox>
+              :label="$t('routing.table.filter.resolve.label')"
+            />
             <HelpTip
               id="table-resolve-help"
               :label="$t('routing.table.filter.resolve.label')"

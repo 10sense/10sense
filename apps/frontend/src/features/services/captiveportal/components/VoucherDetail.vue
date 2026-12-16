@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, ref, watch } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -59,9 +59,9 @@ async function expire(id: string) {
               {{ $t('services.captive_portal.vouchers.columns.state') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="stateVariant(voucher.state)"
+              <v-status-chip :color="severityColor(stateVariant(voucher.state))"
                 ><VoucherStateText :state="voucher.state"
-              /></BBadge>
+              /></v-status-chip>
             </dd>
           </div>
           <div>

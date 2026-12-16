@@ -8,7 +8,6 @@ import { defineComponent, h } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type RouteRecordRaw } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { i18next } from '@shared/i18n'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { routes } from '@/router'
@@ -268,7 +267,7 @@ beforeAll(async () => {
   await router.push('/settings')
   wrapper = mount(Root, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
 })
 afterAll(() => wrapper.unmount())

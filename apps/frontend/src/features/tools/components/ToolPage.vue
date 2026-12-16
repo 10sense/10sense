@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BAlert } from 'bootstrap-vue-next'
 import type { Message } from '@shared/i18n/message'
 import { useMessage } from '@/lib/useMessage'
 
@@ -26,17 +25,17 @@ const { render } = useMessage()
       {{ title }}
     </h1>
 
-    <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
     <template
       v-for="(message, index) in errors"
       :key="index"
     >
-      <BAlert
+      <v-alert
         :model-value="!!message"
-        variant="danger"
+        color="error"
+        class="mb-3"
       >
         {{ render(message) }}
-      </BAlert>
+      </v-alert>
     </template>
 
     <slot />

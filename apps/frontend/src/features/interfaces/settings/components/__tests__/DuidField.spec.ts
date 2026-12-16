@@ -19,13 +19,15 @@ describe('DuidField', () => {
       props: { ...base, update, duids: { current: '00:01:aa', ll: '00:03:bb' } },
       attachTo: document.body,
     })
-    await wrapper.find('button.dropdown-toggle').trigger('click')
-    const items = wrapper.findAll('.dropdown-item')
+    await wrapper.get('button[aria-haspopup="menu"]').trigger('click')
+    // The menu is teleported out of the component.
+    await vi.waitFor(() => expect(document.querySelector('[role=menuitem]')).not.toBeNull())
+    const items = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')]
     // The two offered DUIDs and Clear; types the firewall did not offer have no entry.
     expect(items).toHaveLength(3)
-    await items[1]!.trigger('click')
+    items[1]!.click()
     expect(update).toHaveBeenLastCalledWith('00:03:bb')
-    await items[2]!.trigger('click')
+    items[2]!.click()
     expect(update).toHaveBeenLastCalledWith('')
     wrapper.unmount()
   })

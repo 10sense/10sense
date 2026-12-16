@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { storeToRefs } from 'pinia'
-import { BBadge } from 'bootstrap-vue-next'
 import { useDashboardStore } from '../stores/dashboardStore'
 import DashboardCard from './DashboardCard.vue'
 
@@ -34,9 +34,9 @@ const { interfaces: data, interfacesError: error } = storeToRefs(useDashboardSto
             }}</small>
           </th>
           <td>
-            <BBadge :variant="item.up ? 'success' : 'danger'">{{
+            <v-status-chip :color="severityColor(item.up ? 'success' : 'danger')">{{
               item.status ?? $t('dashboard.interfaces.status_unknown')
-            }}</BBadge>
+            }}</v-status-chip>
           </td>
           <td>{{ item.media }}</td>
           <td>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import TimeChart from '@/features/app/components/charts/TimeChart.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -151,18 +150,14 @@ const isEmpty = computed(
           small
         />
       </FilterField>
-      <BFormCheckbox
+      <v-switch
         v-model="stacked"
-        :unchecked-value="false"
-        switch
-        >{{ $t('reporting.common.stacked') }}</BFormCheckbox
-      >
-      <BFormCheckbox
+        :label="$t('reporting.common.stacked')"
+      />
+      <v-switch
         v-model="logarithmic"
-        :unchecked-value="false"
-        switch
-        >{{ $t('reporting.common.logarithmic') }}</BFormCheckbox
-      >
+        :label="$t('reporting.common.logarithmic')"
+      />
     </FilterBar>
     <Notice
       v-if="isEmpty"

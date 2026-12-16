@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BFormCheckbox, BSpinner } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -73,9 +72,8 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
             :disabled="busy"
             @click="download"
           >
-            <BSpinner
+            <v-spinner
               v-if="updateRules.busy"
-              small
               class="me-2"
             />
             {{ $t('services.intrusion_detection.rulesets.update') }}
@@ -131,9 +129,8 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
         </template>
         <template #row="{ row, to }">
           <td>
-            <BFormCheckbox
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="busy"
               :aria-label="
                 $t('services.intrusion_detection.rulesets.toggle', { name: row.description })

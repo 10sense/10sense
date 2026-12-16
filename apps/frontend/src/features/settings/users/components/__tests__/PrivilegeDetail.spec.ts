@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
@@ -80,7 +79,7 @@ async function open(path: string) {
   await router.push(path)
   const wrapper = mount(Shell, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return wrapper
@@ -98,7 +97,7 @@ const checked = () =>
 const alerts = () =>
   [...drawer().querySelectorAll('[role=alert]')].map((a) => a.textContent?.trim()).join(' ')
 
-/** A BAlert opens in an animation frame, so not at once. */
+/** An alert opens in its transition, so not at once. */
 const alerted = (message: string) => vi.waitFor(() => expect(alerts()).toContain(message))
 
 async function save() {

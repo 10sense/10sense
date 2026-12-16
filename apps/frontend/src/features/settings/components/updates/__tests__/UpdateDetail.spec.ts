@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
@@ -47,7 +46,7 @@ async function open(status: unknown = updates) {
   await router.push(DRAWER)
   const pinia = createPinia()
   setActivePinia(pinia)
-  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router, createBootstrap()] } })
+  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router] } })
   await flushPromises()
   const job = useFirmwareJobStore()
   const start = vi.spyOn(job, 'start').mockResolvedValue(true)
@@ -151,11 +150,10 @@ describe('Updates / Status / update drawer', () => {
     const name = [...drawer().querySelectorAll<HTMLButtonElement>('tbody th button')].find(
       (b) => b.textContent?.trim() === 'curl'
     )!
-    name.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     name.focus()
     await flushPromises()
     await vi.waitFor(() =>
-      expect(document.querySelector('.popover')?.textContent).toContain(
+      expect(document.querySelector('.package-details')?.textContent).toContain(
         'Command line tool and library'
       )
     )
@@ -252,16 +250,16 @@ describe('Updates / Status / update drawer', () => {
     job.log = '***REBOOT***'
     await flushPromises()
     const reboot = () =>
-      [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
-        m.querySelector('.boot-progress')
+      [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].find((m) =>
+        m.querySelector('.v-progress-linear')
       )
     await vi.waitFor(() => expect(reboot()).toBeDefined())
     const modal = reboot()!
     expect(modal.querySelector('[role="status"]')?.textContent?.trim()).toBe(
       'The firewall is rebooting. This can take several minutes.'
     )
-    expect(modal.querySelector('.progress-bar.progress-bar-animated')).not.toBeNull()
-    expect(modal.querySelector('.btn-close')).toBeNull()
+    expect(modal.querySelector('.v-progress-linear')).not.toBeNull()
+    expect(modal.querySelectorAll('button')).toHaveLength(0)
     // Said for screen readers only in the drawer: the modal shows it.
     const line = [...drawer().querySelectorAll('[role="status"]')].find((p) =>
       p.textContent?.includes('The firewall is rebooting')
@@ -269,7 +267,7 @@ describe('Updates / Status / update drawer', () => {
     expect(line.classList).toContain('d-sr-only')
     job.status = 'rebooted'
     await flushPromises()
-    await vi.waitFor(() => expect(reboot()?.classList.contains('show') ?? false).toBe(false))
+    await vi.waitFor(() => expect(reboot()?.checkVisibility() ?? false).toBe(false))
   })
 
   it('shows placeholders, not a spinner, while the result is read', async () => {
@@ -280,12 +278,12 @@ describe('Updates / Status / update drawer', () => {
         : Promise.resolve(answers[path as string] ?? { status: 'ready', log: '' })
     )
     await open()
-    expect(drawer().querySelectorAll('.placeholder').length).toBeGreaterThan(0)
+    expect(drawer().querySelectorAll('.v-skeleton-loader').length).toBeGreaterThan(0)
     expect(drawer().querySelector('.v-progress-circular')).toBeNull()
     expect(drawer().querySelector('.d-sr-only[role="status"]')?.textContent).toBe('Loading…')
     answer(updates)
     await flushPromises()
-    expect(drawer().querySelector('.placeholder')).toBeNull()
+    expect(drawer().querySelector('.v-skeleton-loader')).toBeNull()
     expect(text()).toContain('An update to 26.7.8 is available.')
   })
 

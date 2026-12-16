@@ -8,7 +8,6 @@
  * placeholder, read out as loading. `columns` sets the items side by side,
  * one column each, for a few short values.
  */
-import { BPlaceholder } from 'bootstrap-vue-next'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 
 defineProps<{
@@ -45,10 +44,10 @@ defineSlots<{
           :time="time"
         />
         <template v-else-if="value === null">
-          <BPlaceholder
-            animation="glow"
+          <v-skeleton-loader
             width="40"
             aria-hidden="true"
+            type="text"
           /><span class="d-sr-only">{{ $t('common.loading') }}</span>
         </template>
         <template v-else>{{ value || '–' }}</template>

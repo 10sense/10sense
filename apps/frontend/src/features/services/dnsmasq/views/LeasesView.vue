@@ -96,7 +96,6 @@ const columns = computed((): DataColumn<Lease>[] => [
   },
 ])
 const table = useColumns(columns)
-
 </script>
 
 <template>

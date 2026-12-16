@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import { useJobsStore } from '../../stores/jobs'
@@ -29,7 +28,7 @@ async function mountView() {
   await router.push(path)
   const wrapper = mount(ScheduledTasksView, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, router, apply: useJobsStore().apply }

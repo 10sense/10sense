@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BBadge } from 'bootstrap-vue-next'
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
@@ -185,13 +185,13 @@ const installConfirm = computed(() => {
           {{ plugin.name }}
           <span class="font-weight-regular text-medium-emphasis ms-1">{{ plugin.version }}</span>
           <template v-if="state">{{ ' ' }}</template>
-          <BBadge
+          <v-status-chip
             v-if="state"
-            :variant="stateVariant"
-            class="ms-2 text-wrap text-start align-text-bottom"
+            :color="severityColor(stateVariant)"
+            class="ms-2 text-wrap text-start"
           >
             {{ $t(`settings.updates.plugins.states.${state}`) }}
-          </BBadge>
+          </v-status-chip>
         </template>
         <template #info>
           <!-- The repository's text about the plugin, under its name. -->

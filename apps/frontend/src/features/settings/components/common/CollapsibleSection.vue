@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { BCollapse } from 'bootstrap-vue-next'
 import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
 
 /** A section under a heading that opens and closes it, closed at first. */
@@ -28,11 +27,13 @@ const id = useId()
         {{ title }}
       </button>
     </h3>
-    <BCollapse
-      :id="id"
-      v-model="open"
-    >
-      <slot />
-    </BCollapse>
+    <v-expand-transition>
+      <div
+        v-show="open"
+        :id="id"
+      >
+        <slot />
+      </div>
+    </v-expand-transition>
   </section>
 </template>

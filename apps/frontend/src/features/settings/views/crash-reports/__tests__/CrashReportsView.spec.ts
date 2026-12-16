@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson } from '@/lib/api'
 import CrashReportsView from '../CrashReportsView.vue'
 
@@ -39,7 +38,7 @@ async function mountView() {
   await router.push('/settings/crash-reports')
   const wrapper = mount(CrashReportsView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return wrapper

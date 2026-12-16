@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postJson, postSearch } from '@/lib/api'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
 import { useTunablesStore } from '../../stores/tunables'
@@ -34,7 +33,7 @@ async function mountView(path = list) {
   setActivePinia(pinia)
   const wrapper = mount(TunablesView, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   const button = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)

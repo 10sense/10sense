@@ -4,7 +4,6 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import type { Component } from 'vue'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postJson } from '@/lib/api'
 import IdentityView from '../general/IdentityView.vue'
 import NetworkView from '../general/NetworkView.vue'
@@ -262,7 +261,7 @@ const router = createRouter({
 async function mountTab(view: Component) {
   const wrapper = mount(view, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return wrapper

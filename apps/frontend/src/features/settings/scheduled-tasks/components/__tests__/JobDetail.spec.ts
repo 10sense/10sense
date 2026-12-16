@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import itemFixture from '@/tests/fixtures/settings/cron-settings-get_job.handmade.json'
@@ -48,7 +47,7 @@ async function openDrawer(id?: string) {
   mount(JobDetail, {
     props: { id },
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { path: () => router.currentRoute.value.path, apply: useJobsStore().apply }

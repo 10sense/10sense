@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from 'vue'
-import { BCard, BSpinner } from 'bootstrap-vue-next'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -71,10 +70,13 @@ function compose() {
       v-if="!report && store.loading"
       role="status"
     >
-      <BSpinner aria-hidden="true" />
+      <v-spinner aria-hidden="true" />
       <span class="d-sr-only">{{ $t('common.loading') }}</span>
     </div>
-    <BCard v-if="report">
+    <div
+      v-if="report"
+      class="border rounded pa-4"
+    >
       <div
         ref="content"
         tabindex="-1"
@@ -152,6 +154,6 @@ function compose() {
           </section>
         </template>
       </div>
-    </BCard>
+    </div>
   </SettingsPage>
 </template>

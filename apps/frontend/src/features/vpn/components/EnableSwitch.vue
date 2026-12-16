@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
 import type { EnableSwitchSlice } from '../serviceSlices'
@@ -19,17 +18,15 @@ onMounted(() => void props.slice.state.load())
 <template>
   <div>
     <!-- Disabled, not hidden, until the firewall has answered. -->
-    <BFormCheckbox
+    <v-switch
       :id="id"
       :model-value="slice.state.data === true"
-      switch
       role="switch"
       :disabled="slice.state.data === null || slice.change.busy"
       :aria-describedby="slice.state.error ? `${id}-error` : undefined"
       @update:model-value="slice.change.run($event === true)"
-    >
-      {{ label }}
-    </BFormCheckbox>
+      :label="label"
+    />
     <p
       v-if="slice.state.error"
       :id="`${id}-error`"

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BLink } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -106,7 +105,6 @@ const columns = computed((): DataColumn<Voucher>[] => [
 ])
 const table = useColumns(columns)
 
-
 /**
  * Expiring several vouchers at once, as upstream's "Expire selected vouchers":
  * the vouchers shown that can still be used.
@@ -140,9 +138,9 @@ async function dropExpired() {
       <template #empty>
         <template v-if="noProviders">
           {{ $t('services.captive_portal.vouchers.no_providers') }}
-          <BLink :to="settingsPaths.authenticationServers">{{
+          <router-link :to="settingsPaths.authenticationServers">{{
             $t('services.captive_portal.vouchers.servers_link')
-          }}</BLink>
+          }}</router-link>
         </template>
         <template v-else>{{ $t('services.captive_portal.vouchers.empty') }}</template>
       </template>

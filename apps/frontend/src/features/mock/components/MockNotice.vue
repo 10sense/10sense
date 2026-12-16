@@ -1,23 +1,17 @@
 <script setup lang="ts">
-import { BAlert } from 'bootstrap-vue-next'
+import { severityColor } from '@/features/app/components/table/status'
 import MockActions from './MockActions.vue'
 import type { MockNotice } from '../types'
 
-/**
- * A sample message box with optional buttons.
- *
- * bootstrap-vue-next 1.5.0: BAlert always renders `role` ("alert", or
- * "status" with `is-status`), `aria-live` and `tabindex="0"`, so even a static
- * notice is a live region and a tab stop. `is-status` keeps it polite.
- */
+/** A sample message box with optional buttons: a static notice, not a live region. */
 defineProps<{ notice: MockNotice }>()
 </script>
 
 <template>
-  <BAlert
+  <v-alert
     :model-value="true"
-    :variant="notice.variant ?? 'info'"
-    is-status
+    :color="severityColor(notice.variant ?? 'info')"
+    role="note"
     class="mb-3"
   >
     <p :class="notice.actions ? 'mb-2' : 'mb-0'">{{ notice.text }}</p>
@@ -25,5 +19,5 @@ defineProps<{ notice: MockNotice }>()
       v-if="notice.actions"
       :actions="notice.actions"
     />
-  </BAlert>
+  </v-alert>
 </template>

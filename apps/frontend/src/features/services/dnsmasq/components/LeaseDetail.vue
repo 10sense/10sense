@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -84,11 +84,11 @@ const findReservation = (lease: Lease) => ({
               {{ $t('services.dnsmasq.leases.columns.type') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="lease.reserved ? 'success' : 'secondary'">{{
+              <v-status-chip :color="severityColor(lease.reserved ? 'success' : 'secondary')">{{
                 lease.reserved
                   ? $t('services.dnsmasq.leases.types.static')
                   : $t('services.dnsmasq.leases.types.dynamic')
-              }}</BBadge>
+              }}</v-status-chip>
             </dd>
           </div>
           <div class="wide">

@@ -19,8 +19,6 @@
     "@vueuse/components": "15.1.0",
     "@vueuse/core": "catalog:",
     "axios": "1.21.1",
-    "bootstrap": "catalog:",
-    "bootstrap-vue-next": "catalog:",
     "dompurify": "^3.5.1",
     "i18next": "catalog:",
     "i18next-vue": "catalog:",

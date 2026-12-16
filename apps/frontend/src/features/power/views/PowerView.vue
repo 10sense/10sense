@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
-import { BModal } from 'bootstrap-vue-next'
+import { useTranslation } from 'i18next-vue'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
 import { mdiPower, mdiRefresh } from '@mdi/js'
@@ -10,6 +11,7 @@ import { mdiPower, mdiRefresh } from '@mdi/js'
  * open with a spinner. If the request fails it closes, and the failure is
  * notified.
  */
+const { t } = useTranslation()
 const power = useSystemPowerStore()
 
 /** What the modal asks about. Kept while it fades out, so its text does not vanish. */
@@ -17,6 +19,22 @@ const asked = shallowRef<PowerAction>(power.accepted ?? 'halt')
 const working = computed(() => power.send.busy || !!power.accepted)
 /** Open again on returning to the page while the firewall goes down. */
 const open = shallowRef(working.value)
+
+const texts = computed(() =>
+  asked.value === 'reboot'
+    ? {
+        title: t('power.reboot.title'),
+        confirm: t('power.reboot.confirm'),
+        button: t('power.reboot.button'),
+        progress: t('power.reboot.progress'),
+      }
+    : {
+        title: t('power.halt.title'),
+        confirm: t('power.halt.confirm'),
+        button: t('power.halt.button'),
+        progress: t('power.halt.progress'),
+      }
+)
 
 const progress = useTemplateRef<HTMLElement>('progress')
 
@@ -74,35 +92,28 @@ watch(
       {{ $t('power.reboot.button') }}
     </v-btn>
 
-    <!-- bootstrap-vue-next 1.5.0: BModal does not set aria-modal. -->
-    <BModal
-      v-if="asked === 'reboot'"
+    <AppDialog
       v-model="open"
-      :title="$t('power.reboot.title')"
-      title-tag="h2"
-      title-class="fs-5"
-      aria-modal="true"
-      centered
-      :header-close-label="$t('common.close')"
-      :no-header-close="working"
-      :no-close-on-backdrop="working"
-      :no-close-on-esc="working"
-      :no-footer="working"
+      :title="texts.title"
+      :locked="working"
     >
       <div
         v-if="working"
         ref="progress"
         tabindex="-1"
       >
-        <BootStatusIndicator :message="$t('power.reboot.progress')" />
+        <BootStatusIndicator :message="texts.progress" />
       </div>
       <p
         v-else
         class="mb-0"
       >
-        {{ $t('power.reboot.confirm') }}
+        {{ texts.confirm }}
       </p>
-      <template #footer="{ cancel }">
+      <template
+        v-if="!working"
+        #footer="{ cancel }"
+      >
         <v-btn
           variant="outlined"
           @click="cancel"
@@ -112,55 +123,12 @@ watch(
         <v-btn
           color="error"
           variant="flat"
-          @click="confirm('reboot')"
+          @click="confirm(asked)"
         >
-          {{ $t('power.reboot.button') }}
+          {{ texts.button }}
         </v-btn>
       </template>
-    </BModal>
-    <BModal
-      v-else
-      v-model="open"
-      :title="$t('power.halt.title')"
-      title-tag="h2"
-      title-class="fs-5"
-      aria-modal="true"
-      centered
-      :header-close-label="$t('common.close')"
-      :no-header-close="working"
-      :no-close-on-backdrop="working"
-      :no-close-on-esc="working"
-      :no-footer="working"
-    >
-      <div
-        v-if="working"
-        ref="progress"
-        tabindex="-1"
-      >
-        <BootStatusIndicator :message="$t('power.halt.progress')" />
-      </div>
-      <p
-        v-else
-        class="mb-0"
-      >
-        {{ $t('power.halt.confirm') }}
-      </p>
-      <template #footer="{ cancel }">
-        <v-btn
-          variant="outlined"
-          @click="cancel"
-        >
-          {{ $t('common.cancel') }}
-        </v-btn>
-        <v-btn
-          color="error"
-          variant="flat"
-          @click="confirm('halt')"
-        >
-          {{ $t('power.halt.button') }}
-        </v-btn>
-      </template>
-    </BModal>
+    </AppDialog>
   </div>
 </template>
 

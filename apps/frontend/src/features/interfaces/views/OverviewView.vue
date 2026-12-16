@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BBadge } from 'bootstrap-vue-next'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -120,11 +119,7 @@ function onApply() {
               <span class="d-sr-only">{{ stateOf(row) }}</span>
             </span>
             <RowLink :to="to"
-              ><BBadge
-                variant="info"
-                pill
-                >{{ row.name }}</BBadge
-              ></RowLink
+              ><v-status-chip color="info">{{ row.name }}</v-status-chip></RowLink
             >
           </th>
           <td>{{ row.device }}</td>

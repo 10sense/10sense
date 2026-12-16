@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -61,9 +60,8 @@ useNetworkInterfaceColors(interfaces)
         </template>
         <template #row="{ row, to }">
           <td>
-            <BFormCheckbox
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="
                 $t('services.router_advertisements.entries.toggle', { name: row.interfaceName })

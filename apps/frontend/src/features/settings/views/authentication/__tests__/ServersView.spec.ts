@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ServersView from '../ServersView.vue'
 
 enableAutoUnmount(afterEach)
@@ -16,7 +15,7 @@ async function mountView() {
   })
   await router.push(path)
   const wrapper = mount(ServersView, {
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return { wrapper, router }

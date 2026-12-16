@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { text } from '@shared/i18n/message'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import LoadErrorAlert from '../LoadErrorAlert.vue'
 import CreateLink from '../CreateLink.vue'
 import DetailList from '../DetailList.vue'
@@ -14,14 +13,13 @@ async function plugins() {
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
   })
   await router.push('/')
-  return [router, createBootstrap()]
+  return [router]
 }
 
 describe('LoadErrorAlert', () => {
   it('shows the message and emits retry', async () => {
     const wrapper = mount(LoadErrorAlert, {
       props: { message: 'Failed to load' },
-      global: { plugins: [createBootstrap()] },
     })
     expect(wrapper.text()).toContain('Failed to load')
     await wrapper.find('button').trigger('click')
@@ -63,14 +61,13 @@ describe('ToolForm', () => {
     mount(ToolForm, {
       props: { submitLabel: 'Start', busyLabel: 'Starting…', ...props },
       slots: { default: '<input aria-label="Host" />' },
-      global: { plugins: [createBootstrap()] },
     })
 
   it('shows the fields and a submit button, emitting submit', async () => {
     const wrapper = mountForm()
     expect(wrapper.find('input').exists()).toBe(true)
     expect(wrapper.find('button[type=submit]').text()).toBe('Start')
-    // BAlert keeps its element, hidden, while it has nothing to show.
+    // No alert while there is nothing to show.
     expect(wrapper.find('.v-alert').exists()).toBe(false)
     await wrapper.find('form').trigger('submit')
     expect(wrapper.emitted('submit')).toHaveLength(1)

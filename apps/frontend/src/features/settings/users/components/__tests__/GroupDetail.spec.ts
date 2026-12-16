@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import itemFixture from '@/tests/fixtures/settings/auth-group-get.json'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
@@ -31,7 +30,7 @@ async function openDrawer(id?: string) {
   mount(GroupDetail, {
     props: { id },
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   // A long list starts closed, with its checkboxes not in the document.

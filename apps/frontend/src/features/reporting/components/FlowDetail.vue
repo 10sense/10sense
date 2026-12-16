@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -53,12 +52,14 @@ function lookUp(flow: Flow) {
               <CopyableLabel>{{ flow.source }}</CopyableLabel>
               <div v-if="names">
                 <CopyableLabel v-if="names.get(flow.source)"
-                  ><BBadge variant="success">{{ names.get(flow.source) }}</BBadge></CopyableLabel
+                  ><v-status-chip color="success">{{
+                    names.get(flow.source)
+                  }}</v-status-chip></CopyableLabel
                 >
-                <BBadge
+                <v-status-chip
                   v-else
-                  variant="warning"
-                  >{{ $t('reporting.insight.details.lookup.no_result') }}</BBadge
+                  color="warning"
+                  >{{ $t('reporting.insight.details.lookup.no_result') }}</v-status-chip
                 >
               </div>
             </dd>
@@ -71,14 +72,14 @@ function lookUp(flow: Flow) {
               <CopyableLabel>{{ flow.destination }}</CopyableLabel>
               <div v-if="names">
                 <CopyableLabel v-if="names.get(flow.destination)"
-                  ><BBadge variant="success">{{
+                  ><v-status-chip color="success">{{
                     names.get(flow.destination)
-                  }}</BBadge></CopyableLabel
+                  }}</v-status-chip></CopyableLabel
                 >
-                <BBadge
+                <v-status-chip
                   v-else
-                  variant="warning"
-                  >{{ $t('reporting.insight.details.lookup.no_result') }}</BBadge
+                  color="warning"
+                  >{{ $t('reporting.insight.details.lookup.no_result') }}</v-status-chip
                 >
               </div>
             </dd>

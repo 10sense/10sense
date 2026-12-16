@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import statsFixture from '@/tests/fixtures/settings/syslog-service-stats.json'
 import { postSearch } from '@/lib/api'
 import { useSyslogStatisticsStore } from '../../stores/statistics'
@@ -36,7 +35,7 @@ async function openDrawer(sourceId: string) {
   await router.push(`${list}/edit/${encodeURIComponent(id)}`)
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { store, router, id }

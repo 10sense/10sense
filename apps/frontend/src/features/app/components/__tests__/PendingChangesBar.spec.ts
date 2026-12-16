@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import PendingChangesBar from '../PendingChangesBar.vue'
 
 const mountBar = (props: { pending: boolean; error?: string }) =>
-  mount(PendingChangesBar, { props, global: { plugins: [createBootstrap()] } })
+  mount(PendingChangesBar, { props })
 
 describe('PendingChangesBar', () => {
   it('asks to apply what is saved', () => {

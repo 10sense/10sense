@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalZonesStore } from '../stores/zones'
@@ -21,8 +20,8 @@ onMounted(() => {
     variant="warning"
   >
     {{ $t('services.captive_portal.gate.disabled') }}
-    <BLink :to="servicesPaths.captivePortalZones">{{
+    <router-link :to="servicesPaths.captivePortalZones">{{
       $t('services.captive_portal.gate.zones')
-    }}</BLink>
+    }}</router-link>
   </Notice>
 </template>

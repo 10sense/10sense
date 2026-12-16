@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BSpinner } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -107,7 +106,6 @@ watch(
   (addresses) => void hosts.lookUp(addresses),
   { immediate: true }
 )
-
 </script>
 
 <template>
@@ -154,10 +152,9 @@ watch(
           <CopyableLabel>{{ row.ip }}</CopyableLabel>
         </template>
         <template #item.hostname="{ item: row }">
-          <BSpinner
+          <v-spinner
             v-if="hosts.names.get(row.ip) === null"
-            small
-            :label="$t('interfaces.hostwatch.hosts.looking_up')"
+            :aria-label="$t('interfaces.hostwatch.hosts.looking_up')"
           />
           <CopyableLabel v-else-if="nameOf(row)">{{ nameOf(row) }}</CopyableLabel>
         </template>

@@ -25,11 +25,11 @@
    give 4.5:1 contrast; the strong one is for a hovered or highlighted table
    row, whose background is closer to the text. */
 :root,
-[data-bs-theme='light'] {
+[data-theme='light'] {
   --faded-color: #737678;
   --faded-color-strong: #646669;
 }
-[data-bs-theme='dark'] {
+[data-theme='dark'] {
   --faded-color: #898d91;
   --faded-color-strong: #a0a4a8;
 }

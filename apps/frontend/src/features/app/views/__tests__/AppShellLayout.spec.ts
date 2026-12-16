@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { routes } from '@/router'
 import { getJson, postJson } from '@/lib/api'
 import { chooseAt, optionLabels } from '@/tests/select'
@@ -126,7 +125,7 @@ async function open(path: string) {
   await router.isReady()
   wrapper = mount(Root, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
 }

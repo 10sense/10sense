@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BBadge } from 'bootstrap-vue-next'
 import type { DataTableSortItem as SortItem } from 'vuetify'
 import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -200,11 +199,10 @@ const value = (row: HostOverride) =>
             >
             <template v-else>{{ row.hostname || '*' }}</template>
           </RowLink>
-          <BBadge
+          <v-status-chip
             v-if="row.kind === 'alias'"
-            variant="secondary"
             class="ms-2"
-            >{{ $t('services.unbound.overrides.alias') }}</BBadge
+            >{{ $t('services.unbound.overrides.alias') }}</v-status-chip
           >
         </template>
         <template #item.domain="{ item: row }">

@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import servicesCapture from '@/tests/fixtures/settings/core-hasync_status-services.json'
 import versionCapture from '@/tests/fixtures/settings/core-hasync_status-version.json'
 import servicesFixture from '@/tests/fixtures/settings/core-hasync_status-services.handmade.json'
@@ -56,7 +55,7 @@ async function openPage(path = list) {
   await router.push(path)
   const wrapper = mount(Layout, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { router, wrapper }

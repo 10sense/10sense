@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../../paths'
 import { useKeaDhcpv6SettingsStore } from '../stores/settings'
@@ -24,9 +23,9 @@ onMounted(() => {
     variant="warning"
   >
     {{ $t('services.kea.dhcpv6.gate.disabled') }}
-    <BLink :to="servicesPaths.keaDhcpv6Settings">{{
+    <router-link :to="servicesPaths.keaDhcpv6Settings">{{
       $t('services.kea.dhcpv6.gate.settings')
-    }}</BLink>
+    }}</router-link>
   </Notice>
   <Notice
     v-if="records && settings.manual"

@@ -6,9 +6,9 @@ export const useShellStore = defineStore('shell', () => {
   // Keyed by panel (`section:<id>` for tier 1, `context:<route name>` for tier 2).
   const collapsed = useLocalStorage<Record<string, boolean>>('10sense.shell.collapsed', {})
 
-  // App.vue switches Vuetify's theme with it. The attribute is for the CSS that still
-  // keys on `[data-bs-theme]`, until the styles move to Vuetify's theme.
-  const dark = useDark({ attribute: 'data-bs-theme', valueDark: 'dark', valueLight: 'light' })
+  // App.vue switches Vuetify's theme with it. `data-theme` on <html> is for the app's own
+  // CSS variables (main.css, data-colors.css), which also reach what is teleported out of v-app.
+  const dark = useDark({ attribute: 'data-theme', valueDark: 'dark', valueLight: 'light' })
 
   function isCollapsed(key: string): boolean {
     return collapsed.value[key] === true

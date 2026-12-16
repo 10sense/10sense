@@ -40,7 +40,7 @@
   --data-14: #012749;
   --data-14-text: #fff;
 }
-[data-bs-theme='dark'] {
+[data-theme='dark'] {
   --data-1: #33b1ff;
   --data-1-text: #000;
   --data-2: #ba4e00;

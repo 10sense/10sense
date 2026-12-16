@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ConfirmingButton from '../ConfirmingButton.vue'
 
 enableAutoUnmount(afterEach)
@@ -16,7 +15,6 @@ const mountButton = (props: Record<string, unknown> = {}) =>
     props,
     slots: { default: 'Reset log files' },
     attachTo: document.body,
-    global: { plugins: [createBootstrap()] },
   })
 
 const bodyButton = (label: string) =>
@@ -56,7 +54,6 @@ describe('ConfirmingButton', () => {
       props: confirmation,
       attrs: { class: 'text-error', variant: 'text' },
       slots: { default: 'Reset' },
-      global: { plugins: [createBootstrap()] },
     })
     expect(wrapper.find('button').classes()).toEqual(
       expect.arrayContaining(['v-btn--variant-text', 'text-error'])

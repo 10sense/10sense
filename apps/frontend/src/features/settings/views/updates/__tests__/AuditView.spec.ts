@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
@@ -31,7 +30,7 @@ async function mountView() {
   await router.push('/settings/updates/audit')
   const wrapper = mount(AuditView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   const job = useFirmwareJobStore()
@@ -39,20 +38,27 @@ async function mountView() {
   return { wrapper, job, start }
 }
 
-const items = () =>
-  [...document.querySelectorAll<HTMLButtonElement>('.dropdown-menu button')].map((b) =>
-    b.textContent?.trim()
-  )
-const item = (label: string) =>
-  [...document.querySelectorAll<HTMLButtonElement>('.dropdown-menu button')].find(
-    (b) => b.textContent?.trim() === label
-  )!
+const toggle = () => document.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')!
+/**
+ * The menu's items, once it is open: they are rendered only then. A click while
+ * the menu is still closing is ignored, hence the retries.
+ */
+async function menuItems() {
+  await vi.waitFor(() => {
+    if (toggle().getAttribute('aria-expanded') !== 'true') toggle().click()
+    expect(document.querySelector('[role=menuitem]')).not.toBeNull()
+  })
+  return [...document.querySelectorAll<HTMLElement>('[role=menuitem]')]
+}
+const items = async () => (await menuItems()).map((b) => b.textContent?.trim())
+const item = async (label: string) =>
+  (await menuItems()).find((b) => b.textContent?.trim() === label)!
 
 describe('Updates / Audit', () => {
   it('offers the audits of upstream in a menu', async () => {
-    const { wrapper } = await mountView()
-    expect(wrapper.get('.dropdown-toggle').text()).toBe('Run an audit')
-    expect(items()).toEqual(['Cleanup', 'Connectivity', 'Health', 'Security'])
+    await mountView()
+    expect(toggle().textContent?.trim()).toBe('Run an audit')
+    expect(await items()).toEqual(['Cleanup', 'Connectivity', 'Health', 'Security'])
   })
 
   it.each([
@@ -62,7 +68,8 @@ describe('Updates / Audit', () => {
     ['Security', 'audit'],
   ])('runs %s as a firmware job', async (label, action) => {
     const { start } = await mountView()
-    item(label).click()
+    const entry = await item(label)
+    entry.click()
     await flushPromises()
     expect(start).toHaveBeenCalledExactlyOnceWith(action)
   })
@@ -78,17 +85,18 @@ describe('Updates / Audit', () => {
   })
 
   it('disables the menu while a job runs', async () => {
-    const { wrapper, job } = await mountView()
+    const { job } = await mountView()
     job.status = 'running'
     await flushPromises()
-    expect(wrapper.get('.dropdown-toggle').attributes('disabled')).toBeDefined()
+    expect(toggle().disabled).toBe(true)
   })
 
   it('offers the upgrade log only while the firewall has one, and shows it', async () => {
     answers['/core/firmware/info'] = { ...info, product: { ...info.product, product_log: 1 } }
     const { wrapper, start } = await mountView()
-    expect(items()).toContain('Upgrade')
-    item('Upgrade').click()
+    expect(await items()).toContain('Upgrade')
+    const upgrade = await item('Upgrade')
+    upgrade.click()
     await flushPromises()
     expect(start).not.toHaveBeenCalled()
     expect(postJson).toHaveBeenCalledExactlyOnceWith(
@@ -103,7 +111,8 @@ describe('Updates / Audit', () => {
   it('clears the upgrade log, and offers it no more', async () => {
     answers['/core/firmware/info'] = { ...info, product: { ...info.product, product_log: 1 } }
     const { wrapper } = await mountView()
-    item('Upgrade').click()
+    const upgrade = await item('Upgrade')
+    upgrade.click()
     await flushPromises()
     vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
     await wrapper
@@ -113,6 +122,6 @@ describe('Updates / Audit', () => {
     await flushPromises()
     expect(postJson).toHaveBeenLastCalledWith('/core/firmware/log/{clear}', {}, { clear: '1' })
     expect(wrapper.text()).not.toContain('Upgrade log')
-    expect(items()).not.toContain('Upgrade')
+    expect(await items()).not.toContain('Upgrade')
   })
 })

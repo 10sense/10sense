@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BFormCheckbox, BLink } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -49,9 +48,8 @@ const tooMany = computed(() => list.rows.length > 100)
         </template>
         <template #row="{ row, to }">
           <td>
-            <BFormCheckbox
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="$t('services.intrusion_detection.adjustments.toggle', { name: row.sid })"
               @update:model-value="toggle.run(row.id, $event === true, row.sid)"
@@ -77,9 +75,9 @@ const tooMany = computed(() => list.rows.length > 100)
         class="mt-3 mb-0"
       >
         {{ $t('services.intrusion_detection.adjustments.too_many') }}
-        <BLink :to="servicesPaths.idsPolicies">{{
+        <router-link :to="servicesPaths.idsPolicies">{{
           $t('services.intrusion_detection.adjustments.policies_link')
-        }}</BLink>
+        }}</router-link>
       </Notice>
       <template #add>
         <AddButton :to="createPath(servicesPaths.idsAdjustments)">

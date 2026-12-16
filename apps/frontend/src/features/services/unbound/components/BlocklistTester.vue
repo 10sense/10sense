@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, ref } from 'vue'
-import { BBadge, BForm } from 'bootstrap-vue-next'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -44,9 +44,8 @@ function actionVariant(row: BlocklistTest) {
 
 <template>
   <div>
-    <BForm
+    <v-form
       class="form-width"
-      novalidate
       @submit.prevent="test"
     >
       <SettingsCard :title="$t('services.unbound.tester.sections.tester')">
@@ -82,7 +81,7 @@ function actionVariant(row: BlocklistTest) {
           </div>
         </template>
       </SettingsCard>
-    </BForm>
+    </v-form>
     <template v-if="tested && !empty">
       <!-- The page shows the tester only once the firewall can test; should it refuse all the same, the test failed. -->
       <LoadErrorAlert
@@ -117,10 +116,10 @@ function actionVariant(row: BlocklistTest) {
           </th>
           <td>{{ row.status || '–' }}</td>
           <td>
-            <BBadge
+            <v-status-chip
               v-if="row.action"
-              :variant="actionVariant(row)"
-              >{{ row.action }}</BBadge
+              :color="severityColor(actionVariant(row))"
+              >{{ row.action }}</v-status-chip
             >
             <template v-else>–</template>
           </td>

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postSearch } from '@/lib/api'
 import getFixture from '@/tests/fixtures/settings/trust-crl-get-list.handmade.json'
 import authorityFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
@@ -42,7 +41,7 @@ async function show() {
   await router.push('/')
   mount(RevocationView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
 }
@@ -61,9 +60,12 @@ describe('RevocationView', () => {
       'Revoked',
     ])
     expect(rowsOf()).toEqual([
-      ['froggleca', expect.stringContaining('Counting')],
+      ['froggleca', ''],
       ['infraca', 'No list'],
     ])
+    expect(
+      document.querySelector('tbody [role=progressbar]')?.getAttribute('aria-label')
+    ).toContain('Counting')
     // Only the authority with a list is asked.
     expect(open.map(({ id }) => id)).toEqual([LAB])
   })

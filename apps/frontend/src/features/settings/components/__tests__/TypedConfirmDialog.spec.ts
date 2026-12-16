@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
-import { BModal, createBootstrap } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import TypedConfirmDialog from '../TypedConfirmDialog.vue'
 
 const effect = 'This erases the configuration and powers the firewall off.'
@@ -19,8 +19,8 @@ function mountDialog(props: Record<string, unknown> = {}) {
       ...props,
     },
     attachTo: document.body,
-    // BModal opens and closes in the hooks of the real transition.
-    global: { plugins: [createBootstrap()], stubs: { transition: false } },
+    // The dialog opens and closes in the hooks of the real transition.
+    global: { stubs: { transition: false } },
   })
 }
 
@@ -42,8 +42,10 @@ const confirms = () => wrapper.emitted('confirm') ?? []
 const closes = () => wrapper.emitted('update:modelValue') ?? []
 
 // Opening and closing take a few timers and animation frames.
-const shown = () => vi.waitFor(() => expect(dialog().isVisible()).toBe(true))
-const hidden = () => vi.waitFor(() => expect(dialog().isVisible()).toBe(false))
+// Closed, the dialog is hidden or not rendered at all.
+const isOpen = () => dialog().exists() && dialog().isVisible()
+const shown = () => vi.waitFor(() => expect(isOpen()).toBe(true))
+const hidden = () => vi.waitFor(() => expect(isOpen()).toBe(false))
 
 /** Long enough for an unwanted close to happen. */
 async function settle() {
@@ -59,7 +61,7 @@ afterEach(() => wrapper.unmount())
 describe('TypedConfirmDialog', () => {
   it('is hidden while closed', () => {
     mountDialog({ modelValue: false })
-    expect(dialog().isVisible()).toBe(false)
+    expect(isOpen()).toBe(false)
   })
 
   it('opens as a modal dialog named by its title, and says the effect', async () => {
@@ -150,12 +152,12 @@ describe('TypedConfirmDialog', () => {
     expect(input().element.readOnly).toBe(true)
   })
 
-  it('asks BModal to trap the focus and to start it on the field', () => {
-    mountDialog()
-    const modal = wrapper.findComponent(BModal)
-    // What BModal does with them needs a browser: jsdom has no layout.
-    expect(modal.props('focus')).toBe(`#${input().element.id}`)
-    expect(modal.props('noTrap')).toBe(false)
+  it('starts the focus on the field', async () => {
+    mountDialog({ modelValue: false })
+    await wrapper.setProps({ modelValue: true })
+    await shown()
+    expect(wrapper.findComponent(AppDialog).props('initialFocus')).toBe(`#${input().element.id}`)
+    await vi.waitFor(() => expect(document.activeElement).toBe(input().element))
   })
 
   it.each([
@@ -286,7 +288,7 @@ describe('TypedConfirmDialog', () => {
 
   it('labels the spinner of a running action "Loading…"', async () => {
     mountDialog({ busy: true })
-    expect(confirmButton().get('[role=status]').text()).toBe('Loading…')
+    expect(confirmButton().get('[role=progressbar]').attributes('aria-label')).toBe('Loading…')
   })
 
   it.each<[string, () => Promise<unknown>]>([

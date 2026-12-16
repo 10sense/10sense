@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BBadge } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -45,12 +44,12 @@ defineSlots<{
         <th scope="row">
           <StatusDot :status="enabledStatus(row.enabled)" />
           <RowLink :to="to">{{ row.server }}</RowLink>
-          <BBadge
+          <v-status-chip
             v-if="row.tls"
-            variant="info"
+            color="info"
             class="ms-2"
             :title="$t('services.unbound.servers.tls')"
-            >{{ $t('services.unbound.servers.dot') }}</BBadge
+            >{{ $t('services.unbound.servers.dot') }}</v-status-chip
           >
         </th>
         <td>{{ row.port || '–' }}</td>

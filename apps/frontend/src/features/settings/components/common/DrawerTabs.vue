@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BTab, BTabs } from 'bootstrap-vue-next'
 import { mdiAlertCircle } from '@mdi/js'
 
 /**
@@ -8,9 +7,10 @@ import { mdiAlertCircle } from '@mdi/js'
  * field's message shows at the field, so one on a tab that is not shown waits
  * until that tab is opened; the tabs in `invalid` say so, so that it is found.
  *
- * bootstrap-vue-next 1.5.0 bugs: BTabs' arrow keys stop at the first and last
- * tab instead of wrapping around, as the ARIA tabs pattern asks, and its
- * tablist cannot be given a name.
+ * The ARIA tabs pattern with manual activation: the arrow keys, Home and End
+ * move the focus along the tabs, Enter or Space opens the focused one. Every
+ * panel is rendered from the start (`eager`), so that the form has all its
+ * fields; only the open one is shown.
  */
 const props = defineProps<{
   /** The panel of a tab has the id `<idPrefix>-tab-<tab id>`. */
@@ -21,33 +21,46 @@ const props = defineProps<{
 }>()
 defineSlots<Record<string, () => unknown>>()
 
-/** The panel id of the open tab; BTabs opens the first. */
-const open = ref<string>()
+/** The id of the open tab; the first at first. */
+const open = ref(props.tabs[0]?.id)
 const panelId = (tab: string) => `${props.idPrefix}-tab-${tab}`
+const tabId = (tab: string) => `${panelId(tab)}-tab`
 </script>
 
 <template>
-  <BTabs
+  <v-tabs
     v-model="open"
-    nav-class="mb-3"
+    class="mb-3"
   >
-    <BTab
+    <v-tab
+      v-for="tab in tabs"
+      :id="tabId(tab.id)"
+      :key="tab.id"
+      :value="tab.id"
+      :aria-controls="panelId(tab.id)"
+    >
+      {{ tab.title }}
+      <template v-if="invalid?.includes(tab.id)">
+        <v-icon
+          :icon="mdiAlertCircle"
+          class="text-error ms-1"
+          aria-hidden="true"
+        />
+        <span class="d-sr-only">{{ $t('app.form.invalid_tab') }}</span>
+      </template>
+    </v-tab>
+  </v-tabs>
+  <v-tabs-window v-model="open">
+    <v-tabs-window-item
       v-for="tab in tabs"
       :id="panelId(tab.id)"
       :key="tab.id"
+      :value="tab.id"
+      role="tabpanel"
+      :aria-labelledby="tabId(tab.id)"
+      eager
     >
-      <template #title>
-        {{ tab.title }}
-        <template v-if="invalid?.includes(tab.id)">
-          <v-icon
-            :icon="mdiAlertCircle"
-            class="text-error"
-            aria-hidden="true"
-          />
-          <span class="d-sr-only">{{ $t('app.form.invalid_tab') }}</span>
-        </template>
-      </template>
       <slot :name="tab.id" />
-    </BTab>
-  </BTabs>
+    </v-tabs-window-item>
+  </v-tabs-window>
 </template>

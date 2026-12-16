@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import { storeToRefs } from 'pinia'
-import { BAlert, BCard, BSpinner } from 'bootstrap-vue-next'
 import LoginForm from '../components/LoginForm.vue'
 import { useAuthStore, type AuthError } from '../stores/authStore'
 
@@ -50,8 +49,8 @@ onMounted(() => store.check())
 
 <template>
   <main class="login d-flex flex-column justify-center pa-4">
-    <BCard
-      class="login-card w-100 mx-auto"
+    <div
+      class="border rounded pa-4 login-card w-100 mx-auto"
       :class="{ 'login-card--loading': loading }"
       :aria-busy="loading"
       :inert="redirecting"
@@ -59,22 +58,21 @@ onMounted(() => store.check())
     >
       <h1 class="text-headline-small mb-3">{{ $t('login.title') }}</h1>
 
-      <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-      <BAlert
+      <v-alert
         id="login-error"
         :model-value="!!error"
-        variant="danger"
+        color="error"
+        class="mb-3"
       >
         {{ error ? $t(errorKeys[error], { detail: errorDetail }) : '' }}
-      </BAlert>
+      </v-alert>
 
       <div role="status">
         <p
           v-if="status === 'checking'"
           class="mb-0"
         >
-          <BSpinner
-            small
+          <v-spinner
             class="me-2"
             aria-hidden="true"
           />
@@ -111,7 +109,7 @@ onMounted(() => store.check())
         </v-btn>
         <LoginForm />
       </template>
-    </BCard>
+    </div>
   </main>
 </template>
 

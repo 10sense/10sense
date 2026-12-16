@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { saveText } from '@/lib/download'
 import blankFixture from '@/tests/fixtures/settings/trust-crl-get.json'
@@ -94,7 +93,7 @@ async function open(id = LAB, rows: 'loaded' | 'loading' | 'failed' = 'loaded') 
   mount(RouterView, {
     attachTo: document.body,
     global: {
-      plugins: [pinia, router, createBootstrap({ components: { BPopover: { noHide: true } } })],
+      plugins: [pinia, router],
       stubs: { transition: false },
     },
   })

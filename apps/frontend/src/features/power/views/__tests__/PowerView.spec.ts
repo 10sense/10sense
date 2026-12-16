@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import { postJson } from '@/lib/api'
 import PowerView from '../PowerView.vue'
 
@@ -14,8 +14,7 @@ beforeEach(() => {
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
 })
 
-const mountView = () =>
-  mount(PowerView, { attachTo: document.body, global: { plugins: [createBootstrap()] } })
+const mountView = () => mount(PowerView, { attachTo: document.body })
 
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
 const dialogButton = (label: string) =>
@@ -42,7 +41,7 @@ describe('PowerView', () => {
     await flushPromises()
     expect(postJson).toHaveBeenCalledWith(path)
     expect(dialog()!.textContent).toContain(progress)
-    expect(dialog()!.querySelector('.progress-bar-animated')).not.toBeNull()
+    expect(dialog()!.querySelector('.v-progress-linear')).not.toBeNull()
     expect(dialog()!.querySelectorAll('button')).toHaveLength(0)
   })
 
@@ -60,32 +59,6 @@ describe('PowerView', () => {
     await ask(wrapper, 'Shut down')
     dialogButton('Shut down')!.click()
     await flushPromises()
-    await vi.waitFor(() =>
-      expect(wrapper.findComponent({ name: 'BModal' }).props('modelValue')).toBe(false)
-    )
-  })
-
-  // bootstrap-vue-next before 1.2.4 (#3374): the frame of the opening, if it came after the
-  // closing, opened the modal again for good. On a busy machine it does.
-  it('stays closed when the frame of the opening comes after the request failed', async () => {
-    const frames: FrameRequestCallback[] = []
-    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => frames.push(cb))
-    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
-      frames[id - 1] = () => {}
-    })
-    try {
-      vi.mocked(postJson).mockResolvedValue({ status: 'failed' })
-      const wrapper = mountView()
-      await ask(wrapper, 'Shut down')
-      dialogButton('Shut down')!.click()
-      await flushPromises()
-      // The closing's timers run first, then the frames.
-      await new Promise((resolve) => setTimeout(resolve, 10))
-      frames.splice(0).forEach((frame) => frame(performance.now()))
-      await flushPromises()
-      expect(wrapper.findComponent({ name: 'BModal' }).props('modelValue')).toBe(false)
-    } finally {
-      vi.unstubAllGlobals()
-    }
+    await vi.waitFor(() => expect(wrapper.findComponent(AppDialog).props('modelValue')).toBe(false))
   })
 })

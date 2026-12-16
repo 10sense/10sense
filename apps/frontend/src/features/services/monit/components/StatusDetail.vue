@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -41,7 +41,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
               {{ $t('services.monit.status.columns.status') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="variant">{{ service.status }}</BBadge>
+              <v-status-chip :color="severityColor(variant)">{{ service.status }}</v-status-chip>
             </dd>
           </div>
           <div>

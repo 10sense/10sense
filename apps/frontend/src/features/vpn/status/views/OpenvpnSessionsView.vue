@@ -103,7 +103,6 @@ const columns = computed((): DataColumn<OpenvpnSession>[] => [
   },
 ])
 const table = useColumns(columns)
-
 </script>
 
 <template>

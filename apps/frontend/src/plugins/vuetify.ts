@@ -1,5 +1,5 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
-import { VBtn, VEmptyState } from 'vuetify/components'
+import { VBtn, VChip, VEmptyState, VProgressCircular } from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { createI18nextAdapter } from './vuetifyLocale'
 
@@ -35,7 +35,13 @@ export const vuetifyOptions = (): VuetifyOptions => ({
   locale: { adapter: createI18nextAdapter() },
   icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
   theme: { defaultTheme: 'light' },
-  aliases: { VListEmpty: VEmptyState, VNoMatches: VEmptyState, VIconButton: VBtn },
+  aliases: {
+    VListEmpty: VEmptyState,
+    VNoMatches: VEmptyState,
+    VIconButton: VBtn,
+    VStatusChip: VChip,
+    VSpinner: VProgressCircular,
+  },
   defaults: {
     global: { density: 'compact' },
     // Buttons keep Vuetify's own size; the top bar and the side panels keep theirs compact.
@@ -49,6 +55,10 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Tools beside fields (refresh, columns, CSV): tinted like a field and as tall as
     // a compact one (40px); no density or size of an icon button comes to that.
     VIconButton: { variant: 'tonal', rounded: true, height: 40, width: 40 },
+    // A state or a count beside text (Bootstrap's badge): small and tinted.
+    VStatusChip: { size: 'small', variant: 'tonal' },
+    // Work going on, inline in text or a button: as tall as the text.
+    VSpinner: { indeterminate: true, size: 16, width: 2 },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table },
@@ -71,6 +81,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
         retainFocus: true,
       },
     },
+    // Modal dialogs: a confirmation's width; the content scrolls, the title and buttons stay.
+    AppDialog: { VDialog: { maxWidth: 500, scrollable: true } },
     VListEmpty: { justify: 'start', size: 40 },
     VNoMatches: { justify: 'start', size: 32 },
     ...fields,

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BPlaceholder } from 'bootstrap-vue-next'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -45,12 +44,12 @@ onMounted(() => void store.policies.load())
         :message="render(store.policies.error)"
         @retry="store.policies.load()"
       />
-      <BPlaceholder
+      <v-skeleton-loader
         v-else-if="!store.policies.data"
         class="d-block mb-3"
-        animation="glow"
         :width="60"
         aria-hidden="true"
+        type="text"
       />
       <div v-else-if="policies.length === 0">
         <p class="mb-2">{{ $t('reporting.unbound.quick_action.none') }}</p>

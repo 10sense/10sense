@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -47,9 +46,8 @@ onMounted(() => void list.load())
         </template>
         <template #row="{ row, to }">
           <td>
-            <BFormCheckbox
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="
                 $t('services.intrusion_detection.policies.toggle', { name: row.description })

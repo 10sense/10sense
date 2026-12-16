@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BModal } from 'bootstrap-vue-next'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import BootStatusIndicator from '@/features/power/components/BootStatusIndicator.vue'
 import { useFirmwareJobStore } from '../../stores/updates/job'
 
@@ -26,19 +26,11 @@ const title = computed(() =>
 </script>
 
 <template>
-  <!-- bootstrap-vue-next 1.5.0: BModal does not set aria-modal. -->
-  <BModal
+  <AppDialog
     v-model="open"
     :title="title"
-    title-tag="h2"
-    title-class="fs-5"
-    aria-modal="true"
-    centered
-    no-header-close
-    no-close-on-backdrop
-    no-close-on-esc
-    no-footer
+    locked
   >
     <BootStatusIndicator :message="$t('settings.updates.job.status.rebooting')" />
-  </BModal>
+  </AppDialog>
 </template>

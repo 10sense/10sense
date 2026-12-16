@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BDropdown, BDropdownDivider, BDropdownItemButton } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import type { CustomFieldProps } from '@/features/app/components/form/customField'
 import type { Duids } from '@shared/zod/interfaces/settings.dto'
@@ -37,26 +36,35 @@ const inserts = computed(() =>
     @update:model-value="update"
   >
     <template #prepend>
-      <BDropdown
-        variant="outline-secondary"
-        placement="bottom-start"
-        :text="$t('interfaces.settings.duid.insert')"
-      >
-        <BDropdownItemButton
-          v-for="item in inserts"
-          :key="item.id"
-          @click="update(item.duid)"
-        >
-          {{ item.label }}
-        </BDropdownItemButton>
-        <BDropdownDivider v-if="inserts.length > 0" />
-        <BDropdownItemButton
-          :disabled="value === ''"
-          @click="update('')"
-        >
-          {{ $t('interfaces.settings.duid.clear') }}
-        </BDropdownItemButton>
-      </BDropdown>
+      <v-menu location="bottom start">
+        <template #activator="{ props: activator }">
+          <v-btn
+            v-bind="activator"
+            variant="outlined"
+            append-icon="$dropdown"
+          >
+            {{ $t('interfaces.settings.duid.insert') }}
+          </v-btn>
+        </template>
+        <v-list role="menu">
+          <v-list-item
+            role="menuitem"
+            v-for="item in inserts"
+            :key="item.id"
+            @click="update(item.duid)"
+          >
+            {{ item.label }}
+          </v-list-item>
+          <v-divider v-if="inserts.length > 0" />
+          <v-list-item
+            role="menuitem"
+            :disabled="value === ''"
+            @click="update('')"
+          >
+            {{ $t('interfaces.settings.duid.clear') }}
+          </v-list-item>
+        </v-list>
+      </v-menu>
     </template>
   </TextField>
 </template>

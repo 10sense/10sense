@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BPlaceholder } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -222,10 +221,10 @@ onMounted(() => {
                 {{ $t('settings.updates.status.fields.mirror.label') }}
               </dt>
               <dd class="mb-2">
-                <BPlaceholder
-                  animation="glow"
+                <v-skeleton-loader
                   width="60"
                   aria-hidden="true"
+                  type="text"
                 /><span class="d-sr-only">{{ $t('common.loading') }}</span>
               </dd>
             </template>

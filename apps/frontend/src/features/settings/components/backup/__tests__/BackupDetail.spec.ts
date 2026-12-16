@@ -4,7 +4,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.json'
 import diffFixture from '@/tests/fixtures/settings/core-backup-diff-this.json'
 import { getJson, postJson } from '@/lib/api'
@@ -64,7 +63,7 @@ async function openDrawer(id: string) {
   await router.push(`${list}/edit/${id}`)
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return router

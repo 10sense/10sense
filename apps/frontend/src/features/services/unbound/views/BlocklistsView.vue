@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BSpinner } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -83,9 +82,8 @@ onMounted(async () => {
           :disabled="apply.applying || list.rows.length === 0"
           @click="apply.apply()"
         >
-          <BSpinner
+          <v-spinner
             v-if="apply.applying"
-            small
             class="me-2"
           />
           {{ $t('services.unbound.blocklists.update') }}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -58,16 +58,20 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ session.name }}</h2>
         <FactList>
           <FactItem :label="$t('vpn.status.ipsec.fields.status')">
-            <BBadge :variant="session.status.severity">{{ render(session.status.label) }}</BBadge>
+            <v-status-chip :color="severityColor(session.status.severity)">{{
+              render(session.status.label)
+            }}</v-status-chip>
           </FactItem>
           <FactItem
             :label="$t('vpn.status.ipsec.fields.version')"
             :empty="!session.version"
           >
-            <BBadge
+            <v-status-chip
               v-if="session.deprecated"
-              variant="warning"
-              >{{ $t('vpn.status.ipsec.version_deprecated', { version: session.version }) }}</BBadge
+              color="warning"
+              >{{
+                $t('vpn.status.ipsec.version_deprecated', { version: session.version })
+              }}</v-status-chip
             >
             <template v-else>{{ session.version }}</template>
           </FactItem>

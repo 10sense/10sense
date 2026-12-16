@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
@@ -59,7 +58,7 @@ async function open(path = 'edit/u1') {
   wrapper = mount(RouterView, {
     attachTo: document.body,
     global: {
-      plugins: [pinia, router, createBootstrap()],
+      plugins: [pinia, router],
       // Phase 2.6's; this spec is about what it is given.
       stubs: { UserApiKeys: true },
     },

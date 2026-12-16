@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BSpinner } from 'bootstrap-vue-next'
 import type { RevokedCount } from '../stores/revokedCounts'
 
 /**
@@ -24,10 +23,9 @@ defineEmits<{ retry: [] }>()
   >
     {{ $t('settings.certificates.revocation.count.no_list') }}
   </span>
-  <BSpinner
+  <v-spinner
     v-else-if="!count || count.state === 'loading'"
-    small
-    :label="$t('settings.certificates.revocation.count.loading')"
+    :aria-label="$t('settings.certificates.revocation.count.loading')"
   />
   <template v-else-if="count.state === 'failed'">
     <span class="text-medium-emphasis me-2">

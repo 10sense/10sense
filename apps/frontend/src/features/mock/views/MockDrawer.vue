@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BTab, BTabs } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -43,6 +42,8 @@ const tabs = computed(() => {
   }
   return groups
 })
+/** The open tab's name; the tabs open the first. */
+const openTab = ref<string>()
 const readOnly = computed(() => {
   if (props.create) return props.view.drawerReadOnly === true
   const setting = props.view.drawerReadOnly
@@ -68,24 +69,34 @@ const readOnly = computed(() => {
       label="Advanced"
       switch
     />
-    <BTabs
-      v-if="tabs.length > 1"
-      nav-class="mb-3"
-    >
-      <BTab
-        v-for="tab in tabs"
-        :key="tab.name"
-        :title="tab.name"
+    <template v-if="tabs.length > 1">
+      <v-tabs
+        v-model="openTab"
+        class="mb-3"
       >
-        <MockCardForm
-          v-for="card in tab.cards"
-          :key="`${id}/${card.title}`"
-          v-show="hasContent(card, advanced)"
-          :card="card"
-          :advanced="advanced"
+        <v-tab
+          v-for="tab in tabs"
+          :key="tab.name"
+          :value="tab.name"
+          :text="tab.name"
         />
-      </BTab>
-    </BTabs>
+      </v-tabs>
+      <v-tabs-window v-model="openTab">
+        <v-tabs-window-item
+          v-for="tab in tabs"
+          :key="tab.name"
+          :value="tab.name"
+        >
+          <MockCardForm
+            v-for="card in tab.cards"
+            :key="`${id}/${card.title}`"
+            v-show="hasContent(card, advanced)"
+            :card="card"
+            :advanced="advanced"
+          />
+        </v-tabs-window-item>
+      </v-tabs-window>
+    </template>
     <template v-else>
       <MockCardForm
         v-for="card in cards"

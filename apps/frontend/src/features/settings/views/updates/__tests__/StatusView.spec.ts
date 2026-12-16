@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
@@ -45,7 +44,7 @@ async function mountView() {
   await router.push('/settings/updates/status')
   const wrapper = mount(StatusView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore() }
@@ -72,7 +71,7 @@ describe('Updates / Status', () => {
       'Installed version',
       'Mirror',
     ])
-    expect(wrapper.findAll('.settings-card dd .placeholder')).toHaveLength(2)
+    expect(wrapper.findAll('.settings-card dd .v-skeleton-loader')).toHaveLength(2)
     expect(wrapper.find('.settings-card .v-progress-circular').exists()).toBe(false)
     expect(wrapper.find('.settings-card [role="status"] .v-alert').exists()).toBe(false)
   })

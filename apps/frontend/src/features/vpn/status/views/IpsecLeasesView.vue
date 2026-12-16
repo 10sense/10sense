@@ -56,7 +56,6 @@ const columns = computed((): DataColumn<IpsecLease>[] => [
   },
 ])
 const table = useColumns(columns)
-
 </script>
 
 <template>

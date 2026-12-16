@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
 import { reloadTo } from '@/lib/reload'
 import InstancesListView from '../views/InstancesListView.vue'
@@ -19,7 +18,7 @@ async function list() {
   const pinia = createPinia()
   setActivePinia(pinia)
   const wrapper = mount(InstancesListView, {
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return wrapper

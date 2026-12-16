@@ -2,7 +2,6 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BBadge } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import DetailList from '@/features/app/components/DetailList.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
@@ -179,13 +178,12 @@ async function removeSelected() {
               >
                 {{ row.name }}
               </RowLink>
-              <BBadge
+              <v-status-chip
                 v-if="row.protocol"
-                variant="secondary"
                 class="ms-2"
               >
                 {{ row.protocol }}
-              </BBadge>
+              </v-status-chip>
               <span
                 v-if="row.active"
                 class="d-sr-only"

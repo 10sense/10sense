@@ -2,7 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import QRCode from 'qrcode'
-import { BAlert, BForm, BFormTextarea, BModal, BTab, BTabs } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import IpField from '@/features/app/components/form/IpField.vue'
@@ -118,12 +118,10 @@ async function copy() {
 </script>
 
 <template>
-  <BModal
+  <AppDialog
     :model-value="open"
     :title="generator?.review ? $t('vpn.generator.title_review') : $t('vpn.generator.title')"
-    teleport-to="body"
-    size="lg"
-    scrollable
+    wide
     @update:model-value="!$event && open && store.closeGenerator()"
   >
     <p
@@ -133,24 +131,24 @@ async function copy() {
     >
       {{ $t('common.loading') }}
     </p>
-    <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-    <BAlert
+    <v-alert
       :model-value="!!error"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ render(error) }}
-    </BAlert>
-    <BAlert
+    </v-alert>
+    <v-alert
       :model-value="!error && Object.keys(saveErrors).length > 0"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ $t('vpn.generator.rejected') }}
-    </BAlert>
+    </v-alert>
 
-    <BForm
+    <v-form
       v-if="generator"
       id="peer-generator-form"
-      novalidate
       @submit.prevent="store.saveGeneratedPeer()"
     >
       <v-alert
@@ -166,19 +164,19 @@ async function copy() {
         }}
       </v-alert>
 
-      <BTabs
+      <v-tabs
         v-if="!generator.review"
-        v-model:index="tab"
+        v-model="tab"
         class="mb-3"
-        no-fade
       >
-        <BTab
-          v-for="{ mode, title } in modes"
+        <v-tab
+          v-for="({ mode, title }, index) in modes"
           :key="mode"
-          :title="title"
+          :value="index"
+          :text="title"
           :disabled="generator.saved && generator.mode !== mode"
         />
-      </BTabs>
+      </v-tabs>
       <p
         v-if="!generator.review"
         class="text-medium-emphasis"
@@ -486,7 +484,7 @@ async function copy() {
             </v-btn>
           </div>
         </div>
-        <BFormTextarea
+        <v-textarea
           id="peer-config"
           :model-value="peerConfig"
           class="text-mono text-body-small mb-3"
@@ -508,7 +506,7 @@ async function copy() {
           height="256"
         />
       </template>
-    </BForm>
+    </v-form>
 
     <template #footer>
       <v-btn
@@ -539,7 +537,7 @@ async function copy() {
         </v-btn>
       </DisabledHint>
     </template>
-  </BModal>
+  </AppDialog>
 </template>
 
 <style scoped>

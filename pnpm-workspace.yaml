@@ -16,8 +16,6 @@ catalog:
   '@vue/test-utils': 2.6.0
   '@vue/tsconfig': 0.8.1
   '@vueuse/core': 15.1.0
-  bootstrap: 5.3.8
-  bootstrap-vue-next: 1.5.0
   eslint: 10.3.0
   eslint-plugin-vue: 10.12.1
   globals: 17.6.0

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
-import { createBootstrap } from 'bootstrap-vue-next'
 import PingView from '../PingView.vue'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { DiagnosticsPing } from '@shared/api/generated/rules/diagnostics'
@@ -76,7 +75,6 @@ afterEach(() => vi.useRealTimers())
 const mountPing = async () => {
   const wrapper = mount(PingView, {
     attachTo: document.body,
-    global: { plugins: [createBootstrap()] },
   })
   await flushPromises()
   return wrapper

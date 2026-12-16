@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import BarChart from '@/features/app/components/charts/BarChart.vue'
 import TimeChart from '@/features/app/components/charts/TimeChart.vue'
@@ -142,18 +141,14 @@ const bars = (items: { label: string; value: number }[] = []) =>
             small
           />
         </FilterField>
-        <BFormCheckbox
+        <v-switch
           v-model="stacked"
-          :unchecked-value="false"
-          switch
-          >{{ $t('reporting.common.stacked') }}</BFormCheckbox
-        >
-        <BFormCheckbox
+          :label="$t('reporting.common.stacked')"
+        />
+        <v-switch
           v-model="lookUp"
-          :unchecked-value="false"
-          switch
-          >{{ $t('reporting.insight.totals.filters.reverse_lookup') }}</BFormCheckbox
-        >
+          :label="$t('reporting.insight.totals.filters.reverse_lookup')"
+        />
         <template #end>
           <RefreshButton
             :loading="store.series.loading || store.top.loading"

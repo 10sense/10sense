@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BLink } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import type { RuleInfo } from '../stores/rules'
 
@@ -57,11 +56,11 @@ defineProps<{ rule: RuleInfo }>()
               :key="reference.url"
               class="text-break"
             >
-              <BLink
+              <a
                 :href="reference.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                >{{ reference.label }}</BLink
+                >{{ reference.label }}</a
               >
             </li>
           </ul>

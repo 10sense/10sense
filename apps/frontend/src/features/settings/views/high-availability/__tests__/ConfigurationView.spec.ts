@@ -2,7 +2,6 @@ import { chooseValue, chosenValue, optionLabels } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/core-hasync-get.json'
@@ -29,7 +28,7 @@ async function mountView() {
   const wrapper = mount(ConfigurationView, {
     attachTo: document.body,
     global: {
-      plugins: [createPinia(), router, createBootstrap()],
+      plugins: [createPinia(), router],
       stubs: { transition: false },
     },
   })

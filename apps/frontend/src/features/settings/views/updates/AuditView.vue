@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/common/OutputBlock.vue'
@@ -48,37 +47,57 @@ onMounted(() => void info.load())
 
 <template>
   <SettingsPage page="updates">
-    <BDropdown
-      variant="primary"
-      class="mb-3"
-      :disabled="job.busy"
-    >
-      <template #button-content>
-        <v-icon
-          :icon="mdiLock"
-          class="me-2"
-          aria-hidden="true"
-        />{{ $t('settings.updates.audit.run') }}
+    <v-menu>
+      <template #activator="{ props: activator }">
+        <v-btn
+          v-bind="activator"
+          color="primary"
+          variant="flat"
+          class="mb-3"
+          :disabled="job.busy"
+          append-icon="$dropdown"
+        >
+          <v-icon
+            :icon="mdiLock"
+            class="me-2"
+            aria-hidden="true"
+          />{{ $t('settings.updates.audit.run') }}
+        </v-btn>
       </template>
-      <BDropdownItemButton @click="run('cleanup')">
-        {{ $t('settings.updates.audit.actions.cleanup') }}
-      </BDropdownItemButton>
-      <BDropdownItemButton @click="run('connection')">
-        {{ $t('settings.updates.audit.actions.connection') }}
-      </BDropdownItemButton>
-      <BDropdownItemButton @click="run('health')">
-        {{ $t('settings.updates.audit.actions.health') }}
-      </BDropdownItemButton>
-      <BDropdownItemButton @click="run('audit')">
-        {{ $t('settings.updates.audit.actions.security') }}
-      </BDropdownItemButton>
-      <BDropdownItemButton
-        v-if="hasLog"
-        @click="showLog"
-      >
-        {{ $t('settings.updates.audit.actions.upgrade') }}
-      </BDropdownItemButton>
-    </BDropdown>
+      <v-list role="menu">
+        <v-list-item
+          role="menuitem"
+          @click="run('cleanup')"
+        >
+          {{ $t('settings.updates.audit.actions.cleanup') }}
+        </v-list-item>
+        <v-list-item
+          role="menuitem"
+          @click="run('connection')"
+        >
+          {{ $t('settings.updates.audit.actions.connection') }}
+        </v-list-item>
+        <v-list-item
+          role="menuitem"
+          @click="run('health')"
+        >
+          {{ $t('settings.updates.audit.actions.health') }}
+        </v-list-item>
+        <v-list-item
+          role="menuitem"
+          @click="run('audit')"
+        >
+          {{ $t('settings.updates.audit.actions.security') }}
+        </v-list-item>
+        <v-list-item
+          role="menuitem"
+          v-if="hasLog"
+          @click="showLog"
+        >
+          {{ $t('settings.updates.audit.actions.upgrade') }}
+        </v-list-item>
+      </v-list>
+    </v-menu>
 
     <!-- Always there: it follows the job that runs. -->
     <FirmwareJobPanel :dismissed="showing === 'log'" />

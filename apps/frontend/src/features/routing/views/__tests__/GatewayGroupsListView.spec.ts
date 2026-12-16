@@ -3,7 +3,6 @@ import { text, type Message } from '@shared/i18n/message'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import GatewayGroupsListView from '../GatewayGroupsListView.vue'
 
 // The store is mocked: this tests how the list presents what the store says.
@@ -64,7 +63,7 @@ async function mountList() {
   await router.push('/routing/gateway-groups')
   const wrapper = mount(GatewayGroupsListView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { wrapper, router }

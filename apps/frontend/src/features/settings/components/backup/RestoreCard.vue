@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormFile, BFormInvalidFeedback } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -75,21 +74,20 @@ onMounted(() => void store.load())
         class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('settings.backup.backups.restore.fields.file.label') }}</label
       >
-      <BFormFile
+      <v-file-input
         id="restore-file"
         v-model="store.file"
-        plain
         accept=".xml"
-        :state="store.validations.content ? false : null"
+        :error="!!store.validations.content"
         :aria-describedby="store.validations.content ? 'restore-file-error' : undefined"
       />
-      <BFormInvalidFeedback
+      <div
         v-if="store.validations.content"
         id="restore-file-error"
-        force-show
+        class="text-body-small text-error mt-1"
       >
         {{ store.validations.content }}
-      </BFormInvalidFeedback>
+      </div>
     </div>
 
     <CheckField

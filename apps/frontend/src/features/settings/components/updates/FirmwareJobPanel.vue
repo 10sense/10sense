@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type { ParseKeys } from 'i18next'
-import { BSpinner } from 'bootstrap-vue-next'
 import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
@@ -101,9 +100,8 @@ watch(
       class="d-flex align-center ga-2"
       :class="{ 'mb-2': statusKey && !quiet }"
     >
-      <BSpinner
+      <v-spinner
         v-if="job.busy && !quiet"
-        small
         aria-hidden="true"
       />
       <p

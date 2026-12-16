@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BAlert } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
@@ -29,12 +28,13 @@ function iconOf(row: VipStatus) {
     :error="list.error"
     :retry="list.load"
   >
-    <BAlert
+    <v-alert
       :model-value="store.message !== ''"
-      variant="warning"
+      color="warning"
+      class="mb-3"
     >
       {{ store.message }}
-    </BAlert>
+    </v-alert>
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.vips.status.empty') }}</template>
       <template #toolbar>

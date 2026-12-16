@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.json'
 import { getJson } from '@/lib/api'
 import HistoryView from '../HistoryView.vue'
@@ -19,7 +18,7 @@ async function mountView() {
   await router.push('/settings/backup/history')
   const wrapper = mount(HistoryView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return wrapper

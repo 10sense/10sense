@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, onMounted, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BBadge } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
@@ -125,9 +125,10 @@ const actionLabel = (action: string) =>
               {{ $t('services.intrusion_detection.alerts.fields.action') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="alert.action === 'blocked' ? 'danger' : 'warning'">{{
-                actionLabel(alert.action)
-              }}</BBadge>
+              <v-status-chip
+                :color="severityColor(alert.action === 'blocked' ? 'danger' : 'warning')"
+                >{{ actionLabel(alert.action) }}</v-status-chip
+              >
             </dd>
           </div>
           <div>

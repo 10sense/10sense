@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { BSpinner } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useIdsRulesetsStore } from '../stores/rulesets'
@@ -59,9 +58,8 @@ const changed = computed(() =>
         variant="flat"
         :disabled="!changed || store.saveProperties.busy"
       >
-        <BSpinner
+        <v-spinner
           v-if="store.saveProperties.busy"
-          small
           class="me-2"
         />
         {{ $t('common.save') }}

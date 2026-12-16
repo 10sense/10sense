@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { BAlert, BForm, BFormTextarea, BModal } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useConfigImportStore } from '../stores/configImport'
@@ -59,23 +59,20 @@ async function create() {
 </script>
 
 <template>
-  <BModal
+  <AppDialog
     v-model="open"
     :title="$t('vpn.paste.title')"
-    teleport-to="body"
-    size="lg"
-    scrollable
+    wide
   >
-    <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-    <BAlert
+    <v-alert
       :model-value="!!importError"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ render(importError) }}
-    </BAlert>
-    <BForm
+    </v-alert>
+    <v-form
       id="paste-instance-form"
-      novalidate
       @submit.prevent="create"
     >
       <label
@@ -83,13 +80,14 @@ async function create() {
         class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('vpn.paste.configuration') }}</label
       >
-      <BFormTextarea
+      <v-textarea
         id="paste-config"
         v-model="text"
         class="text-mono text-body-small mb-3"
         rows="11"
+        no-resize
         :placeholder="'[Interface]\nPrivateKey = …\n\n[Peer]\nPublicKey = …'"
-        :state="parsed.error ? false : null"
+        :error="!!parsed.error"
         :aria-describedby="parsed.error ? 'paste-config-error' : undefined"
         spellcheck="false"
         autocomplete="off"
@@ -149,7 +147,7 @@ async function create() {
           {{ $t('vpn.paste.routes_everything') }}
         </p>
       </template>
-    </BForm>
+    </v-form>
 
     <template #footer>
       <v-btn
@@ -168,5 +166,5 @@ async function create() {
         {{ importing ? $t('vpn.paste.creating') : $t('vpn.paste.create') }}
       </v-btn>
     </template>
-  </BModal>
+  </AppDialog>
 </template>

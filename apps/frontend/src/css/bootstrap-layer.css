@@ -1,7 +1,0 @@
-/* Prototype only: Bootstrap and bootstrap-vue-next stay loaded while Vuetify
-   replaces them, in a cascade layer declared before Vuetify's, so Vuetify wins
-   where both style the same element (unlayered, Bootstrap would always win).
-   Removed with Bootstrap at the cutover. */
-@layer bootstrap;
-@import 'bootstrap/dist/css/bootstrap.css' layer(bootstrap);
-@import 'bootstrap-vue-next/dist/bootstrap-vue-next.css' layer(bootstrap);

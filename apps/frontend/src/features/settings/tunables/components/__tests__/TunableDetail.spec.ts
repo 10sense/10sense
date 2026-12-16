@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import defaultItem from '@/tests/fixtures/settings/core-tunables-get_item.json'
 import configuredItem from '@/tests/fixtures/settings/core-tunables-configured-get_item.handmade.json'
@@ -44,13 +43,8 @@ async function open(path: string) {
   mount(RouterView, {
     attachTo: document.body,
     global: {
-      // Without layout (jsdom), BPopover takes its trigger for scrolled out of view.
-      plugins: [
-        createPinia(),
-        router,
-        createBootstrap({ components: { BPopover: { noHide: true } } }),
-      ],
-      // BPopover's `shown` event comes from the real transition.
+      plugins: [createPinia(), router],
+      // The confirmation menu opens in the real transition.
       stubs: { transition: false },
     },
   })

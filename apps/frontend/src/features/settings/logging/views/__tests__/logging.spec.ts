@@ -4,7 +4,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import settingsFixture from '@/tests/fixtures/settings/syslog-settings-get.json'
 import emptySearch from '@/tests/fixtures/settings/syslog-settings-search_destinations.json'
@@ -69,7 +68,7 @@ async function open(path: string) {
   const Root = defineComponent({
     render: () => [h('main', { tabindex: -1 }, h(RouterView)), h(RouterView, { name: 'detail' })],
   })
-  mount(Root, { attachTo: document.body, global: { plugins: [router, createBootstrap()] } })
+  mount(Root, { attachTo: document.body, global: { plugins: [router] } })
   await flushPromises()
 }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BBadge, BDropdown, BDropdownItem } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -157,9 +157,9 @@ async function remove(lease: Lease4) {
               {{ $t('services.kea.dhcpv4.leases.columns.state') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="leaseVariant(lease.state)">{{
+              <v-status-chip :color="severityColor(leaseVariant(lease.state))">{{
                 $t(leaseStateKey(lease.state))
-              }}</BBadge>
+              }}</v-status-chip>
             </dd>
           </div>
           <div>
@@ -188,32 +188,41 @@ async function remove(lease: Lease4) {
         >
           {{ $t('services.kea.dhcpv4.leases.find_reservation') }}
         </v-btn>
-        <BDropdown
+        <v-menu
           v-else-if="lease.mac || lease.clientId"
-          variant="outline-secondary"
-          size="sm"
-          placement="bottom-end"
+          location="bottom end"
         >
-          <template #button-content>
-            <v-icon
-              :icon="mdiPlus"
-              class="me-1"
-              aria-hidden="true"
-            />{{ $t('services.kea.dhcpv4.leases.add_reservation') }}
+          <template #activator="{ props: activator }">
+            <v-btn
+              v-bind="activator"
+              variant="outlined"
+              size="small"
+              append-icon="$dropdown"
+            >
+              <v-icon
+                :icon="mdiPlus"
+                class="me-1"
+                aria-hidden="true"
+              />{{ $t('services.kea.dhcpv4.leases.add_reservation') }}
+            </v-btn>
           </template>
-          <BDropdownItem
-            v-if="lease.mac"
-            :to="addReservation(lease, 'hw_address')"
-          >
-            {{ $t('services.kea.dhcpv4.leases.reserve_by_mac') }}
-          </BDropdownItem>
-          <BDropdownItem
-            v-if="lease.clientId"
-            :to="addReservation(lease, 'client_id')"
-          >
-            {{ $t('services.kea.dhcpv4.leases.reserve_by_client_id') }}
-          </BDropdownItem>
-        </BDropdown>
+          <v-list role="menu">
+            <v-list-item
+              role="menuitem"
+              v-if="lease.mac"
+              :to="addReservation(lease, 'hw_address')"
+            >
+              {{ $t('services.kea.dhcpv4.leases.reserve_by_mac') }}
+            </v-list-item>
+            <v-list-item
+              role="menuitem"
+              v-if="lease.clientId"
+              :to="addReservation(lease, 'client_id')"
+            >
+              {{ $t('services.kea.dhcpv4.leases.reserve_by_client_id') }}
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </div>
 
       <DangerZoneSection aria-labelledby="kea4-lease-danger">

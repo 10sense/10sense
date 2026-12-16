@@ -3,7 +3,6 @@ import { useUnboundServiceStore } from '../stores/service'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useIntervalFn } from '@vueuse/core'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
@@ -173,16 +172,13 @@ const serviceControl = useUnboundServiceStore().control
       v-if="stats.data"
       class="d-flex justify-end align-center ga-3 mb-3"
     >
-      <BFormCheckbox
+      <v-switch
         id="unbound-statistics-auto"
         v-model="auto"
-        :unchecked-value="false"
         class="mb-0"
-        switch
         role="switch"
-      >
-        {{ $t('services.unbound.statistics.auto_refresh') }}
-      </BFormCheckbox>
+        :label="$t('services.unbound.statistics.auto_refresh')"
+      />
       <RefreshButton
         :loading="stats.loading"
         @click="stats.load()"

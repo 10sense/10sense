@@ -2,7 +2,6 @@
 import { computed, onUnmounted, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BAlert, BFormRadioGroup } from 'bootstrap-vue-next'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import DetailSection from '@/features/app/components/DetailSection.vue'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
@@ -171,22 +170,27 @@ async function remove() {
       </DetailSection>
 
       <DetailSection :legend="text.label('credentials')">
-        <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-        <BAlert
+        <v-alert
           :model-value="!!editor.credentialsError"
-          variant="danger"
+          color="error"
+          class="mb-3"
         >
           {{ render(editor.credentialsError) }}
-        </BAlert>
-        <BFormRadioGroup
+        </v-alert>
+        <v-radio-group
           id="instance-credentials"
           v-model="draft.choice"
           name="instance-credentials"
           :aria-label="text.label('credentials')"
-          :options="choices"
-          stacked
           :class="{ 'mb-3': draft.choice !== 'keep' }"
-        />
+        >
+          <v-radio
+            v-for="choice in choices"
+            :key="choice.value"
+            :label="choice.text"
+            :value="choice.value"
+          />
+        </v-radio-group>
         <template v-if="draft.choice === 'login'">
           <TextField
             id="instance-username"

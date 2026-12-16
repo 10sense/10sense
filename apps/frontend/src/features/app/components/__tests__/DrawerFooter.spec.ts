@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import DrawerFooter from '../DrawerFooter.vue'
 
 enableAutoUnmount(afterEach)
@@ -9,7 +8,6 @@ const mountFooter = (props: { formId?: string; saving?: boolean } = {}) =>
   mount(DrawerFooter, {
     props,
     attachTo: document.body,
-    global: { plugins: [createBootstrap()] },
   })
 const labels = (wrapper: ReturnType<typeof mountFooter>) =>
   wrapper.findAll('button').map((b) => b.text())

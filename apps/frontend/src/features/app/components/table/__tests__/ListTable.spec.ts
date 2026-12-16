@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ListTable from '../ListTable.vue'
 
 const push = vi.fn()
@@ -41,7 +40,7 @@ function mountTable(props: Record<string, unknown> = {}) {
         }
       ),
   })
-  return mount(Host, { global: { plugins: [createBootstrap()] } })
+  return mount(Host)
 }
 
 describe('ListTable', () => {

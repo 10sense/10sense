@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -67,12 +66,12 @@ function save() {
               {{ $t('services.intrusion_detection.rulesets.fields.documentation_url.label') }}
             </dt>
             <dd class="mb-0 text-break">
-              <BLink
+              <a
                 v-if="ruleset.url"
                 :href="ruleset.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                >{{ ruleset.url }}</BLink
+                >{{ ruleset.url }}</a
               >
               <span
                 v-else

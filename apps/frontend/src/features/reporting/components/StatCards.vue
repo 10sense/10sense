@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { BPlaceholder } from 'bootstrap-vue-next'
-
 /** Headline numbers. A value that is not there yet is a placeholder while loading, else "–". */
 defineProps<{
   stats: { label: string; value?: string; note?: string }[]
@@ -24,9 +22,9 @@ defineProps<{
         class="text-headline-small mb-0"
         aria-hidden="true"
       >
-        <BPlaceholder
-          animation="glow"
+        <v-skeleton-loader
           :width="60"
+          type="text"
         />
       </dd>
       <template v-else>
