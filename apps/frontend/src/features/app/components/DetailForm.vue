@@ -81,7 +81,7 @@ function submit() {
   >
     <p
       v-if="editor.loading"
-      class="text-body-secondary"
+      class="text-medium-emphasis"
       role="status"
     >
       {{ $t('common.loading') }}
@@ -146,6 +146,6 @@ function submit() {
 <style scoped>
 .detail-form {
   /* The drawer's padding, so that it scrolls all the way up. */
-  scroll-margin-top: var(--bs-offcanvas-padding-y, 1rem);
+  scroll-margin-top: 1rem;
 }
 </style>

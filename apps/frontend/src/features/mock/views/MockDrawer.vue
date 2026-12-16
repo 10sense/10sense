@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { BButton, BTab, BTabs } from 'bootstrap-vue-next'
+import { BTab, BTabs } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -57,7 +57,7 @@ const readOnly = computed(() => {
   >
     <p
       v-if="!create && !row"
-      class="text-body-secondary"
+      class="text-medium-emphasis"
     >
       There is no such record.
     </p>
@@ -101,7 +101,7 @@ const readOnly = computed(() => {
     >
       <h2
         id="mock-drawer-danger"
-        class="fs-6 fw-semibold mb-3"
+        class="text-body-large font-weight-semibold mb-3"
       >
         Danger zone
       </h2>
@@ -119,26 +119,27 @@ const readOnly = computed(() => {
       </div>
     </DangerZoneSection>
     <template #footer="{ close }">
-      <BButton
+      <v-btn
         v-if="readOnly"
-        variant="outline-secondary"
+        variant="outlined"
         @click="close"
       >
         Close
-      </BButton>
+      </v-btn>
       <template v-else>
-        <BButton
-          variant="outline-secondary"
+        <v-btn
+          variant="outlined"
           @click="close"
         >
           Cancel
-        </BButton>
-        <BButton
-          variant="primary"
+        </v-btn>
+        <v-btn
+          color="primary"
+          variant="flat"
           @click="close"
         >
           Save
-        </BButton>
+        </v-btn>
       </template>
     </template>
   </DetailDrawer>

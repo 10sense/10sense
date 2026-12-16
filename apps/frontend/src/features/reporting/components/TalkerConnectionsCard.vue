@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BTableSimple, BTbody, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { formatBitrate, formatBytes } from '@/lib/format'
@@ -12,48 +11,52 @@ defineProps<{ peers: RecentPeer[] }>()
 <template>
   <SettingsCard :title="$t('reporting.traffic.top_talkers.connections.title')">
     <template #info>
-      <BTableSimple
-        small
-        responsive
-        class="connections align-middle mb-0"
-        :aria-label="$t('reporting.traffic.top_talkers.connections.title')"
-      >
-        <BThead>
-          <BTr>
-            <BTh
+      <v-table class="connections align-middle mb-0">
+        <caption class="d-sr-only">
+          {{
+            $t('reporting.traffic.top_talkers.connections.title')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th
               scope="col"
               class="peer"
-              >{{ $t('reporting.traffic.top_talkers.connections.peer') }}</BTh
             >
-            <BTh
+              {{ $t('reporting.traffic.top_talkers.connections.peer') }}
+            </th>
+            <th
               scope="col"
               class="text-end"
-              >{{ $t('reporting.traffic.top_talkers.connections.in') }}</BTh
             >
-            <BTh
+              {{ $t('reporting.traffic.top_talkers.connections.in') }}
+            </th>
+            <th
               scope="col"
               class="text-end"
-              >{{ $t('reporting.traffic.top_talkers.connections.total') }}</BTh
             >
-          </BTr>
-        </BThead>
-        <BTbody>
-          <BTr
+              {{ $t('reporting.traffic.top_talkers.connections.total') }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
             v-for="peer in peers"
             :key="peer.address"
             :class="{ gone: peer.goneSince !== undefined }"
             :style="{ animationDuration: `${PEER_TTL}ms` }"
           >
-            <BTh
+            <th
               scope="row"
-              class="fw-normal text-break"
-              ><CopyableLabel>{{ peer.address }}</CopyableLabel></BTh
+              class="font-weight-regular text-break"
             >
-            <BTd class="text-end text-nowrap">{{ formatBitrate(peer.rate) }}</BTd>
-            <BTd class="text-end text-nowrap">{{ formatBytes(peer.total) }}</BTd>
-          </BTr>
-        </BTbody>
-      </BTableSimple>
+              <CopyableLabel>{{ peer.address }}</CopyableLabel>
+            </th>
+            <td class="text-end text-no-wrap">{{ formatBitrate(peer.rate) }}</td>
+            <td class="text-end text-no-wrap">{{ formatBytes(peer.total) }}</td>
+          </tr>
+        </tbody>
+      </v-table>
     </template>
   </SettingsCard>
 </template>

@@ -58,7 +58,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.dhcpv6.settings',
     :retry="form.load"
   >
     <div class="form-width">
-      <div class="d-flex justify-content-end">
+      <div class="d-flex justify-end">
         <CheckField
           id="kea6-settings-advanced"
           v-model="advanced"

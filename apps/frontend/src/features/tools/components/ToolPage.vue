@@ -21,7 +21,7 @@ const { render } = useMessage()
   <div>
     <h1
       v-if="!embedded"
-      class="h5 mb-3"
+      class="text-title-large mb-3"
     >
       {{ title }}
     </h1>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -44,22 +43,22 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_vti.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_vti.columns.reqid') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_vti.columns.local') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_vti.columns.remote') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_vti.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_vti.columns.reqid') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_vti.columns.local') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_vti.columns.remote') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="enabledStatus(row.enabled)" />
             <RowLink :to="to">{{ row.description || row.reqid }}</RowLink>
-          </BTh>
-          <BTd>{{ row.reqid }}</BTd>
-          <BTd>{{ row.local }}</BTd>
-          <BTd>{{ row.remote }}</BTd>
+          </th>
+          <td>{{ row.reqid }}</td>
+          <td>{{ row.local }}</td>
+          <td>{{ row.remote }}</td>
         </template>
       </ListTable>
       <template #add>

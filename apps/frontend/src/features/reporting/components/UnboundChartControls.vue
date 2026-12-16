@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BButton } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import { mdiFormatSuperscript } from '@mdi/js'
 
@@ -21,7 +20,7 @@ const spans = computed(() => [
 <template>
   <label
     :for="id"
-    class="visually-hidden"
+    class="d-sr-only"
     >{{ $t('reporting.common.time_span') }}</label
   >
   <OptionSelect
@@ -30,10 +29,10 @@ const spans = computed(() => [
     :options="spans"
     small
   />
-  <BButton
+  <v-btn
     class="ms-auto"
-    variant="outline-secondary"
-    size="sm"
+    variant="outlined"
+    size="small"
     :pressed="logarithmic"
     :aria-label="$t('reporting.common.logarithmic')"
     :title="$t('reporting.common.logarithmic')"
@@ -43,5 +42,5 @@ const spans = computed(() => [
       :icon="mdiFormatSuperscript"
       aria-hidden="true"
     />
-  </BButton>
+  </v-btn>
 </template>

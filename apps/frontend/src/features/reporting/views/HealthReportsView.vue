@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -41,17 +40,17 @@ onMounted(() => void store.list.load())
       :empty-text="query ? $t('reporting.common.no_matches') : $t('reporting.health.reports.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('reporting.health.reports.columns.report') }}</BTh>
-        <BTh scope="col">{{ $t('reporting.health.reports.columns.category') }}</BTh>
+        <th scope="col">{{ $t('reporting.health.reports.columns.report') }}</th>
+        <th scope="col">{{ $t('reporting.health.reports.columns.category') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh
+        <th
           scope="row"
-          class="fw-normal"
+          class="font-weight-regular"
         >
           <RowLink :to="to">{{ row.id }}</RowLink>
-        </BTh>
-        <BTd>{{ categoryName(row.category) }}</BTd>
+        </th>
+        <td>{{ categoryName(row.category) }}</td>
       </template>
     </ListTable>
   </ReportingPage>

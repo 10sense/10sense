@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BSpinner, BTd, BTh } from 'bootstrap-vue-next'
+import { BSpinner } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -145,42 +145,42 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         :loading="list.loading"
       >
         <template #cell="{ id, row }">
-          <BTd v-if="id === 'interface'">
+          <td v-if="id === 'interface'">
             <InterfaceBadge
               v-if="row.interfaceName"
               :name="row.interfaceName"
             />
-          </BTd>
-          <BTh
+          </td>
+          <th
             v-else-if="id === 'ip'"
             scope="row"
           >
             <CopyableLabel>{{ row.ip }}</CopyableLabel>
-          </BTh>
-          <BTd v-else-if="id === 'hostname'">
+          </th>
+          <td v-else-if="id === 'hostname'">
             <BSpinner
               v-if="hosts.names.get(row.ip) === null"
               small
               :label="$t('interfaces.hostwatch.hosts.looking_up')"
             />
             <CopyableLabel v-else-if="nameOf(row)">{{ nameOf(row) }}</CopyableLabel>
-          </BTd>
-          <BTd v-else-if="id === 'mac'">
+          </td>
+          <td v-else-if="id === 'mac'">
             <CopyableLabel v-if="row.mac">{{ row.mac }}</CopyableLabel>
-          </BTd>
-          <BTd v-else-if="id === 'organization'">{{ row.organization }}</BTd>
-          <BTd v-else-if="id === 'first_seen'">
+          </td>
+          <td v-else-if="id === 'organization'">{{ row.organization }}</td>
+          <td v-else-if="id === 'first_seen'">
             <RelativeTime
               v-if="row.firstSeen !== null"
               :time="row.firstSeen"
             />
-          </BTd>
-          <BTd v-else>
+          </td>
+          <td v-else>
             <RelativeTime
               v-if="row.lastSeen !== null"
               :time="row.lastSeen"
             />
-          </BTd>
+          </td>
         </template>
         <template #empty>
           <EmptyState

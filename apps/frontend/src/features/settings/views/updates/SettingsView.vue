@@ -25,7 +25,7 @@ onMounted(() => void store.settings.load())
       id-prefix="firmware"
       :field-label="text.label"
     >
-      <template #default="{ form, options, errors }">
+      <template #default="{ form, options }">
         <SettingsCard
           :title="$t('settings.updates.settings.sections.firmware')"
           :description="$t('settings.updates.settings.usage')"
@@ -36,7 +36,7 @@ onMounted(() => void store.settings.load())
             :label="text.label('mirror')"
             :options="options.mirrors"
             :help="text.help('mirror')"
-            :error="errors.mirror"
+            name="mirror"
           />
           <SelectField
             id="firmware-flavour"
@@ -44,7 +44,7 @@ onMounted(() => void store.settings.load())
             :label="text.label('flavour')"
             :options="options.flavours"
             :help="text.help('flavour')"
-            :error="errors.flavour"
+            name="flavour"
           />
           <SelectField
             id="firmware-type"
@@ -52,7 +52,7 @@ onMounted(() => void store.settings.load())
             :label="text.label('type')"
             :options="options.types"
             :help="text.help('type')"
-            :error="errors.type"
+            name="type"
           />
           <TextField
             id="firmware-subscription"
@@ -60,21 +60,21 @@ onMounted(() => void store.settings.load())
             type="password"
             :label="text.label('subscription')"
             :help="text.help('subscription')"
-            :error="errors.subscription"
+            name="subscription"
           />
           <CheckField
             id="firmware-reboot"
             v-model="form.reboot"
             :label="text.label('reboot')"
             :help="text.help('reboot')"
-            :error="errors.reboot"
+            name="reboot"
           />
           <CheckField
             id="firmware-aux"
             v-model="form.aux"
             :label="text.label('aux')"
             :help="text.help('aux')"
-            :error="errors.aux"
+            name="aux"
           />
         </SettingsCard>
       </template>

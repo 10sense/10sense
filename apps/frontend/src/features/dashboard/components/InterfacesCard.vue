@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { BBadge, BTbody, BTableSimple, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
+import { BBadge } from 'bootstrap-vue-next'
 import { useDashboardStore } from '../stores/dashboardStore'
 import DashboardCard from './DashboardCard.vue'
 
@@ -13,44 +13,42 @@ const { interfaces: data, interfacesError: error } = storeToRefs(useDashboardSto
     :error="error"
     :loaded="data !== null"
   >
-    <BTableSimple
-      responsive
-      small
-      table-class="align-middle mb-0"
-    >
-      <BThead>
-        <BTr>
-          <BTh scope="col">{{ $t('dashboard.interfaces.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.interfaces.columns.status') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.interfaces.columns.media') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.interfaces.columns.addresses') }}</BTh>
-        </BTr>
-      </BThead>
-      <BTbody>
-        <BTr
+    <v-table class="align-middle mb-0">
+      <thead>
+        <tr>
+          <th scope="col">{{ $t('dashboard.interfaces.columns.interface') }}</th>
+          <th scope="col">{{ $t('dashboard.interfaces.columns.status') }}</th>
+          <th scope="col">{{ $t('dashboard.interfaces.columns.media') }}</th>
+          <th scope="col">{{ $t('dashboard.interfaces.columns.addresses') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
           v-for="item in data"
           :key="item.id"
         >
-          <BTh scope="row">
+          <th scope="row">
             {{ item.name }}
-            <small class="d-block fw-normal text-body-secondary">{{ item.device }}</small>
-          </BTh>
-          <BTd>
+            <small class="d-block font-weight-regular text-medium-emphasis">{{
+              item.device
+            }}</small>
+          </th>
+          <td>
             <BBadge :variant="item.up ? 'success' : 'danger'">{{
               item.status ?? $t('dashboard.interfaces.status_unknown')
             }}</BBadge>
-          </BTd>
-          <BTd>{{ item.media }}</BTd>
-          <BTd>
+          </td>
+          <td>{{ item.media }}</td>
+          <td>
             <div
               v-for="address in item.addresses"
               :key="address"
             >
               {{ address }}
             </div>
-          </BTd>
-        </BTr>
-      </BTbody>
-    </BTableSimple>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
   </DashboardCard>
 </template>

@@ -31,7 +31,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
   >
     <h2
       :id="titleId"
-      class="fs-6 fw-semibold mb-3"
+      class="text-body-large font-weight-semibold mb-3"
     >
       {{ title }}
     </h2>
@@ -53,7 +53,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
     </ol>
     <p
       v-else-if="state === 'empty'"
-      class="text-body-secondary mb-0"
+      class="text-medium-emphasis mb-0"
     >
       {{ $t('app.charts.no_data') }}
     </p>
@@ -67,9 +67,9 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
         :key="i"
         class="mb-2"
       >
-        <div class="d-flex justify-content-between gap-3 small">
+        <div class="d-flex justify-space-between ga-3 text-body-small">
           <span class="text-break">{{ label }}</span>
-          <span class="text-nowrap text-body-secondary">{{ note ?? format(value) }}</span>
+          <span class="text-no-wrap text-medium-emphasis">{{ note ?? format(value) }}</span>
         </div>
         <div
           class="bar"

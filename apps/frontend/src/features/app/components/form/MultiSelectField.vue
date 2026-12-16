@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFieldState } from './useFieldState'
 import RequiredMark from './RequiredMark.vue'
 import { computed } from 'vue'
 import HelpTip from './HelpTip.vue'
@@ -19,6 +20,8 @@ import type { Option } from '@shared/zod/common.dto'
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   /** Marks the label: the field must have a value. */
   required?: boolean
   options: Option[]
@@ -36,9 +39,10 @@ const model = defineModel<string[]>({ required: true })
 /** With more options than this, the field renders closed. */
 const MAX_SHOWN = 15
 
+const { error, required } = useFieldState(props)
 const describedBy = computed(
   () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`, props.ariaDescribedby]
+    [props.help && `${props.id}-help`, error.value && `${props.id}-error`, props.ariaDescribedby]
       .filter(Boolean)
       .join(' ') || undefined
 )

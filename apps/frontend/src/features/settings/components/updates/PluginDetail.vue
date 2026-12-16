@@ -183,7 +183,7 @@ const installConfirm = computed(() => {
       <SettingsCard :title="`${plugin.name} ${plugin.version}`">
         <template #title>
           {{ plugin.name }}
-          <span class="fw-normal text-body-secondary ms-1">{{ plugin.version }}</span>
+          <span class="font-weight-regular text-medium-emphasis ms-1">{{ plugin.version }}</span>
           <template v-if="state">{{ ' ' }}</template>
           <BBadge
             v-if="state"

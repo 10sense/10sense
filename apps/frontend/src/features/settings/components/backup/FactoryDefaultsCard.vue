@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
 import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import Notice from '@/features/app/components/Notice.vue'
@@ -51,7 +50,7 @@ watch(
     <template #notice>
       <p
         v-if="defaults.defaultIp"
-        class="small text-body-secondary"
+        class="text-body-small text-medium-emphasis"
       >
         {{ $t('settings.backup.backups.factory.lan_address', { ip: defaults.defaultIp }) }}
       </p>
@@ -63,14 +62,15 @@ watch(
       </Notice>
     </template>
     <template #actions>
-      <BButton
-        variant="outline-danger"
-        size="sm"
+      <v-btn
+        color="error"
+        variant="outlined"
+        size="small"
         :disabled="defaults.isScheduled"
         @click="open"
       >
         {{ $t('settings.backup.backups.factory.label') }}
-      </BButton>
+      </v-btn>
     </template>
   </SettingsCard>
   <TypedConfirmDialog

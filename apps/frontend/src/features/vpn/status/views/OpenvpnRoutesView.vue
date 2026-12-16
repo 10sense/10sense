@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
 import EmptyState from '@/features/app/components/table/EmptyState.vue'
@@ -90,21 +89,23 @@ const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
         :loading="list.loading"
       >
         <template #cell="{ id, row }">
-          <BTh
+          <th
             v-if="id === 'network'"
             scope="row"
-            class="font-monospace fw-normal"
-            >{{ row.network }}</BTh
+            class="text-mono font-weight-regular"
           >
-          <BTd v-else-if="id === 'common_name'">{{ row.commonName }}</BTd>
-          <BTd v-else-if="id === 'name'">{{ row.name }}</BTd>
-          <BTd v-else-if="id === 'type'">{{ typeOf(row) }}</BTd>
-          <BTd
+            {{ row.network }}
+          </th>
+          <td v-else-if="id === 'common_name'">{{ row.commonName }}</td>
+          <td v-else-if="id === 'name'">{{ row.name }}</td>
+          <td v-else-if="id === 'type'">{{ typeOf(row) }}</td>
+          <td
             v-else-if="id === 'real_address'"
-            class="font-monospace"
-            >{{ row.realAddress }}</BTd
+            class="text-mono"
           >
-          <BTd v-else>{{ lastReferenced(row) }}</BTd>
+            {{ row.realAddress }}
+          </td>
+          <td v-else>{{ lastReferenced(row) }}</td>
         </template>
         <template #empty>
           <EmptyState

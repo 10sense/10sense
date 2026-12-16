@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="d-flex flex-wrap gap-2 ms-auto mb-3">
+  <div class="d-flex flex-wrap ga-2 ms-auto mb-3">
     <slot />
   </div>
 </template>

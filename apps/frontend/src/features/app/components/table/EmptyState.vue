@@ -7,5 +7,5 @@ defineProps<{ text: string }>()
 </script>
 
 <template>
-  <p class="text-body-secondary mt-3 mb-0">{{ text }}</p>
+  <p class="text-medium-emphasis mt-3 mb-0">{{ text }}</p>
 </template>

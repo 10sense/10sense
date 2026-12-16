@@ -84,11 +84,11 @@ const diff = useBackupDiff(
 
 const diffLineClass = (line: string) =>
   line.startsWith('@@')
-    ? 'text-info-emphasis'
+    ? 'text-info'
     : line.startsWith('+') && !line.startsWith('+++ ')
-      ? 'bg-success-subtle text-success-emphasis'
+      ? 'diff-added'
       : line.startsWith('-') && !line.startsWith('--- ')
-        ? 'bg-danger-subtle text-danger-emphasis'
+        ? 'diff-removed'
         : undefined
 
 const info = computed((): [label: string, value: string][] =>
@@ -171,7 +171,7 @@ const title = computed(() =>
             @retry="diff.retry()"
           />
           <template v-if="diff.state.lines?.length">
-            <p class="small text-body-secondary mb-2">
+            <p class="text-body-small text-medium-emphasis mb-2">
               {{ $t('settings.backup.history.changes.legend') }}
             </p>
             <OutputBlock
@@ -238,3 +238,13 @@ const title = computed(() =>
     </template>
   </DetailDrawer>
 </template>
+
+<style scoped>
+/* A diff's added and removed lines (drawn by the child viewer): tinted in the theme's colours. */
+:deep(.diff-added) {
+  background: rgba(var(--v-theme-success), 0.12);
+}
+:deep(.diff-removed) {
+  background: rgba(var(--v-theme-error), 0.12);
+}
+</style>

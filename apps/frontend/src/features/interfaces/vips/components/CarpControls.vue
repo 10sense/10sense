@@ -21,7 +21,7 @@ const carp = computed(() => store.carp)
   >
     <h2
       id="carp-controls"
-      class="visually-hidden"
+      class="d-sr-only"
     >
       {{ $t('interfaces.vips.status.carp.title') }}
     </h2>

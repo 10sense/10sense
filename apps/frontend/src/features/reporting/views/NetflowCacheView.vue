@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import { formatNumber } from '@/lib/format'
@@ -31,22 +30,23 @@ onMounted(() => void store.list.load())
       :empty-text="store.isLoaded ? $t('reporting.netflow.cache.empty') : undefined"
     >
       <template #header>
-        <BTh scope="col">{{ $t('reporting.netflow.cache.columns.flow') }}</BTh>
-        <BTh scope="col">{{ $t('reporting.netflow.cache.columns.interface') }}</BTh>
-        <BTh scope="col">{{ $t('reporting.netflow.cache.columns.destinations') }}</BTh>
-        <BTh scope="col">{{ $t('reporting.netflow.cache.columns.sources') }}</BTh>
-        <BTh scope="col">{{ $t('reporting.netflow.cache.columns.packets') }}</BTh>
+        <th scope="col">{{ $t('reporting.netflow.cache.columns.flow') }}</th>
+        <th scope="col">{{ $t('reporting.netflow.cache.columns.interface') }}</th>
+        <th scope="col">{{ $t('reporting.netflow.cache.columns.destinations') }}</th>
+        <th scope="col">{{ $t('reporting.netflow.cache.columns.sources') }}</th>
+        <th scope="col">{{ $t('reporting.netflow.cache.columns.packets') }}</th>
       </template>
       <template #row="{ row }">
-        <BTh
+        <th
           scope="row"
-          class="fw-normal"
-          >{{ row.flow }}</BTh
+          class="font-weight-regular"
         >
-        <BTd>{{ row.interface }}</BTd>
-        <BTd>{{ formatNumber(row.destinations) }}</BTd>
-        <BTd>{{ formatNumber(row.sources) }}</BTd>
-        <BTd>{{ formatNumber(row.packets) }}</BTd>
+          {{ row.flow }}
+        </th>
+        <td>{{ row.interface }}</td>
+        <td>{{ formatNumber(row.destinations) }}</td>
+        <td>{{ formatNumber(row.sources) }}</td>
+        <td>{{ formatNumber(row.packets) }}</td>
       </template>
     </ListTable>
   </ReportingPage>

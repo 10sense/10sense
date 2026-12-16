@@ -74,7 +74,7 @@ for (const f of files) {
       }
       return `<${name}${attrs}>`
     })
-    if (tag === 'BButton') s = s.replace(/<\/BButton>/g, '</v-btn>')
+    if (tag === 'BButton') s = s.replace(/<\/BButton(\s*)>/g, '</v-btn$1>')
   }
   if (tags.includes('BButton') && s !== before) {
     s = s.replace(/^(import \{)([^}]*)(\} from 'bootstrap-vue-next'\n)/m, (all, a, names, b) => {

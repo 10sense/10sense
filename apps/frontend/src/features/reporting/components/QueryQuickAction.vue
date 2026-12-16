@@ -1,15 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import {
-  BButton,
-  BTableSimple,
-  BTbody,
-  BTd,
-  BTh,
-  BThead,
-  BTr,
-  BPlaceholder,
-} from 'bootstrap-vue-next'
+import { BPlaceholder } from 'bootstrap-vue-next'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -63,62 +54,62 @@ onMounted(() => void store.policies.load())
       />
       <div v-else-if="policies.length === 0">
         <p class="mb-2">{{ $t('reporting.unbound.quick_action.none') }}</p>
-        <BButton
-          variant="secondary"
-          size="sm"
+        <v-btn
+          variant="tonal"
+          size="small"
           to="/services/unbound/blocklists"
         >
           {{ $t('reporting.unbound.quick_action.go') }}
-        </BButton>
+        </v-btn>
       </div>
     </template>
     <template
       v-if="policies.length > 0"
       #info
     >
-      <BTableSimple
-        small
-        responsive
-        class="align-middle mb-3"
-        :aria-label="$t('reporting.unbound.quick_action.title')"
-      >
-        <BThead>
-          <BTr>
-            <BTh scope="col">{{ $t('reporting.unbound.quick_action.policy') }}</BTh>
-            <BTh scope="col">{{ $t('reporting.unbound.quick_action.source_nets') }}</BTh>
-          </BTr>
-        </BThead>
-        <BTbody>
-          <BTr
+      <v-table class="align-middle mb-3">
+        <caption class="d-sr-only">
+          {{
+            $t('reporting.unbound.quick_action.title')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ $t('reporting.unbound.quick_action.policy') }}</th>
+            <th scope="col">{{ $t('reporting.unbound.quick_action.source_nets') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
             v-for="policy in policies"
             :key="policy.id"
           >
-            <BTh
+            <th
               scope="row"
-              class="fw-normal"
-              >{{
+              class="font-weight-regular"
+            >
+              {{
                 policy.id === query.policyId
                   ? $t('reporting.unbound.quick_action.matched', { policy: policy.name })
                   : policy.name
-              }}</BTh
-            >
-            <BTd>{{ policy.sourceNets.length ? formatList(policy.sourceNets) : '–' }}</BTd>
-          </BTr>
-        </BTbody>
-      </BTableSimple>
+              }}
+            </th>
+            <td>{{ policy.sourceNets.length ? formatList(policy.sourceNets) : '–' }}</td>
+          </tr>
+        </tbody>
+      </v-table>
     </template>
     <template
       v-if="policies.length > 0"
       #actions
     >
-      <BButton
+      <v-btn
         v-for="{ policy, action } in choices"
         :key="policy.id"
-        variant="outline-secondary"
-        size="sm"
+        variant="outlined"
+        size="small"
         :disabled="store.setDomain.busy"
         :loading="store.setDomain.running === policy.id"
-        :loading-text="$t('common.loading')"
         @click="store.setDomain.run(query.domain, policy, action)"
       >
         {{
@@ -126,7 +117,7 @@ onMounted(() => void store.policies.load())
             ? $t('reporting.unbound.quick_action.allow', { policy: policy.name })
             : $t('reporting.unbound.quick_action.block', { policy: policy.name })
         }}
-      </BButton>
+      </v-btn>
     </template>
   </SettingsCard>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
+import { BFormCheckbox } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -38,14 +38,14 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.monit.services.columns.enabled') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.services.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.services.columns.type') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.services.columns.tests') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.services.columns.description') }}</BTh>
+          <th scope="col">{{ $t('services.monit.services.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.monit.services.columns.name') }}</th>
+          <th scope="col">{{ $t('services.monit.services.columns.type') }}</th>
+          <th scope="col">{{ $t('services.monit.services.columns.tests') }}</th>
+          <th scope="col">{{ $t('services.monit.services.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
+          <td>
             <BFormCheckbox
               :model-value="row.enabled"
               switch
@@ -53,13 +53,13 @@ onMounted(() => void list.load())
               :aria-label="$t('services.monit.services.toggle', { name: row.name })"
               @update:model-value="toggle.run(row.id, $event === true, row.name)"
             />
-          </BTd>
-          <BTh scope="row">
+          </td>
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.type }}</BTd>
-          <BTd>{{ row.tests.join(', ') || '–' }}</BTd>
-          <BTd>{{ row.description }}</BTd>
+          </th>
+          <td>{{ row.type }}</td>
+          <td>{{ row.tests.join(', ') || '–' }}</td>
+          <td>{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

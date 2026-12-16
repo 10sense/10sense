@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BButton } from 'bootstrap-vue-next'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -75,13 +74,13 @@ function remove(id: string) {
       <TextField v-bind="form.text('pubkey')" />
       <TextField v-bind="form.text('psk')">
         <template #append>
-          <BButton
-            variant="outline-secondary"
+          <v-btn
+            variant="outlined"
             :disabled="psk.busy"
             @click="generatePsk"
           >
             {{ t('vpn.generate.new_psk') }}
-          </BButton>
+          </v-btn>
         </template>
       </TextField>
       <ActionError :action="psk" />
@@ -102,12 +101,13 @@ function remove(id: string) {
       v-if="id && keyStored"
       class="mb-3"
     >
-      <BButton
-        variant="outline-primary"
+      <v-btn
+        color="primary"
+        variant="outlined"
         @click="showConfig(id)"
       >
         {{ t('vpn.record.show_peer_config') }}
-      </BButton>
+      </v-btn>
     </div>
 
     <RecordRemoval

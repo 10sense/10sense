@@ -13,7 +13,7 @@ const options = ['10', '25', '50', '75', '100'].map((value) => ({ value, label: 
 </script>
 
 <template>
-  <div class="d-flex align-items-center gap-2 mb-3">
+  <div class="d-flex align-center ga-2 mb-3">
     <label :for="id">{{ $t('reporting.common.show') }}</label>
     <OptionSelect
       :id="id"

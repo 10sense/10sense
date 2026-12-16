@@ -84,7 +84,7 @@ watch(
     <template v-if="release">
       <p
         v-if="installed"
-        class="fw-semibold"
+        class="font-weight-semibold"
       >
         {{ $t('settings.updates.status.release.installed') }}
       </p>
@@ -101,11 +101,13 @@ watch(
         >{{ $t('settings.updates.status.release.github')
         }}<v-icon
           :icon="mdiOpenInNew"
-          class="ms-1 small"
+          class="ms-1 text-body-small"
           aria-hidden="true"
       /></a>
 
-      <h3 class="fs-6 fw-semibold mt-3">{{ $t('settings.updates.status.release.notes') }}</h3>
+      <h3 class="text-body-large font-weight-semibold mt-3">
+        {{ $t('settings.updates.status.release.notes') }}
+      </h3>
       <ReleaseNotesText
         :version="release.version"
         class="mb-3"

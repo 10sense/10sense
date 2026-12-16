@@ -102,7 +102,7 @@ describe('plugins tab', () => {
     // The column names are for screen readers only.
     const headers = wrapper.findAll('main th[scope=col]')
     expect(headers.map((th) => th.text())).toEqual(['Name', 'Description', 'Version'])
-    expect(headers.every((th) => th.classes('visually-hidden'))).toBe(true)
+    expect(headers.every((th) => th.classes('d-sr-only'))).toBe(true)
     expect(rows(wrapper).map(([name, , version]) => [name, version])).toEqual([
       ['os-frr', 'N/A'],
       ['os-restored', '1.1'],
@@ -119,7 +119,7 @@ describe('plugins tab', () => {
       .findAll('main tbody th')
       .map((th) => [
         th.find('[role=img]').exists() ? th.get('[role=img]').attributes('aria-label') : null,
-        th.classes('fw-normal'),
+        th.classes('font-weight-regular'),
       ])
     expect(marked).toEqual([
       [null, true],
@@ -341,7 +341,9 @@ describe('conflicts', () => {
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Reset').click()
     await vi.waitFor(() => expect(reset.querySelector('[role=progressbar]')).not.toBeNull())
-    expect(mainButton('Run the automatic resolver')!.querySelector('.spinner-border')).toBeNull()
+    expect(
+      mainButton('Run the automatic resolver')!.querySelector('.v-progress-circular')
+    ).toBeNull()
     expect(mainButton('Run the automatic resolver')!.hasAttribute('disabled')).toBe(true)
     job.status = 'done'
     await flushPromises()
@@ -356,7 +358,9 @@ describe('conflicts', () => {
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Reset').click()
     await flushPromises()
-    expect(mainButton('Reset all local conflicts')!.querySelector('.spinner-border')).toBeNull()
+    expect(
+      mainButton('Reset all local conflicts')!.querySelector('.v-progress-circular')
+    ).toBeNull()
   })
 
   it('does not call the list a conflict-free one before the firewall answered', async () => {
@@ -780,6 +784,6 @@ describe('plugin drawer', () => {
     expect(install.getAttribute('aria-busy')).toBe('true')
     await router.push(`${LIST}/edit/os-sample-vendor`)
     await flushPromises()
-    expect(button('Install plugin')!.querySelector('.spinner-border')).toBeNull()
+    expect(button('Install plugin')!.querySelector('.v-progress-circular')).toBeNull()
   })
 })

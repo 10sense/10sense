@@ -22,7 +22,9 @@ defineSlots<{
 
 <template>
   <DangerZoneSection class="reset-section mt-4">
-    <h2 class="fs-6 fw-semibold mb-3">{{ $t('reporting.common.danger_zone') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-3">
+      {{ $t('reporting.common.danger_zone') }}
+    </h2>
     <ActionError :action="action" />
     <div>
       <ConfirmingButton

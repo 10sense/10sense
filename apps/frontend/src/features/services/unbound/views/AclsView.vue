@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -81,19 +80,19 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.action') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.networks') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.description') }}</BTh>
+          <th scope="col">{{ $t('services.unbound.acls.columns.name') }}</th>
+          <th scope="col">{{ $t('services.unbound.acls.columns.action') }}</th>
+          <th scope="col">{{ $t('services.unbound.acls.columns.networks') }}</th>
+          <th scope="col">{{ $t('services.unbound.acls.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <StatusDot :status="enabledStatus(row.enabled)" />
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.action }}</BTd>
-          <BTd>{{ formatList(row.networks) || '–' }}</BTd>
-          <BTd>{{ row.description }}</BTd>
+          </th>
+          <td>{{ row.action }}</td>
+          <td>{{ formatList(row.networks) || '–' }}</td>
+          <td>{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

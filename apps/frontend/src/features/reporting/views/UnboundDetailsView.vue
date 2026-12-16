@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
@@ -167,7 +166,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
         <SearchField v-model="search" />
         <label
           for="unbound-action"
-          class="visually-hidden"
+          class="d-sr-only"
           >{{ $t('reporting.unbound.details.action_filter') }}</label
         >
         <OptionSelect
@@ -190,14 +189,14 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
         "
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'time'"
             scope="row"
-            class="fw-normal text-nowrap"
+            class="font-weight-regular text-no-wrap"
           >
             <RowLink :to="to">{{ formatDateTime(row.time) }}</RowLink>
-          </BTh>
-          <BTd v-else>{{ cells[id]?.(row) || '–' }}</BTd>
+          </th>
+          <td v-else>{{ cells[id]?.(row) || '–' }}</td>
         </template>
       </DataTable>
     </UnboundGate>

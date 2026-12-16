@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BButton, BFormCheckbox, type ButtonVariant } from 'bootstrap-vue-next'
+import { BFormCheckbox } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import type { MockAction } from '../types'
 
@@ -11,12 +11,18 @@ import type { MockAction } from '../types'
  * the effect.
  */
 const props = withDefaults(
-  defineProps<{ actions: MockAction[]; variant?: ButtonVariant; danger?: boolean }>(),
-  { variant: 'outline-secondary', danger: false }
+  /** `color`: of the outlined buttons, none by default. */
+  defineProps<{ actions: MockAction[]; color?: string; danger?: boolean }>(),
+  { color: undefined, danger: false }
 )
 
-const variantOf = (danger: boolean): ButtonVariant =>
-  props.danger ? 'danger' : danger ? 'outline-danger' : props.variant
+type Button = { color?: string; variant: 'flat' | 'outlined' }
+const buttonOf = (danger: boolean): Button =>
+  props.danger
+    ? { color: 'error', variant: 'flat' }
+    : danger
+      ? { color: 'error', variant: 'outlined' }
+      : { color: props.color, variant: 'outlined' }
 /** The switches that were changed, by label. */
 const switched = ref<Record<string, boolean>>({})
 const items = computed(() =>
@@ -28,14 +34,17 @@ const items = computed(() =>
       confirm: 'confirm' in a ? a.confirm : undefined,
       to: 'to' in a ? a.to : undefined,
       disabled: 'disabled' in a && a.disabled === true,
-      variant: 'to' in a && a.to ? 'primary' : variantOf('danger' in a && a.danger === true),
+      button:
+        'to' in a && a.to
+          ? ({ color: 'primary', variant: 'flat' } as Button)
+          : buttonOf('danger' in a && a.danger === true),
     }
   })
 )
 </script>
 
 <template>
-  <div class="d-flex flex-wrap align-items-center gap-2">
+  <div class="d-flex flex-wrap align-center ga-2">
     <template
       v-for="item in items"
       :key="item.label"
@@ -56,25 +65,24 @@ const items = computed(() =>
         placement="top"
       >
         <template #target="{ triggerAttrs }">
-          <BButton
-            size="sm"
-            :variant="item.variant"
+          <v-btn
+            size="small"
+            v-bind="{ ...item.button, ...triggerAttrs }"
             :disabled="item.disabled"
-            v-bind="triggerAttrs"
           >
             {{ item.label }}
-          </BButton>
+          </v-btn>
         </template>
       </ConfirmPopover>
-      <BButton
+      <v-btn
         v-else
         :to="item.to"
-        size="sm"
-        :variant="item.variant"
+        size="small"
+        v-bind="item.button"
         :disabled="item.disabled"
       >
         {{ item.label }}
-      </BButton>
+      </v-btn>
     </template>
   </div>
 </template>

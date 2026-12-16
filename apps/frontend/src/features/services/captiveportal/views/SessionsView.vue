@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
 import EmptyState from '@/features/app/components/table/EmptyState.vue'
@@ -111,7 +110,7 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
           <SearchField v-model="search" />
           <label
             for="captive-portal-sessions-zones"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.captive_portal.sessions.zone_filter') }}</label
           >
           <ZoneFilter
@@ -128,20 +127,20 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         :loading="list.loading"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'user'"
             scope="row"
           >
             <RowLink :to="to">{{ row.user || row.ip }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'ip'">{{ row.ip }}</BTd>
-          <BTd v-else-if="id === 'mac'">{{ row.mac }}</BTd>
-          <BTd v-else-if="id === 'zone'">{{ zoneOf(row) }}</BTd>
-          <BTd v-else-if="id === 'since'">{{ formatDateTime(row.since) }}</BTd>
-          <BTd v-else-if="id === 'bytes_in'">{{ formatBytes(row.bytesIn) }}</BTd>
-          <BTd v-else-if="id === 'bytes_out'">{{ formatBytes(row.bytesOut) }}</BTd>
-          <BTd v-else-if="id === 'last_accessed'">{{ formatDateTime(row.lastAccessed) }}</BTd>
-          <BTd v-else>{{ row.id }}</BTd>
+          </th>
+          <td v-else-if="id === 'ip'">{{ row.ip }}</td>
+          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
+          <td v-else-if="id === 'zone'">{{ zoneOf(row) }}</td>
+          <td v-else-if="id === 'since'">{{ formatDateTime(row.since) }}</td>
+          <td v-else-if="id === 'bytes_in'">{{ formatBytes(row.bytesIn) }}</td>
+          <td v-else-if="id === 'bytes_out'">{{ formatBytes(row.bytesOut) }}</td>
+          <td v-else-if="id === 'last_accessed'">{{ formatDateTime(row.lastAccessed) }}</td>
+          <td v-else>{{ row.id }}</td>
         </template>
         <template #empty>
           <EmptyState

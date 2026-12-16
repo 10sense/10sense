@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BButton } from 'bootstrap-vue-next'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -81,13 +80,13 @@ function remove(id: string) {
         :options="keySizes"
       />
       <div class="mb-3">
-        <BButton
-          variant="outline-secondary"
+        <v-btn
+          variant="outlined"
           :disabled="keyPair.busy"
           @click="generate"
         >
           {{ t('vpn.generate.new_keypair') }}
-        </BButton>
+        </v-btn>
         <ActionError :action="keyPair" />
       </div>
       <TextAreaField

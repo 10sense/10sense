@@ -50,7 +50,7 @@ describe('InstancesListView', () => {
     const name = rows[0]!.get('th[scope="row"]')
     expect(name.get('.status-dot').attributes('title')).toBe('Online')
     // Said to screen readers only.
-    expect(name.get('.visually-hidden').text()).toContain('Online')
+    expect(name.get('.d-sr-only').text()).toContain('Online')
     expect(name.element.firstElementChild?.classList).toContain('status-dot')
     expect(wrapper.findAll('thead th').map((th) => th.text())).not.toContain('Status')
     expect(rows[1]!.find('.status-dot').exists()).toBe(false)

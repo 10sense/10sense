@@ -53,7 +53,7 @@ const fieldLabel = (field: string) =>
     :apply="apply"
   >
     <div class="form-width">
-      <div class="d-flex justify-content-end">
+      <div class="d-flex justify-end">
         <CheckField
           id="ids-settings-advanced"
           v-model="advanced"

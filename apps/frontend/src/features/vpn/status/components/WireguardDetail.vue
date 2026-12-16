@@ -35,7 +35,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
       v-if="entry"
       class="card card-body mb-3"
     >
-      <h2 class="fs-5 fw-semibold text-break mb-3">{{ entry.name }}</h2>
+      <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ entry.name }}</h2>
       <FactList>
         <FactItem :label="$t('vpn.status.wireguard.fields.status')">
           <BBadge :variant="entry.status.severity">{{ render(entry.status.label) }}</BBadge>

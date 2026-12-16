@@ -66,8 +66,8 @@ useIntervalFn(() => {
       tag="section"
       class="mt-4"
     >
-      <h2 class="h6">{{ $t('tools.ping.jobs.title') }}</h2>
-      <p class="text-body-secondary small">{{ $t('tools.ping.jobs.hint') }}</p>
+      <h2 class="text-title-medium">{{ $t('tools.ping.jobs.title') }}</h2>
+      <p class="text-medium-emphasis text-body-small">{{ $t('tools.ping.jobs.hint') }}</p>
       <PingJobsTable
         :jobs="jobs.rows"
         :loading="jobs.loading"

@@ -2,7 +2,7 @@
 import { computed, onUnmounted, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BAlert, BButton, BFormRadioGroup } from 'bootstrap-vue-next'
+import { BAlert, BFormRadioGroup } from 'bootstrap-vue-next'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import DetailSection from '@/features/app/components/DetailSection.vue'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
@@ -91,9 +91,12 @@ const keyFileError = computed(() => {
 })
 
 const testResult = computed(() => (draft.value ? editor.testResult(draft.value) : null))
-const testVariant = computed(() => {
-  if (testResult.value === 'passed') return 'success'
-  return testResult.value === 'failed' ? 'warning' : 'outline-primary'
+/** The test button: outlined until a test ran, then filled in its outcome's colour. */
+const testButton = computed(() => {
+  if (testResult.value === 'passed') return { color: 'success', variant: 'flat' as const }
+  return testResult.value === 'failed'
+    ? { color: 'warning', variant: 'flat' as const }
+    : { color: 'primary', variant: 'outlined' as const }
 })
 
 async function test() {
@@ -124,8 +127,8 @@ async function remove() {
     @submit="save"
   >
     <template #actions>
-      <BButton
-        :variant="testVariant"
+      <v-btn
+        v-bind="testButton"
         :disabled="!draft || !editor.canTest(draft) || editor.testing"
         @click="test"
       >
@@ -140,7 +143,7 @@ async function remove() {
             ? $t('multiadmin.instances.test.pending')
             : $t('multiadmin.instances.test.label')
         }}
-      </BButton>
+      </v-btn>
     </template>
     <template v-if="draft">
       <DetailSection>
@@ -216,7 +219,7 @@ async function remove() {
         <!-- The button shows a pass by colour and icon; this says it aloud. A
              failure is announced by the alert above. -->
         <p
-          class="visually-hidden"
+          class="d-sr-only"
           role="status"
         >
           {{ testResult === 'passed' ? $t('multiadmin.instances.test.succeeded') : '' }}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { BButton, BSpinner } from 'bootstrap-vue-next'
+import { BSpinner } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useIdsRulesetsStore } from '../stores/rulesets'
@@ -33,11 +33,11 @@ const changed = computed(() =>
   >
     <h2
       id="ids-ruleset-properties-heading"
-      class="fs-6 fw-semibold mb-1"
+      class="text-body-large font-weight-semibold mb-1"
     >
       {{ $t('services.intrusion_detection.rulesets.properties.title') }}
     </h2>
-    <p class="small text-body-secondary">
+    <p class="text-body-small text-medium-emphasis">
       {{ $t('services.intrusion_detection.rulesets.properties.description') }}
     </p>
     <form
@@ -53,9 +53,10 @@ const changed = computed(() =>
         :label="name"
       />
       <ActionError :action="store.saveProperties" />
-      <BButton
+      <v-btn
         type="submit"
-        variant="primary"
+        color="primary"
+        variant="flat"
         :disabled="!changed || store.saveProperties.busy"
       >
         <BSpinner
@@ -64,7 +65,7 @@ const changed = computed(() =>
           class="me-2"
         />
         {{ $t('common.save') }}
-      </BButton>
+      </v-btn>
     </form>
   </section>
 </template>

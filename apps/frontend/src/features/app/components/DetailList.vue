@@ -9,7 +9,7 @@ defineProps<{ items: [label: string, value: string][] }>()
       v-for="[label, value] in items"
       :key="label"
     >
-      <dt class="col-5 fw-normal text-body-secondary">{{ label }}</dt>
+      <dt class="col-5 font-weight-regular text-medium-emphasis">{{ label }}</dt>
       <dd class="col-7 mb-0 text-break">{{ value }}</dd>
     </template>
   </dl>

@@ -12,7 +12,7 @@ const emit = defineEmits<{ refresh: [] }>()
 </script>
 
 <template>
-  <div class="d-flex gap-2">
+  <div class="d-flex ga-2">
     <ColumnPicker
       v-if="table"
       :columns="table.columns"

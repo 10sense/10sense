@@ -135,7 +135,7 @@ function remove(id: string) {
     />
     <p
       v-else
-      class="small text-body-secondary"
+      class="text-body-small text-medium-emphasis"
     >
       {{ t('vpn.ipsec_connection.parts.save_first') }}
     </p>

@@ -20,35 +20,35 @@ const text = useFieldText('settings.hardware.storage')
     id-prefix="hardware"
     :field-label="text.label"
   >
-    <template #default="{ form, errors }">
+    <template #default="{ form }">
       <SettingsCard :title="$t('settings.hardware.storage.sections.disk_memory')">
         <CheckField
           id="hardware-use_mfs_var"
           v-model="form.use_mfs_var"
           :label="text.label('use_mfs_var')"
           :help="text.help('use_mfs_var')"
-          :error="errors.use_mfs_var"
+          name="use_mfs_var"
         />
         <TextField
           id="hardware-max_mfs_var"
           v-model="form.max_mfs_var"
           :label="text.label('max_mfs_var')"
           :help="text.help('max_mfs_var')"
-          :error="errors.max_mfs_var"
+          name="max_mfs_var"
         />
         <CheckField
           id="hardware-use_mfs_tmp"
           v-model="form.use_mfs_tmp"
           :label="text.label('use_mfs_tmp')"
           :help="text.help('use_mfs_tmp')"
-          :error="errors.use_mfs_tmp"
+          name="use_mfs_tmp"
         />
         <TextField
           id="hardware-max_mfs_tmp"
           v-model="form.max_mfs_tmp"
           :label="text.label('max_mfs_tmp')"
           :help="text.help('max_mfs_tmp')"
-          :error="errors.max_mfs_tmp"
+          name="max_mfs_tmp"
         />
       </SettingsCard>
     </template>

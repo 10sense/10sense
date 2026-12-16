@@ -22,7 +22,7 @@ defineProps<{ lines: number[] }>()
       />
     </p>
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
       >{{ $t('common.loading') }}</span
     >

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -39,22 +38,22 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.prefix') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.subnet') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.prefix_len') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.delegated_len') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.description') }}</BTh>
+          <th scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.prefix') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.subnet') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.prefix_len') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.delegated_len') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{
               row.prefix || $t('services.kea.dhcpv6.pd_pools.dynamic')
             }}</RowLink>
-          </BTh>
-          <BTd class="text-break">{{ row.subnet }}</BTd>
-          <BTd>{{ row.prefixLength || '–' }}</BTd>
-          <BTd>{{ row.delegatedLength }}</BTd>
-          <BTd>{{ row.description }}</BTd>
+          </th>
+          <td class="text-break">{{ row.subnet }}</td>
+          <td>{{ row.prefixLength || '–' }}</td>
+          <td>{{ row.delegatedLength }}</td>
+          <td>{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

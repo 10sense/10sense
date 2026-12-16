@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -29,16 +28,16 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.users.groups.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('settings.users.groups.columns.members') }}</BTh>
-          <BTh scope="col">{{ $t('settings.users.groups.columns.description') }}</BTh>
+          <th scope="col">{{ $t('settings.users.groups.columns.name') }}</th>
+          <th scope="col">{{ $t('settings.users.groups.columns.members') }}</th>
+          <th scope="col">{{ $t('settings.users.groups.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.members }}</BTd>
-          <BTd>{{ row.description || '–' }}</BTd>
+          </th>
+          <td>{{ row.members }}</td>
+          <td>{{ row.description || '–' }}</td>
         </template>
       </ListTable>
       <template #add>

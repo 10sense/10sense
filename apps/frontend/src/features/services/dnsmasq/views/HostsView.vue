@@ -83,7 +83,7 @@ const table = useColumns(columns)
           <SearchField v-model="search" />
           <label
             for="dnsmasq-hosts-tags"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.dnsmasq.filter.label') }}</label
           >
           <TagFilter

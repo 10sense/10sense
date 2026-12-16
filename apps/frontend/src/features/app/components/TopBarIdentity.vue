@@ -15,15 +15,15 @@ const severity = computed(
 </script>
 
 <template>
-  <div class="d-flex align-items-center gap-2 px-3">
+  <div class="d-flex align-center ga-2 px-3">
     <span
       class="status-dot"
       :class="`bg-${severity}`"
       aria-hidden="true"
     />
-    <span class="small">{{ hostname }}</span>
+    <span class="text-body-small">{{ hostname }}</span>
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
     >
       <template v-if="connection.state === 'online'">{{ $t('app.top_bar.connected') }}</template>

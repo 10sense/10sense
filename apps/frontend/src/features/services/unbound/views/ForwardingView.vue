@@ -63,7 +63,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
         >
           <h2
             id="unbound-forwarding-title"
-            class="fs-6 fw-semibold mb-3"
+            class="text-body-large font-weight-semibold mb-3"
           >
             {{ $t('services.unbound.forwarding.sections.forwarding') }}
           </h2>
@@ -95,7 +95,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
         </section>
       </template>
     </SettingsForm>
-    <h2 class="fs-5 fw-semibold mt-4 mb-2">
+    <h2 class="text-title-large font-weight-semibold mt-4 mb-2">
       {{ $t('services.unbound.forwarding.sections.servers') }}
     </h2>
     <ServerTable
@@ -103,7 +103,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
       :path="servicesPaths.unboundForwarding"
     >
       <template #notice>
-        <p class="text-body-secondary mt-3 mb-0">{{ $t('services.unbound.servers.notice') }}</p>
+        <p class="text-medium-emphasis mt-3 mb-0">{{ $t('services.unbound.servers.notice') }}</p>
       </template>
     </ServerTable>
   </ServicePage>

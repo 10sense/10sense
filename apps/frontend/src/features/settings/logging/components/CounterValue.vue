@@ -10,6 +10,6 @@ defineProps<{ value: CounterValue | undefined }>()
   <template v-if="value !== undefined">{{ formatCounter(value) }}</template>
   <template v-else>
     <span aria-hidden="true">–</span>
-    <span class="visually-hidden">{{ $t('settings.logging.statistics.missing') }}</span>
+    <span class="d-sr-only">{{ $t('settings.logging.statistics.missing') }}</span>
   </template>
 </template>

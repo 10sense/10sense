@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -30,15 +29,15 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.certificates.certificates.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('settings.certificates.certificates.columns.issuer') }}</BTh>
-          <BTh scope="col">{{ $t('settings.certificates.certificates.columns.valid_to') }}</BTh>
+          <th scope="col">{{ $t('settings.certificates.certificates.columns.description') }}</th>
+          <th scope="col">{{ $t('settings.certificates.certificates.columns.issuer') }}</th>
+          <th scope="col">{{ $t('settings.certificates.certificates.columns.valid_to') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <template v-if="row.issuer.kind === 'self_signed'">
               {{ $t('settings.certificates.certificates.issuer.self_signed') }}
             </template>
@@ -46,8 +45,8 @@ onMounted(() => void list.load())
             <template v-else>{{
               $t('settings.certificates.certificates.issuer.unknown')
             }}</template>
-          </BTd>
-          <BTd>{{ formatCertificateDate(row.validTo) }}</BTd>
+          </td>
+          <td>{{ formatCertificateDate(row.validTo) }}</td>
         </template>
       </ListTable>
       <template #add>

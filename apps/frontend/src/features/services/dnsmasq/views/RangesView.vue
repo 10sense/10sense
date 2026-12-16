@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -48,7 +47,7 @@ useNetworkInterfaceColors(
         <TableToolbar>
           <label
             for="dnsmasq-ranges-tags"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.dnsmasq.filter.label') }}</label
           >
           <TagFilter
@@ -65,30 +64,30 @@ useNetworkInterfaceColors(
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dnsmasq.ranges.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.ranges.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.ranges.columns.start') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.ranges.columns.end') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.ranges.columns.tag') }}</BTh>
+          <th scope="col">{{ $t('services.dnsmasq.ranges.columns.description') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.ranges.columns.interface') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.ranges.columns.start') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.ranges.columns.end') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.ranges.columns.tag') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <InterfaceBadge
               v-if="row.interface"
               :name="row.interface"
             />
             <span
               v-else
-              class="text-body-secondary"
+              class="text-medium-emphasis"
               >{{ $t('services.dnsmasq.any') }}</span
             >
-          </BTd>
-          <BTd>{{ row.start }}</BTd>
-          <BTd>{{ row.end }}</BTd>
-          <BTd>{{ row.tag }}</BTd>
+          </td>
+          <td>{{ row.start }}</td>
+          <td>{{ row.end }}</td>
+          <td>{{ row.tag }}</td>
         </template>
         <template #empty>
           <EmptyState :text="$t('services.common.no_matches')" />

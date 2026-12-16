@@ -8,10 +8,10 @@ const section = computed(() => sectionForPath(route.path))
 </script>
 
 <template>
-  <div class="py-5 text-center text-body-secondary">
+  <div class="py-5 text-center text-medium-emphasis">
     <h1
       v-if="section"
-      class="h3"
+      class="text-headline-medium"
     >
       {{ $t(sectionKey(section.id, 'label')) }}
     </h1>

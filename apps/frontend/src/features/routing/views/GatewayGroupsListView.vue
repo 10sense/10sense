@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -50,14 +49,14 @@ onMounted(() => {
         :loading="store.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('routing.gateway_groups.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('routing.gateway_groups.columns.gateways') }}</BTh>
-          <BTh scope="col">{{ $t('routing.gateway_groups.columns.trigger') }}</BTh>
+          <th scope="col">{{ $t('routing.gateway_groups.columns.name') }}</th>
+          <th scope="col">{{ $t('routing.gateway_groups.columns.gateways') }}</th>
+          <th scope="col">{{ $t('routing.gateway_groups.columns.trigger') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <RowLink
               :to="to"
@@ -65,37 +64,37 @@ onMounted(() => {
             >
               {{ row.name }}
             </RowLink>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <ul class="list-unstyled mb-0">
               <li
                 v-for="tier in row.tiers"
                 :key="tier.tier"
-                class="d-flex gap-3"
+                class="d-flex ga-3"
               >
-                <span class="text-body-secondary text-nowrap">{{
+                <span class="text-medium-emphasis text-no-wrap">{{
                   $t('routing.gateway_groups.tiers.tier', { number: tier.tier })
                 }}</span>
                 <span class="d-flex flex-column">
                   <span
                     v-for="member in tier.members"
                     :key="member.name"
-                    class="text-nowrap"
+                    class="text-no-wrap"
                   >
                     <StatusDot :status="memberStatus(member)" />{{ member.name }}
                   </span>
                 </span>
               </li>
             </ul>
-          </BTd>
-          <BTd>{{ row.triggerLabel }}</BTd>
+          </td>
+          <td>{{ row.triggerLabel }}</td>
         </template>
       </ListTable>
       <RowCard
         v-slot="{ row }"
         :card="card"
       >
-        <p class="fw-semibold mb-0">{{ row.name }}</p>
+        <p class="font-weight-semibold mb-0">{{ row.name }}</p>
         <p
           v-if="row.description"
           class="mb-0 text-break"
@@ -104,11 +103,11 @@ onMounted(() => {
         </p>
         <hr class="my-2" />
         <dl class="row g-1 mb-0">
-          <dt class="col-5 fw-normal text-body-secondary">
+          <dt class="col-5 font-weight-regular text-medium-emphasis">
             {{ $t('routing.gateway_groups.fields.trigger.label') }}
           </dt>
           <dd class="col-7 mb-0">{{ row.triggerLabel }}</dd>
-          <dt class="col-5 fw-normal text-body-secondary">
+          <dt class="col-5 font-weight-regular text-medium-emphasis">
             {{ $t('routing.gateway_groups.fields.poolopts.label') }}
           </dt>
           <dd class="col-7 mb-0">
@@ -119,7 +118,7 @@ onMounted(() => {
           v-for="tier in row.tiers"
           :key="tier.tier"
         >
-          <p class="fw-semibold mt-2 mb-1">
+          <p class="font-weight-semibold mt-2 mb-1">
             {{ $t('routing.gateway_groups.tiers.tier', { number: tier.tier }) }}
           </p>
           <div
@@ -128,7 +127,7 @@ onMounted(() => {
             class="mb-1"
           >
             <div>{{ member.name }}: {{ render(member.status) }}</div>
-            <div class="small text-body-secondary">
+            <div class="text-body-small text-medium-emphasis">
               {{
                 $t('routing.gateway_groups.member_stats', {
                   loss: member.loss,
@@ -141,7 +140,7 @@ onMounted(() => {
         </template>
       </RowCard>
 
-      <p class="text-body-secondary mt-3 mb-0">
+      <p class="text-medium-emphasis mt-3 mb-0">
         {{ $t('routing.gateway_groups.usage_hint') }}
       </p>
 

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -30,14 +29,14 @@ onBeforeUnmount(() => store.counts.cancel())
     <TableContainer :empty="store.list.empty">
       <template #empty>
         {{ $t('settings.certificates.revocation.empty') }}
-        <BButton
-          variant="secondary"
-          size="sm"
+        <v-btn
+          variant="tonal"
+          size="small"
           class="ms-2"
           :to="settingsPaths.certificatesAuthorities"
         >
           {{ $t('settings.certificates.revocation.open_authorities') }}
-        </BButton>
+        </v-btn>
       </template>
       <ListTable
         :caption="$t('settings.certificates.revocation.caption')"
@@ -47,21 +46,21 @@ onBeforeUnmount(() => store.counts.cancel())
         :loading="store.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.certificates.revocation.columns.authority') }}</BTh>
-          <BTh scope="col">{{ $t('settings.certificates.revocation.columns.revoked') }}</BTh>
+          <th scope="col">{{ $t('settings.certificates.revocation.columns.authority') }}</th>
+          <th scope="col">{{ $t('settings.certificates.revocation.columns.revoked') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <RevokedCount
               :name="row.name"
               :has-list="row.hasList"
               :count="store.counts.byId[row.id]"
               @retry="store.counts.refresh(row.id)"
             />
-          </BTd>
+          </td>
         </template>
       </ListTable>
     </TableContainer>

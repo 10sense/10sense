@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTimeoutFn } from '@vueuse/core'
-import { BButton, BTh } from 'bootstrap-vue-next'
 import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
@@ -120,10 +119,10 @@ const emptyText = computed(() =>
 
 <template>
   <div>
-    <h1 class="h5 mb-1">{{ title }}</h1>
+    <h1 class="text-title-large mb-1">{{ title }}</h1>
     <p
       v-if="!view.component || hasSample"
-      class="small text-body-secondary"
+      class="text-body-small text-medium-emphasis"
     >
       Static mock-up:
       {{ hasSample ? 'sample data, nothing is saved.' : 'content not designed yet.' }}
@@ -131,20 +130,21 @@ const emptyText = computed(() =>
 
     <div
       v-if="tabs || hasActions"
-      class="d-flex flex-wrap align-items-start column-gap-3"
+      class="d-flex flex-wrap align-start gc-3"
     >
       <PanelTabs
         v-if="tabs"
         :label="`${title} views`"
         :tabs="tabs"
       />
-      <div class="d-flex gap-2 ms-auto mb-3">
-        <BButton
+      <div class="d-flex ga-2 ms-auto mb-3">
+        <v-btn
           v-for="action in creates"
           :key="action"
           :to="createTo"
-          variant="outline-primary"
-          size="sm"
+          color="primary"
+          variant="outlined"
+          size="small"
         >
           <v-icon
             :icon="mdiPlus"
@@ -152,11 +152,11 @@ const emptyText = computed(() =>
             aria-hidden="true"
           />
           {{ action }}
-        </BButton>
+        </v-btn>
         <MockActions
           v-if="view.actions"
           :actions="view.actions"
-          variant="outline-primary"
+          color="primary"
         />
         <RefreshButton
           v-if="toolsIn === 'tabs'"
@@ -196,9 +196,13 @@ const emptyText = computed(() =>
       />
       <div
         v-if="view.save"
-        class="d-flex justify-content-end mb-3"
+        class="d-flex justify-end mb-3"
       >
-        <BButton variant="primary">{{ view.save }}</BButton>
+        <v-btn
+          color="primary"
+          variant="flat"
+          >{{ view.save }}</v-btn
+        >
       </div>
     </div>
 
@@ -215,7 +219,7 @@ const emptyText = computed(() =>
       <template v-if="view.filter">
         <label
           for="mock-page-filter"
-          class="visually-hidden"
+          class="d-sr-only"
           >{{ view.filter.label }}</label
         >
         <MockMultiSelect
@@ -247,13 +251,13 @@ const emptyText = computed(() =>
       :empty-text="emptyText"
     >
       <template #header>
-        <BTh
+        <th
           v-for="label in view.table.columns"
           :key="label"
           scope="col"
         >
           {{ label }}
-        </BTh>
+        </th>
       </template>
       <template #row="{ row, to }">
         <MockCell
@@ -292,16 +296,16 @@ const emptyText = computed(() =>
     >
       <h2
         id="mock-states-title"
-        class="h6"
+        class="text-title-medium"
       >
         Other states of this page (mock-up)
       </h2>
       <div
         v-for="state in view.states"
         :key="state.when"
-        class="border-start border-3 ps-3 mb-3"
+        class="border-s border-3 ps-3 mb-3"
       >
-        <h3 class="small fw-semibold mb-2">{{ state.when }}</h3>
+        <h3 class="text-body-small font-weight-semibold mb-2">{{ state.when }}</h3>
         <MockNotice
           v-if="state.notice"
           :notice="state.notice"

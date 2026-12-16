@@ -30,18 +30,18 @@ defineProps<{ section: Section; active: boolean }>()
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border-radius: var(--bs-border-radius);
-  color: var(--bs-secondary-color);
+  border-radius: 4px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 1.1rem;
 }
 .rail-link:hover {
-  color: var(--bs-body-color);
-  background: var(--bs-secondary-bg);
+  color: rgb(var(--v-theme-on-surface));
+  background: rgba(var(--v-theme-on-surface), 0.08);
 }
 /* Active: background block plus a left bar, not colour alone. */
 .rail-link.active {
-  color: var(--bs-primary);
-  background: var(--bs-secondary-bg);
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-on-surface), 0.08);
 }
 .rail-link.active::before {
   content: '';
@@ -54,7 +54,7 @@ defineProps<{ section: Section; active: boolean }>()
   background: currentColor;
 }
 .rail-link:focus-visible {
-  outline: 2px solid var(--bs-primary);
+  outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
 }
 </style>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import type { TraceSlice } from '../stores/toolsStore'
 
@@ -12,7 +11,7 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
     <div role="status">
       <p
         v-if="running"
-        class="text-body-secondary"
+        class="text-medium-emphasis"
       >
         {{ $t('tools.trace.running') }}
       </p>
@@ -25,7 +24,7 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
         </p>
         <p
           v-if="result.notice"
-          class="text-body-secondary small notice"
+          class="text-medium-emphasis text-body-small notice"
         >
           {{ result.notice }}
         </p>
@@ -40,18 +39,18 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
       :empty-text="$t('tools.trace.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('tools.trace.columns.hop') }}</BTh>
-        <BTh scope="col">{{ $t('tools.trace.columns.as') }}</BTh>
-        <BTh scope="col">{{ $t('tools.trace.columns.host') }}</BTh>
-        <BTh scope="col">{{ $t('tools.trace.columns.address') }}</BTh>
-        <BTh scope="col">{{ $t('tools.trace.columns.probes') }}</BTh>
+        <th scope="col">{{ $t('tools.trace.columns.hop') }}</th>
+        <th scope="col">{{ $t('tools.trace.columns.as') }}</th>
+        <th scope="col">{{ $t('tools.trace.columns.host') }}</th>
+        <th scope="col">{{ $t('tools.trace.columns.address') }}</th>
+        <th scope="col">{{ $t('tools.trace.columns.probes') }}</th>
       </template>
       <template #row="{ row }">
-        <BTh scope="row">{{ row.ttl }}</BTh>
-        <BTd>{{ row.AS }}</BTd>
-        <BTd class="text-break">{{ row.host }}</BTd>
-        <BTd class="font-monospace text-break">{{ row.address }}</BTd>
-        <BTd class="font-monospace">{{ row.probes }}</BTd>
+        <th scope="row">{{ row.ttl }}</th>
+        <td>{{ row.AS }}</td>
+        <td class="text-break">{{ row.host }}</td>
+        <td class="text-mono text-break">{{ row.address }}</td>
+        <td class="text-mono">{{ row.probes }}</td>
       </template>
     </ListTable>
   </div>

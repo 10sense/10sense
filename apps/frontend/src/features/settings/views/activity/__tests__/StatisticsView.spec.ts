@@ -69,7 +69,7 @@ describe('StatisticsView', () => {
     ])
     expect(types!.findAll('tbody tr')).toHaveLength(205)
     expect(zones!.findAll('tbody tr')).toHaveLength(209)
-    expect(wrapper.get('h2.h6').text()).toBe('Memory zones')
+    expect(wrapper.findAll('h2').map((h2) => h2.text())).toContain('Memory zones')
     expect(
       types!
         .findAll('tbody tr')[1]!

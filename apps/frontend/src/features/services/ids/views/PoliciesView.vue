@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
+import { BFormCheckbox } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -38,19 +38,15 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.intrusion_detection.policies.columns.enabled') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.intrusion_detection.policies.columns.description')
-          }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.policies.columns.prio') }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.policies.columns.rulesets') }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.policies.columns.action') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.intrusion_detection.policies.columns.new_action')
-          }}</BTh>
+          <th scope="col">{{ $t('services.intrusion_detection.policies.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.policies.columns.description') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.policies.columns.prio') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.policies.columns.rulesets') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.policies.columns.action') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.policies.columns.new_action') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
+          <td>
             <BFormCheckbox
               :model-value="row.enabled"
               switch
@@ -60,16 +56,16 @@ onMounted(() => void list.load())
               "
               @update:model-value="toggle.run(row.id, $event === true, row.description)"
             />
-          </BTd>
-          <BTh scope="row">
+          </td>
+          <th scope="row">
             <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>{{ row.prio }}</BTd>
-          <BTd class="text-break">{{
-            row.rulesets || $t('services.intrusion_detection.policies.all_rulesets')
-          }}</BTd>
-          <BTd>{{ row.action || $t('services.intrusion_detection.policies.any_action') }}</BTd>
-          <BTd>{{ row.newAction }}</BTd>
+          </th>
+          <td>{{ row.prio }}</td>
+          <td class="text-break">
+            {{ row.rulesets || $t('services.intrusion_detection.policies.all_rulesets') }}
+          </td>
+          <td>{{ row.action || $t('services.intrusion_detection.policies.any_action') }}</td>
+          <td>{{ row.newAction }}</td>
         </template>
       </ListTable>
       <template #add>

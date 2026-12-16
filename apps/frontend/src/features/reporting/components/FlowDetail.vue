@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BBadge, BButton } from 'bootstrap-vue-next'
+import { BBadge } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -41,12 +41,12 @@ function lookUp(flow: Flow) {
   >
     <template v-if="flow">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           {{ flow.service || $t('reporting.common.other') }}
         </h2>
         <dl class="facts mb-0">
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.source') }}
             </dt>
             <dd class="mb-0">
@@ -64,7 +64,7 @@ function lookUp(flow: Flow) {
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.destination') }}
             </dt>
             <dd class="mb-0">
@@ -84,13 +84,13 @@ function lookUp(flow: Flow) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.bytes') }}
             </dt>
             <dd class="mb-0">{{ formatBytes(flow.bytes) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.last_seen') }}
             </dt>
             <dd class="mb-0">
@@ -102,13 +102,13 @@ function lookUp(flow: Flow) {
           </div>
         </dl>
       </section>
-      <BButton
+      <v-btn
         v-if="flow.source || flow.destination"
-        :variant="failedError ? 'warning' : 'secondary'"
+        :color="failedError ? 'warning' : undefined"
+        :variant="failedError ? 'flat' : 'tonal'"
         :title="failedError ? render(failedError) : undefined"
         :disabled="store.names.loading || !!failedError"
         :loading="store.names.loading"
-        :loading-text="$t('common.loading')"
         @click="lookUp(flow)"
       >
         {{
@@ -116,7 +116,7 @@ function lookUp(flow: Flow) {
             ? $t('reporting.insight.details.lookup.failed_label')
             : $t('reporting.insight.details.lookup.label')
         }}
-      </BButton>
+      </v-btn>
     </template>
     <StateNotice
       v-else-if="store.isLoaded"

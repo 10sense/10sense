@@ -147,7 +147,7 @@ async function install() {
     />
 
     <div v-if="hasOffer && result">
-      <p class="mb-1 fw-semibold">{{ summary }}</p>
+      <p class="mb-1 font-weight-semibold">{{ summary }}</p>
       <!-- Two sentences side by side, the second only when the size is known. -->
       <p>
         {{ counts }}
@@ -155,7 +155,9 @@ async function install() {
       </p>
 
       <template v-if="result.instructions">
-        <h3 class="fs-6 fw-semibold">{{ $t('settings.updates.status.instructions') }}</h3>
+        <h3 class="text-body-large font-weight-semibold">
+          {{ $t('settings.updates.status.instructions') }}
+        </h3>
         <p class="upgrade-instructions">{{ result.instructions }}</p>
       </template>
 

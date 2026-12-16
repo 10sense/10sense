@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import type { TextBinding } from '@/features/app/composables/useRecordForm'
 
@@ -50,13 +49,13 @@ async function pick() {
       v-if="carp"
       #append
     >
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         :disabled="looking"
         @click="pick"
       >
         {{ $t('interfaces.vips.addresses.vhid_unused') }}
-      </BButton>
+      </v-btn>
     </template>
   </TextField>
 </template>

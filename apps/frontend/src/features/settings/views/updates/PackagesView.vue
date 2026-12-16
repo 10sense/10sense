@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -61,24 +60,27 @@ onMounted(() => void info.load())
     >
       <template #header>
         <!-- The columns speak for themselves: their names are for screen readers. -->
-        <BTh
+        <th
           scope="col"
-          class="visually-hidden"
-          >{{ $t('settings.updates.packages.columns.name') }}</BTh
+          class="d-sr-only"
         >
-        <BTh
+          {{ $t('settings.updates.packages.columns.name') }}
+        </th>
+        <th
           scope="col"
-          class="visually-hidden"
-          >{{ $t('settings.updates.packages.columns.description') }}</BTh
+          class="d-sr-only"
         >
-        <BTh
+          {{ $t('settings.updates.packages.columns.description') }}
+        </th>
+        <th
           scope="col"
-          class="visually-hidden"
-          >{{ $t('settings.updates.packages.columns.version') }}</BTh
+          class="d-sr-only"
         >
+          {{ $t('settings.updates.packages.columns.version') }}
+        </th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
+        <th scope="row">
           <RowLink :to="to">{{ row.name }}</RowLink>
           <span
             v-if="row.locked"
@@ -91,9 +93,9 @@ onMounted(() => void info.load())
               aria-hidden="true"
             />
           </span>
-        </BTh>
-        <BTd class="text-body-secondary">{{ row.comment }}</BTd>
-        <BTd>{{ row.version }}</BTd>
+        </th>
+        <td class="text-medium-emphasis">{{ row.comment }}</td>
+        <td>{{ row.version }}</td>
       </template>
     </ListTable>
   </SettingsPage>

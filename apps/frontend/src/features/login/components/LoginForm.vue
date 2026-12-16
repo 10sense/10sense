@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { storeToRefs } from 'pinia'
-import { BButton, BForm, BFormCheckbox, BFormGroup, BFormInput, BSpinner } from 'bootstrap-vue-next'
+import { BForm, BFormCheckbox, BFormGroup, BFormInput, BSpinner } from 'bootstrap-vue-next'
 import { useLocalStore } from '@/store/localStore'
 import { useAuthStore } from '../stores/authStore'
 
@@ -76,9 +76,10 @@ async function submit() {
     </BFormCheckbox>
 
     <!-- aria-disabled rather than disabled, so the button keeps focus while submitting -->
-    <BButton
+    <v-btn
       type="submit"
-      variant="primary"
+      color="primary"
+      variant="flat"
       class="w-100"
       :aria-disabled="busy"
     >
@@ -89,6 +90,6 @@ async function submit() {
         aria-hidden="true"
       />
       {{ busy ? $t('login.status.submitting') : $t('login.actions.submit') }}
-    </BButton>
+    </v-btn>
   </BForm>
 </template>

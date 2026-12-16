@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from 'vue'
-import { BButton, BCard, BSpinner } from 'bootstrap-vue-next'
+import { BCard, BSpinner } from 'bootstrap-vue-next'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -72,7 +72,7 @@ function compose() {
       role="status"
     >
       <BSpinner aria-hidden="true" />
-      <span class="visually-hidden">{{ $t('common.loading') }}</span>
+      <span class="d-sr-only">{{ $t('common.loading') }}</span>
     </div>
     <BCard v-if="report">
       <div
@@ -80,18 +80,19 @@ function compose() {
         tabindex="-1"
       >
         <p
-          class="fw-semibold"
+          class="font-weight-semibold"
           role="status"
         >
           {{ message ? $t(message) : '' }}
         </p>
-        <BButton
+        <v-btn
           v-if="!showReport"
-          variant="primary"
+          color="primary"
+          variant="flat"
           @click="compose"
         >
           {{ $t('settings.crash_reports.report_issue') }}
-        </BButton>
+        </v-btn>
 
         <template v-if="showReport">
           <template v-if="canSubmit">
@@ -115,24 +116,24 @@ function compose() {
               :error="store.validations.description"
             />
           </template>
-          <div class="d-flex flex-wrap gap-2 mb-3">
-            <BButton
+          <div class="d-flex flex-wrap ga-2 mb-3">
+            <v-btn
               v-if="canSubmit"
-              variant="primary"
+              color="primary"
+              variant="flat"
               :loading="store.submit.busy"
-              :loading-text="$t('common.loading')"
               :disabled="busy"
               @click="run(() => store.submit.run())"
             >
               {{ $t('settings.crash_reports.actions.submit') }}
-            </BButton>
-            <BButton
-              variant="outline-secondary"
+            </v-btn>
+            <v-btn
+              variant="outlined"
               :disabled="busy"
               @click="run(() => store.dismiss.run())"
             >
               {{ $t('settings.crash_reports.actions.dismiss') }}
-            </BButton>
+            </v-btn>
           </div>
           <template v-if="canSubmit">
             <hr />
@@ -142,7 +143,7 @@ function compose() {
             v-for="section in report.report"
             :key="section.title"
           >
-            <h2 class="fs-6">{{ section.title }}</h2>
+            <h2 class="text-body-large">{{ section.title }}</h2>
             <OutputBlock
               wrap
               :label="section.title"

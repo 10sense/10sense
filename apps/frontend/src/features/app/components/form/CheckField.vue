@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { useFieldState } from './useFieldState'
 import HelpTip from './HelpTip.vue'
 
 /** Labelled checkbox (or switch) with an (i) help popover and an error message. */
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   help?: string
   error?: string
   switch?: boolean
 }>()
 const model = defineModel<boolean>({ required: true })
 
-const describedBy = computed(
-  () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+const { error, describedBy } = useFieldState(props)
 </script>
 
 <template>

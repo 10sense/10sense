@@ -18,10 +18,10 @@ defineProps<{
       :key="stat.label"
       class="card card-body"
     >
-      <dt class="small fw-normal text-body-secondary">{{ stat.label }}</dt>
+      <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
       <dd
         v-if="stat.value === undefined && loading"
-        class="fs-4 mb-0"
+        class="text-headline-small mb-0"
         aria-hidden="true"
       >
         <BPlaceholder
@@ -31,14 +31,14 @@ defineProps<{
       </dd>
       <template v-else>
         <dd
-          class="fs-4 fw-semibold mb-0"
+          class="text-headline-small font-weight-semibold mb-0"
           :class="{ reloading: loading }"
         >
           {{ stat.value ?? '–' }}
         </dd>
         <dd
           v-if="stat.note"
-          class="small text-body-secondary mb-0"
+          class="text-body-small text-medium-emphasis mb-0"
           :class="{ reloading: loading }"
         >
           {{ stat.note }}

@@ -101,10 +101,10 @@ const actionLabel = (action: string) =>
     </div>
     <template v-if="alert && !alerts.detail.error">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">{{ alert.message }}</h2>
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.timestamp') }}
             </dt>
             <dd class="mb-0">
@@ -115,13 +115,13 @@ const actionLabel = (action: string) =>
               /></CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.action') }}
             </dt>
             <dd class="mb-0">
@@ -131,7 +131,7 @@ const actionLabel = (action: string) =>
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.alert_sid') }}
             </dt>
             <dd class="mb-0">
@@ -139,13 +139,13 @@ const actionLabel = (action: string) =>
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.proto') }}
             </dt>
             <dd class="mb-0">{{ alert.protocol || '–' }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.src_ip') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -154,13 +154,13 @@ const actionLabel = (action: string) =>
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.src_port') }}
             </dt>
             <dd class="mb-0">{{ alert.sourcePort || '–' }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.dest_ip') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -169,13 +169,13 @@ const actionLabel = (action: string) =>
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.dest_port') }}
             </dt>
             <dd class="mb-0">{{ alert.destinationPort || '–' }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.in_iface') }}
             </dt>
             <dd class="mb-0">{{ interfaceName || '–' }}</dd>
@@ -185,7 +185,7 @@ const actionLabel = (action: string) =>
             :key="label"
             class="wide"
           >
-            <dt class="small fw-normal text-body-secondary">{{ label }}</dt>
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
             <dd class="mb-0 text-break">{{ value }}</dd>
           </div>
         </dl>
@@ -197,11 +197,11 @@ const actionLabel = (action: string) =>
       >
         <h2
           id="ids-alert-action-heading"
-          class="fs-6 fw-semibold mb-1"
+          class="text-body-large font-weight-semibold mb-1"
         >
           {{ $t('services.intrusion_detection.alerts.configured_action') }}
         </h2>
-        <p class="small text-body-secondary">
+        <p class="text-body-small text-medium-emphasis">
           {{ $t('services.intrusion_detection.alerts.after_apply') }}
         </p>
         <RuleActionForm
@@ -211,7 +211,7 @@ const actionLabel = (action: string) =>
         />
         <p
           v-else-if="!rules.info.loading"
-          class="small text-body-secondary mb-0"
+          class="text-body-small text-medium-emphasis mb-0"
         >
           {{ $t('services.intrusion_detection.alerts.rule_not_installed') }}
         </p>
@@ -224,11 +224,11 @@ const actionLabel = (action: string) =>
       >
         <h2
           id="ids-alert-payload-heading"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.intrusion_detection.alerts.payload') }}
         </h2>
-        <pre class="small mb-0"><code>{{ alert.payload }}</code></pre>
+        <pre class="text-body-small mb-0"><code>{{ alert.payload }}</code></pre>
       </section>
     </template>
     <StateNotice

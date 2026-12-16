@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -165,7 +164,7 @@ const reinstallConfirm = computed(() => {
             :items="[]"
             class="info-part"
           >
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('settings.updates.packages.fields.name.label') }}
             </dt>
             <dd class="mb-2 text-break">
@@ -173,7 +172,7 @@ const reinstallConfirm = computed(() => {
               <span
                 v-tooltip:top="lockHint"
                 class="lock-state ms-1"
-                :class="{ 'text-body-secondary': !pkg.locked }"
+                :class="{ 'text-medium-emphasis': !pkg.locked }"
                 role="img"
                 tabindex="0"
                 :aria-label="lockHint"
@@ -241,11 +240,10 @@ const reinstallConfirm = computed(() => {
           </Notice>
         </template>
         <template #actions>
-          <BButton
-            variant="outline-secondary"
-            size="sm"
+          <v-btn
+            variant="outlined"
+            size="small"
             :loading="pressed === 'lock'"
-            :loading-text="$t('common.working')"
             :disabled="blocked"
             @click="run('lock')"
           >
@@ -254,7 +252,7 @@ const reinstallConfirm = computed(() => {
               class="me-1"
               aria-hidden="true"
             />{{ lockLabel }}
-          </BButton>
+          </v-btn>
           <ConfirmingButton
             variant="outlined"
             size="small"

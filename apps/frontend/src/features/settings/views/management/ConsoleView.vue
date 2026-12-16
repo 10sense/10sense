@@ -21,7 +21,7 @@ const text = useFieldText('settings.management.console')
     id-prefix="management"
     :field-label="text.label"
   >
-    <template #default="{ form, options, errors }">
+    <template #default="{ form, options }">
       <SettingsCard :title="$t('settings.management.console.sections.console')">
         <SelectField
           id="management-primaryconsole"
@@ -29,7 +29,7 @@ const text = useFieldText('settings.management.console')
           :options="options.primaryconsole"
           :label="text.label('primaryconsole')"
           :help="text.help('primaryconsole')"
-          :error="errors.primaryconsole"
+          name="primaryconsole"
         />
         <SelectField
           id="management-secondaryconsole"
@@ -37,7 +37,7 @@ const text = useFieldText('settings.management.console')
           :options="options.secondaryconsole"
           :label="text.label('secondaryconsole')"
           :help="text.help('secondaryconsole')"
-          :error="errors.secondaryconsole"
+          name="secondaryconsole"
         />
         <SelectField
           id="management-serialspeed"
@@ -45,20 +45,20 @@ const text = useFieldText('settings.management.console')
           :options="options.serialspeed"
           :label="text.label('serialspeed')"
           :help="text.help('serialspeed')"
-          :error="errors.serialspeed"
+          name="serialspeed"
         />
         <CheckField
           id="management-serialusb"
           v-model="form.serialusb"
           :label="text.label('serialusb')"
           :help="text.help('serialusb')"
-          :error="errors.serialusb"
+          name="serialusb"
         />
         <CheckField
           id="management-console_menu_password"
           v-model="form.console_menu_password"
           :label="text.label('console_menu_password')"
-          :error="errors.console_menu_password"
+          name="console_menu_password"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.management.console.sections.shell')">
@@ -67,7 +67,7 @@ const text = useFieldText('settings.management.console')
           v-model="form.autologout"
           :label="text.label('autologout')"
           :help="text.help('autologout')"
-          :error="errors.autologout"
+          name="autologout"
         />
       </SettingsCard>
     </template>

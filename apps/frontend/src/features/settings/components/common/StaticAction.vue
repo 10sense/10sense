@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import { tabNoticeKey } from '@/features/app/components/apiNotice'
 
 /** An action of a static tab: a disabled button, described by the tab's notice. The slot is its label. */
@@ -10,12 +9,12 @@ const noticeId = inject(tabNoticeKey, undefined)
 </script>
 
 <template>
-  <BButton
-    size="sm"
-    variant="outline-secondary"
+  <v-btn
+    size="small"
+    variant="outlined"
     disabled
     :aria-describedby="noticeId"
   >
     <slot />
-  </BButton>
+  </v-btn>
 </template>

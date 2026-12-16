@@ -50,7 +50,7 @@ function onApply() {
   <div>
     <h1
       ref="heading"
-      class="h5 mb-3"
+      class="text-title-large mb-3"
       tabindex="-1"
     >
       {{ $t(def.titleKey) }}
@@ -58,7 +58,7 @@ function onApply() {
     <!-- The flex row sizes the tab bar to its tabs, as on the VPN pages. -->
     <div
       v-if="'viewsKey' in def"
-      class="d-flex flex-wrap align-items-start column-gap-3"
+      class="d-flex flex-wrap align-start gc-3"
     >
       <PanelTabs
         :label="$t(def.viewsKey)"

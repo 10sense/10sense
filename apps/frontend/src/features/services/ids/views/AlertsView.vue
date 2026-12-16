@@ -2,7 +2,6 @@
 import { computed, onMounted, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -169,7 +168,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
           <SearchField v-model="alerts.filters.search" />
           <label
             for="ids-alerts-action"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.intrusion_detection.alerts.action_filter') }}</label
           >
           <OptionSelect
@@ -181,7 +180,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
           <template v-if="logOptions.length > 1">
             <label
               for="ids-alerts-log"
-              class="visually-hidden"
+              class="d-sr-only"
               >{{ $t('services.intrusion_detection.alerts.log_filter') }}</label
             >
             <OptionSelect
@@ -201,7 +200,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         open-total
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'time'"
             scope="row"
           >
@@ -210,27 +209,27 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
                 ? formatDateTime(row.time)
                 : $t('services.intrusion_detection.alerts.no_time')
             }}</RowLink>
-          </BTh>
-          <BTd
+          </th>
+          <td
             v-else-if="id === 'action'"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="alertStatus(row.action)" />
             {{ actionLabel(row.action) }}
-          </BTd>
-          <BTd v-else-if="id === 'interface'">
+          </td>
+          <td v-else-if="id === 'interface'">
             <InterfaceBadge
               v-if="row.device"
               :name="interfaceOf(row)"
             />
-          </BTd>
-          <BTd v-else-if="id === 'source'">{{ row.source }}</BTd>
-          <BTd v-else-if="id === 'source_port'">{{ row.sourcePort }}</BTd>
-          <BTd v-else-if="id === 'destination'">{{ row.destination }}</BTd>
-          <BTd v-else-if="id === 'destination_port'">{{ row.destinationPort }}</BTd>
-          <BTd v-else-if="id === 'protocol'">{{ row.protocol }}</BTd>
-          <BTd v-else-if="id === 'sid'">{{ row.sid }}</BTd>
-          <BTd v-else>{{ row.message }}</BTd>
+          </td>
+          <td v-else-if="id === 'source'">{{ row.source }}</td>
+          <td v-else-if="id === 'source_port'">{{ row.sourcePort }}</td>
+          <td v-else-if="id === 'destination'">{{ row.destination }}</td>
+          <td v-else-if="id === 'destination_port'">{{ row.destinationPort }}</td>
+          <td v-else-if="id === 'protocol'">{{ row.protocol }}</td>
+          <td v-else-if="id === 'sid'">{{ row.sid }}</td>
+          <td v-else>{{ row.message }}</td>
         </template>
         <template #empty>
           <EmptyState
@@ -248,7 +247,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
     >
       <h2
         id="ids-alerts-danger"
-        class="fs-6 fw-semibold mb-3"
+        class="text-body-large font-weight-semibold mb-3"
       >
         {{ $t('services.common.danger_zone') }}
       </h2>

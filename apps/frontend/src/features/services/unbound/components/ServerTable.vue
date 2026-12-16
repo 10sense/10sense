@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
+import { BBadge } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -36,13 +36,13 @@ defineSlots<{
       :loading="list.loading"
     >
       <template #header>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.server') }}</BTh>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.port') }}</BTh>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.domain') }}</BTh>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.description') }}</BTh>
+        <th scope="col">{{ $t('services.unbound.servers.columns.server') }}</th>
+        <th scope="col">{{ $t('services.unbound.servers.columns.port') }}</th>
+        <th scope="col">{{ $t('services.unbound.servers.columns.domain') }}</th>
+        <th scope="col">{{ $t('services.unbound.servers.columns.description') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
+        <th scope="row">
           <StatusDot :status="enabledStatus(row.enabled)" />
           <RowLink :to="to">{{ row.server }}</RowLink>
           <BBadge
@@ -52,10 +52,10 @@ defineSlots<{
             :title="$t('services.unbound.servers.tls')"
             >{{ $t('services.unbound.servers.dot') }}</BBadge
           >
-        </BTh>
-        <BTd>{{ row.port || '–' }}</BTd>
-        <BTd>{{ row.domain || $t('services.unbound.servers.all_domains') }}</BTd>
-        <BTd>{{ row.description }}</BTd>
+        </th>
+        <td>{{ row.port || '–' }}</td>
+        <td>{{ row.domain || $t('services.unbound.servers.all_domains') }}</td>
+        <td>{{ row.description }}</td>
       </template>
     </ListTable>
     <slot name="notice" />

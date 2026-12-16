@@ -57,10 +57,10 @@ function onApply() {
 
 <template>
   <div>
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <h1
         ref="heading"
-        class="h5 mb-0"
+        class="text-title-large mb-0"
         tabindex="-1"
       >
         {{ $t(tabbedPages[page].titleKey) }}
@@ -70,7 +70,7 @@ function onApply() {
         :control="control"
       />
     </div>
-    <div class="d-flex flex-wrap align-items-start column-gap-3">
+    <div class="d-flex flex-wrap align-start gc-3">
       <PanelTabs
         v-if="tabs.length > 0"
         :label="views"

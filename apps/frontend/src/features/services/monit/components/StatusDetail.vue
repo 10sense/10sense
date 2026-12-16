@@ -26,18 +26,18 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
   >
     <template v-if="service">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ service.name }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.columns.type') }}
             </dt>
             <dd class="mb-0">{{ service.type }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.columns.status') }}
             </dt>
             <dd class="mb-0">
@@ -45,13 +45,13 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.monitoring_status') }}
             </dt>
             <dd class="mb-0">{{ service.monitoring }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.collected') }}
             </dt>
             <dd class="mb-0">
@@ -63,7 +63,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
               </CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
@@ -77,7 +77,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
       >
         <h2
           id="monit-status-details"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.monit.status.details') }}
         </h2>
@@ -87,7 +87,9 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
             :key="index"
             class="wide"
           >
-            <dt class="small fw-normal text-body-secondary">{{ row.label }}</dt>
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
+              {{ row.label }}
+            </dt>
             <dd class="mb-0 text-break">{{ row.value }}</dd>
           </div>
         </dl>

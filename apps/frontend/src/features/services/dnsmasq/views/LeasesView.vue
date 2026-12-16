@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
@@ -141,25 +140,25 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         :loading="list.loading"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'ip'"
             scope="row"
           >
             <StatusDot :status="status(row)" />
             <RowLink :to="to">{{ row.ip }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'hostname'">{{ row.hostname }}</BTd>
-          <BTd v-else-if="id === 'interface'">
+          </th>
+          <td v-else-if="id === 'hostname'">{{ row.hostname }}</td>
+          <td v-else-if="id === 'interface'">
             <InterfaceBadge
               v-if="row.interface"
               :name="row.interface"
             />
-          </BTd>
-          <BTd v-else-if="id === 'type'">{{ typeText(row) }}</BTd>
-          <BTd v-else-if="id === 'expires'">{{ expiry(row) }}</BTd>
-          <BTd v-else-if="id === 'mac'">{{ row.mac }}</BTd>
-          <BTd v-else-if="id === 'iaid'">{{ row.iaid }}</BTd>
-          <BTd v-else>{{ row.clientId }}</BTd>
+          </td>
+          <td v-else-if="id === 'type'">{{ typeText(row) }}</td>
+          <td v-else-if="id === 'expires'">{{ expiry(row) }}</td>
+          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
+          <td v-else-if="id === 'iaid'">{{ row.iaid }}</td>
+          <td v-else>{{ row.clientId }}</td>
         </template>
         <template #empty>
           <EmptyState

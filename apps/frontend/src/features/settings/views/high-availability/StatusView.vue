@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -80,13 +79,13 @@ function restartAll() {
     >
       {{ $t('settings.high_availability.status.unreachable') }}
       <template #actions>
-        <BButton
-          variant="secondary"
-          size="sm"
+        <v-btn
+          variant="tonal"
+          size="small"
           :to="settingsPaths.highAvailabilityConfiguration"
         >
           {{ $t('settings.high_availability.status.open_configuration') }}
-        </BButton>
+        </v-btn>
       </template>
     </Notice>
 
@@ -132,20 +131,20 @@ function restartAll() {
       :loading="store.services.loading"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.high_availability.status.columns.service') }}</BTh>
-        <BTh scope="col">{{ $t('settings.high_availability.status.columns.status') }}</BTh>
+        <th scope="col">{{ $t('settings.high_availability.status.columns.service') }}</th>
+        <th scope="col">{{ $t('settings.high_availability.status.columns.status') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
+        <th scope="row">
           <RowLink :to="to">{{ row.description }}</RowLink>
-        </BTh>
-        <BTd>
+        </th>
+        <td>
           {{
             row.running
               ? $t('settings.high_availability.status.state.running')
               : $t('settings.high_availability.status.state.stopped')
           }}
-        </BTd>
+        </td>
       </template>
     </ListTable>
   </SettingsPage>

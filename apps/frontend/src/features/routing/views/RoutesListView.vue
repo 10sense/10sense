@@ -2,7 +2,6 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -101,7 +100,7 @@ async function removeSelected() {
         <TableToolbar>
           <label
             for="route-family"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('routing.routes.filter.family.title') }}</label
           >
           <OptionSelect
@@ -140,27 +139,27 @@ async function removeSelected() {
           :empty-text="store.filtersActive ? $t('services.common.no_matches') : undefined"
         >
           <template #header>
-            <BTh
+            <th
               v-if="managing"
               scope="col"
               class="select-col"
             >
               <SelectAll :label="$t('routing.routes.select_all')" />
-            </BTh>
-            <BTh scope="col">{{ $t('routing.routes.columns.network') }}</BTh>
-            <BTh scope="col">{{ $t('routing.routes.columns.gateway') }}</BTh>
-            <BTh scope="col">{{ $t('routing.routes.columns.description') }}</BTh>
+            </th>
+            <th scope="col">{{ $t('routing.routes.columns.network') }}</th>
+            <th scope="col">{{ $t('routing.routes.columns.gateway') }}</th>
+            <th scope="col">{{ $t('routing.routes.columns.description') }}</th>
           </template>
           <template #row="{ row, to }">
-            <BTd
+            <td
               v-if="managing"
               class="select-col"
             >
               <SelectItem :item="row.id" />
-            </BTd>
-            <BTh
+            </td>
+            <th
               scope="row"
-              class="text-nowrap"
+              class="text-no-wrap"
             >
               <StatusDot :status="status(row)" />
               <label
@@ -176,9 +175,9 @@ async function removeSelected() {
               >
                 {{ row.network }}
               </RowLink>
-            </BTh>
-            <BTd>{{ row.gatewayLabel }}</BTd>
-            <BTd>{{ row.description || '–' }}</BTd>
+            </th>
+            <td>{{ row.gatewayLabel }}</td>
+            <td>{{ row.description || '–' }}</td>
           </template>
         </ListTable>
       </SelectableList>
@@ -190,30 +189,30 @@ async function removeSelected() {
         @done="store.selection.stop()"
       >
         <template #actions>
-          <BButton
-            variant="link"
-            size="sm"
-            class="p-0"
+          <v-btn
+            variant="text"
+            size="small"
+            class="pa-0"
             :disabled="store.toggle.busy"
             @click="toggleSelected"
           >
             {{ selectionDisabled ? $t('common.enable') : $t('common.disable') }}
-          </BButton>
+          </v-btn>
           <ConfirmPopover
             :title="t('routing.routes.remove.title_selected', removeParams)"
             :message="t('routing.routes.remove.message_selected', removeParams)"
             @confirm="removeSelected"
           >
             <template #target="{ triggerAttrs }">
-              <BButton
-                variant="link"
-                size="sm"
-                class="p-0 text-danger"
+              <v-btn
+                variant="text"
+                size="small"
+                class="pa-0 text-error"
                 :disabled="store.removeMany.busy"
                 v-bind="triggerAttrs"
               >
                 {{ $t('common.remove') }}
-              </BButton>
+              </v-btn>
             </template>
           </ConfirmPopover>
         </template>

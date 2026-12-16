@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -32,12 +31,12 @@ onMounted(() => void store.list.load())
         :loading="store.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.hardware.tunables.columns.tunable') }}</BTh>
-          <BTh scope="col">{{ $t('settings.hardware.tunables.columns.value') }}</BTh>
-          <BTh scope="col">{{ $t('settings.hardware.tunables.columns.description') }}</BTh>
+          <th scope="col">{{ $t('settings.hardware.tunables.columns.tunable') }}</th>
+          <th scope="col">{{ $t('settings.hardware.tunables.columns.value') }}</th>
+          <th scope="col">{{ $t('settings.hardware.tunables.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <!-- Upstream accepts a tunable without a name; its link needs a text. -->
             <RowLink :to="to">{{ row.tunable || '–' }}</RowLink>
             {{ ' ' }}
@@ -50,13 +49,13 @@ onMounted(() => void store.list.load())
                 :icon="mdiCog"
                 aria-hidden="true"
               />
-              <span class="visually-hidden">
+              <span class="d-sr-only">
                 {{ $t('settings.hardware.tunables.system_default_label') }}
               </span>
             </span>
-          </BTh>
-          <BTd>{{ row.value || '–' }}</BTd>
-          <BTd>{{ row.description || '–' }}</BTd>
+          </th>
+          <td>{{ row.value || '–' }}</td>
+          <td>{{ row.description || '–' }}</td>
         </template>
       </ListTable>
       <template #add>

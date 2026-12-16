@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
+import { BBadge } from 'bootstrap-vue-next'
 import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -161,7 +161,7 @@ const value = (row: HostOverride) =>
         :children="aliasRows"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'host'"
             scope="row"
             :class="{ 'ps-4': row.kind === 'alias' }"
@@ -169,14 +169,14 @@ const value = (row: HostOverride) =>
             <v-icon
               v-if="row.kind === 'alias'"
               :icon="mdiSubdirectoryArrowRight"
-              class="me-2 text-body-secondary"
+              class="me-2 text-medium-emphasis"
               aria-hidden="true"
             />
             <StatusDot :status="enabledStatus(isActive(row))" />
             <RowLink :to="to">
               <span
                 v-if="inherited(row, 'hostname')"
-                class="text-body-secondary"
+                class="text-medium-emphasis"
                 >{{ inherited(row, 'hostname') }}</span
               >
               <template v-else>{{ row.hostname || '*' }}</template>
@@ -187,24 +187,25 @@ const value = (row: HostOverride) =>
               class="ms-2"
               >{{ $t('services.unbound.overrides.alias') }}</BBadge
             >
-          </BTh>
-          <BTd v-else-if="id === 'domain'">
+          </th>
+          <td v-else-if="id === 'domain'">
             <span
               v-if="inherited(row, 'domain')"
-              class="text-body-secondary"
+              class="text-medium-emphasis"
               >{{ inherited(row, 'domain') }}</span
             >
             <template v-else>{{ row.domain }}</template>
-          </BTd>
+          </td>
           <!-- An alias answers with its override's record: no type, value or TTL of its own. -->
-          <BTd v-else-if="id === 'type'">{{ row.kind === 'override' ? row.type : '' }}</BTd>
-          <BTd
+          <td v-else-if="id === 'type'">{{ row.kind === 'override' ? row.type : '' }}</td>
+          <td
             v-else-if="id === 'value'"
             class="text-break"
-            >{{ row.kind === 'override' ? value(row) : '' }}</BTd
           >
-          <BTd v-else-if="id === 'ttl'">{{ row.kind === 'override' ? row.ttl || '–' : '' }}</BTd>
-          <BTd v-else>{{ row.description }}</BTd>
+            {{ row.kind === 'override' ? value(row) : '' }}
+          </td>
+          <td v-else-if="id === 'ttl'">{{ row.kind === 'override' ? row.ttl || '–' : '' }}</td>
+          <td v-else>{{ row.description }}</td>
         </template>
         <template #empty>
           <EmptyState

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type { ParseKeys } from 'i18next'
-import { BButton, BSpinner } from 'bootstrap-vue-next'
+import { BSpinner } from 'bootstrap-vue-next'
 import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
@@ -76,14 +76,14 @@ watch(
 
 <template>
   <section
-    :class="visible ? layout : 'visually-hidden'"
+    :class="visible ? layout : 'd-sr-only'"
     :aria-labelledby="job.title ? titleId : undefined"
   >
     <h2
       v-if="job.title"
       :id="titleId"
-      class="fs-6 fw-semibold mb-2"
-      :class="{ 'visually-hidden': compact }"
+      class="text-body-large font-weight-semibold mb-2"
+      :class="{ 'd-sr-only': compact }"
     >
       {{ render(job.title) }}
     </h2>
@@ -96,7 +96,7 @@ watch(
       </p>
     </div>
     <div
-      class="d-flex align-items-center gap-2"
+      class="d-flex align-center ga-2"
       :class="{ 'mb-2': statusKey && !quiet }"
     >
       <BSpinner
@@ -106,7 +106,7 @@ watch(
       />
       <p
         class="mb-0"
-        :class="{ 'visually-hidden': quiet }"
+        :class="{ 'd-sr-only': quiet }"
         role="status"
       >
         {{ statusKey ? $t(statusKey) : '' }}
@@ -123,10 +123,10 @@ watch(
           follow
         />
         <!-- Inside the block: over its bottom margin, if any, clear of its scrollbar. -->
-        <BButton
-          size="sm"
-          variant="outline-secondary"
-          class="position-absolute bottom-0 end-0 me-4 bg-body"
+        <v-btn
+          size="small"
+          variant="outlined"
+          class="position-absolute bottom-0 right-0 me-4 bg-surface"
           :class="compact ? 'mb-2' : 'mb-4'"
           :aria-label="$t('settings.updates.job.copy')"
           :title="$t('settings.updates.job.copy')"
@@ -136,16 +136,16 @@ watch(
             :icon="mdiContentCopy"
             aria-hidden="true"
           />
-        </BButton>
+        </v-btn>
       </div>
       <p
         v-if="!compact"
-        class="small text-body-secondary mb-2"
+        class="text-body-small text-medium-emphasis mb-2"
       >
         {{ $t('settings.updates.job.note') }}
       </p>
       <span
-        class="small"
+        class="text-body-small"
         role="status"
         data-testid="copy-result"
         >{{ render(copyResult) }}</span

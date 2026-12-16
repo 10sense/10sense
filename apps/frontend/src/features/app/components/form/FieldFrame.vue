@@ -1,12 +1,14 @@
 <script setup lang="ts">
+import { useFieldState } from './useFieldState'
 import RequiredMark from './RequiredMark.vue'
-import { computed } from 'vue'
 import HelpTip from './HelpTip.vue'
 
 /** Label, help popover and error message around a control given as the slot. */
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   help?: string
   /** A link after the help, to read more. */
   helpLink?: { href: string; text: string }
@@ -17,12 +19,7 @@ const props = defineProps<{
   filled?: boolean
 }>()
 
-const describedBy = computed(
-  () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+const { error, required, describedBy } = useFieldState(props)
 </script>
 
 <template>

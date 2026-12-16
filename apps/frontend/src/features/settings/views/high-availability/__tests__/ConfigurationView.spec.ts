@@ -47,9 +47,17 @@ function card(wrapper: View, title: string) {
   return found
 }
 
+/** A label's own text, without the required mark. */
+const labelText = (el: Element) =>
+  [...el.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent)
+    .join('')
+    .trim()
+
 /** The control that a `<label>` with this text belongs to. */
 function control(wrapper: View, label: string) {
-  const found = wrapper.findAll('label').find((el) => el.text() === label)
+  const found = wrapper.findAll('label').find((el) => labelText(el.element) === label)
   if (!found) throw new Error(`no label "${label}"`)
   return wrapper.get<HTMLInputElement>(`[id="${found.attributes('for')}"]`)
 }

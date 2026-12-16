@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, toRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { refDebounced } from '@vueuse/core'
-import { BButton } from 'bootstrap-vue-next'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -121,7 +120,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
           <SearchField v-model="rules.filters.search" />
           <label
             for="ids-rules-filter"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.intrusion_detection.rules.filter.label') }}</label
           >
           <RuleFilter
@@ -166,24 +165,24 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         @done="selection.stop()"
       >
         <template #actions>
-          <BButton
-            variant="link"
-            size="sm"
-            class="p-0"
+          <v-btn
+            variant="text"
+            size="small"
+            class="pa-0"
             :disabled="setMany.busy"
             @click="setSelected('alert')"
           >
             {{ $t('services.intrusion_detection.rules.alert_selected') }}
-          </BButton>
-          <BButton
-            variant="link"
-            size="sm"
-            class="p-0"
+          </v-btn>
+          <v-btn
+            variant="text"
+            size="small"
+            class="pa-0"
             :disabled="setMany.busy"
             @click="setSelected('drop')"
           >
             {{ $t('services.intrusion_detection.rules.drop_selected') }}
-          </BButton>
+          </v-btn>
         </template>
       </ManageBar>
     </TableContainer>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -79,17 +78,17 @@ usePolling(() => (starting.value ? report.load() : Promise.resolve()), 10_000)
         :loading="report.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.monit.status.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.status.columns.type') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.status.columns.monitoring') }}</BTh>
+          <th scope="col">{{ $t('services.monit.status.columns.name') }}</th>
+          <th scope="col">{{ $t('services.monit.status.columns.type') }}</th>
+          <th scope="col">{{ $t('services.monit.status.columns.monitoring') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <StatusDot :status="monitStatus(row)" />
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.type }}</BTd>
-          <BTd>{{ row.monitoring }}</BTd>
+          </th>
+          <td>{{ row.type }}</td>
+          <td>{{ row.monitoring }}</td>
         </template>
       </ListTable>
     </TableContainer>

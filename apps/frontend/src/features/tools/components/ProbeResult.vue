@@ -9,7 +9,7 @@ defineProps<{ running: boolean; result: ProbeSlice['result'] }>()
   <div role="status">
     <p
       v-if="running"
-      class="text-body-secondary"
+      class="text-medium-emphasis"
     >
       {{ $t('tools.probe.running') }}
     </p>
@@ -19,19 +19,19 @@ defineProps<{ running: boolean; result: ProbeSlice['result'] }>()
     >
       <h2
         id="probe-response"
-        class="h6"
+        class="text-title-medium"
       >
         {{ $t('tools.probe.response') }}
       </h2>
       <p
         v-if="result.message"
-        class="font-monospace text-break"
+        class="text-mono text-break"
       >
         {{ result.message }}
       </p>
       <pre
         v-if="result.payload"
-        class="border rounded p-2"
+        class="border rounded pa-2"
         >{{ result.payload }}</pre
       >
     </section>

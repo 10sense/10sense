@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -110,7 +109,7 @@ const filtered = computed(() => search.value !== '' || subnet.value !== '')
           <SearchField v-model="search" />
           <label
             for="kea4-reservations-subnet"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.kea.dhcpv4.reservations.subnet_filter') }}</label
           >
           <OptionSelect
@@ -135,17 +134,17 @@ const filtered = computed(() => search.value !== '' || subnet.value !== '')
         :loading="list.loading"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'ip'"
             scope="row"
           >
             <RowLink :to="to">{{ row.ip || '–' }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'hostname'">{{ row.hostname }}</BTd>
-          <BTd v-else-if="id === 'mac'">{{ row.mac }}</BTd>
-          <BTd v-else-if="id === 'client_id'">{{ row.clientId }}</BTd>
-          <BTd v-else-if="id === 'subnet'">{{ row.subnet }}</BTd>
-          <BTd v-else>{{ row.description }}</BTd>
+          </th>
+          <td v-else-if="id === 'hostname'">{{ row.hostname }}</td>
+          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
+          <td v-else-if="id === 'client_id'">{{ row.clientId }}</td>
+          <td v-else-if="id === 'subnet'">{{ row.subnet }}</td>
+          <td v-else>{{ row.description }}</td>
         </template>
         <template #empty>
           <EmptyState

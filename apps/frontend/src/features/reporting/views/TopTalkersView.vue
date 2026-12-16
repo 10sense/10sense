@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
@@ -126,7 +125,7 @@ const cells: Record<string, (row: Talker) => string> = {
       <SearchField v-model="query" />
       <label
         for="top-talkers-interfaces"
-        class="visually-hidden"
+        class="d-sr-only"
         >{{ $t('reporting.common.interface') }}</label
       >
       <InterfaceMultiselect
@@ -148,15 +147,15 @@ const cells: Record<string, (row: Talker) => string> = {
       "
     >
       <template #cell="{ id, row, to }">
-        <BTh
+        <th
           v-if="id === 'address'"
           scope="row"
-          class="fw-normal"
+          class="font-weight-regular"
         >
           <RowLink :to="to">{{ row.address }}</RowLink>
-        </BTh>
-        <BTd v-else-if="id === 'interface'"><InterfaceBadge :name="row.interfaceName" /></BTd>
-        <BTd v-else>{{ cells[id]?.(row) }}</BTd>
+        </th>
+        <td v-else-if="id === 'interface'"><InterfaceBadge :name="row.interfaceName" /></td>
+        <td v-else>{{ cells[id]?.(row) }}</td>
       </template>
     </DataTable>
   </ReportingPage>

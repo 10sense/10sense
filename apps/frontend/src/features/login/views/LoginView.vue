@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import { storeToRefs } from 'pinia'
-import { BAlert, BButton, BCard, BSpinner } from 'bootstrap-vue-next'
+import { BAlert, BCard, BSpinner } from 'bootstrap-vue-next'
 import LoginForm from '../components/LoginForm.vue'
 import { useAuthStore, type AuthError } from '../stores/authStore'
 
@@ -49,7 +49,7 @@ onMounted(() => store.check())
 </script>
 
 <template>
-  <main class="container d-flex flex-column justify-content-center min-vh-100 py-4">
+  <main class="container d-flex flex-column justify-center min-vh-100 py-4">
     <BCard
       class="login-card w-100 mx-auto"
       :class="{ 'login-card--loading': loading }"
@@ -57,7 +57,7 @@ onMounted(() => store.check())
       :inert="redirecting"
       style="max-width: 24rem"
     >
-      <h1 class="h4 mb-3">{{ $t('login.title') }}</h1>
+      <h1 class="text-headline-small mb-3">{{ $t('login.title') }}</h1>
 
       <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
       <BAlert
@@ -92,23 +92,23 @@ onMounted(() => store.check())
           {{ $t('login.status.password_change_required') }}
           <a href="/ui/user_portal">{{ $t('login.actions.change_password') }}</a>
         </p>
-        <BButton
-          variant="secondary"
+        <v-btn
+          variant="tonal"
           @click="store.logout()"
         >
           {{ $t('login.actions.logout') }}
-        </BButton>
+        </v-btn>
       </template>
 
       <template v-else-if="signedOut">
-        <BButton
+        <v-btn
           v-if="error === 'unavailable' || error === 'rejected'"
-          variant="link"
+          variant="text"
           class="px-0 mb-3"
           @click="store.check()"
         >
           {{ $t('login.actions.retry') }}
-        </BButton>
+        </v-btn>
         <LoginForm />
       </template>
     </BCard>

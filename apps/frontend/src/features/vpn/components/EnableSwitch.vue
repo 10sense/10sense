@@ -33,7 +33,7 @@ onMounted(() => void props.slice.state.load())
     <p
       v-if="slice.state.error"
       :id="`${id}-error`"
-      class="small text-danger mb-0"
+      class="text-body-small text-error mb-0"
     >
       {{ render(slice.state.error) }}
     </p>

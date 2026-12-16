@@ -25,7 +25,7 @@ const entry = computed(() => details.get(props.name))
     <button
       :id="id"
       type="button"
-      class="btn btn-link p-0 border-0 align-baseline text-body text-start text-break package-name"
+      class="btn btn-link pa-0 border-0 align-baseline text-high-emphasis text-start text-break package-name"
     >
       {{ name }}
     </button>
@@ -41,7 +41,7 @@ const entry = computed(() => details.get(props.name))
     >
       <p
         v-if="entry?.error"
-        class="mb-0 text-danger-emphasis"
+        class="mb-0 text-error"
       >
         {{ render(entry.error) }}
       </p>

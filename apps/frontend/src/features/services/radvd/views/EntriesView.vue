@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
+import { BFormCheckbox } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -49,20 +49,18 @@ useNetworkInterfaceColors(interfaces)
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.router_advertisements.entries.columns.enabled') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.router_advertisements.entries.columns.interface')
-          }}</BTh>
-          <BTh scope="col">{{ $t('services.router_advertisements.entries.columns.mode') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.router_advertisements.entries.columns.min_interval')
-          }}</BTh>
-          <BTh scope="col">{{
-            $t('services.router_advertisements.entries.columns.max_interval')
-          }}</BTh>
+          <th scope="col">{{ $t('services.router_advertisements.entries.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.router_advertisements.entries.columns.interface') }}</th>
+          <th scope="col">{{ $t('services.router_advertisements.entries.columns.mode') }}</th>
+          <th scope="col">
+            {{ $t('services.router_advertisements.entries.columns.min_interval') }}
+          </th>
+          <th scope="col">
+            {{ $t('services.router_advertisements.entries.columns.max_interval') }}
+          </th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
+          <td>
             <BFormCheckbox
               :model-value="row.enabled"
               switch
@@ -72,13 +70,13 @@ useNetworkInterfaceColors(interfaces)
               "
               @update:model-value="toggle.run(row.id, $event === true, row.interfaceName)"
             />
-          </BTd>
-          <BTh scope="row">
+          </td>
+          <th scope="row">
             <RowLink :to="to"><InterfaceBadge :name="row.interfaceName" /></RowLink>
-          </BTh>
-          <BTd>{{ row.mode }}</BTd>
-          <BTd>{{ row.minInterval }}</BTd>
-          <BTd>{{ row.maxInterval }}</BTd>
+          </th>
+          <td>{{ row.mode }}</td>
+          <td>{{ row.minInterval }}</td>
+          <td>{{ row.maxInterval }}</td>
         </template>
       </ListTable>
       <template #add>

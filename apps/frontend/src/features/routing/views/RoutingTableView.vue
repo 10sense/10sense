@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
-import { BButton, BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
+import { BFormCheckbox } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -90,7 +90,7 @@ const routeName = (r: RoutingTableEntry) =>
           <SearchField v-model="search" />
           <label
             for="table-family"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('routing.table.filter.family.title') }}</label
           >
           <OptionSelect
@@ -100,7 +100,7 @@ const routeName = (r: RoutingTableEntry) =>
             small
             @update:model-value="family = $event as RouteTableFamily"
           />
-          <div class="d-flex align-items-center gap-1">
+          <div class="d-flex align-center ga-1">
             <BFormCheckbox
               id="table-resolve"
               v-model="resolve"
@@ -126,26 +126,28 @@ const routeName = (r: RoutingTableEntry) =>
         :loading="store.list.loading"
       >
         <template #cell="{ id, row }">
-          <BTh
+          <th
             v-if="id === 'destination'"
             scope="row"
-            class="fw-normal font-monospace text-break"
+            class="font-weight-regular text-mono text-break"
           >
             {{ row.destination }}
-          </BTh>
-          <BTd v-else-if="id === 'protocol'">{{ row.protocol }}</BTd>
-          <BTd
+          </th>
+          <td v-else-if="id === 'protocol'">{{ row.protocol }}</td>
+          <td
             v-else-if="id === 'gateway'"
-            class="font-monospace text-break"
-            >{{ row.gateway }}</BTd
+            class="text-mono text-break"
           >
-          <BTd
+            {{ row.gateway }}
+          </td>
+          <td
             v-else-if="id === 'flags'"
-            class="font-monospace"
-            >{{ row.flags }}</BTd
+            class="text-mono"
           >
-          <BTd v-else-if="id === 'interface'">{{ row.interfaceName }}</BTd>
-          <BTd v-else>
+            {{ row.flags }}
+          </td>
+          <td v-else-if="id === 'interface'">{{ row.interfaceName }}</td>
+          <td v-else>
             <ConfirmPopover
               v-if="isRemovable(row)"
               :title="$t('routing.table.remove.title', { name: routeName(row) })"
@@ -155,21 +157,21 @@ const routeName = (r: RoutingTableEntry) =>
               @confirm="store.removal.run(row)"
             >
               <template #target="{ triggerAttrs }">
-                <BButton
-                  variant="link"
-                  size="sm"
-                  class="text-danger p-0"
+                <v-btn
+                  variant="text"
+                  size="small"
+                  class="text-error pa-0"
                   :disabled="store.removal.busy"
                   v-bind="triggerAttrs"
                 >
                   {{ $t('common.remove')
-                  }}<span class="visually-hidden">
+                  }}<span class="d-sr-only">
                     {{ $t('routing.table.remove.hidden_suffix', { name: routeName(row) }) }}</span
                   >
-                </BButton>
+                </v-btn>
               </template>
             </ConfirmPopover>
-          </BTd>
+          </td>
         </template>
         <template #empty>
           <EmptyState

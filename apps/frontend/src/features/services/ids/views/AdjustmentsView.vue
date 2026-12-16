@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BFormCheckbox, BLink, BTd, BTh } from 'bootstrap-vue-next'
+import { BFormCheckbox, BLink } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -42,17 +42,13 @@ const tooMany = computed(() => list.rows.length > 100)
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{
-            $t('services.intrusion_detection.adjustments.columns.enabled')
-          }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.adjustments.columns.sid') }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.adjustments.columns.action') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.intrusion_detection.adjustments.columns.message')
-          }}</BTh>
+          <th scope="col">{{ $t('services.intrusion_detection.adjustments.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.adjustments.columns.sid') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.adjustments.columns.action') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.adjustments.columns.message') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
+          <td>
             <BFormCheckbox
               :model-value="row.enabled"
               switch
@@ -60,19 +56,19 @@ const tooMany = computed(() => list.rows.length > 100)
               :aria-label="$t('services.intrusion_detection.adjustments.toggle', { name: row.sid })"
               @update:model-value="toggle.run(row.id, $event === true, row.sid)"
             />
-          </BTd>
-          <BTh scope="row">
+          </td>
+          <th scope="row">
             <RowLink :to="to">{{ row.sid }}</RowLink>
-          </BTh>
-          <BTd>{{ row.action }}</BTd>
-          <BTd>
+          </th>
+          <td>{{ row.action }}</td>
+          <td>
             <template v-if="row.message">{{ row.message }}</template>
             <span
               v-else
-              class="text-body-secondary"
+              class="text-medium-emphasis"
               >{{ $t('services.intrusion_detection.adjustments.not_installed') }}</span
             >
-          </BTd>
+          </td>
         </template>
       </ListTable>
       <Notice

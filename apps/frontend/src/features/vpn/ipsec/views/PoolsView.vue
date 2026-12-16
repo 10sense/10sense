@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -44,20 +43,20 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_pool.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_pool.columns.addrs') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_pool.columns.dns') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_pool.columns.name') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_pool.columns.addrs') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_pool.columns.dns') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="enabledStatus(row.enabled)" />
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.addrs }}</BTd>
-          <BTd>{{ row.dns }}</BTd>
+          </th>
+          <td>{{ row.addrs }}</td>
+          <td>{{ row.dns }}</td>
         </template>
       </ListTable>
       <template #add>

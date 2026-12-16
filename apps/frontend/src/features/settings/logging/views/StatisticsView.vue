@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -33,18 +32,18 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.logging.statistics.columns.source') }}</BTh>
-          <BTh scope="col">{{ $t('settings.logging.statistics.columns.type') }}</BTh>
-          <BTh scope="col">{{ $t('settings.logging.statistics.columns.processed') }}</BTh>
-          <BTh scope="col">{{ $t('settings.logging.statistics.columns.dropped') }}</BTh>
+          <th scope="col">{{ $t('settings.logging.statistics.columns.source') }}</th>
+          <th scope="col">{{ $t('settings.logging.statistics.columns.type') }}</th>
+          <th scope="col">{{ $t('settings.logging.statistics.columns.processed') }}</th>
+          <th scope="col">{{ $t('settings.logging.statistics.columns.dropped') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.source }}</RowLink>
-          </BTh>
-          <BTd>{{ row.type }}</BTd>
-          <BTd><CounterValue :value="row.processed" /></BTd>
-          <BTd><CounterValue :value="row.dropped" /></BTd>
+          </th>
+          <td>{{ row.type }}</td>
+          <td><CounterValue :value="row.processed" /></td>
+          <td><CounterValue :value="row.dropped" /></td>
         </template>
       </ListTable>
       <template #actions>

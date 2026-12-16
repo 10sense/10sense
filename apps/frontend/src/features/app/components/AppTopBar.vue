@@ -38,13 +38,13 @@ async function logout() {
 </script>
 
 <template>
-  <header class="shell-top d-flex align-items-stretch border-bottom">
-    <div class="d-flex align-items-center px-3 border-end fw-semibold shell-name">
+  <header class="shell-top d-flex align-stretch border-b">
+    <div class="d-flex align-center px-3 border-e font-weight-semibold shell-name">
       <AppLogo class="shell-logo" />
     </div>
     <div
       v-if="section"
-      class="d-flex align-items-center gap-2 px-3 border-end shell-section-tab"
+      class="d-flex align-center ga-2 px-3 border-e shell-section-tab"
     >
       <v-icon
         :icon="section.icon"
@@ -52,11 +52,11 @@ async function logout() {
       />
       <span>{{ $t(sectionKey(section.id, 'label')) }}</span>
     </div>
-    <div class="flex-grow-1 d-flex justify-content-center">
+    <div class="flex-grow-1 d-flex justify-center">
       <TopBarInstanceMenu v-if="multiMode" />
       <TopBarIdentity v-else />
     </div>
-    <div class="d-flex align-items-center gap-2 px-3">
+    <div class="d-flex align-center ga-2 px-3">
       <SystemStatusMenu />
       <v-btn
         class="border-0"
@@ -114,7 +114,7 @@ async function logout() {
 <style scoped>
 .shell-top {
   height: var(--shell-top-h);
-  background: var(--bs-tertiary-bg);
+  background: rgb(var(--v-theme-surface-light));
 }
 .shell-name {
   min-width: 10rem;
@@ -124,7 +124,7 @@ async function logout() {
   width: auto;
 }
 .shell-section-tab {
-  color: var(--bs-primary);
-  background: var(--bs-body-bg);
+  color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-surface));
 }
 </style>

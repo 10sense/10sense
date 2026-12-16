@@ -101,11 +101,11 @@ const clock = new Intl.DateTimeFormat(i18next.language, { timeStyle: 'medium' })
         :style="{ left: `${pointed.left}%`, top: `${pointed.top}%` }"
       />
       <div
-        class="tip small border rounded px-2 py-1"
-        :class="pointed.left > 50 ? 'start-0' : 'end-0'"
+        class="tip text-body-small border rounded px-2 py-1"
+        :class="pointed.left > 50 ? 'left-0' : 'right-0'"
       >
-        <div class="fw-semibold">{{ format(pointed.value) }}</div>
-        <div class="text-body-secondary">{{ clock.format(pointed.time) }}</div>
+        <div class="font-weight-semibold">{{ format(pointed.value) }}</div>
+        <div class="text-medium-emphasis">{{ clock.format(pointed.time) }}</div>
       </div>
     </template>
   </div>
@@ -133,7 +133,7 @@ svg {
   position: absolute;
   width: 0.6rem;
   height: 0.6rem;
-  border: 2px solid var(--bs-tertiary-bg);
+  border: 2px solid rgb(var(--v-theme-surface-light));
   border-radius: 50%;
   background: currentColor;
   transform: translate(-50%, -50%);
@@ -144,8 +144,8 @@ svg {
   position: absolute;
   bottom: 100%;
   z-index: 1;
-  color: var(--bs-body-color);
-  background: var(--bs-body-bg);
+  color: rgb(var(--v-theme-on-surface));
+  background: rgb(var(--v-theme-surface));
   white-space: nowrap;
   pointer-events: none;
 }

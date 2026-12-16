@@ -56,7 +56,7 @@ function start() {
       </ConfirmingButton>
       <p
         v-if="!offer.available"
-        class="small text-body-secondary w-100 mb-0"
+        class="text-body-small text-medium-emphasis w-100 mb-0"
       >
         {{ t(`settings.certificates.certificates.reissue.unavailable.${offer.reason}`) }}
       </p>

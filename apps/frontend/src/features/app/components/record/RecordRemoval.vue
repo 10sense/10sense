@@ -25,7 +25,7 @@ defineSlots<{ default?(): unknown }>()
   <DangerZoneSection :aria-labelledby="id">
     <h2
       :id="id"
-      class="fs-6 fw-semibold mb-3"
+      class="text-body-large font-weight-semibold mb-3"
     >
       {{ $t('services.common.danger_zone') }}
     </h2>
@@ -47,7 +47,7 @@ defineSlots<{ default?(): unknown }>()
     </div>
     <p
       v-if="$slots.default"
-      class="small text-body-secondary mt-2 mb-0"
+      class="text-body-small text-medium-emphasis mt-2 mb-0"
     >
       <slot />
     </p>

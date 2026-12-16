@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BButton } from 'bootstrap-vue-next'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -56,13 +55,13 @@ function remove(id: string) {
         monospace
       />
       <div class="mb-3">
-        <BButton
-          variant="outline-secondary"
+        <v-btn
+          variant="outlined"
           :disabled="key.busy"
           @click="generate"
         >
           {{ t('vpn.generate.new_key') }}
-        </BButton>
+        </v-btn>
         <ActionError :action="key" />
       </div>
     </FormCard>

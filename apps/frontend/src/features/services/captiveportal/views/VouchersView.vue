@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BLink, BTd, BTh } from 'bootstrap-vue-next'
+import { BLink } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import SelectableList from '@/features/app/components/selection/SelectableList.vue'
@@ -163,7 +163,7 @@ async function dropExpired() {
           <template v-if="providerOptions.length > 1">
             <label
               for="captive-portal-vouchers-provider"
-              class="visually-hidden"
+              class="d-sr-only"
               >{{ $t('services.captive_portal.vouchers.provider') }}</label
             >
             <OptionSelect
@@ -175,7 +175,7 @@ async function dropExpired() {
           </template>
           <label
             for="captive-portal-vouchers-group"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.captive_portal.vouchers.columns.group') }}</label
           >
           <OptionSelect
@@ -208,26 +208,26 @@ async function dropExpired() {
             v-if="managing"
             #headStart
           >
-            <BTh
+            <th
               scope="col"
               class="select-col"
             >
               <SelectAll :label="$t('services.captive_portal.vouchers.select_all')" />
-            </BTh>
+            </th>
           </template>
           <template
             v-if="managing"
             #rowStart="{ row }"
           >
-            <BTd class="select-col">
+            <td class="select-col">
               <SelectItem
                 v-if="row.state !== 'expired'"
                 :item="row.id"
               />
-            </BTd>
+            </td>
           </template>
           <template #cell="{ id, row, to }">
-            <BTh
+            <th
               v-if="id === 'voucher'"
               scope="row"
             >
@@ -243,16 +243,18 @@ async function dropExpired() {
                 :to="to"
                 >{{ row.id }}</RowLink
               >
-            </BTh>
-            <BTd v-else-if="id === 'group'">{{ row.group }}</BTd>
-            <BTd v-else-if="id === 'valid_from'">{{ time(row.from) }}</BTd>
-            <BTd v-else-if="id === 'valid_to'">{{ time(row.to) }}</BTd>
-            <BTd v-else-if="id === 'expires'">{{
-              row.expires
-                ? formatDateTime(row.expires)
-                : $t('services.captive_portal.vouchers.never')
-            }}</BTd>
-            <BTd v-else><VoucherStateText :state="row.state" /></BTd>
+            </th>
+            <td v-else-if="id === 'group'">{{ row.group }}</td>
+            <td v-else-if="id === 'valid_from'">{{ time(row.from) }}</td>
+            <td v-else-if="id === 'valid_to'">{{ time(row.to) }}</td>
+            <td v-else-if="id === 'expires'">
+              {{
+                row.expires
+                  ? formatDateTime(row.expires)
+                  : $t('services.captive_portal.vouchers.never')
+              }}
+            </td>
+            <td v-else><VoucherStateText :state="row.state" /></td>
           </template>
           <template #empty>
             <EmptyState
@@ -272,7 +274,7 @@ async function dropExpired() {
           <ConfirmingButton
             variant="text"
             size="small"
-            class="p-0 text-danger"
+            class="pa-0 text-error"
             :title="$t('services.captive_portal.vouchers.expire_selected.title')"
             :message="
               $t('services.captive_portal.vouchers.expire_selected.message', {
@@ -323,7 +325,7 @@ async function dropExpired() {
     >
       <h2
         id="captive-portal-vouchers-danger"
-        class="fs-6 fw-semibold mb-3"
+        class="text-body-large font-weight-semibold mb-3"
       >
         {{ $t('services.common.danger_zone') }}
       </h2>

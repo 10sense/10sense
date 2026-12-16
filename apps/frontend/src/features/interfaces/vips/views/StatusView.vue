@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BAlert, BTd, BTh } from 'bootstrap-vue-next'
+import { BAlert } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
@@ -18,7 +18,7 @@ onMounted(() => void list.load())
 function iconOf(row: VipStatus) {
   if (row.status === 'MASTER') return { icon: mdiPlay, class: 'text-success' }
   if (row.status === 'BACKUP') return { icon: mdiPlay, class: 'text-secondary' }
-  if (row.status === 'DISABLED') return { icon: mdiClose, class: 'text-danger' }
+  if (row.status === 'DISABLED') return { icon: mdiClose, class: 'text-error' }
   return { icon: mdiInformation, class: 'text-secondary' }
 }
 </script>
@@ -51,23 +51,23 @@ function iconOf(row: VipStatus) {
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.vhid') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.address') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.status') }}</BTh>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.interface') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.vhid') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.address') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.status') }}</th>
         </template>
         <template #row="{ row }">
-          <BTh scope="row">{{ row.interfaceName }}</BTh>
-          <BTd>{{ row.vhid }}</BTd>
-          <BTd class="text-break">{{ row.address }}</BTd>
-          <BTd>
+          <th scope="row">{{ row.interfaceName }}</th>
+          <td>{{ row.vhid }}</td>
+          <td class="text-break">{{ row.address }}</td>
+          <td>
             <v-icon
               :icon="iconOf(row).icon"
               :class="iconOf(row).class"
               aria-hidden="true"
             />
             {{ row.statusText }}
-          </BTd>
+          </td>
         </template>
       </ListTable>
     </TableContainer>

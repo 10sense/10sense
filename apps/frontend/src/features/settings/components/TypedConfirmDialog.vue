@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useId, watch } from 'vue'
-import { BButton, BForm, BModal, BSpinner } from 'bootstrap-vue-next'
+import { BForm, BModal, BSpinner } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 
 /**
@@ -140,17 +140,18 @@ function confirm() {
       </p>
     </div>
     <template #footer="{ cancel }">
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         :disabled="busy"
         @click="cancel"
       >
         {{ $t('common.cancel') }}
-      </BButton>
-      <BButton
+      </v-btn>
+      <v-btn
         type="submit"
         :form="formId"
-        variant="danger"
+        color="error"
+        variant="flat"
         :disabled="!matches"
         v-bind="confirmAttrs"
       >
@@ -160,7 +161,7 @@ function confirm() {
           :label="$t('common.loading')"
         />
         {{ confirmLabel }}
-      </BButton>
+      </v-btn>
     </template>
   </BModal>
 </template>

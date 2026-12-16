@@ -13,7 +13,7 @@ defineSlots<{ default?(): unknown; tools?(): unknown }>()
 </script>
 
 <template>
-  <div class="d-flex flex-wrap gap-2 mb-2">
+  <div class="d-flex flex-wrap ga-2 mb-2">
     <slot />
     <div
       class="ms-auto"

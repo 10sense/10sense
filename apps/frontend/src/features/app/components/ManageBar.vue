@@ -8,12 +8,12 @@ const emit = defineEmits<{ manage: []; done: [] }>()
 </script>
 
 <template>
-  <div class="manage-bar d-flex align-items-center gap-3 py-2">
+  <div class="manage-bar d-flex align-center ga-3 py-2">
     <v-btn
       v-if="!managing"
       variant="text"
       size="small"
-      class="p-0"
+      class="pa-0"
       @click="emit('manage')"
     >
       {{ $t('common.manage') }}
@@ -26,7 +26,7 @@ const emit = defineEmits<{ manage: []; done: [] }>()
       <v-btn
         variant="text"
         size="small"
-        class="p-0"
+        class="pa-0"
         :class="{ 'ms-3': selectedCount > 0 }"
         @click="emit('done')"
       >
@@ -34,7 +34,7 @@ const emit = defineEmits<{ manage: []; done: [] }>()
       </v-btn>
     </template>
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
       >{{ managing ? $t('app.manage.selected', { count: selectedCount }) : '' }}</span
     >

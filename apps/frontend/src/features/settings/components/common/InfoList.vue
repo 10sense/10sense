@@ -31,7 +31,7 @@ defineSlots<{
       :key="label"
     >
       <dt
-        class="small fw-normal text-body-secondary"
+        class="text-body-small font-weight-regular text-medium-emphasis"
         :class="{ 'opacity-50': faded }"
       >
         {{ label }}
@@ -49,7 +49,7 @@ defineSlots<{
             animation="glow"
             width="40"
             aria-hidden="true"
-          /><span class="visually-hidden">{{ $t('common.loading') }}</span>
+          /><span class="d-sr-only">{{ $t('common.loading') }}</span>
         </template>
         <template v-else>{{ value || '–' }}</template>
       </dd>

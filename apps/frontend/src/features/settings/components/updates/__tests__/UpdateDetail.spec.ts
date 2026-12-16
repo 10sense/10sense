@@ -266,7 +266,7 @@ describe('Updates / Status / update drawer', () => {
     const line = [...drawer().querySelectorAll('[role="status"]')].find((p) =>
       p.textContent?.includes('The firewall is rebooting')
     )!
-    expect(line.classList).toContain('visually-hidden')
+    expect(line.classList).toContain('d-sr-only')
     job.status = 'rebooted'
     await flushPromises()
     await vi.waitFor(() => expect(reboot()?.classList.contains('show') ?? false).toBe(false))
@@ -281,8 +281,8 @@ describe('Updates / Status / update drawer', () => {
     )
     await open()
     expect(drawer().querySelectorAll('.placeholder').length).toBeGreaterThan(0)
-    expect(drawer().querySelector('.spinner-border')).toBeNull()
-    expect(drawer().querySelector('.visually-hidden[role="status"]')?.textContent).toBe('Loading…')
+    expect(drawer().querySelector('.v-progress-circular')).toBeNull()
+    expect(drawer().querySelector('.d-sr-only[role="status"]')?.textContent).toBe('Loading…')
     answer(updates)
     await flushPromises()
     expect(drawer().querySelector('.placeholder')).toBeNull()
@@ -319,7 +319,7 @@ describe('Updates / Status / update drawer', () => {
     await flushPromises()
     const install = button('Update to 26.7.8')!
     expect(install.disabled).toBe(true)
-    expect(install.querySelector('.spinner-border')).toBeNull()
+    expect(install.querySelector('.v-progress-circular')).toBeNull()
     expect(drawer().querySelector('.opacity-50')).toBeNull()
     const output = drawer().querySelector('pre')!
     expect(output.textContent).toContain('Fetching base-26.7.8-amd64.txz: done')
@@ -332,7 +332,7 @@ describe('Updates / Status / update drawer', () => {
     job.status = 'done'
     job.log = 'Your packages are up to date.'
     await flushPromises()
-    expect(drawer().querySelector('section.visually-hidden pre')).not.toBeNull()
+    expect(drawer().querySelector('section.d-sr-only pre')).not.toBeNull()
   })
 
   it('asks first when the update reboots the firewall', async () => {

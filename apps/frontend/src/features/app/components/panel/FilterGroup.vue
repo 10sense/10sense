@@ -9,12 +9,12 @@ const bodyId = useId()
 </script>
 
 <template>
-  <section class="filter-group py-2 border-bottom">
+  <section class="filter-group py-2 border-b">
     <h2 class="filter-title">
       <v-btn
         v-if="props.collapsible"
         variant="text"
-        class="p-0 w-100 d-flex justify-content-between align-items-center text-reset text-decoration-none"
+        class="pa-0 w-100 d-flex justify-space-between align-center text-reset text-decoration-none"
         :aria-expanded="open"
         :aria-controls="bodyId"
         @click="open = !open"

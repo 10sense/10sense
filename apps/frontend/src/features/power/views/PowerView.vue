@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
-import { BButton, BModal } from 'bootstrap-vue-next'
+import { BModal } from 'bootstrap-vue-next'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
 import { mdiPower, mdiRefresh } from '@mdi/js'
@@ -42,12 +42,13 @@ watch(
 </script>
 
 <template>
-  <div class="h-100 d-flex flex-column align-items-center justify-content-center gap-4">
-    <h1 class="visually-hidden">{{ $t('app.sections.power.label') }}</h1>
-    <BButton
-      variant="danger"
-      size="lg"
-      class="power-button d-flex align-items-center justify-content-center gap-2"
+  <div class="h-100 d-flex flex-column align-center justify-center ga-4">
+    <h1 class="d-sr-only">{{ $t('app.sections.power.label') }}</h1>
+    <v-btn
+      color="error"
+      variant="flat"
+      size="large"
+      class="power-button d-flex align-center justify-center ga-2"
       aria-haspopup="dialog"
       @click="ask('halt')"
     >
@@ -56,12 +57,13 @@ watch(
         aria-hidden="true"
       />
       {{ $t('power.halt.button') }}
-    </BButton>
+    </v-btn>
 
-    <BButton
-      variant="danger"
-      size="lg"
-      class="power-button d-flex align-items-center justify-content-center gap-2"
+    <v-btn
+      color="error"
+      variant="flat"
+      size="large"
+      class="power-button d-flex align-center justify-center ga-2"
       aria-haspopup="dialog"
       @click="ask('reboot')"
     >
@@ -70,7 +72,7 @@ watch(
         aria-hidden="true"
       />
       {{ $t('power.reboot.button') }}
-    </BButton>
+    </v-btn>
 
     <!-- bootstrap-vue-next 1.5.0: BModal does not set aria-modal. -->
     <BModal
@@ -101,18 +103,19 @@ watch(
         {{ $t('power.reboot.confirm') }}
       </p>
       <template #footer="{ cancel }">
-        <BButton
-          variant="outline-secondary"
+        <v-btn
+          variant="outlined"
           @click="cancel"
         >
           {{ $t('common.cancel') }}
-        </BButton>
-        <BButton
-          variant="danger"
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="flat"
           @click="confirm('reboot')"
         >
           {{ $t('power.reboot.button') }}
-        </BButton>
+        </v-btn>
       </template>
     </BModal>
     <BModal
@@ -143,18 +146,19 @@ watch(
         {{ $t('power.halt.confirm') }}
       </p>
       <template #footer="{ cancel }">
-        <BButton
-          variant="outline-secondary"
+        <v-btn
+          variant="outlined"
           @click="cancel"
         >
           {{ $t('common.cancel') }}
-        </BButton>
-        <BButton
-          variant="danger"
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="flat"
           @click="confirm('halt')"
         >
           {{ $t('power.halt.button') }}
-        </BButton>
+        </v-btn>
       </template>
     </BModal>
   </div>

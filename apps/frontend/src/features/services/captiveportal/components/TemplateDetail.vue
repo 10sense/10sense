@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BButton, BFormFile } from 'bootstrap-vue-next'
+import { BFormFile } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailForm from '@/features/app/components/DetailForm.vue'
@@ -133,14 +133,14 @@ async function remove() {
           v-if="id"
           class="mb-0"
         >
-          <dt class="small fw-normal text-body-secondary">
+          <dt class="text-body-small font-weight-regular text-medium-emphasis">
             {{ $t('services.captive_portal.templates.columns.used_by') }}
           </dt>
           <dd class="mb-0">
             <template v-if="usedBy.length">{{ formatList(usedBy) }}</template>
             <span
               v-else
-              class="text-body-tertiary"
+              class="text-disabled"
               >–</span
             >
           </dd>
@@ -150,8 +150,8 @@ async function remove() {
       <template v-if="template">
         <ActionError :action="store.download" />
         <div class="mb-3">
-          <BButton
-            variant="secondary"
+          <v-btn
+            variant="tonal"
             :disabled="store.download.busy"
             @click="store.download.run(template.fileid)"
           >
@@ -161,13 +161,13 @@ async function remove() {
               aria-hidden="true"
             />
             {{ $t('services.captive_portal.templates.download') }}
-          </BButton>
+          </v-btn>
         </div>
 
         <DangerZoneSection aria-labelledby="captive-portal-template-danger">
           <h2
             id="captive-portal-template-danger"
-            class="fs-6 fw-semibold mb-3"
+            class="text-body-large font-weight-semibold mb-3"
           >
             {{ $t('services.common.danger_zone') }}
           </h2>

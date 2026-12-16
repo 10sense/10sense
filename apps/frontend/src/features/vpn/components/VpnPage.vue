@@ -56,12 +56,12 @@ function onApply() {
   <div>
     <h1
       ref="heading"
-      class="h5 mb-3"
+      class="text-title-large mb-3"
       tabindex="-1"
     >
       {{ $t(vpnPages[page].titleKey) }}
     </h1>
-    <div class="d-flex flex-wrap align-items-start column-gap-3">
+    <div class="d-flex flex-wrap align-start gc-3">
       <PanelTabs
         :label="$t(vpnPages[page].viewsKey)"
         :tabs="tabs"

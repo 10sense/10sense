@@ -111,7 +111,7 @@ describe('packages tab', () => {
     // The column names are for screen readers only.
     const headers = wrapper.findAll('main th[scope=col]')
     expect(headers.map((th) => th.text())).toEqual(['Name', 'Description', 'Version'])
-    expect(headers.every((th) => th.classes('visually-hidden'))).toBe(true)
+    expect(headers.every((th) => th.classes('d-sr-only'))).toBe(true)
     const rows = wrapper.findAll('main tbody tr').map((tr) => tr.findAll('th, td'))
     expect(rows.map(([name, , version]) => [name!.text(), version!.text()])).toEqual([
       ['base', '26.1'],
@@ -363,13 +363,13 @@ describe('package drawer', () => {
       job.status = 'starting'
       return Promise.resolve(true)
     })
-    // While at work, the button shows "Working…" instead of its label.
+    // While at work, the button shows a spinner and is busy.
     const lock = button('Lock')!
     lock.click()
     await flushPromises()
-    expect(lock.querySelector('.spinner-border')).not.toBeNull()
-    expect(lock.textContent).toContain('Working…')
-    expect(button('Reinstall')!.querySelector('.spinner-border')).toBeNull()
+    expect(lock.querySelector('.v-progress-circular')).not.toBeNull()
+    expect(lock.getAttribute('aria-busy')).toBe('true')
+    expect(button('Reinstall')!.querySelector('.v-progress-circular')).toBeNull()
     expect(button('Reinstall')!.hasAttribute('disabled')).toBe(true)
     expect(drawer().querySelector('.alert')).toBeNull()
     // It stays at work while the list is read again after the job.
@@ -380,11 +380,11 @@ describe('package drawer', () => {
     void useFirmwareInfoStore().reload()
     job.status = 'done'
     await flushPromises()
-    expect(lock.querySelector('.spinner-border')).not.toBeNull()
+    expect(lock.querySelector('.v-progress-circular')).not.toBeNull()
     expect(drawer().querySelector('.alert')).toBeNull()
     again.resolve(fixture)
     await flushPromises()
-    expect(lock.querySelector('.spinner-border')).toBeNull()
+    expect(lock.querySelector('.v-progress-circular')).toBeNull()
     expect(lock.hasAttribute('disabled')).toBe(false)
   })
 
@@ -455,7 +455,7 @@ describe('package drawer', () => {
     await flushPromises()
     await router.push(`${LIST}/edit/kernel`)
     await flushPromises()
-    expect(button('Lock')!.querySelector('.spinner-border')).toBeNull()
+    expect(button('Lock')!.querySelector('.v-progress-circular')).toBeNull()
   })
 
   it('does not act on, or read the license of, a package whose name the firewall would change', async () => {

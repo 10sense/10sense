@@ -3,7 +3,7 @@ import { useUnboundServiceStore } from '../stores/service'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useIntervalFn } from '@vueuse/core'
-import { BFormCheckbox, BTableSimple, BTbody, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
+import { BFormCheckbox } from 'bootstrap-vue-next'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
@@ -135,13 +135,13 @@ const serviceControl = useUnboundServiceStore().control
       >
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.unbound.statistics.time.now') }}
             </dt>
             <dd class="mb-0">{{ formatDateTime(stats.data.now) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.unbound.statistics.time.started') }}
             </dt>
             <dd class="mb-0">
@@ -149,13 +149,13 @@ const serviceControl = useUnboundServiceStore().control
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.unbound.statistics.time.uptime') }}
             </dt>
             <dd class="mb-0">{{ formatDuration(stats.data.uptime) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.unbound.statistics.time.elapsed') }}
             </dt>
             <dd class="mb-0">
@@ -171,7 +171,7 @@ const serviceControl = useUnboundServiceStore().control
     </AsyncStateFeedback>
     <div
       v-if="stats.data"
-      class="d-flex justify-content-end align-items-center gap-3 mb-3"
+      class="d-flex justify-end align-center ga-3 mb-3"
     >
       <BFormCheckbox
         id="unbound-statistics-auto"
@@ -197,21 +197,19 @@ const serviceControl = useUnboundServiceStore().control
         v-if="stats.data"
         class="card card-body mb-3"
       >
-        <h2 class="fs-5 fw-semibold mb-3">{{ $t('services.unbound.statistics.threads.title') }}</h2>
-        <BTableSimple
-          small
-          responsive
-          class="mb-0"
-        >
-          <caption class="visually-hidden">
+        <h2 class="text-title-large font-weight-semibold mb-3">
+          {{ $t('services.unbound.statistics.threads.title') }}
+        </h2>
+        <v-table class="mb-0">
+          <caption class="d-sr-only">
             {{
               $t('services.unbound.statistics.threads.caption')
             }}
           </caption>
-          <BThead>
-            <BTr>
-              <BTh scope="col">{{ $t('services.unbound.statistics.threads.counter') }}</BTh>
-              <BTh
+          <thead>
+            <tr>
+              <th scope="col">{{ $t('services.unbound.statistics.threads.counter') }}</th>
+              <th
                 v-for="column in stats.data.columns"
                 :key="column.id"
                 scope="col"
@@ -222,29 +220,30 @@ const serviceControl = useUnboundServiceStore().control
                     ? $t('services.unbound.statistics.threads.total')
                     : $t('services.unbound.statistics.threads.thread', { number: column.thread })
                 }}
-              </BTh>
-            </BTr>
-          </BThead>
-          <BTbody>
-            <BTr
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
               v-for="counter in counters"
               :key="counter.id"
             >
-              <BTh
+              <th
                 scope="row"
-                class="fw-normal"
-                >{{ counter.label }}</BTh
+                class="font-weight-regular"
               >
-              <BTd
+                {{ counter.label }}
+              </th>
+              <td
                 v-for="column in stats.data.columns"
                 :key="column.id"
-                class="text-end text-nowrap"
+                class="text-end text-no-wrap"
               >
                 {{ counter.value(column.stats) }}
-              </BTd>
-            </BTr>
-          </BTbody>
-        </BTableSimple>
+              </td>
+            </tr>
+          </tbody>
+        </v-table>
       </section>
     </AsyncStateFeedback>
   </ServicePage>

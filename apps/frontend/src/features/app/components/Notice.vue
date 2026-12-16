@@ -62,7 +62,7 @@ const colors = { info: 'info', warning: 'warning', danger: 'error', secondary: u
     </p>
     <div
       v-if="$slots.actions"
-      class="d-flex flex-wrap gap-2 mt-2"
+      class="d-flex flex-wrap ga-2 mt-2"
     >
       <slot name="actions" />
     </div>

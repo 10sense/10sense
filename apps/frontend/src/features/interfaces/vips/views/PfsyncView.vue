@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
@@ -35,21 +34,21 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.vips.pfsync.columns.host_id') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.pfsync.columns.this_node') }}</BTh>
+          <th scope="col">{{ $t('interfaces.vips.pfsync.columns.host_id') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.pfsync.columns.this_node') }}</th>
         </template>
         <template #row="{ row }">
-          <BTh scope="row">{{ row.hostId }}</BTh>
-          <BTd>
+          <th scope="row">{{ row.hostId }}</th>
+          <td>
             <v-icon
               v-if="row.self"
               :icon="mdiCheck"
               aria-hidden="true"
             />
-            <span class="visually-hidden">{{
+            <span class="d-sr-only">{{
               row.self ? $t('interfaces.vips.pfsync.yes') : $t('interfaces.vips.pfsync.no')
             }}</span>
-          </BTd>
+          </td>
         </template>
       </ListTable>
     </TableContainer>

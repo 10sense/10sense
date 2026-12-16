@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BBadge, BButton, BDropdown, BDropdownItem } from 'bootstrap-vue-next'
+import { BBadge, BDropdown, BDropdownItem } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -69,12 +69,12 @@ async function remove(lease: Lease4) {
   >
     <template v-if="lease">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.ip') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -82,7 +82,7 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.interface') }}
             </dt>
             <dd class="mb-0">
@@ -92,13 +92,13 @@ async function remove(lease: Lease4) {
               />
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.mac') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -106,33 +106,33 @@ async function remove(lease: Lease4) {
                 <CopyableLabel>{{ lease.mac }}</CopyableLabel>
                 <div
                   v-if="lease.vendor"
-                  class="small text-body-secondary"
+                  class="text-body-small text-medium-emphasis"
                 >
                   {{ lease.vendor }}
                 </div>
               </template>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.client_id') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.start') }}
             </dt>
             <!-- The full date and time is what is copied. -->
@@ -143,7 +143,7 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.expires') }}
             </dt>
             <dd class="mb-0">
@@ -153,7 +153,7 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.state') }}
             </dt>
             <dd class="mb-0">
@@ -163,13 +163,13 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.type') }}
             </dt>
             <dd class="mb-0">{{ $t(leaseTypeKey(lease.reserved)) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.lifetime') }}
             </dt>
             <dd class="mb-0">
@@ -179,15 +179,15 @@ async function remove(lease: Lease4) {
         </dl>
       </section>
 
-      <div class="d-flex justify-content-end mb-3">
-        <BButton
+      <div class="d-flex justify-end mb-3">
+        <v-btn
           v-if="lease.reserved"
-          variant="outline-secondary"
-          size="sm"
+          variant="outlined"
+          size="small"
           :to="findReservation(lease)"
         >
           {{ $t('services.kea.dhcpv4.leases.find_reservation') }}
-        </BButton>
+        </v-btn>
         <BDropdown
           v-else-if="lease.mac || lease.clientId"
           variant="outline-secondary"
@@ -219,7 +219,7 @@ async function remove(lease: Lease4) {
       <DangerZoneSection aria-labelledby="kea4-lease-danger">
         <h2
           id="kea4-lease-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.common.danger_zone') }}
         </h2>

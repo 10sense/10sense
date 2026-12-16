@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BButton, BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
+import { BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/common/OutputBlock.vue'
@@ -88,7 +88,9 @@ onMounted(() => void info.load())
       class="card card-body mb-3"
       :aria-label="$t('settings.updates.audit.log.title')"
     >
-      <h2 class="fs-6 fw-semibold mb-2">{{ $t('settings.updates.audit.log.title') }}</h2>
+      <h2 class="text-body-large font-weight-semibold mb-2">
+        {{ $t('settings.updates.audit.log.title') }}
+      </h2>
       <Notice
         v-if="log.error"
         variant="danger"
@@ -100,15 +102,15 @@ onMounted(() => void info.load())
         :label="$t('settings.updates.audit.log.title')"
         :text="log.text"
       />
-      <BButton
-        variant="outline-secondary"
-        size="sm"
+      <v-btn
+        variant="outlined"
+        size="small"
         class="align-self-start mt-2"
         :disabled="log.loading || !log.text"
         @click="clearLog"
       >
         {{ $t('settings.updates.audit.log.clear') }}
-      </BButton>
+      </v-btn>
     </section>
   </SettingsPage>
 </template>

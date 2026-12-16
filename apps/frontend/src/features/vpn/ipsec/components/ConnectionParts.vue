@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -31,7 +30,9 @@ watch(
 
 <template>
   <section class="mb-3">
-    <h2 class="fs-6 fw-semibold mb-2">{{ $t('vpn.ipsec_local.part_title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-2">
+      {{ $t('vpn.ipsec_local.part_title') }}
+    </h2>
     <LoadErrorAlert
       v-if="locals.list.error"
       :message="render(locals.list.error)"
@@ -48,20 +49,20 @@ watch(
         :loading="locals.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_local.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_local.columns.round') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_local.columns.auth') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_local.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_local.columns.round') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_local.columns.auth') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="enabledStatus(row.enabled)" />
             <RowLink :to="to">{{ row.description || row.auth }}</RowLink>
-          </BTh>
-          <BTd>{{ row.round }}</BTd>
-          <BTd>{{ row.auth }}</BTd>
+          </th>
+          <td>{{ row.round }}</td>
+          <td>{{ row.auth }}</td>
         </template>
       </ListTable>
       <template #add>
@@ -73,7 +74,9 @@ watch(
   </section>
 
   <section class="mb-3">
-    <h2 class="fs-6 fw-semibold mb-2">{{ $t('vpn.ipsec_remote.part_title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-2">
+      {{ $t('vpn.ipsec_remote.part_title') }}
+    </h2>
     <LoadErrorAlert
       v-if="remotes.list.error"
       :message="render(remotes.list.error)"
@@ -90,20 +93,20 @@ watch(
         :loading="remotes.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_remote.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_remote.columns.round') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_remote.columns.auth') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_remote.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_remote.columns.round') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_remote.columns.auth') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="enabledStatus(row.enabled)" />
             <RowLink :to="to">{{ row.description || row.auth }}</RowLink>
-          </BTh>
-          <BTd>{{ row.round }}</BTd>
-          <BTd>{{ row.auth }}</BTd>
+          </th>
+          <td>{{ row.round }}</td>
+          <td>{{ row.auth }}</td>
         </template>
       </ListTable>
       <template #add>
@@ -115,7 +118,9 @@ watch(
   </section>
 
   <section class="mb-3">
-    <h2 class="fs-6 fw-semibold mb-2">{{ $t('vpn.ipsec_child.part_title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-2">
+      {{ $t('vpn.ipsec_child.part_title') }}
+    </h2>
     <LoadErrorAlert
       v-if="children.list.error"
       :message="render(children.list.error)"
@@ -132,20 +137,20 @@ watch(
         :loading="children.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_child.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_child.columns.local_ts') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_child.columns.remote_ts') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_child.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_child.columns.local_ts') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_child.columns.remote_ts') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="enabledStatus(row.enabled)" />
             <RowLink :to="to">{{ row.description || row.id }}</RowLink>
-          </BTh>
-          <BTd>{{ row.localTs }}</BTd>
-          <BTd>{{ row.remoteTs }}</BTd>
+          </th>
+          <td>{{ row.localTs }}</td>
+          <td>{{ row.remoteTs }}</td>
         </template>
       </ListTable>
       <template #add>

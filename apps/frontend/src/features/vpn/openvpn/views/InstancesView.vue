@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -41,22 +40,22 @@ const status = (instance: Instance) =>
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.openvpn_instance.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.openvpn_instance.columns.role') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.openvpn_instance.columns.proto') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.openvpn_instance.columns.port') }}</BTh>
+          <th scope="col">{{ $t('vpn.openvpn_instance.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.openvpn_instance.columns.role') }}</th>
+          <th scope="col">{{ $t('vpn.openvpn_instance.columns.proto') }}</th>
+          <th scope="col">{{ $t('vpn.openvpn_instance.columns.port') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="status(row)" />
             <RowLink :to="to">{{ row.description || row.id }}</RowLink>
-          </BTh>
-          <BTd>{{ row.roleLabel }}</BTd>
-          <BTd>{{ row.proto }}</BTd>
-          <BTd>{{ row.port }}</BTd>
+          </th>
+          <td>{{ row.roleLabel }}</td>
+          <td>{{ row.proto }}</td>
+          <td>{{ row.port }}</td>
         </template>
       </ListTable>
       <template #add>

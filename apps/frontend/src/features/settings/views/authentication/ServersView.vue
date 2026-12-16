@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BTh, BButton } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
@@ -15,10 +14,11 @@ import { mdiPlus } from '@mdi/js'
     no-api
   >
     <template #actions>
-      <BButton
+      <v-btn
         :to="`${settingsPaths.authenticationServers}/create`"
-        variant="outline-primary"
-        size="sm"
+        color="primary"
+        variant="outlined"
+        size="small"
       >
         <v-icon
           :icon="mdiPlus"
@@ -26,7 +26,7 @@ import { mdiPlus } from '@mdi/js'
           aria-hidden="true"
         />
         {{ $t('settings.authentication.servers.add') }}
-      </BButton>
+      </v-btn>
     </template>
     <ListTable
       :caption="$t('settings.authentication.servers.caption')"
@@ -35,9 +35,9 @@ import { mdiPlus } from '@mdi/js'
       :empty-text="$t('settings.authentication.servers.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.authentication.servers.columns.name') }}</BTh>
-        <BTh scope="col">{{ $t('settings.authentication.servers.columns.type') }}</BTh>
-        <BTh scope="col">{{ $t('settings.authentication.servers.columns.host') }}</BTh>
+        <th scope="col">{{ $t('settings.authentication.servers.columns.name') }}</th>
+        <th scope="col">{{ $t('settings.authentication.servers.columns.type') }}</th>
+        <th scope="col">{{ $t('settings.authentication.servers.columns.host') }}</th>
       </template>
     </ListTable>
   </SettingsPage>

@@ -50,10 +50,12 @@ function save() {
       @submit.prevent="save"
     >
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">{{ ruleset.description }}</h2>
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
+          {{ ruleset.description }}
+        </h2>
         <dl class="facts">
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.rulesets.fields.filename.label') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -61,7 +63,7 @@ function save() {
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.rulesets.fields.documentation_url.label') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -74,13 +76,13 @@ function save() {
               >
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.rulesets.columns.updated') }}
             </dt>
             <dd class="mb-0">

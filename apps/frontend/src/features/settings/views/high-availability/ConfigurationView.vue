@@ -26,7 +26,7 @@ onMounted(() => void store.settings.load())
       id-prefix="hasync"
       :field-label="text.label"
     >
-      <template #default="{ form, options, errors }">
+      <template #default="{ form, options }">
         <SettingsCard :title="$t('settings.high_availability.configuration.sections.state_sync')">
           <SelectField
             id="hasync-pfsyncinterface"
@@ -34,7 +34,7 @@ onMounted(() => void store.settings.load())
             :label="text.label('pfsyncinterface')"
             :options="options.interfaces"
             :help="text.help('pfsyncinterface')"
-            :error="errors.pfsyncinterface"
+            name="pfsyncinterface"
           />
           <TextField
             id="hasync-pfsyncpeerip"
@@ -42,28 +42,28 @@ onMounted(() => void store.settings.load())
             :label="text.label('pfsyncpeerip')"
             :placeholder="text.placeholder('pfsyncpeerip')"
             :help="text.help('pfsyncpeerip')"
-            :error="errors.pfsyncpeerip"
+            name="pfsyncpeerip"
           />
           <CheckField
             id="hasync-disablepreempt"
             v-model="form.disablepreempt"
             :label="text.label('disablepreempt')"
             :help="text.help('disablepreempt')"
-            :error="errors.disablepreempt"
+            name="disablepreempt"
           />
           <CheckField
             id="hasync-disconnectppps"
             v-model="form.disconnectppps"
             :label="text.label('disconnectppps')"
             :help="text.help('disconnectppps')"
-            :error="errors.disconnectppps"
+            name="disconnectppps"
           />
           <CheckField
             id="hasync-pfsyncdefer"
             v-model="form.pfsyncdefer"
             :label="text.label('pfsyncdefer')"
             :help="text.help('pfsyncdefer')"
-            :error="errors.pfsyncdefer"
+            name="pfsyncdefer"
           />
         </SettingsCard>
         <SettingsCard :title="$t('settings.high_availability.configuration.sections.config_sync')">
@@ -72,14 +72,14 @@ onMounted(() => void store.settings.load())
             v-model="form.synchronizetoip"
             :label="text.label('synchronizetoip')"
             :help="text.help('synchronizetoip')"
-            :error="errors.synchronizetoip"
+            name="synchronizetoip"
           />
           <TextField
             id="hasync-username"
             v-model="form.username"
             :label="text.label('username')"
             :help="text.help('username')"
-            :error="errors.username"
+            name="username"
           />
           <TextField
             id="hasync-password"
@@ -88,14 +88,14 @@ onMounted(() => void store.settings.load())
             :label="text.label('password')"
             :placeholder="text.placeholder('password')"
             :help="text.help('password')"
-            :error="errors.password"
+            name="password"
           />
           <CheckField
             id="hasync-verifypeer"
             v-model="form.verifypeer"
             :label="text.label('verifypeer')"
             :help="text.help('verifypeer')"
-            :error="errors.verifypeer"
+            name="verifypeer"
           />
           <MultiSelectField
             id="hasync-syncitems"
@@ -103,7 +103,7 @@ onMounted(() => void store.settings.load())
             :label="text.label('syncitems')"
             :options="options.services"
             :help="text.help('syncitems')"
-            :error="errors.syncitems"
+            name="syncitems"
           />
         </SettingsCard>
       </template>

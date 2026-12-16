@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -53,29 +52,29 @@ const rows = computed(() => {
         header-hidden
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.status.columns.service') }}</BTh>
-          <BTh scope="col">{{ $t('services.status.columns.description') }}</BTh>
-          <BTh scope="col"
-            ><span class="visually-hidden">{{ $t('services.status.columns.actions') }}</span></BTh
-          >
+          <th scope="col">{{ $t('services.status.columns.service') }}</th>
+          <th scope="col">{{ $t('services.status.columns.description') }}</th>
+          <th scope="col">
+            <span class="d-sr-only">{{ $t('services.status.columns.actions') }}</span>
+          </th>
         </template>
         <template #row="{ row }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="serviceStatus(row)" />
             {{ row.name }}
-          </BTh>
-          <BTd>{{ row.description }}</BTd>
-          <BTd class="text-end">
+          </th>
+          <td>{{ row.description }}</td>
+          <td class="text-end">
             <ServiceControls
-              class="justify-content-end"
+              class="justify-end"
               :control="controlOf(row)"
               :locked="row.locked"
               :name="row.description || row.name"
             />
-          </BTd>
+          </td>
         </template>
         <template #empty>
           <EmptyState :text="$t('services.common.no_matches')" />

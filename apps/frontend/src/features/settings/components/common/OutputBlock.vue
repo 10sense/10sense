@@ -56,7 +56,7 @@ onUpdated(() => {
   <!-- A <pre> may not have a name without a role. Whitespace in it is text. -->
   <pre
     ref="block"
-    class="output-block small bg-body-tertiary border rounded p-2 mb-3"
+    class="output-block text-body-small bg-surface-light border rounded pa-2 mb-3"
     :class="{ 'output-wrap': wrap }"
     role="region"
     tabindex="0"

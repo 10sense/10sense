@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowCard from '@/features/app/components/table/RowCard.vue'
@@ -74,14 +73,14 @@ const card = useRowCard(
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.wireguard_peer.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_peer.columns.servers') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_peer.columns.tunneladdress') }}</BTh>
+          <th scope="col">{{ $t('vpn.wireguard_peer.columns.name') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_peer.columns.servers') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_peer.columns.tunneladdress') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="status(row)" />
             <RowLink
@@ -92,25 +91,25 @@ const card = useRowCard(
             </RowLink>
             <span
               v-if="row.keyStored"
-              class="ms-2 text-body-secondary"
+              class="ms-2 text-medium-emphasis"
               :title="$t('vpn.record_list.key_stored')"
             >
               <v-icon
                 :icon="mdiKey"
                 aria-hidden="true"
               />
-              <span class="visually-hidden">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
+              <span class="d-sr-only">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
             </span>
-          </BTh>
-          <BTd>{{ row.instanceNames }}</BTd>
-          <BTd>
+          </th>
+          <td>{{ row.instanceNames }}</td>
+          <td>
             <div
               v-for="address in row.allowedIps"
               :key="address"
             >
               {{ address }}
             </div>
-          </BTd>
+          </td>
         </template>
       </ListTable>
       <template #add>
@@ -123,14 +122,14 @@ const card = useRowCard(
       v-slot="{ row }"
       :card="card"
     >
-      <p class="fw-semibold mb-0">{{ row.name }}</p>
+      <p class="font-weight-semibold mb-0">{{ row.name }}</p>
       <hr class="my-2" />
       <dl class="row g-1 mb-0">
         <template
           v-for="[label, values] in details(row)"
           :key="label"
         >
-          <dt class="col-5 fw-normal text-body-secondary">{{ label }}</dt>
+          <dt class="col-5 font-weight-regular text-medium-emphasis">{{ label }}</dt>
           <dd class="col-7 mb-0 text-break">
             <div
               v-for="(value, i) in values.length > 0 ? values : ['–']"

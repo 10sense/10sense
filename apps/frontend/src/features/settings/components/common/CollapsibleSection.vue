@@ -13,10 +13,10 @@ const id = useId()
 
 <template>
   <section class="mb-2">
-    <h3 class="fs-6 mb-0">
+    <h3 class="text-body-large mb-0">
       <button
         type="button"
-        class="btn btn-link p-0 py-1 fw-semibold text-body text-decoration-none d-inline-flex align-items-center gap-2"
+        class="btn btn-link pa-0 py-1 font-weight-semibold text-high-emphasis text-decoration-none d-inline-flex align-center ga-2"
         :aria-expanded="open"
         :aria-controls="id"
         @click="open = !open"

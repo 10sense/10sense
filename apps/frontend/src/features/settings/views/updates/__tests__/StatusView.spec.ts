@@ -73,7 +73,7 @@ describe('Updates / Status', () => {
       'Mirror',
     ])
     expect(wrapper.findAll('.settings-card dd .placeholder')).toHaveLength(2)
-    expect(wrapper.find('.settings-card .spinner-border').exists()).toBe(false)
+    expect(wrapper.find('.settings-card .v-progress-circular').exists()).toBe(false)
     expect(wrapper.find('.settings-card [role="status"] .v-alert').exists()).toBe(false)
   })
 
@@ -130,10 +130,10 @@ describe('Updates / Status', () => {
       '25.7.11',
       '25.7.x',
     ])
-    expect(rows[0]!.classes()).toContain('fw-bold')
-    expect(rows[0]!.get('th').classes()).not.toContain('fw-normal')
+    expect(rows[0]!.classes()).toContain('font-weight-bold')
+    expect(rows[0]!.get('th').classes()).not.toContain('font-weight-regular')
     expect(rows.slice(1).map((tr) => tr.classes('opacity-50'))).toEqual([true, true])
-    expect(rows[1]!.get('th').classes()).toContain('fw-normal')
+    expect(rows[1]!.get('th').classes()).toContain('font-weight-regular')
   })
 
   it('leaves newer releases as they are, and finds the release of a patch', async () => {
@@ -141,11 +141,11 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     const rows = wrapper.findAll('tbody tr')
     expect(rows.map((tr) => tr.classes())).toEqual([
-      expect.not.arrayContaining(['fw-bold', 'opacity-50']),
-      expect.arrayContaining(['fw-bold']),
+      expect.not.arrayContaining(['font-weight-bold', 'opacity-50']),
+      expect.arrayContaining(['font-weight-bold']),
       expect.arrayContaining(['opacity-50']),
     ])
-    expect(rows[0]!.get('th').classes()).toContain('fw-normal')
+    expect(rows[0]!.get('th').classes()).toContain('font-weight-regular')
     expect(rows[1]!.get('th').text()).toBe('25.7.11 (installed)')
   })
 
@@ -204,15 +204,15 @@ describe('Updates / Status', () => {
         job.status = 'running'
         return true
       })
-      // While loading, the button shows "Loading…" instead of its label.
+      // While loading, the button shows a spinner and is busy.
       const button = checkButton(wrapper)
       await button.trigger('click')
       await flushPromises()
-      expect(button.find('.spinner-border').exists()).toBe(true)
-      expect(button.text()).toContain('Checking for updates…')
+      expect(button.find('.v-progress-circular').exists()).toBe(true)
+      expect(button.attributes('aria-busy')).toBe('true')
       job.status = 'done'
       await flushPromises()
-      expect(button.find('.spinner-border').exists()).toBe(false)
+      expect(button.find('.v-progress-circular').exists()).toBe(false)
       expect(button.attributes('disabled')).toBeUndefined()
     })
 
@@ -221,13 +221,13 @@ describe('Updates / Status', () => {
       vi.spyOn(job, 'start').mockResolvedValue(false)
       await checkButton(wrapper).trigger('click')
       await flushPromises()
-      expect(checkButton(wrapper).find('.spinner-border').exists()).toBe(false)
+      expect(checkButton(wrapper).find('.v-progress-circular').exists()).toBe(false)
     })
   })
 
   describe('what the check found to install', () => {
     const showButton = (wrapper: Wrapper, label: string) =>
-      wrapper.findAll('a.btn').find((a) => a.text() === label)
+      wrapper.findAll('a.v-btn').find((a) => a.text() === label)
 
     it('shows Update available as a button alone, linked to the drawer of the update', async () => {
       answers['/core/firmware/status'] = updates
@@ -277,7 +277,7 @@ describe('Updates / Status', () => {
       }
       const { wrapper } = await mountView()
       expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
-      expect(wrapper.find('.settings-card a.btn').exists()).toBe(false)
+      expect(wrapper.find('.settings-card a.v-btn').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('no updates')
     })
 
@@ -303,7 +303,7 @@ describe('Updates / Status', () => {
       expect(dd.text()).toContain('OPNsense (HTTPS, Amsterdam, NL)')
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
       expect(dd.get('.status-dot').classes()).toContain('status-success')
-      expect(dd.get('.visually-hidden').text()).toContain('Reachable')
+      expect(dd.get('.d-sr-only').text()).toContain('Reachable')
     })
 
     it('shows a mirror that the check could not reach in red, and the URL alone without a name', async () => {
@@ -448,7 +448,7 @@ describe('Updates / Status', () => {
       await flushPromises()
       expect(wrapper.vm.$router.currentRoute.value.path).toBe('/settings/updates/status/update')
       // The button stays.
-      expect(wrapper.findAll('a.btn').map((a) => a.text())).toContain('Update available')
+      expect(wrapper.findAll('a.v-btn').map((a) => a.text())).toContain('Update available')
     })
 
     it('opens nothing when a check finds no update', async () => {
@@ -481,7 +481,7 @@ describe('Updates / Status', () => {
         job.status = 'running'
         job.log = 'Fetching base-26.7.8-amd64.txz: done'
         await flushPromises()
-        expect(wrapper.get('.job-column').classes()).toContain('visually-hidden')
+        expect(wrapper.get('.job-column').classes()).toContain('d-sr-only')
       }
     })
 
@@ -491,7 +491,7 @@ describe('Updates / Status', () => {
       job.status = 'running'
       job.log = 'Fetching base-26.7.8-amd64.txz: done'
       await flushPromises()
-      expect(wrapper.get('.job-column').classes()).not.toContain('visually-hidden')
+      expect(wrapper.get('.job-column').classes()).not.toContain('d-sr-only')
     })
 
     it('hides the output of a check that went well, and keeps that of a failed one', async () => {
@@ -501,14 +501,14 @@ describe('Updates / Status', () => {
       job.status = 'running'
       job.log = 'Your packages are up to date.'
       await flushPromises()
-      expect(panel().classes()).not.toContain('visually-hidden')
+      expect(panel().classes()).not.toContain('d-sr-only')
       job.status = 'done'
       await flushPromises()
-      expect(panel().classes()).toContain('visually-hidden')
+      expect(panel().classes()).toContain('d-sr-only')
       job.status = 'failed'
       job.error = [msg('settings.updates.job.errors.start')]
       await flushPromises()
-      expect(panel().classes()).not.toContain('visually-hidden')
+      expect(panel().classes()).not.toContain('d-sr-only')
     })
   })
 

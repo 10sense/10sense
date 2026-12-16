@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BButton, BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
+import { BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
@@ -124,14 +124,14 @@ function remove(id: string) {
           :required="required('name')"
           :placeholder="required('name') ? t('app.form.required_placeholder') : undefined"
           :help="id ? text.hint('name') : text.help('name')"
-          :error="errors.name"
+          name="name"
         />
         <TextField
           id="group-description"
           v-model="draft.descr"
           :label="text.label('descr')"
           :help="text.help('descr')"
-          :error="errors.descr"
+          name="descr"
         />
         <SelectField
           id="group-trigger"
@@ -140,7 +140,7 @@ function remove(id: string) {
           :help="text.help('trigger')"
           :options="editor.detail.options.trigger"
           :required="required('trigger')"
-          :error="errors.trigger"
+          name="trigger"
         />
         <SelectField
           id="group-poolopts"
@@ -148,18 +148,18 @@ function remove(id: string) {
           :label="text.label('poolopts')"
           :help="text.help('poolopts')"
           :options="editor.detail.options.poolopts"
-          :error="errors.poolopts"
+          name="poolopts"
         />
       </FormCard>
 
       <FormCard :title="text.section('tiers')">
-        <p class="text-body-secondary small mb-2">
+        <p class="text-medium-emphasis text-body-small mb-2">
           {{ $t('routing.gateway_groups.tiers.first_used') }}
         </p>
         <p
           v-if="errors.tiers"
           id="group-tiers-error"
-          class="text-danger small"
+          class="text-error text-body-small"
         >
           {{ errors.tiers }}
         </p>
@@ -176,23 +176,23 @@ function remove(id: string) {
             :aria-labelledby="`group-tier-${i + 1}`"
             :aria-describedby="errors.tiers ? 'group-tiers-error' : undefined"
           >
-            <div class="d-flex align-items-baseline justify-content-between gap-2 mb-1">
+            <div class="d-flex align-baseline justify-space-between ga-2 mb-1">
               <h3
                 :id="`group-tier-${i + 1}`"
-                class="small fw-semibold text-body-secondary mb-0"
+                class="text-body-small font-weight-semibold text-medium-emphasis mb-0"
               >
                 {{ $t('routing.gateway_groups.tiers.tier', { number: i + 1 }) }}
               </h3>
-              <BButton
+              <v-btn
                 v-if="draft.tiers.length > 1"
-                variant="link"
-                size="sm"
-                class="text-danger p-0"
+                variant="text"
+                size="small"
+                class="text-error pa-0"
                 :aria-label="$t('routing.gateway_groups.tiers.remove_tier', { number: i + 1 })"
                 @click="removeTier(i)"
               >
                 {{ $t('common.remove') }}
-              </BButton>
+              </v-btn>
             </div>
             <ul
               v-if="members.length"
@@ -201,13 +201,13 @@ function remove(id: string) {
               <li
                 v-for="name in members"
                 :key="name"
-                class="d-flex align-items-center justify-content-between gap-2"
+                class="d-flex align-center justify-space-between ga-2"
               >
                 <span><StatusDot :status="gatewayStatus(name)" />{{ name }}</span>
-                <BButton
-                  variant="link"
-                  size="sm"
-                  class="text-body-secondary"
+                <v-btn
+                  variant="text"
+                  size="small"
+                  class="text-medium-emphasis"
                   :aria-label="
                     $t('routing.gateway_groups.tiers.remove_member', { name, number: i + 1 })
                   "
@@ -217,7 +217,7 @@ function remove(id: string) {
                     :icon="mdiClose"
                     aria-hidden="true"
                   />
-                </BButton>
+                </v-btn>
               </li>
             </ul>
             <div>
@@ -241,9 +241,10 @@ function remove(id: string) {
           </div>
         </template>
         <hr class="my-3" />
-        <BButton
-          variant="outline-primary"
-          size="sm"
+        <v-btn
+          color="primary"
+          variant="outlined"
+          size="small"
           class="align-self-start"
           :disabled="!canAddTier"
           @click="addTier"
@@ -254,7 +255,7 @@ function remove(id: string) {
             aria-hidden="true"
           />
           {{ $t('routing.gateway_groups.tiers.add_tier') }}
-        </BButton>
+        </v-btn>
       </FormCard>
 
       <RecordRemoval

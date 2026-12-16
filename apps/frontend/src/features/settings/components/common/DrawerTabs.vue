@@ -41,10 +41,10 @@ const panelId = (tab: string) => `${props.idPrefix}-tab-${tab}`
         <template v-if="invalid?.includes(tab.id)">
           <v-icon
             :icon="mdiAlertCircle"
-            class="text-danger"
+            class="text-error"
             aria-hidden="true"
           />
-          <span class="visually-hidden">{{ $t('app.form.invalid_tab') }}</span>
+          <span class="d-sr-only">{{ $t('app.form.invalid_tab') }}</span>
         </template>
       </template>
       <slot :name="tab.id" />

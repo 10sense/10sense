@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -45,30 +44,30 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
         :loading="store.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.captive_portal.templates.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.templates.columns.used_by') }}</BTh>
-          <BTh scope="col">
-            <span class="visually-hidden">{{
+          <th scope="col">{{ $t('services.captive_portal.templates.columns.name') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.templates.columns.used_by') }}</th>
+          <th scope="col">
+            <span class="d-sr-only">{{
               $t('services.captive_portal.templates.columns.actions')
             }}</span>
-          </BTh>
+          </th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <template v-if="usedBy(row.id).length">{{ formatList(usedBy(row.id)) }}</template>
             <span
               v-else
-              class="text-body-tertiary"
+              class="text-disabled"
               >–</span
             >
-          </BTd>
-          <BTd class="text-end">
-            <BButton
-              variant="outline-secondary"
-              size="sm"
+          </td>
+          <td class="text-end">
+            <v-btn
+              variant="outlined"
+              size="small"
               :title="$t('services.captive_portal.templates.download_named', { name: row.name })"
               :aria-label="
                 $t('services.captive_portal.templates.download_named', { name: row.name })
@@ -80,8 +79,8 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
                 :icon="mdiDownload"
                 aria-hidden="true"
               />
-            </BButton>
-          </BTd>
+            </v-btn>
+          </td>
         </template>
       </ListTable>
       <ActionError :action="store.download" />

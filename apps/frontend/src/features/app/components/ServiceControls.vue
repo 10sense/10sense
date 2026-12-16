@@ -25,7 +25,7 @@ const busy = computed(() => props.control.busy !== null)
        read-only (and aria-disabled), as Vuetify greys out a disabled flat button. -->
   <div
     v-if="running || stopped"
-    class="d-flex gap-2"
+    class="d-flex ga-2"
     role="group"
     :aria-label="
       name ? $t('app.service_control.label_named', { name }) : $t('app.service_control.label')

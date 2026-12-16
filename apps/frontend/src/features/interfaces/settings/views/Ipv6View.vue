@@ -69,6 +69,6 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, '
 
 /* A number of seconds: five characters wide, plus the input's padding and border. */
 .form-width :deep(#interface-settings-dhcp6_ratimeout) {
-  width: calc(5ch + 2 * var(--bs-border-width) + 1.5rem);
+  width: calc(5ch + 2 * 1px + 1.5rem);
 }
 </style>

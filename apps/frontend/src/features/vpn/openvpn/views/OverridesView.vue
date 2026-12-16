@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -41,20 +40,20 @@ const status = (override: Override) =>
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.openvpn_override.columns.common_name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.openvpn_override.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.openvpn_override.columns.tunnel_network') }}</BTh>
+          <th scope="col">{{ $t('vpn.openvpn_override.columns.common_name') }}</th>
+          <th scope="col">{{ $t('vpn.openvpn_override.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.openvpn_override.columns.tunnel_network') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="status(row)" />
             <RowLink :to="to">{{ row.commonName }}</RowLink>
-          </BTh>
-          <BTd>{{ row.description }}</BTd>
-          <BTd>{{ row.tunnelNetwork }}</BTd>
+          </th>
+          <td>{{ row.description }}</td>
+          <td>{{ row.tunnelNetwork }}</td>
         </template>
       </ListTable>
       <template #add>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -43,33 +42,33 @@ const to = (entry: WireguardEntry) =>
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.status.wireguard.fields.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.wireguard.fields.device') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.wireguard.fields.age') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.wireguard.fields.endpoint') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.wireguard.fields.sent') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.wireguard.fields.received') }}</BTh>
+          <th scope="col">{{ $t('vpn.status.wireguard.fields.name') }}</th>
+          <th scope="col">{{ $t('vpn.status.wireguard.fields.device') }}</th>
+          <th scope="col">{{ $t('vpn.status.wireguard.fields.age') }}</th>
+          <th scope="col">{{ $t('vpn.status.wireguard.fields.endpoint') }}</th>
+          <th scope="col">{{ $t('vpn.status.wireguard.fields.sent') }}</th>
+          <th scope="col">{{ $t('vpn.status.wireguard.fields.received') }}</th>
         </template>
         <template #row="{ row, to: link }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
-            :class="{ 'ps-4 fw-normal': row.kind === 'peer' }"
+            class="text-no-wrap"
+            :class="{ 'ps-4 font-weight-regular': row.kind === 'peer' }"
           >
             <StatusDot :status="row.status" />
             <RowLink :to="link">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.device }}</BTd>
-          <BTd>
+          </th>
+          <td>{{ row.device }}</td>
+          <td>
             <template v-if="row.kind === 'instance'">–</template>
             <template v-else-if="row.handshake === null">{{
               $t('vpn.status.wireguard.never')
             }}</template>
             <template v-else>{{ formatDateTime(row.handshake) }}</template>
-          </BTd>
-          <BTd class="font-monospace">{{ row.endpoint || '–' }}</BTd>
-          <BTd>{{ bytes(row.sent) }}</BTd>
-          <BTd>{{ bytes(row.received) }}</BTd>
+          </td>
+          <td class="text-mono">{{ row.endpoint || '–' }}</td>
+          <td>{{ bytes(row.sent) }}</td>
+          <td>{{ bytes(row.received) }}</td>
         </template>
       </ListTable>
     </TableContainer>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BBadge, BButton } from 'bootstrap-vue-next'
+import { BBadge } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -56,7 +56,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
   >
     <template v-if="session">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel v-if="session.isClient && session.commonName">{{
             session.commonName
           }}</CopyableLabel>
@@ -124,25 +124,23 @@ async function run(session: OpenvpnSession, action: SessionAction) {
       <ActionError :action="store.act" />
       <div
         v-if="offers('start') || offers('restart')"
-        class="d-flex gap-2 mb-3"
+        class="d-flex ga-2 mb-3"
       >
-        <BButton
+        <v-btn
           v-if="offers('start')"
-          variant="secondary"
+          variant="tonal"
           :disabled="store.act.busy"
           :loading="running('start')"
-          :loading-text="$t('common.loading')"
           @click="run(session, 'start')"
-          >{{ $t('vpn.status.actions.start') }}</BButton
+          >{{ $t('vpn.status.actions.start') }}</v-btn
         >
-        <BButton
+        <v-btn
           v-if="offers('restart')"
-          variant="secondary"
+          variant="tonal"
           :disabled="store.act.busy"
           :loading="running('restart')"
-          :loading-text="$t('common.loading')"
           @click="run(session, 'restart')"
-          >{{ $t('vpn.status.actions.restart') }}</BButton
+          >{{ $t('vpn.status.actions.restart') }}</v-btn
         >
       </div>
 
@@ -152,7 +150,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
       >
         <h2
           id="vpn-status-openvpn-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('vpn.status.danger_zone') }}
         </h2>

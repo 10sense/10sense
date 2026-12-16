@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BButton } from 'bootstrap-vue-next'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -257,13 +256,13 @@ function remove(id: string) {
           monospace
         />
         <div class="mb-3">
-          <BButton
-            variant="outline-secondary"
+          <v-btn
+            variant="outlined"
             :disabled="authToken.busy"
             @click="generateToken"
           >
             {{ t('vpn.generate.new_auth_token') }}
-          </BButton>
+          </v-btn>
           <ActionError :action="authToken" />
         </div>
       </template>

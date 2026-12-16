@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -30,18 +29,18 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.scheduled_tasks.columns.command') }}</BTh>
-          <BTh scope="col">{{ $t('settings.scheduled_tasks.columns.minutes') }}</BTh>
-          <BTh scope="col">{{ $t('settings.scheduled_tasks.columns.hours') }}</BTh>
-          <BTh scope="col">{{ $t('settings.scheduled_tasks.columns.description') }}</BTh>
+          <th scope="col">{{ $t('settings.scheduled_tasks.columns.command') }}</th>
+          <th scope="col">{{ $t('settings.scheduled_tasks.columns.minutes') }}</th>
+          <th scope="col">{{ $t('settings.scheduled_tasks.columns.hours') }}</th>
+          <th scope="col">{{ $t('settings.scheduled_tasks.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.command }}</RowLink>
-          </BTh>
-          <BTd>{{ row.minutes }}</BTd>
-          <BTd>{{ row.hours }}</BTd>
-          <BTd>{{ row.description || '–' }}</BTd>
+          </th>
+          <td>{{ row.minutes }}</td>
+          <td>{{ row.hours }}</td>
+          <td>{{ row.description || '–' }}</td>
         </template>
       </ListTable>
       <template #add>

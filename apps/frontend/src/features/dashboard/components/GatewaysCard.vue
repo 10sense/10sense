@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { BBadge, BTbody, BTableSimple, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
+import { BBadge } from 'bootstrap-vue-next'
 import { useDashboardStore } from '../stores/dashboardStore'
 import DashboardCard from './DashboardCard.vue'
 
@@ -19,41 +19,39 @@ const { gateways: data, gatewaysError: error } = storeToRefs(useDashboardStore()
     >
       {{ $t('dashboard.gateways.empty') }}
     </p>
-    <BTableSimple
+    <v-table
       v-else
-      responsive
-      small
-      table-class="align-middle mb-0"
+      class="align-middle mb-0"
     >
-      <BThead>
-        <BTr>
-          <BTh scope="col">{{ $t('dashboard.gateways.columns.gateway') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.gateways.columns.status') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.gateways.columns.rtt') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.gateways.columns.rttd') }}</BTh>
-          <BTh scope="col">{{ $t('dashboard.gateways.columns.loss') }}</BTh>
-        </BTr>
-      </BThead>
-      <BTbody>
-        <BTr
+      <thead>
+        <tr>
+          <th scope="col">{{ $t('dashboard.gateways.columns.gateway') }}</th>
+          <th scope="col">{{ $t('dashboard.gateways.columns.status') }}</th>
+          <th scope="col">{{ $t('dashboard.gateways.columns.rtt') }}</th>
+          <th scope="col">{{ $t('dashboard.gateways.columns.rttd') }}</th>
+          <th scope="col">{{ $t('dashboard.gateways.columns.loss') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
           v-for="gateway in data"
           :key="gateway.id"
         >
-          <BTh scope="row">
+          <th scope="row">
             {{ gateway.name }}
             <span v-if="gateway.active">{{ $t('dashboard.gateways.active') }}</span>
-            <small class="d-block fw-normal text-body-secondary">
+            <small class="d-block font-weight-regular text-medium-emphasis">
               {{ gateway.interfaceName }} {{ gateway.address }}
             </small>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <BBadge :variant="gateway.severity">{{ gateway.status }}</BBadge>
-          </BTd>
-          <BTd>{{ gateway.rtt ?? $t('dashboard.gateways.not_available') }}</BTd>
-          <BTd>{{ gateway.rttd ?? $t('dashboard.gateways.not_available') }}</BTd>
-          <BTd>{{ gateway.loss ?? $t('dashboard.gateways.not_available') }}</BTd>
-        </BTr>
-      </BTbody>
-    </BTableSimple>
+          </td>
+          <td>{{ gateway.rtt ?? $t('dashboard.gateways.not_available') }}</td>
+          <td>{{ gateway.rttd ?? $t('dashboard.gateways.not_available') }}</td>
+          <td>{{ gateway.loss ?? $t('dashboard.gateways.not_available') }}</td>
+        </tr>
+      </tbody>
+    </v-table>
   </DashboardCard>
 </template>

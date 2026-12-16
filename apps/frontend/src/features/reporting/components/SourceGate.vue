@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 
 /**
@@ -24,13 +23,14 @@ defineSlots<{ default(): unknown }>()
   >
     {{ text }}
     <template #actions>
-      <BButton
-        variant="primary"
-        size="sm"
+      <v-btn
+        color="primary"
+        variant="flat"
+        size="small"
         :to="actionTo"
       >
         {{ actionLabel }}
-      </BButton>
+      </v-btn>
     </template>
   </Notice>
 </template>

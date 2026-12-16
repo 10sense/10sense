@@ -51,7 +51,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
     :apply="apply"
   >
     <div class="form-width">
-      <div class="d-flex justify-content-end">
+      <div class="d-flex justify-end">
         <CheckField
           id="monit-settings-advanced"
           v-model="advanced"

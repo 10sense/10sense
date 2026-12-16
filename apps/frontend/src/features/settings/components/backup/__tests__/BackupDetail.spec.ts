@@ -151,7 +151,7 @@ describe('BackupDetail: a backup that is not the newest', () => {
     expect(block.textContent).toContain('-    <time>1796856246.76</time>')
     // The `<revision>` of the file is text, not an element.
     expect(block.querySelector('revision')).toBeNull()
-    expect(block.querySelectorAll('.bg-success-subtle')).not.toHaveLength(0)
+    expect(block.querySelectorAll('.diff-added')).not.toHaveLength(0)
   })
 
   it('says when there are no differences', async () => {

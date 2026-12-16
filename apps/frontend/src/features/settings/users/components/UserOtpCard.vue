@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -60,27 +59,26 @@ function generate() {
         v-if="hadSeed"
         #append
       >
-        <BButton
-          variant="outline-secondary"
+        <v-btn
+          variant="outlined"
           @click="isHidden = !isHidden"
         >
           {{
             isHidden ? $t('settings.users.users.seed.show') : $t('settings.users.users.seed.hide')
           }}
-        </BButton>
+        </v-btn>
       </template>
     </TextField>
     <template #actions>
-      <BButton
-        variant="outline-secondary"
-        size="sm"
+      <v-btn
+        variant="outlined"
+        size="small"
         :loading="newSeed.busy"
-        :loading-text="$t('common.loading')"
         :disabled="newSeed.busy"
         @click="generate"
       >
         {{ $t('settings.users.users.seed.generate') }}
-      </BButton>
+      </v-btn>
     </template>
   </SettingsCard>
 </template>

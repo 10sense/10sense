@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
-import { BFormInput, BTd, BTh } from 'bootstrap-vue-next'
+import { BFormInput } from 'bootstrap-vue-next'
 import DateField from '@/features/app/components/form/DateField.vue'
 import InterfaceSelect from '@/features/app/components/interfaces/InterfaceSelect.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
@@ -189,14 +189,14 @@ const cells: Record<string, (row: Flow) => string> = {
         :empty-text="$t('reporting.insight.details.empty')"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'service'"
             scope="row"
-            class="fw-normal"
+            class="font-weight-regular"
           >
             <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
-          </BTh>
-          <BTd v-else>{{ cells[id]?.(row) }}</BTd>
+          </th>
+          <td v-else>{{ cells[id]?.(row) }}</td>
         </template>
       </DataTable>
     </InsightGate>

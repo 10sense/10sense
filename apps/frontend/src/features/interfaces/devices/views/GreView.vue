@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -46,18 +45,18 @@ const addressName = (value: string) =>
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.tunnels.gre.columns.device') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.tunnels.gre.columns.local_address') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.tunnels.gre.columns.remote_address') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.tunnels.gre.columns.description') }}</BTh>
+          <th scope="col">{{ $t('interfaces.tunnels.gre.columns.device') }}</th>
+          <th scope="col">{{ $t('interfaces.tunnels.gre.columns.local_address') }}</th>
+          <th scope="col">{{ $t('interfaces.tunnels.gre.columns.remote_address') }}</th>
+          <th scope="col">{{ $t('interfaces.tunnels.gre.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </BTh>
-          <BTd class="text-break">{{ addressName(row.localAddress) }}</BTd>
-          <BTd class="text-break">{{ row.remoteAddress }}</BTd>
-          <BTd class="text-break">{{ row.description }}</BTd>
+          </th>
+          <td class="text-break">{{ addressName(row.localAddress) }}</td>
+          <td class="text-break">{{ row.remoteAddress }}</td>
+          <td class="text-break">{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="T extends object">
 import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
-import { BTh } from 'bootstrap-vue-next'
 import ListTable from './ListTable.vue'
 import SortHeader from './SortHeader.vue'
 import TablePager from './TablePager.vue'
@@ -30,7 +29,7 @@ const props = defineProps<{
 }>()
 
 defineSlots<{
-  /** One cell, by its column's id: a `<BTh scope="row">` or a `<BTd>`. */
+  /** One cell, by its column's id: a `<th scope="row">` or a `<td>`. */
   cell(props: { id: string; row: T; to: RouteLocationRaw | undefined }): unknown
   /** As in `ListTable`. */
   empty?(): unknown
@@ -72,11 +71,12 @@ const rows = computed(() =>
           >
             {{ heading.label }}
           </SortHeader>
-          <BTh
+          <th
             v-else
             scope="col"
-            >{{ heading.label }}</BTh
           >
+            {{ heading.label }}
+          </th>
         </template>
       </template>
       <template #row="{ row, to: target }">

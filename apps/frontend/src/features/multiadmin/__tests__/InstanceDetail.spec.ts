@@ -299,12 +299,12 @@ describe('test result', () => {
 
   it('turns the button green with a checkmark, and tells screen readers only', async () => {
     await drawer()
-    expect(testButton().classList).toContain('btn-outline-primary')
+    expect(testButton().classList).toContain('v-btn--variant-outlined')
     await readyToSave()
-    expect(testButton().classList).toContain('btn-success')
+    expect(testButton().classList).toContain('bg-success')
     expect(testButton().querySelector(`path[d="${mdiCheck}"]`)).not.toBeNull()
     expect(live().textContent?.trim()).toBe('Connection successful.')
-    expect(live().classList).toContain('visually-hidden')
+    expect(live().classList).toContain('d-sr-only')
   })
 
   it('turns the button to warning with an error icon when the test fails', async () => {
@@ -313,12 +313,12 @@ describe('test result', () => {
     )
     await drawer()
     await readyToSave()
-    expect(testButton().classList).toContain('btn-warning')
+    expect(testButton().classList).toContain('bg-warning')
     expect(testButton().querySelector(`path[d="${mdiClose}"]`)).not.toBeNull()
 
     // The result no longer applies once the key is edited.
     await fill('instance-key-file', keyFile('other'))
-    expect(testButton().classList).toContain('btn-outline-primary')
+    expect(testButton().classList).toContain('v-btn--variant-outlined')
     expect(testButton().querySelector('.v-icon')).toBeNull()
   })
 

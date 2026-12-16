@@ -44,18 +44,18 @@ async function expire(id: string) {
   >
     <template v-if="voucher">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ voucher.id }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.group') }}
             </dt>
             <dd class="mb-0 text-break">{{ voucher.group }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.state') }}
             </dt>
             <dd class="mb-0">
@@ -65,7 +65,7 @@ async function expire(id: string) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.valid_from') }}
             </dt>
             <dd class="mb-0">
@@ -76,13 +76,13 @@ async function expire(id: string) {
               /></CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.valid_to') }}
             </dt>
             <dd class="mb-0">
@@ -93,19 +93,19 @@ async function expire(id: string) {
               /></CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.validity') }}
             </dt>
             <dd class="mb-0">{{ formatDuration(voucher.validity) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.expires') }}
             </dt>
             <dd class="mb-0">
@@ -126,7 +126,7 @@ async function expire(id: string) {
       >
         <h2
           id="captive-portal-voucher-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.common.danger_zone') }}
         </h2>

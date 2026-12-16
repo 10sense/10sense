@@ -8,6 +8,6 @@ describe('StatusDot', () => {
     const wrapper = mount(StatusDot, {
       props: { status: { severity: 'success', label: text('Online') } },
     })
-    expect(wrapper.find('.visually-hidden').element.textContent).toBe('Online: ')
+    expect(wrapper.find('.d-sr-only').element.textContent).toBe('Online: ')
   })
 })

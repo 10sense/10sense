@@ -47,16 +47,16 @@ async function remove() {
   >
     <template v-if="report">
       <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">{{ report.id }}</h2>
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ report.id }}</h2>
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.health.reports.columns.category') }}
             </dt>
             <dd class="mb-0">{{ categoryName(report.category) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.health.reports.report.last_updated') }}
             </dt>
             <dd class="mb-0">
@@ -66,7 +66,7 @@ async function remove() {
               />
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >{{ $t('reporting.health.reports.report.never') }}</span
               >
             </dd>

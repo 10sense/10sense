@@ -2,7 +2,6 @@
 import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
-import { BButton } from 'bootstrap-vue-next'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import SystemCard from '../components/SystemCard.vue'
@@ -31,16 +30,16 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
 </script>
 
 <template>
-  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0 me-auto">{{ $t('dashboard.title') }}</h1>
+  <div class="d-flex flex-wrap align-center ga-2 mb-3">
+    <h1 class="text-headline-medium mb-0 me-auto">{{ $t('dashboard.title') }}</h1>
     <span
       v-if="lastUpdated"
-      class="text-body-secondary small"
+      class="text-medium-emphasis text-body-small"
     >
       {{ $t('dashboard.last_updated', { time: lastUpdated }) }}
     </span>
-    <BButton
-      variant="secondary"
+    <v-btn
+      variant="tonal"
       @click="paused = !paused"
     >
       <v-icon
@@ -49,9 +48,10 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
         aria-hidden="true"
       />
       {{ paused ? $t('dashboard.actions.resume') : $t('dashboard.actions.pause') }}
-    </BButton>
-    <BButton
-      variant="primary"
+    </v-btn>
+    <v-btn
+      color="primary"
+      variant="flat"
       @click="store.reload()"
     >
       <v-icon
@@ -60,7 +60,7 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
         aria-hidden="true"
       />
       {{ $t('common.refresh') }}
-    </BButton>
+    </v-btn>
   </div>
 
   <div class="row g-3">

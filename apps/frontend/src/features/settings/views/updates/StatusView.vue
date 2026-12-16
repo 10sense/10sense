@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BButton, BPlaceholder, BTd, BTh } from 'bootstrap-vue-next'
+import { BPlaceholder } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -180,7 +180,7 @@ const releaseLabel = (release: FirmwareRelease) =>
     : release.version
 /** The installed release is bold, as upstream, and the ones before it faded. */
 const releaseClass = (release: FirmwareRelease) => {
-  if (isInstalled(release)) return 'fw-bold'
+  if (isInstalled(release)) return 'font-weight-bold'
   return installedAt.value >= 0 && info.changelog.indexOf(release) > installedAt.value
     ? 'opacity-50'
     : ''
@@ -206,7 +206,7 @@ onMounted(() => {
     :retry="page.load"
   >
     <!-- Stacked below `lg`, side by side from there where there is room. -->
-    <div class="d-flex flex-column flex-lg-row flex-lg-wrap align-items-lg-start column-gap-3">
+    <div class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
       <SettingsCard
         class="status-column"
         :title="$t('settings.updates.status.sections.status')"
@@ -218,7 +218,7 @@ onMounted(() => {
             :items="infoItems"
           >
             <template v-if="firstRead">
-              <dt class="small fw-normal text-body-secondary">
+              <dt class="text-body-small font-weight-regular text-medium-emphasis">
                 {{ $t('settings.updates.status.fields.mirror.label') }}
               </dt>
               <dd class="mb-2">
@@ -226,11 +226,11 @@ onMounted(() => {
                   animation="glow"
                   width="60"
                   aria-hidden="true"
-                /><span class="visually-hidden">{{ $t('common.loading') }}</span>
+                /><span class="d-sr-only">{{ $t('common.loading') }}</span>
               </dd>
             </template>
             <template v-else-if="mirror">
-              <dt class="small fw-normal text-body-secondary">
+              <dt class="text-body-small font-weight-regular text-medium-emphasis">
                 {{ $t('settings.updates.status.fields.mirror.label') }}
               </dt>
               <dd
@@ -240,29 +240,28 @@ onMounted(() => {
                 <StatusDot :status="mirror.status" />{{ mirror.name || mirror.url }}
                 <span
                   v-if="mirror.name"
-                  class="d-block small text-body-secondary"
+                  class="d-block text-body-small text-medium-emphasis"
                   >{{ mirror.url }}</span
                 >
               </dd>
             </template>
             <template v-if="result?.licensedUntil">
-              <dt class="small fw-normal text-body-secondary">
+              <dt class="text-body-small font-weight-regular text-medium-emphasis">
                 {{ $t('settings.updates.status.fields.licensed_until.label') }}
               </dt>
               <dd class="mb-2">{{ result.licensedUntil }}</dd>
             </template>
           </InfoList>
-          <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2 mb-3">
-            <BButton
-              variant="outline-secondary"
-              size="sm"
+          <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
+            <v-btn
+              variant="outlined"
+              size="small"
               :loading="pressed && job.busy"
-              :loading-text="$t('settings.updates.status.checking')"
               :disabled="job.busy"
               @click="check"
             >
               {{ $t('settings.updates.status.check') }}
-            </BButton>
+            </v-btn>
             <p
               v-if="upToDate"
               class="mb-0"
@@ -279,14 +278,15 @@ onMounted(() => {
             role="status"
             :class="{ 'opacity-50': stale }"
           >
-            <BButton
+            <v-btn
               v-if="showLabel"
-              variant="primary"
-              size="sm"
+              color="primary"
+              variant="flat"
+              size="small"
               :to="settingsPaths.updatesStatusUpdate"
             >
               {{ showLabel }}
-            </BButton>
+            </v-btn>
             <Notice
               v-else-if="errorText"
               variant="danger"
@@ -304,7 +304,9 @@ onMounted(() => {
         class="job-column"
       />
     </div>
-    <h2 class="fs-6 fw-semibold mt-2 mb-2">{{ $t('settings.updates.status.releases.title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mt-2 mb-2">
+      {{ $t('settings.updates.status.releases.title') }}
+    </h2>
     <ListTable
       :caption="$t('settings.updates.status.releases.caption')"
       header-hidden
@@ -316,17 +318,17 @@ onMounted(() => {
       :empty-text="info.isLoaded ? $t('settings.updates.status.releases.empty') : undefined"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.updates.status.releases.columns.release') }}</BTh>
-        <BTh scope="col">{{ $t('settings.updates.status.releases.columns.date') }}</BTh>
+        <th scope="col">{{ $t('settings.updates.status.releases.columns.release') }}</th>
+        <th scope="col">{{ $t('settings.updates.status.releases.columns.date') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh
+        <th
           scope="row"
-          :class="{ 'fw-normal': !isInstalled(row) }"
+          :class="{ 'font-weight-regular': !isInstalled(row) }"
         >
           <RowLink :to="to">{{ releaseLabel(row) }}</RowLink>
-        </BTh>
-        <BTd>{{ releaseDate(row) }}</BTd>
+        </th>
+        <td>{{ releaseDate(row) }}</td>
       </template>
     </ListTable>
   </SettingsPage>

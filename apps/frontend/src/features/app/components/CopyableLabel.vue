@@ -52,7 +52,7 @@ async function copy() {
         ><v-icon
           :icon="mdiContentCopy"
           aria-hidden="true"
-        /><span class="visually-hidden">{{ $t('app.clipboard.copy') }}</span></span
+        /><span class="d-sr-only">{{ $t('app.clipboard.copy') }}</span></span
       ><span
         v-if="result"
         :key="copies"
@@ -67,7 +67,7 @@ async function copy() {
     >
   </button>
   <span
-    class="visually-hidden"
+    class="d-sr-only"
     role="status"
     >{{ result ? render(result.message) : '' }}</span
   >
@@ -103,7 +103,7 @@ async function copy() {
   white-space: nowrap;
 }
 .icon {
-  color: var(--bs-secondary-color);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   opacity: 0;
 }
 .copyable:hover .icon,

@@ -115,7 +115,7 @@ function applyAgain() {
     @submit.prevent="submit"
   >
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
       >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >

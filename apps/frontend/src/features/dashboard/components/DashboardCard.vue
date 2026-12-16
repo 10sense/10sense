@@ -16,7 +16,7 @@ const titleId = useId()
   >
     <h2
       :id="titleId"
-      class="h5"
+      class="text-title-large"
     >
       {{ title }}
     </h2>

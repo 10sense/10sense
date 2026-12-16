@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { BAlert, BButton, BForm, BFormTextarea, BModal } from 'bootstrap-vue-next'
+import { BAlert, BForm, BFormTextarea, BModal } from 'bootstrap-vue-next'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useConfigImportStore } from '../stores/configImport'
@@ -86,7 +86,7 @@ async function create() {
       <BFormTextarea
         id="paste-config"
         v-model="text"
-        class="font-monospace small mb-3"
+        class="text-mono text-body-small mb-3"
         rows="11"
         :placeholder="'[Interface]\nPrivateKey = …\n\n[Peer]\nPublicKey = …'"
         :state="parsed.error ? false : null"
@@ -97,7 +97,7 @@ async function create() {
       <div
         v-if="parsed.error"
         id="paste-config-error"
-        class="text-danger small mb-3"
+        class="text-error text-body-small mb-3"
         role="status"
       >
         {{ render(parsed.error) }}
@@ -142,7 +142,7 @@ async function create() {
         />
         <p
           v-if="routesEverything(parsed.config)"
-          class="small text-body-secondary"
+          class="text-body-small text-medium-emphasis"
         >
           {{ $t('vpn.paste.routes_everything') }}
         </p>
@@ -150,20 +150,21 @@ async function create() {
     </BForm>
 
     <template #footer>
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         @click="open = false"
       >
         {{ $t('common.cancel') }}
-      </BButton>
-      <BButton
+      </v-btn>
+      <v-btn
         type="submit"
         form="paste-instance-form"
-        variant="primary"
+        color="primary"
+        variant="flat"
         :disabled="importing || !parsed.config || !name.trim()"
       >
         {{ importing ? $t('vpn.paste.creating') : $t('vpn.paste.create') }}
-      </BButton>
+      </v-btn>
     </template>
   </BModal>
 </template>

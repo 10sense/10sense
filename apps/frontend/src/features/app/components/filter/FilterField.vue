@@ -8,7 +8,7 @@ defineSlots<{ default(): unknown }>()
   <div>
     <label
       :for="id"
-      class="small text-body-secondary d-block mb-1"
+      class="text-body-small text-medium-emphasis d-block mb-1"
       >{{ label }}</label
     >
     <slot />

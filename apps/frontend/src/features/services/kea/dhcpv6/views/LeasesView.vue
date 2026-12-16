@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
@@ -158,33 +157,34 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         :loading="list.loading"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'ip'"
             scope="row"
           >
             <StatusDot :status="leaseStatus(row.state)" />
             <RowLink :to="to">{{ row.ip }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'hostname'">{{ row.hostname }}</BTd>
-          <BTd v-else-if="id === 'interface'">
+          </th>
+          <td v-else-if="id === 'hostname'">{{ row.hostname }}</td>
+          <td v-else-if="id === 'interface'">
             <InterfaceBadge
               v-if="row.interface"
               :name="row.interface"
             />
-          </BTd>
-          <BTd v-else-if="id === 'type'">{{ $t(leaseTypeKey(row.reserved)) }}</BTd>
-          <BTd v-else-if="id === 'state'">{{ $t(leaseStateKey(row.state)) }}</BTd>
-          <BTd v-else-if="id === 'length'">{{ row.prefixLength }}</BTd>
-          <BTd v-else-if="id === 'kind'">{{ row.type }}</BTd>
-          <BTd
+          </td>
+          <td v-else-if="id === 'type'">{{ $t(leaseTypeKey(row.reserved)) }}</td>
+          <td v-else-if="id === 'state'">{{ $t(leaseStateKey(row.state)) }}</td>
+          <td v-else-if="id === 'length'">{{ row.prefixLength }}</td>
+          <td v-else-if="id === 'kind'">{{ row.type }}</td>
+          <td
             v-else-if="id === 'duid'"
             class="text-break"
-            >{{ row.duid }}</BTd
           >
-          <BTd v-else-if="id === 'iaid'">{{ row.iaid }}</BTd>
-          <BTd v-else-if="id === 'mac'">{{ row.mac }}</BTd>
-          <BTd v-else-if="id === 'lifetime'">{{ formatNumber(row.lifetime) }}</BTd>
-          <BTd v-else>{{ formatDateTime(row.expires) }}</BTd>
+            {{ row.duid }}
+          </td>
+          <td v-else-if="id === 'iaid'">{{ row.iaid }}</td>
+          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
+          <td v-else-if="id === 'lifetime'">{{ formatNumber(row.lifetime) }}</td>
+          <td v-else>{{ formatDateTime(row.expires) }}</td>
         </template>
         <template #empty>
           <EmptyState

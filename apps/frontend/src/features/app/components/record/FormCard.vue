@@ -8,7 +8,7 @@ defineSlots<{ default(): unknown }>()
   <section class="form-card border rounded pa-4 mb-3">
     <h2
       v-if="title"
-      class="fs-6 fw-semibold mb-3"
+      class="text-body-large font-weight-semibold mb-3"
     >
       {{ title }}
     </h2>

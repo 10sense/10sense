@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -37,16 +36,16 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.subnet') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.pools') }}</BTh>
+          <th scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.subnet') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.description') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.pools') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.subnet }}</RowLink>
-          </BTh>
-          <BTd>{{ row.description }}</BTd>
-          <BTd>{{ formatList(row.pools) || '–' }}</BTd>
+          </th>
+          <td>{{ row.description }}</td>
+          <td>{{ formatList(row.pools) || '–' }}</td>
         </template>
       </ListTable>
       <template #add>

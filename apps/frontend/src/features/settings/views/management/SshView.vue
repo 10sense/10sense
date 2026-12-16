@@ -23,20 +23,20 @@ const text = useFieldText('settings.management.ssh')
     id-prefix="management"
     :field-label="text.label"
   >
-    <template #default="{ form, options, errors }">
+    <template #default="{ form, options }">
       <SettingsCard :title="$t('settings.management.ssh.sections.secure_shell')">
         <CheckField
           id="management-enablesshd"
           v-model="form.enablesshd"
           :label="text.label('enablesshd')"
-          :error="errors.enablesshd"
+          name="enablesshd"
         />
         <TextField
           id="management-sshport"
           v-model="form.sshport"
           :label="text.label('sshport')"
           :help="text.help('sshport')"
-          :error="errors.sshport"
+          name="sshport"
         />
         <InterfacesField
           id="management-sshinterfaces"
@@ -44,21 +44,21 @@ const text = useFieldText('settings.management.ssh')
           :options="options.sshinterfaces"
           :label="text.label('sshinterfaces')"
           :help="text.help('sshinterfaces')"
-          :error="errors.sshinterfaces"
+          name="sshinterfaces"
         />
         <CheckField
           id="management-sshdpermitrootlogin"
           v-model="form.sshdpermitrootlogin"
           :label="text.label('sshdpermitrootlogin')"
           :help="text.help('sshdpermitrootlogin')"
-          :error="errors.sshdpermitrootlogin"
+          name="sshdpermitrootlogin"
         />
         <CheckField
           id="management-sshpasswordauth"
           v-model="form.sshpasswordauth"
           :label="text.label('sshpasswordauth')"
           :help="text.help('sshpasswordauth')"
-          :error="errors.sshpasswordauth"
+          name="sshpasswordauth"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.management.ssh.sections.algorithms')">
@@ -69,7 +69,7 @@ const text = useFieldText('settings.management.ssh')
           :options="options.ssh_kex"
           :label="text.label('ssh_kex')"
           :help="text.help('ssh_kex')"
-          :error="errors.ssh_kex"
+          name="ssh_kex"
         />
         <MultiSelectField
           id="management-ssh_ciphers"
@@ -78,7 +78,7 @@ const text = useFieldText('settings.management.ssh')
           :options="options.ssh_ciphers"
           :label="text.label('ssh_ciphers')"
           :help="text.help('ssh_ciphers')"
-          :error="errors.ssh_ciphers"
+          name="ssh_ciphers"
         />
         <MultiSelectField
           id="management-ssh_macs"
@@ -87,7 +87,7 @@ const text = useFieldText('settings.management.ssh')
           :options="options.ssh_macs"
           :label="text.label('ssh_macs')"
           :help="text.help('ssh_macs')"
-          :error="errors.ssh_macs"
+          name="ssh_macs"
         />
         <MultiSelectField
           id="management-ssh_keys"
@@ -96,7 +96,7 @@ const text = useFieldText('settings.management.ssh')
           :options="options.ssh_keys"
           :label="text.label('ssh_keys')"
           :help="text.help('ssh_keys')"
-          :error="errors.ssh_keys"
+          name="ssh_keys"
         />
         <MultiSelectField
           id="management-ssh_keysig"
@@ -105,7 +105,7 @@ const text = useFieldText('settings.management.ssh')
           :options="options.ssh_keysig"
           :label="text.label('ssh_keysig')"
           :help="text.help('ssh_keysig')"
-          :error="errors.ssh_keysig"
+          name="ssh_keysig"
         />
         <SelectField
           id="management-ssh_rekeylimit"
@@ -113,7 +113,7 @@ const text = useFieldText('settings.management.ssh')
           :options="options.ssh_rekeylimit"
           :label="text.label('ssh_rekeylimit')"
           :help="text.help('ssh_rekeylimit')"
-          :error="errors.ssh_rekeylimit"
+          name="ssh_rekeylimit"
         />
       </SettingsCard>
     </template>

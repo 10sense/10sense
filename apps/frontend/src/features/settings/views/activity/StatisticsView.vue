@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
@@ -66,17 +65,17 @@ onMounted(() => void list.load())
       :empty-text="store.isLoaded ? $t('settings.activity.statistics.empty') : undefined"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.activity.statistics.columns.type') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.columns.in_use') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.columns.requests') }}</BTh>
+        <th scope="col">{{ $t('settings.activity.statistics.columns.type') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.columns.in_use') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.columns.requests') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
+        <th scope="row">
           <!-- A type without a name still needs a text for its link. -->
           <RowLink :to="to">{{ row.name || '–' }}</RowLink>
-        </BTh>
-        <BTd><MemoryValue :value="row.inUse" /></BTd>
-        <BTd><MemoryValue :value="row.requests" /></BTd>
+        </th>
+        <td><MemoryValue :value="row.inUse" /></td>
+        <td><MemoryValue :value="row.requests" /></td>
       </template>
     </ListTable>
     <MemoryZonesTable v-if="store.isLoaded" />

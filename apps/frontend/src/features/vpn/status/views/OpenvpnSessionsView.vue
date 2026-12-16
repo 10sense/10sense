@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
@@ -125,7 +124,7 @@ const filtered = computed(() => search.value !== '' || type.value !== '')
           <SearchField v-model="search" />
           <label
             for="vpn-status-openvpn-type"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('vpn.status.openvpn.filter.label') }}</label
           >
           <OptionSelect
@@ -143,35 +142,38 @@ const filtered = computed(() => search.value !== '' || type.value !== '')
         :loading="list.loading"
       >
         <template #cell="{ id, row, to }">
-          <BTh
+          <th
             v-if="id === 'name'"
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="row.status" />
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'type'">{{ typeOf(row) }}</BTd>
-          <BTd v-else-if="id === 'common_name'">{{ row.commonName }}</BTd>
-          <BTd v-else-if="id === 'username'">{{ row.username }}</BTd>
-          <BTd
+          </th>
+          <td v-else-if="id === 'type'">{{ typeOf(row) }}</td>
+          <td v-else-if="id === 'common_name'">{{ row.commonName }}</td>
+          <td v-else-if="id === 'username'">{{ row.username }}</td>
+          <td
             v-else-if="id === 'real_address'"
-            class="font-monospace"
-            >{{ row.realAddress }}</BTd
+            class="text-mono"
           >
-          <BTd
+            {{ row.realAddress }}
+          </td>
+          <td
             v-else-if="id === 'virtual_address'"
-            class="font-monospace"
-            >{{ row.virtualAddress }}</BTd
+            class="text-mono"
           >
-          <BTd
+            {{ row.virtualAddress }}
+          </td>
+          <td
             v-else-if="id === 'virtual_ipv6'"
-            class="font-monospace"
-            >{{ row.virtualIpv6 }}</BTd
+            class="text-mono"
           >
-          <BTd v-else-if="id === 'connected_since'">{{ since(row) }}</BTd>
-          <BTd v-else-if="id === 'sent'">{{ bytes(row.sent) }}</BTd>
-          <BTd v-else>{{ bytes(row.received) }}</BTd>
+            {{ row.virtualIpv6 }}
+          </td>
+          <td v-else-if="id === 'connected_since'">{{ since(row) }}</td>
+          <td v-else-if="id === 'sent'">{{ bytes(row.sent) }}</td>
+          <td v-else>{{ bytes(row.received) }}</td>
         </template>
         <template #empty>
           <EmptyState

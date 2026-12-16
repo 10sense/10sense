@@ -64,7 +64,7 @@ onMounted(() => void store.load())
     </Notice>
     <p
       v-else
-      class="small text-body-secondary"
+      class="text-body-small text-medium-emphasis"
     >
       {{ $t('settings.backup.backups.restore.all_areas') }}
     </p>

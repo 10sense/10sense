@@ -28,7 +28,7 @@ const active = computed(() =>
     :aria-label="label"
     class="mb-3"
   >
-    <ul class="panel-tabs list-unstyled d-flex flex-wrap mb-0 p-1 rounded">
+    <ul class="panel-tabs list-unstyled d-flex flex-wrap mb-0 pa-1 rounded">
       <li
         v-for="tab in tabs"
         :key="tab.to"
@@ -49,26 +49,26 @@ const active = computed(() =>
 
 <style scoped>
 .panel-tabs {
-  background: var(--bs-secondary-bg);
+  background: rgba(var(--v-theme-on-surface), 0.08);
   gap: 0.25rem;
 }
 .panel-tab {
   display: block;
   text-align: center;
   padding: 0.25rem 0.5rem;
-  border-radius: var(--bs-border-radius-sm);
-  color: var(--bs-body-color);
+  border-radius: 2px;
+  color: rgb(var(--v-theme-on-surface));
   text-decoration: none;
   font-size: 0.875rem;
 }
 .panel-tab.active {
-  background: var(--bs-body-bg);
-  color: var(--bs-primary);
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-primary));
   font-weight: 600;
-  box-shadow: 0 0 0 1px var(--bs-border-color);
+  box-shadow: 0 0 0 1px rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .panel-tab:focus-visible {
-  outline: 2px solid var(--bs-primary);
+  outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 1px;
 }
 </style>

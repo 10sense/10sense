@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
 import {
   computed,
   onBeforeUnmount,
@@ -121,17 +120,16 @@ function remove({ id, key }: ApiKey) {
         :username="username"
         :api-key="created"
       />
-      <BButton
+      <v-btn
         v-else
-        variant="outline-secondary"
-        size="sm"
+        variant="outlined"
+        size="small"
         :loading="creation.busy"
-        :loading-text="$t('common.loading')"
         :disabled="creation.busy"
         @click="create"
       >
         {{ $t('settings.users.users.api_keys.create') }}
-      </BButton>
+      </v-btn>
     </template>
   </SettingsCard>
 </template>

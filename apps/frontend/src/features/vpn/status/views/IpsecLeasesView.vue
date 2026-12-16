@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
@@ -80,7 +79,7 @@ const filtered = computed(() => search.value !== '' || pool.value !== '')
           <SearchField v-model="search" />
           <label
             for="vpn-status-ipsec-leases-pool"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('vpn.status.ipsec_leases.filter.label') }}</label
           >
           <OptionSelect
@@ -97,17 +96,17 @@ const filtered = computed(() => search.value !== '' || pool.value !== '')
         :loading="list.loading"
       >
         <template #cell="{ id, row }">
-          <BTh
+          <th
             v-if="id === 'address'"
             scope="row"
-            class="font-monospace fw-normal text-nowrap"
+            class="text-mono font-weight-regular text-no-wrap"
           >
             <StatusDot :status="row.status" />
             {{ row.address }}
-          </BTh>
-          <BTd v-else-if="id === 'pool'">{{ row.pool }}</BTd>
-          <BTd v-else-if="id === 'user'">{{ row.user }}</BTd>
-          <BTd v-else>{{ render(row.status.label) }}</BTd>
+          </th>
+          <td v-else-if="id === 'pool'">{{ row.pool }}</td>
+          <td v-else-if="id === 'user'">{{ row.user }}</td>
+          <td v-else>{{ render(row.status.label) }}</td>
         </template>
         <template #empty>
           <EmptyState

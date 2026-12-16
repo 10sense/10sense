@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -49,7 +48,7 @@ useNetworkInterfaceColors(
         <TableToolbar>
           <label
             for="dnsmasq-options-tags"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.dnsmasq.filter.label') }}</label
           >
           <TagFilter
@@ -66,36 +65,38 @@ useNetworkInterfaceColors(
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dnsmasq.options.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.options.columns.type') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.options.columns.option') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.options.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.options.columns.tag') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.options.columns.value') }}</BTh>
+          <th scope="col">{{ $t('services.dnsmasq.options.columns.description') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.options.columns.type') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.options.columns.option') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.options.columns.interface') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.options.columns.tag') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.options.columns.value') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>{{
-            row.type === 'match'
-              ? $t('services.dnsmasq.options.types.match')
-              : $t('services.dnsmasq.options.types.set')
-          }}</BTd>
-          <BTd>{{ row.option }}</BTd>
-          <BTd>
+          </th>
+          <td>
+            {{
+              row.type === 'match'
+                ? $t('services.dnsmasq.options.types.match')
+                : $t('services.dnsmasq.options.types.set')
+            }}
+          </td>
+          <td>{{ row.option }}</td>
+          <td>
             <InterfaceBadge
               v-if="row.interface"
               :name="row.interface"
             />
             <span
               v-else
-              class="text-body-secondary"
+              class="text-medium-emphasis"
               >{{ $t('services.dnsmasq.any') }}</span
             >
-          </BTd>
-          <BTd>{{ formatList(row.tags) }}</BTd>
-          <BTd class="text-break">{{ row.value }}</BTd>
+          </td>
+          <td>{{ formatList(row.tags) }}</td>
+          <td class="text-break">{{ row.value }}</td>
         </template>
         <template #empty>
           <EmptyState :text="$t('services.common.no_matches')" />

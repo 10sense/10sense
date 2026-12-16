@@ -2,7 +2,6 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowCard from '@/features/app/components/table/RowCard.vue'
@@ -139,16 +138,16 @@ const cardName = (line: Line) =>
         :loading="instances.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.wireguard_instance.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_instance.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_instance.columns.tunneladdress') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_instance.columns.port') }}</BTh>
+          <th scope="col">{{ $t('vpn.wireguard_instance.columns.name') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_instance.columns.interface') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_instance.columns.tunneladdress') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_instance.columns.port') }}</th>
         </template>
         <template #row="{ row, to }">
           <template v-if="row.kind === 'instance'">
-            <BTh
+            <th
               scope="row"
-              class="text-nowrap"
+              class="text-no-wrap"
             >
               <StatusDot :status="status(row.instance.enabled)" />
               <RowLink
@@ -157,22 +156,22 @@ const cardName = (line: Line) =>
               >
                 {{ row.instance.name }}
               </RowLink>
-            </BTh>
-            <BTd>{{ row.instance.device }}</BTd>
-            <BTd>
+            </th>
+            <td>{{ row.instance.device }}</td>
+            <td>
               <div
                 v-for="address in row.instance.tunnelAddresses"
                 :key="address"
               >
                 {{ address }}
               </div>
-            </BTd>
-            <BTd>{{ row.instance.port }}</BTd>
+            </td>
+            <td>{{ row.instance.port }}</td>
           </template>
           <template v-else-if="row.kind === 'peer'">
-            <BTh
+            <th
               scope="row"
-              class="text-nowrap ps-4 fw-normal"
+              class="text-no-wrap ps-4 font-weight-regular"
             >
               <StatusDot :status="status(row.peer.enabled)" />
               <RowLink
@@ -183,34 +182,34 @@ const cardName = (line: Line) =>
               </RowLink>
               <span
                 v-if="row.peer.keyStored"
-                class="ms-2 text-body-secondary"
+                class="ms-2 text-medium-emphasis"
                 :title="$t('vpn.record_list.key_stored')"
               >
                 <v-icon
                   :icon="mdiKey"
                   aria-hidden="true"
                 />
-                <span class="visually-hidden">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
+                <span class="d-sr-only">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
               </span>
-            </BTh>
-            <BTd />
-            <BTd>
+            </th>
+            <td />
+            <td>
               <div
                 v-for="address in row.peer.allowedIps"
                 :key="address"
               >
                 {{ address }}
               </div>
-            </BTd>
-            <BTd>{{ row.peer.endpointPort }}</BTd>
+            </td>
+            <td>{{ row.peer.endpointPort }}</td>
           </template>
-          <BTd
+          <td
             v-else
             colspan="4"
-            class="ps-4 small text-body-secondary"
+            class="ps-4 text-body-small text-medium-emphasis"
           >
             {{ $t('vpn.wireguard_instance.no_peers') }}
-          </BTd>
+          </td>
         </template>
       </ListTable>
       <template #add>
@@ -219,9 +218,9 @@ const cardName = (line: Line) =>
         </AddButton>
       </template>
       <template #actions>
-        <BButton
-          variant="outline-secondary"
-          size="sm"
+        <v-btn
+          variant="outlined"
+          size="small"
           @click="pasting = true"
         >
           <v-icon
@@ -230,21 +229,21 @@ const cardName = (line: Line) =>
             aria-hidden="true"
           />
           {{ $t('vpn.paste.open') }}
-        </BButton>
+        </v-btn>
       </template>
     </TableContainer>
     <RowCard
       v-slot="{ row }"
       :card="card"
     >
-      <p class="fw-semibold mb-0">{{ cardName(row) }}</p>
+      <p class="font-weight-semibold mb-0">{{ cardName(row) }}</p>
       <hr class="my-2" />
       <dl class="row g-1 mb-0">
         <template
           v-for="[label, values] in details(row)"
           :key="label"
         >
-          <dt class="col-5 fw-normal text-body-secondary">{{ label }}</dt>
+          <dt class="col-5 font-weight-regular text-medium-emphasis">{{ label }}</dt>
           <dd class="col-7 mb-0 text-break">
             <div
               v-for="(value, i) in values.length > 0 ? values : ['–']"
