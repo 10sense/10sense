@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { UseOnline } from '@vueuse/components'
-import { BAlert } from 'bootstrap-vue-next'
 import { instancesPath } from '@/features/multiadmin/paths'
 import AppTopBar from '../components/AppTopBar.vue'
 import NavRail from '../components/NavRail.vue'
@@ -94,13 +93,13 @@ const pagePath = computed(() => route.path.replace(/\/(create|edit)(\/.*)?$/, ''
           </p>
         </div>
       </UseOnline>
-      <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-      <BAlert
-        :model-value="unauthorized"
-        variant="danger"
+      <v-alert
+        v-if="unauthorized"
+        type="error"
+        class="mb-3"
       >
         {{ $t('errors.unauthorized') }}
-      </BAlert>
+      </v-alert>
       <SystemStatusBanner />
       <RouterView />
     </div>

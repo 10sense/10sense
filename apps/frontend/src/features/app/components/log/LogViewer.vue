@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
@@ -68,9 +67,10 @@ const severityOptions = computed(() => [
   ...severities.value.map((value) => ({ value, label: value })),
 ])
 
-const variant = (name: string) => {
+/** The chip colour of a severity: errors and worse, warnings, the rest none. */
+const color = (name: string) => {
   const rank = order.indexOf(name)
-  return rank === -1 || rank > 4 ? 'secondary' : rank === 4 ? 'warning' : 'danger'
+  return rank === -1 || rank > 4 ? undefined : rank === 4 ? 'warning' : 'error'
 }
 
 const needle = computed(() => search.value.trim().toLowerCase())
@@ -125,7 +125,7 @@ const idPrefix = `log-${props.module}-${props.service}`
           <SearchField v-model="search" />
           <label
             :for="`${idPrefix}-severity`"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('app.log.severity_filter') }}</label
           >
           <OptionSelect
@@ -142,22 +142,29 @@ const idPrefix = `log-${props.module}-${props.service}`
         :loading="list.loading"
       >
         <template #cell="{ id, row }">
-          <BTh
+          <th
             v-if="id === 'time'"
             scope="row"
-            class="fw-normal text-nowrap"
-            >{{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}</BTh
+            class="font-weight-regular text-no-wrap"
           >
-          <BTd v-else-if="id === 'severity'">
-            <BBadge :variant="variant(row.severity)">{{ row.severity }}</BBadge>
-          </BTd>
-          <BTd v-else-if="id === 'process'">{{ row.process }}</BTd>
-          <BTd v-else-if="id === 'pid'">{{ row.pid }}</BTd>
-          <BTd
+            {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
+          </th>
+          <td v-else-if="id === 'severity'">
+            <v-chip
+              :color="color(row.severity)"
+              size="small"
+              variant="flat"
+              >{{ row.severity }}</v-chip
+            >
+          </td>
+          <td v-else-if="id === 'process'">{{ row.process }}</td>
+          <td v-else-if="id === 'pid'">{{ row.pid }}</td>
+          <td
             v-else
-            class="text-break font-monospace small"
-            >{{ row.message }}</BTd
+            class="log-message text-break text-body-small"
           >
+            {{ row.message }}
+          </td>
         </template>
         <template #empty>
           <EmptyState
@@ -168,10 +175,16 @@ const idPrefix = `log-${props.module}-${props.service}`
       </DataTable>
       <p
         v-if="log.total > list.rows.length"
-        class="small text-body-secondary mt-3 mb-0"
+        class="text-body-small text-medium-emphasis mt-3 mb-0"
       >
         {{ $t('app.log.truncated', { shown: list.rows.length, total: log.total }) }}
       </p>
     </TableContainer>
   </div>
 </template>
+
+<style scoped>
+.log-message {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+</style>
