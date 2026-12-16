@@ -124,11 +124,11 @@ jobs:
       # commit is an error, so a version is never silently re-released from
       # different code.
       #
-      # Release assets are never replaced. The publisher signs only packages
-      # identical to these assets, and pkg builds are not byte-reproducible, so
-      # "Re-run all jobs" (which rebuilds the package) must not swap the asset
-      # for a new build that no longer matches the packages branch. On a rerun
-      # an asset that is already there must be identical.
+      # Release assets are never replaced. The publisher signs these assets,
+      # and their attestation is for the bytes made by the run that released
+      # them; pkg builds are not byte-reproducible, so "Re-run all jobs"
+      # (which rebuilds the package) must not swap in a different build. On a
+      # rerun an asset that is already there must be identical.
       #
       # The repo has immutable releases on: once published, a release's assets
       # and tag cannot change. gh release create uploads to a draft and
@@ -181,119 +181,46 @@ jobs:
             echo "$TAG: published"
           fi
 
-  # A separate publisher repo owns the signed pkg catalog and its Pages site.
-  # This job replaces that repo's `packages` branch with one commit holding the
-  # five newest versions under releases/v<version>/ (the package and its
-  # SHA256SUMS), release.json naming the version being released, and the
-  # packages-pushed.yml workflow, using a deploy key that
-  # can write to that repo only. The push starts packages-pushed.yml there,
-  # which starts the publisher on main; the publisher signs and deploys.
-  # Without the PUBLISHER_REPO variable the job is skipped.
+  # A separate publisher repo (PUBLISHER_REPO, 10sense/pkg) owns the signed
+  # pkg catalog and its Pages site. It builds the catalog from the newest
+  # releases of this repo, verifying each package's build provenance
+  # attestation, so all this job does is start its Publish workflow on main.
+  # The dispatch carries no data: Publish lists the releases itself, so a
+  # forged or extra dispatch only rebuilds the same catalog.
   #
-  # PUBLISHER_DEPLOY_KEY is a secret of the `release` environment, which only
-  # main may use. As a repository secret, any workflow on any branch could
-  # read it and push a package that the publisher would then sign.
+  # The token comes from a GitHub App installed on the publisher repo only,
+  # with Actions: write and nothing else. Its client ID (variable) and
+  # private key (secret) belong to the `release` environment, which only main
+  # may use. The installation token lasts an hour and is revoked at the end
+  # of the job. Without the PUBLISHER_REPO variable the job is skipped.
   publish:
-    needs: [release, version]
+    needs: release
     if: inputs.release && vars.PUBLISHER_REPO != ''
     environment: release
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
+    timeout-minutes: 5
+    permissions: {}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: package
-          path: dist
-      # The credentials stay in the checkout because the next step pushes.
-      # main is only read here (for packages-pushed.yml): the deploy key is
-      # blocked from writing to it by a ruleset.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: ${{ vars.PUBLISHER_REPO }}
-          ref: main
-          path: publisher
-          ssh-key: ${{ secrets.PUBLISHER_DEPLOY_KEY }}
-          persist-credentials: true
-          fetch-depth: 1
-      # The `packages` branch is always a single orphan commit that is
-      # force-pushed, so the history never grows. The previous versions come
-      # from that branch itself: the step stages them, adds this one, prunes
-      # to the newest few and rewrites the branch from the staged tree. A
-      # version is never published twice with different content: a rerun that
-      # finds identical files is a no-op; anything else is an error.
-      - name: Replace the packages branch of the publisher
+      - id: repo
+        env:
+          PUBLISHER_REPO: ${{ vars.PUBLISHER_REPO }}
         run: |
           set -eu
-          # How many versions the branch keeps.
-          KEEP=5
-          stage=$RUNNER_TEMP/stage
-          mkdir -p "$stage/releases"
-
-          # Stage what the branch holds now. It does not exist before the
-          # first release.
-          if git -C publisher ls-remote --exit-code --heads origin packages >/dev/null; then
-            git -C publisher fetch --depth 1 origin packages
-            if ! git -C publisher archive FETCH_HEAD releases | tar -x -C "$stage"; then
-              echo "::warning::The packages branch has no releases/ directory; starting empty."
-            fi
-          fi
-
-          dest=$stage/releases/v$VERSION
-          if [ -d "$dest" ]; then
-            same=1
-            for f in dist/*.pkg dist/SHA256SUMS; do
-              cmp -s "$f" "$dest/$(basename "$f")" || same=0
-            done
-            if [ "$same" = 1 ]; then
-              echo "::notice::v$VERSION is already published."
-              exit 0
-            fi
-            echo "::error::v$VERSION already exists on the packages branch with different content. Bump the version."
-            exit 1
-          fi
-          mkdir -p "$dest"
-          cp dist/*.pkg dist/SHA256SUMS "$dest/"
-          (cd "$dest" && sha256sum --strict -c SHA256SUMS)
-
-          # Keep the newest versions only (version order, not date). The one
-          # just added is the highest in any normal release, and is never
-          # removed in any case.
-          for old in $(ls -1 "$stage/releases" | sort -V | head -n -"$KEEP"); do
-            [ "$old" = "v$VERSION" ] && continue
-            rm -rf "${stage:?}/releases/$old"
-          done
-
-          # The release this push publishes. The publisher renders it on its
-          # install page and serves it at the fixed download URL; the branch
-          # holds several versions, so it cannot tell which one is current.
-          # VERSION is a plain dotted number (checked in the version job), so
-          # it needs no JSON escaping.
-          printf '{"version": "%s", "tag": "v%s", "source": "%s@%s"}\n' \
-            "$VERSION" "$VERSION" "$GITHUB_REPOSITORY" "$GITHUB_SHA" > "$stage/release.json"
-
-
-          # The workflow that starts the publisher lives on the branch too,
-          # copied from main so that main stays its only source.
-          wf=publisher/.github/workflows/packages-pushed.yml
-          if [ ! -f "$wf" ]; then
-            echo "::error::$wf is missing on main of the publisher"
-            exit 1
-          fi
-          mkdir -p "$stage/.github/workflows"
-          cp "$wf" "$stage/.github/workflows/"
-
-          # Rebuild the branch as a fresh orphan commit holding only the stage.
-          cd publisher
-          git checkout -q --orphan packages-new
-          git rm -rq --cached .
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a "$stage"/. .
-          git add -A
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "os-10sense $VERSION from $GITHUB_REPOSITORY@$GITHUB_SHA"
-          git push --force origin HEAD:refs/heads/packages
+          echo "owner=${PUBLISHER_REPO%%/*}" >> "$GITHUB_OUTPUT"
+          echo "name=${PUBLISHER_REPO#*/}" >> "$GITHUB_OUTPUT"
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.PUBLISHER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PUBLISHER_APP_KEY }}
+          owner: ${{ steps.repo.outputs.owner }}
+          repositories: ${{ steps.repo.outputs.name }}
+          permission-actions: write
+      - name: Start Publish on the publisher
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          PUBLISHER_REPO: ${{ vars.PUBLISHER_REPO }}
+        run: |
+          set -eu
+          gh workflow run publish.yml -R "$PUBLISHER_REPO" --ref main
+          echo "Started Publish on $PUBLISHER_REPO; it picks up the new release itself."
