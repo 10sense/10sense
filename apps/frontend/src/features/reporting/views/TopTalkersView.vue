@@ -5,10 +5,10 @@ import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBitrate, formatBytes, formatDateTime } from '@/lib/format'
 import ReportingPage from '../components/ReportingPage.vue'
 import { usePolling } from '../composables/usePolling'
@@ -48,54 +48,48 @@ async function refresh() {
 
 const columns = computed((): DataColumn<Talker>[] => [
   {
-    id: 'address',
-    label: t('reporting.traffic.top_talkers.columns.address'),
-    value: (row) => row.address,
-    fixed: true,
+    key: 'address',
+    title: t('reporting.traffic.top_talkers.columns.address'),
+    rowHeader: true,
+    cellProps: { class: 'font-weight-regular' },
   },
   {
-    id: 'interface',
-    label: t('reporting.traffic.top_talkers.columns.interface'),
+    key: 'interface',
+    title: t('reporting.traffic.top_talkers.columns.interface'),
     value: (row) => row.interfaceName,
   },
-  { id: 'in', label: t('reporting.traffic.top_talkers.columns.in'), value: (row) => row.in },
-  { id: 'out', label: t('reporting.traffic.top_talkers.columns.out'), value: (row) => row.out },
+  { key: 'in', title: t('reporting.traffic.top_talkers.columns.in') },
+  { key: 'out', title: t('reporting.traffic.top_talkers.columns.out') },
   {
-    id: 'totalIn',
-    label: t('reporting.traffic.top_talkers.columns.total_in'),
-    value: (row) => row.totalIn,
+    key: 'totalIn',
+    title: t('reporting.traffic.top_talkers.columns.total_in'),
   },
   {
-    id: 'totalOut',
-    label: t('reporting.traffic.top_talkers.columns.total_out'),
-    value: (row) => row.totalOut,
+    key: 'totalOut',
+    title: t('reporting.traffic.top_talkers.columns.total_out'),
   },
   {
-    id: 'maxIn',
-    label: t('reporting.traffic.top_talkers.columns.max_in'),
-    value: (row) => row.maxIn,
+    key: 'maxIn',
+    title: t('reporting.traffic.top_talkers.columns.max_in'),
     hidden: true,
   },
   {
-    id: 'maxOut',
-    label: t('reporting.traffic.top_talkers.columns.max_out'),
-    value: (row) => row.maxOut,
+    key: 'maxOut',
+    title: t('reporting.traffic.top_talkers.columns.max_out'),
     hidden: true,
   },
   {
-    id: 'hostname',
-    label: t('reporting.traffic.top_talkers.columns.hostname'),
-    value: (row) => row.hostname,
+    key: 'hostname',
+    title: t('reporting.traffic.top_talkers.columns.hostname'),
     hidden: true,
   },
   {
-    id: 'lastSeen',
-    label: t('reporting.traffic.top_talkers.columns.last_seen'),
-    value: (row) => row.lastSeen,
+    key: 'lastSeen',
+    title: t('reporting.traffic.top_talkers.columns.last_seen'),
     hidden: true,
   },
 ])
-const table = useDataTable<Talker>({ rows, columns, rowKey: ({ id }) => id })
+const table = useColumns(columns)
 const isFiltered = computed(() => query.value.trim() !== '' || picked.value.length > 0)
 
 const cells: Record<string, (row: Talker) => string> = {
@@ -138,7 +132,9 @@ const cells: Record<string, (row: Talker) => string> = {
       />
     </TableToolbar>
     <DataTable
-      :table="table"
+      :headers="table.headers"
+      :items="rows"
+      item-value="id"
       :caption="$t('reporting.traffic.top_talkers.caption')"
       :to="(row) => detailPath(reportingPaths.trafficTopTalkers, row.id)"
       :loading="!store.hostsLoaded && !store.error && !store.hostsError"
@@ -146,16 +142,19 @@ const cells: Record<string, (row: Talker) => string> = {
         isFiltered ? $t('reporting.common.no_matches') : $t('reporting.traffic.top_talkers.empty')
       "
     >
-      <template #cell="{ id, row, to }">
-        <th
-          v-if="id === 'address'"
-          scope="row"
-          class="font-weight-regular"
-        >
-          <RowLink :to="to">{{ row.address }}</RowLink>
-        </th>
-        <td v-else-if="id === 'interface'"><InterfaceBadge :name="row.interfaceName" /></td>
-        <td v-else>{{ cells[id]?.(row) }}</td>
+      <template #item.address="{ item: row, to }">
+        <RowLink :to="to">{{ row.address }}</RowLink>
+      </template>
+      <template #item.interface="{ item: row }">
+        <InterfaceBadge :name="row.interfaceName" />
+      </template>
+      <!-- The cells of plain text, as `cells` formats them. -->
+      <template
+        v-for="(format, key) in cells"
+        :key="key"
+        #[`item.${key}`]="{ item: row }"
+      >
+        {{ format(row) }}
       </template>
     </DataTable>
   </ReportingPage>

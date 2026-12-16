@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -8,13 +8,12 @@ import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatDateTime } from '@/lib/format'
 import { useInterfacesStore } from '@/store/interfacesStore'
@@ -40,84 +39,67 @@ useNetworkInterfaceColors(computed(() => list.rows.map(interfaceOf)))
 
 const columns = computed((): DataColumn<Alert>[] => [
   {
-    id: 'time',
-    label: t('services.intrusion_detection.alerts.columns.time'),
+    key: 'time',
+    title: t('services.intrusion_detection.alerts.columns.time'),
     value: (row) => row.time ?? 0,
-    fixed: true,
+    rowHeader: true,
   },
   {
-    id: 'action',
-    label: t('services.intrusion_detection.alerts.columns.action'),
-    value: (row) => row.action,
+    key: 'action',
+    title: t('services.intrusion_detection.alerts.columns.action'),
+    cellProps: { class: 'text-no-wrap' },
   },
   {
-    id: 'interface',
-    label: t('services.intrusion_detection.alerts.columns.interface'),
+    key: 'interface',
+    title: t('services.intrusion_detection.alerts.columns.interface'),
     value: interfaceOf,
   },
   {
-    id: 'source',
-    label: t('services.intrusion_detection.alerts.columns.source'),
-    value: (row) => row.source,
+    key: 'source',
+    title: t('services.intrusion_detection.alerts.columns.source'),
   },
   {
-    id: 'source_port',
-    label: t('services.intrusion_detection.alerts.columns.source_port'),
+    key: 'source_port',
+    title: t('services.intrusion_detection.alerts.columns.source_port'),
     value: (row) => row.sourcePort,
     hidden: true,
   },
   {
-    id: 'destination',
-    label: t('services.intrusion_detection.alerts.columns.destination'),
-    value: (row) => row.destination,
+    key: 'destination',
+    title: t('services.intrusion_detection.alerts.columns.destination'),
   },
   {
-    id: 'destination_port',
-    label: t('services.intrusion_detection.alerts.columns.destination_port'),
+    key: 'destination_port',
+    title: t('services.intrusion_detection.alerts.columns.destination_port'),
     value: (row) => row.destinationPort,
     hidden: true,
   },
   {
-    id: 'protocol',
-    label: t('services.intrusion_detection.alerts.columns.protocol'),
-    value: (row) => row.protocol,
+    key: 'protocol',
+    title: t('services.intrusion_detection.alerts.columns.protocol'),
     hidden: true,
   },
   {
-    id: 'sid',
-    label: t('services.intrusion_detection.alerts.columns.sid'),
-    value: (row) => row.sid,
+    key: 'sid',
+    title: t('services.intrusion_detection.alerts.columns.sid'),
     hidden: true,
   },
   {
-    id: 'message',
-    label: t('services.intrusion_detection.alerts.columns.message'),
-    value: (row) => row.message,
+    key: 'message',
+    title: t('services.intrusion_detection.alerts.columns.message'),
   },
 ])
-const table = useDataTable({
-  rows: () => list.rows,
-  // The firewall gives them newest first, and sorts them no other way.
-  columns: () => columns.value.map((column) => ({ ...column, unsortable: true })),
-  rowKey: (row) => row.id,
-  server: { total: () => list.total },
-})
+const table = useColumns(computed(() => columns.value.map((c) => ({ ...c, sortable: false }))))
 
-const query = () => ({ page: table.page, itemsPerPage: table.pageSize, sortBy: [] })
-watch(
-  () => [table.page, table.pageSize],
-  () => void list.load(query())
-)
-// A new search, filter or log starts again on the first page.
+// The table asks for the page it shows (`update:options`). A new search, filter
+// or log starts again on the first page.
+const page = ref(1)
 watchDebounced(
   () => [alerts.filters.search, alerts.filters.action, alerts.filters.log],
-  () => (table.page === 1 ? void list.load(query()) : table.setPage(1)),
+  () => (page.value === 1 ? void list.reload() : (page.value = 1)),
   { debounce: 400 }
 )
-onMounted(() => {
-  void list.load(query())
-  void logs.load()
-})
+onMounted(() => void logs.load())
 
 const actionOptions = computed(() => [
   { value: '', label: t('services.intrusion_detection.alerts.all_actions') },
@@ -193,48 +175,30 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        v-model:page="page"
+        :headers="table.headers"
+        :items="list.rows"
+        item-value="id"
+        :items-length="list.total"
         :caption="$t('services.intrusion_detection.alerts.caption')"
         :to="(row) => editPath(servicesPaths.idsAlerts, row.id)"
         :loading="list.loading"
         open-total
+        @update:options="list.load"
       >
-        <template #cell="{ id, row, to }">
-          <th
-            v-if="id === 'time'"
-            scope="row"
-          >
-            <RowLink :to="to">{{
-              row.time
-                ? formatDateTime(row.time)
-                : $t('services.intrusion_detection.alerts.no_time')
-            }}</RowLink>
-          </th>
-          <td
-            v-else-if="id === 'action'"
-            class="text-no-wrap"
-          >
-            <StatusDot :status="alertStatus(row.action)" />
-            {{ actionLabel(row.action) }}
-          </td>
-          <td v-else-if="id === 'interface'">
-            <InterfaceBadge
-              v-if="row.device"
-              :name="interfaceOf(row)"
-            />
-          </td>
-          <td v-else-if="id === 'source'">{{ row.source }}</td>
-          <td v-else-if="id === 'source_port'">{{ row.sourcePort }}</td>
-          <td v-else-if="id === 'destination'">{{ row.destination }}</td>
-          <td v-else-if="id === 'destination_port'">{{ row.destinationPort }}</td>
-          <td v-else-if="id === 'protocol'">{{ row.protocol }}</td>
-          <td v-else-if="id === 'sid'">{{ row.sid }}</td>
-          <td v-else>{{ row.message }}</td>
+        <template #item.time="{ item: row, to }">
+          <RowLink :to="to">{{
+            row.time ? formatDateTime(row.time) : $t('services.intrusion_detection.alerts.no_time')
+          }}</RowLink>
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
+        <template #item.action="{ item: row }">
+          <StatusDot :status="alertStatus(row.action)" />
+          {{ actionLabel(row.action) }}
+        </template>
+        <template #item.interface="{ item: row }">
+          <InterfaceBadge
+            v-if="row.device"
+            :name="interfaceOf(row)"
           />
         </template>
       </DataTable>

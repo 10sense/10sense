@@ -8,11 +8,10 @@ import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import TabbedPage from '../../components/TabbedPage.vue'
 import { useHostwatchHostsStore, type Host } from '../stores/hosts'
 import { useHostwatchServiceStore } from '../stores/service'
@@ -62,55 +61,53 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<Host>[] => [
   {
-    id: 'interface',
-    label: t('interfaces.hostwatch.hosts.columns.interface'),
+    key: 'interface',
+    title: t('interfaces.hostwatch.hosts.columns.interface'),
     value: (row) => row.interfaceName,
   },
   {
-    id: 'ip',
-    label: t('interfaces.hostwatch.hosts.columns.ip'),
-    value: (row) => row.ip,
-    fixed: true,
+    key: 'ip',
+    title: t('interfaces.hostwatch.hosts.columns.ip'),
+    rowHeader: true,
   },
   {
-    id: 'hostname',
-    label: t('interfaces.hostwatch.hosts.columns.hostname'),
+    key: 'hostname',
+    title: t('interfaces.hostwatch.hosts.columns.hostname'),
     value: nameOf,
     // As upstream: the names come in after the rows.
-    unsortable: true,
+    sortable: false,
   },
   {
-    id: 'mac',
-    label: t('interfaces.hostwatch.hosts.columns.mac'),
-    value: (row) => row.mac,
+    key: 'mac',
+    title: t('interfaces.hostwatch.hosts.columns.mac'),
   },
   {
-    id: 'organization',
-    label: t('interfaces.hostwatch.hosts.columns.organization'),
-    value: (row) => row.organization,
+    key: 'organization',
+    title: t('interfaces.hostwatch.hosts.columns.organization'),
   },
   {
-    id: 'first_seen',
-    label: t('interfaces.hostwatch.hosts.columns.first_seen'),
+    key: 'first_seen',
+    title: t('interfaces.hostwatch.hosts.columns.first_seen'),
     value: (row) => row.firstSeen ?? 0,
     hidden: true,
   },
   {
-    id: 'last_seen',
-    label: t('interfaces.hostwatch.hosts.columns.last_seen'),
+    key: 'last_seen',
+    title: t('interfaces.hostwatch.hosts.columns.last_seen'),
     value: (row) => row.lastSeen ?? 0,
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 
+/** The rows of the page shown (`update:current-items`), as Vuetify's items. */
+const shown = ref<{ raw: Host }[]>([])
 /** The names of the hosts shown, as the page changes. */
 watch(
-  () => table.rows.map((row) => row.ip),
+  () => shown.value.map(({ raw }) => raw.ip),
   (addresses) => void hosts.lookUp(addresses),
   { immediate: true }
 )
 
-const filtered = computed(() => search.value !== '' || picked.value.length > 0)
 </script>
 
 <template>
@@ -140,52 +137,43 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        @update:current-items="shown = $event"
+        item-value="id"
         :caption="$t('interfaces.hostwatch.hosts.caption')"
         :loading="list.loading"
       >
-        <template #cell="{ id, row }">
-          <td v-if="id === 'interface'">
-            <InterfaceBadge
-              v-if="row.interfaceName"
-              :name="row.interfaceName"
-            />
-          </td>
-          <th
-            v-else-if="id === 'ip'"
-            scope="row"
-          >
-            <CopyableLabel>{{ row.ip }}</CopyableLabel>
-          </th>
-          <td v-else-if="id === 'hostname'">
-            <BSpinner
-              v-if="hosts.names.get(row.ip) === null"
-              small
-              :label="$t('interfaces.hostwatch.hosts.looking_up')"
-            />
-            <CopyableLabel v-else-if="nameOf(row)">{{ nameOf(row) }}</CopyableLabel>
-          </td>
-          <td v-else-if="id === 'mac'">
-            <CopyableLabel v-if="row.mac">{{ row.mac }}</CopyableLabel>
-          </td>
-          <td v-else-if="id === 'organization'">{{ row.organization }}</td>
-          <td v-else-if="id === 'first_seen'">
-            <RelativeTime
-              v-if="row.firstSeen !== null"
-              :time="row.firstSeen"
-            />
-          </td>
-          <td v-else>
-            <RelativeTime
-              v-if="row.lastSeen !== null"
-              :time="row.lastSeen"
-            />
-          </td>
+        <template #item.interface="{ item: row }">
+          <InterfaceBadge
+            v-if="row.interfaceName"
+            :name="row.interfaceName"
+          />
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
+        <template #item.ip="{ item: row }">
+          <CopyableLabel>{{ row.ip }}</CopyableLabel>
+        </template>
+        <template #item.hostname="{ item: row }">
+          <BSpinner
+            v-if="hosts.names.get(row.ip) === null"
+            small
+            :label="$t('interfaces.hostwatch.hosts.looking_up')"
+          />
+          <CopyableLabel v-else-if="nameOf(row)">{{ nameOf(row) }}</CopyableLabel>
+        </template>
+        <template #item.mac="{ item: row }">
+          <CopyableLabel v-if="row.mac">{{ row.mac }}</CopyableLabel>
+        </template>
+        <template #item.first_seen="{ item: row }">
+          <RelativeTime
+            v-if="row.firstSeen !== null"
+            :time="row.firstSeen"
+          />
+        </template>
+        <template #item.last_seen="{ item: row }">
+          <RelativeTime
+            v-if="row.lastSeen !== null"
+            :time="row.lastSeen"
           />
         </template>
       </DataTable>

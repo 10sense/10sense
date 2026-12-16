@@ -6,12 +6,11 @@ import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ServicePage from '../../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
 import { useKeaServiceStore } from '../../stores/service'
@@ -51,47 +50,40 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<Reservation6>[] => [
   {
-    id: 'ip',
-    label: t('services.kea.dhcpv6.reservations.columns.ip'),
-    value: (row) => row.ip,
-    fixed: true,
+    key: 'ip',
+    title: t('services.kea.dhcpv6.reservations.columns.ip'),
+    rowHeader: true,
   },
   {
-    id: 'hostname',
-    label: t('services.kea.dhcpv6.reservations.columns.hostname'),
-    value: (row) => row.hostname,
+    key: 'hostname',
+    title: t('services.kea.dhcpv6.reservations.columns.hostname'),
   },
   {
-    id: 'prefix',
-    label: t('services.kea.dhcpv6.reservations.columns.prefix'),
-    value: (row) => row.prefix,
+    key: 'prefix',
+    title: t('services.kea.dhcpv6.reservations.columns.prefix'),
     hidden: true,
   },
   {
-    id: 'subnet',
-    label: t('services.kea.dhcpv6.reservations.columns.subnet'),
-    value: (row) => row.subnet,
+    key: 'subnet',
+    title: t('services.kea.dhcpv6.reservations.columns.subnet'),
   },
   {
-    id: 'duid',
-    label: t('services.kea.dhcpv6.reservations.columns.duid'),
-    value: (row) => row.duid,
+    key: 'duid',
+    title: t('services.kea.dhcpv6.reservations.columns.duid'),
+    cellProps: { class: 'text-break' },
   },
   {
-    id: 'mac',
-    label: t('services.kea.dhcpv6.reservations.columns.mac'),
-    value: (row) => row.mac,
+    key: 'mac',
+    title: t('services.kea.dhcpv6.reservations.columns.mac'),
     hidden: true,
   },
   {
-    id: 'description',
-    label: t('services.kea.dhcpv6.reservations.columns.description'),
-    value: (row) => row.description,
+    key: 'description',
+    title: t('services.kea.dhcpv6.reservations.columns.description'),
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 
-const filtered = computed(() => search.value !== '' || subnet.value !== '')
 </script>
 
 <template>
@@ -134,35 +126,15 @@ const filtered = computed(() => search.value !== '' || subnet.value !== '')
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('services.kea.dhcpv6.reservations.caption')"
         :to="(row) => editPath(servicesPaths.keaDhcpv6Reservations, row.id)"
         :loading="list.loading"
       >
-        <template #cell="{ id, row, to }">
-          <th
-            v-if="id === 'ip'"
-            scope="row"
-          >
-            <RowLink :to="to">{{ row.ip || row.prefix || '–' }}</RowLink>
-          </th>
-          <td v-else-if="id === 'hostname'">{{ row.hostname }}</td>
-          <td v-else-if="id === 'prefix'">{{ row.prefix }}</td>
-          <td v-else-if="id === 'subnet'">{{ row.subnet }}</td>
-          <td
-            v-else-if="id === 'duid'"
-            class="text-break"
-          >
-            {{ row.duid }}
-          </td>
-          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
-          <td v-else>{{ row.description }}</td>
-        </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
-          />
+        <template #item.ip="{ item: row, to }">
+          <RowLink :to="to">{{ row.ip || row.prefix || '–' }}</RowLink>
         </template>
       </DataTable>
       <template #add>

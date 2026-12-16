@@ -253,9 +253,6 @@
     "remove": "Remove",
     "reset_columns": "Reset columns",
     "retry": "Retry",
-    "row_range": "{from, number}–{to, number} of {total, number}",
-    "row_range_open": "{from, number}–{to, number}",
-    "rows_per_page": "Rows per page",
     "save": "Save",
     "saving": "Saving…",
     "search": "Search",
@@ -10843,6 +10840,7 @@
       "last_page": "Last page",
       "next_page": "Next page",
       "page_text": "{0}–{1} of {2}",
+      "page_text_open": "{0}–{1}",
       "prev_page": "Previous page"
     },
     "data_table": {

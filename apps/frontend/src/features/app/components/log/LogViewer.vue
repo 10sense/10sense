@@ -3,11 +3,10 @@ import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
@@ -83,24 +82,33 @@ const rows = computed(() =>
 )
 
 const columns = computed((): DataColumn<LogEntry>[] => [
-  { id: 'time', label: t('app.log.columns.time'), value: (row) => row.time || 0, fixed: true },
   {
-    id: 'severity',
-    label: t('app.log.columns.severity'),
+    key: 'time',
+    title: t('app.log.columns.time'),
+    value: (row) => row.time || 0,
+    rowHeader: true,
+    cellProps: { class: 'font-weight-regular text-no-wrap' },
+  },
+  {
+    key: 'severity',
+    title: t('app.log.columns.severity'),
     value: (row) => order.indexOf(row.severity),
   },
-  { id: 'process', label: t('app.log.columns.process'), value: (row) => row.process },
+  { key: 'process', title: t('app.log.columns.process') },
   {
-    id: 'pid',
-    label: t('app.log.columns.pid'),
+    key: 'pid',
+    title: t('app.log.columns.pid'),
     value: (row) => Number(row.pid) || 0,
     hidden: true,
   },
-  { id: 'message', label: t('app.log.columns.message'), value: (row) => row.message, fixed: true },
+  {
+    key: 'message',
+    title: t('app.log.columns.message'),
+    cellProps: { class: 'log-message text-break text-body-small' },
+  },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 
-const filtered = computed(() => search.value !== '' || severity.value !== '')
 const idPrefix = `log-${props.module}-${props.service}`
 </script>
 
@@ -137,40 +145,22 @@ const idPrefix = `log-${props.module}-${props.service}`
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('app.log.caption')"
         :loading="list.loading"
       >
-        <template #cell="{ id, row }">
-          <th
-            v-if="id === 'time'"
-            scope="row"
-            class="font-weight-regular text-no-wrap"
-          >
-            {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
-          </th>
-          <td v-else-if="id === 'severity'">
-            <v-chip
-              :color="color(row.severity)"
-              size="small"
-              variant="flat"
-              >{{ row.severity }}</v-chip
-            >
-          </td>
-          <td v-else-if="id === 'process'">{{ row.process }}</td>
-          <td v-else-if="id === 'pid'">{{ row.pid }}</td>
-          <td
-            v-else
-            class="log-message text-break text-body-small"
-          >
-            {{ row.message }}
-          </td>
+        <template #item.time="{ item: row }">
+          {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('app.log.no_matches')"
-          />
+        <template #item.severity="{ item: row }">
+          <v-chip
+            :color="color(row.severity)"
+            size="small"
+            variant="flat"
+            >{{ row.severity }}</v-chip
+          >
         </template>
       </DataTable>
       <p

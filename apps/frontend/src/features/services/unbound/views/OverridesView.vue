@@ -2,16 +2,16 @@
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { BBadge } from 'bootstrap-vue-next'
+import type { DataTableSortItem as SortItem } from 'vuetify'
 import CsvImportExport from '@/features/app/components/CsvImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import Notice from '@/features/app/components/Notice.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
@@ -75,39 +75,60 @@ const isActive = (row: Row) =>
 
 const columns = computed((): DataColumn<Row>[] => [
   {
-    id: 'host',
-    label: t('services.unbound.overrides.columns.host'),
+    key: 'host',
+    title: t('services.unbound.overrides.columns.host'),
     value: (row) => row.hostname,
-    fixed: true,
+    rowHeader: true,
   },
   {
-    id: 'domain',
-    label: t('services.unbound.overrides.columns.domain'),
-    value: (row) => row.domain,
+    key: 'domain',
+    title: t('services.unbound.overrides.columns.domain'),
   },
   {
-    id: 'type',
-    label: t('services.unbound.overrides.columns.type'),
+    key: 'type',
+    title: t('services.unbound.overrides.columns.type'),
     value: (row) => (row.kind === 'override' ? row.type : ''),
   },
   {
-    id: 'value',
-    label: t('services.unbound.overrides.columns.value'),
+    key: 'value',
+    title: t('services.unbound.overrides.columns.value'),
     value: (row) => (row.kind === 'override' ? row.value : ''),
+    cellProps: { class: 'text-break' },
   },
   {
-    id: 'ttl',
-    label: t('services.unbound.overrides.columns.ttl'),
+    key: 'ttl',
+    title: t('services.unbound.overrides.columns.ttl'),
     value: (row) => (row.kind === 'override' ? Number(row.ttl) || 0 : 0),
     hidden: true,
   },
   {
-    id: 'description',
-    label: t('services.unbound.overrides.columns.description'),
-    value: (row) => row.description,
+    key: 'description',
+    title: t('services.unbound.overrides.columns.description'),
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
+
+/**
+ * The overrides sorted by the column chosen, each followed by its aliases: so
+ * an alias stays under its override, the table sorts nothing itself.
+ */
+const sortBy = ref<SortItem[]>([])
+const keepOrder = computed(() => Object.fromEntries(columns.value.map(({ key }) => [key, () => 0])))
+const shownRows = computed((): Row[] => {
+  const [by] = sortBy.value
+  const column = by && columns.value.find(({ key }) => key === by.key)
+  const valueOf = (row: Row): unknown =>
+    typeof column?.value === 'function' ? column.value(row) : row[column?.key as keyof Row]
+  const sorted = column
+    ? [...rows.value].sort(
+        (a, b) =>
+          String(valueOf(a) ?? '').localeCompare(String(valueOf(b) ?? ''), undefined, {
+            numeric: true,
+          }) * (by.order === 'desc' ? -1 : 1)
+      )
+    : rows.value
+  return sorted.flatMap((row) => [row, ...aliasRows(row)])
+})
 
 const rowPath = (row: Row) =>
   editPath(
@@ -154,64 +175,54 @@ const value = (row: HostOverride) =>
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        v-model:sort-by="sortBy"
+        :items="shownRows"
+        item-value="id"
+        :custom-key-sort="keepOrder"
         :caption="$t('services.unbound.overrides.caption')"
         :to="rowPath"
         :loading="list.loading"
-        :children="aliasRows"
       >
-        <template #cell="{ id, row, to }">
-          <th
-            v-if="id === 'host'"
-            scope="row"
-            :class="{ 'ps-4': row.kind === 'alias' }"
-          >
-            <v-icon
-              v-if="row.kind === 'alias'"
-              :icon="mdiSubdirectoryArrowRight"
-              class="me-2 text-medium-emphasis"
-              aria-hidden="true"
-            />
-            <StatusDot :status="enabledStatus(isActive(row))" />
-            <RowLink :to="to">
-              <span
-                v-if="inherited(row, 'hostname')"
-                class="text-medium-emphasis"
-                >{{ inherited(row, 'hostname') }}</span
-              >
-              <template v-else>{{ row.hostname || '*' }}</template>
-            </RowLink>
-            <BBadge
-              v-if="row.kind === 'alias'"
-              variant="secondary"
-              class="ms-2"
-              >{{ $t('services.unbound.overrides.alias') }}</BBadge
-            >
-          </th>
-          <td v-else-if="id === 'domain'">
-            <span
-              v-if="inherited(row, 'domain')"
-              class="text-medium-emphasis"
-              >{{ inherited(row, 'domain') }}</span
-            >
-            <template v-else>{{ row.domain }}</template>
-          </td>
-          <!-- An alias answers with its override's record: no type, value or TTL of its own. -->
-          <td v-else-if="id === 'type'">{{ row.kind === 'override' ? row.type : '' }}</td>
-          <td
-            v-else-if="id === 'value'"
-            class="text-break"
-          >
-            {{ row.kind === 'override' ? value(row) : '' }}
-          </td>
-          <td v-else-if="id === 'ttl'">{{ row.kind === 'override' ? row.ttl || '–' : '' }}</td>
-          <td v-else>{{ row.description }}</td>
-        </template>
-        <template #empty>
-          <EmptyState
-            v-if="search"
-            :text="$t('services.common.no_matches')"
+        <template #item.host="{ item: row, to }">
+          <v-icon
+            v-if="row.kind === 'alias'"
+            :icon="mdiSubdirectoryArrowRight"
+            class="ms-4 me-2 text-medium-emphasis"
+            aria-hidden="true"
           />
+          <StatusDot :status="enabledStatus(isActive(row))" />
+          <RowLink :to="to">
+            <span
+              v-if="inherited(row, 'hostname')"
+              class="text-medium-emphasis"
+              >{{ inherited(row, 'hostname') }}</span
+            >
+            <template v-else>{{ row.hostname || '*' }}</template>
+          </RowLink>
+          <BBadge
+            v-if="row.kind === 'alias'"
+            variant="secondary"
+            class="ms-2"
+            >{{ $t('services.unbound.overrides.alias') }}</BBadge
+          >
+        </template>
+        <template #item.domain="{ item: row }">
+          <span
+            v-if="inherited(row, 'domain')"
+            class="text-medium-emphasis"
+            >{{ inherited(row, 'domain') }}</span
+          >
+          <template v-else>{{ row.domain }}</template>
+        </template>
+        <template #item.type="{ item: row }">
+          {{ row.kind === 'override' ? row.type : '' }}
+        </template>
+        <template #item.value="{ item: row }">
+          {{ row.kind === 'override' ? value(row) : '' }}
+        </template>
+        <template #item.ttl="{ item: row }">
+          {{ row.kind === 'override' ? row.ttl || '–' : '' }}
         </template>
       </DataTable>
       <!-- How overrides behave matters once there are some. -->

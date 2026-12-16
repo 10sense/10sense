@@ -36,6 +36,8 @@ const props = defineProps<{
   loading?: boolean
   /** Rows can be chosen, each with a checkbox, and a click on a row chooses it. */
   selecting?: boolean
+  /** `itemsLength` only says whether there is a next page: the footer leaves the total out. */
+  openTotal?: boolean
 }>()
 /** The chosen rows' keys (`itemValue`), while `selecting`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
@@ -62,7 +64,9 @@ const navigates = computed(() => props.selecting || props.onRowClick || props.to
 /** Vuetify draws every cell as `<td>`: the row's name is a row header to screen readers. */
 const columns = computed(() =>
   props.headers.map((header) =>
-    header.rowHeader ? { ...header, cellProps: { role: 'rowheader' } } : header
+    header.rowHeader
+      ? { ...header, cellProps: { ...(header.cellProps as object), role: 'rowheader' } }
+      : header
   )
 )
 
@@ -103,6 +107,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
     :loading="loading"
     :aria-busy="loading || undefined"
     :show-select="selecting"
+    :page-text="openTotal ? '$vuetify.dataFooter.pageTextOpen' : undefined"
     :row-props="rowProps"
     v-on="navigates ? { 'click:row': onClick } : {}"
     @update:options="emit('update:options', $event)"

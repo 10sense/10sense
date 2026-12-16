@@ -61,7 +61,14 @@ function cellBlock(s) {
       return [k, v ?? k]
     })
   )
-  return { start: m.index, end: close + `\n${indent}</template>`.length, body, names, indent, unused: end }
+  return {
+    start: m.index,
+    end: close + `\n${indent}</template>`.length,
+    body,
+    names,
+    indent,
+    unused: end,
+  }
 }
 
 for (const f of process.argv.slice(2)) {
@@ -79,7 +86,7 @@ for (const f of process.argv.slice(2)) {
   const columns = objectsOf(arr).map(([a, b]) => {
     const text = arr.slice(a, b)
     const key = (text.match(/\bid: '([\w-]+)'/) || [])[1]
-    const value = (text.match(/\bvalue: \((\w+)\) => \1\.(\w+)\s*,?/) || [])
+    const value = text.match(/\bvalue: \((\w+)\) => \1\.(\w+)(?=\s*(?:,|\}$))/) || []
     return { a, b, text, key, plainField: value[2] }
   })
   if (columns.some((c) => !c.key)) say(f, 'a column without a literal id')
@@ -109,7 +116,14 @@ for (const f of process.argv.slice(2)) {
       const cls = (rest.match(/\sclass="([^"]*)"/) || [])[1]
       const other = rest.replace(/\s*class="[^"]*"/, '').trim()
       if (other) say(f, `cell ${key} keeps attributes by hand: ${other}`)
-      cells.push({ key, rowHeader: tag === 'th' && /scope="row"/.test(attrs), cls, content: content.trim(), rowName, toName })
+      cells.push({
+        key,
+        rowHeader: tag === 'th' && /scope="row"/.test(attrs),
+        cls,
+        content: content.trim(),
+        rowName,
+        toName,
+      })
       seen.add(key)
     }
     const left = columns.filter((c) => !seen.has(c.key))
@@ -129,12 +143,16 @@ for (const f of process.argv.slice(2)) {
     t = t.replace(/\bunsortable: true/, 'sortable: false')
     t = t.replace(/,?\s*\bfixed: true/, '')
     // The field itself, read by its key: no value.
-    if (c.plainField && c.plainField === c.key) t = t.replace(/\s*value: \((\w+)\) => \1\.\w+\s*,?/, ' ')
+    if (c.plainField && c.plainField === c.key)
+      t = t.replace(/\s*value: \((\w+)\) => \1\.\w+(?=\s*(?:,|\}$))\s*,?/, ' ')
     const extra = []
     if (cell?.rowHeader) extra.push('rowHeader: true')
     if (cell?.cls) extra.push(`cellProps: { class: '${cell.cls}' }`)
     if (extra.length) t = t.replace(/\s*\}$/, (end) => `, ${extra.join(', ')}${end}`)
-    t = t.replace(/,\s*,/g, ',').replace(/\{\s*,/, '{ ').replace(/,\s*\}$/, ' }')
+    t = t
+      .replace(/,\s*,/g, ',')
+      .replace(/\{\s*,/, '{ ')
+      .replace(/,\s*\}$/, ' }')
     newArr = newArr.slice(0, c.a) + t + newArr.slice(c.b)
   }
   s = s.slice(0, arrStart) + newArr + s.slice(arrEnd + 1)
@@ -146,7 +164,7 @@ for (const f of process.argv.slice(2)) {
   if (ud) {
     const opts = ud[1]
     rowsExpr = (opts.match(/\brows: ([^,]+?)(?:,|$)/) || [, 'rows'])[1].trim()
-    if (/^\(\) => /.test(rowsExpr)) rowsExpr = rowsExpr.replace(/^\(\) => /, '')
+    rowsExpr = rowsExpr.replace(/^\(\) => /, '').replace(/^computed\(\(\) => (.*)\)$/, '$1')
     const key = opts.match(/rowKey: (?:\((\w+)\) => \1\.(\w+)|\(\{ (\w+) \}\) => \3)/)
     if (key) itemValue = key[2] || key[3]
     else say(f, 'rowKey by hand: ' + opts)
@@ -157,10 +175,12 @@ for (const f of process.argv.slice(2)) {
     /import \{ useDataTable, type DataColumn \} from '@\/features\/app\/components\/table\/useDataTable'/,
     "import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'"
   )
-  s = s.replace(/import (\w+) from '@\/features\/app\/components\/table\/LegacyDataTable\.vue'/, (all, name) =>
-    name === 'DataTable'
-      ? "import DataTable from '@/features/app/components/table/DataTable.vue'"
-      : (say(f, `LegacyDataTable imported as ${name}`), all)
+  s = s.replace(
+    /import (\w+) from '@\/features\/app\/components\/table\/LegacyDataTable\.vue'/,
+    (all, name) =>
+      name === 'DataTable'
+        ? "import DataTable from '@/features/app/components/table/DataTable.vue'"
+        : (say(f, `LegacyDataTable imported as ${name}`), all)
   )
 
   // The cells -> item slots.
@@ -170,19 +190,25 @@ for (const f of process.argv.slice(2)) {
       .filter((c) => c.key !== '__else')
       .filter((c) => {
         const col = columns.find((x) => x.key === c.key)
-        const plain = c.content === `{{ ${c.rowName}.${c.key} }}` ||
-          (col?.plainField && c.content === `{{ ${c.rowName}.${col.plainField} }}` && col.plainField === c.key)
+        // The column's own value, shown as text: Vuetify shows it.
+        const plain =
+          c.content === `{{ ${c.rowName}.${c.key} }}` ||
+          (col?.plainField && c.content === `{{ ${c.rowName}.${col.plainField} }}`)
         return !plain
       })
       .map((c) => {
         const props = [`item${c.rowName === 'item' ? '' : ': ' + c.rowName}`]
-        if (c.toName && new RegExp(`\\b${c.toName}\\b`).test(c.content)) props.push(c.toName === 'to' ? 'to' : `to: ${c.toName}`)
+        if (c.toName && new RegExp(`\\b${c.toName}\\b`).test(c.content))
+          props.push(c.toName === 'to' ? 'to' : `to: ${c.toName}`)
         return `${blk.indent}<template #item.${c.key}="{ ${props.join(', ')} }">\n${blk.indent}  ${c.content}\n${blk.indent}</template>`
       })
     s = s.slice(0, blk.start) + slots.join('\n').replace(/^\s+/, '') + s.slice(blk.end)
   }
   // "No matches" is DataTable's own.
-  s = s.replace(/\n\s*<template #empty>\s*<EmptyState\s+v-if="\w+"\s+:text="\$t\('[\w.]+'\)"\s*\/>\s*<\/template>/, '')
+  s = s.replace(
+    /\n\s*<template #empty>\s*<EmptyState\s+v-if="\w+"\s+:text="\$t\('[\w.]+'\)"\s*\/>\s*<\/template>/,
+    ''
+  )
   if (!/<EmptyState\b/.test(s)) s = s.replace(/import EmptyState from '[^']+'\n/, '')
 
   // The DataTable's own props.

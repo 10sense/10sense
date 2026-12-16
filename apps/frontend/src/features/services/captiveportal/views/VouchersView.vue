@@ -4,20 +4,16 @@ import { useTranslation } from 'i18next-vue'
 import { BLink } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
-import SelectableList from '@/features/app/components/selection/SelectableList.vue'
-import SelectAll from '@/features/app/components/selection/SelectAll.vue'
-import SelectItem from '@/features/app/components/selection/SelectItem.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatDateTime } from '@/lib/format'
 import { selectionSlice } from '@/store/slices'
@@ -81,37 +77,35 @@ const time = (value: number) => (value ? formatDateTime(value) : '–')
 
 const columns = computed((): DataColumn<Voucher>[] => [
   {
-    id: 'voucher',
-    label: t('services.captive_portal.vouchers.columns.voucher'),
+    key: 'voucher',
+    title: t('services.captive_portal.vouchers.columns.voucher'),
     value: (row) => row.id,
-    fixed: true,
+    rowHeader: true,
   },
   {
-    id: 'group',
-    label: t('services.captive_portal.vouchers.columns.group'),
-    value: (row) => row.group,
+    key: 'group',
+    title: t('services.captive_portal.vouchers.columns.group'),
   },
   {
-    id: 'valid_from',
-    label: t('services.captive_portal.vouchers.columns.valid_from'),
+    key: 'valid_from',
+    title: t('services.captive_portal.vouchers.columns.valid_from'),
     value: (row) => row.from,
   },
   {
-    id: 'valid_to',
-    label: t('services.captive_portal.vouchers.columns.valid_to'),
+    key: 'valid_to',
+    title: t('services.captive_portal.vouchers.columns.valid_to'),
     value: (row) => row.to,
   },
   {
-    id: 'expires',
-    label: t('services.captive_portal.vouchers.columns.expires'),
+    key: 'expires',
+    title: t('services.captive_portal.vouchers.columns.expires'),
     // Vouchers that never expire sort last.
     value: (row) => row.expires || Number.MAX_SAFE_INTEGER,
   },
-  { id: 'state', label: t('services.captive_portal.vouchers.columns.state'), value: stateText },
+  { key: 'state', title: t('services.captive_portal.vouchers.columns.state'), value: stateText },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 
-const filtered = computed(() => search.value !== '' || group.value !== '')
 
 /**
  * Expiring several vouchers at once, as upstream's "Expire selected vouchers":
@@ -188,82 +182,36 @@ async function dropExpired() {
       </template>
       <ActionError :action="store.dropExpired" />
       <ActionError :action="store.expireMany" />
-      <SelectableList
-        v-slot="{ checkboxId, toggle }"
-        :selection="selection"
-        id-prefix="captive-portal-voucher"
+      <DataTable
+        v-model:selected="selection.ids"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
+        :caption="$t('services.captive_portal.vouchers.caption')"
+        :to="managing ? undefined : (row) => editPath(servicesPaths.captivePortalVouchers, row.id)"
+        :selecting="managing"
+        :item-selectable="(row: Voucher) => row.state !== 'expired'"
+        :loading="store.list.loading"
       >
-        <DataTable
-          :table="table"
-          :caption="$t('services.captive_portal.vouchers.caption')"
-          :to="
-            managing ? undefined : (row) => editPath(servicesPaths.captivePortalVouchers, row.id)
-          "
-          :on-row-click="
-            managing ? (row) => (row.state === 'expired' ? undefined : toggle(row.id)) : undefined
-          "
-          :loading="store.list.loading"
-        >
-          <template
-            v-if="managing"
-            #headStart
-          >
-            <th
-              scope="col"
-              class="select-col"
-            >
-              <SelectAll :label="$t('services.captive_portal.vouchers.select_all')" />
-            </th>
-          </template>
-          <template
-            v-if="managing"
-            #rowStart="{ row }"
-          >
-            <td class="select-col">
-              <SelectItem
-                v-if="row.state !== 'expired'"
-                :item="row.id"
-              />
-            </td>
-          </template>
-          <template #cell="{ id, row, to }">
-            <th
-              v-if="id === 'voucher'"
-              scope="row"
-            >
-              <StatusDot :status="stateStatus(row.state)" />
-              <label
-                v-if="managing && row.state !== 'expired'"
-                :for="checkboxId(row.id)"
-                class="mb-0"
-                >{{ row.id }}</label
-              >
-              <RowLink
-                v-else
-                :to="to"
-                >{{ row.id }}</RowLink
-              >
-            </th>
-            <td v-else-if="id === 'group'">{{ row.group }}</td>
-            <td v-else-if="id === 'valid_from'">{{ time(row.from) }}</td>
-            <td v-else-if="id === 'valid_to'">{{ time(row.to) }}</td>
-            <td v-else-if="id === 'expires'">
-              {{
-                row.expires
-                  ? formatDateTime(row.expires)
-                  : $t('services.captive_portal.vouchers.never')
-              }}
-            </td>
-            <td v-else><VoucherStateText :state="row.state" /></td>
-          </template>
-          <template #empty>
-            <EmptyState
-              v-if="filtered"
-              :text="$t('services.common.no_matches')"
-            />
-          </template>
-        </DataTable>
-      </SelectableList>
+        <template #item.voucher="{ item: row, to }">
+          <StatusDot :status="stateStatus(row.state)" />
+          <RowLink :to="managing ? undefined : to">{{ row.id }}</RowLink>
+        </template>
+        <template #item.valid_from="{ item: row }">
+          {{ time(row.from) }}
+        </template>
+        <template #item.valid_to="{ item: row }">
+          {{ time(row.to) }}
+        </template>
+        <template #item.expires="{ item: row }">
+          {{
+            row.expires ? formatDateTime(row.expires) : $t('services.captive_portal.vouchers.never')
+          }}
+        </template>
+        <template #item.state="{ item: row }">
+          <VoucherStateText :state="row.state" />
+        </template>
+      </DataTable>
       <ManageBar
         :managing="managing"
         :selected-count="selection.rows.length"

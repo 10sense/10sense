@@ -2,11 +2,10 @@
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import VpnPage from '../../components/VpnPage.vue'
@@ -35,34 +34,34 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<OpenvpnRoute>[] => [
   {
-    id: 'network',
-    label: t('vpn.status.openvpn_routes.fields.network'),
-    value: (row) => row.network,
-    fixed: true,
+    key: 'network',
+    title: t('vpn.status.openvpn_routes.fields.network'),
+    rowHeader: true,
+    cellProps: { class: 'text-mono font-weight-regular' },
   },
   {
-    id: 'common_name',
-    label: t('vpn.status.openvpn_routes.fields.common_name'),
+    key: 'common_name',
+    title: t('vpn.status.openvpn_routes.fields.common_name'),
     value: (row) => row.commonName,
   },
   {
-    id: 'name',
-    label: t('vpn.status.openvpn_routes.fields.name'),
-    value: (row) => row.name,
+    key: 'name',
+    title: t('vpn.status.openvpn_routes.fields.name'),
   },
-  { id: 'type', label: t('vpn.status.openvpn_routes.fields.type'), value: typeOf },
+  { key: 'type', title: t('vpn.status.openvpn_routes.fields.type'), value: typeOf },
   {
-    id: 'real_address',
-    label: t('vpn.status.openvpn_routes.fields.real_address'),
+    key: 'real_address',
+    title: t('vpn.status.openvpn_routes.fields.real_address'),
     value: (row) => row.realAddress,
+    cellProps: { class: 'text-mono' },
   },
   {
-    id: 'last_referenced',
-    label: t('vpn.status.openvpn_routes.fields.last_referenced'),
+    key: 'last_referenced',
+    title: t('vpn.status.openvpn_routes.fields.last_referenced'),
     value: (row) => row.lastReferencedAt ?? row.lastReferenced,
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 </script>
 
 <template>
@@ -84,34 +83,17 @@ const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('vpn.status.openvpn_routes.caption', { title: $t('vpn.status.title') })"
         :loading="list.loading"
       >
-        <template #cell="{ id, row }">
-          <th
-            v-if="id === 'network'"
-            scope="row"
-            class="text-mono font-weight-regular"
-          >
-            {{ row.network }}
-          </th>
-          <td v-else-if="id === 'common_name'">{{ row.commonName }}</td>
-          <td v-else-if="id === 'name'">{{ row.name }}</td>
-          <td v-else-if="id === 'type'">{{ typeOf(row) }}</td>
-          <td
-            v-else-if="id === 'real_address'"
-            class="text-mono"
-          >
-            {{ row.realAddress }}
-          </td>
-          <td v-else>{{ lastReferenced(row) }}</td>
+        <template #item.type="{ item: row }">
+          {{ typeOf(row) }}
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="search !== ''"
-            :text="$t('vpn.status.no_matches')"
-          />
+        <template #item.last_referenced="{ item: row }">
+          {{ lastReferenced(row) }}
         </template>
       </DataTable>
     </TableContainer>

@@ -16,7 +16,6 @@
   "dependencies": {
     "@10sense/shared": "workspace:*",
     "@mdi/js": "7.4.47",
-    "@tanstack/vue-table": "9.3.1",
     "@vueuse/components": "15.1.0",
     "@vueuse/core": "catalog:",
     "axios": "1.21.1",

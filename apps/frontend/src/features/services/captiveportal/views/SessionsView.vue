@@ -2,12 +2,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { editPath, servicesPaths } from '../../paths'
@@ -47,47 +46,45 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<Session>[] => [
   {
-    id: 'user',
-    label: t('services.captive_portal.sessions.columns.user'),
+    key: 'user',
+    title: t('services.captive_portal.sessions.columns.user'),
     value: (row) => row.user || row.ip,
-    fixed: true,
+    rowHeader: true,
   },
-  { id: 'ip', label: t('services.captive_portal.sessions.columns.ip'), value: (row) => row.ip },
-  { id: 'mac', label: t('services.captive_portal.sessions.columns.mac'), value: (row) => row.mac },
-  { id: 'zone', label: t('services.captive_portal.sessions.columns.zone'), value: zoneOf },
+  { key: 'ip', title: t('services.captive_portal.sessions.columns.ip') },
+  { key: 'mac', title: t('services.captive_portal.sessions.columns.mac') },
+  { key: 'zone', title: t('services.captive_portal.sessions.columns.zone'), value: zoneOf },
   {
-    id: 'since',
-    label: t('services.captive_portal.sessions.columns.since'),
-    value: (row) => row.since,
+    key: 'since',
+    title: t('services.captive_portal.sessions.columns.since'),
   },
   {
-    id: 'bytes_in',
-    label: t('services.captive_portal.sessions.columns.bytes_in'),
+    key: 'bytes_in',
+    title: t('services.captive_portal.sessions.columns.bytes_in'),
     value: (row) => row.bytesIn,
     hidden: true,
   },
   {
-    id: 'bytes_out',
-    label: t('services.captive_portal.sessions.columns.bytes_out'),
+    key: 'bytes_out',
+    title: t('services.captive_portal.sessions.columns.bytes_out'),
     value: (row) => row.bytesOut,
     hidden: true,
   },
   {
-    id: 'last_accessed',
-    label: t('services.captive_portal.sessions.columns.last_accessed'),
+    key: 'last_accessed',
+    title: t('services.captive_portal.sessions.columns.last_accessed'),
     value: (row) => row.lastAccessed,
     hidden: true,
   },
   {
-    id: 'session',
-    label: t('services.captive_portal.sessions.columns.session'),
+    key: 'session',
+    title: t('services.captive_portal.sessions.columns.session'),
     value: (row) => row.id,
     hidden: true,
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 
-const filtered = computed(() => search.value !== '' || picked.value.length > 0)
 </script>
 
 <template>
@@ -121,32 +118,30 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('services.captive_portal.sessions.caption')"
         :to="(row) => editPath(servicesPaths.captivePortalSessions, row.id)"
         :loading="list.loading"
       >
-        <template #cell="{ id, row, to }">
-          <th
-            v-if="id === 'user'"
-            scope="row"
-          >
-            <RowLink :to="to">{{ row.user || row.ip }}</RowLink>
-          </th>
-          <td v-else-if="id === 'ip'">{{ row.ip }}</td>
-          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
-          <td v-else-if="id === 'zone'">{{ zoneOf(row) }}</td>
-          <td v-else-if="id === 'since'">{{ formatDateTime(row.since) }}</td>
-          <td v-else-if="id === 'bytes_in'">{{ formatBytes(row.bytesIn) }}</td>
-          <td v-else-if="id === 'bytes_out'">{{ formatBytes(row.bytesOut) }}</td>
-          <td v-else-if="id === 'last_accessed'">{{ formatDateTime(row.lastAccessed) }}</td>
-          <td v-else>{{ row.id }}</td>
+        <template #item.user="{ item: row, to }">
+          <RowLink :to="to">{{ row.user || row.ip }}</RowLink>
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
-          />
+        <template #item.zone="{ item: row }">
+          {{ zoneOf(row) }}
+        </template>
+        <template #item.since="{ item: row }">
+          {{ formatDateTime(row.since) }}
+        </template>
+        <template #item.bytes_in="{ item: row }">
+          {{ formatBytes(row.bytesIn) }}
+        </template>
+        <template #item.bytes_out="{ item: row }">
+          {{ formatBytes(row.bytesOut) }}
+        </template>
+        <template #item.last_accessed="{ item: row }">
+          {{ formatDateTime(row.lastAccessed) }}
         </template>
       </DataTable>
     </TableContainer>

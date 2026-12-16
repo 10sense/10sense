@@ -5,13 +5,12 @@ import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import DataTable from '@/features/app/components/table/LegacyDataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import ServicePage from '../../../components/ServicePage.vue'
 import { editPath, servicesPaths } from '../../../paths'
@@ -50,77 +49,69 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<Lease6>[] => [
   {
-    id: 'ip',
-    label: t('services.kea.dhcpv6.leases.columns.ip'),
-    value: (row) => row.ip,
-    fixed: true,
+    key: 'ip',
+    title: t('services.kea.dhcpv6.leases.columns.ip'),
+    rowHeader: true,
   },
   {
-    id: 'hostname',
-    label: t('services.kea.dhcpv6.leases.columns.hostname'),
-    value: (row) => row.hostname,
+    key: 'hostname',
+    title: t('services.kea.dhcpv6.leases.columns.hostname'),
   },
   {
-    id: 'interface',
-    label: t('services.kea.dhcpv6.leases.columns.interface'),
-    value: (row) => row.interface,
+    key: 'interface',
+    title: t('services.kea.dhcpv6.leases.columns.interface'),
   },
   {
-    id: 'type',
-    label: t('services.kea.dhcpv6.leases.columns.type'),
+    key: 'type',
+    title: t('services.kea.dhcpv6.leases.columns.type'),
     value: (row) => t(leaseTypeKey(row.reserved)),
   },
   {
-    id: 'state',
-    label: t('services.kea.dhcpv6.leases.columns.state'),
+    key: 'state',
+    title: t('services.kea.dhcpv6.leases.columns.state'),
     value: (row) => t(leaseStateKey(row.state)),
   },
   {
-    id: 'length',
-    label: t('services.kea.dhcpv6.leases.columns.length'),
+    key: 'length',
+    title: t('services.kea.dhcpv6.leases.columns.length'),
     value: (row) => row.prefixLength,
     hidden: true,
   },
   {
-    id: 'kind',
-    label: t('services.kea.dhcpv6.leases.columns.kind'),
+    key: 'kind',
+    title: t('services.kea.dhcpv6.leases.columns.kind'),
     value: (row) => row.type,
     hidden: true,
   },
   {
-    id: 'duid',
-    label: t('services.kea.dhcpv6.leases.columns.duid'),
-    value: (row) => row.duid,
+    key: 'duid',
+    title: t('services.kea.dhcpv6.leases.columns.duid'),
+    hidden: true,
+    cellProps: { class: 'text-break' },
+  },
+  {
+    key: 'iaid',
+    title: t('services.kea.dhcpv6.leases.columns.iaid'),
     hidden: true,
   },
   {
-    id: 'iaid',
-    label: t('services.kea.dhcpv6.leases.columns.iaid'),
-    value: (row) => row.iaid,
+    key: 'mac',
+    title: t('services.kea.dhcpv6.leases.columns.mac'),
     hidden: true,
   },
   {
-    id: 'mac',
-    label: t('services.kea.dhcpv6.leases.columns.mac'),
-    value: (row) => row.mac,
+    key: 'lifetime',
+    title: t('services.kea.dhcpv6.leases.columns.lifetime'),
     hidden: true,
   },
   {
-    id: 'lifetime',
-    label: t('services.kea.dhcpv6.leases.columns.lifetime'),
-    value: (row) => row.lifetime,
-    hidden: true,
-  },
-  {
-    id: 'expires',
-    label: t('services.kea.dhcpv6.leases.columns.expires'),
-    value: (row) => row.expires,
+    key: 'expires',
+    title: t('services.kea.dhcpv6.leases.columns.expires'),
     hidden: true,
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
+const table = useColumns(columns)
 
-const filtered = computed(() => search.value !== '' || picked.value.length > 0)
 </script>
 
 <template>
@@ -151,46 +142,34 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('services.kea.dhcpv6.leases.caption')"
         :to="(row) => editPath(servicesPaths.keaDhcpv6Leases, row.id)"
         :loading="list.loading"
       >
-        <template #cell="{ id, row, to }">
-          <th
-            v-if="id === 'ip'"
-            scope="row"
-          >
-            <StatusDot :status="leaseStatus(row.state)" />
-            <RowLink :to="to">{{ row.ip }}</RowLink>
-          </th>
-          <td v-else-if="id === 'hostname'">{{ row.hostname }}</td>
-          <td v-else-if="id === 'interface'">
-            <InterfaceBadge
-              v-if="row.interface"
-              :name="row.interface"
-            />
-          </td>
-          <td v-else-if="id === 'type'">{{ $t(leaseTypeKey(row.reserved)) }}</td>
-          <td v-else-if="id === 'state'">{{ $t(leaseStateKey(row.state)) }}</td>
-          <td v-else-if="id === 'length'">{{ row.prefixLength }}</td>
-          <td v-else-if="id === 'kind'">{{ row.type }}</td>
-          <td
-            v-else-if="id === 'duid'"
-            class="text-break"
-          >
-            {{ row.duid }}
-          </td>
-          <td v-else-if="id === 'iaid'">{{ row.iaid }}</td>
-          <td v-else-if="id === 'mac'">{{ row.mac }}</td>
-          <td v-else-if="id === 'lifetime'">{{ formatNumber(row.lifetime) }}</td>
-          <td v-else>{{ formatDateTime(row.expires) }}</td>
+        <template #item.ip="{ item: row, to }">
+          <StatusDot :status="leaseStatus(row.state)" />
+          <RowLink :to="to">{{ row.ip }}</RowLink>
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
+        <template #item.interface="{ item: row }">
+          <InterfaceBadge
+            v-if="row.interface"
+            :name="row.interface"
           />
+        </template>
+        <template #item.type="{ item: row }">
+          {{ $t(leaseTypeKey(row.reserved)) }}
+        </template>
+        <template #item.state="{ item: row }">
+          {{ $t(leaseStateKey(row.state)) }}
+        </template>
+        <template #item.lifetime="{ item: row }">
+          {{ formatNumber(row.lifetime) }}
+        </template>
+        <template #item.expires="{ item: row }">
+          {{ formatDateTime(row.expires) }}
         </template>
       </DataTable>
     </TableContainer>
