@@ -58,7 +58,11 @@ export const useInstancesStore = defineStore('vpn/openvpn/instances', () => {
       set: (id, body) =>
         id
           ? postJson('/openvpn/instances/set/{uuid}', body, { uuid: id })
-          : postJson('/openvpn/instances/add', body),
+          : // The firewall numbers a new instance (VPNIdField) only when its
+            // `vpnid` comes empty; left out, the field is just missing.
+            postJson('/openvpn/instances/add', {
+              instance: { ...(body as { instance: object }).instance, vpnid: '' },
+            }),
       errors: {
         load: msg('vpn.openvpn_instance.errors.load_one'),
         save: msg('vpn.openvpn_instance.errors.save'),
