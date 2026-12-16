@@ -26,11 +26,12 @@ const fields = Object.fromEntries(
 /**
  * The app's appearance, set once. Call sites pass data and behaviour; a prop
  * written in a template overrides what is here, so appearance props don't go
- * in templates. Defaults under a wrapper's name (`DataTable`, `SidePanel`, …)
+ * in templates. Defaults under a wrapper's name (`DataTable`, `SectionDrawer`, …)
  * apply inside that wrapper, which calls `useDefaults()`.
  */
 export const vuetifyOptions = (): VuetifyOptions => ({
-  // The shell is at least 1280px wide: no mobile layouts (temporary drawers, card tables).
+  // No mobile layouts by default (card tables, stacked steppers). The section drawer
+  // has its own (AppShellLayout).
   display: { mobileBreakpoint: 0 },
   locale: { adapter: createI18nextAdapter() },
   icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
@@ -84,10 +85,12 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
-    SidePanel: {
-      VNavigationDrawer: { permanent: true, railWidth: 44 },
+    // Tier 0 at every width: the rail, wide enough for the labels under the icons.
+    NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88 } },
+    // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
+    SectionDrawer: {
+      VNavigationDrawer: { width: 256, disableResizeWatcher: true },
       VList: { nav: true },
-      VBtn: { density: 'compact' },
     },
     DetailDrawer: {
       VNavigationDrawer: {

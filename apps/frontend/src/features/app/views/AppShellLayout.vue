@@ -1,36 +1,56 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { useDisplay } from 'vuetify'
+import { useTranslation } from 'i18next-vue'
 import { UseOnline } from '@vueuse/components'
 import { instancesPath } from '@/features/multiadmin/paths'
 import AppTopBar from '../components/AppTopBar.vue'
 import NavRail from '../components/NavRail.vue'
-import SidePanel from '../components/SidePanel.vue'
+import SectionDrawer from '../components/SectionDrawer.vue'
 import SystemStatusBanner from '../components/SystemStatusBanner.vue'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
+import { useShellStore } from '../stores/shellStore'
 
 /**
- * T / 0 / 1 / 2 / L, with D as an overlay. Regions 1, 2 and D are named
- * router views; a route that doesn't provide one doesn't get that region.
+ * Vuetify's layout: the top bar, the rail (tier 0), the section drawer (tier 1),
+ * the main content, and the detail drawer (D) over them all. The section drawer
+ * and D are named router views; a route that doesn't provide one doesn't get it.
  */
 const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
+const shell = useShellStore()
+const { t } = useTranslation()
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(
   () => route.path !== instancesPath && !route.path.startsWith(`${instancesPath}/`)
 )
 
-function provides(view: 'section' | 'context'): boolean {
-  return route.matched.some((record) => !!record.components?.[view])
-}
-
-const hasSection = computed(() => provides('section'))
-const hasContext = computed(() => provides('context'))
+const hasSection = computed(() => route.matched.some((record) => !!record.components?.section))
 const section = computed(() => sectionForPath(route.path))
-// The page a create/edit route sits on, so the drawer keeps the page's panel state.
-const pagePath = computed(() => route.path.replace(/\/(create|edit)(\/.*)?$/, ''))
+const sectionLabel = computed(() =>
+  section.value ? t(sectionKey(section.value.id, 'navigation')) : ''
+)
+
+// Below md the section drawer lies over the page (Vuetify's mobile drawer): closed
+// until the menu button opens it, and again on another page or width. From md up it
+// sits beside the content, open unless the user closed it (remembered).
+const { mdAndUp } = useDisplay()
+const mobile = computed(() => !mdAndUp.value)
+const mobileOpen = ref(false)
+watch(mobile, () => (mobileOpen.value = false))
+const sectionOpen = computed({
+  get: () => (mobile.value ? mobileOpen.value : !shell.sectionNavHidden),
+  set: (open: boolean) => {
+    if (mobile.value) mobileOpen.value = open
+    else shell.sectionNavHidden = !open
+  },
+})
+const sectionToggleLabel = computed(() =>
+  t(sectionOpen.value ? 'app.panel.hide' : 'app.panel.show', { panel: sectionLabel.value })
+)
 </script>
 
 <template>
@@ -48,35 +68,31 @@ const pagePath = computed(() => route.path.replace(/\/(create|edit)(\/.*)?$/, ''
     flat
     border="b"
   >
+    <!-- Vuetify's app bar anatomy: the drawer's button on the far left. -->
+    <template
+      v-if="hasSection && section"
+      #prepend
+    >
+      <v-app-bar-nav-icon
+        :aria-label="sectionToggleLabel"
+        :title="sectionToggleLabel"
+        :aria-expanded="sectionOpen"
+        aria-controls="section-nav"
+        @click="sectionOpen = !sectionOpen"
+      />
+    </template>
     <AppTopBar class="flex-grow-1" />
   </v-app-bar>
-  <v-navigation-drawer
-    v-if="showRail"
-    tag="div"
-    permanent
-    :width="56"
-  >
-    <NavRail />
-  </v-navigation-drawer>
-  <SidePanel
+  <NavRail v-if="showRail" />
+  <SectionDrawer
     v-if="hasSection && section"
-    :panel-key="`section:${section?.id}`"
-    :label="$t(sectionKey(section.id, 'navigation'))"
-    :width="256"
-    tag="nav"
-    rail
+    id="section-nav"
+    v-model="sectionOpen"
+    :mobile="mobile"
+    :label="sectionLabel"
   >
     <RouterView name="section" />
-  </SidePanel>
-  <SidePanel
-    v-if="hasContext"
-    :panel-key="`context:${pagePath}`"
-    :label="$t('app.panel.page_tools')"
-    :width="280"
-    tag="aside"
-  >
-    <RouterView name="context" />
-  </SidePanel>
+  </SectionDrawer>
   <v-main
     id="main-content"
     tabindex="-1"

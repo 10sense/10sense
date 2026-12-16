@@ -104,7 +104,6 @@
     "page_title": "{page} · {app}",
     "panel": {
       "hide": "Hide {panel}",
-      "page_tools": "Page tools",
       "show": "Show {panel}"
     },
     "pending": {

@@ -1,8 +1,5 @@
 :root {
   --shell-top-h: 3rem;
-  --shell-rail-w: 3.5rem;
-  --shell-section-w: 16rem;
-  --shell-context-w: 17.5rem;
 }
 
 /* The skip link: out of sight until it has the focus. */

@@ -4,7 +4,7 @@ import NavGroup from './NavGroup.vue'
 
 /**
  * Tier 1 content for sections that navigate: grouped items. The panel around
- * it (`SidePanel`) is the navigation landmark.
+ * it (`SectionDrawer`) is the navigation landmark.
  */
 defineProps<{
   groups: NavGroupDef[]

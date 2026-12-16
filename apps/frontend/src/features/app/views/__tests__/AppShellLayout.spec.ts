@@ -179,13 +179,12 @@ afterEach(() => {
 // Each test mounts the whole app, which can pass the default 5 s when the other
 // spec files are competing for the CPU.
 describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
-  it('renders rail, section nav, tabs and list, without a context panel or drawer', async () => {
+  it('renders rail, section nav, tabs and list, without a drawer', async () => {
     await open('/routing')
 
     expect(router.currentRoute.value.path).toBe('/routing/routes/static')
     expect(wrapper.get('a[aria-current="page"][href="/routing"]').text()).toContain('Routing')
     expect(wrapper.get('nav[aria-label="Routing navigation"]').text()).toContain('Gateways')
-    expect(wrapper.find('aside[aria-label="Page tools"]').exists()).toBe(false)
     expect(wrapper.get('main nav[aria-label="Route views"]').text()).toContain('Routing table')
     expect(tableRows()).toHaveLength(3)
     expect(drawer()).toBeNull()
@@ -396,12 +395,19 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(wrapper.text()).not.toContain('Saved, not applied.')
   })
 
-  it('collapses a side panel', async () => {
+  it('hides and shows the section navigation with the menu button in the top bar', async () => {
     await open('/routing/routes/static')
+    const nav = () => wrapper.get('nav[aria-label="Routing navigation"]')
     const toggle = wrapper.get('button[aria-label="Hide Routing navigation"]')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(toggle.attributes('aria-controls')).toBe(nav().attributes('id'))
+
     await toggle.trigger('click')
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    // Collapsed to the rail, where the items keep their icons.
-    expect(wrapper.get('nav[aria-label="Routing navigation"]').attributes('data-rail')).toBe('true')
+    expect(toggle.attributes('aria-label')).toBe('Show Routing navigation')
+    expect(nav().attributes('data-open')).toBe('false')
+
+    await toggle.trigger('click')
+    expect(nav().attributes('data-open')).toBe('true')
   })
 })

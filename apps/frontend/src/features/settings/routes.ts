@@ -11,8 +11,6 @@ interface TabRoutes {
   /** Title of the browser tab. */
   titleKey: ParseKeys
   view: LazyComponent
-  /** Filters in the shell's context panel. */
-  context?: LazyComponent
   /** The drawer on `<path>/create`. */
   create?: LazyComponent
   /** The drawer on `<path>/edit/:id`. */
@@ -32,13 +30,12 @@ function tabRoutes({
   path,
   titleKey,
   view,
-  context,
   detail,
   create = detail,
   edit = detail,
   drawers = {},
 }: TabRoutes): RouteRecordRaw[] {
-  const components = { section, ...(context ? { context } : {}), default: view }
+  const components = { section, default: view }
   const meta = { titleKey }
   const records: RouteRecordRaw[] = [{ path, components, meta }]
   if (create) {

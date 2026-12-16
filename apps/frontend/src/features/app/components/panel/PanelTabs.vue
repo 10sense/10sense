@@ -26,7 +26,7 @@ const active = computed(() =>
 <template>
   <nav
     :aria-label="label"
-    class="mb-3"
+    class="panel-tabs mb-3"
   >
     <!-- Selection is ours (`active`), not the router's: its own would mark a tab's
          parent too, and none on a record under a tab. -->
@@ -46,3 +46,11 @@ const active = computed(() =>
     </v-tabs>
   </nav>
 </template>
+
+<style scoped>
+/* No wider than the row it is in (a flex item would take its tabs' width): the
+   tabs scroll instead of widening the page. */
+.panel-tabs {
+  max-width: 100%;
+}
+</style>

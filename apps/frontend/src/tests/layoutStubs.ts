@@ -24,6 +24,7 @@ const layoutStub = (name: string, tag: string) =>
           {
             ...attrs,
             'data-rail': props.rail || undefined,
+            'data-open': props.modelValue === undefined ? undefined : String(props.modelValue),
             'data-persistent': props.persistent || undefined,
           },
           [slots.prepend?.(), slots.default?.(), slots.append?.()]

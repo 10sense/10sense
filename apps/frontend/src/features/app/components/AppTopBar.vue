@@ -44,7 +44,7 @@ async function logout() {
     </div>
     <div
       v-if="section"
-      class="d-flex align-center ga-2 px-3 border-e shell-section-tab"
+      class="d-none d-md-flex align-center ga-2 px-3 border-e shell-section-tab"
     >
       <v-icon
         :icon="section.icon"
