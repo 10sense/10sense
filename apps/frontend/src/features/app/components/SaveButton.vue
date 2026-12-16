@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
-
 /**
  * A settings form's submit button. Busy, it is not natively disabled, as that
  * would lose the keyboard focus. The form shows the progress by fading its fields.
@@ -9,13 +7,14 @@ defineProps<{ busy: boolean; disabled?: boolean; label?: string }>()
 </script>
 
 <template>
-  <BButton
+  <v-btn
     type="submit"
-    variant="primary"
+    color="primary"
+    variant="flat"
     :disabled="disabled"
     :aria-disabled="busy ? 'true' : undefined"
-    :class="{ 'disabled pe-auto': busy }"
+    :class="{ 'v-btn--disabled pointer-events-auto': busy }"
   >
     {{ label ?? $t('common.save') }}
-  </BButton>
+  </v-btn>
 </template>

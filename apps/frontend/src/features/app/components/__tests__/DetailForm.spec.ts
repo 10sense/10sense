@@ -59,7 +59,7 @@ describe('DetailForm', () => {
   it('shows a load error as an alert', async () => {
     const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
     await flushPromises()
-    expect(body().querySelector('.alert[role=alert]')?.textContent).toContain('Could not load')
+    expect(body().querySelector('[role=alert]')?.textContent).toContain('Could not load')
     wrapper.unmount()
   })
 
@@ -78,9 +78,7 @@ describe('DetailForm', () => {
   it('shows the save error in the live region, and no summary of field messages', async () => {
     const wrapper = mountForm(editor({ saveError: [text('Server said no')] }))
     await flushPromises()
-    const live = () =>
-      body().querySelector('form .alert[role=alert]:not([style*="display: none"])')?.textContent ??
-      ''
+    const live = () => body().querySelector('form [role=alert]')?.textContent ?? ''
     expect(live()).toContain('Server said no')
     // Field messages show at their fields.
     await wrapper.setProps({ editor: editor({ validations: { name: 'bad' } }) })

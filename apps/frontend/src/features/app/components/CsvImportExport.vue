@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import ActionError from '@/features/app/components/ActionError.vue'
 import type { ActionSlice } from '@/store/slices'
 import { mdiDownload, mdiUpload } from '@mdi/js'
@@ -31,9 +30,9 @@ async function read(event: Event) {
 </script>
 
 <template>
-  <BButton
-    variant="outline-secondary"
-    size="sm"
+  <v-btn
+    variant="outlined"
+    size="small"
     :disabled="importer.busy"
     :aria-label="$t('app.csv.import')"
     :title="$t('app.csv.import')"
@@ -43,7 +42,7 @@ async function read(event: Event) {
       :icon="mdiUpload"
       aria-hidden="true"
     />
-  </BButton>
+  </v-btn>
   <input
     ref="file"
     type="file"
@@ -52,9 +51,9 @@ async function read(event: Event) {
     :aria-label="$t('app.csv.import')"
     @change="read"
   />
-  <BButton
-    variant="outline-secondary"
-    size="sm"
+  <v-btn
+    variant="outlined"
+    size="small"
     :disabled="exporter.busy || noExport"
     :aria-label="$t('app.csv.export')"
     :title="$t('app.csv.export')"
@@ -64,7 +63,7 @@ async function read(event: Event) {
       :icon="mdiDownload"
       aria-hidden="true"
     />
-  </BButton>
+  </v-btn>
   <div
     v-show="importer.error || exporter.error"
     class="order-last w-100"

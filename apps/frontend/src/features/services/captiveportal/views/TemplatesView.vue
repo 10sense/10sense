@@ -90,7 +90,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
           {{ $t('services.captive_portal.templates.add') }}
         </AddButton>
         <ConfirmingButton
-          variant="outline-secondary"
+          variant="outlined"
           :loading="store.download.busy"
           @confirm="store.download.run()"
         >

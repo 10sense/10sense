@@ -207,18 +207,20 @@ describe('RevocationDetail of an authority with a key and a list', () => {
     answers['/trust/crl/get/{caref}'] = listAnswer({}, 'existing')
     await open()
     // Shown as imported, with nothing recorded to forget: no warning yet.
-    expect(query('.alert-warning')).toBeNull()
+    expect(query('.v-alert.text-warning')).toBeNull()
     await enter('revocation-method', 'internal')
-    expect(query('.alert-warning')?.textContent).toContain('The list is an imported one now.')
+    expect(query('.v-alert.text-warning')?.textContent).toContain(
+      'The list is an imported one now.'
+    )
     await submit()
     expect(postJson).toHaveBeenCalled()
   })
 
   it('warns that an imported save forgets the revoked certificates, when the list has some', async () => {
     await open()
-    expect(query('.alert-warning')).toBeNull()
+    expect(query('.v-alert.text-warning')).toBeNull()
     await enter('revocation-method', 'existing')
-    expect(query('.alert-warning')?.textContent).toContain(
+    expect(query('.v-alert.text-warning')?.textContent).toContain(
       'removes the revoked certificates that the firewall has recorded'
     )
   })
@@ -227,7 +229,7 @@ describe('RevocationDetail of an authority with a key and a list', () => {
     answers['/trust/crl/get/{caref}'] = listAnswer({})
     await open()
     await enter('revocation-method', 'existing')
-    expect(query('.alert-warning')).toBeNull()
+    expect(query('.v-alert.text-warning')).toBeNull()
   })
 
   it('tells two certificates with one description apart by their identifiers', async () => {
@@ -334,7 +336,9 @@ describe('RevocationDetail of an authority with a key and a list', () => {
     await enter('revocation-method', 'existing')
 
     expect(cards()).toEqual(['Revocation list', 'CRL info', 'Remove'])
-    expect(query('.alert-warning')?.textContent).toContain('removes the revoked certificates')
+    expect(query('.v-alert.text-warning')?.textContent).toContain(
+      'removes the revoked certificates'
+    )
     await enter('revocation-text', 'PEM')
     await submit()
 
@@ -373,7 +377,9 @@ describe('RevocationDetail of an authority without a private key', () => {
     await open()
 
     expect(cards()).toEqual(['Revocation list'])
-    expect(query('.alert-warning')?.textContent).toContain('has no private key on the firewall')
+    expect(query('.v-alert.text-warning')?.textContent).toContain(
+      'has no private key on the firewall'
+    )
     expect(fields()).toEqual([
       ['Method', 'existing'],
       ['Description', ''],
@@ -386,7 +392,7 @@ describe('RevocationDetail of an authority without a private key', () => {
     answers['/trust/crl/get/{caref}'] = getFixture
     await open()
     // The list has revoked certificates, and the save forgets them.
-    expect(query('.alert-warning + .alert-warning')?.textContent).toContain(
+    expect(query('.v-alert.text-warning + .v-alert.text-warning')?.textContent).toContain(
       'removes the revoked certificates'
     )
     await enter('revocation-text', 'PEM')

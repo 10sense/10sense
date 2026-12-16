@@ -260,7 +260,7 @@ describe('plugin filter bar', () => {
 describe('conflicts', () => {
   it('tells about the conflicts, and offers the resolver and the reset', async () => {
     await open(LIST)
-    const notice = document.querySelector('main .alert-warning')!
+    const notice = document.querySelector('main .v-alert.text-warning')!
     expect(notice.textContent).toContain(
       'Some plugins are configured but not installed, or installed but not configured.'
     )
@@ -286,7 +286,7 @@ describe('conflicts', () => {
       answer({ ...fixture, plugin: fixture.plugin.filter(({ name }) => name === 'os-wireguard') })
     )
     await open(LIST)
-    expect(document.querySelector('main .alert-warning')).toBeNull()
+    expect(document.querySelector('main .v-alert.text-warning')).toBeNull()
   })
 
   it('runs the resolver only after a confirmation', async () => {
@@ -318,7 +318,7 @@ describe('conflicts', () => {
     const start = vi.spyOn(job, 'start')
     job.status = 'running'
     await flushPromises()
-    expect(document.querySelector('main .alert-info')?.textContent).toContain(
+    expect(document.querySelector('main .v-alert.text-info')?.textContent).toContain(
       'Plugin actions are disabled while a firmware job is running.'
     )
     for (const name of ['Run the automatic resolver', 'Reset all local conflicts']) {
@@ -341,12 +341,12 @@ describe('conflicts', () => {
     reset.click()
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Reset').click()
-    await vi.waitFor(() => expect(reset.querySelector('.spinner-border')).not.toBeNull())
+    await vi.waitFor(() => expect(reset.querySelector('[role=progressbar]')).not.toBeNull())
     expect(mainButton('Run the automatic resolver')!.querySelector('.spinner-border')).toBeNull()
     expect(mainButton('Run the automatic resolver')!.hasAttribute('disabled')).toBe(true)
     job.status = 'done'
     await flushPromises()
-    expect(reset.querySelector('.spinner-border')).toBeNull()
+    expect(reset.querySelector('[role=progressbar]')).toBeNull()
     expect(reset.hasAttribute('disabled')).toBe(false)
   })
 
@@ -366,7 +366,7 @@ describe('conflicts', () => {
       path === '/core/firmware/info' ? list.promise : Promise.resolve(nothingRuns)
     )
     await open(LIST)
-    expect(document.querySelector('main .alert')).toBeNull()
+    expect(document.querySelector('main .v-alert')).toBeNull()
     expect(document.querySelector('main')?.textContent).not.toContain('No plugins were found.')
   })
 })
@@ -380,14 +380,14 @@ describe('no update check yet', () => {
   it('says so when no repository offers a plugin, and offers the check', async () => {
     vi.mocked(getJson).mockImplementation(answer(none))
     await open(LIST)
-    const notice = document.querySelector('main .alert-secondary')!
+    const notice = document.querySelector('main .v-alert:not([class*=text-])')!
     expect(notice.textContent).toContain('Check for updates to view available plugins.')
     expect(buttonIn(notice, 'Check for updates')).toBeDefined()
   })
 
   it('does not say it when a repository offers one', async () => {
     await open(LIST)
-    expect(document.querySelector('main .alert-secondary')).toBeNull()
+    expect(document.querySelector('main .v-alert:not([class*=text-])')).toBeNull()
   })
 
   it('does not start a check by itself, only on the button', async () => {
@@ -418,7 +418,7 @@ describe('no update check yet', () => {
     vi.mocked(getJson).mockImplementation(answer({ ...fixture, plugin: [] }))
     const { wrapper } = await open(LIST)
     expect(wrapper.get('main').text()).toContain('No plugins were found.')
-    expect(document.querySelector('main .alert-secondary')).not.toBeNull()
+    expect(document.querySelector('main .v-alert:not([class*=text-])')).not.toBeNull()
   })
 })
 
@@ -444,7 +444,9 @@ describe('plugin drawer', () => {
     expect(drawer().querySelector('pre')).toBeNull()
     expect(button('Install plugin')).toBeUndefined()
     expect(drawer().querySelector('.border-t')?.textContent?.trim()).toBe('Close')
-    expect(button('Uninstall')?.classList).toContain('btn-outline-danger')
+    expect([...button('Uninstall')!.classList]).toEqual(
+      expect.arrayContaining(['v-btn--variant-outlined', 'text-error'])
+    )
     expect(drawer().querySelectorAll('.settings-card')).toHaveLength(1)
   })
 
@@ -658,7 +660,7 @@ describe('plugin drawer', () => {
     const start = vi.spyOn(job, 'start')
     job.status = 'running'
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     expect(button('Uninstall')!.hasAttribute('disabled')).toBe(true)
     button('Uninstall')!.click()
     await flushPromises()
@@ -675,7 +677,7 @@ describe('plugin drawer', () => {
     )
     void useFirmwareInfoStore().reload()
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     button('Uninstall')!.click()
     await flushPromises()
     expect(start).not.toHaveBeenCalled()
@@ -695,9 +697,9 @@ describe('plugin drawer', () => {
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Proceed').click()
     await vi.waitFor(() => expect(uninstall.hasAttribute('disabled')).toBe(true))
-    // At work like the package buttons: a spinner and "Working…".
-    expect(uninstall.querySelector('.spinner-border')).not.toBeNull()
-    expect(uninstall.textContent).toContain('Working…')
+    // At work like the package buttons: busy, with a spinner.
+    expect(uninstall.querySelector('[role=progressbar]')).not.toBeNull()
+    expect(uninstall.getAttribute('aria-busy')).toBe('true')
     // `done` is not success: the card changes only when the list says so.
     job.status = 'done'
     await flushPromises()
@@ -775,8 +777,8 @@ describe('plugin drawer', () => {
     const install = button('Install plugin')!
     install.click()
     await flushPromises()
-    expect(install.querySelector('.spinner-border')).not.toBeNull()
-    expect(install.textContent).toContain('Installing…')
+    expect(install.querySelector('[role=progressbar]')).not.toBeNull()
+    expect(install.getAttribute('aria-busy')).toBe('true')
     await router.push(`${LIST}/edit/os-sample-vendor`)
     await flushPromises()
     expect(button('Install plugin')!.querySelector('.spinner-border')).toBeNull()

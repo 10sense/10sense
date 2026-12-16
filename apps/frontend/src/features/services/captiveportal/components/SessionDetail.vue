@@ -156,8 +156,9 @@ async function disconnect(session: Session) {
         <ActionError :action="store.disconnect" />
         <div>
           <ConfirmingButton
-            :variant="failedError ? 'warning' : 'danger'"
-            size="sm"
+            :color="failedError ? 'warning' : 'error'"
+            variant="flat"
+            size="small"
             :title="$t('services.captive_portal.sessions.disconnect.title')"
             :message="$t('services.captive_portal.sessions.disconnect.message')"
             :confirm-label="$t('services.captive_portal.sessions.disconnect.label')"

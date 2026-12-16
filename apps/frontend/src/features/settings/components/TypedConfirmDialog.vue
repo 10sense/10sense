@@ -49,7 +49,9 @@ const matches = computed(() => props.word !== '' && typed.value.trim() === props
 const locked = computed(() => props.busy || confirmed.value)
 /** Locked, the confirm button is not natively disabled, as that would lose the focus. */
 const confirmAttrs = computed(() =>
-  locked.value ? { 'aria-disabled': 'true' as const, class: 'disabled pe-auto' } : {}
+  locked.value
+    ? { 'aria-disabled': 'true' as const, class: 'v-btn--disabled pointer-events-auto' }
+    : {}
 )
 
 /**

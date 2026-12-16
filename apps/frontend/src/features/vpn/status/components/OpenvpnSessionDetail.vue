@@ -159,8 +159,9 @@ async function run(session: OpenvpnSession, action: SessionAction) {
         <div>
           <ConfirmingButton
             v-if="offers('stop')"
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="$t('vpn.status.confirm.stop.title', { name: session.name })"
             :message="$t('vpn.status.confirm.stop.message')"
             :confirm-label="$t('vpn.status.actions.stop')"
@@ -171,8 +172,9 @@ async function run(session: OpenvpnSession, action: SessionAction) {
           >
           <ConfirmingButton
             v-if="offers('kill')"
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="
               $t('vpn.status.confirm.kill.title', { name: session.commonName || session.name })
             "

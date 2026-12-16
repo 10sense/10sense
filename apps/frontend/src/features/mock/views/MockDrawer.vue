@@ -107,8 +107,9 @@ const readOnly = computed(() => {
       </h2>
       <div>
         <ConfirmingButton
-          variant="danger"
-          size="sm"
+          color="error"
+          variant="flat"
+          size="small"
           :title="view.remove.title"
           :message="view.remove.message"
           @confirm="router.push(closeTo)"

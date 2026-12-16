@@ -157,8 +157,8 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
       <template #actions>
         <ConfirmingButton
           v-if="hasMissing"
-          variant="secondary"
-          size="sm"
+          variant="tonal"
+          size="small"
           :title="$t('settings.updates.plugins.conflicts.resolve_confirm.title')"
           :message="$t('settings.updates.plugins.conflicts.resolve_confirm.message')"
           :confirm-label="$t('settings.updates.plugins.conflicts.resolve_confirm.proceed')"
@@ -169,8 +169,8 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
           {{ $t('settings.updates.plugins.conflicts.resolve') }}
         </ConfirmingButton>
         <ConfirmingButton
-          variant="secondary"
-          size="sm"
+          variant="tonal"
+          size="small"
           :title="$t('settings.updates.plugins.conflicts.reset_confirm.title')"
           :message="$t('settings.updates.plugins.conflicts.reset_confirm.message')"
           :confirm-label="$t('settings.updates.plugins.conflicts.reset_confirm.proceed')"

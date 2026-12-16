@@ -92,8 +92,7 @@ async function fillLogin(password = 'pw') {
   await fill('instance-password', password)
 }
 
-const alert = () =>
-  $<HTMLElement>('form .alert[role=alert]:not([style*="display: none"])')?.textContent
+const alert = () => $<HTMLElement>('form [role=alert]:not([style*="display: none"])')?.textContent
 
 async function submit() {
   $<HTMLFormElement>('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -331,7 +330,7 @@ describe('test result', () => {
       await fillLogin()
       await click('Test connection')
       await vi.waitFor(() => {
-        const shown = $<HTMLElement>('form .alert[role=alert]:not([style*="display: none"])')
+        const shown = $<HTMLElement>('form [role=alert]:not([style*="display: none"])')
         expect(shown?.closest('fieldset')?.querySelector('#instance-username')).toBeTruthy()
       })
     }
@@ -345,9 +344,7 @@ describe('test result', () => {
     await fillLogin()
     await click('Test connection')
     await vi.waitFor(() => expect(alert()).toContain('could not be reached'))
-    expect(
-      $('form .alert[role=alert]:not([style*="display: none"])')?.closest('fieldset')
-    ).toBeNull()
+    expect($('form [role=alert]:not([style*="display: none"])')?.closest('fieldset')).toBeNull()
   })
 })
 

@@ -276,7 +276,7 @@ describe('JobDetail for a job of another module', () => {
     await openDrawer(idsId)
     expect(text($('.detail-drawer h2'))).toBe('ids rule updates')
     expect(cards()).toEqual(['Job', 'Schedule'])
-    expect(text($('.settings-card .alert-secondary'))).toBe(
+    expect(text($('.settings-card .v-alert:not([class*=text-])'))).toBe(
       'This job belongs to IDS. Change it there; it cannot be edited or removed here.'
     )
     const terms = all('dt').map(text)

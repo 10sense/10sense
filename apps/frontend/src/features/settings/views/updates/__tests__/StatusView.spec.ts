@@ -74,7 +74,7 @@ describe('Updates / Status', () => {
     ])
     expect(wrapper.findAll('.settings-card dd .placeholder')).toHaveLength(2)
     expect(wrapper.find('.settings-card .spinner-border').exists()).toBe(false)
-    expect(wrapper.find('.settings-card [role="status"] .alert').exists()).toBe(false)
+    expect(wrapper.find('.settings-card [role="status"] .v-alert').exists()).toBe(false)
   })
 
   it('always renders the firmware job panel, also without a job, below the status', async () => {
@@ -235,7 +235,7 @@ describe('Updates / Status', () => {
       const link = showButton(wrapper, 'Update available')!
       expect(link.attributes('href')).toBe('/settings/updates/status/update')
       // No alert around it, and not the firewall's words.
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('There are 3 updates available')
       // It does not install anything itself.
       expect(wrapper.text()).not.toContain('Update to')
@@ -265,7 +265,7 @@ describe('Updates / Status', () => {
   describe('what the firewall says of the check', () => {
     it('shows no notice for a firewall that has not checked', async () => {
       const { wrapper } = await mountView()
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('Last checked')
     })
 
@@ -276,7 +276,7 @@ describe('Updates / Status', () => {
         status_msg: 'There are no updates available on the selected mirror.',
       }
       const { wrapper } = await mountView()
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       expect(wrapper.find('.settings-card a.btn').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('no updates')
     })
@@ -332,7 +332,7 @@ describe('Updates / Status', () => {
         status_msg: 'No address record found for the selected mirror.',
       }
       const { wrapper } = await mountView()
-      expect(wrapper.get('.settings-card .alert-danger').text()).toContain(
+      expect(wrapper.get('.settings-card .v-alert.text-error').text()).toContain(
         'No address record found for the selected mirror.'
       )
     })
@@ -374,7 +374,7 @@ describe('Updates / Status', () => {
       const { wrapper } = await mountView()
       expect(wrapper.text()).toContain('Could not read the result of the update check.')
       // None in the card: one alert, one Retry.
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       const retries = wrapper.findAll('button').filter((b) => b.text() === 'Retry')
       expect(retries).toHaveLength(1)
       vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
@@ -402,7 +402,7 @@ describe('Updates / Status', () => {
       const { wrapper } = await mountView()
       const row = checkButton(wrapper).element.parentElement!
       expect(row.textContent).toContain('The system is up to date.')
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
     })
 
     it('says nothing is up to date when there are updates', async () => {

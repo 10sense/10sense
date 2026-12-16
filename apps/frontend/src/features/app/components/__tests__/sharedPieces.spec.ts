@@ -71,19 +71,17 @@ describe('ToolForm', () => {
     expect(wrapper.find('input').exists()).toBe(true)
     expect(wrapper.find('button[type=submit]').text()).toBe('Start')
     // BAlert keeps its element, hidden, while it has nothing to show.
-    expect(wrapper.find('.alert:not([style*="display: none"])').exists()).toBe(false)
+    expect(wrapper.find('.v-alert').exists()).toBe(false)
     await wrapper.find('form').trigger('submit')
     expect(wrapper.emitted('submit')).toHaveLength(1)
   })
 
   it('announces a summary when only field errors exist', () => {
     const wrapper = mountForm({ errors: { hostname: 'Required' } })
-    expect(wrapper.find('.alert[role=alert]:not([style*="display: none"])').text()).toContain(
-      'Some fields are not valid'
-    )
+    expect(wrapper.find('[role=alert]').text()).toContain('Some fields are not valid')
     expect(
       mountForm({ errors: { a: 'x' }, error: [text('Boom')] })
-        .find('.alert:not([style*="display: none"])')
+        .find('.v-alert')
         .text()
     ).toBe('Boom')
   })
@@ -102,6 +100,6 @@ describe('ToolForm', () => {
 
   it('shows the error in a live region', () => {
     const wrapper = mountForm({ error: [text('Nope')] })
-    expect(wrapper.find('.alert[role=alert]:not([style*="display: none"])').text()).toBe('Nope')
+    expect(wrapper.find('[role=alert]').text()).toBe('Nope')
   })
 })

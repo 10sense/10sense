@@ -211,8 +211,8 @@ const title = computed(() =>
         <template #actions>
           <ConfirmingButton
             v-if="!isNewest"
-            variant="outline-secondary"
-            size="sm"
+            variant="outlined"
+            size="small"
             :title="$t('settings.backup.history.revert.title', { time: backup.time })"
             :message="$t('settings.backup.history.revert.message')"
             :confirm-label="$t('settings.backup.history.revert.proceed')"

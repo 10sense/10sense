@@ -246,8 +246,9 @@ function remove(id: string) {
         <ActionError :action="removal" />
         <div>
           <ConfirmingButton
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="removeTitle"
             :message="removeMessage"
             :confirm-label="removeLabel"

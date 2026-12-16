@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { BButton, BDropdown, BDropdownHeader, BSpinner } from 'bootstrap-vue-next'
+import { BDropdown, BDropdownHeader, BSpinner } from 'bootstrap-vue-next'
 import type { StatusLevel } from '@shared/zod/core/system-status.dto'
 import { useMessage } from '@/lib/useMessage'
 import { useSystemStatusStore } from '../stores/systemStatusStore'
@@ -117,11 +117,11 @@ const level = computed(() => {
           </p>
           <p class="mb-0 small message-text">{{ message.message }}</p>
         </div>
-        <BButton
+        <v-btn
           v-if="message.canDismiss"
           class="border-0"
-          size="sm"
-          variant="outline-secondary"
+          size="small"
+          variant="outlined"
           :aria-label="$t('app.system_status.dismiss')"
           :title="$t('app.system_status.dismiss')"
           :disabled="store.dismissal.busy"
@@ -131,7 +131,7 @@ const level = computed(() => {
             :icon="mdiClose"
             aria-hidden="true"
           />
-        </BButton>
+        </v-btn>
       </div>
     </li>
   </BDropdown>

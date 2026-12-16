@@ -9,8 +9,8 @@ defineSlots<{ default(): unknown }>()
 
 <template>
   <ConfirmingButton
-    variant="outline-secondary"
-    size="sm"
+    variant="outlined"
+    size="small"
     :loading="loading"
     :disabled="disabled"
     @confirm="emit('click')"

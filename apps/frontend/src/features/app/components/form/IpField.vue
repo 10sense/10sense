@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import { BBadge, BButton, BFormInput, BFormInvalidFeedback } from 'bootstrap-vue-next'
+import { BBadge, BFormInput, BFormInvalidFeedback } from 'bootstrap-vue-next'
 import HelpTip from './HelpTip.vue'
 import { anyNetworks, parseIp } from './ipToken'
 import { mdiClose } from '@mdi/js'
@@ -186,8 +186,8 @@ const describedBy = computed(
         class="ip-token"
       >
         {{ tokenLabel(token) }}
-        <BButton
-          variant="secondary"
+        <v-btn
+          variant="tonal"
           class="ip-remove"
           :aria-label="$t('app.ip_field.remove', { token: tokenLabel(token) })"
           @click="remove(token)"
@@ -196,7 +196,7 @@ const describedBy = computed(
             :icon="mdiClose"
             aria-hidden="true"
           />
-        </BButton>
+        </v-btn>
       </BBadge>
 
       <span class="ip-entry">

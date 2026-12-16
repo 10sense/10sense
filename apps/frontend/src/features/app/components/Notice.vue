@@ -13,8 +13,8 @@ import { mdiAlert, mdiAlertCircle, mdiInformation } from '@mdi/js'
  * - `ApiNotice`: the firewall has no API for what is shown disabled. The
  *   settings page and cards add it themselves.
  *
- * Not a BAlert: in bootstrap-vue-next 1.5.0 that is always a live region and a
- * tab stop.
+ * A v-alert with `role="note"` in place of its own `role="alert"`: it is not a
+ * live region.
  */
 // eslint-plugin-vue wants two words, in case HTML gets a <notice>.
 defineOptions({ name: 'SettingsNotice' })
@@ -39,12 +39,14 @@ const icons = {
   secondary: undefined,
 }
 const icon = computed(() => icons[props.variant])
+const colors = { info: 'info', warning: 'warning', danger: 'error', secondary: undefined }
 </script>
 
 <template>
-  <div
-    class="alert mb-3"
-    :class="`alert-${variant}`"
+  <v-alert
+    :color="colors[variant]"
+    role="note"
+    class="mb-3"
   >
     <p class="mb-0">
       <span
@@ -64,5 +66,5 @@ const icon = computed(() => icons[props.variant])
     >
       <slot name="actions" />
     </div>
-  </div>
+  </v-alert>
 </template>

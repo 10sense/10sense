@@ -2,13 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import {
-  BButton,
-  BDropdown,
-  BDropdownDivider,
-  BDropdownItem,
-  BDropdownItemButton,
-} from 'bootstrap-vue-next'
+import { BDropdown, BDropdownDivider, BDropdownItem, BDropdownItemButton } from 'bootstrap-vue-next'
 import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
@@ -61,10 +55,10 @@ async function logout() {
     </div>
     <div class="d-flex align-items-center gap-2 px-3">
       <SystemStatusMenu />
-      <BButton
+      <v-btn
         class="border-0"
-        variant="outline-secondary"
-        size="sm"
+        variant="outlined"
+        size="small"
         :aria-pressed="dark"
         :aria-label="$t('app.top_bar.dark_theme')"
         :title="$t('app.top_bar.dark_theme')"
@@ -74,7 +68,7 @@ async function logout() {
           :icon="mdiCircleHalfFull"
           aria-hidden="true"
         />
-      </BButton>
+      </v-btn>
       <!-- Multi-admin has no firewall session, so there is no user. -->
       <BDropdown
         v-if="!multiMode"

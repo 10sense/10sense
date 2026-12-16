@@ -150,7 +150,8 @@ onMounted(() => void store.load())
 
     <template #actions>
       <ConfirmingButton
-        variant="primary"
+        color="primary"
+        variant="flat"
         :title="$t('settings.backup.backups.restore.confirm.title')"
         :message="
           store.reboot

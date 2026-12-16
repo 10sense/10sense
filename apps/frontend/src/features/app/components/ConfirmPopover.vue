@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { unrefElement } from '@vueuse/core'
-import { BButton, BPopover, type BvTriggerableEvent } from 'bootstrap-vue-next'
+import { BPopover, type BvTriggerableEvent } from 'bootstrap-vue-next'
 import { mdiClose } from '@mdi/js'
 
 /**
@@ -111,9 +111,9 @@ function proceed() {
     </template>
     <div class="d-flex align-items-start justify-content-between gap-3 mb-1">
       <strong :id="titleId">{{ title }}</strong>
-      <BButton
-        variant="link"
-        size="sm"
+      <v-btn
+        variant="text"
+        size="small"
         class="text-reset p-0"
         :aria-label="$t('common.close')"
         @click="close"
@@ -122,7 +122,7 @@ function proceed() {
           :icon="mdiClose"
           aria-hidden="true"
         />
-      </BButton>
+      </v-btn>
     </div>
     <p
       :id="messageId"
@@ -131,22 +131,23 @@ function proceed() {
       {{ message }}
     </p>
     <div class="d-flex justify-content-end gap-2">
-      <BButton
+      <v-btn
         ref="cancelButton"
-        variant="link"
-        size="sm"
+        variant="text"
+        size="small"
         class="text-reset text-decoration-none"
         @click="close"
       >
         {{ $t('common.cancel') }}
-      </BButton>
-      <BButton
-        variant="danger"
-        size="sm"
+      </v-btn>
+      <v-btn
+        color="error"
+        variant="flat"
+        size="small"
         @click="proceed"
       >
         {{ confirmLabel ?? $t('common.proceed') }}
-      </BButton>
+      </v-btn>
     </div>
   </BPopover>
 </template>

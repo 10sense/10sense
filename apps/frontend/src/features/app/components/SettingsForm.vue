@@ -3,7 +3,6 @@ import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import { computed, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
-import { BAlert, BButton, BLink } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
@@ -147,17 +146,10 @@ function applyAgain() {
     </AsyncStateFeedback>
 
     <div ref="footer">
-      <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-      <!--
-        bootstrap-vue-next 1.5.0 bug: a BAlert that is shown by turning model-value true gets its
-        role and aria-live a frame after its content (useShowHide sets showRef in requestAnimationFrame),
-        so the alert may not be announced. Mounted with model-value already true, it has them at once.
-      -->
-      <BAlert
+      <v-alert
         v-if="hasErrors"
-        :model-value="true"
-        variant="danger"
-        no-animation
+        color="error"
+        class="mb-3"
       >
         <p
           v-if="saveError"
@@ -179,30 +171,25 @@ function applyAgain() {
             v-for="{ id, field, message } in fieldErrors"
             :key="field"
           >
-            <!--
-              bootstrap-vue-next 1.5.0 bug: with the router installed, a BLink without `to` renders
-              the invalid attributes to="" and replace="false" on its <a>.
-            -->
-            <BLink
-              class="alert-link"
+            <a
+              class="font-weight-bold"
               :href="`#${id}`"
               @click.prevent="focusField(id)"
-              >{{ fieldLabel(field) }}</BLink
+              >{{ fieldLabel(field) }}</a
             >
             <div>{{ message }}</div>
           </li>
         </ul>
-      </BAlert>
+      </v-alert>
 
-      <!--
-        Not a BAlert, which is always a live region (bootstrap-vue-next 1.5.0): the slice's toast
-        already announces the failure.
-      -->
-      <div
+      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
+      <v-alert
         v-if="form.pending"
-        class="alert alert-warning"
+        color="warning"
+        role="note"
+        class="mb-3"
       >
-        <p class="fw-semibold mb-1">
+        <p class="font-weight-semibold mb-1">
           {{
             wasRejected
               ? $t('settings.common.not_applied.earlier')
@@ -215,19 +202,19 @@ function applyAgain() {
         >
           {{ render(form.applyError) }}
         </p>
-        <BButton
-          variant="primary"
-          size="sm"
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
           :loading="form.applying && !form.saving"
-          :loading-text="$t('common.loading')"
           :disabled="(form.applying && !form.saving) || form.saving"
           @click="applyAgain"
         >
           {{ $t('settings.common.not_applied.apply') }}
-        </BButton>
-      </div>
+        </v-btn>
+      </v-alert>
 
-      <div class="d-flex justify-content-end mb-3">
+      <div class="d-flex justify-end mb-3">
         <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
           <SaveButton
             ref="saveButton"

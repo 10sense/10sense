@@ -133,8 +133,9 @@ async function expire(id: string) {
         <ActionError :action="store.expire" />
         <div>
           <ConfirmingButton
-            :variant="failedError ? 'warning' : 'danger'"
-            size="sm"
+            :color="failedError ? 'warning' : 'error'"
+            variant="flat"
+            size="small"
             :title="$t('services.captive_portal.vouchers.expire.title')"
             :message="$t('services.captive_portal.vouchers.expire.message')"
             :confirm-label="$t('services.captive_portal.vouchers.expire.label')"

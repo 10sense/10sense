@@ -167,7 +167,7 @@ describe('TypedConfirmDialog', () => {
     expect(confirmButton().classes()).not.toContain('disabled')
     await pressEnter()
     await wrapper.setProps(props)
-    expect(confirmButton().classes()).toContain('disabled')
+    expect(confirmButton().classes()).toContain('v-btn--disabled')
     expect(confirmButton().attributes('aria-disabled')).toBe('true')
   })
 

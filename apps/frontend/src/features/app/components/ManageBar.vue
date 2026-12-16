@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
-
 /**
  * Footer of a list with a manage mode. Idle: a "Manage" link. Managing: the
  * bulk actions (slot, shown once rows are selected) and "Done".
@@ -11,29 +9,29 @@ const emit = defineEmits<{ manage: []; done: [] }>()
 
 <template>
   <div class="manage-bar d-flex align-items-center gap-3 py-2">
-    <BButton
+    <v-btn
       v-if="!managing"
-      variant="link"
-      size="sm"
+      variant="text"
+      size="small"
       class="p-0"
       @click="emit('manage')"
     >
       {{ $t('common.manage') }}
-    </BButton>
+    </v-btn>
     <template v-else>
       <slot
         v-if="selectedCount > 0"
         name="actions"
       />
-      <BButton
-        variant="link"
-        size="sm"
+      <v-btn
+        variant="text"
+        size="small"
         class="p-0"
         :class="{ 'ms-3': selectedCount > 0 }"
         @click="emit('done')"
       >
         {{ $t('common.done') }}
-      </BButton>
+      </v-btn>
     </template>
     <span
       class="visually-hidden"

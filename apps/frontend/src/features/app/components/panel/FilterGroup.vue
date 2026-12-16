@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import { mdiChevronDown, mdiChevronUp } from '@mdi/js'
 
 /** Titled group of filter controls, optionally collapsible. */
@@ -12,9 +11,9 @@ const bodyId = useId()
 <template>
   <section class="filter-group py-2 border-bottom">
     <h2 class="filter-title">
-      <BButton
+      <v-btn
         v-if="props.collapsible"
-        variant="link"
+        variant="text"
         class="p-0 w-100 d-flex justify-content-between align-items-center text-reset text-decoration-none"
         :aria-expanded="open"
         :aria-controls="bodyId"
@@ -25,7 +24,7 @@ const bodyId = useId()
           :icon="open ? mdiChevronUp : mdiChevronDown"
           aria-hidden="true"
         />
-      </BButton>
+      </v-btn>
       <template v-else>{{ title }}</template>
     </h2>
     <div

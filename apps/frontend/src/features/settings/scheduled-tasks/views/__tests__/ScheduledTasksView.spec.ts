@@ -82,14 +82,14 @@ describe('ScheduledTasksView', () => {
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
     await button()!.trigger('click')
     await flushPromises()
-    expect(wrapper.get('.alert-danger').text()).not.toBe('')
+    expect(wrapper.get('.v-alert.text-error').text()).not.toBe('')
     expect(button()).toBeDefined()
 
     await button()!.trigger('click')
     await flushPromises()
     expect(vi.mocked(postJson).mock.calls).toEqual(Array(2).fill(['/cron/service/reconfigure']))
     expect(button()).toBeUndefined()
-    expect(wrapper.find('.alert-danger').exists()).toBe(false)
+    expect(wrapper.find('.v-alert.text-error').exists()).toBe(false)
   })
 
   it('says that there are no jobs', async () => {

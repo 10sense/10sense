@@ -32,8 +32,9 @@ defineSlots<{ default?(): unknown }>()
     <ActionError :action="action" />
     <div>
       <ConfirmingButton
-        variant="danger"
-        size="sm"
+        color="error"
+        variant="flat"
+        size="small"
         :title="title"
         :message="message"
         :confirm-label="label"

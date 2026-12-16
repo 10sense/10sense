@@ -150,7 +150,7 @@ describe('StatusView', () => {
       )
       expect(
         document
-          .querySelector('.alert a[href="/settings/high-availability/configuration"]')
+          .querySelector('.v-alert a[href="/settings/high-availability/configuration"]')
           ?.textContent?.trim()
       ).toBe('Open Configuration')
       expect(page().textContent).not.toContain('Backup firewall versions')
@@ -239,7 +239,7 @@ describe('StatusView', () => {
       await flushPromises()
       expect(page().textContent).toContain('Waiting for the backup firewall to answer.')
       expect(restartAll.disabled).toBe(true)
-      expect(restartAll.querySelector('.spinner-border')).not.toBeNull()
+      expect(restartAll.querySelector('[role=progressbar]')).not.toBeNull()
 
       answers['/core/hasync_status/services'] = () => ({
         rows: [{ name: 'unbound', description: 'Unbound DNS', status: false }],

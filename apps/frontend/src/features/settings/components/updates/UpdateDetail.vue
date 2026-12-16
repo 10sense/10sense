@@ -180,7 +180,8 @@ async function install() {
       </Notice>
 
       <ConfirmingButton
-        :variant="offer.action === 'upgrade' ? 'warning' : 'primary'"
+        :color="offer.action === 'upgrade' ? 'warning' : 'primary'"
+        variant="flat"
         :title="offer.warning ? $t('settings.updates.status.confirm.title') : undefined"
         :message="offer.warning"
         :disabled="job.busy || update.loading"

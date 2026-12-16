@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BButton, BDropdown, BDropdownForm, BFormCheckbox } from 'bootstrap-vue-next'
+import { BDropdown, BDropdownForm, BFormCheckbox } from 'bootstrap-vue-next'
 import { mdiFormatListBulleted, mdiUndo } from '@mdi/js'
 
 /** An icon button with a menu that chooses the columns a table shows. */
@@ -27,10 +27,10 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
       <span class="visually-hidden">{{ $t('common.columns') }}</span>
     </template>
     <BDropdownForm>
-      <BButton
+      <v-btn
         class="w-100 text-nowrap mb-2"
-        variant="outline-secondary"
-        size="sm"
+        variant="outlined"
+        size="small"
         :disabled="isDefault"
         @click="emit('reset')"
       >
@@ -39,7 +39,7 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
           class="me-2"
           aria-hidden="true"
         />{{ $t('common.reset_columns') }}
-      </BButton>
+      </v-btn>
       <BFormCheckbox
         v-for="column in columns"
         :key="column.id"

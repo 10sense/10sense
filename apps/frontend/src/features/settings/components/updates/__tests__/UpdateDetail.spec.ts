@@ -239,7 +239,7 @@ describe('Updates / Status / update drawer', () => {
     const { useFirmwareStatusStore } = await import('../../../stores/updates/firmwareStatus')
     await useFirmwareStatusStore().load()
     await flushPromises()
-    expect(drawer().querySelector('.alert-danger')).toBeNull()
+    expect(drawer().querySelector('.v-alert.text-error')).toBeNull()
     expect(text()).not.toContain('Retry')
     expect(text()).toContain('An update to 26.7.8 is available.')
     expect(drawer().querySelector('pre')?.textContent).toContain('Starting web GUI...done.')
@@ -291,7 +291,7 @@ describe('Updates / Status / update drawer', () => {
 
   it('warns of the reboot below the changes, and puts the install button last', async () => {
     await open()
-    const warning = drawer().querySelector('.alert-warning')!
+    const warning = drawer().querySelector('.v-alert.text-warning')!
     expect(warning.textContent).toContain('This update requires a reboot.')
     const table = drawer().querySelector('table')!
     const install = button('Update to 26.7.8')!

@@ -127,8 +127,8 @@ function activate(id: string) {
         <template #actions>
           <ConfirmingButton
             v-if="!snapshot.onReboot"
-            variant="outline-secondary"
-            size="sm"
+            variant="outlined"
+            size="small"
             :title="$t('settings.backup.snapshots.activate.title', { name })"
             :message="$t('settings.backup.snapshots.activate.message')"
             :confirm-label="$t('settings.backup.snapshots.activate.proceed')"

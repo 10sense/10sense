@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { onClickOutside, useTimeoutFn } from '@vueuse/core'
-import { BButton, BPopover } from 'bootstrap-vue-next'
+import { BPopover } from 'bootstrap-vue-next'
 import { mdiInformationVariant } from '@mdi/js'
 
 /**
@@ -97,9 +97,9 @@ function onEscape(event: KeyboardEvent) {
     body-class="help-popover"
   >
     <template #target>
-      <BButton
+      <v-btn
         ref="button"
-        variant="link"
+        variant="text"
         class="help-tip"
         v-bind="$attrs"
         :aria-label="$t('app.help.label', { label })"
@@ -118,7 +118,7 @@ function onEscape(event: KeyboardEvent) {
             aria-hidden="true"
           />
         </span>
-      </BButton>
+      </v-btn>
     </template>
     <div
       @pointerenter="keepOpen"

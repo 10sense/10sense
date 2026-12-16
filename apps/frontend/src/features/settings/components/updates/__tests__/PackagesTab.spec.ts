@@ -399,9 +399,9 @@ describe('package drawer', () => {
     proceed('Reinstall').click()
     await flushPromises()
     const reinstall = [...drawer().querySelectorAll('button')].find((b) =>
-      b.querySelector('.spinner-border')
+      b.querySelector('[role=progressbar]')
     )!
-    expect(reinstall.textContent).toContain('Working…')
+    expect(reinstall.getAttribute('aria-busy')).toBe('true')
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
     expect(drawer().querySelector('.alert')).toBeNull()
   })

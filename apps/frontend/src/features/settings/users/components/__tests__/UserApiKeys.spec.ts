@@ -120,7 +120,7 @@ describe('UserApiKeys', () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
     await open()
     await vi.waitFor(() =>
-      expect(document.querySelector('[role=alert].alert-danger')?.textContent).toContain(
+      expect(document.querySelector('[role=alert].v-alert.text-error')?.textContent).toContain(
         'Could not load the API keys.'
       )
     )

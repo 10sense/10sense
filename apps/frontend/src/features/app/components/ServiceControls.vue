@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BButton, BSpinner } from 'bootstrap-vue-next'
 import type { ServiceControl } from '@/store/slices'
 import { mdiPlay, mdiRefresh, mdiStop } from '@mdi/js'
 
@@ -22,6 +21,8 @@ const busy = computed(() => props.control.busy !== null)
 </script>
 
 <template>
+  <!-- Start while running and Stop while stopped keep their colour as the state:
+       read-only (and aria-disabled), as Vuetify greys out a disabled flat button. -->
   <div
     v-if="running || stopped"
     class="d-flex gap-2"
@@ -30,21 +31,20 @@ const busy = computed(() => props.control.busy !== null)
       name ? $t('app.service_control.label_named', { name }) : $t('app.service_control.label')
     "
   >
-    <BButton
+    <v-btn
       v-if="!locked"
-      size="sm"
-      :variant="running ? 'success' : 'outline-secondary'"
-      :disabled="!stopped || busy"
+      size="small"
+      :color="running ? 'success' : undefined"
+      :variant="running ? 'flat' : 'outlined'"
+      :disabled="!running && (!stopped || busy)"
+      :readonly="running"
+      :aria-disabled="running ? 'true' : undefined"
       :title="$t('app.service_control.start')"
       :aria-label="$t('app.service_control.start')"
+      :loading="control.busy === 'start'"
       @click="control.run('start')"
     >
-      <BSpinner
-        v-if="control.busy === 'start'"
-        small
-      />
       <v-icon
-        v-else
         :icon="mdiPlay"
         aria-hidden="true"
       />
@@ -53,43 +53,38 @@ const busy = computed(() => props.control.busy !== null)
         class="ms-1"
         >{{ $t('app.service_control.running') }}</span
       >
-    </BButton>
-    <BButton
-      size="sm"
-      variant="outline-secondary"
+    </v-btn>
+    <v-btn
+      size="small"
+      variant="outlined"
       :disabled="!running || busy"
       :title="$t('app.service_control.restart')"
       :aria-label="$t('app.service_control.restart')"
+      :loading="control.busy === 'restart'"
       @click="control.run('restart')"
     >
-      <BSpinner
-        v-if="control.busy === 'restart'"
-        small
-      />
       <v-icon
-        v-else
         :icon="mdiRefresh"
         aria-hidden="true"
       />
-    </BButton>
-    <BButton
+    </v-btn>
+    <v-btn
       v-if="!locked"
-      size="sm"
-      :variant="stopped ? 'danger' : 'outline-secondary'"
-      :disabled="!running || busy"
+      size="small"
+      :color="stopped ? 'error' : undefined"
+      :variant="stopped ? 'flat' : 'outlined'"
+      :disabled="!stopped && (!running || busy)"
+      :readonly="stopped"
+      :aria-disabled="stopped ? 'true' : undefined"
       :title="$t('app.service_control.stop')"
       :aria-label="$t('app.service_control.stop')"
+      :loading="control.busy === 'stop'"
       @click="control.run('stop')"
     >
-      <BSpinner
-        v-if="control.busy === 'stop'"
-        small
-      />
       <v-icon
-        v-else
         :icon="mdiStop"
         aria-hidden="true"
       />
-    </BButton>
+    </v-btn>
   </div>
 </template>

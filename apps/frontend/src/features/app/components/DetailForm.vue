@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
-import { BAlert, BButton } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import DetailDrawer from './DetailDrawer.vue'
 import DisabledHint from './DisabledHint.vue'
@@ -43,7 +42,9 @@ defineSlots<{
 
 /** Not natively disabled while saving: that would lose the keyboard focus. */
 const saveAttrs = computed(() =>
-  props.editor.saving ? { 'aria-disabled': 'true' as const, class: 'disabled pe-auto' } : {}
+  props.editor.saving
+    ? { 'aria-disabled': 'true' as const, class: 'v-btn--disabled pointer-events-auto' }
+    : {}
 )
 
 const form = useTemplateRef<ComponentPublicInstance>('form')
@@ -100,31 +101,25 @@ function submit() {
       :readonly="editor.saving"
       @submit.prevent="submit"
     >
-      <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-      <!--
-        bootstrap-vue-next 1.5.0 bug: a BAlert that is shown by turning model-value true gets its
-        role and aria-live a frame after its content (useShowHide sets showRef in requestAnimationFrame),
-        so the alert may not be announced. Mounted with model-value already true, it has them at once.
-      -->
-      <BAlert
+      <v-alert
         v-if="editor.saveError"
-        :model-value="true"
-        variant="danger"
+        color="error"
+        class="mb-3"
       >
         <p class="mb-0">
           {{ render(editor.saveError) }}
         </p>
-      </BAlert>
+      </v-alert>
       <slot :detail="editor.detail as D" />
     </v-form>
 
     <template #footer="{ close }">
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         @click="close"
       >
         {{ readOnly ? $t('common.close') : $t('common.cancel') }}
-      </BButton>
+      </v-btn>
       <slot
         v-if="editor.detail"
         name="actions"
@@ -133,15 +128,16 @@ function submit() {
         v-if="editor.detail && !readOnly"
         :hint="saveDisabled ? saveHint : undefined"
       >
-        <BButton
+        <v-btn
           type="submit"
           :form="formId"
-          variant="primary"
+          color="primary"
+          variant="flat"
           :disabled="saveDisabled"
           v-bind="saveAttrs"
         >
           {{ editor.saving ? $t('common.saving') : $t('common.save') }}
-        </BButton>
+        </v-btn>
       </DisabledHint>
     </template>
   </DetailDrawer>

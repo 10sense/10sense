@@ -7,7 +7,10 @@ import tseslint from 'typescript-eslint'
 export default defineConfig([
   {
     // The multiselect is imported code (see its LICENSE).
-    ignores: ['dist/**', 'coverage/**', 'src/features/app/components/multiselect/**'],
+    ignores: ['dist/**', 'coverage/**', 'src/features/app/components/multiselect/**',
+      // Branch-only migration tooling, deleted before the merge.
+      'scripts/codemods/**',
+    ],
   },
   js.configs.recommended,
   tseslint.configs.recommended,

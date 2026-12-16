@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId, useTemplateRef } from 'vue'
-import { BButton, BFormInput, BInputGroup } from 'bootstrap-vue-next'
+import { BFormInput, BInputGroup } from 'bootstrap-vue-next'
 import FilterGroup from './FilterGroup.vue'
 import { mdiClose } from '@mdi/js'
 
@@ -46,9 +46,9 @@ function clear() {
         autocomplete="off"
         spellcheck="false"
       />
-      <BButton
+      <v-btn
         v-if="model"
-        variant="outline-secondary"
+        variant="outlined"
         :aria-label="$t('app.text_filter.clear')"
         @click="clear"
       >
@@ -56,7 +56,7 @@ function clear() {
           :icon="mdiClose"
           aria-hidden="true"
         />
-      </BButton>
+      </v-btn>
     </BInputGroup>
     <p
       class="small text-body-secondary mb-0"

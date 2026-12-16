@@ -89,13 +89,13 @@ describe('SnapshotsView', () => {
     vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountView()
     await flushPromises()
-    expect(wrapper.get('[role=alert] .alert').text()).toContain('Could not load the snapshots.')
+    expect(wrapper.get('[role=alert] .v-alert').text()).toContain('Could not load the snapshots.')
     expect(wrapper.text()).not.toContain('There are no snapshots.')
     expect(addLink(wrapper).exists()).toBe(false)
 
     await wrapper.get('[role=alert] button').trigger('click')
     await flushPromises()
-    expect(wrapper.find('[role=alert] .alert').exists()).toBe(false)
+    expect(wrapper.find('[role=alert] .v-alert').exists()).toBe(false)
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 

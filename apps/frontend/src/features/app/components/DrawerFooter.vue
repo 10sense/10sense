@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 
 /**
  * Buttons for the `footer` slot of a `DetailDrawer` that does not use
@@ -19,7 +18,9 @@ const emit = defineEmits<{ close: [] }>()
 
 /** Not natively disabled while saving: that would lose the keyboard focus. */
 const saveAttrs = computed(() =>
-  props.saving ? { 'aria-disabled': 'true' as const, class: 'disabled pe-auto' } : {}
+  props.saving
+    ? { 'aria-disabled': 'true' as const, class: 'v-btn--disabled pointer-events-auto' }
+    : {}
 )
 
 /** Also blocks Enter in a field, which clicks Save. */
@@ -29,20 +30,21 @@ function blockWhileSaving(event: MouseEvent) {
 </script>
 
 <template>
-  <BButton
-    variant="outline-secondary"
+  <v-btn
+    variant="outlined"
     @click="emit('close')"
   >
     {{ formId ? $t('common.cancel') : $t('common.close') }}
-  </BButton>
-  <BButton
+  </v-btn>
+  <v-btn
     v-if="formId"
     type="submit"
     :form="formId"
-    variant="primary"
+    color="primary"
+    variant="flat"
     v-bind="saveAttrs"
     @click="blockWhileSaving"
   >
     {{ saving ? $t('common.saving') : $t('common.save') }}
-  </BButton>
+  </v-btn>
 </template>

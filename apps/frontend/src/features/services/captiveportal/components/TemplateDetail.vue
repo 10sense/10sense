@@ -174,8 +174,9 @@ async function remove() {
           <ActionError :action="store.removal" />
           <div>
             <ConfirmingButton
-              variant="danger"
-              size="sm"
+              color="error"
+              variant="flat"
+              size="small"
               :title="$t('services.captive_portal.templates.remove.title')"
               :message="$t('services.captive_portal.templates.remove.message')"
               :confirm-label="$t('services.captive_portal.templates.remove.label')"

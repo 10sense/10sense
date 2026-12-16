@@ -147,11 +147,11 @@ describe('Updates / Settings', () => {
     const wrapper = await mountView()
     await save(wrapper)
     await vi.waitFor(() =>
-      expect(wrapper.get('.alert-danger').text()).toContain(
+      expect(wrapper.get('.v-alert.text-error').text()).toContain(
         'A valid subscription is required for this firmware mirror'
       )
     )
-    expect(wrapper.get('.alert-danger').text()).toContain(
+    expect(wrapper.get('.v-alert.text-error').text()).toContain(
       'Unable to set invalid firmware release type'
     )
     expect(wrapper.findAll('select[aria-invalid="true"]')).toHaveLength(0)

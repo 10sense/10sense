@@ -102,8 +102,8 @@ const isRunning = (action: ServiceAction) =>
         <template #actions>
           <template v-if="service.running">
             <ConfirmingButton
-              variant="outline-secondary"
-              size="sm"
+              variant="outlined"
+              size="small"
               :title="
                 $t('settings.high_availability.status.actions.restart.title', {
                   service: service.description,
@@ -123,8 +123,9 @@ const isRunning = (action: ServiceAction) =>
             </ConfirmingButton>
             <ConfirmingButton
               v-if="service.canStop"
-              variant="outline-danger"
-              size="sm"
+              color="error"
+              variant="outlined"
+              size="small"
               :title="
                 $t('settings.high_availability.status.actions.stop.title', {
                   service: service.description,
@@ -141,8 +142,8 @@ const isRunning = (action: ServiceAction) =>
           </template>
           <ConfirmingButton
             v-else
-            variant="outline-secondary"
-            size="sm"
+            variant="outlined"
+            size="small"
             :title="
               $t('settings.high_availability.status.actions.start.title', {
                 service: service.description,

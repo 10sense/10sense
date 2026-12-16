@@ -256,13 +256,12 @@ const reinstallConfirm = computed(() => {
             />{{ lockLabel }}
           </BButton>
           <ConfirmingButton
-            variant="outline-secondary"
-            size="sm"
+            variant="outlined"
+            size="small"
             :title="reinstallConfirm?.title"
             :message="reinstallConfirm?.message"
             :confirm-label="reinstallConfirm?.proceed"
             :loading="pressed === 'reinstall'"
-            :loading-text="$t('common.working')"
             :disabled="blocked"
             @confirm="run('reinstall')"
           >

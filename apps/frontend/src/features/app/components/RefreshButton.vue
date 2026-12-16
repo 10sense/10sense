@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BButton } from 'bootstrap-vue-next'
 import { mdiSync } from '@mdi/js'
 
 /** Reloads what the page shows. An icon only, which spins while loading. */
@@ -8,9 +7,9 @@ const emit = defineEmits<{ click: [] }>()
 </script>
 
 <template>
-  <BButton
-    variant="outline-secondary"
-    size="sm"
+  <v-btn
+    variant="outlined"
+    size="small"
     :disabled="disabled || loading"
     :aria-label="$t('common.refresh')"
     :title="$t('common.refresh')"
@@ -21,7 +20,7 @@ const emit = defineEmits<{ click: [] }>()
       :class="{ spin: loading }"
       aria-hidden="true"
     />
-  </BButton>
+  </v-btn>
 </template>
 
 <style scoped>

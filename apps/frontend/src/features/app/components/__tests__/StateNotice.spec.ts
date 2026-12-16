@@ -69,7 +69,7 @@ describe('StateNotice', () => {
       { state: 'unreachable', message: 'Not accessible.' },
       { actions: '<button>Open Configuration</button>' }
     )
-    expect(wrapper.find('.alert button').text()).toBe('Open Configuration')
+    expect(wrapper.find('.v-alert button').text()).toBe('Open Configuration')
   })
 
   it.each([

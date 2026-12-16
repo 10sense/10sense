@@ -270,8 +270,8 @@ async function dropExpired() {
       >
         <template #actions>
           <ConfirmingButton
-            variant="link"
-            size="sm"
+            variant="text"
+            size="small"
             class="p-0 text-danger"
             :title="$t('services.captive_portal.vouchers.expire_selected.title')"
             :message="
@@ -300,7 +300,7 @@ async function dropExpired() {
         #actions
       >
         <ConfirmingButton
-          variant="outline-secondary"
+          variant="outlined"
           :title="$t('services.captive_portal.vouchers.drop_expired.title')"
           :message="
             group
@@ -330,8 +330,9 @@ async function dropExpired() {
       <ActionError :action="store.dropGroup" />
       <div>
         <ConfirmingButton
-          variant="danger"
-          size="sm"
+          color="error"
+          variant="flat"
+          size="small"
           :title="$t('services.captive_portal.vouchers.drop_group.title')"
           :message="$t('services.captive_portal.vouchers.drop_group.message', { group })"
           :confirm-label="$t('services.captive_portal.vouchers.drop_group.label')"

@@ -255,8 +255,9 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
       <ActionError :action="dropLog" />
       <div>
         <ConfirmingButton
-          variant="danger"
-          size="sm"
+          color="error"
+          variant="flat"
+          size="small"
           :title="$t('services.intrusion_detection.alerts.drop_log.title')"
           :message="$t('services.intrusion_detection.alerts.drop_log.message')"
           :confirm-label="$t('services.intrusion_detection.alerts.drop_log.label')"

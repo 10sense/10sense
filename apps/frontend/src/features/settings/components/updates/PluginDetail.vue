@@ -244,12 +244,12 @@ const installConfirm = computed(() => {
       <div ref="actionBox">
         <ConfirmingButton
           v-if="action === 'remove'"
-          variant="outline-danger"
-          size="sm"
+          color="error"
+          variant="outlined"
+          size="small"
           :title="$t('settings.updates.plugins.remove_confirm.title', { name: plugin.name })"
           :message="$t('settings.updates.plugins.remove_confirm.message')"
           :loading="pressed === 'remove'"
-          :loading-text="$t('common.working')"
           :disabled="blocked"
           @confirm="run()"
         >
@@ -257,12 +257,12 @@ const installConfirm = computed(() => {
         </ConfirmingButton>
         <ConfirmingButton
           v-else
-          variant="primary"
+          color="primary"
+          variant="flat"
           :title="installConfirm?.title"
           :message="installConfirm?.message"
           :confirm-label="installConfirm?.proceed"
           :loading="pressed === 'install'"
-          :loading-text="$t('settings.updates.plugins.actions.installing')"
           :disabled="blocked"
           @confirm="run()"
         >

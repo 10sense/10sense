@@ -38,6 +38,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
   aliases: { VListEmpty: VEmptyState, VNoMatches: VEmptyState },
   defaults: {
     global: { density: 'compact' },
+    // Tinted, not filled: alerts sit in the page as notes and messages.
+    VAlert: { variant: 'tonal' },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table },

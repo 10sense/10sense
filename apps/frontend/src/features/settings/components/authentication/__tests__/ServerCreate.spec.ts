@@ -36,7 +36,7 @@ const controls = () => all<Control>(':is(input:not([type=hidden]), textarea)')
 const labelOf = (control: Control) => text(control.labels?.[0])
 const helpOf = (control: Control) =>
   text(document.getElementById(control.getAttribute('aria-describedby') ?? ''))
-const notice = () => all('[role=status].alert')
+const notice = () => all('[role=note].v-alert')
 
 describe('ServerCreate', () => {
   it('shows the cards and fields of the mock', async () => {

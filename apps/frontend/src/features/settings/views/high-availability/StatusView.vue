@@ -55,8 +55,9 @@ function restartAll() {
   >
     <template #actions>
       <ConfirmingButton
-        variant="outline-primary"
-        size="sm"
+        color="primary"
+        variant="outlined"
+        size="small"
         :title="$t('settings.high_availability.status.actions.restart_all.title')"
         :message="$t('settings.high_availability.status.actions.restart_all.message')"
         :confirm-label="$t('settings.high_availability.status.actions.restart_all.proceed')"

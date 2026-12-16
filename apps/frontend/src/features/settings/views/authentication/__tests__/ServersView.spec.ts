@@ -36,7 +36,7 @@ describe('ServersView', () => {
 
   it('says that there is no API, not that there are no servers', async () => {
     const { wrapper } = await mountView()
-    expect(wrapper.get('[role=status].alert').text()).toContain(
+    expect(wrapper.get('[role=note].v-alert').text()).toContain(
       'OPNsense has no API for this page yet'
     )
     expect(wrapper.text()).toContain(

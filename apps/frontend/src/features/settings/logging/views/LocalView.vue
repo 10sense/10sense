@@ -60,8 +60,8 @@ onMounted(() => void settings.load())
           />
           <template #actions>
             <ConfirmingButton
-              variant="outline-secondary"
-              size="sm"
+              variant="outlined"
+              size="small"
               :title="$t('settings.logging.local.reset.title')"
               :message="$t('settings.logging.local.reset.message')"
               :confirm-label="$t('settings.logging.local.reset.proceed')"

@@ -257,8 +257,9 @@ async function remove(lease: Lease6) {
         <ActionError :action="store.removal" />
         <div>
           <ConfirmingButton
-            :variant="failedError ? 'warning' : 'danger'"
-            size="sm"
+            :color="failedError ? 'warning' : 'error'"
+            variant="flat"
+            size="small"
             :title="$t('services.kea.dhcpv6.leases.remove.title')"
             :message="$t('services.kea.dhcpv6.leases.remove.message')"
             :confirm-label="$t('services.kea.dhcpv6.leases.remove.label')"

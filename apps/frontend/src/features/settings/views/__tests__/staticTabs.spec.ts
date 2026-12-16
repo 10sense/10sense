@@ -327,7 +327,7 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
 
   it('says that there is no API, and describes every card and button with it', async () => {
     const wrapper = await mountTab(view)
-    const notice = wrapper.get('[role=status].alert')
+    const notice = wrapper.get('[role=note].v-alert')
     expect(notice.text()).toContain('OPNsense has no API for this page yet')
 
     const buttons = wrapper.findAll('button').filter((b) => isAction(b.element))

@@ -244,8 +244,9 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
         </h2>
         <div>
           <ConfirmingButton
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="$t('vpn.status.confirm.disconnect.title', { name: session.name })"
             :message="$t('vpn.status.confirm.disconnect.message')"
             :confirm-label="$t('vpn.status.actions.disconnect')"

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BAlert, BButton, BForm } from 'bootstrap-vue-next'
 import type { Message } from '@shared/i18n/message'
 import { useMessage } from '@/lib/useMessage'
 import DetailSection from './DetailSection.vue'
@@ -41,27 +40,21 @@ const { render } = useMessage()
 
 <template>
   <div class="tool-form">
-    <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-    <!--
-      bootstrap-vue-next 1.5.0 bug: a BAlert that is shown by turning model-value true gets its
-      role and aria-live a frame after its content (useShowHide sets showRef in requestAnimationFrame),
-      so the alert may not be announced. Mounted with model-value already true, it has them at once.
-    -->
-    <BAlert
+    <v-alert
       v-if="error"
-      :model-value="true"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ render(error) }}
-    </BAlert>
-    <BAlert
+    </v-alert>
+    <v-alert
       v-else-if="Object.keys(errors).length > 0"
-      :model-value="true"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ invalidText ?? $t('app.tool_form.invalid') }}
-    </BAlert>
-    <BForm
+    </v-alert>
+    <v-form
       novalidate
       @submit.prevent="emit('submit')"
     >
@@ -69,17 +62,18 @@ const { render } = useMessage()
         <slot />
         <div class="align-self-start">
           <DisabledHint :hint="invalid ? $t('app.tool_form.invalid_hint') : undefined">
-            <BButton
+            <v-btn
               type="submit"
-              variant="primary"
+              color="primary"
+              variant="flat"
               :disabled="busy || invalid"
             >
               {{ busy ? busyLabel : submitLabel }}
-            </BButton>
+            </v-btn>
           </DisabledHint>
         </div>
       </DetailSection>
-    </BForm>
+    </v-form>
   </div>
 </template>
 
