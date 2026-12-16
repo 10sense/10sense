@@ -110,7 +110,7 @@ describe('Updates / Status', () => {
     expect(wrapper.findAll('th[scope=col]').map((th) => th.text())).toEqual(['Release', 'Date'])
     // A heading names the table: its column headers are for screen readers only.
     expect(wrapper.findAll('h2').map((h) => h.text())).toContain('Release history')
-    expect(wrapper.get('thead').classes()).toContain('visually-hidden')
+    expect(wrapper.get('thead').classes()).toContain('d-sr-only')
     expect(
       wrapper.findAll('tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
     ).toEqual([
