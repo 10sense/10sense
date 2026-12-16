@@ -96,7 +96,6 @@ export const vuetifyOptions = (): VuetifyOptions => ({
         // First in the layout: above the side panels and the top bar, and so is its
         // scrim (registered last, it would lie under the permanent drawers).
         order: -1,
-        width: 420,
         disableRouteWatcher: true,
         // Modal: focus moves in on open (captureFocus) and Tab stays in (retainFocus).
         captureFocus: true,

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useId } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useEventListener } from '@vueuse/core'
-import { useDefaults } from 'vuetify'
+import { useDefaults, useDisplay } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 import { useFormContext } from '../composables/useFormChecks'
 import PlaceholderCard from './PlaceholderCard.vue'
@@ -30,6 +30,13 @@ const props = defineProps<{
 }>()
 
 useDefaults()
+
+// The whole window up to sm; from md a fixed width, as side panels for a form have
+// (Fluent 592, Atlassian 600, Carbon 640). In pixels: the drawer's width is a number
+// (its slide and the layout use it).
+const WIDTH = 600
+const display = useDisplay()
+const width = computed(() => (display.smAndDown.value ? display.width.value : WIDTH))
 
 const router = useRouter()
 const id = useId()
@@ -96,6 +103,7 @@ defineExpose({ close })
     :id="id"
     :model-value="open"
     :persistent="form?.dirty.value"
+    :width="width"
     class="detail-drawer"
     tag="div"
     role="dialog"
