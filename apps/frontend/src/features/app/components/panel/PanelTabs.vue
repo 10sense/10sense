@@ -28,7 +28,7 @@ const active = computed(() =>
     :aria-label="label"
     class="mb-3"
   >
-    <ul class="panel-tabs list-none d-flex flex-wrap mb-0 pa-1 rounded">
+    <ul class="panel-tabs list-none d-flex flex-wrap mb-0 rounded">
       <li
         v-for="tab in tabs"
         :key="tab.to"
@@ -49,6 +49,9 @@ const active = computed(() =>
 
 <style scoped>
 .panel-tabs {
+  /* Here, not as `pa-1`: Vuetify's utilities are in a layer, and `list-none`
+     (no layer) would take the start padding away from the first tab. */
+  padding: 0.25rem;
   background: rgba(var(--v-theme-on-surface), 0.08);
   gap: 0.25rem;
 }
