@@ -93,7 +93,9 @@ async function submit() {
 
 /** The confirmation's own buttons: the one that proceeds reads as the one that asks. */
 const popoverButton = (label: string) =>
-  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+  [...query('.confirm-popover')!.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label
+  )!
 
 /** Opens the confirmation of "Remove tunable". */
 async function askToRemove() {
@@ -151,7 +153,7 @@ describe('TunableDetail of a configured tunable', () => {
   it('removes nothing until that is confirmed', async () => {
     const { path } = await open(configured)
     await askToRemove()
-    const popover = query('.popover')!.textContent
+    const popover = query('.confirm-popover')!.textContent
     expect(popover).toContain('Remove "net.inet.tcp.tso"?')
     expect(popover).toContain(
       'A runtime tunable with a system default returns to it after Apply changes. Any other tunable keeps its current value until the firewall restarts. This cannot be undone.'
@@ -166,7 +168,7 @@ describe('TunableDetail of a configured tunable', () => {
     vi.mocked(getJson).mockResolvedValue({ sysctl: { ...configuredItem.sysctl, tunable: '' } })
     await open(configured)
     await askToRemove()
-    expect(query('.popover')!.textContent).toContain('Remove "–"?')
+    expect(query('.confirm-popover')!.textContent).toContain('Remove "–"?')
   })
 
   it('removes the tunable once confirmed, and closes', async () => {
@@ -209,7 +211,7 @@ describe('TunableDetail of a system default', () => {
 
     remove.click()
     await flushPromises()
-    expect(query('.popover')).toBeNull()
+    expect(query('.confirm-popover')).toBeNull()
     expect(calls()).toEqual([])
   })
 

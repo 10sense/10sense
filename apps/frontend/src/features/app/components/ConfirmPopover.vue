@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { nextTick, ref, useId, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { unrefElement } from '@vueuse/core'
-import { BPopover, type BvTriggerableEvent } from 'bootstrap-vue-next'
 import { mdiClose } from '@mdi/js'
 
 /**
  * Confirmation anchored to the button that asks for it (replaces
  * window.confirm). The trigger goes in the `target` slot and receives the
- * attributes it needs (`triggerAttrs`). Emits `confirm` on Proceed only.
+ * attributes it needs (`triggerAttrs`, with the click that opens it). Emits
+ * `confirm` on Proceed only.
+ *
+ * A v-menu holding a dialog: Escape and a click outside close it, and the focus
+ * goes back to the trigger (Vuetify's overlay). Closed, its content is inert at
+ * once, so a click on it while it fades out does nothing.
  */
 withDefaults(
   defineProps<{
@@ -26,27 +30,8 @@ const id = useId()
 const titleId = `${id}-title`
 const messageId = `${id}-message`
 const cancelButton = useTemplateRef<ComponentPublicInstance>('cancelButton')
-/**
- * BPopover stays on screen, and clickable, for 300 ms after it is closed: by us,
- * or by itself on a click outside or on the trigger.
- */
-let answered = false
-/** It has faded in. */
-let shown = false
 
-function onShow() {
-  answered = false
-  shown = false
-}
-
-function onHide(event: BvTriggerableEvent) {
-  answered = true
-  // BPopover closes itself on Escape, before the key reaches the page (a drawer around it).
-  if (event.trigger === 'esc') restoreFocus()
-}
-
-function onShown() {
-  shown = true
+function onOpened() {
   void nextTick(() => unrefElement(cancelButton)?.focus())
 }
 
@@ -60,21 +45,12 @@ function restoreFocus() {
 }
 
 function close() {
-  answered = true
   open.value = false
   restoreFocus()
 }
 
-/**
- * BPopover also fades out, without `hide`, while its trigger is scrolled out of
- * view. Bootstrap's `show` class then goes.
- */
-function isFadingOut() {
-  return shown && !document.getElementById(id)?.classList.contains('show')
-}
-
 function proceed() {
-  if (answered || isFadingOut()) return
+  if (!open.value) return
   close()
   // After the focus has moved, so that a handler can move it on.
   emit('confirm')
@@ -82,78 +58,61 @@ function proceed() {
 </script>
 
 <template>
-  <!-- bootstrap-vue-next 1.5.0 bug: BPopover hard-codes role="tooltip" after its
-       attributes (BPopover.vue:16-19), so a `role` passed to it has no effect.
-       This popover holds buttons and should be a dialog, as the trigger's
-       aria-haspopup says. -->
-  <BPopover
+  <v-menu
     :id="id"
     v-model="open"
-    click
-    lazy
-    :placement="placement"
-    body-class="confirm-popover p-3"
-    :aria-labelledby="titleId"
-    :aria-describedby="messageId"
-    @show="onShow"
-    @hide="onHide"
-    @shown="onShown"
+    :location="placement"
+    :close-on-content-click="false"
+    @after-enter="onOpened"
   >
-    <template #target>
+    <template #activator="{ props: activator }">
       <slot
         name="target"
-        :trigger-attrs="{
-          'aria-expanded': open,
-          'aria-controls': id,
-          'aria-haspopup': 'dialog' as const,
-        }"
+        :trigger-attrs="{ ...activator, 'aria-haspopup': 'dialog' as const }"
       />
     </template>
-    <div class="d-flex align-items-start justify-content-between gap-3 mb-1">
-      <strong :id="titleId">{{ title }}</strong>
-      <v-btn
-        variant="text"
-        size="small"
-        class="text-reset p-0"
-        :aria-label="$t('common.close')"
-        @click="close"
-      >
-        <v-icon
-          :icon="mdiClose"
-          aria-hidden="true"
-        />
-      </v-btn>
-    </div>
-    <p
-      :id="messageId"
-      class="mb-3"
+    <v-card
+      role="dialog"
+      :aria-labelledby="titleId"
+      :aria-describedby="messageId"
+      max-width="384"
+      class="confirm-popover pa-3"
+      tabindex="-1"
     >
-      {{ message }}
-    </p>
-    <div class="d-flex justify-content-end gap-2">
-      <v-btn
-        ref="cancelButton"
-        variant="text"
-        size="small"
-        class="text-reset text-decoration-none"
-        @click="close"
+      <div class="d-flex align-start justify-space-between ga-3 mb-1">
+        <strong :id="titleId">{{ title }}</strong>
+        <v-btn
+          variant="text"
+          size="small"
+          :icon="mdiClose"
+          :aria-label="$t('common.close')"
+          @click="close"
+        />
+      </div>
+      <p
+        :id="messageId"
+        class="mb-3"
       >
-        {{ $t('common.cancel') }}
-      </v-btn>
-      <v-btn
-        color="error"
-        variant="flat"
-        size="small"
-        @click="proceed"
-      >
-        {{ confirmLabel ?? $t('common.proceed') }}
-      </v-btn>
-    </div>
-  </BPopover>
+        {{ message }}
+      </p>
+      <div class="d-flex justify-end ga-2">
+        <v-btn
+          ref="cancelButton"
+          variant="text"
+          size="small"
+          @click="close"
+        >
+          {{ $t('common.cancel') }}
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="flat"
+          size="small"
+          @click="proceed"
+        >
+          {{ confirmLabel ?? $t('common.proceed') }}
+        </v-btn>
+      </div>
+    </v-card>
+  </v-menu>
 </template>
-
-<style>
-.popover:has(.confirm-popover) {
-  max-width: 24rem;
-}
-</style>

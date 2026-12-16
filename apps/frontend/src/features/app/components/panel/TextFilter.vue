@@ -51,12 +51,8 @@ function clear() {
         variant="outlined"
         :aria-label="$t('app.text_filter.clear')"
         @click="clear"
-      >
-        <v-icon
-          :icon="mdiClose"
-          aria-hidden="true"
-        />
-      </v-btn>
+        :icon="mdiClose"
+      />
     </BInputGroup>
     <p
       class="small text-body-secondary mb-0"

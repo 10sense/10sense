@@ -60,10 +60,8 @@
   width: 2.5rem;
 }
 /* Row cards (RowCard.vue). */
-.popover:has(.row-card) {
-  --bs-popover-bg: var(--bs-tertiary-bg);
-  --bs-popover-max-width: 24rem;
-  box-shadow: var(--bs-box-shadow);
+.row-card {
+  max-width: 24rem;
 }
 
 /* Toasts (lib/toast.ts): below the top bar, in Bootstrap's theme colours. */

@@ -133,7 +133,7 @@ async function open(path: string) {
 const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')
 /** The open confirmation popover. */
 function popover(): HTMLElement {
-  const found = document.querySelector<HTMLElement>('.popover')
+  const found = document.querySelector<HTMLElement>('.confirm-popover')
   if (!found) throw new Error('No popover')
   return found
 }

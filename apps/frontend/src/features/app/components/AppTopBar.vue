@@ -2,7 +2,6 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import { BDropdown, BDropdownDivider, BDropdownItem, BDropdownItemButton } from 'bootstrap-vue-next'
 import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
@@ -63,48 +62,47 @@ async function logout() {
         :aria-label="$t('app.top_bar.dark_theme')"
         :title="$t('app.top_bar.dark_theme')"
         @click="shell.toggleTheme()"
-      >
-        <v-icon
-          :icon="mdiCircleHalfFull"
-          aria-hidden="true"
-        />
-      </v-btn>
+        :icon="mdiCircleHalfFull"
+      />
       <!-- Multi-admin has no firewall session, so there is no user. -->
-      <BDropdown
+      <v-menu
         v-if="!multiMode"
-        size="sm"
-        variant="outline-secondary"
-        toggle-class="border-0"
-        end
-        no-caret
-        :toggle-text="$t('app.top_bar.user_menu')"
+        location="bottom end"
       >
-        <template #button-content>
-          <v-icon
+        <template #activator="{ props: activator }">
+          <v-btn
+            v-bind="activator"
+            variant="text"
+            size="small"
             :icon="mdiAccount"
-            aria-hidden="true"
+            :aria-label="$t('app.top_bar.user_menu')"
           />
-          <span class="visually-hidden">{{ $t('app.top_bar.user_menu') }}</span>
         </template>
-        <BDropdownItemButton disabled>{{ username }}</BDropdownItemButton>
-        <BDropdownDivider />
-        <BDropdownItem to="/password">
-          <v-icon
-            :icon="mdiKey"
-            class="me-2"
-            aria-hidden="true"
+        <v-list
+          role="menu"
+          :aria-label="$t('app.top_bar.user_menu')"
+        >
+          <v-list-item
+            role="menuitem"
+            disabled
+            aria-disabled="true"
+            :title="username"
           />
-          {{ $t('app.top_bar.password') }}
-        </BDropdownItem>
-        <BDropdownItemButton @click="logout">
-          <v-icon
-            :icon="mdiLogout"
-            class="me-2"
-            aria-hidden="true"
+          <v-divider />
+          <v-list-item
+            role="menuitem"
+            to="/password"
+            :prepend-icon="mdiKey"
+            :title="$t('app.top_bar.password')"
           />
-          {{ $t('app.top_bar.logout') }}
-        </BDropdownItemButton>
-      </BDropdown>
+          <v-list-item
+            role="menuitem"
+            :prepend-icon="mdiLogout"
+            :title="$t('app.top_bar.logout')"
+            @click="logout"
+          />
+        </v-list>
+      </v-menu>
     </div>
   </header>
 </template>

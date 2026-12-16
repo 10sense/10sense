@@ -119,7 +119,8 @@ async function ask(label: string) {
   await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'), 10_000)
 }
 /** Presses a button of the open confirmation. */
-const answer = (label: string) => click(all('.popover button').find((b) => textOf(b) === label))
+const answer = (label: string) =>
+  click(all('.confirm-popover button').find((b) => textOf(b) === label))
 
 describe('Logging / Local', () => {
   it('shows the settings, with their help', async () => {

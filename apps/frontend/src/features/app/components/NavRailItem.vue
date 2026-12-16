@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { vBTooltip } from 'bootstrap-vue-next'
 import { sectionKey, type Section } from '../sections'
 
 defineProps<{ section: Section; active: boolean }>()
@@ -8,7 +7,7 @@ defineProps<{ section: Section; active: boolean }>()
 <template>
   <li>
     <RouterLink
-      v-b-tooltip.right.hover.focus="$t(sectionKey(section.id, 'label'))"
+      v-tooltip:end="$t(sectionKey(section.id, 'label'))"
       :to="`/${section.id}`"
       class="rail-link"
       :class="{ active }"
@@ -18,7 +17,7 @@ defineProps<{ section: Section; active: boolean }>()
         :icon="section.icon"
         aria-hidden="true"
       />
-      <span class="visually-hidden">{{ $t(sectionKey(section.id, 'label')) }}</span>
+      <span class="d-sr-only">{{ $t(sectionKey(section.id, 'label')) }}</span>
     </RouterLink>
   </li>
 </template>

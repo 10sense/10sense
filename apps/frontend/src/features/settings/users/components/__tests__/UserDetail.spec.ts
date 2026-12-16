@@ -398,17 +398,21 @@ describe('UserDetail', () => {
 
   // Opening the confirmation is slow on a busy machine.
   describe('removal', { timeout: 15_000 }, () => {
+    /** The trigger, not the confirmation's button of the same name (in the overlay container). */
+    const trigger = () =>
+      [...document.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Remove user' && !b.closest('.v-overlay-container')
+      )!
     async function ask() {
-      button('Remove user')!.click()
-      await vi.waitFor(
-        () => expect(button('Remove user')!.getAttribute('aria-expanded')).toBe('true'),
-        { timeout: 4000 }
-      )
+      trigger().click()
+      await vi.waitFor(() => expect(trigger().getAttribute('aria-expanded')).toBe('true'), {
+        timeout: 4000,
+      })
     }
     beforeEach(() => void vi.mocked(postJson).mockResolvedValue({ result: 'deleted' }))
     /** The confirmation's own buttons: the label of the one that proceeds repeats the trigger's. */
     const popoverButton = (label: string) =>
-      [...document.querySelector('.popover')!.querySelectorAll('button')].find(
+      [...document.querySelector('.confirm-popover')!.querySelectorAll('button')].find(
         (b) => b.textContent?.trim() === label
       )!
     async function proceed() {

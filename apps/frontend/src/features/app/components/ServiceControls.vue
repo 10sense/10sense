@@ -62,12 +62,8 @@ const busy = computed(() => props.control.busy !== null)
       :aria-label="$t('app.service_control.restart')"
       :loading="control.busy === 'restart'"
       @click="control.run('restart')"
-    >
-      <v-icon
-        :icon="mdiRefresh"
-        aria-hidden="true"
-      />
-    </v-btn>
+      :icon="mdiRefresh"
+    />
     <v-btn
       v-if="!locked"
       size="small"
@@ -80,11 +76,7 @@ const busy = computed(() => props.control.busy !== null)
       :aria-label="$t('app.service_control.stop')"
       :loading="control.busy === 'stop'"
       @click="control.run('stop')"
-    >
-      <v-icon
-        :icon="mdiStop"
-        aria-hidden="true"
-      />
-    </v-btn>
+      :icon="mdiStop"
+    />
   </div>
 </template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BDropdown, BDropdownForm, BFormCheckbox } from 'bootstrap-vue-next'
 import { mdiFormatListBulleted, mdiUndo } from '@mdi/js'
 
 /** An icon button with a menu that chooses the columns a table shows. */
@@ -12,43 +11,44 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
 </script>
 
 <template>
-  <BDropdown
-    size="sm"
-    variant="outline-secondary"
-    auto-close="outside"
-    placement="bottom-end"
-    :title="$t('common.columns')"
+  <v-menu
+    location="bottom end"
+    :close-on-content-click="false"
   >
-    <template #button-content>
-      <v-icon
-        :icon="mdiFormatListBulleted"
-        aria-hidden="true"
-      />
-      <span class="visually-hidden">{{ $t('common.columns') }}</span>
-    </template>
-    <BDropdownForm>
+    <template #activator="{ props: activator }">
       <v-btn
-        class="w-100 text-nowrap mb-2"
+        v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
         variant="outlined"
         size="small"
+        :icon="mdiFormatListBulleted"
+        :aria-label="$t('common.columns')"
+        :title="$t('common.columns')"
+      />
+    </template>
+    <v-card
+      role="dialog"
+      :aria-label="$t('common.columns')"
+      class="pa-3"
+    >
+      <v-btn
+        class="w-100 text-no-wrap mb-2"
+        variant="outlined"
+        size="small"
+        :prepend-icon="mdiUndo"
         :disabled="isDefault"
         @click="emit('reset')"
       >
-        <v-icon
-          :icon="mdiUndo"
-          class="me-2"
-          aria-hidden="true"
-        />{{ $t('common.reset_columns') }}
+        {{ $t('common.reset_columns') }}
       </v-btn>
-      <BFormCheckbox
+      <v-checkbox
         v-for="column in columns"
         :key="column.id"
-        class="text-nowrap"
+        class="text-no-wrap"
+        :label="column.label"
         :model-value="column.shown"
+        hide-details
         @update:model-value="emit('toggle', column.id, Boolean($event))"
-      >
-        {{ column.label }}
-      </BFormCheckbox>
-    </BDropdownForm>
-  </BDropdown>
+      />
+    </v-card>
+  </v-menu>
 </template>

@@ -14,23 +14,19 @@ const emit = defineEmits<{ click: [] }>()
     :aria-label="$t('common.refresh')"
     :title="$t('common.refresh')"
     @click="emit('click')"
-  >
-    <v-icon
-      :icon="mdiSync"
-      :class="{ spin: loading }"
-      aria-hidden="true"
-    />
-  </v-btn>
+    :icon="mdiSync"
+    :class="{ spin: loading }"
+  />
 </template>
 
 <style scoped>
 /* v-icon has no spin of its own. */
-.spin {
+.spin :deep(.v-icon) {
   animation: spin 1s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin {
+  .spin :deep(.v-icon) {
     animation: none;
   }
 }

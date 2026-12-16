@@ -72,7 +72,7 @@ const cards = () =>
   [...drawer().querySelectorAll('.settings-card')].map((c) =>
     c.querySelector('h2, legend')?.textContent?.trim()
   )
-const popover = () => document.querySelector('.popover')
+const popover = () => document.querySelector('.confirm-popover')
 const proceed = (label: string) =>
   [...popover()!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
 const rows = (wrapper: ReturnType<typeof mount>) =>

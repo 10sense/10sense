@@ -91,7 +91,9 @@ async function askToRemove() {
 
 /** The confirmation's own buttons: the label of the one that proceeds repeats the trigger's. */
 const popoverButton = (label: string) =>
-  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+  [...query('.confirm-popover')!.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label
+  )!
 
 describe('AuthorityDetail', () => {
   it('shows what the certificate says, the fields that can be changed, and its output', async () => {
@@ -262,7 +264,7 @@ describe('AuthorityDetail', () => {
       )
       button('Remove authority')!.click()
       await flushPromises()
-      expect(query('.popover')).toBeNull()
+      expect(query('.confirm-popover')).toBeNull()
       expect(calls()).toEqual([])
     })
 
@@ -270,8 +272,8 @@ describe('AuthorityDetail', () => {
       removable()
       const { path } = await open()
       await askToRemove()
-      expect(query('.popover')!.textContent).toContain('Remove "Lab CA"?')
-      expect(query('.popover')!.textContent).toContain('This cannot be undone.')
+      expect(query('.confirm-popover')!.textContent).toContain('Remove "Lab CA"?')
+      expect(query('.confirm-popover')!.textContent).toContain('This cannot be undone.')
       popoverButton('Cancel').click()
       await flushPromises()
       expect(calls()).toEqual([])

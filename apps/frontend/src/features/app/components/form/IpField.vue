@@ -191,12 +191,8 @@ const describedBy = computed(
           class="ip-remove"
           :aria-label="$t('app.ip_field.remove', { token: tokenLabel(token) })"
           @click="remove(token)"
-        >
-          <v-icon
-            :icon="mdiClose"
-            aria-hidden="true"
-          />
-        </v-btn>
+          :icon="mdiClose"
+        />
       </BBadge>
 
       <span class="ip-entry">

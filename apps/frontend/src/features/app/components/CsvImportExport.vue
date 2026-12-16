@@ -37,12 +37,8 @@ async function read(event: Event) {
     :aria-label="$t('app.csv.import')"
     :title="$t('app.csv.import')"
     @click="file?.click()"
-  >
-    <v-icon
-      :icon="mdiUpload"
-      aria-hidden="true"
-    />
-  </v-btn>
+    :icon="mdiUpload"
+  />
   <input
     ref="file"
     type="file"
@@ -58,12 +54,8 @@ async function read(event: Event) {
     :aria-label="$t('app.csv.export')"
     :title="$t('app.csv.export')"
     @click="exporter.run()"
-  >
-    <v-icon
-      :icon="mdiDownload"
-      aria-hidden="true"
-    />
-  </v-btn>
+    :icon="mdiDownload"
+  />
   <div
     v-show="importer.error || exporter.error"
     class="order-last w-100"

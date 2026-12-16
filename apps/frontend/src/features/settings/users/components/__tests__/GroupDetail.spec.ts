@@ -213,7 +213,7 @@ describe('GroupDetail', () => {
     )
     remove.click()
     await flushPromises()
-    expect($('.popover')).toBeNull()
+    expect($('.confirm-popover')).toBeNull()
   })
 
   it('removes a group only after a confirmation, then closes', async () => {
@@ -221,14 +221,14 @@ describe('GroupDetail', () => {
     const { path } = await openDrawer('a')
     await type('name', 'edited')
     button('Remove group')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
-    expect(text($('.popover strong'))).toBe('Remove "ops"?')
-    expect($('.popover')!.textContent).toContain(
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
+    expect(text($('.confirm-popover strong'))).toBe('Remove "ops"?')
+    expect($('.confirm-popover')!.textContent).toContain(
       'Its members lose the privileges they have through it. This cannot be undone.'
     )
     expect(saves()).toEqual([])
 
-    button('Remove group', $('.popover')!)!.click()
+    button('Remove group', $('.confirm-popover')!)!.click()
     await flushPromises()
     expect(saves()).toEqual([['/auth/group/del/{uuids}', {}, { uuids: 'a' }]])
     expect(path()).toBe(list)
@@ -238,8 +238,8 @@ describe('GroupDetail', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await openDrawer('a')
     button('Remove group')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
-    button('Remove group', $('.popover')!)!.click()
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
+    button('Remove group', $('.confirm-popover')!)!.click()
     await flushPromises()
     expect(text($('form [role="alert"]'))).toBe('Could not remove group "ops".')
     expect(path()).toBe(`${list}/edit/a`)

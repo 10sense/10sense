@@ -79,7 +79,8 @@ async function type(name: string, value: string) {
 const choose = (label: string) => chooseOption(command(), label)
 
 /** The confirmation's own buttons: the one that proceeds reads as the one that asks. */
-const popoverButton = (label: string) => all('.popover button').find((b) => text(b) === label)!
+const popoverButton = (label: string) =>
+  all('.confirm-popover button').find((b) => text(b) === label)!
 
 async function submit() {
   $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -237,9 +238,9 @@ describe('JobDetail', () => {
     const { path, apply } = await openDrawer(nightlyId)
     await type('description', 'edited')
     button('Remove job')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
-    expect(text($('.popover strong'))).toBe('Remove "Nightly update"?')
-    expect($('.popover')!.textContent).toContain(
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
+    expect(text($('.confirm-popover strong'))).toBe('Remove "Nightly update"?')
+    expect($('.confirm-popover')!.textContent).toContain(
       'The job stops running after Apply changes. This cannot be undone.'
     )
     expect(calls()).toEqual([])
@@ -255,7 +256,7 @@ describe('JobDetail', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await openDrawer(nightlyId)
     button('Remove job')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
     popoverButton('Remove job').click()
     await flushPromises()
     expect(text($('.detail-drawer [role="alert"]'))).toBe('Could not remove job "Nightly update".')

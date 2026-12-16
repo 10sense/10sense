@@ -113,7 +113,9 @@ async function askTo(label: string) {
 
 /** The confirmation's own buttons: the label of the one that proceeds can repeat the trigger's. */
 const popoverButton = (label: string) =>
-  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+  [...query('.confirm-popover')!.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label
+  )!
 
 describe('CertificateDetail', () => {
   it('is read-only for a certificate managed outside the configuration', async () => {
@@ -344,7 +346,7 @@ describe('CertificateDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
       const { path } = await open()
       await askTo('Reissue and replace')
-      expect(query('.popover')!.textContent).toContain('Reissue "Web GUI TLS certificate"?')
+      expect(query('.confirm-popover')!.textContent).toContain('Reissue "Web GUI TLS certificate"?')
       expect(calls()).toEqual([])
 
       button('Reissue')!.click()
@@ -385,7 +387,7 @@ describe('CertificateDetail', () => {
       )
       button('Reissue and replace')!.click()
       await flushPromises()
-      expect(query('.popover')).toBeNull()
+      expect(query('.confirm-popover')).toBeNull()
     })
 
     it('is not offered for a self-signed certificate', async () => {
@@ -425,7 +427,7 @@ describe('CertificateDetail', () => {
       )
       button('Remove certificate')!.click()
       await flushPromises()
-      expect(query('.popover')).toBeNull()
+      expect(query('.confirm-popover')).toBeNull()
       expect(calls()).toEqual([])
     })
 
@@ -433,7 +435,7 @@ describe('CertificateDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
       const { path } = await open()
       await askTo('Remove certificate')
-      expect(query('.popover')!.textContent).toContain('Remove "Web GUI TLS certificate"?')
+      expect(query('.confirm-popover')!.textContent).toContain('Remove "Web GUI TLS certificate"?')
       popoverButton('Remove certificate').click()
       await flushPromises()
 

@@ -98,7 +98,7 @@ async function ask(label: string) {
   })
 }
 async function confirm(label: string) {
-  const proceed = [...document.querySelectorAll('.popover button')].find(
+  const proceed = [...document.querySelectorAll('.confirm-popover button')].find(
     (b) => b.textContent?.trim() === label
   ) as HTMLElement
   proceed.click()
@@ -225,7 +225,7 @@ describe('BackupDetail: a backup that is not the newest', () => {
   it('reverts after a confirmation that says what happens, and stays open', async () => {
     const router = await openDrawer(second.id)
     await ask('Revert to this configuration')
-    expect(document.querySelector('.popover')!.textContent).toContain(
+    expect(document.querySelector('.confirm-popover')!.textContent).toContain(
       'Services keep running with their current settings until they are applied again or the firewall reboots.'
     )
     expect(postJson).not.toHaveBeenCalled()

@@ -65,7 +65,7 @@ const cards = () =>
   [...drawer().querySelectorAll('.settings-card')].map((c) =>
     c.querySelector('h2, legend')?.textContent?.trim()
   )
-const popover = () => document.querySelector('.popover')
+const popover = () => document.querySelector('.confirm-popover')
 /** The text of a list item, without the tooltip that the lock icon keeps in it. */
 const ownText = (e: Element) => {
   const copy = e.cloneNode(true) as Element

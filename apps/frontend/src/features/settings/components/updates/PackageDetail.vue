@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BButton, vBTooltip } from 'bootstrap-vue-next'
+import { BButton } from 'bootstrap-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -171,7 +171,7 @@ const reinstallConfirm = computed(() => {
             <dd class="mb-2 text-break">
               {{ pkg.name }}
               <span
-                v-b-tooltip.hover.focus="lockHint"
+                v-tooltip:top="lockHint"
                 class="lock-state ms-1"
                 :class="{ 'text-body-secondary': !pkg.locked }"
                 role="img"
