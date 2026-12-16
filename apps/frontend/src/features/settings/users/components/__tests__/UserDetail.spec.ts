@@ -76,9 +76,11 @@ const button = (label: string) =>
 const tabNames = () =>
   [...document.querySelectorAll('[role=tab]')].map((t) => t.textContent?.trim())
 const cards = (tab: string) =>
-  [...byId(`user-tab-${tab}`).querySelectorAll('.card > h2, .card > legend')].map((heading) =>
-    heading.textContent?.trim()
-  )
+  [
+    ...byId(`user-tab-${tab}`).querySelectorAll(
+      '.form-card > h2, .detail-section > legend, .settings-card > h2, .settings-card > legend'
+    ),
+  ].map((heading) => heading.textContent?.trim())
 const labelOf = (id: string) => document.querySelector(`label[for="${id}"]`)?.textContent?.trim()
 
 async function type(name: string, value: string) {

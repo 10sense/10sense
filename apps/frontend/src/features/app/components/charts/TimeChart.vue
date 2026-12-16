@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef } from 'vue'
 import { useElementSize } from '@vueuse/core'
-import { BPlaceholder } from 'bootstrap-vue-next'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import PlotPlaceholder from './PlotPlaceholder.vue'
 import { i18next } from '@shared/i18n'
@@ -184,7 +183,7 @@ const tooltipStyle = computed(() => {
 
 <template>
   <section
-    class="card card-body time-chart"
+    class="border rounded pa-4 time-chart"
     :aria-labelledby="titleId"
   >
     <div class="d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-2">
@@ -196,9 +195,8 @@ const tooltipStyle = computed(() => {
         <span
           v-if="!title"
           class="title-placeholder"
-          ><BPlaceholder
-            animation="glow"
-            :width="100"
+          aria-hidden="true"
+          ><v-skeleton-loader type="text"
         /></span>
         <template v-else>{{ title }}</template>
       </h2>

@@ -10851,6 +10851,17 @@
         "select_row": "Select row"
       }
     },
-    "no_data_text": "No matches."
+    "no_data_text": "No matches.",
+    "pagination": {
+      "aria_label": {
+        "current_page": "Page {0}, current page",
+        "first": "First page",
+        "last": "Last page",
+        "next": "Next page",
+        "page": "Go to page {0}",
+        "previous": "Previous page",
+        "root": "Pages"
+      }
+    }
   }
 }

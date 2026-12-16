@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BFormSelect, BPagination } from 'bootstrap-vue-next'
 
 /** Below a table: which rows are shown, how many per page, and the pages. */
 const props = defineProps<{
@@ -14,30 +13,34 @@ const pageSize = defineModel<number>('pageSize', { required: true })
 
 const from = computed(() => (props.total ? (page.value - 1) * pageSize.value + 1 : 0))
 const to = computed(() => Math.min(props.total, page.value * pageSize.value))
+const pages = computed(() => Math.max(1, Math.ceil(props.total / pageSize.value)))
 </script>
 
 <template>
-  <div class="d-flex flex-wrap align-items-center gap-3 mt-3 small">
-    <span class="text-body-secondary">{{
+  <div class="d-flex flex-wrap align-center ga-3 mt-3 text-body-medium">
+    <span class="text-medium-emphasis">{{
       openTotal
         ? $t('common.row_range_open', { from, to })
         : $t('common.row_range', { from, to, total })
     }}</span>
-    <label class="d-flex align-items-center gap-2 ms-auto">
-      {{ $t('common.rows_per_page') }}
-      <BFormSelect
-        v-model="pageSize"
-        :options="[10, 25, 50, 100]"
-        size="sm"
-        class="w-auto"
-      />
-    </label>
-    <BPagination
+    <v-select
+      v-model="pageSize"
+      :items="[10, 25, 50, 100]"
+      :label="$t('common.rows_per_page')"
+      class="page-size ms-auto"
+      hide-details
+    />
+    <v-pagination
       v-model="page"
-      :total-rows="total"
-      :per-page="pageSize"
-      size="sm"
-      class="mb-0"
+      :length="pages"
+      :total-visible="7"
+      size="small"
     />
   </div>
 </template>
+
+<style scoped>
+.page-size {
+  flex: 0 0 9rem;
+}
+</style>

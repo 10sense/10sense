@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BTh } from 'bootstrap-vue-next'
 import { mdiSort, mdiSortAscending, mdiSortDescending } from '@mdi/js'
 
 /** A column heading that sorts the table when clicked. */
@@ -17,7 +16,7 @@ const ariaSort = computed(() =>
 </script>
 
 <template>
-  <BTh
+  <th
     scope="col"
     :aria-sort="ariaSort"
   >
@@ -34,7 +33,7 @@ const ariaSort = computed(() =>
         aria-hidden="true"
       />
     </button>
-  </BTh>
+  </th>
 </template>
 
 <style scoped>

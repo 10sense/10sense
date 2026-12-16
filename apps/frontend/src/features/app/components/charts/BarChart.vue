@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { BPlaceholder } from 'bootstrap-vue-next'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import type { Bar } from './chart'
 
@@ -26,7 +25,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
 
 <template>
   <section
-    class="card card-body"
+    class="border rounded pa-4"
     :aria-labelledby="titleId"
     :aria-busy="loading || undefined"
   >
@@ -46,10 +45,9 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
         :key="width"
         class="mb-2"
       >
-        <BPlaceholder
-          animation="glow"
-          size="sm"
-          :width="width"
+        <v-skeleton-loader
+          type="text"
+          :width="`${width}%`"
         />
       </li>
     </ol>

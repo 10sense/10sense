@@ -55,8 +55,8 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
 <template>
   <component
     :is="isFieldset() ? 'fieldset' : 'section'"
-    class="settings-card card card-body mb-3"
-    :class="{ 'border-danger': danger }"
+    class="settings-card border rounded pa-4 mb-3"
+    :class="{ 'border-error border-opacity-100': danger }"
     :disabled="isDisabled"
     :aria-labelledby="isFieldset() ? undefined : `${id}-title`"
     :aria-describedby="describedBy"

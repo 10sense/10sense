@@ -41,7 +41,7 @@ type View = Awaited<ReturnType<typeof mountView>>
 /** The card with this legend. */
 function card(wrapper: View, title: string) {
   const found = wrapper
-    .findAll('fieldset.card')
+    .findAll('fieldset.settings-card')
     .find((fieldset) => fieldset.get('legend').text() === title)
   if (!found) throw new Error(`no card "${title}"`)
   return found
@@ -102,7 +102,7 @@ describe('High availability / Configuration', () => {
     expect(card(wrapper, configCard).get('#hasync-syncitems legend').text()).toBe(
       'Services to synchronize'
     )
-    expect(wrapper.findAll('fieldset.card')).toHaveLength(2)
+    expect(wrapper.findAll('fieldset.settings-card')).toHaveLength(2)
   })
 
   it('has one Save button', async () => {

@@ -20,7 +20,7 @@ describe('AsyncStateFeedback', () => {
   it('shows a placeholder until the first data', () => {
     const wrapper = mountWith({ loading: true, hasData: false })
     expect(wrapper.find('.content').exists()).toBe(false)
-    expect(wrapper.find('.card[aria-hidden="true"]').exists()).toBe(true)
+    expect(wrapper.find('.placeholder-card[aria-hidden="true"]').exists()).toBe(true)
   })
 
   it('fades the content in place while it reloads or is busy, without rebuilding it', async () => {

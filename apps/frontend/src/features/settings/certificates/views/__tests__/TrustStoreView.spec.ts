@@ -59,7 +59,7 @@ async function save(wrapper: View) {
 describe('Certificates / Trust store', () => {
   it('shows one card with its fields in order', async () => {
     const wrapper = await mountView()
-    const cards = wrapper.findAll('fieldset.card')
+    const cards = wrapper.findAll('fieldset.settings-card')
     expect(cards.map((card) => card.get('legend').text())).toEqual(['Trust settings'])
     expect(cards[0]?.findAll('label').map((el) => el.text())).toEqual([
       'Store intermediate certificates',

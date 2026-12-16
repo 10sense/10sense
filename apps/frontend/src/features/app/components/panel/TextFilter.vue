@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useId, useTemplateRef } from 'vue'
-import { BFormInput, BInputGroup } from 'bootstrap-vue-next'
 import FilterGroup from './FilterGroup.vue'
 import { mdiClose } from '@mdi/js'
 
@@ -33,29 +32,34 @@ function clear() {
   <FilterGroup :title="title">
     <label
       :for="id"
-      class="visually-hidden"
+      class="d-sr-only"
       >{{ label }}</label
     >
-    <BInputGroup size="sm">
-      <BFormInput
-        :id="id"
-        ref="input"
-        v-model="model"
-        class="text-filter-input"
-        type="search"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <v-btn
+    <v-text-field
+      :id="id"
+      ref="input"
+      v-model="model"
+      class="text-filter-input"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      hide-details
+    >
+      <template
         v-if="model"
-        variant="outlined"
-        :aria-label="$t('app.text_filter.clear')"
-        @click="clear"
-        :icon="mdiClose"
-      />
-    </BInputGroup>
+        #append-inner
+      >
+        <v-btn
+          variant="text"
+          size="small"
+          :icon="mdiClose"
+          :aria-label="$t('app.text_filter.clear')"
+          @click="clear"
+        />
+      </template>
+    </v-text-field>
     <p
-      class="small text-body-secondary mb-0"
+      class="text-body-small text-medium-emphasis mb-0"
       role="status"
     >
       {{ model && count !== undefined ? $t('app.text_filter.matches', { count }) : '' }}
@@ -65,7 +69,7 @@ function clear() {
 
 <style scoped>
 /* Chromium's own clear button cannot be reached with the keyboard. */
-.text-filter-input::-webkit-search-cancel-button {
+.text-filter-input :deep(input::-webkit-search-cancel-button) {
   display: none;
 }
 </style>

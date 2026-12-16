@@ -30,18 +30,24 @@
   --faded-color-strong: #a0a4a8;
 }
 .is-faded,
-.table tr.is-faded > * {
+:is(.table, .v-table) tr.is-faded > * {
   color: var(--faded-color);
 }
 .table-hover tr.is-faded:hover > *,
-.table tr.is-faded.table-active > * {
+.table tr.is-faded.table-active > *,
+.v-table--hover tr.is-faded:hover > *,
+.v-table tr.is-faded.row-current > * {
   color: var(--faded-color-strong);
 }
 
 /* List tables: a click on a row opens its detail view; the row header holds
    a link to it for keyboard and screen-reader users, styled as plain text. */
-.table tr.clickable {
+:is(.table, .v-table) tr.clickable {
   cursor: pointer;
+}
+/* The open record's row (ListTable, DataTable). */
+.v-table tr.row-current {
+  background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
 }
 .row-link {
   color: inherit;
@@ -56,7 +62,7 @@
 .table .is-faded {
   --bs-table-color: var(--bs-secondary-color);
 }
-.table .select-col {
+:is(.table, .v-table) .select-col {
   width: 2.5rem;
 }
 /* Row cards (RowCard.vue). */
@@ -151,6 +157,22 @@
   --bs-table-color: var(--bs-white);
   --bs-table-hover-color: var(--bs-white);
   --bs-table-active-color: var(--bs-white);
+}
+.v-table tr.row-success > * {
+  background: rgba(var(--v-theme-success), 0.12);
+}
+.v-table tr.row-info > * {
+  background: rgba(var(--v-theme-info), 0.12);
+}
+.v-table tr.row-warning > * {
+  background: rgba(var(--v-theme-warning), 0.12);
+}
+.v-table tr.row-danger > * {
+  background: rgba(var(--v-theme-error), 0.12);
+}
+.v-table tr.row-error > * {
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-on-error));
 }
 
 /*

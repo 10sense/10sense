@@ -67,10 +67,7 @@ const columns = computed(() =>
 )
 
 const rowProps = ({ item }: { item: T }) => ({
-  class: [
-    { clickable: clickable(item), 'v-data-table__tr--active': current(item) },
-    props.rowClass?.(item),
-  ],
+  class: [{ clickable: clickable(item), 'row-current': current(item) }, props.rowClass?.(item)],
   'aria-current': current(item) ? 'true' : undefined,
 })
 
@@ -142,12 +139,6 @@ const cellSlots = (slots: Record<string, unknown>) =>
 </template>
 
 <style scoped>
-.data-table :deep(tr.clickable) {
-  cursor: pointer;
-}
-.data-table :deep(.v-data-table__tr--active) {
-  background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
-}
 .data-table.v-data-table--loading :deep(tbody) {
   opacity: 0.6;
 }

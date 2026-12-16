@@ -2,7 +2,6 @@
 import type { RouteLocationRaw } from 'vue-router'
 import { useRouter } from 'vue-router'
 import { useLoadState } from '@/features/app/composables/useLoadState'
-import { BPlaceholder, BTableSimple, BTbody, BTd, BThead, BTr } from 'bootstrap-vue-next'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 
@@ -34,10 +33,10 @@ const props = defineProps<{
 }>()
 
 defineSlots<{
-  /** The `<BTh scope="col">` cells. */
+  /** The `<th scope="col">` cells. */
   header(): unknown
   /**
-   * One row's cells: a `<BTh scope="row">` and `<BTd>`s. `to` is the row's
+   * One row's cells: a `<th scope="row">` and `<td>`s. `to` is the row's
    * detail location, if it has one, for its `RowLink`.
    */
   row(props: { row: T; to: RouteLocationRaw | undefined }): unknown
@@ -77,49 +76,47 @@ function handleClick(row: T, event: Event) {
 <template>
   <div>
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
       >{{ loading ? $t('common.loading') : '' }}</span
     >
-    <BTableSimple
-      hover
-      class="align-middle mb-0"
-      :aria-busy="loading === true || undefined"
-    >
-      <caption class="visually-hidden">
+    <v-table :aria-busy="loading === true || undefined">
+      <caption class="d-sr-only">
         {{
           caption
         }}
       </caption>
-      <BThead :class="{ 'visually-hidden': headerHidden }">
-        <BTr><slot name="header" /></BTr>
-      </BThead>
+      <thead :class="{ 'd-sr-only': headerHidden }">
+        <tr>
+          <slot name="header" />
+        </tr>
+      </thead>
       <!-- Placeholder rows until there are rows; then the rows dimmed. -->
-      <BTbody
+      <tbody
         v-if="state === 'placeholder'"
         aria-hidden="true"
       >
-        <BTr
+        <tr
           v-for="width in PLACEHOLDERS"
           :key="width"
         >
-          <BTd colspan="100">
-            <BPlaceholder
-              animation="glow"
-              :width="width"
+          <td colspan="100">
+            <v-skeleton-loader
+              type="text"
+              :width="`${width}%`"
             />
-          </BTd>
-        </BTr>
-      </BTbody>
-      <BTbody
+          </td>
+        </tr>
+      </tbody>
+      <tbody
         v-else
         :class="{ reloading: state === 'reloading' }"
       >
-        <BTr
+        <tr
           v-for="row in rows"
           :key="rowKey(row)"
           v-bind="rowAttrs?.(row)"
-          :class="[{ clickable: clickable(row), 'table-active': current(row) }, rowClass?.(row)]"
+          :class="[{ clickable: clickable(row), 'row-current': current(row) }, rowClass?.(row)]"
           :aria-current="current(row) ? 'true' : undefined"
           @click="handleClick(row, $event)"
         >
@@ -128,14 +125,14 @@ function handleClick(row: T, event: Event) {
             :row="row"
             :to="to?.(row)"
           />
-        </BTr>
-      </BTbody>
-    </BTableSimple>
+        </tr>
+      </tbody>
+    </v-table>
     <template v-if="state === 'empty'">
       <slot name="empty">
         <p
           v-if="emptyText"
-          class="text-body-secondary mt-3 mb-0"
+          class="text-medium-emphasis mt-3 mb-0"
         >
           {{ emptyText }}
         </p>

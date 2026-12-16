@@ -40,6 +40,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     global: { density: 'compact' },
     // Tinted, not filled: alerts sit in the page as notes and messages.
     VAlert: { variant: 'tonal' },
+    // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.
+    VCard: { variant: 'flat', border: true },
+    VMenu: { VCard: { variant: 'elevated', border: false } },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table },

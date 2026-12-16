@@ -5,7 +5,7 @@ defineSlots<{ default(): unknown }>()
 </script>
 
 <template>
-  <section class="card card-body mb-3">
+  <section class="form-card border rounded pa-4 mb-3">
     <h2
       v-if="title"
       class="fs-6 fw-semibold mb-3"

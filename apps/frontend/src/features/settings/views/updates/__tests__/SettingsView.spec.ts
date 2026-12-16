@@ -52,7 +52,7 @@ async function save(wrapper: View) {
 describe('Updates / Settings', () => {
   it('shows one card with its fields in order', async () => {
     const wrapper = await mountView()
-    const cards = wrapper.findAll('fieldset.card')
+    const cards = wrapper.findAll('fieldset.settings-card')
     expect(cards.map((card) => card.get('legend').text())).toEqual(['Firmware settings'])
     expect(cards[0]?.findAll('label').map((el) => el.text())).toEqual([
       'Mirror',
@@ -66,7 +66,7 @@ describe('Updates / Settings', () => {
 
   it('says that a firmware update must follow a save', async () => {
     const wrapper = await mountView()
-    expect(wrapper.get('fieldset.card p').text()).toBe(
+    expect(wrapper.get('fieldset.settings-card p').text()).toBe(
       'To apply these settings, run a firmware update after saving. It may reboot the system.'
     )
   })

@@ -129,7 +129,7 @@ const tooltipStyle = computed(() => {
 
 <template>
   <section
-    class="card card-body"
+    class="border rounded pa-4"
     :aria-labelledby="titleId"
   >
     <h2
