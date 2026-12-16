@@ -146,15 +146,9 @@ async function disconnect(session: Session) {
         </dl>
       </section>
 
-      <DangerZoneSection aria-labelledby="captive-portal-session-danger">
-        <h2
-          id="captive-portal-session-danger"
-          class="text-body-large font-weight-semibold mb-3"
-        >
-          {{ $t('services.common.danger_zone') }}
-        </h2>
+      <DangerZoneSection :title="$t('services.common.danger_zone')">
         <ActionError :action="store.disconnect" />
-        <div>
+        <template #actions>
           <ConfirmingButton
             :color="failedError ? 'warning' : 'error'"
             variant="flat"
@@ -172,7 +166,7 @@ async function disconnect(session: Session) {
                 : $t('services.captive_portal.sessions.disconnect.label')
             }}
           </ConfirmingButton>
-        </div>
+        </template>
       </DangerZoneSection>
     </template>
     <StateNotice

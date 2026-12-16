@@ -5,11 +5,17 @@ defineSlots<{ default(): unknown }>()
 </script>
 
 <template>
-  <h3 v-if="title" class="mb-2 text-heading-small">
-    {{ title }}
-  </h3>
-
-  <v-card>
-    <slot />
-  </v-card>
+  <div class="form-card">
+    <h3
+      v-if="title"
+      class="text-title-small mb-2"
+    >
+      {{ title }}
+    </h3>
+    <v-card>
+      <v-card-item>
+        <slot />
+      </v-card-item>
+    </v-card>
+  </div>
 </template>

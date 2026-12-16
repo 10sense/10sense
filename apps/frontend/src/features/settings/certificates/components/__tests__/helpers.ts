@@ -23,7 +23,9 @@ export const button = (label: string) =>
 export const title = () => query('[role="dialog"] h2')?.textContent
 
 export const cards = () =>
-  queryAll('legend, section > h2').map((el) => el.textContent?.replace(/\s+/g, ' ').trim())
+  queryAll('legend, .settings-card > h2, .form-card > h3, .danger-zone > h2').map((el) =>
+    el.textContent?.replace(/\s+/g, ' ').trim()
+  )
 
 /** Label and value of each field, found by the label. */
 export const fields = () =>

@@ -182,7 +182,6 @@ function applyAgain() {
         </ul>
       </v-alert>
 
-
       <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
        the upstream code? if not, remove
        

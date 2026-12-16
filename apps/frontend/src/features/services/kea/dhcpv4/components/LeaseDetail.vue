@@ -225,15 +225,9 @@ async function remove(lease: Lease4) {
         </v-menu>
       </div>
 
-      <DangerZoneSection aria-labelledby="kea4-lease-danger">
-        <h2
-          id="kea4-lease-danger"
-          class="text-body-large font-weight-semibold mb-3"
-        >
-          {{ $t('services.common.danger_zone') }}
-        </h2>
+      <DangerZoneSection :title="$t('services.common.danger_zone')">
         <ActionError :action="store.removal" />
-        <div>
+        <template #actions>
           <ConfirmingButton
             :color="failedError ? 'warning' : 'error'"
             variant="flat"
@@ -251,7 +245,7 @@ async function remove(lease: Lease4) {
                 : $t('services.kea.dhcpv4.leases.remove.label')
             }}
           </ConfirmingButton>
-        </div>
+        </template>
       </DangerZoneSection>
     </template>
     <StateNotice

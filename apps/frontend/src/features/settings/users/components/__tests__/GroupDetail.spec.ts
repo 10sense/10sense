@@ -45,7 +45,7 @@ const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement
 const text = (el: Element | null | undefined) => el?.textContent?.trim()
 const button = (name: string, within: ParentNode = document.body) =>
   [...within.querySelectorAll('button')].find((b) => text(b) === name)
-const headings = () => all('form h2').map(text)
+const headings = () => all('.form-card > h3, .settings-card > h2, .danger-zone > h2').map(text)
 const validatePath = '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
 /** What was saved, not what was checked. */
 const saves = () =>

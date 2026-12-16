@@ -42,7 +42,7 @@ describe('ServerCreate', () => {
     await openDrawer()
     expect(text(document.querySelector('.detail-drawer h2'))).toBe('Add server')
     const cards = all('fieldset').map((card) => [
-      text(card.querySelector('legend')),
+      text(card.querySelector(':scope > h2')),
       [...card.querySelectorAll<Control>('input:not([type=hidden])')].map((control) => [
         isSelect(control) ? 'select' : control.type,
         labelOf(control),

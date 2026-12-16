@@ -39,7 +39,7 @@ beforeEach(() => {
 describe('StatisticsView', () => {
   it('shows the totals, the memory types and the zones', async () => {
     const wrapper = await mountView()
-    expect(wrapper.get('section.settings-card h2').text()).toBe('Totals')
+    expect(wrapper.get('.settings-card > h2').text()).toBe('Totals')
     const totals = wrapper
       .findAll('dt')
       .map((dt) => [dt.text(), dt.element.nextElementSibling?.textContent])

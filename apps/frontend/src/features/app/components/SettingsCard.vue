@@ -24,7 +24,7 @@ const props = defineProps<{
   /** Holds destructive actions. Give those the `outline-danger` variant. */
   danger?: boolean
 }>()
-const slots = defineSlots<{
+defineSlots<{
   /** The card's form fields. */
   default?(): unknown
   /** The heading's content with markup; `title` stays its plain text. */
@@ -52,7 +52,7 @@ const describedBy = computed(
 
 <template>
   <fieldset
-    class="mb-4"
+    class="settings-card mb-4"
     :disabled="isDisabled"
     :aria-labelledby="`${id}-title`"
     :aria-describedby="describedBy"
@@ -73,7 +73,7 @@ const describedBy = computed(
           aria-hidden="true"
       /></span>
       <slot name="title">{{ title }}</slot>
-</h2>
+    </h2>
     <p
       v-if="description"
       :id="`${id}-description`"
@@ -81,23 +81,23 @@ const describedBy = computed(
     >
       {{ description }}
     </p>
-    <v-card
-      :class="{ 'border-error border-opacity-100': danger }"
-    >
-      <ApiNotice
-        v-if="disabled && !tabNotice"
-        :id="noticeId"
-        level="card"
-      />
-      <slot name="notice" />
-      <slot name="info" />
-      <slot />
-      <div
-        v-if="$slots.actions"
-        class="d-flex flex-wrap ga-2"
-      >
-        <slot name="actions" />
-      </div>
+    <v-card :class="{ 'border-error border-opacity-100': danger }">
+      <v-card-item>
+        <ApiNotice
+          v-if="disabled && !tabNotice"
+          :id="noticeId"
+          level="card"
+        />
+        <slot name="notice" />
+        <slot name="info" />
+        <slot />
+        <div
+          v-if="$slots.actions"
+          class="d-flex flex-wrap ga-2"
+        >
+          <slot name="actions" />
+        </div>
+      </v-card-item>
     </v-card>
   </fieldset>
 </template>

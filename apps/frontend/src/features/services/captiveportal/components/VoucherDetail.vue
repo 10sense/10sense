@@ -122,16 +122,10 @@ async function expire(id: string) {
 
       <DangerZoneSection
         v-if="voucher.state !== 'expired'"
-        aria-labelledby="captive-portal-voucher-danger"
+        :title="$t('services.common.danger_zone')"
       >
-        <h2
-          id="captive-portal-voucher-danger"
-          class="text-body-large font-weight-semibold mb-3"
-        >
-          {{ $t('services.common.danger_zone') }}
-        </h2>
         <ActionError :action="store.expire" />
-        <div>
+        <template #actions>
           <ConfirmingButton
             :color="failedError ? 'warning' : 'error'"
             variant="flat"
@@ -149,7 +143,7 @@ async function expire(id: string) {
                 : $t('services.captive_portal.vouchers.expire.label')
             }}
           </ConfirmingButton>
-        </div>
+        </template>
       </DangerZoneSection>
     </template>
     <StateNotice

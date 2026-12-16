@@ -6055,6 +6055,7 @@
         },
         "title_one": "Blocklist",
         "untitled": "Untitled blocklist",
+        "test": "Test blocklists",
         "update": "Update now"
       },
       "document_titles": {
@@ -6079,7 +6080,7 @@
             "label": "Use system nameservers"
           }
         },
-        "nameservers": "System nameservers in use: {list}",
+        "nameservers": "System nameservers: {list}",
         "no_nameservers": "No system nameservers are set. Add them in Settings: General.",
         "sections": {
           "forwarding": "System nameservers",

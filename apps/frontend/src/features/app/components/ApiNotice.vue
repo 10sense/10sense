@@ -5,7 +5,7 @@
  *
  * Give it an `id` and point the disabled control (or its fieldset) to it with
  * aria-describedby. Static: a note, not a live region.
- * 
+ *
  * TODO: remove references to this from all call sites when all known
  * API endpoints have been connected. this is a development time message
  * that must not surface once all forms are connected to the API via the

@@ -74,7 +74,10 @@ const calls = () =>
   vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
 
 /** The texts of the alerts in the drawer's cards. */
-const alerts = () => queryAll('section [role=alert]').map((el) => el.textContent?.trim())
+const alerts = () =>
+  queryAll('.danger-zone [role=alert], .settings-card [role=alert]').map((el) =>
+    el.textContent?.trim()
+  )
 
 async function askToRemove() {
   button('Remove authority')!.click()

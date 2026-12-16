@@ -235,6 +235,9 @@ const value = (row: HostOverride) =>
         <AddButton :to="createPath(servicesPaths.unboundOverrides)">
           {{ $t('services.unbound.overrides.add') }}
         </AddButton>
+        <AddButton :to="createPath(servicesPaths.unboundAliases)">
+          {{ $t('services.unbound.aliases.add') }}
+        </AddButton>
       </template>
     </TableContainer>
   </ServicePage>

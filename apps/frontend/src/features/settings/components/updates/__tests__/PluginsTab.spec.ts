@@ -445,7 +445,7 @@ describe('plugin drawer', () => {
     expect(details()?.textContent?.trim()).toBe(detailsFixture.details.trim())
     expect(drawer().querySelector('pre')).toBeNull()
     expect(button('Install plugin')).toBeUndefined()
-    expect(drawer().querySelector('.border-t')?.textContent?.trim()).toBe('Close')
+    expect(drawer().querySelector('.detail-drawer-footer')?.textContent?.trim()).toBe('Close')
     expect([...button('Uninstall')!.classList]).toEqual(
       expect.arrayContaining(['v-btn--variant-outlined', 'text-error'])
     )

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { Message } from '@shared/i18n/message'
 import { useMessage } from '@/lib/useMessage'
-import DetailSection from './DetailSection.vue'
 import DisabledHint from './DisabledHint.vue'
 
 /**
@@ -39,28 +38,28 @@ const { render } = useMessage()
 </script>
 
 <template>
-  <div class="tool-form">
-    <v-alert
-      v-if="error"
-      color="error"
-      class="mb-3"
-    >
-      {{ render(error) }}
-    </v-alert>
-    <v-alert
-      v-else-if="Object.keys(errors).length > 0"
-      color="error"
-      class="mb-3"
-    >
-      {{ invalidText ?? $t('app.tool_form.invalid') }}
-    </v-alert>
-    <v-form
-      novalidate
-      @submit.prevent="emit('submit')"
-    >
-      <DetailSection>
+  <v-card class="tool-form">
+    <v-card-item>
+      <v-alert
+        v-if="error"
+        color="error"
+        class="mb-3"
+      >
+        {{ render(error) }}
+      </v-alert>
+      <v-alert
+        v-else-if="Object.keys(errors).length > 0"
+        color="error"
+        class="mb-3"
+      >
+        {{ invalidText ?? $t('app.tool_form.invalid') }}
+      </v-alert>
+      <v-form
+        novalidate
+        @submit.prevent="emit('submit')"
+      >
         <slot />
-        <div class="align-self-start">
+        <div class="d-flex justify-end">
           <DisabledHint :hint="invalid ? $t('app.tool_form.invalid_hint') : undefined">
             <v-btn
               type="submit"
@@ -72,9 +71,9 @@ const { render } = useMessage()
             </v-btn>
           </DisabledHint>
         </div>
-      </DetailSection>
-    </v-form>
-  </div>
+      </v-form>
+    </v-card-item>
+  </v-card>
 </template>
 
 <style scoped>

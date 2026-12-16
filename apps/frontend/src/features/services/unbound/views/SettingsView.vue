@@ -2,10 +2,10 @@
 import { useUnboundServiceStore } from '../stores/service'
 import { onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import CheckField from '@/features/app/components/form/CheckField.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import {
@@ -59,7 +59,6 @@ const serviceControl = useUnboundServiceStore().control
     :retry="form.load"
   >
     <div class="form-width">
-    
       <SettingsForm
         skeleton
         :form="form"
@@ -67,19 +66,11 @@ const serviceControl = useUnboundServiceStore().control
         :field-label="fieldLabel"
         :submit-label="$t('common.apply')"
       >
-      
         <template #default="{ form: values, options, errors, required, valid }">
-
-            <div class="d-flex justify-end">
-        <CheckField
-          id="unbound-settings-advanced"
-          v-model="advanced"
-          :label="$t('services.common.advanced')"
-          switch
-        />
-      </div>
-
-
+          <SettingsAdvancedSwitch
+            id="unbound-settings-advanced"
+            v-model="advanced"
+          />
           <template
             v-for="section in settingsSections"
             :key="section.id"

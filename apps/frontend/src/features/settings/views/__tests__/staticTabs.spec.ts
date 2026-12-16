@@ -285,7 +285,7 @@ const isAction = (button: Element) =>
 
 /** What a card shows, read through its labels. */
 const readCard = (card: Element): Required<Card> => ({
-  title: textOf(card.querySelector('legend')) ?? '',
+  title: textOf(card.querySelector(':scope > h2')) ?? '',
   fields: [...card.querySelectorAll<Control>('input:not([type=hidden]), fieldset')].map(
     (control) => [
       kindOf(control),

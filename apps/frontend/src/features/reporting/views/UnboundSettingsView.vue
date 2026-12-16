@@ -27,7 +27,6 @@ onMounted(() => void store.settings.load())
       id-prefix="unbound"
       :field-label="() => t('reporting.unbound.settings.fields.enabled.label')"
     >
-
       <template #default="{ form }">
         <SettingsCard :title="$t('reporting.unbound.settings.card')">
           <CheckField

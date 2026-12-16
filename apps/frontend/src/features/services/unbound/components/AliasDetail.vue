@@ -48,22 +48,30 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm :form="form" :title="id ? t('services.unbound.aliases.title_one') : t('services.unbound.aliases.add')">
-      <RecordHeading :name="name">
-        <template #headerControl>
-          <EnabledSwitch v-bind="form.check('enabled')" />
-        </template>
-      </RecordHeading>    <FormCard>
-
-
+  <RecordForm
+    :form="form"
+    :title="id ? t('services.unbound.aliases.title_one') : t('services.unbound.aliases.add')"
+  >
+    <RecordHeading :name="name">
+      <template #headerControl>
+        <EnabledSwitch v-bind="form.check('enabled')" />
+      </template>
+    </RecordHeading>
+    <FormCard>
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('host')" />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('domain')" />
     </FormCard>
 
-    <RecordRemoval v-if="id" :id="form.id('danger')" :action="removal"
-      :title="t('services.unbound.aliases.remove.title')" :message="t('services.unbound.aliases.remove.message')"
-      :label="t('services.unbound.aliases.remove.label')" @confirm="remove(id)" />
+    <RecordRemoval
+      v-if="id"
+      :id="form.id('danger')"
+      :action="removal"
+      :title="t('services.unbound.aliases.remove.title')"
+      :message="t('services.unbound.aliases.remove.message')"
+      :label="t('services.unbound.aliases.remove.label')"
+      @confirm="remove(id)"
+    />
   </RecordForm>
 </template>

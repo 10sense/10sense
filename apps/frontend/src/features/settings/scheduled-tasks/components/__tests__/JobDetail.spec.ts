@@ -61,7 +61,7 @@ const button = (name: string) => all('button').find((b) => text(b) === name)
 const field = (name: string) => $<HTMLInputElement>(`#job-${name}`)!
 const command = () => $<HTMLInputElement>('#job-command')!
 const chosen = () => chosenLabel(command()) || command().placeholder
-const cards = () => all('legend, section > h2').map(text)
+const cards = () => all('.settings-card > h2, .form-card > h3, .danger-zone > h2').map(text)
 const describedBy = (el: Element) =>
   el
     .getAttribute('aria-describedby')

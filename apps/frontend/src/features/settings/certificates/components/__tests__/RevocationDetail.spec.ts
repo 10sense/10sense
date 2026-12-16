@@ -267,7 +267,7 @@ describe('RevocationDetail of an authority with a key and a list', () => {
     button('Download CRL')!.click()
     await vi.waitFor(() =>
       expect(
-        queryAll('section [role=alert]')
+        queryAll('.danger-zone [role=alert], .settings-card [role=alert]')
           .map((el) => el.textContent?.trim())
           .filter(Boolean)
       ).toEqual([

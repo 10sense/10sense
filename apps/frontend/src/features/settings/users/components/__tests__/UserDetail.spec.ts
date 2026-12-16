@@ -77,7 +77,7 @@ const tabNames = () =>
 const cards = (tab: string) =>
   [
     ...byId(`user-tab-${tab}`).querySelectorAll(
-      '.form-card > h2, .detail-section > legend, .settings-card > h2, .settings-card > legend, .danger-zone > h2'
+      '.form-card > h3, .detail-section > legend, .settings-card > h2, .danger-zone > h2'
     ),
   ].map((heading) => heading.textContent?.trim())
 const labelOf = (id: string) => document.querySelector(`label[for="${id}"]`)?.textContent?.trim()

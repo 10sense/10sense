@@ -21,12 +21,12 @@ defineSlots<{
 </script>
 
 <template>
-  <DangerZoneSection class="reset-section mt-4">
-    <h2 class="text-body-large font-weight-semibold mb-3">
-      {{ $t('reporting.common.danger_zone') }}
-    </h2>
+  <DangerZoneSection
+    class="reset-section mt-4"
+    :title="$t('reporting.common.danger_zone')"
+  >
     <ActionError :action="action" />
-    <div>
+    <template #actions>
       <ConfirmingButton
         color="error"
         variant="flat"
@@ -40,7 +40,7 @@ defineSlots<{
       >
         <slot />
       </ConfirmingButton>
-    </div>
+    </template>
   </DangerZoneSection>
 </template>
 

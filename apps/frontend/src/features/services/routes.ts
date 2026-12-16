@@ -5,7 +5,12 @@ import { servicesPaths } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
 
-type Drawers = { edit?: LazyComponent; create?: LazyComponent }
+type Drawers = {
+  edit?: LazyComponent
+  create?: LazyComponent
+  /** Drawers of the tab's tools, at `<path>/<segment>`, e.g. a tester. */
+  tools?: Record<string, LazyComponent>
+}
 
 /**
  * A tab and the drawers over it: `edit` for a row, `create` for a new one;
@@ -24,7 +29,15 @@ function tabRoutes(
   const props = { section: nav.props, default: false }
   const meta = { titleKey }
   const routes: RouteRecordRaw[] = [{ path, components, props, meta }]
-  const drawerRoutes = (base: string, { create, edit }: Drawers) => {
+  const drawerRoutes = (base: string, { create, edit, tools = {} }: Drawers) => {
+    for (const [segment, tool] of Object.entries(tools)) {
+      routes.push({
+        path: `${base}/${segment}`,
+        components: { ...components, detail: tool },
+        props: { ...props, detail: false },
+        meta,
+      })
+    }
     if (create) {
       routes.push({
         path: `${base}/create`,
@@ -52,6 +65,7 @@ const unbound = {
   alias: () => import('./unbound/components/AliasDetail.vue'),
   server: () => import('./unbound/components/ServerDetail.vue'),
   blocklist: () => import('./unbound/components/BlocklistDetail.vue'),
+  blocklistTest: () => import('./unbound/components/BlocklistTestDrawer.vue'),
   acl: () => import('./unbound/components/AclDetail.vue'),
 }
 
@@ -139,7 +153,7 @@ export const servicesRoutes: RouteRecordRaw[] = [
     servicesPaths.unboundBlocklists,
     'services.unbound.document_titles.blocklists',
     () => import('./unbound/views/BlocklistsView.vue'),
-    { edit: unbound.blocklist, create: unbound.blocklist }
+    { edit: unbound.blocklist, create: unbound.blocklist, tools: { test: unbound.blocklistTest } }
   ),
   ...tabRoutes(
     servicesPaths.unboundAcls,

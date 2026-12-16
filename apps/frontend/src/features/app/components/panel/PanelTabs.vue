@@ -26,7 +26,7 @@ const active = computed(() =>
 <template>
   <nav
     :aria-label="label"
-    class="panel-tabs mb-3"
+    class="panel-tabs mb-5"
   >
     <!-- Selection is ours (`active`), not the router's: its own would mark a tab's
          parent too, and none on a record under a tab. -->

@@ -116,7 +116,7 @@ function submit() {
 
     <template #footer="{ close }">
       <v-btn
-      color="secondary"
+        color="secondary"
         variant="tonal"
         @click="close"
       >
