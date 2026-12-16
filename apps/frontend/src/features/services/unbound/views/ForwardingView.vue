@@ -57,16 +57,25 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
       :field-label="fieldLabel"
     >
       <template #default="{ form: values, options, errors, required, valid }">
+
+            <h2
+            id="unbound-forwarding-title"
+            class="text-title-medium"
+          >
+            {{ $t('services.unbound.forwarding.sections.forwarding') }}
+          </h2>
+
+
         <section
           class="border rounded pa-4 mb-3"
           aria-labelledby="unbound-forwarding-title"
         >
-          <h2
-            id="unbound-forwarding-title"
-            class="text-body-large font-weight-semibold mb-3"
-          >
-            {{ $t('services.unbound.forwarding.sections.forwarding') }}
-          </h2>
+      
+    <v-row >
+      <v-col
+        cols="2"
+        sm="6"
+      >
           <ModelFields
             :fields="forwardingFields"
             :values="values"
@@ -78,24 +87,35 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
             text-base="services.unbound.forwarding"
             @update="(key, value) => (values[key] = value)"
           />
-          <template v-if="usesSystem && nameservers">
-            <Notice
+      </v-col>
+      <v-col
+        cols="2"
+        sm="6"
+        class="text-right"
+        v-if="nameservers"
+      >
+            <span
               v-if="nameservers.length > 0"
               variant="secondary"
+              class="text-medim-emphasis text-body-small"
             >
+            <!-- FIXME: change i18n from 'System nameservers in use' to 'System nameservers' -->
               {{ $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) }) }}
-            </Notice>
-            <Notice
+    </span>
+            <span
               v-else
               variant="warning"
             >
               {{ $t('services.unbound.forwarding.no_nameservers') }}
-            </Notice>
-          </template>
-        </section>
+  </span>
+</v-col>
+
+      </v-row>
+
+    </section>
       </template>
     </SettingsForm>
-    <h2 class="text-title-large font-weight-semibold mt-4 mb-2">
+    <h2 class="text-title-large mt-4 mb-2">
       {{ $t('services.unbound.forwarding.sections.servers') }}
     </h2>
     <ServerTable

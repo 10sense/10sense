@@ -5,7 +5,7 @@ import { useEventListener } from '@vueuse/core'
 import { useDefaults, useDisplay } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 import { useFormContext } from '../composables/useFormChecks'
-import PlaceholderCard from './PlaceholderCard.vue'
+// import PlaceholderCard from './PlaceholderCard.vue'
 
 /**
  * Tier D frame: a modal drawer on the right, over the list. Its look and the
@@ -112,10 +112,10 @@ defineExpose({ close })
     @update:model-value="!$event && close()"
   >
     <template #prepend>
-      <div class="d-flex align-center ga-2 pa-3 border-b">
+      <div class="d-flex align-center ga-2 pa-3 ">
         <h2
           :id="`${id}-title`"
-          class="text-h6 flex-grow-1"
+          class="flex-grow-1 text-title-large"
           tabindex="-1"
         >
           {{ title }}
@@ -130,11 +130,11 @@ defineExpose({ close })
       </div>
     </template>
     <div class="pa-3">
-      <PlaceholderCard v-if="loading" />
-      <slot v-else />
+      <!-- <PlaceholderCard v-if="loading" /> -->
+      <slot  />
     </div>
     <template #append>
-      <div class="d-flex justify-end ga-2 pa-3 border-t">
+      <div class="d-flex justify-end ga-2 pa-3 ">
         <slot
           name="footer"
           :close="close"

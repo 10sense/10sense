@@ -22,10 +22,10 @@ defineSlots<{ default?(): unknown }>()
 </script>
 
 <template>
-  <DangerZoneSection :aria-labelledby="id">
+  <DangerZoneSection :aria-labelledby="id" class="mt-5">
     <h2
       :id="id"
-      class="text-body-large font-weight-semibold mb-3"
+      class="text-title-medium text-error mb-3 mt-0 "
     >
       {{ $t('services.common.danger_zone') }}
     </h2>

@@ -73,7 +73,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Tinted, not filled: alerts sit in the page as notes and messages.
     VAlert: { variant: 'tonal' },
     // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.
-    VCard: { variant: 'flat', border: true },
+    VCard: { variant: 'flat', border: true, elevation: 1, class: 'pa-4 mb-4' },
     VMenu: { VCard: { variant: 'elevated', border: false } },
     // Tools beside fields (refresh, columns, CSV): tinted like a field and as tall as
     // a compact one (40px); no density or size of an icon button comes to that.

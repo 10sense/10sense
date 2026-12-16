@@ -34,50 +34,22 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
 </script>
 
 <template>
-  <ServicePage
-    page="unbound"
-    :control="serviceControl"
-    :error="error"
-    :retry="retry"
-    :apply="apply"
-  >
+  <ServicePage page="unbound" :control="serviceControl" :error="error" :retry="retry" :apply="apply">
     <UnboundGate />
-    <SettingsForm
-      skeleton
-      wide
-      :form="form"
-      id-prefix="unbound-acl"
-      :field-label="fieldLabel"
-    >
+    <SettingsForm skeleton wide :form="form" id-prefix="unbound-acl" :field-label="fieldLabel">
       <template #default="{ form: values, options, errors, required, valid }">
-        <section
-          class="border rounded pa-4 pb-0 mb-3"
-          :aria-label="$t('services.unbound.acls.default.title')"
-        >
-          <ModelFields
-            :fields="defaultAclFields"
-            :values="values"
-            :options="options"
-            :errors="errors"
-            :required="required"
-            :valid="valid"
-            id-prefix="unbound-acl"
-            text-base="services.unbound.acls.default"
-            @update="(key, value) => (values[key] = value)"
-          />
-        </section>
+        <v-card :aria-label="$t('services.unbound.acls.default.title')" class="mb-5">
+          <ModelFields :fields="defaultAclFields" :values="values" :options="options" :errors="errors"
+            :required="required" :valid="valid" id-prefix="unbound-acl" text-base="services.unbound.acls.default"
+            @update="(key, value) => (values[key] = value)" />
+        </v-card>
       </template>
     </SettingsForm>
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.unbound.acls.empty') }}</template>
-      <ListTable
-        :caption="$t('services.unbound.acls.caption')"
-        :rows="list.rows"
-        :row-key="(row) => row.id"
-        :row-enabled="(row) => row.enabled"
-        :to="(row) => editPath(servicesPaths.unboundAcls, row.id)"
-        :loading="list.loading"
-      >
+      <ListTable :caption="$t('services.unbound.acls.caption')" :rows="list.rows" :row-key="(row) => row.id"
+        :row-enabled="(row) => row.enabled" :to="(row) => editPath(servicesPaths.unboundAcls, row.id)"
+        :loading="list.loading">
         <template #header>
           <th scope="col">{{ $t('services.unbound.acls.columns.name') }}</th>
           <th scope="col">{{ $t('services.unbound.acls.columns.action') }}</th>
@@ -86,11 +58,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <RowLink
-              :enabled="row.enabled"
-              :to="to"
-              >{{ row.name }}</RowLink
-            >
+            <RowLink :enabled="row.enabled" :to="to">{{ row.name }}</RowLink>
           </th>
           <td>{{ row.action }}</td>
           <td>{{ formatList(row.networks) || '–' }}</td>

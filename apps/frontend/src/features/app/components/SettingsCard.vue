@@ -48,23 +48,19 @@ const describedBy = computed(
       .filter(Boolean)
       .join(' ') || undefined
 )
-// Not a computed: slots are not reactive.
-const isFieldset = () => isDisabled.value || slots.default !== undefined
 </script>
 
 <template>
-  <component
-    :is="isFieldset() ? 'fieldset' : 'section'"
-    class="settings-card mb-4"
+  <fieldset
+    class="mb-4"
     :disabled="isDisabled"
-    :aria-labelledby="isFieldset() ? undefined : `${id}-title`"
+    :aria-labelledby="`${id}-title`"
     :aria-describedby="describedBy"
   >
     <!-- The heading above the box, the content in it. -->
-    <component
-      :is="isFieldset() ? 'legend' : 'h2'"
+    <h2
       :id="`${id}-title`"
-      class="text-title-medium mb-2"
+      class="text-title-large mt-0 mb-2"
       :class="{ 'd-sr-only': titleHidden }"
     >
       <span
@@ -77,7 +73,7 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
           aria-hidden="true"
       /></span>
       <slot name="title">{{ title }}</slot>
-    </component>
+</h2>
     <p
       v-if="description"
       :id="`${id}-description`"
@@ -85,8 +81,7 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
     >
       {{ description }}
     </p>
-    <div
-      class="border rounded pa-4"
+    <v-card
       :class="{ 'border-error border-opacity-100': danger }"
     >
       <ApiNotice
@@ -103,8 +98,8 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
       >
         <slot name="actions" />
       </div>
-    </div>
-  </component>
+    </v-card>
+  </fieldset>
 </template>
 
 <style scoped>
@@ -113,7 +108,7 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
 }
 
 /* A fieldset draws no frame of its own: the box under the legend does. */
-fieldset.settings-card {
+fieldset {
   border: 0;
   padding: 0;
   min-width: 0;

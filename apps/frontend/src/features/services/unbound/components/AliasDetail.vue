@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
-import CheckField from '@/features/app/components/form/CheckField.vue'
+import EnabledSwitch from '@/features/app/components/record/EnabledSwitch.vue'
+
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
@@ -47,30 +48,22 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
-    :title="id ? t('services.unbound.aliases.title_one') : t('services.unbound.aliases.add')"
-  >
-    <FormCard>
-      <RecordHeading
-        v-if="id && name"
-        :name="name"
-      />
-      <CheckField v-bind="form.check('enabled')" />
+  <RecordForm :form="form" :title="id ? t('services.unbound.aliases.title_one') : t('services.unbound.aliases.add')">
+      <RecordHeading :name="name">
+        <template #headerControl>
+          <EnabledSwitch v-bind="form.check('enabled')" />
+        </template>
+      </RecordHeading>    <FormCard>
+
+
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('host')" />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('domain')" />
     </FormCard>
 
-    <RecordRemoval
-      v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.unbound.aliases.remove.title')"
-      :message="t('services.unbound.aliases.remove.message')"
-      :label="t('services.unbound.aliases.remove.label')"
-      @confirm="remove(id)"
-    />
+    <RecordRemoval v-if="id" :id="form.id('danger')" :action="removal"
+      :title="t('services.unbound.aliases.remove.title')" :message="t('services.unbound.aliases.remove.message')"
+      :label="t('services.unbound.aliases.remove.label')" @confirm="remove(id)" />
   </RecordForm>
 </template>

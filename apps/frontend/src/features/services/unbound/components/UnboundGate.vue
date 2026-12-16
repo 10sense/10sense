@@ -16,6 +16,7 @@ onMounted(() => void status.load())
   <Notice
     v-if="status.data === 'disabled'"
     variant="warning"
+    class="mb-4"
   >
     {{ $t('services.unbound.gate.disabled') }}
     <router-link :to="servicesPaths.unboundSettings">{{

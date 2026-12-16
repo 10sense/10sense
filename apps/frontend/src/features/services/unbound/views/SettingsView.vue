@@ -59,14 +59,7 @@ const serviceControl = useUnboundServiceStore().control
     :retry="form.load"
   >
     <div class="form-width">
-      <div class="d-flex justify-end">
-        <CheckField
-          id="unbound-settings-advanced"
-          v-model="advanced"
-          :label="$t('services.common.advanced')"
-          switch
-        />
-      </div>
+    
       <SettingsForm
         skeleton
         :form="form"
@@ -74,7 +67,19 @@ const serviceControl = useUnboundServiceStore().control
         :field-label="fieldLabel"
         :submit-label="$t('common.apply')"
       >
+      
         <template #default="{ form: values, options, errors, required, valid }">
+
+            <div class="d-flex justify-end">
+        <CheckField
+          id="unbound-settings-advanced"
+          v-model="advanced"
+          :label="$t('services.common.advanced')"
+          switch
+        />
+      </div>
+
+
           <template
             v-for="section in settingsSections"
             :key="section.id"

@@ -182,6 +182,11 @@ function applyAgain() {
         </ul>
       </v-alert>
 
+
+      <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
+       the upstream code? if not, remove
+       
+       -->
       <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
       <v-alert
         v-if="form.pending"

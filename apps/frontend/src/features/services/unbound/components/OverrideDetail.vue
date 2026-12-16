@@ -5,6 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
+import EnabledSwitch from '@/features/app/components/record/EnabledSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -62,20 +63,18 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
-    :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')"
-  >
+  <RecordForm :form="form"
+    :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')">
+    <RecordHeading :name="name">
+      <template #headerControl>
+        <EnabledSwitch v-bind="form.check('enabled')" />
+      </template>
+    </RecordHeading>
     <FormCard>
-      <RecordHeading
-        v-if="id && name"
-        :name="name"
-      />
-      <CheckField v-bind="form.check('enabled')" />
-      <TextField v-bind="form.text('description')" />
-      <TextField v-bind="form.text('hostname')" />
-      <TextField v-bind="form.text('domain')" />
-      <SelectField v-bind="form.select('rr')" />
+        <TextField v-bind="form.text('description')" />
+        <TextField v-bind="form.text('hostname')" />
+        <TextField v-bind="form.text('domain')" />
+        <SelectField v-bind="form.select('rr')" />
       <TextField
         v-if="form.applies('mxprio')"
         v-bind="form.text('mxprio')"
@@ -101,9 +100,11 @@ function remove(id: string) {
         v-if="form.applies('addptr')"
         v-bind="form.check('addptr')"
       />
-      <TagSelectField v-bind="form.tags('aliases')" />
+        <TagSelectField v-bind="form.tags('aliases')" />
     </FormCard>
 
+    <!-- FIXME remove this. when clicked, the drawer detail navigates away to the alias detail drawer, leaving the override from 
+     unsaved. the Add alias button must be shown instead in overridesview as an action button next to 'Add override' -->
     <AddButton
       v-if="id"
       class="mb-3"

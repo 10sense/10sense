@@ -14,6 +14,8 @@ onMounted(() => void store.settings.load())
 </script>
 
 <template>
+  <!-- FIXME - why reportingPage?
+    -->
   <ReportingPage
     page="unbound"
     :error="store.settings.loadError"
@@ -25,6 +27,7 @@ onMounted(() => void store.settings.load())
       id-prefix="unbound"
       :field-label="() => t('reporting.unbound.settings.fields.enabled.label')"
     >
+
       <template #default="{ form }">
         <SettingsCard :title="$t('reporting.unbound.settings.card')">
           <CheckField
