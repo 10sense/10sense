@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { useDefaults } from 'vuetify'
 import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
@@ -12,6 +13,9 @@ import AppLogo from './AppLogo.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
 import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
+
+// Its buttons are compact (plugins/vuetify.ts).
+useDefaults()
 
 const route = useRoute()
 const shell = useShellStore()

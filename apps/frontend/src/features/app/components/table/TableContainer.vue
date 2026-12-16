@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * The frame of a list: its controls (`TableToolbar`), its table (`ListTable` or
- * `DataTable`) and what goes with it, then a row with its Add button and, at
- * the right, the list's own actions. When `empty`, an empty state with the
+ * The frame of a list: a row at the right with the list's own actions and its
+ * Add button, then its controls (`TableToolbar`), its table (`ListTable` or
+ * `DataTable`) and what goes with it. When `empty`, an empty state with the
  * `empty` sentence and the Add button instead of the controls and the table;
  * before the first answer, a placeholder line.
  */
@@ -22,13 +22,23 @@ defineSlots<{
   default(): unknown
   /** The list's `AddButton`; none for a list the user cannot add to, e.g. a log. */
   add?(): unknown
-  /** Actions on the whole list, e.g. "Update now", at the right of Add. */
+  /** Actions on the whole list, e.g. "Update now", left of Add. */
   actions?(): unknown
 }>()
 </script>
 
 <template>
-  <div class="border rounded pa-3">
+  <div>
+    <div
+      v-if="(empty === false && $slots.add) || $slots.actions"
+      class="d-flex flex-wrap align-center justify-end ga-2 mb-2"
+    >
+      <slot name="actions" />
+      <slot
+        v-if="empty === false"
+        name="add"
+      />
+    </div>
     <v-skeleton-loader
       v-if="empty === null"
       type="text"
@@ -53,22 +63,6 @@ defineSlots<{
     >
       <slot name="toolbar" />
       <slot />
-    </div>
-    <div
-      v-if="(empty === false && $slots.add) || $slots.actions"
-      class="d-flex flex-wrap align-center ga-2"
-      :class="{ 'mt-3': empty === false }"
-    >
-      <slot
-        v-if="empty === false"
-        name="add"
-      />
-      <div
-        v-if="$slots.actions"
-        class="ms-auto"
-      >
-        <slot name="actions" />
-      </div>
     </div>
   </div>
 </template>

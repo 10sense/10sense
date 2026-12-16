@@ -55,21 +55,21 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
 <template>
   <component
     :is="isFieldset() ? 'fieldset' : 'section'"
-    class="settings-card border rounded pa-4 mb-3"
-    :class="{ 'border-error border-opacity-100': danger }"
+    class="settings-card mb-4"
     :disabled="isDisabled"
     :aria-labelledby="isFieldset() ? undefined : `${id}-title`"
     :aria-describedby="describedBy"
   >
+    <!-- The heading above the box, the content in it. -->
     <component
       :is="isFieldset() ? 'legend' : 'h2'"
       :id="`${id}-title`"
-      class="fs-6 fw-semibold mb-3"
-      :class="{ 'visually-hidden': titleHidden }"
+      class="text-title-medium mb-2"
+      :class="{ 'd-sr-only': titleHidden }"
     >
       <span
         v-if="danger"
-        class="text-danger me-1"
+        class="text-error me-1"
         role="img"
         :aria-label="$t('settings.common.card.danger')"
         ><v-icon
@@ -81,23 +81,28 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
     <p
       v-if="description"
       :id="`${id}-description`"
-      class="small text-body-secondary"
+      class="text-body-small text-medium-emphasis mb-2"
     >
       {{ description }}
     </p>
-    <ApiNotice
-      v-if="disabled && !tabNotice"
-      :id="noticeId"
-      level="card"
-    />
-    <slot name="notice" />
-    <slot name="info" />
-    <slot />
     <div
-      v-if="$slots.actions"
-      class="d-flex flex-wrap gap-2"
+      class="border rounded pa-4"
+      :class="{ 'border-error border-opacity-100': danger }"
     >
-      <slot name="actions" />
+      <ApiNotice
+        v-if="disabled && !tabNotice"
+        :id="noticeId"
+        level="card"
+      />
+      <slot name="notice" />
+      <slot name="info" />
+      <slot />
+      <div
+        v-if="$slots.actions"
+        class="d-flex flex-wrap ga-2"
+      >
+        <slot name="actions" />
+      </div>
     </div>
   </component>
 </template>
@@ -105,5 +110,12 @@ const isFieldset = () => isDisabled.value || slots.default !== undefined
 <style scoped>
 .settings-card {
   max-width: 40rem;
+}
+
+/* A fieldset draws no frame of its own: the box under the legend does. */
+fieldset.settings-card {
+  border: 0;
+  padding: 0;
+  min-width: 0;
 }
 </style>

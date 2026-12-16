@@ -352,7 +352,7 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     const tips = wrapper.findAll('.help-tip')
     expect(tips.length > 0).toBe(!noHelp)
     for (const tip of tips) {
-      const row = tip.element.closest('.mb-3')!
+      const row = tip.element.closest('.mb-3, fieldset')!
       const field = row.matches('fieldset') ? row : row.querySelector('input, select')!
       const help = document.getElementById(field.getAttribute('aria-describedby') ?? '')
       // A missing catalog entry would render its key.

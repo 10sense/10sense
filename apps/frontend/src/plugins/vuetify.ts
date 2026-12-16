@@ -38,6 +38,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
   aliases: { VListEmpty: VEmptyState, VNoMatches: VEmptyState, VIconButton: VBtn },
   defaults: {
     global: { density: 'compact' },
+    // Buttons keep Vuetify's own size; the top bar and the side panels keep theirs compact.
+    VBtn: { density: 'default' },
+    AppTopBar: { VBtn: { density: 'compact' } },
     // Tinted, not filled: alerts sit in the page as notes and messages.
     VAlert: { variant: 'tonal' },
     // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.
@@ -52,6 +55,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     SidePanel: {
       VNavigationDrawer: { permanent: true, railWidth: 44 },
       VList: { nav: true },
+      VBtn: { density: 'compact' },
     },
     DetailDrawer: {
       VNavigationDrawer: {

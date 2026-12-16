@@ -60,7 +60,7 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     // Named for screen readers only.
     expect(wrapper.get('.settings-card h2').text()).toBe('Firmware status')
-    expect(wrapper.get('.settings-card h2').classes()).toContain('visually-hidden')
+    expect(wrapper.get('.settings-card h2').classes()).toContain('d-sr-only')
     expect(wrapper.get('.settings-card dt').text()).toBe('Installed version')
     expect(wrapper.get('.settings-card dd').text()).toBe('OPNsense 26.1.2')
   })
