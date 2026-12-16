@@ -20,8 +20,8 @@ const style = computed(() => {
 
 <template>
   <span
-    class="badge rounded-pill font-weight-semibold"
-    :class="{ 'text-bg-secondary': !style }"
+    class="interface-badge d-inline-block rounded-pill px-2 text-label-medium font-weight-semibold"
+    :class="{ 'bg-surface-variant': !style }"
     :style="style"
     >{{ name }}<slot
   /></span>

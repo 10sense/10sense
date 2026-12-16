@@ -54,7 +54,7 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
     :close-to="vpnPaths.statusIpsec"
   >
     <template v-if="session">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ session.name }}</h2>
         <FactList>
           <FactItem :label="$t('vpn.status.ipsec.fields.status')">
@@ -158,7 +158,7 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
           <section
             v-for="child in children"
             :key="child.id"
-            class="card card-body mb-3"
+            class="border rounded pa-4 mb-3"
           >
             <h3 class="text-body-large font-weight-semibold text-break mb-3">{{ child.name }}</h3>
             <FactList>

@@ -5,6 +5,15 @@
   --shell-context-w: 17.5rem;
 }
 
+/* The skip link: out of sight until it has the focus. */
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
 .skip-link:focus {
   position: fixed;
   top: 0.5rem;
@@ -144,4 +153,21 @@
 .v-table tr.row-error > * {
   background: rgb(var(--v-theme-error));
   color: rgb(var(--v-theme-on-error));
+}
+
+/* Utilities Vuetify has none of. */
+/* A description list in two columns, label and value (DetailList and its kin). */
+.dl-grid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 0.25rem;
+  margin: 0;
+}
+.dl-grid > dd {
+  margin: 0;
+}
+/* A list without bullets or indent. */
+.list-none {
+  list-style: none;
+  padding-left: 0;
 }

@@ -58,7 +58,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
     >
       <template #default="{ form: values, options, errors, required, valid }">
         <section
-          class="card card-body mb-3"
+          class="border rounded pa-4 mb-3"
           aria-labelledby="unbound-forwarding-title"
         >
           <h2

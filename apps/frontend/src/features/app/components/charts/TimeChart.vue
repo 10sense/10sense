@@ -204,12 +204,11 @@ const tooltipStyle = computed(() => {
     </div>
     <ul
       v-if="series.length > 1"
-      class="list-inline text-body-small text-medium-emphasis mb-1"
+      class="list-none d-flex flex-wrap gc-3 text-body-small text-medium-emphasis mb-1"
     >
       <li
         v-for="line in series"
         :key="line.name"
-        class="list-inline-item"
       >
         <span
           class="line-key"

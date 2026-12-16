@@ -31,11 +31,13 @@ onBeforeUnmount(() => detach?.())
 
 <template>
   <div role="alert">
-    <div
+    <v-alert
       v-if="action.error"
-      class="alert alert-danger"
+      color="error"
+      role="none"
+      class="mb-3"
     >
       {{ render(action.error) }}
-    </div>
+    </v-alert>
   </div>
 </template>

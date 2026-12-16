@@ -21,7 +21,7 @@ const { gateways: data, gatewaysError: error } = storeToRefs(useDashboardStore()
     </p>
     <v-table
       v-else
-      class="align-middle mb-0"
+      class="mb-0"
     >
       <thead>
         <tr>

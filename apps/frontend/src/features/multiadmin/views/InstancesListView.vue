@@ -78,13 +78,14 @@ function openRow(instance: Instance) {
         <td>{{ row.url }}</td>
         <td>{{ row.enabled ? $t('common.yes') : $t('common.no') }}</td>
         <td class="text-end text-no-wrap">
-          <RouterLink
+          <v-btn
             :to="editPath(row)"
-            class="btn btn-sm btn-outline-secondary"
+            variant="outlined"
+            size="small"
             :aria-label="$t('multiadmin.instances.edit_named', { name: row.name })"
           >
             {{ $t('multiadmin.instances.edit') }}
-          </RouterLink>
+          </v-btn>
         </td>
       </template>
     </ListTable>

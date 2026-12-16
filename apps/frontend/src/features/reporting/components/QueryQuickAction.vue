@@ -67,7 +67,7 @@ onMounted(() => void store.policies.load())
       v-if="policies.length > 0"
       #info
     >
-      <v-table class="align-middle mb-3">
+      <v-table class="mb-3">
         <caption class="d-sr-only">
           {{
             $t('reporting.unbound.quick_action.title')

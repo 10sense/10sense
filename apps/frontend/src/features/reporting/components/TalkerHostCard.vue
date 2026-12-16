@@ -23,7 +23,7 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
 </script>
 
 <template>
-  <section class="card card-body mb-3">
+  <section class="border rounded pa-4 mb-3">
     <h2 class="text-title-large font-weight-semibold text-break mb-1">
       <CopyableLabel>{{ host.address }}</CopyableLabel>
     </h2>

@@ -37,7 +37,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
     </h2>
     <ol
       v-if="state === 'placeholder'"
-      class="list-unstyled mb-0"
+      class="list-none mb-0"
       aria-hidden="true"
     >
       <li
@@ -59,7 +59,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
     </p>
     <ol
       v-else
-      class="list-unstyled mb-0"
+      class="list-none mb-0"
       :class="{ reloading: state === 'reloading' }"
     >
       <li

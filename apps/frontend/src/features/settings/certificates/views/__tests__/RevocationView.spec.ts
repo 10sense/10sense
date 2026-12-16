@@ -84,7 +84,7 @@ describe('RevocationView', () => {
       ['froggleca', 'The count could not be loaded.Retry'],
       ['infraca', 'No list'],
     ])
-    expect(document.querySelector('.alert-danger')).toBeNull()
+    expect(document.querySelector('.v-alert')).toBeNull()
 
     document.querySelector<HTMLButtonElement>('tbody button')!.click()
     await flushPromises()

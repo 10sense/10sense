@@ -83,7 +83,7 @@ describe('TraceResult', () => {
         error: 'timeout',
       },
     })
-    expect(wrapper.find('.alert-warning').text()).toBe('timeout')
+    expect(wrapper.find('.v-alert').text()).toBe('timeout')
     expect(wrapper.find('table').text()).toContain('10.0.0.1')
   })
 })

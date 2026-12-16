@@ -72,7 +72,7 @@ const outputId = `${id}-output`
 <template>
   <component
     :is="card.danger ? DangerZoneSection : isFieldset ? 'fieldset' : 'section'"
-    :class="{ 'card card-body mb-3': !card.danger }"
+    :class="{ 'border rounded pa-4 mb-3': !card.danger }"
     :aria-labelledby="isFieldset ? undefined : headingId"
   >
     <legend
@@ -179,7 +179,7 @@ const outputId = `${id}-output`
 
     <v-table
       v-if="card.table"
-      class="align-middle mb-3"
+      class="mb-3"
     >
       <caption class="d-sr-only">
         {{

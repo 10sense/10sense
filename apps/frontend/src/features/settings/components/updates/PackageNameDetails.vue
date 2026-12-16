@@ -25,7 +25,7 @@ const entry = computed(() => details.get(props.name))
     <button
       :id="id"
       type="button"
-      class="btn btn-link pa-0 border-0 align-baseline text-high-emphasis text-start text-break package-name"
+      class="bg-transparent pa-0 border-0 text-high-emphasis text-start text-break package-name"
     >
       {{ name }}
     </button>

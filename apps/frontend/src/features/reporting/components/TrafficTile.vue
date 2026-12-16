@@ -32,7 +32,7 @@ const DELAY = 5000
           class="me-1"
         />{{ label }}
       </h3>
-      <p class="text-headline-small font-weight-semibold lh-sm text-no-wrap mb-2">
+      <p class="text-headline-small font-weight-semibold text-no-wrap mb-2">
         {{ formatBitrate(rate) }}
       </p>
     </div>

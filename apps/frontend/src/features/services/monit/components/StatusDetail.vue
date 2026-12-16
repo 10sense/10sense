@@ -25,7 +25,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
     :close-to="servicesPaths.monitStatus"
   >
     <template v-if="service">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ service.name }}</CopyableLabel>
         </h2>
@@ -72,7 +72,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
       </section>
       <section
         v-if="service.details.length > 0"
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
         aria-labelledby="monit-status-details"
       >
         <h2

@@ -159,7 +159,7 @@ function remove(id: string) {
       <section
         v-for="(card, cardIndex) in cards"
         :key="card[0]?.id"
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
       >
         <template v-if="cardIndex === 0">
           <h2

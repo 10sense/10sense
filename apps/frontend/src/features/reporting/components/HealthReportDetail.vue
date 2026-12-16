@@ -46,7 +46,7 @@ async function remove() {
     :close-to="reportingPaths.healthReports"
   >
     <template v-if="report">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ report.id }}</h2>
         <dl class="facts mb-0">
           <div>

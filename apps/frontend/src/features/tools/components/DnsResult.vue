@@ -17,12 +17,14 @@ const key = (r: DnsRecord) => `${r.type}/${r.name}/${r.data}`
       >
         {{ $t('tools.dns.running') }}
       </p>
-      <p
+      <v-alert
         v-else-if="result?.error"
-        class="alert alert-warning text-break"
+        color="warning"
+        role="none"
+        class="text-break mb-3"
       >
         {{ result.error }}
-      </p>
+      </v-alert>
     </div>
 
     <ListTable

@@ -85,7 +85,7 @@ onMounted(() => void info.load())
 
     <section
       v-if="showing === 'log'"
-      class="card card-body mb-3"
+      class="border rounded pa-4 mb-3"
       :aria-label="$t('settings.updates.audit.log.title')"
     >
       <h2 class="text-body-large font-weight-semibold mb-2">

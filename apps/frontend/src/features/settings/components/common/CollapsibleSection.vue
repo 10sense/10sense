@@ -16,7 +16,7 @@ const id = useId()
     <h3 class="text-body-large mb-0">
       <button
         type="button"
-        class="btn btn-link pa-0 py-1 font-weight-semibold text-high-emphasis text-decoration-none d-inline-flex align-center ga-2"
+        class="bg-transparent border-0 pa-0 py-1 font-weight-semibold text-high-emphasis text-decoration-none d-inline-flex align-center ga-2"
         :aria-expanded="open"
         :aria-controls="id"
         @click="open = !open"

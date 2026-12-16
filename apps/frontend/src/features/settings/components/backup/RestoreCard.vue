@@ -72,7 +72,7 @@ onMounted(() => void store.load())
     <div class="mb-3">
       <label
         for="restore-file"
-        class="form-label"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('settings.backup.backups.restore.fields.file.label') }}</label
       >
       <BFormFile

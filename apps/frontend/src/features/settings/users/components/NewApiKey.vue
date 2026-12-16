@@ -44,7 +44,7 @@ function download() {
     <div class="mb-2">
       <label
         :for="`${id}-key`"
-        class="form-label text-body-small mb-1"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('settings.users.users.api_keys.fields.key.label') }}</label
       >
       <BInputGroup size="sm">
@@ -68,7 +68,7 @@ function download() {
     <div class="mb-2">
       <label
         :for="`${id}-secret`"
-        class="form-label text-body-small mb-1"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('settings.users.users.api_keys.fields.secret.label') }}</label
       >
       <BInputGroup size="sm">

@@ -28,7 +28,7 @@ const changed = computed(() =>
 <template>
   <section
     v-if="names.length > 0"
-    class="card card-body mt-3"
+    class="border rounded pa-4 mt-3"
     aria-labelledby="ids-ruleset-properties-heading"
   >
     <h2

@@ -28,7 +28,7 @@ const active = computed(() =>
     :aria-label="label"
     class="mb-3"
   >
-    <ul class="panel-tabs list-unstyled d-flex flex-wrap mb-0 pa-1 rounded">
+    <ul class="panel-tabs list-none d-flex flex-wrap mb-0 pa-1 rounded">
       <li
         v-for="tab in tabs"
         :key="tab.to"

@@ -52,7 +52,7 @@ async function disconnect(session: Session) {
     :close-to="servicesPaths.captivePortalSessions"
   >
     <template v-if="session">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ nameOf(session) }}</CopyableLabel>
         </h2>

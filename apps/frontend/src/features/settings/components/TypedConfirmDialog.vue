@@ -132,12 +132,14 @@ function confirm() {
     </BForm>
     <div role="alert">
       <!-- Not while busy, so that the same error is announced again. -->
-      <p
+      <v-alert
         v-if="shownError"
-        class="alert alert-danger mb-0"
+        color="error"
+        role="none"
+        class="mb-0"
       >
         {{ shownError }}
-      </p>
+      </v-alert>
     </div>
     <template #footer="{ cancel }">
       <v-btn

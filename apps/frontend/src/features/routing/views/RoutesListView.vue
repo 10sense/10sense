@@ -114,12 +114,14 @@ async function removeSelected() {
       </template>
 
       <!-- Upstream flags each network group with several routes when ECMP is off. -->
-      <div
+      <v-alert
         v-if="store.ecmpEnabled === false && store.sharedNetworks.length > 0"
-        class="alert alert-warning"
+        color="warning"
+        role="note"
+        class="mb-3"
       >
         {{ $t('routing.routes.ecmp_disabled', { networks: formatList(store.sharedNetworks) }) }}
-      </div>
+      </v-alert>
       <ActionError :action="store.toggle" />
       <ActionError :action="store.removeMany" />
 

@@ -11,14 +11,14 @@ defineProps<{ rule: RuleInfo }>()
 </script>
 
 <template>
-  <section class="card card-body mb-3">
+  <section class="border rounded pa-4 mb-3">
     <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ rule.message }}</h2>
     <dl class="facts mb-0">
       <div>
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.fields.sid.label') }}
         </dt>
-        <dd class="mb-0">
+        <dd>
           <CopyableLabel>{{ rule.sid }}</CopyableLabel>
         </dd>
       </div>
@@ -26,7 +26,7 @@ defineProps<{ rule: RuleInfo }>()
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.fields.rev.label') }}
         </dt>
-        <dd class="mb-0">
+        <dd>
           <template v-if="rule.revision">{{ rule.revision }}</template>
           <span
             v-else
@@ -41,7 +41,7 @@ defineProps<{ rule: RuleInfo }>()
         class="wide"
       >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ name }}</dt>
-        <dd class="mb-0 text-break pre-line">{{ value }}</dd>
+        <dd class="text-break pre-line">{{ value }}</dd>
       </div>
       <div
         v-if="rule.references.length > 0"
@@ -50,8 +50,8 @@ defineProps<{ rule: RuleInfo }>()
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.references') }}
         </dt>
-        <dd class="mb-0">
-          <ul class="list-unstyled mb-0">
+        <dd>
+          <ul class="list-none mb-0">
             <li
               v-for="reference in rule.references"
               :key="reference.url"

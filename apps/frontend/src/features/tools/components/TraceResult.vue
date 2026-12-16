@@ -16,12 +16,14 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
         {{ $t('tools.trace.running') }}
       </p>
       <template v-else-if="result">
-        <p
+        <v-alert
           v-if="result.error"
-          class="alert alert-warning"
+          color="warning"
+          role="none"
+          class="mb-3"
         >
           {{ result.error }}
-        </p>
+        </v-alert>
         <p
           v-if="result.notice"
           class="text-medium-emphasis text-body-small notice"

@@ -93,7 +93,7 @@ async function remove() {
       :message="$t('services.captive_portal.templates.gone')"
     />
     <template v-else>
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <TextField
           id="captive-portal-template-name"
           v-model="name"
@@ -105,7 +105,7 @@ async function remove() {
         <div class="mb-3">
           <label
             for="captive-portal-template-file"
-            class="form-label"
+            class="text-body-medium font-weight-medium d-block mb-1"
             >{{ $t('services.captive_portal.templates.fields.file.label')
             }}<RequiredMark
               v-if="!id"
@@ -120,7 +120,7 @@ async function remove() {
           />
           <div
             id="captive-portal-template-file-help"
-            class="form-text"
+            class="text-body-small text-medium-emphasis mt-1"
           >
             {{
               id

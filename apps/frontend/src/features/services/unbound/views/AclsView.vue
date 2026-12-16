@@ -53,7 +53,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
     >
       <template #default="{ form: values, options, errors, required, valid }">
         <section
-          class="card card-body pb-0 mb-3"
+          class="border rounded pa-4 pb-0 mb-3"
           :aria-label="$t('services.unbound.acls.default.title')"
         >
           <ModelFields

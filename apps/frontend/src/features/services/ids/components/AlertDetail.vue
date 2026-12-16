@@ -100,7 +100,7 @@ const actionLabel = (action: string) =>
       />
     </div>
     <template v-if="alert && !alerts.detail.error">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>
         <dl class="facts mb-0">
           <div>
@@ -192,7 +192,7 @@ const actionLabel = (action: string) =>
       </section>
 
       <section
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
         aria-labelledby="ids-alert-action-heading"
       >
         <h2
@@ -219,7 +219,7 @@ const actionLabel = (action: string) =>
 
       <section
         v-if="alert.payload"
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
         aria-labelledby="ids-alert-payload-heading"
       >
         <h2

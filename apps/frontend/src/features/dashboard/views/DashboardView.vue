@@ -63,15 +63,15 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
     </v-btn>
   </div>
 
-  <div class="row g-3">
-    <div class="col-xl-5">
+  <v-row>
+    <v-col cols="5">
       <SystemCard />
-    </div>
-    <div class="col-xl-7">
+    </v-col>
+    <v-col cols="7">
       <GatewaysCard />
-    </div>
-    <div class="col-12">
+    </v-col>
+    <v-col cols="12">
       <InterfacesCard />
-    </div>
-  </div>
+    </v-col>
+  </v-row>
 </template>

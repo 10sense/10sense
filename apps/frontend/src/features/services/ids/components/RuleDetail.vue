@@ -46,7 +46,7 @@ function saved() {
     </div>
     <template v-if="!rules.info.error && rules.info.data && rules.info.data.sid === id">
       <RuleFacts :rule="rules.info.data" />
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <RuleActionForm
           :rule="rules.info.data"
           id-prefix="ids-rule"

@@ -88,12 +88,14 @@ watch(
       {{ render(job.title) }}
     </h2>
     <div role="alert">
-      <p
+      <v-alert
         v-if="job.error"
-        class="alert alert-danger py-2 mb-2"
+        color="error"
+        role="none"
+        class="py-2 mb-2"
       >
         {{ render(job.error) }}
-      </p>
+      </v-alert>
     </div>
     <div
       class="d-flex align-center ga-2"

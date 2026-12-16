@@ -33,7 +33,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
   >
     <section
       v-if="entry"
-      class="card card-body mb-3"
+      class="border rounded pa-4 mb-3"
     >
       <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ entry.name }}</h2>
       <FactList>

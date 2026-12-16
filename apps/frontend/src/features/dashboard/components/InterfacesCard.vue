@@ -13,7 +13,7 @@ const { interfaces: data, interfacesError: error } = storeToRefs(useDashboardSto
     :error="error"
     :loaded="data !== null"
   >
-    <v-table class="align-middle mb-0">
+    <v-table class="mb-0">
       <thead>
         <tr>
           <th scope="col">{{ $t('dashboard.interfaces.columns.interface') }}</th>

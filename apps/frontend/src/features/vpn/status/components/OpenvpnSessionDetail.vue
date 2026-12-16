@@ -55,7 +55,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
     :close-to="vpnPaths.statusOpenvpn"
   >
     <template v-if="session">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel v-if="session.isClient && session.commonName">{{
             session.commonName

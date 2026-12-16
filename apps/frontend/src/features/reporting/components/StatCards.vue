@@ -16,7 +16,7 @@ defineProps<{
     <div
       v-for="stat in stats"
       :key="stat.label"
-      class="card card-body"
+      class="border rounded pa-4"
     >
       <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
       <dd

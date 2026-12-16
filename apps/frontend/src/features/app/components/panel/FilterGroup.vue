@@ -14,7 +14,7 @@ const bodyId = useId()
       <v-btn
         v-if="props.collapsible"
         variant="text"
-        class="pa-0 w-100 d-flex justify-space-between align-center text-reset text-decoration-none"
+        class="pa-0 w-100 d-flex justify-space-between align-center text-decoration-none"
         :aria-expanded="open"
         :aria-controls="bodyId"
         @click="open = !open"

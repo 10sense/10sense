@@ -86,13 +86,14 @@ function submit() {
     >
       {{ $t('common.loading') }}
     </p>
-    <div
+    <v-alert
       v-else-if="editor.loadError"
-      class="alert alert-danger"
+      color="error"
+      class="mb-3"
       role="alert"
     >
       {{ render(editor.loadError) }}
-    </div>
+    </v-alert>
     <v-form
       v-else-if="editor.detail"
       :id="formId"

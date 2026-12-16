@@ -303,7 +303,7 @@ const emptyText = computed(() =>
       <div
         v-for="state in view.states"
         :key="state.when"
-        class="border-s border-3 ps-3 mb-3"
+        class="border-s ps-3 mb-3"
       >
         <h3 class="text-body-small font-weight-semibold mb-2">{{ state.when }}</h3>
         <MockNotice

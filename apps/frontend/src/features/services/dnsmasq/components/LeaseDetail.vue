@@ -50,7 +50,7 @@ const findReservation = (lease: Lease) => ({
     :close-to="servicesPaths.dnsmasqLeases"
   >
     <template v-if="lease">
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>

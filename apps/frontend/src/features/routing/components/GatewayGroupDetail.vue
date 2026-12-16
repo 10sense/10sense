@@ -100,9 +100,11 @@ function remove(id: string) {
     :title="id ? t('routing.gateway_groups.edit') : t('routing.gateway_groups.new')"
   >
     <template v-if="draft && editor.detail">
-      <div
+      <v-alert
         v-if="editor.detail.notices.length"
-        class="alert alert-warning"
+        color="warning"
+        role="note"
+        class="mb-3"
       >
         <p
           v-for="notice in editor.detail.notices"
@@ -111,7 +113,7 @@ function remove(id: string) {
         >
           {{ render(notice) }}
         </p>
-      </div>
+      </v-alert>
 
       <FormCard>
         <!-- The help follows the model's Mask, which also allows "-" and 32 characters;
@@ -196,7 +198,7 @@ function remove(id: string) {
             </div>
             <ul
               v-if="members.length"
-              class="list-unstyled mb-2"
+              class="list-none mb-2"
             >
               <li
                 v-for="name in members"

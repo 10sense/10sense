@@ -15,7 +15,7 @@ const bottom = sections.filter((s) => s.position === 'bottom')
     class="nav-rail d-flex flex-column border-e py-2"
     :aria-label="$t('app.nav.label')"
   >
-    <ul class="list-unstyled d-flex flex-column align-center ga-1 mb-0">
+    <ul class="list-none d-flex flex-column align-center ga-1 mb-0">
       <NavRailItem
         v-for="section in top"
         :key="section.id"
@@ -23,7 +23,7 @@ const bottom = sections.filter((s) => s.position === 'bottom')
         :active="section.id === activeId"
       />
     </ul>
-    <ul class="list-unstyled d-flex flex-column align-center ga-1 mb-0 mt-auto pt-2 border-t">
+    <ul class="list-none d-flex flex-column align-center ga-1 mb-0 mt-auto pt-2 border-t">
       <NavRailItem
         v-for="section in bottom"
         :key="section.id"

@@ -35,7 +35,7 @@ const pagePath = computed(() => route.path.replace(/\/(create|edit)(\/.*)?$/, ''
 
 <template>
   <a
-    class="skip-link visually-hidden-focusable btn btn-primary"
+    class="skip-link bg-primary rounded px-4 py-2"
     href="#main-content"
     >{{ $t('app.skip_to_content') }}</a
   >
@@ -85,12 +85,14 @@ const pagePath = computed(() => route.path.replace(/\/(create|edit)(\/.*)?$/, ''
     <div class="shell-content">
       <UseOnline v-slot="{ isOnline }">
         <div role="status">
-          <p
+          <v-alert
             v-if="!isOnline"
-            class="alert alert-warning"
+            color="warning"
+            role="none"
+            class="mb-3"
           >
             {{ $t('errors.offline') }}
-          </p>
+          </v-alert>
         </div>
       </UseOnline>
       <v-alert

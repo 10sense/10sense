@@ -130,7 +130,7 @@ const serviceControl = useUnboundServiceStore().control
       <template #placeholder><PlaceholderCard :rows="1" /></template>
       <section
         v-if="stats.data"
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
         :aria-label="$t('services.unbound.statistics.time.title')"
       >
         <dl class="facts mb-0">
@@ -195,7 +195,7 @@ const serviceControl = useUnboundServiceStore().control
       <template #placeholder><PlaceholderCard :rows="5" /></template>
       <section
         v-if="stats.data"
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
       >
         <h2 class="text-title-large font-weight-semibold mb-3">
           {{ $t('services.unbound.statistics.threads.title') }}

@@ -37,6 +37,9 @@ const SAME = {
   'bg-body': 'bg-surface',
   'start-0': 'left-0',
   'end-0': 'right-0',
+  // As the shared cards (SettingsCard): a bordered box, not v-card.
+  card: 'border rounded',
+  'card-body': 'pa-4',
 }
 const PATTERNS = [
   [/^align-items-((?:\w+-)?(?:start|end|center|baseline|stretch))$/, 'align-$1'],
@@ -48,7 +51,7 @@ const PATTERNS = [
 ]
 /** Bootstrap classes with no Vuetify utility: by hand. */
 const MANUAL =
-  /^(row|col(-\w+)*|g-\d|row-cols-\d|container|card(-\w+)?|alert(-\w+)?|btn(-\w+)*|badge|text-bg-\w+|form-\w+|list-unstyled|list-inline(-item)?|align-middle|align-text-\w+|lh-\w+|text-reset|border-\d|min-vh-100|visually-hidden-focusable)$/
+  /^(row|col(-\w+)*|g-\d|row-cols-\d|container|alert(-\w+)?|btn(-\w+)*|badge|text-bg-\w+|form-\w+|list-unstyled|list-inline(-item)?|align-middle|align-text-\w+|lh-\w+|text-reset|border-\d|min-vh-100|visually-hidden-focusable)$/
 
 function mapClass(c) {
   if (SAME[c]) return SAME[c]
@@ -65,8 +68,9 @@ for (const f of process.argv.slice(2)) {
   if (start < 0) continue
   let tpl = s.slice(start, end)
   tpl = tpl.replace(/(\sclass=")([^"]*)(")/g, (_, a, list, b) => a + mapList(list) + b)
-  tpl = tpl.replace(/(\s:class=")([^"]*)(")/g, (_, a, expr, b) =>
-    a + expr.replace(/'([^']*)'/g, (q, list) => `'${mapList(list)}'`) + b
+  tpl = tpl.replace(
+    /(\s:class=")([^"]*)(")/g,
+    (_, a, expr, b) => a + expr.replace(/'([^']*)'/g, (q, list) => `'${mapList(list)}'`) + b
   )
   for (const m of tpl.matchAll(/\s:?class="([^"]*)"/g))
     for (const c of m[1].match(/[\w-]+/g) || [])

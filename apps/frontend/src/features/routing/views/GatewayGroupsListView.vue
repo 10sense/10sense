@@ -66,7 +66,7 @@ onMounted(() => {
             </RowLink>
           </th>
           <td>
-            <ul class="list-unstyled mb-0">
+            <ul class="list-none mb-0">
               <li
                 v-for="tier in row.tiers"
                 :key="tier.tier"
@@ -102,15 +102,15 @@ onMounted(() => {
           {{ row.description }}
         </p>
         <hr class="my-2" />
-        <dl class="row g-1 mb-0">
-          <dt class="col-5 font-weight-regular text-medium-emphasis">
+        <dl class="dl-grid">
+          <dt class="font-weight-regular text-medium-emphasis">
             {{ $t('routing.gateway_groups.fields.trigger.label') }}
           </dt>
-          <dd class="col-7 mb-0">{{ row.triggerLabel }}</dd>
-          <dt class="col-5 font-weight-regular text-medium-emphasis">
+          <dd>{{ row.triggerLabel }}</dd>
+          <dt class="font-weight-regular text-medium-emphasis">
             {{ $t('routing.gateway_groups.fields.poolopts.label') }}
           </dt>
-          <dd class="col-7 mb-0">
+          <dd>
             {{ row.poolLabel ?? $t('routing.gateway_groups.pool_default') }}
           </dd>
         </dl>

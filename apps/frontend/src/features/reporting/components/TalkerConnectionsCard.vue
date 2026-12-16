@@ -11,7 +11,7 @@ defineProps<{ peers: RecentPeer[] }>()
 <template>
   <SettingsCard :title="$t('reporting.traffic.top_talkers.connections.title')">
     <template #info>
-      <v-table class="connections align-middle mb-0">
+      <v-table class="connections mb-0">
         <caption class="d-sr-only">
           {{
             $t('reporting.traffic.top_talkers.connections.title')

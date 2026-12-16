@@ -80,7 +80,7 @@ async function create() {
     >
       <label
         for="paste-config"
-        class="form-label"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('vpn.paste.configuration') }}</label
       >
       <BFormTextarea
@@ -114,9 +114,11 @@ async function create() {
               : $t('vpn.paste.summary', { peers: parsed.config.peers.length })
           }}
         </p>
-        <div
+        <v-alert
           v-if="parsed.config.ignored.length"
-          class="alert alert-warning"
+          color="warning"
+          role="note"
+          class="mb-3"
         >
           {{ $t('vpn.paste.not_imported') }}
           <ul class="mb-0">
@@ -127,7 +129,7 @@ async function create() {
               {{ render(entry) }}
             </li>
           </ul>
-        </div>
+        </v-alert>
         <TextField
           id="paste-name"
           v-model="name"

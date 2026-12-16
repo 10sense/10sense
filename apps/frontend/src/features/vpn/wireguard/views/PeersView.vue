@@ -124,13 +124,13 @@ const card = useRowCard(
     >
       <p class="font-weight-semibold mb-0">{{ row.name }}</p>
       <hr class="my-2" />
-      <dl class="row g-1 mb-0">
+      <dl class="dl-grid">
         <template
           v-for="[label, values] in details(row)"
           :key="label"
         >
-          <dt class="col-5 font-weight-regular text-medium-emphasis">{{ label }}</dt>
-          <dd class="col-7 mb-0 text-break">
+          <dt class="font-weight-regular text-medium-emphasis">{{ label }}</dt>
+          <dd class="text-break">
             <div
               v-for="(value, i) in values.length > 0 ? values : ['–']"
               :key="i"

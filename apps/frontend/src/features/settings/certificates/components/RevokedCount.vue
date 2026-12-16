@@ -36,7 +36,7 @@ defineEmits<{ retry: [] }>()
     <v-btn
       variant="text"
       size="small"
-      class="pa-0 align-baseline"
+      class="pa-0"
       :aria-label="$t('settings.certificates.revocation.count.retry_for', { name })"
       @click="$emit('retry')"
     >

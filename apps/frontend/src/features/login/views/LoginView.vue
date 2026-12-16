@@ -49,7 +49,7 @@ onMounted(() => store.check())
 </script>
 
 <template>
-  <main class="container d-flex flex-column justify-center min-vh-100 py-4">
+  <main class="login d-flex flex-column justify-center pa-4">
     <BCard
       class="login-card w-100 mx-auto"
       :class="{ 'login-card--loading': loading }"
@@ -116,6 +116,10 @@ onMounted(() => store.check())
 </template>
 
 <style scoped>
+.login {
+  min-height: 100vh;
+}
+
 .login-card {
   transition: opacity 0.2s ease-in-out;
 }

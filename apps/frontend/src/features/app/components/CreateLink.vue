@@ -6,15 +6,14 @@ defineProps<{ to: string }>()
 </script>
 
 <template>
-  <RouterLink
+  <v-btn
     :to="to"
-    class="btn btn-sm btn-outline-primary mt-3"
+    :prepend-icon="mdiPlus"
+    color="primary"
+    variant="outlined"
+    size="small"
+    class="mt-3"
   >
-    <v-icon
-      :icon="mdiPlus"
-      class="me-2"
-      aria-hidden="true"
-    />
     <slot />
-  </RouterLink>
+  </v-btn>
 </template>

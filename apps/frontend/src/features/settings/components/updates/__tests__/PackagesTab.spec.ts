@@ -346,7 +346,7 @@ describe('package drawer', () => {
     const start = vi.spyOn(job, 'start')
     job.status = 'running'
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
     expect(button('Reinstall')!.hasAttribute('disabled')).toBe(true)
     button('Lock')!.click()
@@ -371,7 +371,7 @@ describe('package drawer', () => {
     expect(lock.getAttribute('aria-busy')).toBe('true')
     expect(button('Reinstall')!.querySelector('.v-progress-circular')).toBeNull()
     expect(button('Reinstall')!.hasAttribute('disabled')).toBe(true)
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     // It stays at work while the list is read again after the job.
     const again = deferred<unknown>()
     vi.mocked(getJson).mockImplementation((path) =>
@@ -381,7 +381,7 @@ describe('package drawer', () => {
     job.status = 'done'
     await flushPromises()
     expect(lock.querySelector('.v-progress-circular')).not.toBeNull()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     again.resolve(fixture)
     await flushPromises()
     expect(lock.querySelector('.v-progress-circular')).toBeNull()
@@ -403,7 +403,7 @@ describe('package drawer', () => {
     )!
     expect(reinstall.getAttribute('aria-busy')).toBe('true')
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
   })
 
   it('blocks the actions while the list is read again after a job', async () => {
@@ -415,7 +415,7 @@ describe('package drawer', () => {
     )
     void useFirmwareInfoStore().reload()
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
     button('Lock')!.click()
     await flushPromises()

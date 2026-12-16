@@ -156,7 +156,7 @@ async function submit() {
     </Notice>
     <section
       v-else
-      class="card card-body mb-3"
+      class="border rounded pa-4 mb-3"
     >
       <SelectField
         v-if="providerOptions.length > 1"
