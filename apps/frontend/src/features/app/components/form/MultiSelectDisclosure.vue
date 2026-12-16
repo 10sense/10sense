@@ -95,7 +95,7 @@ const lineAfter = computed(() =>
       :id="`${id}-toggle`"
       ref="button"
       type="button"
-      class="disclosure-toggle d-flex align-center w-100 rounded text-start"
+      class="disclosure-toggle d-flex align-center w-100 text-start"
       :class="{ 'border-error': invalid }"
       :disabled="disabled"
       :aria-expanded="isOpen"
@@ -156,20 +156,25 @@ const lineAfter = computed(() =>
 
 <style scoped>
 .disclosure-toggle {
-  min-height: 2.5rem;
-  padding: 0 0.5rem 0 0.75rem;
-  border: thin solid rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  /* As a filled, compact field (VField): tinted, a line under it, square below. */
+  min-height: 40px;
+  padding: 0 0.5rem 0 1rem;
+  border: 0;
+  border-bottom: thin solid rgba(var(--v-theme-on-surface), var(--v-field-border-opacity, 0.38));
+  border-radius: 4px 4px 0 0 !important;
+  background: rgba(var(--v-theme-on-surface), 0.04);
   color: rgb(var(--v-theme-on-surface));
 }
 .disclosure-toggle:hover:not(:disabled) {
-  border-color: rgb(var(--v-theme-on-surface));
+  background: rgba(var(--v-theme-on-surface), 0.08);
+  border-bottom-color: rgb(var(--v-theme-on-surface));
 }
 .disclosure-toggle:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: -1px;
+  outline: none;
+  border-bottom: 2px solid rgb(var(--v-theme-primary));
 }
 .disclosure-toggle.border-error {
-  border-color: rgb(var(--v-theme-error));
+  border-bottom-color: rgb(var(--v-theme-error));
 }
 .disclosure-toggle:disabled {
   opacity: var(--v-disabled-opacity);

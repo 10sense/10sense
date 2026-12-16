@@ -5,7 +5,7 @@ defineSlots<{ default(): unknown }>()
 </script>
 
 <template>
-  <div>
+  <div class="filter-field">
     <label
       :for="id"
       class="text-body-small text-medium-emphasis d-block mb-1"
@@ -14,3 +14,10 @@ defineSlots<{ default(): unknown }>()
     <slot />
   </div>
 </template>
+
+<style scoped>
+/* A text field has no width of its own and a flex row shrinks it to its label. */
+.filter-field {
+  min-width: 10rem;
+}
+</style>

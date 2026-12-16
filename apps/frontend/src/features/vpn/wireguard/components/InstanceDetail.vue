@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { mdiCog } from '@mdi/js'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
@@ -77,9 +78,14 @@ function remove(id: string) {
           <v-btn
             variant="outlined"
             :disabled="keyPair.busy"
+            :aria-label="t('vpn.generate.new_keypair')"
+            :title="t('vpn.generate.new_keypair')"
             @click="generateKeys"
           >
-            {{ t('vpn.generate.new_keypair') }}
+            <v-icon
+              :icon="mdiCog"
+              aria-hidden="true"
+            />
           </v-btn>
         </template>
       </TextField>

@@ -36,7 +36,11 @@ onMounted(() => void store.list.load())
           <th scope="col">{{ $t('settings.hardware.tunables.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <!-- A sysctl name has no spaces; keep the gear on its line. -->
+          <th
+            scope="row"
+            class="text-no-wrap"
+          >
             <!-- Upstream accepts a tunable without a name; its link needs a text. -->
             <RowLink :to="to">{{ row.tunable || '–' }}</RowLink>
             {{ ' ' }}

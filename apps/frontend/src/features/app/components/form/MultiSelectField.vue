@@ -77,8 +77,14 @@ const describedBy = computed(
         :text="help"
       />
     </div>
+    <p
+      v-if="options.length === 0"
+      class="text-body-medium text-medium-emphasis mb-0"
+    >
+      {{ $t('app.multiselect.no_options') }}
+    </p>
     <MultiSelectDisclosure
-      v-if="collapsed || options.length > MAX_SHOWN"
+      v-else-if="collapsed || options.length > MAX_SHOWN"
       :id="id"
       v-model="model"
       class="multi-select-options"

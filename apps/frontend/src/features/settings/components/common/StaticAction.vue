@@ -10,7 +10,6 @@ const noticeId = inject(tabNoticeKey, undefined)
 
 <template>
   <v-btn
-    size="small"
     variant="outlined"
     disabled
     :aria-describedby="noticeId"

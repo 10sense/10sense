@@ -26,11 +26,18 @@ function choose(names: string[]) {
   model.value = props.options.filter((name) => names.includes(name))
 }
 const remove = (name: string) => choose(model.value.filter((n) => n !== name))
+/** Small, in a toolbar: at least wide enough for the placeholder and the arrow. */
+const minWidth = computed(() =>
+  props.small ? `calc(${(props.placeholder ?? '').length}ch + 4.5rem)` : undefined
+)
 </script>
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
-  <div @keydown.esc.stop>
+  <div
+    :style="{ minWidth }"
+    @keydown.esc.stop
+  >
     <v-autocomplete
       :id="id"
       :model-value="model"

@@ -25,3 +25,11 @@ const headingId = useId()
     </v-list>
   </div>
 </template>
+
+<style scoped>
+/* Outside the list (an h2 can't be in it), the heading gets none of its inset:
+   it starts where the items' icons do (the list's and the item's padding). */
+.nav-group > .v-list-subheader {
+  padding-inline: 16px;
+}
+</style>

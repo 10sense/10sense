@@ -42,9 +42,16 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     themes: {
       light: { colors: { warning: '#A35200', success: '#1B5E20', info: '#0565A8' } },
       dark: {
-        colors: Object.fromEntries(
-          ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
-        ),
+        colors: {
+          // One plane, as in the light theme (both white there): tables and cards
+          // are bordered, not lighter boxes on a darker page.
+          background: '#212121',
+          // Neutral, not Vuetify's lavender (an off switch's thumb).
+          'surface-bright': '#bdbdbd',
+          ...Object.fromEntries(
+            ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
+          ),
+        },
       },
     },
   },
@@ -57,6 +64,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
   },
   defaults: {
     global: { density: 'compact' },
+    // First: the entries below add to these, not the other way round.
+    ...fields,
     // Buttons keep Vuetify's own size; the top bar and the side panels keep theirs compact.
     VBtn: { density: 'default' },
     AppTopBar: { VBtn: { density: 'compact' } },
@@ -96,9 +105,13 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     },
     // Modal dialogs: a confirmation's width; the content scrolls, the title and buttons stay.
     AppDialog: { VDialog: { maxWidth: 500, scrollable: true } },
-    VListEmpty: { justify: 'start', size: 40 },
-    VNoMatches: { justify: 'start', size: 32 },
-    ...fields,
+    // On is the primary colour (Vuetify leaves on and off told apart by position only).
+    VSwitch: { color: 'primary', hideDetails: 'auto' },
+    VCheckbox: { color: 'primary', hideDetails: 'auto' },
+    VRadio: { color: 'primary' },
+    // Flush with the page's left edge, as the title and tables are.
+    VListEmpty: { justify: 'start', size: 40, class: 'px-0' },
+    VNoMatches: { justify: 'start', size: 32, class: 'px-0' },
   },
 })
 

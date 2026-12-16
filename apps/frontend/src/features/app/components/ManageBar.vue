@@ -12,8 +12,8 @@ const emit = defineEmits<{ manage: []; done: [] }>()
     <v-btn
       v-if="!managing"
       variant="text"
+      color="primary"
       size="small"
-      class="pa-0"
       @click="emit('manage')"
     >
       {{ $t('common.manage') }}
@@ -25,9 +25,8 @@ const emit = defineEmits<{ manage: []; done: [] }>()
       />
       <v-btn
         variant="text"
+        color="primary"
         size="small"
-        class="pa-0"
-        :class="{ 'ms-3': selectedCount > 0 }"
         @click="emit('done')"
       >
         {{ $t('common.done') }}

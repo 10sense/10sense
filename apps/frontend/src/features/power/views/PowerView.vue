@@ -66,14 +66,11 @@ watch(
       color="error"
       variant="flat"
       size="large"
-      class="power-button d-flex align-center justify-center ga-2"
+      class="power-button"
+      :prepend-icon="mdiPower"
       aria-haspopup="dialog"
       @click="ask('halt')"
     >
-      <v-icon
-        :icon="mdiPower"
-        aria-hidden="true"
-      />
       {{ $t('power.halt.button') }}
     </v-btn>
 
@@ -81,14 +78,11 @@ watch(
       color="error"
       variant="flat"
       size="large"
-      class="power-button d-flex align-center justify-center ga-2"
+      class="power-button"
+      :prepend-icon="mdiRefresh"
       aria-haspopup="dialog"
       @click="ask('reboot')"
     >
-      <v-icon
-        :icon="mdiRefresh"
-        aria-hidden="true"
-      />
       {{ $t('power.reboot.button') }}
     </v-btn>
 

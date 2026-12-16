@@ -145,6 +145,43 @@
   color: rgb(var(--v-theme-on-error));
 }
 
+/* What Bootstrap's reboot reset and Vuetify's does not: no browser frame
+   around a group of fields, no indent for a description. */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+}
+dd {
+  margin-inline-start: 0;
+}
+/* Links in text: the primary colour, not the browser's blue and purple. Only
+   links without a class (components' links, such as list items and buttons,
+   have theirs); no specificity, so that any other rule wins. In an alert the
+   text's colour, as the alert's text is tinted. */
+:where(a:not([class])) {
+  color: rgb(var(--v-theme-primary));
+}
+.v-alert a {
+  color: inherit;
+}
+/* Checkbox, switch and radio labels at the size of the other field labels and
+   of body text, not a size larger. */
+.v-selection-control .v-label {
+  font-size: 0.875rem;
+}
+/* A disabled outlined, text or tonal button keeps its colour at a quarter
+   opacity, which on the dark plane is all but invisible. Neutral instead, as
+   Vuetify does for flat buttons. */
+.v-btn--disabled:not(.v-btn--variant-flat, .v-btn--variant-elevated) {
+  opacity: 1;
+  color: rgba(var(--v-theme-on-surface), var(--v-disabled-opacity)) !important;
+}
+
 /* Utilities Vuetify has none of. */
 /* A description list in two columns, label and value (DetailList and its kin). */
 .dl-grid {

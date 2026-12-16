@@ -21,11 +21,13 @@ const busy = computed(() => props.control.busy !== null)
 </script>
 
 <template>
-  <!-- Start while running and Stop while stopped keep their colour as the state:
+  <!-- One size and shape: buttons with an icon, not icon buttons (round, taller
+       than Start with its "Running" text).
+       Start while running and Stop while stopped keep their colour as the state:
        read-only (and aria-disabled), as Vuetify greys out a disabled flat button. -->
   <div
     v-if="running || stopped"
-    class="d-flex ga-2"
+    class="d-flex align-center ga-2"
     role="group"
     :aria-label="
       name ? $t('app.service_control.label_named', { name }) : $t('app.service_control.label')
@@ -62,8 +64,12 @@ const busy = computed(() => props.control.busy !== null)
       :aria-label="$t('app.service_control.restart')"
       :loading="control.busy === 'restart'"
       @click="control.run('restart')"
-      :icon="mdiRefresh"
-    />
+    >
+      <v-icon
+        :icon="mdiRefresh"
+        aria-hidden="true"
+      />
+    </v-btn>
     <v-btn
       v-if="!locked"
       size="small"
@@ -76,7 +82,11 @@ const busy = computed(() => props.control.busy !== null)
       :aria-label="$t('app.service_control.stop')"
       :loading="control.busy === 'stop'"
       @click="control.run('stop')"
-      :icon="mdiStop"
-    />
+    >
+      <v-icon
+        :icon="mdiStop"
+        aria-hidden="true"
+      />
+    </v-btn>
   </div>
 </template>
