@@ -83,7 +83,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VSpinner: { indeterminate: true, size: 16, width: 2 },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
-    DataTable: { VDataTable: table, VDataTableServer: table },
+    DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     SidePanel: {
       VNavigationDrawer: { permanent: true, railWidth: 44 },
       VList: { nav: true },

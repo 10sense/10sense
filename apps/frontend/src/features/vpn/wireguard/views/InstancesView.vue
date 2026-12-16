@@ -3,13 +3,12 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import ListTable from '@/features/app/components/table/ListTable.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowCard from '@/features/app/components/table/RowCard.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
+import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
-import { msg } from '@shared/i18n/message'
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
@@ -21,7 +20,7 @@ import { usePeersStore, type Peer } from '../stores/peers'
 import { useWireguardServiceStore } from '../stores/service'
 import { mdiContentPaste, mdiKey } from '@mdi/js'
 
-/** The instances, each with its peers listed under it. */
+/** The instances, each heading its peers. */
 const { t } = useTranslation()
 const route = useRoute()
 const instances = useInstancesStore()
@@ -37,50 +36,84 @@ onUnmounted(() => generator.closeGenerator())
 const pasting = ref(false)
 
 /**
- * A line of the table: an instance, one of its peers, or the note under an
- * instance without any (once the peers have loaded).
+ * A line of the table: an instance, heading its group, or one of its peers
+ * (a peer of several instances is in each one's group).
  */
-type Line =
-  | { kind: 'instance'; key: string; instance: Instance }
-  | { kind: 'peer'; key: string; peer: Peer }
-  | { kind: 'none'; key: string }
+interface Line {
+  key: string
+  /** The instance's place in the list: the groups keep the list's order. */
+  group: number
+  kind: 'instance' | 'peer'
+  id: string
+  name: string
+  enabled: boolean
+  device: string
+  /** An instance's tunnel addresses; a peer's allowed IPs. */
+  addresses: string[]
+  /** An instance's listen port; a peer's endpoint port. */
+  port: string
+  keyStored: boolean
+  record: { kind: 'instance'; instance: Instance } | { kind: 'peer'; peer: Peer }
+}
 
 const peersLoaded = computed(() => peers.list.empty !== null && !peers.list.error)
 const lines = computed<Line[]>(() =>
-  instances.list.rows.flatMap((instance): Line[] => {
-    const own = peers.peersOf(instance.id)
-    return [
-      { kind: 'instance', key: instance.id, instance },
-      ...own.map((peer): Line => ({ kind: 'peer', key: `${instance.id}/${peer.id}`, peer })),
-      ...(own.length === 0 && peersLoaded.value
-        ? [{ kind: 'none', key: `${instance.id}/none` } as const]
-        : []),
-    ]
-  })
+  instances.list.rows.flatMap((instance, group): Line[] => [
+    {
+      key: instance.id,
+      group,
+      kind: 'instance',
+      id: instance.id,
+      name: instance.name,
+      enabled: instance.enabled,
+      device: instance.device,
+      addresses: instance.tunnelAddresses,
+      port: instance.port,
+      keyStored: false,
+      record: { kind: 'instance', instance },
+    },
+    ...peers.peersOf(instance.id).map(
+      (peer): Line => ({
+        key: `${instance.id}/${peer.id}`,
+        group,
+        kind: 'peer',
+        id: peer.id,
+        name: peer.name,
+        enabled: peer.enabled,
+        device: '',
+        addresses: peer.allowedIps,
+        port: peer.endpointPort,
+        keyStored: peer.keyStored,
+        record: { kind: 'peer', peer },
+      })
+    ),
+  ])
 )
+
+const headers = computed((): DataColumn<Line>[] => [
+  { key: 'name', title: t('vpn.wireguard_instance.columns.name'), rowHeader: true },
+  { key: 'device', title: t('vpn.wireguard_instance.columns.interface') },
+  {
+    key: 'addresses',
+    title: t('vpn.wireguard_instance.columns.tunneladdress'),
+    sortRaw: (a, b) => (a.addresses[0] ?? '').localeCompare(b.addresses[0] ?? ''),
+  },
+  { key: 'port', title: t('vpn.wireguard_instance.columns.port') },
+])
 
 const lineTo = (line: Line) =>
   line.kind === 'instance'
-    ? editPath(vpnPaths.wireguardInstances, line.instance.id)
-    : line.kind === 'peer'
-      ? `${vpnPaths.wireguardInstancePeers}/${line.peer.id}`
-      : undefined
+    ? editPath(vpnPaths.wireguardInstances, line.id)
+    : `${vpnPaths.wireguardInstancePeers}/${line.id}`
 const currentId = computed(() => {
   const id = route.params.id ?? route.params.peerId
   return typeof id === 'string' ? id : null
 })
-const lineId = (line: Line) =>
-  line.kind === 'instance' ? line.instance.id : line.kind === 'peer' ? line.peer.id : null
-
-const status = (enabled: boolean) =>
-  enabled
-    ? { severity: 'success' as const, label: msg('vpn.record_list.status.enabled') }
-    : { severity: 'secondary' as const, label: msg('vpn.record_list.status.disabled') }
 
 /** The details of a line, in its row card. */
-function details(line: Line): [string, string[]][] {
-  if (line.kind === 'instance') {
-    const { instance } = line
+function details({ record }: Line): [string, string[]][] {
+  if (record.kind === 'instance') {
+    const { instance } = record
     return [
       [t('vpn.record_list.details.device'), [instance.device]],
       [t('vpn.record_list.details.tunnel_address'), instance.tunnelAddresses],
@@ -90,25 +123,20 @@ function details(line: Line): [string, string[]][] {
       [t('vpn.record_list.details.public_key'), [instance.pubkey]],
     ]
   }
-  if (line.kind === 'peer') {
-    const { peer } = line
-    return [
-      [t('vpn.record_list.details.instances'), [peer.instanceNames]],
-      [t('vpn.record_list.details.allowed_ips'), peer.allowedIps],
-      [t('vpn.record_list.details.endpoint_address'), [peer.endpointAddress]],
-      [t('vpn.record_list.details.endpoint_port'), [peer.endpointPort]],
-      [t('vpn.record_list.details.keepalive'), [peer.keepalive]],
-      [t('vpn.record_list.details.public_key'), [peer.pubkey]],
-    ]
-  }
-  return []
+  const { peer } = record
+  return [
+    [t('vpn.record_list.details.instances'), [peer.instanceNames]],
+    [t('vpn.record_list.details.allowed_ips'), peer.allowedIps],
+    [t('vpn.record_list.details.endpoint_address'), [peer.endpointAddress]],
+    [t('vpn.record_list.details.endpoint_port'), [peer.endpointPort]],
+    [t('vpn.record_list.details.keepalive'), [peer.keepalive]],
+    [t('vpn.record_list.details.public_key'), [peer.pubkey]],
+  ]
 }
 const card = useRowCard(
   (line: Line) => line.key,
   () => lines.value
 )
-const cardName = (line: Line) =>
-  line.kind === 'instance' ? line.instance.name : line.kind === 'peer' ? line.peer.name : ''
 </script>
 
 <template>
@@ -128,90 +156,60 @@ const cardName = (line: Line) =>
 
     <TableContainer :empty="instances.list.empty">
       <template #empty>{{ $t('vpn.wireguard_instance.empty') }}</template>
-      <ListTable
+      <DataTable
+        :headers="headers"
+        :items="lines"
+        item-value="key"
         :caption="$t('vpn.wireguard_instance.caption', { title: $t('vpn.wireguard.title') })"
-        :rows="lines"
-        :row-key="(line) => line.key"
         :to="lineTo"
-        :is-current="(line) => lineId(line) !== null && lineId(line) === currentId"
-        :row-attrs="(line) => (line.kind === 'none' ? {} : card.rowAttrs(line))"
+        :is-current="(line) => line.id === currentId"
+        :row-attrs="card.rowAttrs"
+        :row-enabled="(line) => line.enabled"
         :loading="instances.list.loading"
+        group-by="group"
+        :group-head="(line) => line.kind === 'instance'"
+        :group-label="(head) => $t('vpn.wireguard.peers_of', { name: head?.name ?? '' })"
+        virtual
       >
-        <template #header>
-          <th scope="col">{{ $t('vpn.wireguard_instance.columns.name') }}</th>
-          <th scope="col">{{ $t('vpn.wireguard_instance.columns.interface') }}</th>
-          <th scope="col">{{ $t('vpn.wireguard_instance.columns.tunneladdress') }}</th>
-          <th scope="col">{{ $t('vpn.wireguard_instance.columns.port') }}</th>
+        <template #item.name="{ item: line, to }">
+          <span class="text-no-wrap">
+            <RowLink
+              :to="to"
+              :enabled="line.enabled"
+              :aria-describedby="card.describedBy(line)"
+            >
+              {{ line.name }}
+            </RowLink>
+            <span
+              v-if="line.keyStored"
+              class="ms-2 text-medium-emphasis"
+              :title="$t('vpn.record_list.key_stored')"
+            >
+              <v-icon
+                :icon="mdiKey"
+                aria-hidden="true"
+              />
+              <span class="d-sr-only">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
+            </span>
+          </span>
         </template>
-        <template #row="{ row, to }">
-          <template v-if="row.kind === 'instance'">
-            <th
-              scope="row"
-              class="text-no-wrap"
-            >
-              <StatusDot :status="status(row.instance.enabled)" />
-              <RowLink
-                :to="to"
-                :aria-describedby="card.describedBy(row)"
-              >
-                {{ row.instance.name }}
-              </RowLink>
-            </th>
-            <td>{{ row.instance.device }}</td>
-            <td>
-              <div
-                v-for="address in row.instance.tunnelAddresses"
-                :key="address"
-              >
-                {{ address }}
-              </div>
-            </td>
-            <td>{{ row.instance.port }}</td>
-          </template>
-          <template v-else-if="row.kind === 'peer'">
-            <th
-              scope="row"
-              class="text-no-wrap ps-4 font-weight-regular"
-            >
-              <StatusDot :status="status(row.peer.enabled)" />
-              <RowLink
-                :to="to"
-                :aria-describedby="card.describedBy(row)"
-              >
-                {{ row.peer.name }}
-              </RowLink>
-              <span
-                v-if="row.peer.keyStored"
-                class="ms-2 text-medium-emphasis"
-                :title="$t('vpn.record_list.key_stored')"
-              >
-                <v-icon
-                  :icon="mdiKey"
-                  aria-hidden="true"
-                />
-                <span class="d-sr-only">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
-              </span>
-            </th>
-            <td />
-            <td>
-              <div
-                v-for="address in row.peer.allowedIps"
-                :key="address"
-              >
-                {{ address }}
-              </div>
-            </td>
-            <td>{{ row.peer.endpointPort }}</td>
-          </template>
-          <td
-            v-else
-            colspan="4"
-            class="ps-4 text-body-small text-medium-emphasis"
+        <template #item.addresses="{ item: line }">
+          <div
+            v-for="address in line.addresses"
+            :key="address"
+          >
+            {{ address }}
+          </div>
+        </template>
+        <template #group-empty>
+          <span
+            v-if="peersLoaded"
+            class="text-body-small text-medium-emphasis"
           >
             {{ $t('vpn.wireguard_instance.no_peers') }}
-          </td>
+          </span>
         </template>
-      </ListTable>
+      </DataTable>
       <template #add>
         <AddButton :to="createPath(vpnPaths.wireguardInstances)">
           {{ $t('vpn.wireguard_instance.add') }}
@@ -220,14 +218,9 @@ const cardName = (line: Line) =>
       <template #actions>
         <v-btn
           variant="outlined"
-          size="small"
+          :prepend-icon="mdiContentPaste"
           @click="pasting = true"
         >
-          <v-icon
-            :icon="mdiContentPaste"
-            class="me-2"
-            aria-hidden="true"
-          />
           {{ $t('vpn.paste.open') }}
         </v-btn>
       </template>
@@ -236,7 +229,7 @@ const cardName = (line: Line) =>
       v-slot="{ row }"
       :card="card"
     >
-      <p class="font-weight-semibold mb-0">{{ cardName(row) }}</p>
+      <p class="font-weight-semibold mb-0">{{ row.name }}</p>
       <hr class="my-2" />
       <dl class="dl-grid">
         <template

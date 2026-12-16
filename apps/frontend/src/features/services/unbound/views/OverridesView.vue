@@ -8,13 +8,11 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import Notice from '@/features/app/components/Notice.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import { enabledStatus } from '../../status'
 import UnboundGate from '../components/UnboundGate.vue'
 import {
   fqdn,
@@ -178,6 +176,7 @@ const value = (row: HostOverride) =>
         v-model:sort-by="sortBy"
         :items="shownRows"
         item-value="id"
+        :row-enabled="isActive"
         :custom-key-sort="keepOrder"
         :caption="$t('services.unbound.overrides.caption')"
         :to="rowPath"
@@ -190,8 +189,10 @@ const value = (row: HostOverride) =>
             class="ms-4 me-2 text-medium-emphasis"
             aria-hidden="true"
           />
-          <StatusDot :status="enabledStatus(isActive(row))" />
-          <RowLink :to="to">
+          <RowLink
+            :enabled="isActive(row)"
+            :to="to"
+          >
             <span
               v-if="inherited(row, 'hostname')"
               class="text-medium-emphasis"

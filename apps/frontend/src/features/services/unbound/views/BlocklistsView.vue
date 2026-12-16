@@ -4,11 +4,9 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import { enabledStatus } from '../../status'
 import BlocklistTester from '../components/BlocklistTester.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundBlocklistsStore } from '../stores/blocklists'
@@ -50,6 +48,7 @@ onMounted(async () => {
         :caption="$t('services.unbound.blocklists.caption')"
         :rows="list.rows"
         :row-key="(row) => row.id"
+        :row-enabled="(row) => row.enabled"
         :to="(row) => editPath(servicesPaths.unboundBlocklists, row.id)"
         :loading="list.loading"
       >
@@ -60,10 +59,11 @@ onMounted(async () => {
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{
-              row.description || $t('services.unbound.blocklists.untitled')
-            }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || $t('services.unbound.blocklists.untitled') }}</RowLink
+            >
           </th>
           <td>{{ row.types || '–' }}</td>
           <td>

@@ -1,17 +1,24 @@
 <script setup lang="ts" generic="T extends object">
-import { computed } from 'vue'
+import { computed, mergeProps } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useDefaults } from 'vuetify'
-import { VDataTable, VDataTableServer } from 'vuetify/components'
+import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/components'
 import type { TableOptions } from '@/lib/api'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import type { DataColumn } from './useColumns'
+import type { GroupHeaderScope, RowGroup } from './rowGroup'
+import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
 
 /**
  * A list as a Vuetify data table, sorted and paged. With `itemsLength`, the
  * firewall pages and sorts it (`v-data-table-server`): `items` is one page,
- * and `update:options` asks for the next. Without, `items` is the whole list.
+ * and `update:options` asks for the next. Without, `items` is the whole list;
+ * `virtual` shows it all, unpaged (`v-data-table-virtual`), for short lists.
+ * `groupBy` groups the rows, all open at first, each under its head: the row
+ * `groupHead` picks, drawn with the cells of any other row as the group's
+ * header row, with the toggle that opens and closes it. The other rows' names
+ * are indented under it. A group with no rows but its head shows `group-empty`.
  * Appearance comes from the `DataTable` defaults (`plugins/vuetify.ts`); this
  * holds the behaviour every list shares: row navigation, the open row,
  * choosing rows, the row header, loading and "no matches".
@@ -33,11 +40,26 @@ const props = defineProps<{
   /** Whether a row is the open record; by default its key is the route's `id`. */
   isCurrent?: (row: T) => boolean
   rowClass?: (row: T) => string | Record<string, boolean>
+  /** Rows that can be on or off: an off row is faded (its `RowLink` takes `enabled` too). */
+  rowEnabled?: (row: T) => boolean
+  /** More attributes and handlers for a row's `<tr>` (e.g. `useRowCard().rowAttrs`). */
+  rowAttrs?: (row: T) => Record<string, unknown>
   loading?: boolean
   /** Rows can be chosen, each with a checkbox, and a click on a row chooses it. */
   selecting?: boolean
   /** `itemsLength` only says whether there is a next page: the footer leaves the total out. */
   openTotal?: boolean
+  /** The whole list, unpaged: no footer. Not with `itemsLength`. */
+  virtual?: boolean
+  /**
+   * The field the rows are grouped by. The groups are in its order, so for
+   * another order group by a field that sorts so (e.g. the head's index).
+   */
+  groupBy?: keyof T & string
+  /** Whether a row is its group's head. A group without one is headed by its value. */
+  groupHead?: (row: T) => boolean
+  /** Names a group's toggle for screen readers: by default, after the head's row header. */
+  groupLabel?: (head: T | undefined, value: unknown) => string
 }>()
 /** The chosen rows' keys (`itemValue`), while `selecting`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
@@ -47,6 +69,8 @@ type CellScope = { item: T; value: unknown; index: number; to: RouteLocationRaw 
 defineSlots<{
   /** A column's cells, by its key, for cells with markup: plain text needs none. */
   [cell: `item.${string}`]: (props: CellScope) => unknown
+  /** Under a group with no rows but its head, while open. */
+  'group-empty'?: (props: { head: T | undefined }) => unknown
 }>()
 
 useDefaults()
@@ -61,19 +85,106 @@ const clickable = (row: T) =>
   props.selecting || props.onRowClick !== undefined || props.to?.(row) !== undefined
 const navigates = computed(() => props.selecting || props.onRowClick || props.to)
 
-/** Vuetify draws every cell as `<td>`: the row's name is a row header to screen readers. */
-const columns = computed(() =>
-  props.headers.map((header) =>
+/**
+ * Vuetify draws every cell as `<td>`: the row's name is a row header to screen
+ * readers. Grouped, the group toggle's column comes first; ours, as Vuetify's
+ * own is titled "Group", in English.
+ */
+const columns = computed(() => [
+  // Its toggle snug against the row's name: no padding after it.
+  ...(props.groupBy
+    ? [
+        {
+          key: 'data-table-group',
+          title: '',
+          sortable: false,
+          width: 0,
+          headerProps: { class: 'pe-0' },
+          cellProps: { class: 'pe-0' },
+        },
+      ]
+    : []),
+  ...props.headers.map((header) =>
     header.rowHeader
       ? { ...header, cellProps: { ...(header.cellProps as object), role: 'rowheader' } }
       : header
-  )
+  ),
+])
+
+const table = computed(() =>
+  props.itemsLength !== undefined
+    ? VDataTableServer
+    : props.virtual
+      ? VDataTableVirtual
+      : VDataTable
+)
+/** What only the paged tables take. */
+const paging = computed(() =>
+  props.virtual && props.itemsLength === undefined
+    ? {}
+    : {
+        itemsLength: props.itemsLength,
+        pageText: props.openTotal ? '$vuetify.dataFooter.pageTextOpen' : undefined,
+      }
+)
+const grouping = computed(() =>
+  props.groupBy ? { groupBy: [{ key: props.groupBy, order: 'asc' as const }], openAll: true } : {}
 )
 
-const rowProps = ({ item }: { item: T }) => ({
-  class: [{ clickable: clickable(item), 'row-current': current(item) }, props.rowClass?.(item)],
-  'aria-current': current(item) ? 'true' : undefined,
-})
+const isHead = (row: T) => props.groupBy !== undefined && props.groupHead?.(row) === true
+/** A row's attributes: those of its `<tr>`, and of its group's header row if it heads one. */
+const rowAttrsOf = (item: T) =>
+  mergeProps(
+    {
+      class: [
+        {
+          clickable: clickable(item),
+          'row-current': current(item),
+          'is-faded': props.rowEnabled?.(item) === false,
+        },
+        props.rowClass?.(item),
+      ],
+      'aria-current': current(item) ? 'true' : undefined,
+    },
+    props.rowAttrs?.(item) ?? {}
+  )
+/** A head's own row is hidden: it is its group's header row. */
+const rowProps = ({ item }: { item: T }) =>
+  isHead(item) ? mergeProps(rowAttrsOf(item), { class: 'd-none' }) : rowAttrsOf(item)
+
+/** A group's head, and its other rows. */
+const headOf = (group: RowGroup<T>) => group.items.find(({ raw }) => isHead(raw))?.raw
+const restOf = (group: RowGroup<T>) => group.items.filter(({ raw }) => !isHead(raw))
+
+const header = (key: string | null) => props.headers.find((column) => column.key === key)
+/** A head's cell as Vuetify would show it: the column's `value`, or the field. */
+function valueOf(row: T, column: DataColumn<T>): unknown {
+  const { value } = column
+  if (typeof value === 'function') return (value as (row: T) => unknown)(row)
+  return (row as Record<string, unknown>)[typeof value === 'string' ? value : column.key]
+}
+function cellPropsOf(row: T, column: DataColumn<T>) {
+  const cellProps = column.cellProps as unknown
+  return typeof cellProps === 'function'
+    ? (cellProps as (scope: object) => object)({ item: row, column, value: valueOf(row, column) })
+    : (cellProps as object | undefined)
+}
+
+function toggleLabel(group: RowGroup<T>) {
+  const head = headOf(group)
+  if (props.groupLabel) return props.groupLabel(head, group.value)
+  const name = props.headers.find((column) => column.rowHeader)
+  return String(head && name ? valueOf(head, name) : group.value)
+}
+
+/** A click on a head's header row, as on any row: but its toggle's. */
+function onHeadClick(event: Event, group: RowGroup<T>) {
+  const head = headOf(group)
+  if (!head || !isRowClick(event)) return
+  if (props.onRowClick) return props.onRowClick(head)
+  const target = props.to?.(head)
+  if (target !== undefined) void router.push(target)
+}
 
 function onClick(
   event: Event,
@@ -97,17 +208,17 @@ const cellSlots = (slots: Record<string, unknown>) =>
 
 <template>
   <component
-    :is="itemsLength === undefined ? VDataTable : VDataTableServer"
+    :is="table"
     v-model="selected"
     class="data-table"
+    :class="{ 'data-table--grouped': groupBy }"
+    v-bind="{ ...paging, ...grouping }"
     :headers="columns"
     :items="items"
     :item-value="itemValue"
-    :items-length="itemsLength"
     :loading="loading"
     :aria-busy="loading || undefined"
     :show-select="selecting"
-    :page-text="openTotal ? '$vuetify.dataFooter.pageTextOpen' : undefined"
     :row-props="rowProps"
     v-on="navigates ? { 'click:row': onClick } : {}"
     @update:options="emit('update:options', $event)"
@@ -129,6 +240,91 @@ const cellSlots = (slots: Record<string, unknown>) =>
         v-bind="{ ...scope, to: to?.(scope.item) }"
       />
     </template>
+    <template
+      v-if="groupBy"
+      #group-header="scope"
+    >
+      <template
+        v-for="{ item: group, columns: shown, isGroupOpen, toggleGroup } in [
+          scope as unknown as GroupHeaderScope<T>,
+        ]"
+        :key="group.id"
+      >
+        <tr
+          v-bind="headOf(group) ? rowAttrsOf(headOf(group)!) : {}"
+          class="v-data-table-group-header-row group-head"
+          @click="onHeadClick($event, group)"
+        >
+          <template
+            v-for="column in shown"
+            :key="column.key ?? ''"
+          >
+            <td
+              v-if="column.key === 'data-table-group'"
+              class="pe-0"
+            >
+              <v-btn
+                :icon="isGroupOpen(group) ? mdiChevronDown : mdiChevronRight"
+                variant="text"
+                size="small"
+                :aria-expanded="isGroupOpen(group) ? 'true' : 'false'"
+                :aria-label="toggleLabel(group)"
+                @click="toggleGroup(group)"
+              />
+            </td>
+            <template v-else-if="header(column.key)">
+              <th
+                v-if="header(column.key)!.rowHeader"
+                scope="row"
+                v-bind="headOf(group) ? cellPropsOf(headOf(group)!, header(column.key)!) : {}"
+              >
+                <slot
+                  v-if="headOf(group) && $slots[`item.${column.key}`]"
+                  :name="`item.${column.key}` as `item.${string}`"
+                  :item="headOf(group)!"
+                  :value="valueOf(headOf(group)!, header(column.key)!)"
+                  :index="-1"
+                  :to="to?.(headOf(group)!)"
+                />
+                <template v-else-if="headOf(group)">{{
+                  valueOf(headOf(group)!, header(column.key)!)
+                }}</template>
+                <template v-else>{{ group.value }}</template>
+              </th>
+              <td
+                v-else
+                v-bind="headOf(group) ? cellPropsOf(headOf(group)!, header(column.key)!) : {}"
+              >
+                <template v-if="headOf(group)">
+                  <slot
+                    v-if="$slots[`item.${column.key}`]"
+                    :name="`item.${column.key}` as `item.${string}`"
+                    :item="headOf(group)!"
+                    :value="valueOf(headOf(group)!, header(column.key)!)"
+                    :index="-1"
+                    :to="to?.(headOf(group)!)"
+                  />
+                  <template v-else>{{ valueOf(headOf(group)!, header(column.key)!) }}</template>
+                </template>
+              </td>
+            </template>
+            <td v-else />
+          </template>
+        </tr>
+        <tr v-if="$slots['group-empty'] && isGroupOpen(group) && restOf(group).length === 0">
+          <td class="pe-0" />
+          <td
+            :colspan="shown.length - 1"
+            class="group-empty"
+          >
+            <slot
+              name="group-empty"
+              :head="headOf(group)"
+            />
+          </td>
+        </tr>
+      </template>
+    </template>
     <!-- Only before the first rows: with rows, Vuetify keeps them under its progress line. -->
     <template
       v-if="items.length === 0"
@@ -144,6 +340,15 @@ const cellSlots = (slots: Record<string, unknown>) =>
 </template>
 
 <style scoped>
+/* Grouped: the column after the group toggle starts right after it, and the
+   rows' names are indented under their head's. */
+.data-table--grouped :deep(tr > :nth-child(2)) {
+  padding-inline-start: 0;
+}
+.data-table--grouped :deep(tbody tr:not(.group-head) > [role='rowheader']),
+.data-table--grouped :deep(tbody td.group-empty) {
+  padding-inline-start: 1.5rem;
+}
 .data-table.v-data-table--loading :deep(tbody) {
   opacity: 0.6;
 }

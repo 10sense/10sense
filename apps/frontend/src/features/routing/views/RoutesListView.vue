@@ -11,13 +11,10 @@ import SelectItem from '@/features/app/components/selection/SelectItem.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import type { RowStatus } from '@/features/app/components/table/status'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatList } from '@/lib/format'
-import { msg } from '@shared/i18n/message'
 import type { Option } from '@shared/zod/common.dto'
 import RoutingPage from '../components/RoutingPage.vue'
 import { routingPaths } from '../paths'
@@ -51,10 +48,6 @@ const familyOptions = computed<Option[]>(() => [
   },
 ])
 
-const status = (r: StaticRoute): RowStatus =>
-  r.disabled
-    ? { severity: 'secondary', label: msg('routing.routes.status.disabled') }
-    : { severity: 'success', label: msg('routing.routes.status.enabled') }
 const detailPath = (r: StaticRoute) => `${routingPaths.staticRoutes}/edit/${r.id}`
 
 const managing = computed(() => store.selection.managing)
@@ -136,7 +129,7 @@ async function removeSelected() {
           :row-key="(r) => r.id"
           :to="managing ? undefined : detailPath"
           :on-row-click="managing ? (r) => toggle(r.id) : undefined"
-          :row-class="(r) => ({ 'is-faded': r.disabled })"
+          :row-enabled="(r) => !r.disabled"
           :loading="store.list.loading"
           :empty-text="store.filtersActive ? $t('services.common.no_matches') : undefined"
         >
@@ -163,15 +156,15 @@ async function removeSelected() {
               scope="row"
               class="text-no-wrap"
             >
-              <StatusDot :status="status(row)" />
               <label
                 v-if="managing"
                 :for="checkboxId(row.id)"
                 class="mb-0"
               >
-                {{ row.network }}
+                <RowLink :enabled="!row.disabled">{{ row.network }}</RowLink>
               </label>
               <RowLink
+                :enabled="!row.disabled"
                 v-else
                 :to="to"
               >

@@ -3,12 +3,10 @@ import { onMounted } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import { msg } from '@shared/i18n/message'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
-import { useInstancesStore, type Instance } from '../stores/instances'
+import { useInstancesStore } from '../stores/instances'
 import { useOpenvpnServiceStore } from '../stores/service'
 
 /** OpenVPN servers and clients. */
@@ -16,11 +14,6 @@ const { list } = useInstancesStore()
 const service = useOpenvpnServiceStore()
 
 onMounted(() => void list.load())
-
-const status = (instance: Instance) =>
-  instance.enabled
-    ? { severity: 'success' as const, label: msg('vpn.record_list.status.enabled') }
-    : { severity: 'secondary' as const, label: msg('vpn.record_list.status.disabled') }
 </script>
 
 <template>
@@ -36,6 +29,7 @@ const status = (instance: Instance) =>
         :caption="$t('vpn.openvpn_instance.caption', { title: $t('vpn.openvpn.title') })"
         :rows="list.rows"
         :row-key="(instance) => instance.id"
+        :row-enabled="(instance) => instance.enabled"
         :to="(instance) => editPath(vpnPaths.openvpnInstances, instance.id)"
         :loading="list.loading"
       >
@@ -50,8 +44,11 @@ const status = (instance: Instance) =>
             scope="row"
             class="text-no-wrap"
           >
-            <StatusDot :status="status(row)" />
-            <RowLink :to="to">{{ row.description || row.id }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.id }}</RowLink
+            >
           </th>
           <td>{{ row.roleLabel }}</td>
           <td>{{ row.proto }}</td>

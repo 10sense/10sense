@@ -105,3 +105,76 @@ describe('DataTable', () => {
     expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
   })
 })
+
+describe('DataTable, grouped', () => {
+  type Line = { id: string; group: number; head: boolean; name: string; port: string }
+  const lines: Line[] = [
+    { id: 'a', group: 0, head: true, name: 'alpha', port: '1' },
+    { id: 'a1', group: 0, head: false, name: 'alpha-peer', port: '11' },
+    { id: 'b', group: 1, head: true, name: 'beta', port: '2' },
+  ]
+  const columns: DataColumn<Line>[] = [
+    { key: 'name', title: 'Name', rowHeader: true },
+    { key: 'port', title: 'Port', value: (line) => `:${line.port}` },
+  ]
+
+  async function mountGrouped() {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
+    })
+    await router.push('/lines')
+    const wrapper = mount(DataTable<Line>, {
+      props: {
+        headers: columns,
+        items: lines,
+        itemValue: 'id',
+        caption: 'Lines',
+        to: (line: Line) => `/lines/${line.id}`,
+        groupBy: 'group',
+        groupHead: (line: Line) => line.head,
+        groupLabel: (head: Line | undefined) => `Under ${head?.name}`,
+        virtual: true,
+      },
+      slots: {
+        'item.name': ({ item }: { item: Line }) => h('b', item.name),
+        'group-empty': () => 'Nothing under it',
+      },
+      global: { plugins: [router] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return { wrapper, router }
+  }
+  const visible = (wrapper: Awaited<ReturnType<typeof mountGrouped>>['wrapper']) =>
+    wrapper.findAll('tbody tr').filter((tr) => !tr.classes('d-none'))
+
+  it('draws each head as its group’s row, with the cells of any row, and hides its own row', async () => {
+    const { wrapper } = await mountGrouped()
+    const heads = wrapper.findAll('tr.group-head')
+    expect(heads.map((tr) => tr.get('th[scope="row"]').text())).toEqual(['alpha', 'beta'])
+    // The caller's cell slot, and the column's value.
+    expect(heads[0]!.get('th b').text()).toBe('alpha')
+    expect(heads[0]!.findAll('td').at(-1)!.text()).toBe(':1')
+    // Not the group rows, nor the virtual table's spacers.
+    const rows = visible(wrapper).filter((tr) => !tr.classes('group-head') && tr.text() !== '')
+    expect(rows.map((tr) => tr.text())).toEqual(['alpha-peer:11', 'Nothing under it'])
+  })
+
+  it('opens every group at first, and its toggle closes it', async () => {
+    const { wrapper } = await mountGrouped()
+    const toggle = wrapper.get('tr.group-head button')
+    expect(toggle.attributes('aria-label')).toBe('Under alpha')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    await toggle.trigger('click')
+    expect(wrapper.get('tr.group-head button').attributes('aria-expanded')).toBe('false')
+    expect(wrapper.text()).not.toContain('alpha-peer')
+  })
+
+  it('opens the head’s record on a click on its group’s row, and marks it current', async () => {
+    const { wrapper, router } = await mountGrouped()
+    await wrapper.findAll('tr.group-head')[1]!.get('td:last-child').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/lines/b')
+  })
+})

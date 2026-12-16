@@ -6,13 +6,11 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import { enabledStatus } from '../../status'
 import UnboundGate from '../components/UnboundGate.vue'
 import { defaultAclFields } from '../fields'
 import { useUnboundAclsStore } from '../stores/acls'
@@ -76,6 +74,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
         :caption="$t('services.unbound.acls.caption')"
         :rows="list.rows"
         :row-key="(row) => row.id"
+        :row-enabled="(row) => row.enabled"
         :to="(row) => editPath(servicesPaths.unboundAcls, row.id)"
         :loading="list.loading"
       >
@@ -87,8 +86,11 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.name }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.name }}</RowLink
+            >
           </th>
           <td>{{ row.action }}</td>
           <td>{{ formatList(row.networks) || '–' }}</td>

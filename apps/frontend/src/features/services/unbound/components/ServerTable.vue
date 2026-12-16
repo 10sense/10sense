@@ -3,10 +3,8 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import type { ListSlice } from '@/store/slices'
 import { createPath, editPath } from '../../paths'
-import { enabledStatus } from '../../status'
 import type { Server } from '../stores/servers'
 
 /**
@@ -31,6 +29,7 @@ defineSlots<{
       :caption="$t('services.unbound.servers.caption')"
       :rows="list.rows"
       :row-key="(row) => row.id"
+      :row-enabled="(row) => row.enabled"
       :to="(row) => editPath(path, row.id)"
       :loading="list.loading"
     >
@@ -42,8 +41,11 @@ defineSlots<{
       </template>
       <template #row="{ row, to }">
         <th scope="row">
-          <StatusDot :status="enabledStatus(row.enabled)" />
-          <RowLink :to="to">{{ row.server }}</RowLink>
+          <RowLink
+            :enabled="row.enabled"
+            :to="to"
+            >{{ row.server }}</RowLink
+          >
           <v-status-chip
             v-if="row.tls"
             color="info"

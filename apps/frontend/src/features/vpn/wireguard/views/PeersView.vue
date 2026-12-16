@@ -5,10 +5,8 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowCard from '@/features/app/components/table/RowCard.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
-import { msg } from '@shared/i18n/message'
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
@@ -26,11 +24,6 @@ const generator = usePeerGeneratorStore()
 
 onMounted(() => void list.load())
 onUnmounted(() => generator.closeGenerator())
-
-const status = (peer: Peer) =>
-  peer.enabled
-    ? { severity: 'success' as const, label: msg('vpn.record_list.status.enabled') }
-    : { severity: 'secondary' as const, label: msg('vpn.record_list.status.disabled') }
 
 /** The details of a peer, in its row card. */
 const details = (peer: Peer): [string, string[]][] => [
@@ -68,6 +61,7 @@ const card = useRowCard(
         :caption="$t('vpn.wireguard_peer.caption', { title: $t('vpn.wireguard.title') })"
         :rows="list.rows"
         :row-key="(peer) => peer.id"
+        :row-enabled="(peer) => peer.enabled"
         :to="(peer) => editPath(vpnPaths.wireguardPeers, peer.id)"
         :row-attrs="card.rowAttrs"
         :loading="list.loading"
@@ -82,8 +76,8 @@ const card = useRowCard(
             scope="row"
             class="text-no-wrap"
           >
-            <StatusDot :status="status(row)" />
             <RowLink
+              :enabled="row.enabled"
               :to="to"
               :aria-describedby="card.describedBy(row)"
             >

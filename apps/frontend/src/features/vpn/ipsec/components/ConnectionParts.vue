@@ -3,11 +3,9 @@ import { watch } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { useMessage } from '@/lib/useMessage'
-import { enabledStatus } from '../../enabledStatus'
 import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
@@ -44,6 +42,7 @@ watch(
         :caption="$t('vpn.ipsec_local.caption', { title: $t('vpn.ipsec.title') })"
         :rows="locals.list.rows"
         :row-key="(round) => round.id"
+        :row-enabled="(round) => round.enabled"
         :to="(round) => connectionPartPath(connection, 'local', round.id)"
         :is-current="() => false"
         :loading="locals.list.loading"
@@ -58,8 +57,11 @@ watch(
             scope="row"
             class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.auth }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.auth }}</RowLink
+            >
           </th>
           <td>{{ row.round }}</td>
           <td>{{ row.auth }}</td>
@@ -88,6 +90,7 @@ watch(
         :caption="$t('vpn.ipsec_remote.caption', { title: $t('vpn.ipsec.title') })"
         :rows="remotes.list.rows"
         :row-key="(round) => round.id"
+        :row-enabled="(round) => round.enabled"
         :to="(round) => connectionPartPath(connection, 'remote', round.id)"
         :is-current="() => false"
         :loading="remotes.list.loading"
@@ -102,8 +105,11 @@ watch(
             scope="row"
             class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.auth }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.auth }}</RowLink
+            >
           </th>
           <td>{{ row.round }}</td>
           <td>{{ row.auth }}</td>
@@ -132,6 +138,7 @@ watch(
         :caption="$t('vpn.ipsec_child.caption', { title: $t('vpn.ipsec.title') })"
         :rows="children.list.rows"
         :row-key="(child) => child.id"
+        :row-enabled="(child) => child.enabled"
         :to="(child) => connectionPartPath(connection, 'child', child.id)"
         :is-current="() => false"
         :loading="children.list.loading"
@@ -146,8 +153,11 @@ watch(
             scope="row"
             class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.id }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.id }}</RowLink
+            >
           </th>
           <td>{{ row.localTs }}</td>
           <td>{{ row.remoteTs }}</td>

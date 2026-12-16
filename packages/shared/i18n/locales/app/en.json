@@ -186,6 +186,7 @@
       "title": "System Status"
     },
     "table": {
+      "disabled": "Disabled",
       "no_description": "(no description)",
       "no_matches": "Nothing matches the search or the filters."
     },
@@ -10669,6 +10670,7 @@
         "logs": "Logs · WireGuard",
         "peers": "Peers · WireGuard"
       },
+      "peers_of": "Peers of {name}",
       "tabs": {
         "instances": "Instances",
         "logs": "Logs",

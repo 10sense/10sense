@@ -23,6 +23,8 @@ const props = defineProps<{
   isCurrent?: (row: T) => boolean
   /** Classes for a row's `<tr>`. */
   rowClass?: (row: T) => string | Record<string, boolean>
+  /** Rows that can be on or off: an off row is faded (its `RowLink` takes `enabled` too). */
+  rowEnabled?: (row: T) => boolean
   /** Attributes and event handlers for a row's `<tr>`. */
   rowAttrs?: (row: T) => Record<string, unknown>
   loading?: boolean
@@ -116,7 +118,14 @@ function handleClick(row: T, event: Event) {
           v-for="row in rows"
           :key="rowKey(row)"
           v-bind="rowAttrs?.(row)"
-          :class="[{ clickable: clickable(row), 'row-current': current(row) }, rowClass?.(row)]"
+          :class="[
+            {
+              clickable: clickable(row),
+              'row-current': current(row),
+              'is-faded': rowEnabled?.(row) === false,
+            },
+            rowClass?.(row),
+          ]"
           :aria-current="current(row) ? 'true' : undefined"
           @click="handleClick(row, $event)"
         >

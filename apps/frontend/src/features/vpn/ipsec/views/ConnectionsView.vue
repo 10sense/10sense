@@ -3,11 +3,9 @@ import { onMounted } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
-import { enabledStatus } from '../../enabledStatus'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useIpsecServiceStore } from '../stores/service'
 import { useConnectionsStore } from '../stores/connections'
@@ -39,6 +37,7 @@ onMounted(() => void list.load())
         :caption="$t('vpn.ipsec_connection.caption', { title: $t('vpn.ipsec.title') })"
         :rows="list.rows"
         :row-key="(connection) => connection.id"
+        :row-enabled="(connection) => connection.enabled"
         :to="(connection) => editPath(vpnPaths.ipsecConnections, connection.id)"
         :loading="list.loading"
       >
@@ -53,8 +52,11 @@ onMounted(() => void list.load())
             scope="row"
             class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.id }}</RowLink>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.id }}</RowLink
+            >
           </th>
           <td>{{ row.localAddrs }}</td>
           <td>{{ row.remoteAddrs }}</td>
