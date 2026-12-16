@@ -60,7 +60,7 @@ watch(
 </script>
 
 <template>
-  <div class="h-100 d-flex flex-column align-center justify-center ga-4">
+  <div class="power-page d-flex flex-column align-center justify-center ga-4">
     <h1 class="d-sr-only">{{ $t('app.sections.power.label') }}</h1>
     <v-btn
       color="error"
@@ -133,6 +133,10 @@ watch(
 </template>
 
 <style scoped>
+/* The height of the view: below the top bar, less the content's padding (2rem). */
+.power-page {
+  min-height: calc(100vh - var(--v-layout-top, 0px) - 2rem);
+}
 .power-button {
   width: 16rem;
   padding-block: 1rem;

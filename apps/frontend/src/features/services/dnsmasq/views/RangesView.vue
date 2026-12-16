@@ -72,7 +72,7 @@ useNetworkInterfaceColors(
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
           </th>
           <td>
             <InterfaceBadge

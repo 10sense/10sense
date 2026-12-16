@@ -186,6 +186,7 @@
       "title": "System Status"
     },
     "table": {
+      "no_description": "(no description)",
       "no_matches": "Nothing matches the search or the filters."
     },
     "text_filter": {

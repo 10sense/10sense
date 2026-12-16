@@ -37,6 +37,8 @@ const bottom = sections.filter((s) => s.position === 'bottom')
 <style scoped>
 .nav-rail {
   width: var(--shell-rail-w);
+  /* The drawer's height: the bottom group sits at the bottom. */
+  height: 100%;
   flex-shrink: 0;
   background: rgb(var(--v-theme-surface-light));
 }

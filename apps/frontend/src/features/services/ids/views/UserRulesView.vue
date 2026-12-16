@@ -59,7 +59,7 @@ onMounted(() => void list.load())
             />
           </td>
           <th scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
           </th>
           <td>{{ row.action }}</td>
           <td>{{ row.source || $t('services.intrusion_detection.user_rules.any') }}</td>

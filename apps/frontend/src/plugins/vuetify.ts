@@ -34,7 +34,20 @@ export const vuetifyOptions = (): VuetifyOptions => ({
   display: { mobileBreakpoint: 0 },
   locale: { adapter: createI18nextAdapter() },
   icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
-  theme: { defaultTheme: 'light' },
+  theme: {
+    defaultTheme: 'light',
+    // WCAG AA (4.5:1) for state colours as text, also on their own tonal tint, and
+    // for the text on them. Vuetify's light warning, success and info are too pale
+    // for text, and it puts white (by APCA) on the dark theme's light colours.
+    themes: {
+      light: { colors: { warning: '#A35200', success: '#1B5E20', info: '#0565A8' } },
+      dark: {
+        colors: Object.fromEntries(
+          ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
+        ),
+      },
+    },
+  },
   aliases: {
     VListEmpty: VEmptyState,
     VNoMatches: VEmptyState,

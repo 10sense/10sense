@@ -15,6 +15,21 @@ function parse(text: string) {
   return year && month && day ? new Date(year, month - 1, day) : null
 }
 
+/**
+ * The calendar's menu hangs on the field's wrapper, which would get its popup
+ * attributes: not allowed on a div without a role. The input says that it
+ * has a popup (`aria-haspopup`; a textbox may not have `aria-expanded`, and
+ * Vuetify puts a `role` on the wrapper, not on the input).
+ */
+const noPopupAttrs = {
+  activatorProps: {
+    'aria-haspopup': undefined,
+    'aria-expanded': undefined,
+    'aria-controls': undefined,
+    'aria-owns': undefined,
+  },
+}
+
 const date = computed({
   get: () => parse(model.value),
   set: (value: Date | null) => {
@@ -28,6 +43,8 @@ const date = computed({
     <v-date-input
       :id="id"
       v-model="date"
+      :menu-props="noPopupAttrs"
+      aria-haspopup="dialog"
       :min="min"
       :max="max"
       input-format="yyyy-mm-dd"

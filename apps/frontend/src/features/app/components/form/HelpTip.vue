@@ -8,6 +8,9 @@ import { mdiInformationVariant } from '@mdi/js'
  * focus or tap; closing waits, so the pointer can move into it. The text also
  * stays in the DOM, hidden, under `id`, so the field can point to it with
  * aria-describedby.
+ *
+ * Vuetify keeps the closed tooltip in the page, as an empty role="tooltip";
+ * it is hidden from screen readers until it opens.
  */
 defineOptions({ inheritAttrs: false })
 defineProps<{
@@ -40,6 +43,7 @@ function onEscape(event: KeyboardEvent) {
     :close-delay="150"
     max-width="320"
     content-class="help-popover"
+    :aria-hidden="open ? undefined : 'true'"
   >
     <template #activator="{ props: activator }">
       <v-btn

@@ -170,7 +170,6 @@ const reinstallConfirm = computed(() => {
             <dd class="mb-2 text-break">
               {{ pkg.name }}
               <span
-                v-tooltip:top="lockHint"
                 class="lock-state ms-1"
                 :class="{ 'text-medium-emphasis': !pkg.locked }"
                 role="img"
@@ -179,6 +178,14 @@ const reinstallConfirm = computed(() => {
               >
                 <v-icon
                   :icon="pkg.locked ? mdiLock : mdiLockOpenVariant"
+                  aria-hidden="true"
+                />
+                <!-- For the eye: the icon is named by the hint. -->
+                <v-tooltip
+                  activator="parent"
+                  location="top"
+                  :text="lockHint"
+                  :activator-props="{ 'aria-describedby': undefined }"
                   aria-hidden="true"
                 />
               </span>

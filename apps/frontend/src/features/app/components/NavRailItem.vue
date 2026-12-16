@@ -7,7 +7,6 @@ defineProps<{ section: Section; active: boolean }>()
 <template>
   <li>
     <RouterLink
-      v-tooltip:end="$t(sectionKey(section.id, 'label'))"
       :to="`/${section.id}`"
       class="rail-link"
       :class="{ active }"
@@ -18,6 +17,16 @@ defineProps<{ section: Section; active: boolean }>()
         aria-hidden="true"
       />
       <span class="d-sr-only">{{ $t(sectionKey(section.id, 'label')) }}</span>
+      <!-- For the eye only: the link has its name, which the tooltip would repeat as
+           a description. The directive form leaves an empty role="tooltip" in the
+           page for every link, all with one id. -->
+      <v-tooltip
+        activator="parent"
+        location="end"
+        :text="$t(sectionKey(section.id, 'label'))"
+        :activator-props="{ 'aria-describedby': undefined }"
+        aria-hidden="true"
+      />
     </RouterLink>
   </li>
 </template>

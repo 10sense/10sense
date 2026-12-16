@@ -155,12 +155,7 @@ const idPrefix = `log-${props.module}-${props.service}`
           {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
         </template>
         <template #item.severity="{ item: row }">
-          <v-chip
-            :color="color(row.severity)"
-            size="small"
-            variant="flat"
-            >{{ row.severity }}</v-chip
-          >
+          <v-status-chip :color="color(row.severity)">{{ row.severity }}</v-status-chip>
         </template>
       </DataTable>
       <p

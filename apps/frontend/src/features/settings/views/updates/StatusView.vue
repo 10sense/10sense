@@ -181,7 +181,7 @@ const releaseLabel = (release: FirmwareRelease) =>
 const releaseClass = (release: FirmwareRelease) => {
   if (isInstalled(release)) return 'font-weight-bold'
   return installedAt.value >= 0 && info.changelog.indexOf(release) > installedAt.value
-    ? 'opacity-50'
+    ? 'is-faded'
     : ''
 }
 

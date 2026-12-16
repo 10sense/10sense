@@ -139,7 +139,7 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
             />
           </td>
           <th scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
           </th>
           <td>
             <template v-if="row.updated">{{ formatDateTime(row.updated) }}</template>
