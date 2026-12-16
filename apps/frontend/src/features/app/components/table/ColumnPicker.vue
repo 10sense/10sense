@@ -16,10 +16,8 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
     :close-on-content-click="false"
   >
     <template #activator="{ props: activator }">
-      <v-btn
+      <v-icon-button
         v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
-        variant="outlined"
-        size="small"
         :icon="mdiFormatListBulleted"
         :aria-label="$t('common.columns')"
         :title="$t('common.columns')"

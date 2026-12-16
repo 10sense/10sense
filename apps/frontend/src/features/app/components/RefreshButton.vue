@@ -7,9 +7,7 @@ const emit = defineEmits<{ click: [] }>()
 </script>
 
 <template>
-  <v-btn
-    variant="outlined"
-    size="small"
+  <v-icon-button
     :disabled="disabled || loading"
     :aria-label="$t('common.refresh')"
     :title="$t('common.refresh')"

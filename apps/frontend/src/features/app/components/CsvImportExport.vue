@@ -30,9 +30,7 @@ async function read(event: Event) {
 </script>
 
 <template>
-  <v-btn
-    variant="outlined"
-    size="small"
+  <v-icon-button
     :disabled="importer.busy"
     :aria-label="$t('app.csv.import')"
     :title="$t('app.csv.import')"
@@ -47,9 +45,7 @@ async function read(event: Event) {
     :aria-label="$t('app.csv.import')"
     @change="read"
   />
-  <v-btn
-    variant="outlined"
-    size="small"
+  <v-icon-button
     :disabled="exporter.busy || noExport"
     :aria-label="$t('app.csv.export')"
     :title="$t('app.csv.export')"

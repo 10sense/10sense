@@ -1,5 +1,5 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
-import { VEmptyState } from 'vuetify/components'
+import { VBtn, VEmptyState } from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { createI18nextAdapter } from './vuetifyLocale'
 
@@ -35,7 +35,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
   locale: { adapter: createI18nextAdapter() },
   icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
   theme: { defaultTheme: 'light' },
-  aliases: { VListEmpty: VEmptyState, VNoMatches: VEmptyState },
+  aliases: { VListEmpty: VEmptyState, VNoMatches: VEmptyState, VIconButton: VBtn },
   defaults: {
     global: { density: 'compact' },
     // Tinted, not filled: alerts sit in the page as notes and messages.
@@ -43,6 +43,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.
     VCard: { variant: 'flat', border: true },
     VMenu: { VCard: { variant: 'elevated', border: false } },
+    // Tools beside fields (refresh, columns, CSV): tinted like a field and as tall as
+    // a compact one (40px); no density or size of an icon button comes to that.
+    VIconButton: { variant: 'tonal', rounded: true, height: 40, width: 40 },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table },
