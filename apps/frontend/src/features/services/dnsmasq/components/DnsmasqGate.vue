@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useDnsmasqSettingsStore } from '../stores/settings'
@@ -18,6 +17,8 @@ onMounted(() => {
     variant="warning"
   >
     {{ $t('services.dnsmasq.gate.disabled') }}
-    <BLink :to="servicesPaths.dnsmasqSettings">{{ $t('services.dnsmasq.gate.settings') }}</BLink>
+    <router-link :to="servicesPaths.dnsmasqSettings">{{
+      $t('services.dnsmasq.gate.settings')
+    }}</router-link>
   </Notice>
 </template>

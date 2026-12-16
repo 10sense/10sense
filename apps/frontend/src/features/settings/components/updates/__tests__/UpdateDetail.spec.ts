@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
@@ -47,14 +46,14 @@ async function open(status: unknown = updates) {
   await router.push(DRAWER)
   const pinia = createPinia()
   setActivePinia(pinia)
-  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router, createBootstrap()] } })
+  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router] } })
   await flushPromises()
   const job = useFirmwareJobStore()
   const start = vi.spyOn(job, 'start').mockResolvedValue(true)
   return { job, start }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
 const text = () => drawer().textContent?.replace(/\s+/g, ' ') ?? ''
 const button = (label: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
@@ -73,7 +72,7 @@ const tables = () =>
 describe('Updates / Status / update drawer', () => {
   it("sums up the update in its own words, not the firewall's", async () => {
     await open()
-    expect(drawer().querySelector('.offcanvas-title')?.textContent?.trim()).toBe('Firmware update')
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent?.trim()).toBe('Firmware update')
     expect(text()).toContain('An update to 26.7.8 is available.')
     expect(text()).toContain(
       '2 packages to update, 1 to install, 0 to remove. The total download size is 12.4 MiB.'
@@ -151,11 +150,10 @@ describe('Updates / Status / update drawer', () => {
     const name = [...drawer().querySelectorAll<HTMLButtonElement>('tbody th button')].find(
       (b) => b.textContent?.trim() === 'curl'
     )!
-    name.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     name.focus()
     await flushPromises()
     await vi.waitFor(() =>
-      expect(document.querySelector('.popover')?.textContent).toContain(
+      expect(document.querySelector('.package-details')?.textContent).toContain(
         'Command line tool and library'
       )
     )
@@ -239,7 +237,7 @@ describe('Updates / Status / update drawer', () => {
     const { useFirmwareStatusStore } = await import('../../../stores/updates/firmwareStatus')
     await useFirmwareStatusStore().load()
     await flushPromises()
-    expect(drawer().querySelector('.alert-danger')).toBeNull()
+    expect(drawer().querySelector('.v-alert.text-error')).toBeNull()
     expect(text()).not.toContain('Retry')
     expect(text()).toContain('An update to 26.7.8 is available.')
     expect(drawer().querySelector('pre')?.textContent).toContain('Starting web GUI...done.')
@@ -252,24 +250,24 @@ describe('Updates / Status / update drawer', () => {
     job.log = '***REBOOT***'
     await flushPromises()
     const reboot = () =>
-      [...document.querySelectorAll<HTMLElement>('.modal')].find((m) =>
-        m.querySelector('.boot-progress')
+      [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].find((m) =>
+        m.querySelector('.v-progress-linear')
       )
     await vi.waitFor(() => expect(reboot()).toBeDefined())
     const modal = reboot()!
     expect(modal.querySelector('[role="status"]')?.textContent?.trim()).toBe(
       'The firewall is rebooting. This can take several minutes.'
     )
-    expect(modal.querySelector('.progress-bar.progress-bar-animated')).not.toBeNull()
-    expect(modal.querySelector('.btn-close')).toBeNull()
+    expect(modal.querySelector('.v-progress-linear')).not.toBeNull()
+    expect(modal.querySelectorAll('button')).toHaveLength(0)
     // Said for screen readers only in the drawer: the modal shows it.
     const line = [...drawer().querySelectorAll('[role="status"]')].find((p) =>
       p.textContent?.includes('The firewall is rebooting')
     )!
-    expect(line.classList).toContain('visually-hidden')
+    expect(line.classList).toContain('d-sr-only')
     job.status = 'rebooted'
     await flushPromises()
-    await vi.waitFor(() => expect(reboot()?.classList.contains('show') ?? false).toBe(false))
+    await vi.waitFor(() => expect(reboot()?.checkVisibility() ?? false).toBe(false))
   })
 
   it('shows placeholders, not a spinner, while the result is read', async () => {
@@ -280,18 +278,18 @@ describe('Updates / Status / update drawer', () => {
         : Promise.resolve(answers[path as string] ?? { status: 'ready', log: '' })
     )
     await open()
-    expect(drawer().querySelectorAll('.placeholder').length).toBeGreaterThan(0)
-    expect(drawer().querySelector('.spinner-border')).toBeNull()
-    expect(drawer().querySelector('.visually-hidden[role="status"]')?.textContent).toBe('Loading…')
+    expect(drawer().querySelectorAll('.v-skeleton-loader').length).toBeGreaterThan(0)
+    expect(drawer().querySelector('.v-progress-circular')).toBeNull()
+    expect(drawer().querySelector('.d-sr-only[role="status"]')?.textContent).toBe('Loading…')
     answer(updates)
     await flushPromises()
-    expect(drawer().querySelector('.placeholder')).toBeNull()
+    expect(drawer().querySelector('.v-skeleton-loader')).toBeNull()
     expect(text()).toContain('An update to 26.7.8 is available.')
   })
 
   it('warns of the reboot below the changes, and puts the install button last', async () => {
     await open()
-    const warning = drawer().querySelector('.alert-warning')!
+    const warning = drawer().querySelector('.v-alert.text-warning')!
     expect(warning.textContent).toContain('This update requires a reboot.')
     const table = drawer().querySelector('table')!
     const install = button('Update to 26.7.8')!
@@ -319,7 +317,7 @@ describe('Updates / Status / update drawer', () => {
     await flushPromises()
     const install = button('Update to 26.7.8')!
     expect(install.disabled).toBe(true)
-    expect(install.querySelector('.spinner-border')).toBeNull()
+    expect(install.querySelector('.v-progress-circular')).toBeNull()
     expect(drawer().querySelector('.opacity-50')).toBeNull()
     const output = drawer().querySelector('pre')!
     expect(output.textContent).toContain('Fetching base-26.7.8-amd64.txz: done')
@@ -332,7 +330,7 @@ describe('Updates / Status / update drawer', () => {
     job.status = 'done'
     job.log = 'Your packages are up to date.'
     await flushPromises()
-    expect(drawer().querySelector('section.visually-hidden pre')).not.toBeNull()
+    expect(drawer().querySelector('section.d-sr-only pre')).not.toBeNull()
   })
 
   it('asks first when the update reboots the firewall', async () => {
@@ -375,7 +373,9 @@ describe('Updates / Status / update drawer', () => {
         { name: 'base', current_version: '26.7.7', new_version: '27.1', repository: 'OPNsense' },
       ],
     })
-    expect(drawer().querySelector('.offcanvas-title')?.textContent?.trim()).toBe('Firmware upgrade')
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent?.trim()).toBe(
+      'Firmware upgrade'
+    )
     expect(text()).toContain('An upgrade to 27.1 is available.')
     expect(text()).toContain('Upgrade instructions')
     expect(text()).toContain('Read the notes first.')

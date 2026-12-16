@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BButton, BSpinner, BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import { enabledStatus } from '../../status'
 import BlocklistTester from '../components/BlocklistTester.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundBlocklistsStore } from '../stores/blocklists'
@@ -51,42 +48,46 @@ onMounted(async () => {
         :caption="$t('services.unbound.blocklists.caption')"
         :rows="list.rows"
         :row-key="(row) => row.id"
+        :row-enabled="(row) => row.enabled"
         :to="(row) => editPath(servicesPaths.unboundBlocklists, row.id)"
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.unbound.blocklists.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.blocklists.columns.type') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.blocklists.columns.source_nets') }}</BTh>
+          <th scope="col">{{ $t('services.unbound.blocklists.columns.description') }}</th>
+          <th scope="col">{{ $t('services.unbound.blocklists.columns.type') }}</th>
+          <th scope="col">{{ $t('services.unbound.blocklists.columns.source_nets') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{
-              row.description || $t('services.unbound.blocklists.untitled')
-            }}</RowLink>
-          </BTh>
-          <BTd>{{ row.types || '–' }}</BTd>
-          <BTd>{{
-            row.sourceNets.length > 0
-              ? formatList(row.sourceNets)
-              : $t('services.unbound.blocklists.all_sources')
-          }}</BTd>
+          <th scope="row">
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || $t('services.unbound.blocklists.untitled') }}</RowLink
+            >
+          </th>
+          <td>{{ row.types || '–' }}</td>
+          <td>
+            {{
+              row.sourceNets.length > 0
+                ? formatList(row.sourceNets)
+                : $t('services.unbound.blocklists.all_sources')
+            }}
+          </td>
         </template>
       </ListTable>
       <template #actions>
-        <BButton
-          variant="outline-primary"
+        <v-btn
+          color="primary"
+          variant="outlined"
           :disabled="apply.applying || list.rows.length === 0"
           @click="apply.apply()"
         >
-          <BSpinner
+          <v-spinner
             v-if="apply.applying"
-            small
             class="me-2"
           />
           {{ $t('services.unbound.blocklists.update') }}
-        </BButton>
+        </v-btn>
       </template>
       <template #add>
         <AddButton :to="createPath(servicesPaths.unboundBlocklists)">

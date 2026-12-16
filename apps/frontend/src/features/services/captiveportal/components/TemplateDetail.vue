@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BButton, BFormFile } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailForm from '@/features/app/components/DetailForm.vue'
@@ -15,6 +12,7 @@ import { formatList } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
 import { useCaptivePortalZonesStore } from '../stores/zones'
+import { mdiDownload } from '@mdi/js'
 
 /**
  * A login page template: its name and zip file, as upstream's upload dialog,
@@ -94,7 +92,7 @@ async function remove() {
       :message="$t('services.captive_portal.templates.gone')"
     />
     <template v-else>
-      <section class="card card-body mb-3">
+      <section class="border rounded pa-4 mb-3">
         <TextField
           id="captive-portal-template-name"
           v-model="name"
@@ -106,22 +104,21 @@ async function remove() {
         <div class="mb-3">
           <label
             for="captive-portal-template-file"
-            class="form-label"
+            class="text-body-medium font-weight-medium d-block mb-1"
             >{{ $t('services.captive_portal.templates.fields.file.label')
             }}<RequiredMark
               v-if="!id"
               :filled="file !== null"
           /></label>
-          <BFormFile
+          <v-file-input
             id="captive-portal-template-file"
             v-model="file"
-            plain
             accept=".zip"
             aria-describedby="captive-portal-template-file-help"
           />
           <div
             id="captive-portal-template-file-help"
-            class="form-text"
+            class="text-body-small text-medium-emphasis mt-1"
           >
             {{
               id
@@ -134,14 +131,14 @@ async function remove() {
           v-if="id"
           class="mb-0"
         >
-          <dt class="small fw-normal text-body-secondary">
+          <dt class="text-body-small font-weight-regular text-medium-emphasis">
             {{ $t('services.captive_portal.templates.columns.used_by') }}
           </dt>
           <dd class="mb-0">
             <template v-if="usedBy.length">{{ formatList(usedBy) }}</template>
             <span
               v-else
-              class="text-body-tertiary"
+              class="text-disabled"
               >–</span
             >
           </dd>
@@ -151,32 +148,33 @@ async function remove() {
       <template v-if="template">
         <ActionError :action="store.download" />
         <div class="mb-3">
-          <BButton
-            variant="secondary"
+          <v-btn
+            variant="tonal"
             :disabled="store.download.busy"
             @click="store.download.run(template.fileid)"
           >
-            <FontAwesomeIcon
-              :icon="faDownload"
+            <v-icon
+              :icon="mdiDownload"
               class="me-2"
               aria-hidden="true"
             />
             {{ $t('services.captive_portal.templates.download') }}
-          </BButton>
+          </v-btn>
         </div>
 
         <DangerZoneSection aria-labelledby="captive-portal-template-danger">
           <h2
             id="captive-portal-template-danger"
-            class="fs-6 fw-semibold mb-3"
+            class="text-body-large font-weight-semibold mb-3"
           >
             {{ $t('services.common.danger_zone') }}
           </h2>
           <ActionError :action="store.removal" />
           <div>
             <ConfirmingButton
-              variant="danger"
-              size="sm"
+              color="error"
+              variant="flat"
+              size="small"
               :title="$t('services.captive_portal.templates.remove.title')"
               :message="$t('services.captive_portal.templates.remove.message')"
               :confirm-label="$t('services.captive_portal.templates.remove.label')"

@@ -4,7 +4,6 @@ import { vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { useRecordForm, type RecordForm } from '@/features/app/composables/useRecordForm'
 import { getJson, postJson } from '@/lib/api'
 import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
@@ -21,7 +20,7 @@ export const queryAll = <E extends Element>(selector: string) => [
 export const button = (label: string) =>
   queryAll<HTMLButtonElement>('button').find((b) => b.textContent?.trim() === label)
 
-export const title = () => query('.offcanvas-title')?.textContent
+export const title = () => query('[role="dialog"] h2')?.textContent
 
 export const cards = () =>
   queryAll('legend, section > h2').map((el) => el.textContent?.replace(/\s+/g, ' ').trim())
@@ -86,7 +85,7 @@ export async function mountOnForm(component: Component, issuer: unknown = {}) {
         return () => (form.draft ? h(component, { form }) : null)
       },
     }),
-    { attachTo: document.body, global: { plugins: [createPinia(), router, createBootstrap()] } }
+    { attachTo: document.body, global: { plugins: [createPinia(), router] } }
   )
   await flushPromises()
   return { wrapper, form }

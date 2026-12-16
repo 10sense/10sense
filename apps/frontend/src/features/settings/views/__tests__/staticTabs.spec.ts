@@ -4,7 +4,6 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import type { Component } from 'vue'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postJson } from '@/lib/api'
 import IdentityView from '../general/IdentityView.vue'
 import NetworkView from '../general/NetworkView.vue'
@@ -262,7 +261,7 @@ const router = createRouter({
 async function mountTab(view: Component) {
   const wrapper = mount(view, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return wrapper
@@ -272,8 +271,8 @@ async function mountTab(view: Component) {
 type Control = HTMLInputElement | HTMLFieldSetElement
 const kindOf = (control: Control): Kind => {
   if (control instanceof HTMLFieldSetElement) return 'multi'
-  // The interface selector is a multiple choice too, but a vue-multiselect like a select.
-  if (control.closest('.multiselect')?.querySelector('[aria-multiselectable=true]')) return 'multi'
+  // The interface selector is a multiple choice too, but an autocomplete like a select.
+  if (control.closest('.v-autocomplete--multiple')) return 'multi'
   if (isSelect(control)) return 'select'
   if (control.type === 'checkbox') return 'check'
   return control.type === 'password' ? 'password' : 'text'
@@ -287,12 +286,16 @@ const isAction = (button: Element) =>
 /** What a card shows, read through its labels. */
 const readCard = (card: Element): Required<Card> => ({
   title: textOf(card.querySelector('legend')) ?? '',
-  fields: [...card.querySelectorAll<Control>('input, fieldset')].map((control) => [
-    kindOf(control),
-    textOf(
-      control instanceof HTMLFieldSetElement ? control.querySelector('legend') : control.labels?.[0]
-    ) ?? '',
-  ]),
+  fields: [...card.querySelectorAll<Control>('input:not([type=hidden]), fieldset')].map(
+    (control) => [
+      kindOf(control),
+      textOf(
+        control instanceof HTMLFieldSetElement
+          ? control.querySelector('legend')
+          : control.labels?.[0]
+      ) ?? '',
+    ]
+  ),
   actions: [...card.querySelectorAll('button')].filter(isAction).map((b) => textOf(b) ?? ''),
 })
 
@@ -318,12 +321,12 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     const texts = inputs.filter((i) => i.element.type !== 'checkbox' && !isSelect(i.element))
     expect(texts.map((i) => i.element.value + i.element.placeholder).join('')).toBe('')
     expect(inputs.some((i) => i.element.checked)).toBe(false)
-    expect(wrapper.find('.multiselect__element').exists()).toBe(false)
+    expect(document.querySelector('.v-autocomplete__content [role=option]')).toBeNull()
   })
 
   it('says that there is no API, and describes every card and button with it', async () => {
     const wrapper = await mountTab(view)
-    const notice = wrapper.get('[role=status].alert')
+    const notice = wrapper.get('[role=note].v-alert')
     expect(notice.text()).toContain('OPNsense has no API for this page yet')
 
     const buttons = wrapper.findAll('button').filter((b) => isAction(b.element))
@@ -348,10 +351,8 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     const tips = wrapper.findAll('.help-tip')
     expect(tips.length > 0).toBe(!noHelp)
     for (const tip of tips) {
-      const row = tip.element.closest('.mb-3')!
+      const row = tip.element.closest('.mb-3, fieldset')!
       const field = row.matches('fieldset') ? row : row.querySelector('input, select')!
-      // The interface selector does not carry its description yet.
-      if (field.closest('.multiselect') && !field.hasAttribute('aria-describedby')) continue
       const help = document.getElementById(field.getAttribute('aria-describedby') ?? '')
       // A missing catalog entry would render its key.
       expect(textOf(help)).toMatch(/^[A-Z].* /s)

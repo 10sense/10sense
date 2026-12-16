@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
@@ -51,21 +50,21 @@ async function open(path: string) {
   setActivePinia(pinia)
   const wrapper = mount(Shell, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore() }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')!
-const title = () => drawer().querySelector('.offcanvas-title')?.textContent?.trim()
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
 const button = (name: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === name)
 const cards = () =>
   [...drawer().querySelectorAll('.settings-card')].map((c) =>
     c.querySelector('h2, legend')?.textContent?.trim()
   )
-const popover = () => document.querySelector('.popover')
+const popover = () => document.querySelector('.confirm-popover')
 /** The text of a list item, without the tooltip that the lock icon keeps in it. */
 const ownText = (e: Element) => {
   const copy = e.cloneNode(true) as Element
@@ -111,7 +110,7 @@ describe('packages tab', () => {
     // The column names are for screen readers only.
     const headers = wrapper.findAll('main th[scope=col]')
     expect(headers.map((th) => th.text())).toEqual(['Name', 'Description', 'Version'])
-    expect(headers.every((th) => th.classes('visually-hidden'))).toBe(true)
+    expect(headers.every((th) => th.classes('d-sr-only'))).toBe(true)
     const rows = wrapper.findAll('main tbody tr').map((tr) => tr.findAll('th, td'))
     expect(rows.map(([name, , version]) => [name!.text(), version!.text()])).toEqual([
       ['base', '26.1'],
@@ -219,7 +218,7 @@ describe('package drawer', () => {
     )
     expect(drawer().querySelector('pre')?.textContent).toBe('MIT license')
     expect(drawer().textContent).toContain('Lock a package to keep updates from changing it.')
-    expect(drawer().querySelector('.border-top')?.textContent?.trim()).toBe('Close')
+    expect(drawer().querySelector('.border-t')?.textContent?.trim()).toBe('Close')
   })
 
   it('waits for the list when opened by its URL', async () => {
@@ -346,7 +345,7 @@ describe('package drawer', () => {
     const start = vi.spyOn(job, 'start')
     job.status = 'running'
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
     expect(button('Reinstall')!.hasAttribute('disabled')).toBe(true)
     button('Lock')!.click()
@@ -363,15 +362,15 @@ describe('package drawer', () => {
       job.status = 'starting'
       return Promise.resolve(true)
     })
-    // While at work, the button shows "Working…" instead of its label.
+    // While at work, the button shows a spinner and is busy.
     const lock = button('Lock')!
     lock.click()
     await flushPromises()
-    expect(lock.querySelector('.spinner-border')).not.toBeNull()
-    expect(lock.textContent).toContain('Working…')
-    expect(button('Reinstall')!.querySelector('.spinner-border')).toBeNull()
+    expect(lock.querySelector('.v-progress-circular')).not.toBeNull()
+    expect(lock.getAttribute('aria-busy')).toBe('true')
+    expect(button('Reinstall')!.querySelector('.v-progress-circular')).toBeNull()
     expect(button('Reinstall')!.hasAttribute('disabled')).toBe(true)
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     // It stays at work while the list is read again after the job.
     const again = deferred<unknown>()
     vi.mocked(getJson).mockImplementation((path) =>
@@ -380,11 +379,11 @@ describe('package drawer', () => {
     void useFirmwareInfoStore().reload()
     job.status = 'done'
     await flushPromises()
-    expect(lock.querySelector('.spinner-border')).not.toBeNull()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(lock.querySelector('.v-progress-circular')).not.toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     again.resolve(fixture)
     await flushPromises()
-    expect(lock.querySelector('.spinner-border')).toBeNull()
+    expect(lock.querySelector('.v-progress-circular')).toBeNull()
     expect(lock.hasAttribute('disabled')).toBe(false)
   })
 
@@ -399,11 +398,11 @@ describe('package drawer', () => {
     proceed('Reinstall').click()
     await flushPromises()
     const reinstall = [...drawer().querySelectorAll('button')].find((b) =>
-      b.querySelector('.spinner-border')
+      b.querySelector('[role=progressbar]')
     )!
-    expect(reinstall.textContent).toContain('Working…')
+    expect(reinstall.getAttribute('aria-busy')).toBe('true')
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
   })
 
   it('blocks the actions while the list is read again after a job', async () => {
@@ -415,7 +414,7 @@ describe('package drawer', () => {
     )
     void useFirmwareInfoStore().reload()
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     expect(button('Lock')!.hasAttribute('disabled')).toBe(true)
     button('Lock')!.click()
     await flushPromises()
@@ -455,7 +454,7 @@ describe('package drawer', () => {
     await flushPromises()
     await router.push(`${LIST}/edit/kernel`)
     await flushPromises()
-    expect(button('Lock')!.querySelector('.spinner-border')).toBeNull()
+    expect(button('Lock')!.querySelector('.v-progress-circular')).toBeNull()
   })
 
   it('does not act on, or read the license of, a package whose name the firewall would change', async () => {

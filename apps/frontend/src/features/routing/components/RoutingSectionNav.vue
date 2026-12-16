@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import {
-  faCodeBranch,
-  faDoorOpen,
-  faLayerGroup,
-  faMapSigns,
-  faSatelliteDish,
-  faShoePrints,
-} from '@fortawesome/free-solid-svg-icons'
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SectionNav from '@/features/app/components/SectionNav.vue'
 import type { NavGroupDef } from '@/features/app/nav'
 import { routingPaths } from '../paths'
+import {
+  mdiDoorOpen,
+  mdiLayers,
+  mdiSatelliteUplink,
+  mdiShoePrint,
+  mdiSignDirection,
+  mdiSourceBranch,
+} from '@mdi/js'
 
 const { t } = useTranslation()
 
@@ -19,30 +19,26 @@ const { t } = useTranslation()
 const groups = computed<NavGroupDef[]>(() => [
   {
     items: [
-      { label: t('routing.nav.routes'), icon: faMapSigns, to: routingPaths.routes },
-      { label: t('routing.nav.gateways'), icon: faDoorOpen, to: routingPaths.gateways },
+      { label: t('routing.nav.routes'), icon: mdiSignDirection, to: routingPaths.routes },
+      { label: t('routing.nav.gateways'), icon: mdiDoorOpen, to: routingPaths.gateways },
       {
         label: t('routing.nav.gateway_groups'),
-        icon: faLayerGroup,
+        icon: mdiLayers,
         to: routingPaths.gatewayGroups,
       },
-      { label: t('routing.nav.policy_routing'), icon: faCodeBranch },
+      { label: t('routing.nav.policy_routing'), icon: mdiSourceBranch },
     ],
   },
   {
     heading: t('routing.nav.diagnostics'),
     items: [
-      { label: t('routing.nav.trace_route'), icon: faShoePrints, to: routingPaths.traceRoute },
-      { label: t('routing.nav.ping'), icon: faSatelliteDish, to: routingPaths.ping },
+      { label: t('routing.nav.trace_route'), icon: mdiShoePrint, to: routingPaths.traceRoute },
+      { label: t('routing.nav.ping'), icon: mdiSatelliteUplink, to: routingPaths.ping },
     ],
   },
 ])
 </script>
 
 <template>
-  <SectionNav
-    :label="$t('app.sections.routing.label')"
-    :groups="groups"
-  >
-  </SectionNav>
+  <SectionNav :groups="groups"> </SectionNav>
 </template>

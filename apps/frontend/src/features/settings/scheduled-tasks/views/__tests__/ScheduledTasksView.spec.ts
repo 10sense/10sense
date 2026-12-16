@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import { useJobsStore } from '../../stores/jobs'
@@ -29,7 +28,7 @@ async function mountView() {
   await router.push(path)
   const wrapper = mount(ScheduledTasksView, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, router, apply: useJobsStore().apply }
@@ -82,14 +81,14 @@ describe('ScheduledTasksView', () => {
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
     await button()!.trigger('click')
     await flushPromises()
-    expect(wrapper.get('.alert-danger').text()).not.toBe('')
+    expect(wrapper.get('.v-alert.text-error').text()).not.toBe('')
     expect(button()).toBeDefined()
 
     await button()!.trigger('click')
     await flushPromises()
     expect(vi.mocked(postJson).mock.calls).toEqual(Array(2).fill(['/cron/service/reconfigure']))
     expect(button()).toBeUndefined()
-    expect(wrapper.find('.alert-danger').exists()).toBe(false)
+    expect(wrapper.find('.v-alert.text-error').exists()).toBe(false)
   })
 
   it('says that there are no jobs', async () => {

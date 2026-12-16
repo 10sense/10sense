@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BCollapse, BFormInput } from 'bootstrap-vue-next'
+import { mdiMenuDown, mdiMenuUp } from '@mdi/js'
 import { formatList } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
 import CheckboxOptions from './CheckboxOptions.vue'
@@ -90,14 +90,13 @@ const lineAfter = computed(() =>
 
 <template>
   <div @keydown.esc="onEscape">
-    <!-- Not a BButton: its `btn` classes clash with those of a select. -->
-    <!-- Its name is the label and the selection. -->
+    <!-- Not a v-btn: it looks like the other fields. Its name is the label and the selection. -->
     <button
       :id="`${id}-toggle`"
       ref="button"
       type="button"
-      class="form-select text-start"
-      :class="{ 'is-invalid': invalid }"
+      class="disclosure-toggle d-flex align-center w-100 text-start"
+      :class="{ 'border-error': invalid }"
       :disabled="disabled"
       :aria-expanded="isOpen"
       :aria-controls="`${id}-options`"
@@ -106,39 +105,39 @@ const lineAfter = computed(() =>
       :aria-invalid="invalid ? 'true' : undefined"
       @click="toggle"
     >
-      <span :id="`${id}-selection`">{{ summary }}</span>
+      <span
+        :id="`${id}-selection`"
+        class="flex-grow-1"
+        >{{ summary }}</span
+      >
+      <v-icon
+        :icon="isOpen ? mdiMenuUp : mdiMenuDown"
+        aria-hidden="true"
+      />
     </button>
-    <BCollapse
-      :id="`${id}-options`"
-      :model-value="isOpen"
-      no-animation
-    >
-      <!--
-        Not BCollapse's `lazy`: bootstrap-vue-next 0.43.7 then shows the content from a transition
-        hook, so it never shows where transitions are stubbed, as in specs.
-      -->
+    <div :id="`${id}-options`">
       <div
         v-if="isOpen"
-        class="border rounded mt-1 p-2"
+        class="border rounded mt-1 pa-2"
       >
         <label
           :for="`${id}-filter`"
-          class="visually-hidden"
+          class="d-sr-only"
           >{{ $t('app.multi_select.filter') }}</label
         >
         <!-- Enter would submit the form around the field. -->
-        <BFormInput
+        <v-text-field
           :id="`${id}-filter`"
           v-model="query"
           type="search"
-          size="sm"
           autocomplete="off"
           spellcheck="false"
           :placeholder="$t('app.multi_select.filter')"
+          hide-details
           @keydown.enter.prevent
         />
         <p
-          class="small text-body-secondary mt-1 mb-0"
+          class="text-body-small text-medium-emphasis mt-1 mb-0"
           role="status"
         >
           {{ needle ? $t('app.multi_select.matches', { count: matches.length }) : '' }}
@@ -151,11 +150,35 @@ const lineAfter = computed(() =>
           :line-after="lineAfter"
         />
       </div>
-    </BCollapse>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.disclosure-toggle {
+  /* As a filled, compact field (VField): tinted, a line under it, square below. */
+  min-height: 40px;
+  padding: 0 0.5rem 0 1rem;
+  border: 0;
+  border-bottom: thin solid rgba(var(--v-theme-on-surface), var(--v-field-border-opacity, 0.38));
+  border-radius: 4px 4px 0 0 !important;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  color: rgb(var(--v-theme-on-surface));
+}
+.disclosure-toggle:hover:not(:disabled) {
+  background: rgba(var(--v-theme-on-surface), 0.08);
+  border-bottom-color: rgb(var(--v-theme-on-surface));
+}
+.disclosure-toggle:focus-visible {
+  outline: none;
+  border-bottom: 2px solid rgb(var(--v-theme-primary));
+}
+.disclosure-toggle.border-error {
+  border-bottom-color: rgb(var(--v-theme-error));
+}
+.disclosure-toggle:disabled {
+  opacity: var(--v-disabled-opacity);
+}
 .multi-select-scroll {
   max-height: 16rem;
   overflow-y: auto;

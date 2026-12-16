@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import type { RowColor } from '@/features/app/components/table/status'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import ReportingPage from '../components/ReportingPage.vue'
 import UnboundGate from '../components/UnboundGate.vue'
@@ -60,76 +59,67 @@ const rows = computed(() => {
 
 const columns = computed((): DataColumn<DnsQuery>[] => [
   {
-    id: 'time',
-    label: t('reporting.unbound.details.columns.time'),
-    value: (row) => row.time,
-    fixed: true,
+    key: 'time',
+    title: t('reporting.unbound.details.columns.time'),
+    rowHeader: true,
+    cellProps: { class: 'font-weight-regular text-no-wrap' },
   },
   {
-    id: 'client',
-    label: t('reporting.unbound.details.columns.client'),
-    value: (row) => row.client,
+    key: 'client',
+    title: t('reporting.unbound.details.columns.client'),
   },
-  { id: 'type', label: t('reporting.unbound.details.columns.type'), value: (row) => row.type },
+  { key: 'type', title: t('reporting.unbound.details.columns.type') },
   {
-    id: 'domain',
-    label: t('reporting.unbound.details.columns.domain'),
-    value: (row) => row.domain,
+    key: 'domain',
+    title: t('reporting.unbound.details.columns.domain'),
   },
   {
-    id: 'action',
-    label: t('reporting.unbound.details.columns.action'),
-    value: (row) => row.action,
+    key: 'action',
+    title: t('reporting.unbound.details.columns.action'),
   },
   {
-    id: 'resolveTime',
-    label: t('reporting.unbound.details.columns.resolve_time'),
+    key: 'resolveTime',
+    title: t('reporting.unbound.details.columns.resolve_time'),
     value: (row) => row.resolveTime ?? -1,
   },
   {
-    id: 'source',
-    label: t('reporting.unbound.details.columns.source'),
-    value: (row) => row.source,
+    key: 'source',
+    title: t('reporting.unbound.details.columns.source'),
     hidden: true,
   },
   {
-    id: 'returnCode',
-    label: t('reporting.unbound.details.columns.return_code'),
-    value: (row) => row.returnCode,
+    key: 'returnCode',
+    title: t('reporting.unbound.details.columns.return_code'),
     hidden: true,
   },
   {
-    id: 'ttl',
-    label: t('reporting.unbound.details.columns.ttl'),
+    key: 'ttl',
+    title: t('reporting.unbound.details.columns.ttl'),
     value: (row) => row.ttl ?? -1,
     hidden: true,
   },
   {
-    id: 'dnssec',
-    label: t('reporting.unbound.details.columns.dnssec'),
-    value: (row) => row.dnssec,
+    key: 'dnssec',
+    title: t('reporting.unbound.details.columns.dnssec'),
     hidden: true,
   },
   {
-    id: 'blocklist',
-    label: t('reporting.unbound.details.columns.blocklist'),
-    value: (row) => row.blocklist,
+    key: 'blocklist',
+    title: t('reporting.unbound.details.columns.blocklist'),
     hidden: true,
   },
   {
-    id: 'policy',
-    label: t('reporting.unbound.details.columns.policy'),
-    value: (row) => row.policy,
+    key: 'policy',
+    title: t('reporting.unbound.details.columns.policy'),
     hidden: true,
   },
   {
-    id: 'family',
-    label: t('reporting.unbound.details.columns.family'),
-    value: (row) => row.family,
+    key: 'family',
+    title: t('reporting.unbound.details.columns.family'),
     hidden: true,
   },
 ])
-const table = useDataTable<DnsQuery>({ rows, columns, rowKey: ({ id }) => id })
+const table = useColumns(columns)
 
 const cells: Record<string, (row: DnsQuery) => string> = {
   client: (row) => row.client,
@@ -167,7 +157,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
         <SearchField v-model="search" />
         <label
           for="unbound-action"
-          class="visually-hidden"
+          class="d-sr-only"
           >{{ $t('reporting.unbound.details.action_filter') }}</label
         >
         <OptionSelect
@@ -178,7 +168,9 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
         />
       </TableToolbar>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('reporting.unbound.details.caption')"
         :to="(row) => detailPath(reportingPaths.unboundDetails, row.id)"
         :row-class="rowClass"
@@ -189,15 +181,16 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
             : $t('reporting.unbound.details.empty')
         "
       >
-        <template #cell="{ id, row, to }">
-          <BTh
-            v-if="id === 'time'"
-            scope="row"
-            class="fw-normal text-nowrap"
-          >
-            <RowLink :to="to">{{ formatDateTime(row.time) }}</RowLink>
-          </BTh>
-          <BTd v-else>{{ cells[id]?.(row) || '–' }}</BTd>
+        <template #item.time="{ item: row, to }">
+          <RowLink :to="to">{{ formatDateTime(row.time) }}</RowLink>
+        </template>
+        <!-- The cells of plain text, as `cells` formats them. -->
+        <template
+          v-for="(format, key) in cells"
+          :key="key"
+          #[`item.${key}`]="{ item: row }"
+        >
+          {{ format(row) || '–' }}
         </template>
       </DataTable>
     </UnboundGate>

@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { saveText } from '@/lib/download'
@@ -58,7 +57,7 @@ async function open() {
   await router.push(`${list}/create`)
   mount(RouterView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()], stubs: { transition: false } },
+    global: { plugins: [createPinia(), router], stubs: { transition: false } },
   })
   await flushPromises()
   return { path: () => router.currentRoute.value.path }
@@ -410,7 +409,7 @@ describe('CertificateCreate', () => {
   it('says why the options could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain(
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
       'Could not load the options for a new certificate.'
     )
     expect(button('Save')).toBeUndefined()

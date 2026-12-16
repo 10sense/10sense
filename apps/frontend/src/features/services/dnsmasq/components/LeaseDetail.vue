@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
-import { BBadge, BButton } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -50,13 +50,13 @@ const findReservation = (lease: Lease) => ({
     :close-to="servicesPaths.dnsmasqLeases"
   >
     <template v-if="lease">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.ip') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -64,7 +64,7 @@ const findReservation = (lease: Lease) => ({
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.interface') }}
             </dt>
             <dd class="mb-0">
@@ -74,25 +74,25 @@ const findReservation = (lease: Lease) => ({
               />
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.type') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="lease.reserved ? 'success' : 'secondary'">{{
+              <v-status-chip :color="severityColor(lease.reserved ? 'success' : 'secondary')">{{
                 lease.reserved
                   ? $t('services.dnsmasq.leases.types.static')
                   : $t('services.dnsmasq.leases.types.dynamic')
-              }}</BBadge>
+              }}</v-status-chip>
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.mac') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -100,46 +100,46 @@ const findReservation = (lease: Lease) => ({
                 <CopyableLabel>{{ lease.mac }}</CopyableLabel>
                 <div
                   v-if="lease.vendor"
-                  class="small text-body-secondary"
+                  class="text-body-small text-medium-emphasis"
                 >
                   {{ lease.vendor }}
                 </div>
               </template>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.iaid') }}
             </dt>
             <dd class="mb-0">
               <template v-if="lease.iaid">{{ lease.iaid }}</template>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.duid') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.expires') }}
             </dt>
             <!-- The full date and time is what is copied. -->
@@ -155,21 +155,21 @@ const findReservation = (lease: Lease) => ({
         </dl>
       </section>
 
-      <div class="d-flex flex-wrap gap-2">
-        <BButton
+      <div class="d-flex flex-wrap ga-2">
+        <v-btn
           v-if="lease.reserved"
-          variant="secondary"
+          variant="tonal"
           :to="findReservation(lease)"
         >
           {{ $t('services.dnsmasq.leases.find_reservation') }}
-        </BButton>
-        <BButton
+        </v-btn>
+        <v-btn
           v-else
-          variant="secondary"
+          variant="tonal"
           :to="addReservation(lease)"
         >
           {{ $t('services.dnsmasq.leases.add_reservation') }}
-        </BButton>
+        </v-btn>
       </div>
     </template>
     <StateNotice

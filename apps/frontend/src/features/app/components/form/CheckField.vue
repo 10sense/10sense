@@ -1,42 +1,48 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { useFieldState } from './useFieldState'
 import HelpTip from './HelpTip.vue'
-import { BFormCheckbox, BFormInvalidFeedback } from 'bootstrap-vue-next'
 
 /** Labelled checkbox (or switch) with an (i) help popover and an error message. */
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   help?: string
   error?: string
   switch?: boolean
 }>()
 const model = defineModel<boolean>({ required: true })
 
-const describedBy = computed(
-  () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+const { error, describedBy } = useFieldState(props)
 </script>
 
 <template>
-  <div class="mb-3">
-    <div class="d-flex align-items-center gap-1">
-      <BFormCheckbox
+  <div class="field">
+    <div class="d-flex align-center ga-1">
+      <v-switch
+        v-if="props.switch"
         :id="id"
         v-model="model"
-        :unchecked-value="false"
-        class="mb-0"
-        :switch="props.switch"
-        :state="error ? false : null"
-        :role="props.switch ? 'switch' : undefined"
+        :label="label"
+        :error="!!error"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="describedBy"
-      >
-        {{ label }}
-      </BFormCheckbox>
+        class="flex-grow-0"
+        hide-details
+        role="switch"
+      />
+      <v-checkbox
+        v-else
+        :id="id"
+        v-model="model"
+        :label="label"
+        :error="!!error"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="describedBy"
+        class="flex-grow-0"
+        hide-details
+      />
       <HelpTip
         v-if="help"
         :id="`${id}-help`"
@@ -44,12 +50,14 @@ const describedBy = computed(
         :text="help"
       />
     </div>
-    <BFormInvalidFeedback
+    <div
       v-if="error"
       :id="`${id}-error`"
-      force-show
+      class="field-message text-error"
     >
       {{ error }}
-    </BFormInvalidFeedback>
+    </div>
   </div>
 </template>
+
+<style scoped src="./field.css"></style>

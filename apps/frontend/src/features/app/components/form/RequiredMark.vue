@@ -14,19 +14,19 @@ defineProps<{ filled?: boolean }>()
     :class="{ 'required-mark-filled': filled }"
     aria-hidden="true"
     >*</span
-  ><span class="visually-hidden">{{ $t('app.form.required') }}</span>
+  ><span class="d-sr-only">{{ $t('app.form.required') }}</span>
 </template>
 
 <style scoped>
 .required-mark {
-  color: var(--bs-danger-text-emphasis);
+  color: rgb(var(--v-theme-error));
   font-weight: 700;
   font-size: 1.15em;
   line-height: 1;
 }
 
 .required-mark-filled {
-  color: var(--bs-secondary-color);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-weight: 400;
 }
 </style>

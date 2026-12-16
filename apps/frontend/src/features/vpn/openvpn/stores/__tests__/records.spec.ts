@@ -132,4 +132,25 @@ describe('OpenVPN stores', () => {
     })
     expect(await editor.verify!(editor.detail!.form)).toEqual({ port: 'Bad port.' })
   })
+
+  it('asks the firewall to number a new instance, and leaves an existing one’s alone', async () => {
+    api.getJson.mockResolvedValue({
+      instance: { role: { server: { value: 'Server', selected: 1 } } },
+      rows: [],
+    })
+    api.postJson.mockResolvedValue({ result: 'saved', uuid: 'i1' })
+    const { editor } = useInstancesStore()
+    await editor.open()
+    await editor.save(editor.detail!.form)
+    expect(api.postJson).toHaveBeenCalledWith('/openvpn/instances/add', {
+      instance: expect.objectContaining({ role: 'server', vpnid: '' }),
+    })
+
+    api.postJson.mockClear()
+    await editor.open('i1')
+    await editor.save(editor.detail!.form)
+    const [path, body] = api.postJson.mock.calls.at(-1)!
+    expect(path).toBe('/openvpn/instances/set/{uuid}')
+    expect(body.instance).not.toHaveProperty('vpnid')
+  })
 })

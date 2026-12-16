@@ -1,0 +1,110 @@
+import {
+  computed,
+  inject,
+  provide,
+  toValue,
+  type ComputedRef,
+  type InjectionKey,
+  type MaybeRefOrGetter,
+  type Ref,
+} from 'vue'
+import type { Message } from '@shared/i18n/message'
+import type { FieldMessages } from '@/store/slices/editor'
+import type { FormValidator } from '@/features/app/validation/formValidator'
+import { isSame } from './isSame'
+import { useFieldErrors } from './useFieldErrors'
+import { useLiveChecks } from './useLiveChecks'
+import { useRemoteChecks } from './useRemoteChecks'
+
+/** What the field wrappers read by their `name`, and the detail drawer by `dirty`. */
+export interface FormChecksContext {
+  errorOf(field: string): string | undefined
+  isRequired(field: string): boolean
+  isValid(field: string): boolean
+  /** A field differs from the values as loaded or saved. */
+  dirty: ComputedRef<boolean>
+}
+
+export const formChecksKey: InjectionKey<FormChecksContext> = Symbol('formChecks')
+
+/** The form's checks, for a field wrapper or the drawer; null outside a form. */
+export const useFormContext = () => inject(formChecksKey, null)
+
+export interface FormChecksOptions<F extends object> {
+  /** The values being edited; null until loaded. */
+  values: Ref<F | null>
+  /** The values as loaded or saved, to tell what changed. */
+  saved: MaybeRefOrGetter<F | null | undefined>
+  /** The form's own checks (`FormValidator`). */
+  validator: MaybeRefOrGetter<FormValidator<F> | null | undefined>
+  /** The firewall's own checks (`EditorSlice.verify`, `SettingsFormSlice.verify`). */
+  verify: () => ((form: F) => Promise<FieldMessages | null>) | undefined
+  /** The firewall's answer to the last save, by field. */
+  validations: Ref<Record<string, string | Message>>
+  /** As in `useFieldErrors`. */
+  dependsOn?: Partial<Record<keyof F & string, (keyof F & string)[]>>
+  /** Fields that do not apply to the values, which the checks leave out. */
+  skip?: () => readonly string[]
+}
+
+/**
+ * A form's validation state: the firewall's answer to a save
+ * (`useFieldErrors`), the form's own checks as the user types
+ * (`useLiveChecks`) and the firewall's checks shortly after
+ * (`useRemoteChecks`), merged in that order, the later winning. The field
+ * wrappers inside read their state by `name` from what this provides; Vuetify
+ * shows a field's message from `error-messages` and runs no checks itself.
+ */
+export function useFormChecks<F extends object>({
+  values,
+  saved,
+  validator,
+  verify,
+  validations,
+  dependsOn,
+  skip = () => [],
+}: FormChecksOptions<F>) {
+  const answered = useFieldErrors(values, validations, dependsOn)
+  const live = useLiveChecks(values, saved, validator, skip)
+  const remote = useRemoteChecks(values, saved, verify, skip)
+
+  const errors = computed<Record<string, string>>(() => ({
+    ...answered.errors.value,
+    ...live.errors.value,
+    ...remote.errors.value,
+  }))
+  const required = computed(() => [...new Set([...live.required.value, ...remote.required.value])])
+  const valid = computed(() =>
+    [...new Set([...live.valid.value, ...remote.valid.value])].filter(
+      (field) => errors.value[field] === undefined
+    )
+  )
+  /** A check fails, the form's or the firewall's: Save stays disabled. */
+  const invalid = computed(() => live.invalid.value || remote.invalid.value)
+  /** A change waits for the firewall's answer: Save waits too. */
+  const pending = computed(() => remote.pending.value)
+  const dirty = computed(() => {
+    const now = (values.value ?? {}) as Record<string, unknown>
+    const then = (toValue(saved) ?? {}) as Record<string, unknown>
+    return values.value !== null && Object.keys(now).some((key) => !isSame(now[key], then[key]))
+  })
+
+  provide(formChecksKey, {
+    errorOf: (field) => errors.value[field],
+    isRequired: (field) => required.value.includes(field),
+    isValid: (field) => valid.value.includes(field),
+    dirty,
+  })
+
+  return {
+    errors,
+    /** Only the firewall's answer to the save, for the error summary. */
+    submitErrors: answered.errors,
+    required,
+    valid,
+    invalid,
+    pending,
+    dirty,
+    markSubmitted: answered.markSubmitted,
+  }
+}

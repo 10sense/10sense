@@ -20,14 +20,14 @@ const text = useFieldText('settings.general.network')
     id-prefix="general"
     :field-label="text.label"
   >
-    <template #default="{ form, errors }">
+    <template #default="{ form }">
       <SettingsCard :title="$t('settings.general.network.sections.networking')">
         <CheckField
           id="general-prefer_ipv4"
           v-model="form.prefer_ipv4"
           :label="text.label('prefer_ipv4')"
           :help="text.help('prefer_ipv4')"
-          :error="errors.prefer_ipv4"
+          name="prefer_ipv4"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.general.network.sections.dns')">
@@ -36,28 +36,28 @@ const text = useFieldText('settings.general.network')
           v-model="form.dnsservers"
           :label="text.label('dnsservers')"
           :help="text.help('dnsservers')"
-          :error="errors.dnsservers"
+          name="dnsservers"
         />
         <TextField
           id="general-dnssearchdomain"
           v-model="form.dnssearchdomain"
           :label="text.label('dnssearchdomain')"
           :help="text.help('dnssearchdomain')"
-          :error="errors.dnssearchdomain"
+          name="dnssearchdomain"
         />
         <CheckField
           id="general-dnsallowoverride"
           v-model="form.dnsallowoverride"
           :label="text.label('dnsallowoverride')"
           :help="text.help('dnsallowoverride')"
-          :error="errors.dnsallowoverride"
+          name="dnsallowoverride"
         />
         <CheckField
           id="general-dnslocalhost"
           v-model="form.dnslocalhost"
           :label="text.label('dnslocalhost')"
           :help="text.help('dnslocalhost')"
-          :error="errors.dnslocalhost"
+          name="dnslocalhost"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.general.network.sections.gateways')">
@@ -66,7 +66,7 @@ const text = useFieldText('settings.general.network')
           v-model="form.gw_switch_default"
           :label="text.label('gw_switch_default')"
           :help="text.help('gw_switch_default')"
-          :error="errors.gw_switch_default"
+          name="gw_switch_default"
         />
       </SettingsCard>
     </template>

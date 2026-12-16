@@ -6,8 +6,12 @@ import tseslint from 'typescript-eslint'
 
 export default defineConfig([
   {
-    // The multiselect is imported code (see its LICENSE).
-    ignores: ['dist/**', 'coverage/**', 'src/features/app/components/multiselect/**'],
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      // Branch-only migration tooling, deleted before the merge.
+      'scripts/codemods/**',
+    ],
   },
   js.configs.recommended,
   tseslint.configs.recommended,
@@ -21,6 +25,8 @@ export default defineConfig([
   },
   { files: ['**/*.vue'], languageOptions: { parserOptions: { parser: tseslint.parser } } },
   { files: ['**/*.{ts,vue}'], rules: { 'no-undef': 'off' } },
+  // Vuetify's data tables name their cell slots `item.<key>`, which reads as a modifier.
+  { files: ['**/*.vue'], rules: { 'vue/valid-v-slot': ['error', { allowModifiers: true }] } },
   {
     // Every user-facing string lives in the catalog (CLAUDE.md, i18n). The
     // mockups are out of scope until their sections become real.

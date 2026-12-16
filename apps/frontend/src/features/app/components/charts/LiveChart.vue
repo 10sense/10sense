@@ -129,12 +129,12 @@ const tooltipStyle = computed(() => {
 
 <template>
   <section
-    class="card card-body"
+    class="border rounded pa-4"
     :aria-labelledby="titleId"
   >
     <h2
       :id="titleId"
-      class="fs-6 fw-semibold mb-2"
+      class="text-body-large font-weight-semibold mb-2"
     >
       {{ title }}
     </h2>
@@ -243,20 +243,20 @@ const tooltipStyle = computed(() => {
       </svg>
       <div
         v-if="pointed[0]"
-        class="tip small border rounded p-2"
+        class="tip text-body-small border rounded pa-2"
         :style="tooltipStyle"
       >
-        <div class="text-body-secondary">{{ clock.format(pointed[0].time) }}</div>
+        <div class="text-medium-emphasis">{{ clock.format(pointed[0].time) }}</div>
         <div
           v-for="point in pointed"
           :key="point.name"
-          class="text-nowrap"
+          class="text-no-wrap"
         >
           <span
             :class="dots ? 'dot-key' : 'line-key'"
             :style="{ background: dataColor(point.slot).color }"
           /><strong>{{ format(point.value) }}</strong>
-          <span class="text-body-secondary ms-2">
+          <span class="text-medium-emphasis ms-2">
             {{ point.label ? `${point.name}: ${point.label}` : point.name }}
           </span>
         </div>
@@ -270,12 +270,12 @@ const tooltipStyle = computed(() => {
   min-height: 220px;
 }
 text {
-  fill: var(--bs-secondary-color);
+  fill: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 .grid {
-  stroke: var(--bs-border-color-translucent);
+  stroke: rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .line {
   fill: none;
@@ -284,7 +284,7 @@ text {
   stroke-linejoin: round;
 }
 .pointed {
-  stroke: var(--bs-body-bg);
+  stroke: rgb(var(--v-theme-surface));
   stroke-width: 2;
 }
 .line-key,
@@ -306,6 +306,6 @@ text {
   top: 0;
   z-index: 1;
   pointer-events: none;
-  background: var(--bs-tertiary-bg);
+  background: rgb(var(--v-theme-surface-light));
 }
 </style>

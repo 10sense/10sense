@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import { enabledStatus } from '../../status'
 import UnboundGate from '../components/UnboundGate.vue'
 import { defaultAclFields } from '../fields'
 import { useUnboundAclsStore } from '../stores/acls'
@@ -54,7 +51,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
     >
       <template #default="{ form: values, options, errors, required, valid }">
         <section
-          class="card card-body pb-0 mb-3"
+          class="border rounded pa-4 pb-0 mb-3"
           :aria-label="$t('services.unbound.acls.default.title')"
         >
           <ModelFields
@@ -77,23 +74,27 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
         :caption="$t('services.unbound.acls.caption')"
         :rows="list.rows"
         :row-key="(row) => row.id"
+        :row-enabled="(row) => row.enabled"
         :to="(row) => editPath(servicesPaths.unboundAcls, row.id)"
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.action') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.networks') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.acls.columns.description') }}</BTh>
+          <th scope="col">{{ $t('services.unbound.acls.columns.name') }}</th>
+          <th scope="col">{{ $t('services.unbound.acls.columns.action') }}</th>
+          <th scope="col">{{ $t('services.unbound.acls.columns.networks') }}</th>
+          <th scope="col">{{ $t('services.unbound.acls.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.action }}</BTd>
-          <BTd>{{ formatList(row.networks) || '–' }}</BTd>
-          <BTd>{{ row.description }}</BTd>
+          <th scope="row">
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.name }}</RowLink
+            >
+          </th>
+          <td>{{ row.action }}</td>
+          <td>{{ formatList(row.networks) || '–' }}</td>
+          <td>{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

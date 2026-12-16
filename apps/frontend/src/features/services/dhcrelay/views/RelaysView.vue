@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -50,27 +49,26 @@ useNetworkInterfaceColors(interfaces)
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dhcp_relay.relays.columns.enabled') }}</BTh>
-          <BTh scope="col">{{ $t('services.dhcp_relay.relays.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('services.dhcp_relay.relays.columns.destination') }}</BTh>
-          <BTh scope="col">{{ $t('services.dhcp_relay.relays.columns.agent_info') }}</BTh>
+          <th scope="col">{{ $t('services.dhcp_relay.relays.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.dhcp_relay.relays.columns.interface') }}</th>
+          <th scope="col">{{ $t('services.dhcp_relay.relays.columns.destination') }}</th>
+          <th scope="col">{{ $t('services.dhcp_relay.relays.columns.agent_info') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
-            <BFormCheckbox
+          <td>
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="$t('services.dhcp_relay.relays.toggle', { name: row.interfaceName })"
               @update:model-value="toggle.run(row.id, $event === true, row.interfaceName)"
             />
-          </BTd>
-          <BTh scope="row">
+          </td>
+          <th scope="row">
             <StatusDot :status="relayStatus(row.state)" />
             <RowLink :to="to"><InterfaceBadge :name="row.interfaceName" /></RowLink>
-          </BTh>
-          <BTd>{{ row.destination }}</BTd>
-          <BTd>{{ row.agentInfo ? $t('common.yes') : $t('common.no') }}</BTd>
+          </th>
+          <td>{{ row.destination }}</td>
+          <td>{{ row.agentInfo ? $t('common.yes') : $t('common.no') }}</td>
         </template>
       </ListTable>
       <template #add>

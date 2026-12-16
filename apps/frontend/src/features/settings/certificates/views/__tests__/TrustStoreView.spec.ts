@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/trust-settings-get.json'
@@ -28,7 +27,7 @@ async function mountView() {
   const wrapper = mount(TrustStoreView, {
     attachTo: document.body,
     global: {
-      plugins: [createPinia(), router, createBootstrap()],
+      plugins: [createPinia(), router],
       stubs: { transition: false },
     },
   })
@@ -59,7 +58,7 @@ async function save(wrapper: View) {
 describe('Certificates / Trust store', () => {
   it('shows one card with its fields in order', async () => {
     const wrapper = await mountView()
-    const cards = wrapper.findAll('fieldset.card')
+    const cards = wrapper.findAll('fieldset.settings-card')
     expect(cards.map((card) => card.get('legend').text())).toEqual(['Trust settings'])
     expect(cards[0]?.findAll('label').map((el) => el.text())).toEqual([
       'Store intermediate certificates',
@@ -116,7 +115,7 @@ describe('Certificates / Trust store', () => {
     expect(found.attributes('aria-invalid')).toBe('true')
     expect(descriptions(wrapper, found)).toContain('Not like that.')
 
-    // BAlert shows on a later tick than the field messages.
+    // The summary alert shows on a later tick than the field messages.
     await vi.waitFor(() => expect(wrapper.find('[role="alert"] a').exists()).toBe(true))
     const links = wrapper.findAll('[role="alert"] a')
     expect(links.map((link) => link.text())).toEqual([label])

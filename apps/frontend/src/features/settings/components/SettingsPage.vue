@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, provide, useId, useTemplateRef } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import ApiNotice from '@/features/app/components/ApiNotice.vue'
 import { tabNoticeKey } from '@/features/app/components/apiNotice'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
@@ -71,12 +70,12 @@ function onApply() {
   <div>
     <h1
       ref="heading"
-      class="h5 mb-3"
+      class="text-title-large mb-3"
       tabindex="-1"
     >
       {{ $t(settingsPages[page].titleKey) }}
     </h1>
-    <div class="d-flex align-items-start gap-3">
+    <div class="d-flex align-start ga-3">
       <SettingsTabs :page="page" />
       <PageActions v-if="$slots.actions">
         <slot name="actions" />
@@ -107,15 +106,16 @@ function onApply() {
     <slot />
     <div
       v-if="save"
-      class="settings-width d-flex justify-content-end mb-3"
+      class="settings-width d-flex justify-end mb-3"
     >
-      <BButton
-        variant="primary"
+      <v-btn
+        color="primary"
+        variant="flat"
         disabled
         :aria-describedby="noticeId"
       >
         {{ $t('common.save') }}
-      </BButton>
+      </v-btn>
     </div>
   </div>
 </template>

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { saveBase64, saveText } from '@/lib/download'
 import existingFixture from '@/tests/fixtures/settings/trust-cert-get-existing.handmade.json'
@@ -88,11 +87,7 @@ async function open(recordId = id) {
   mount(RouterView, {
     attachTo: document.body,
     global: {
-      plugins: [
-        createPinia(),
-        router,
-        createBootstrap({ components: { BPopover: { noHide: true } } }),
-      ],
+      plugins: [createPinia(), router],
       stubs: { transition: false },
     },
   })
@@ -102,7 +97,7 @@ async function open(recordId = id) {
 
 /** The texts of the alerts in the drawer's cards (a card with fields is a fieldset). */
 const alerts = () =>
-  queryAll('.offcanvas [role=alert]')
+  queryAll('.detail-drawer [role=alert]')
     .map((el) => el.textContent?.trim())
     .filter(Boolean)
 
@@ -113,13 +108,15 @@ async function askTo(label: string) {
 
 /** The confirmation's own buttons: the label of the one that proceeds can repeat the trigger's. */
 const popoverButton = (label: string) =>
-  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+  [...query('.confirm-popover')!.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label
+  )!
 
 describe('CertificateDetail', () => {
   it('is read-only for a certificate managed outside the configuration', async () => {
     await open('d41d8cd98f00b204e9800998ecf8427e')
 
-    expect(query('.offcanvas')?.textContent).toContain(
+    expect(query('.detail-drawer')?.textContent).toContain(
       'This certificate is managed outside the configuration of OPNsense and cannot be changed here.'
     )
     // No field, no Save, no reissue, no removal; looking at it and downloading it still work.
@@ -233,7 +230,7 @@ describe('CertificateDetail', () => {
   it('says why it could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain(
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
       'Could not load the certificate.'
     )
     expect(button('Save')).toBeUndefined()
@@ -260,7 +257,7 @@ describe('CertificateDetail', () => {
       expect(button('Download private key')).toBeUndefined()
       expect(button('Download PKCS #12')).toBeUndefined()
       expect(query('#certificate-pkcs12-password')).toBeNull()
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'The private key is not stored on this firewall.'
       )
     })
@@ -344,7 +341,7 @@ describe('CertificateDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
       const { path } = await open()
       await askTo('Reissue and replace')
-      expect(query('.popover')!.textContent).toContain('Reissue "Web GUI TLS certificate"?')
+      expect(query('.confirm-popover')!.textContent).toContain('Reissue "Web GUI TLS certificate"?')
       expect(calls()).toEqual([])
 
       button('Reissue')!.click()
@@ -380,19 +377,19 @@ describe('CertificateDetail', () => {
       withContent({ key: false })
       await open()
       expect(button('Reissue and replace')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'A certificate can be reissued only when its private key is stored on this firewall.'
       )
       button('Reissue and replace')!.click()
       await flushPromises()
-      expect(query('.popover')).toBeNull()
+      expect(query('.confirm-popover')).toBeNull()
     })
 
     it('is not offered for a self-signed certificate', async () => {
       withContent({ key: true, issuer: '' })
       await open()
       expect(button('Reissue and replace')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'This certificate has no issuing authority on this firewall'
       )
     })
@@ -420,12 +417,12 @@ describe('CertificateDetail', () => {
       withContent({ key: true, inUse: true })
       await open()
       expect(button('Remove certificate')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'This certificate is in use and cannot be removed.'
       )
       button('Remove certificate')!.click()
       await flushPromises()
-      expect(query('.popover')).toBeNull()
+      expect(query('.confirm-popover')).toBeNull()
       expect(calls()).toEqual([])
     })
 
@@ -433,7 +430,7 @@ describe('CertificateDetail', () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
       const { path } = await open()
       await askTo('Remove certificate')
-      expect(query('.popover')!.textContent).toContain('Remove "Web GUI TLS certificate"?')
+      expect(query('.confirm-popover')!.textContent).toContain('Remove "Web GUI TLS certificate"?')
       popoverButton('Remove certificate').click()
       await flushPromises()
 
@@ -461,6 +458,8 @@ describe('CertificateDetail', () => {
       structuredClone(path === '/trust/cert/raw_dump/{uuid}' ? [] : record)
     )
     await open()
-    expect(query('.offcanvas')?.textContent).toContain('No certificate information is available.')
+    expect(query('.detail-drawer')?.textContent).toContain(
+      'No certificate information is available.'
+    )
   })
 })

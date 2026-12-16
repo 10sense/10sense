@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useId, watch } from 'vue'
-import { BButton, BForm, BModal, BSpinner } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 
 /**
@@ -17,10 +17,6 @@ import TextField from '@/features/app/components/form/TextField.vue'
  *
  * The focus goes back to the button that opened the dialog, provided that it is
  * not natively disabled by the time the dialog closes.
- *
- * bootstrap-vue-next 1.5.0: BModal does not set aria-modal, hence the
- * attribute below. Its `lazy` is left out: a lazy modal keeps an empty extra
- * tab stop, meant for modals with nothing to focus.
  */
 const props = defineProps<{
   title: string
@@ -40,6 +36,7 @@ const open = defineModel<boolean>({ required: true })
 const id = useId()
 const formId = `${id}-form`
 const wordId = `${id}-word`
+const effectId = `${id}-effect`
 
 const typed = shallowRef('')
 /** Confirmed already, though the caller may not have set `busy` yet. */
@@ -49,7 +46,9 @@ const matches = computed(() => props.word !== '' && typed.value.trim() === props
 const locked = computed(() => props.busy || confirmed.value)
 /** Locked, the confirm button is not natively disabled, as that would lose the focus. */
 const confirmAttrs = computed(() =>
-  locked.value ? { 'aria-disabled': 'true' as const, class: 'disabled pe-auto' } : {}
+  locked.value
+    ? { 'aria-disabled': 'true' as const, class: 'v-btn--disabled pointer-events-auto' }
+    : {}
 )
 
 /**
@@ -103,22 +102,16 @@ function confirm() {
 </script>
 
 <template>
-  <BModal
+  <AppDialog
     v-model="open"
     :title="title"
-    title-tag="h2"
-    title-class="fs-5"
-    aria-modal="true"
-    :focus="`#${wordId}`"
-    :header-close-label="$t('common.close')"
-    :no-header-close="busy"
-    :no-close-on-backdrop="busy"
-    :no-close-on-esc="busy"
+    :locked="busy"
+    :initial-focus="`#${wordId}`"
+    :aria-describedby="effectId"
   >
-    <p>{{ effect }}</p>
-    <BForm
+    <p :id="effectId">{{ effect }}</p>
+    <v-form
       :id="formId"
-      novalidate
       @submit.prevent="confirm"
     >
       <TextField
@@ -127,38 +120,40 @@ function confirm() {
         :label="$t('settings.typed_confirm.fields.word.label', { word })"
         :readonly="busy"
       />
-    </BForm>
+    </v-form>
     <div role="alert">
       <!-- Not while busy, so that the same error is announced again. -->
-      <p
+      <v-alert
         v-if="shownError"
-        class="alert alert-danger mb-0"
+        color="error"
+        role="none"
+        class="mb-0"
       >
         {{ shownError }}
-      </p>
+      </v-alert>
     </div>
     <template #footer="{ cancel }">
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         :disabled="busy"
         @click="cancel"
       >
         {{ $t('common.cancel') }}
-      </BButton>
-      <BButton
+      </v-btn>
+      <v-btn
         type="submit"
         :form="formId"
-        variant="danger"
+        color="error"
+        variant="flat"
         :disabled="!matches"
         v-bind="confirmAttrs"
       >
-        <BSpinner
+        <v-spinner
           v-if="busy"
-          small
-          :label="$t('common.loading')"
+          :aria-label="$t('common.loading')"
         />
         {{ confirmLabel }}
-      </BButton>
+      </v-btn>
     </template>
-  </BModal>
+  </AppDialog>
 </template>

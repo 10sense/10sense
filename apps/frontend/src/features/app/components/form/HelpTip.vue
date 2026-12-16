@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
-import { onClickOutside, useTimeoutFn } from '@vueuse/core'
-import { BButton, BPopover } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faInfo } from '@fortawesome/free-solid-svg-icons'
+import { ref } from 'vue'
+import { mdiInformationVariant } from '@mdi/js'
 
 /**
- * (i) button next to a field label. Its help shows in a popover on hover
- * (after 250 ms), keyboard focus or tap. The text also stays in the DOM, hidden, under `id`,
- * so the field can point to it with aria-describedby.
+ * (i) button next to a field label. Its help shows in an interactive tooltip on
+ * hover (after a moment, so a pointer passing over doesn't flash it), keyboard
+ * focus or tap; closing waits, so the pointer can move into it. The text also
+ * stays in the DOM, hidden, under `id`, so the field can point to it with
+ * aria-describedby.
+ *
+ * Vuetify keeps the closed tooltip in the page, as an empty role="tooltip";
+ * it is hidden from screen readers until it opens.
  */
 defineOptions({ inheritAttrs: false })
 defineProps<{
@@ -21,147 +23,74 @@ defineProps<{
 }>()
 
 const open = ref(false)
-const button = useTemplateRef<ComponentPublicInstance>('button')
 
-// Closing waits a moment, so the pointer can move from the icon into the popover.
-const { start: closeSoon, stop: keepOpen } = useTimeoutFn(
-  () => {
-    open.value = false
-  },
-  150,
-  { immediate: false }
-)
-
-// Hover opens after a moment, so a pointer passing over the icon doesn't flash it.
-const { start: openSoon, stop: stayClosed } = useTimeoutFn(
-  () => {
-    open.value = true
-  },
-  350,
-  { immediate: false }
-)
-
-function show() {
-  keepOpen()
-  stayClosed()
-  open.value = true
-}
-
-function hover() {
-  keepOpen()
-  if (!open.value) openSoon()
-}
-
-function leave() {
-  stayClosed()
-  closeSoon()
-}
-
-function hide() {
-  keepOpen()
-  stayClosed()
-  open.value = false
-}
-
-// Touch has no hover: a tap fires `click`, which only opens or closes.
-let touch = false
-let wasOpen = false
-
-function onPointerDown(event: PointerEvent) {
-  touch = event.pointerType === 'touch'
-  wasOpen = open.value
-}
-
-function onClick() {
-  if (touch && wasOpen) hide()
-  else show()
-  touch = false
-}
-
-// Safari doesn't focus buttons on tap, so blur alone wouldn't close it.
-onClickOutside(button, hide, { ignore: ['.help-popover'] })
-
-// Escape closes the popover first, not the drawer around it.
+// Escape closes the tip first, not the drawer around it (whose listener runs
+// before the overlay's own on window).
 function onEscape(event: KeyboardEvent) {
   if (!open.value) return
   event.stopPropagation()
-  hide()
+  open.value = false
 }
 </script>
 
 <template>
-  <BPopover
+  <v-tooltip
     v-model="open"
-    manual
-    lazy
-    placement="top"
-    body-class="help-popover"
+    location="top"
+    interactive
+    open-on-click
+    :open-delay="350"
+    :close-delay="150"
+    max-width="320"
+    content-class="help-popover"
+    :aria-hidden="open ? undefined : 'true'"
   >
-    <template #target>
-      <BButton
-        ref="button"
-        variant="link"
+    <template #activator="{ props: activator }">
+      <v-btn
+        v-bind="{ ...activator, ...$attrs }"
+        variant="text"
         class="help-tip"
-        v-bind="$attrs"
         :aria-label="$t('app.help.label', { label })"
         :aria-expanded="open"
-        @pointerenter="$event.pointerType !== 'touch' && hover()"
-        @pointerleave="$event.pointerType !== 'touch' && leave()"
-        @pointerdown="onPointerDown"
-        @click="onClick"
-        @focus="show"
-        @blur="closeSoon()"
         @keydown.esc="onEscape"
       >
         <span class="help-tip-icon">
-          <FontAwesomeIcon
-            :icon="faInfo"
+          <v-icon
+            :icon="mdiInformationVariant"
             aria-hidden="true"
           />
         </span>
-      </BButton>
+      </v-btn>
     </template>
+    {{ text }}
     <div
-      @pointerenter="keepOpen"
-      @pointerleave="$event.pointerType !== 'touch' && closeSoon()"
+      v-if="link"
+      class="mt-1"
     >
-      {{ text }}
-      <div
-        v-if="link"
-        class="mt-1"
+      <a
+        :href="link.href"
+        target="_blank"
+        rel="noopener noreferrer"
+        >{{ link.text }}</a
       >
-        <a
-          :href="link.href"
-          target="_blank"
-          rel="noopener noreferrer"
-          >{{ link.text }}</a
-        >
-      </div>
     </div>
-  </BPopover>
+  </v-tooltip>
   <span
     :id="id"
-    class="visually-hidden"
+    class="d-sr-only"
     >{{ text }}</span
   >
 </template>
 
 <style scoped>
-.help-tip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.help-tip.v-btn {
   /* Tap target; the drawn circle is smaller. */
   width: 1.5rem;
+  min-width: 0;
   height: 1.5rem;
   padding: 0;
-  border: 0;
   border-radius: 50%;
-  background: none;
-  color: var(--bs-primary);
-}
-.help-tip:focus-visible {
-  outline: 2px solid var(--bs-primary);
+  color: rgb(var(--v-theme-primary));
 }
 .help-tip-icon {
   display: inline-flex;
@@ -171,7 +100,9 @@ function onEscape(event: KeyboardEvent) {
   height: 1rem;
   border: 1px solid currentColor;
   border-radius: 50%;
-  font-size: 0.55rem;
+}
+.help-tip-icon .v-icon {
+  font-size: 0.75rem;
 }
 </style>
 
@@ -180,9 +111,7 @@ function onEscape(event: KeyboardEvent) {
   /* Help text may list one option per line. */
   white-space: pre-line;
 }
-.popover:has(.help-popover) {
-  --bs-popover-bg: var(--bs-tertiary-bg);
-  --bs-popover-max-width: 20rem;
-  box-shadow: var(--bs-box-shadow);
+.help-popover a {
+  color: inherit;
 }
 </style>

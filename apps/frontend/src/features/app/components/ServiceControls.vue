@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BButton, BSpinner } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlay, faRotateRight, faStop } from '@fortawesome/free-solid-svg-icons'
 import type { ServiceControl } from '@/store/slices'
+import { mdiPlay, mdiRefresh, mdiStop } from '@mdi/js'
 
 /**
  * Start, Restart and Stop of a service (as upstream's service bar next to a
@@ -23,31 +21,33 @@ const busy = computed(() => props.control.busy !== null)
 </script>
 
 <template>
+  <!-- One size and shape: buttons with an icon, not icon buttons (round, taller
+       than Start with its "Running" text).
+       Start while running and Stop while stopped keep their colour as the state:
+       read-only (and aria-disabled), as Vuetify greys out a disabled flat button. -->
   <div
     v-if="running || stopped"
-    class="d-flex gap-2"
+    class="d-flex align-center ga-2"
     role="group"
     :aria-label="
       name ? $t('app.service_control.label_named', { name }) : $t('app.service_control.label')
     "
   >
-    <BButton
+    <v-btn
       v-if="!locked"
-      size="sm"
-      :variant="running ? 'success' : 'outline-secondary'"
-      :disabled="!stopped || busy"
+      size="small"
+      :color="running ? 'success' : undefined"
+      :variant="running ? 'flat' : 'outlined'"
+      :disabled="!running && (!stopped || busy)"
+      :readonly="running"
+      :aria-disabled="running ? 'true' : undefined"
       :title="$t('app.service_control.start')"
       :aria-label="$t('app.service_control.start')"
+      :loading="control.busy === 'start'"
       @click="control.run('start')"
     >
-      <BSpinner
-        v-if="control.busy === 'start'"
-        small
-      />
-      <FontAwesomeIcon
-        v-else
-        :icon="faPlay"
-        fixed-width
+      <v-icon
+        :icon="mdiPlay"
         aria-hidden="true"
       />
       <span
@@ -55,45 +55,38 @@ const busy = computed(() => props.control.busy !== null)
         class="ms-1"
         >{{ $t('app.service_control.running') }}</span
       >
-    </BButton>
-    <BButton
-      size="sm"
-      variant="outline-secondary"
+    </v-btn>
+    <v-btn
+      size="small"
+      variant="outlined"
       :disabled="!running || busy"
       :title="$t('app.service_control.restart')"
       :aria-label="$t('app.service_control.restart')"
+      :loading="control.busy === 'restart'"
       @click="control.run('restart')"
     >
-      <BSpinner
-        v-if="control.busy === 'restart'"
-        small
-      />
-      <FontAwesomeIcon
-        v-else
-        :icon="faRotateRight"
-        fixed-width
+      <v-icon
+        :icon="mdiRefresh"
         aria-hidden="true"
       />
-    </BButton>
-    <BButton
+    </v-btn>
+    <v-btn
       v-if="!locked"
-      size="sm"
-      :variant="stopped ? 'danger' : 'outline-secondary'"
-      :disabled="!running || busy"
+      size="small"
+      :color="stopped ? 'error' : undefined"
+      :variant="stopped ? 'flat' : 'outlined'"
+      :disabled="!stopped && (!running || busy)"
+      :readonly="stopped"
+      :aria-disabled="stopped ? 'true' : undefined"
       :title="$t('app.service_control.stop')"
       :aria-label="$t('app.service_control.stop')"
+      :loading="control.busy === 'stop'"
       @click="control.run('stop')"
     >
-      <BSpinner
-        v-if="control.busy === 'stop'"
-        small
-      />
-      <FontAwesomeIcon
-        v-else
-        :icon="faStop"
-        fixed-width
+      <v-icon
+        :icon="mdiStop"
         aria-hidden="true"
       />
-    </BButton>
+    </v-btn>
   </div>
 </template>

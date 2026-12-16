@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { useFieldState } from './useFieldState'
 import RequiredMark from './RequiredMark.vue'
 import { computed } from 'vue'
 import HelpTip from './HelpTip.vue'
 import CheckboxOptions from './CheckboxOptions.vue'
 import MultiSelectDisclosure from './MultiSelectDisclosure.vue'
 import type { Option } from '@shared/zod/common.dto'
-import { BFormInvalidFeedback } from 'bootstrap-vue-next'
 
 /**
  * Labelled multiple choice: one checkbox per option in a fieldset, with an (i)
@@ -14,16 +14,14 @@ import { BFormInvalidFeedback } from 'bootstrap-vue-next'
  * behind a button that shows what is selected. The fieldset takes focus by script only, so that an
  * error summary can link to it.
  *
- * The fieldset and legend are written out because of two bugs in
- * bootstrap-vue-next 1.5.0:
- * - BFormGroup without `label-for` renders a `<label for>` aimed at the first
- *   checkbox instead of a fieldset and legend, and does not tie its
- *   description to the group.
- * - BFormCheckboxGroup is a `role="group"` without a name.
+ * The fieldset and legend name the checkboxes as a group, which Vuetify's
+ * fields do not do.
  */
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   /** Marks the label: the field must have a value. */
   required?: boolean
   options: Option[]
@@ -41,9 +39,10 @@ const model = defineModel<string[]>({ required: true })
 /** With more options than this, the field renders closed. */
 const MAX_SHOWN = 15
 
+const { error, required } = useFieldState(props)
 const describedBy = computed(
   () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`, props.ariaDescribedby]
+    [props.help && `${props.id}-help`, error.value && `${props.id}-error`, props.ariaDescribedby]
       .filter(Boolean)
       .join(' ') || undefined
 )
@@ -52,14 +51,14 @@ const describedBy = computed(
 <template>
   <fieldset
     :id="id"
-    class="mb-3"
+    class="field"
     tabindex="-1"
     :disabled="disabled"
     :aria-describedby="describedBy"
   >
     <legend
       :id="`${id}-legend`"
-      class="multi-select-legend fs-6 mb-2 me-1"
+      class="multi-select-legend field-label mb-1 me-1"
     >
       {{ label
       }}<RequiredMark
@@ -78,8 +77,14 @@ const describedBy = computed(
         :text="help"
       />
     </div>
+    <p
+      v-if="options.length === 0"
+      class="text-body-medium text-medium-emphasis mb-0"
+    >
+      {{ $t('app.multiselect.no_options') }}
+    </p>
     <MultiSelectDisclosure
-      v-if="collapsed || options.length > MAX_SHOWN"
+      v-else-if="collapsed || options.length > MAX_SHOWN"
       :id="id"
       v-model="model"
       class="multi-select-options"
@@ -96,19 +101,21 @@ const describedBy = computed(
       :options="options"
       :invalid="!!error"
     />
-    <BFormInvalidFeedback
+    <div
       v-if="error"
       :id="`${id}-error`"
-      force-show
+      class="field-message text-error"
     >
       {{ error }}
-    </BFormInvalidFeedback>
+    </div>
   </fieldset>
 </template>
 
+<style scoped src="./field.css"></style>
 <style scoped>
-/* Bootstrap floats a legend at full width; the help button goes beside it. */
+/* The legend floats, so that the help button goes beside it. */
 .multi-select-legend {
+  float: left;
   width: auto;
 }
 .multi-select-help {

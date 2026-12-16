@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
-import { enabledStatus } from '../../enabledStatus'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useIpsecServiceStore } from '../stores/service'
 import { usePoolsStore } from '../stores/pools'
@@ -40,24 +37,28 @@ onMounted(() => void list.load())
         :caption="$t('vpn.ipsec_pool.caption', { title: $t('vpn.ipsec.title') })"
         :rows="list.rows"
         :row-key="(pool) => pool.id"
+        :row-enabled="(pool) => pool.enabled"
         :to="(pool) => editPath(vpnPaths.ipsecPools, pool.id)"
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_pool.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_pool.columns.addrs') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_pool.columns.dns') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_pool.columns.name') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_pool.columns.addrs') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_pool.columns.dns') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.addrs }}</BTd>
-          <BTd>{{ row.dns }}</BTd>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.name }}</RowLink
+            >
+          </th>
+          <td>{{ row.addrs }}</td>
+          <td>{{ row.dns }}</td>
         </template>
       </ListTable>
       <template #add>

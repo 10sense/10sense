@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { text } from '@shared/i18n/message'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import PingJobsTable from '../PingJobsTable.vue'
 import ToolPage from '../ToolPage.vue'
 import TraceResult from '../TraceResult.vue'
@@ -15,8 +14,6 @@ vi.mock('vue-router', async (importOriginal) => ({
   useRouter: () => ({ push: vi.fn() }),
 }))
 
-const plugins = [createBootstrap()]
-
 describe('ToolPage', () => {
   it('shows the heading unless embedded and announces each error', () => {
     const page = mount(ToolPage, {
@@ -24,7 +21,7 @@ describe('ToolPage', () => {
       slots: { default: '<p>body</p>' },
     })
     expect(page.find('h1').text()).toBe('Ping')
-    expect(page.findAll('.alert[role=alert]:not([style*="display: none"])')).toHaveLength(2)
+    expect(page.findAll('.v-alert[role=alert]')).toHaveLength(2)
     expect(page.text()).toContain('body')
     expect(
       mount(ToolPage, { props: { title: 'Ping', embedded: true } })
@@ -54,7 +51,6 @@ describe('PingJobsTable', () => {
   it('emits the action for a job and disables busy jobs', async () => {
     const table = mount(PingJobsTable, {
       props: { jobs: [job], loading: false, failed: false, busyIds: [] },
-      global: { plugins },
     })
     await table.find('button[aria-label="Stop ping of example.org"]').trigger('click')
     await table.find('button[aria-label="Remove ping of example.org"]').trigger('click')
@@ -72,7 +68,6 @@ describe('TraceResult', () => {
   it('shows progress while running and the hops afterwards', async () => {
     const wrapper = mount(TraceResult, {
       props: { running: true, result: null },
-      global: { plugins },
     })
     expect(wrapper.text()).toContain('Tracing, this can take up to 20 seconds')
     await wrapper.setProps({
@@ -83,7 +78,7 @@ describe('TraceResult', () => {
         error: 'timeout',
       },
     })
-    expect(wrapper.find('.alert-warning').text()).toBe('timeout')
+    expect(wrapper.find('.v-alert').text()).toBe('timeout')
     expect(wrapper.find('table').text()).toContain('10.0.0.1')
   })
 })
@@ -115,7 +110,6 @@ describe('DnsResult', () => {
   it('lists the records, or says there are none', async () => {
     const result = mount(DnsResult, {
       props: { running: false, result: { records: [record], error: '' } },
-      global: { plugins },
     })
     expect(result.find('tbody th[scope=row]').text()).toBe('A')
     expect(result.text()).toContain('192.0.2.1')
@@ -126,7 +120,6 @@ describe('DnsResult', () => {
   it('shows the failure instead of a table', () => {
     const result = mount(DnsResult, {
       props: { running: false, result: { records: [], error: 'could not resolve' } },
-      global: { plugins },
     })
     expect(result.find('table').exists()).toBe(false)
     expect(result.text()).toContain('could not resolve')

@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BAlert, BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCircleInfo, faPlay, faXmark } from '@fortawesome/free-solid-svg-icons'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabbedPage from '../../components/TabbedPage.vue'
 import CarpControls from '../components/CarpControls.vue'
 import { useVipStatusStore, type VipStatus } from '../stores/vipStatus'
+import { mdiClose, mdiInformation, mdiPlay } from '@mdi/js'
 
 /** The CARP state of each address with a VHID, as Diagnostics' Virtual IPs status. */
 const store = useVipStatusStore()
@@ -17,10 +15,10 @@ onMounted(() => void list.load())
 
 /** Upstream's status icons; the firewall's text names the status. */
 function iconOf(row: VipStatus) {
-  if (row.status === 'MASTER') return { icon: faPlay, class: 'text-success' }
-  if (row.status === 'BACKUP') return { icon: faPlay, class: 'text-secondary' }
-  if (row.status === 'DISABLED') return { icon: faXmark, class: 'text-danger' }
-  return { icon: faCircleInfo, class: 'text-secondary' }
+  if (row.status === 'MASTER') return { icon: mdiPlay, class: 'text-success' }
+  if (row.status === 'BACKUP') return { icon: mdiPlay, class: 'text-medium-emphasis' }
+  if (row.status === 'DISABLED') return { icon: mdiClose, class: 'text-error' }
+  return { icon: mdiInformation, class: 'text-medium-emphasis' }
 }
 </script>
 
@@ -30,12 +28,13 @@ function iconOf(row: VipStatus) {
     :error="list.error"
     :retry="list.load"
   >
-    <BAlert
+    <v-alert
       :model-value="store.message !== ''"
-      variant="warning"
+      color="warning"
+      class="mb-3"
     >
       {{ store.message }}
-    </BAlert>
+    </v-alert>
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.vips.status.empty') }}</template>
       <template #toolbar>
@@ -52,24 +51,23 @@ function iconOf(row: VipStatus) {
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.vhid') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.address') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.vips.status.columns.status') }}</BTh>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.interface') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.vhid') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.address') }}</th>
+          <th scope="col">{{ $t('interfaces.vips.status.columns.status') }}</th>
         </template>
         <template #row="{ row }">
-          <BTh scope="row">{{ row.interfaceName }}</BTh>
-          <BTd>{{ row.vhid }}</BTd>
-          <BTd class="text-break">{{ row.address }}</BTd>
-          <BTd>
-            <FontAwesomeIcon
+          <th scope="row">{{ row.interfaceName }}</th>
+          <td>{{ row.vhid }}</td>
+          <td class="text-break">{{ row.address }}</td>
+          <td>
+            <v-icon
               :icon="iconOf(row).icon"
               :class="iconOf(row).class"
-              fixed-width
               aria-hidden="true"
             />
             {{ row.statusText }}
-          </BTd>
+          </td>
         </template>
       </ListTable>
     </TableContainer>

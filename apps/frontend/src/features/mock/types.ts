@@ -1,5 +1,4 @@
 import type { Component } from 'vue'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { RowStatus } from '@/features/app/components/table/status'
 
 /** A choice with an explicit selection: one value (select) or several (multi-select). */
@@ -174,7 +173,7 @@ export interface MockTab extends MockView {
 export interface MockSectionPage extends MockView {
   id: string
   label: string
-  icon: IconDefinition
+  icon: string
   tabs?: MockTab[]
   /** External link instead of a page. */
   href?: string

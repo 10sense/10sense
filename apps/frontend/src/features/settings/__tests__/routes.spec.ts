@@ -8,7 +8,6 @@ import { defineComponent, h } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type RouteRecordRaw } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { i18next } from '@shared/i18n'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { routes } from '@/router'
@@ -268,7 +267,7 @@ beforeAll(async () => {
   await router.push('/settings')
   wrapper = mount(Root, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
 })
 afterAll(() => wrapper.unmount())
@@ -313,7 +312,7 @@ const otherDrawers: Record<string, string> = {
 const listOf = (path: string) => otherDrawers[path] ?? path.replace(/\/(create|edit\/:id)$/, '')
 const isTab = (path: string) => listOf(path) === path
 
-const drawer = () => document.querySelector('.offcanvas.detail-drawer')
+const drawer = () => document.querySelector('.detail-drawer')
 
 describe('settings routes', () => {
   it('covers exactly the URLs of the mock', () => {
@@ -344,7 +343,7 @@ describe('settings routes', () => {
     await open(path)
     const main = wrapper.get('main')
 
-    expect(wrapper.find('#section nav').exists()).toBe(true)
+    expect(wrapper.find('#section [role="list"]').exists()).toBe(true)
     expect(main.get('h1').text()).toBe(title)
     const links = main.findAll('nav a')
     expect(links.map((a) => [a.attributes('href'), a.text()])).toEqual(tabs)
@@ -365,9 +364,9 @@ describe('settings routes', () => {
 
   it.each(Object.entries(creates))('%s/create opens the drawer "%s"', async (list, title) => {
     await open(`${list}/create`)
-    expect(drawer()?.querySelector('.offcanvas-title')?.textContent).toBe(title)
+    expect(drawer()?.querySelector('.detail-drawer h2')?.textContent).toBe(title)
 
-    document.querySelector<HTMLButtonElement>('.detail-drawer .btn-close')!.click()
+    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 
@@ -379,7 +378,7 @@ describe('settings routes', () => {
     expect(drawer()).not.toBeNull()
     expect(router.currentRoute.value.params.id).toBe(id)
 
-    document.querySelector<HTMLButtonElement>('.detail-drawer .btn-close')!.click()
+    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 

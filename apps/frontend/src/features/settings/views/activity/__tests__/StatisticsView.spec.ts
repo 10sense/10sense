@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import memoryFixture from '@/tests/fixtures/settings/diagnostics-system-memory.json'
 import { getJson } from '@/lib/api'
 import StatisticsView from '../StatisticsView.vue'
@@ -19,7 +18,7 @@ async function mountView() {
   await router.push('/settings/activity/statistics')
   const wrapper = mount(StatisticsView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return wrapper
@@ -69,7 +68,7 @@ describe('StatisticsView', () => {
     ])
     expect(types!.findAll('tbody tr')).toHaveLength(205)
     expect(zones!.findAll('tbody tr')).toHaveLength(209)
-    expect(wrapper.get('h2.h6').text()).toBe('Memory zones')
+    expect(wrapper.findAll('h2').map((h2) => h2.text())).toContain('Memory zones')
     expect(
       types!
         .findAll('tbody tr')[1]!

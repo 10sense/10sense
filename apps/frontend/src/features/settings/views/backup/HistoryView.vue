@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
@@ -29,19 +28,19 @@ const detailPath = ({ id }: Backup) => `${settingsPaths.backupHistory}/edit/${id
       :empty-text="store.list.error ? undefined : $t('settings.backup.history.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.backup.history.columns.date') }}</BTh>
-        <BTh scope="col">{{ $t('settings.backup.history.columns.user') }}</BTh>
-        <BTh scope="col">{{ $t('settings.backup.history.columns.change') }}</BTh>
+        <th scope="col">{{ $t('settings.backup.history.columns.date') }}</th>
+        <th scope="col">{{ $t('settings.backup.history.columns.user') }}</th>
+        <th scope="col">{{ $t('settings.backup.history.columns.change') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh
+        <th
           scope="row"
-          class="text-nowrap"
+          class="text-no-wrap"
         >
           <RowLink :to="to">{{ $t('settings.backup.history.date', { time: row.time }) }}</RowLink>
-        </BTh>
-        <BTd>{{ row.user }}</BTd>
-        <BTd>{{ row.change }}</BTd>
+        </th>
+        <td>{{ row.user }}</td>
+        <td>{{ row.change }}</td>
       </template>
     </ListTable>
   </SettingsPage>

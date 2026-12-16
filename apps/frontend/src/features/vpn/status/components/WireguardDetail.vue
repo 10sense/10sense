@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -33,12 +33,14 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
   >
     <section
       v-if="entry"
-      class="card card-body mb-3"
+      class="border rounded pa-4 mb-3"
     >
-      <h2 class="fs-5 fw-semibold text-break mb-3">{{ entry.name }}</h2>
+      <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ entry.name }}</h2>
       <FactList>
         <FactItem :label="$t('vpn.status.wireguard.fields.status')">
-          <BBadge :variant="entry.status.severity">{{ render(entry.status.label) }}</BBadge>
+          <v-status-chip :color="severityColor(entry.status.severity)">{{
+            render(entry.status.label)
+          }}</v-status-chip>
         </FactItem>
         <FactItem :label="$t('vpn.status.wireguard.fields.device')">{{ entry.device }}</FactItem>
         <FactItem

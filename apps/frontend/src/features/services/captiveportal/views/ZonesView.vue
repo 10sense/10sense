@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -43,45 +42,44 @@ useNetworkInterfaceColors(interfaces)
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.captive_portal.zones.columns.enabled') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.zones.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.zones.columns.zoneid') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.zones.columns.interfaces') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.zones.columns.auth') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.zones.columns.roaming') }}</BTh>
+          <th scope="col">{{ $t('services.captive_portal.zones.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.zones.columns.description') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.zones.columns.zoneid') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.zones.columns.interfaces') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.zones.columns.auth') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.zones.columns.roaming') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
-            <BFormCheckbox
+          <td>
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="$t('services.captive_portal.zones.toggle', { name: row.description })"
               @update:model-value="toggle.run(row.id, $event === true, row.description)"
             />
-          </BTd>
-          <BTh scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>{{ row.zoneid }}</BTd>
-          <BTd>
-            <span class="d-inline-flex flex-wrap gap-1">
+          </td>
+          <th scope="row">
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
+          </th>
+          <td>{{ row.zoneid }}</td>
+          <td>
+            <span class="d-inline-flex flex-wrap ga-1">
               <InterfaceBadge
                 v-for="name in row.interfaces"
                 :key="name"
                 :name="name"
               />
             </span>
-          </BTd>
-          <BTd>
+          </td>
+          <td>
             <template v-if="row.auth">{{ row.auth }}</template>
             <span
               v-else
-              class="text-body-secondary"
+              class="text-medium-emphasis"
               >{{ $t('services.captive_portal.zones.no_auth') }}</span
             >
-          </BTd>
-          <BTd>{{ row.roaming ? $t('common.yes') : $t('common.no') }}</BTd>
+          </td>
+          <td>{{ row.roaming ? $t('common.yes') : $t('common.no') }}</td>
         </template>
       </ListTable>
       <template #add>

@@ -1,18 +1,18 @@
-<script setup lang="ts" generic="T extends object">
+<script setup lang="ts">
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import ColumnPicker from './ColumnPicker.vue'
-import type { DataTableState } from './useDataTable'
+import type { ColumnChoice } from './useColumns'
 
 /**
  * The buttons at the right end of the bar above a table: the column picker,
  * given a `table`, and the refresh button, if `refreshable`.
  */
-defineProps<{ table?: DataTableState<T>; refreshable?: boolean; loading?: boolean }>()
+defineProps<{ table?: ColumnChoice; refreshable?: boolean; loading?: boolean }>()
 const emit = defineEmits<{ refresh: [] }>()
 </script>
 
 <template>
-  <div class="d-flex gap-2">
+  <div class="d-flex ga-2">
     <ColumnPicker
       v-if="table"
       :columns="table.columns"

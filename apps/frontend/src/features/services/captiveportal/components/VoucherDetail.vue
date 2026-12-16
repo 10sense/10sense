@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, ref, watch } from 'vue'
-import { BBadge } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -43,29 +43,29 @@ async function expire(id: string) {
     :close-to="servicesPaths.captivePortalVouchers"
   >
     <template v-if="voucher">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ voucher.id }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.group') }}
             </dt>
             <dd class="mb-0 text-break">{{ voucher.group }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.state') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="stateVariant(voucher.state)"
+              <v-status-chip :color="severityColor(stateVariant(voucher.state))"
                 ><VoucherStateText :state="voucher.state"
-              /></BBadge>
+              /></v-status-chip>
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.valid_from') }}
             </dt>
             <dd class="mb-0">
@@ -76,13 +76,13 @@ async function expire(id: string) {
               /></CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.valid_to') }}
             </dt>
             <dd class="mb-0">
@@ -93,19 +93,19 @@ async function expire(id: string) {
               /></CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.validity') }}
             </dt>
             <dd class="mb-0">{{ formatDuration(voucher.validity) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.expires') }}
             </dt>
             <dd class="mb-0">
@@ -126,15 +126,16 @@ async function expire(id: string) {
       >
         <h2
           id="captive-portal-voucher-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.common.danger_zone') }}
         </h2>
         <ActionError :action="store.expire" />
         <div>
           <ConfirmingButton
-            :variant="failedError ? 'warning' : 'danger'"
-            size="sm"
+            :color="failedError ? 'warning' : 'error'"
+            variant="flat"
+            size="small"
             :title="$t('services.captive_portal.vouchers.expire.title')"
             :message="$t('services.captive_portal.vouchers.expire.message')"
             :confirm-label="$t('services.captive_portal.vouchers.expire.label')"

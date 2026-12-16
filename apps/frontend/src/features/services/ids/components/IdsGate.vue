@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useIdsSettingsStore } from '../stores/settings'
@@ -18,8 +17,8 @@ onMounted(() => {
     variant="warning"
   >
     {{ $t('services.intrusion_detection.gate.disabled') }}
-    <BLink :to="servicesPaths.idsSettings">{{
+    <router-link :to="servicesPaths.idsSettings">{{
       $t('services.intrusion_detection.gate.settings')
-    }}</BLink>
+    }}</router-link>
   </Notice>
 </template>

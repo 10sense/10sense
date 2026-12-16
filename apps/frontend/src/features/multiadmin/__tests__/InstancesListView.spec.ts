@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
 import { reloadTo } from '@/lib/reload'
 import InstancesListView from '../views/InstancesListView.vue'
@@ -19,7 +18,7 @@ async function list() {
   const pinia = createPinia()
   setActivePinia(pinia)
   const wrapper = mount(InstancesListView, {
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return wrapper
@@ -50,7 +49,7 @@ describe('InstancesListView', () => {
     const name = rows[0]!.get('th[scope="row"]')
     expect(name.get('.status-dot').attributes('title')).toBe('Online')
     // Said to screen readers only.
-    expect(name.get('.visually-hidden').text()).toContain('Online')
+    expect(name.get('.d-sr-only').text()).toContain('Online')
     expect(name.element.firstElementChild?.classList).toContain('status-dot')
     expect(wrapper.findAll('thead th').map((th) => th.text())).not.toContain('Status')
     expect(rows[1]!.find('.status-dot').exists()).toBe(false)

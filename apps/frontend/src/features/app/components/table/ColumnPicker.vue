@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { BButton, BDropdown, BDropdownForm, BFormCheckbox } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faArrowRotateLeft, faListUl } from '@fortawesome/free-solid-svg-icons'
+import { mdiFormatListBulleted, mdiUndo } from '@mdi/js'
 
 /** An icon button with a menu that chooses the columns a table shows. */
 defineProps<{
@@ -13,43 +11,42 @@ const emit = defineEmits<{ toggle: [id: string, shown: boolean]; reset: [] }>()
 </script>
 
 <template>
-  <BDropdown
-    size="sm"
-    variant="outline-secondary"
-    auto-close="outside"
-    placement="bottom-end"
-    :title="$t('common.columns')"
+  <v-menu
+    location="bottom end"
+    :close-on-content-click="false"
   >
-    <template #button-content>
-      <FontAwesomeIcon
-        :icon="faListUl"
-        aria-hidden="true"
+    <template #activator="{ props: activator }">
+      <v-icon-button
+        v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
+        :icon="mdiFormatListBulleted"
+        :aria-label="$t('common.columns')"
+        :title="$t('common.columns')"
       />
-      <span class="visually-hidden">{{ $t('common.columns') }}</span>
     </template>
-    <BDropdownForm>
-      <BButton
-        class="w-100 text-nowrap mb-2"
-        variant="outline-secondary"
-        size="sm"
+    <v-card
+      role="dialog"
+      :aria-label="$t('common.columns')"
+      class="pa-3"
+    >
+      <v-btn
+        class="w-100 text-no-wrap mb-2"
+        variant="outlined"
+        size="small"
+        :prepend-icon="mdiUndo"
         :disabled="isDefault"
         @click="emit('reset')"
       >
-        <FontAwesomeIcon
-          :icon="faArrowRotateLeft"
-          class="me-2"
-          aria-hidden="true"
-        />{{ $t('common.reset_columns') }}
-      </BButton>
-      <BFormCheckbox
+        {{ $t('common.reset_columns') }}
+      </v-btn>
+      <v-checkbox
         v-for="column in columns"
         :key="column.id"
-        class="text-nowrap"
+        class="text-no-wrap"
+        :label="column.label"
         :model-value="column.shown"
+        hide-details
         @update:model-value="emit('toggle', column.id, Boolean($event))"
-      >
-        {{ column.label }}
-      </BFormCheckbox>
-    </BDropdownForm>
-  </BDropdown>
+      />
+    </v-card>
+  </v-menu>
 </template>

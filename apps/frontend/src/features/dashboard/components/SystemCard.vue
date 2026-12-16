@@ -14,14 +14,16 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
   >
     <dl
       v-if="data"
-      class="row mb-0"
+      class="dl-grid gr-2 gc-6"
     >
-      <dt class="col-sm-5">{{ $t('dashboard.system_information.fields.name.label') }}</dt>
-      <dd class="col-sm-7">{{ data.information.name }}</dd>
+      <dt class="font-weight-bold">{{ $t('dashboard.system_information.fields.name.label') }}</dt>
+      <dd>{{ data.information.name }}</dd>
 
-      <dt class="col-sm-5">{{ $t('dashboard.system_information.fields.versions.label') }}</dt>
-      <dd class="col-sm-7">
-        <ul class="list-unstyled mb-0">
+      <dt class="font-weight-bold">
+        {{ $t('dashboard.system_information.fields.versions.label') }}
+      </dt>
+      <dd>
+        <ul class="list-none mb-0">
           <li
             v-for="version in data.information.versions"
             :key="version"
@@ -31,19 +33,23 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
         </ul>
       </dd>
 
-      <dt class="col-sm-5">{{ $t('dashboard.system_information.fields.uptime.label') }}</dt>
-      <dd class="col-sm-7">{{ data.time.uptime }}</dd>
+      <dt class="font-weight-bold">{{ $t('dashboard.system_information.fields.uptime.label') }}</dt>
+      <dd>{{ data.time.uptime }}</dd>
 
-      <dt class="col-sm-5">{{ $t('dashboard.system_information.fields.load_average.label') }}</dt>
-      <dd class="col-sm-7">{{ data.time.loadavg }}</dd>
+      <dt class="font-weight-bold">
+        {{ $t('dashboard.system_information.fields.load_average.label') }}
+      </dt>
+      <dd>{{ data.time.loadavg }}</dd>
 
-      <dt class="col-sm-5">{{ $t('dashboard.system_information.fields.current_time.label') }}</dt>
-      <dd class="col-sm-7">{{ data.time.datetime }}</dd>
+      <dt class="font-weight-bold">
+        {{ $t('dashboard.system_information.fields.current_time.label') }}
+      </dt>
+      <dd>{{ data.time.datetime }}</dd>
 
-      <dt class="col-sm-5">
+      <dt class="font-weight-bold">
         {{ $t('dashboard.system_information.fields.last_config_change.label') }}
       </dt>
-      <dd class="col-sm-7">{{ data.time.config }}</dd>
+      <dd>{{ data.time.config }}</dd>
     </dl>
   </DashboardCard>
 </template>

@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import { useFieldState } from './useFieldState'
 import RequiredMark from './RequiredMark.vue'
-import { computed } from 'vue'
-import { BFormInvalidFeedback } from 'bootstrap-vue-next'
 import HelpTip from './HelpTip.vue'
 
 /** Label, help popover and error message around a control given as the slot. */
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   help?: string
   /** A link after the help, to read more. */
   helpLink?: { href: string; text: string }
@@ -18,21 +19,16 @@ const props = defineProps<{
   filled?: boolean
 }>()
 
-const describedBy = computed(
-  () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+const { error, required, describedBy } = useFieldState(props)
 </script>
 
 <template>
-  <div class="mb-3">
-    <div class="d-flex align-items-center gap-1 mb-2">
+  <div class="field">
+    <div class="d-flex align-center ga-1 mb-1">
       <label
         :id="`${id}-label`"
         :for="id"
-        class="form-label mb-0"
+        class="field-label"
         >{{ label
         }}<RequiredMark
           v-if="required"
@@ -47,12 +43,14 @@ const describedBy = computed(
       />
     </div>
     <slot :described-by="describedBy" />
-    <BFormInvalidFeedback
+    <div
       v-if="error"
       :id="`${id}-error`"
-      force-show
+      class="field-message text-error"
     >
       {{ error }}
-    </BFormInvalidFeedback>
+    </div>
   </div>
 </template>
+
+<style scoped src="./field.css"></style>

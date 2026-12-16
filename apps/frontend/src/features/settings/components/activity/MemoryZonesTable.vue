@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import { useMemoryStore } from '../../stores/activity/memory'
 import MemoryValue from './MemoryValue.vue'
@@ -18,7 +17,7 @@ const titleId = useId()
   >
     <h2
       :id="titleId"
-      class="h6"
+      class="text-title-medium"
     >
       {{ $t('settings.activity.statistics.zones.title') }}
     </h2>
@@ -31,22 +30,22 @@ const titleId = useId()
       :empty-text="$t('settings.activity.statistics.zones.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.zone') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.item_size') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.limit') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.used') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.free') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.requests') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.statistics.zones.columns.failures') }}</BTh>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.zone') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.item_size') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.limit') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.used') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.free') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.requests') }}</th>
+        <th scope="col">{{ $t('settings.activity.statistics.zones.columns.failures') }}</th>
       </template>
       <template #row="{ row }">
-        <BTh scope="row">{{ row.name || '–' }}</BTh>
-        <BTd><MemoryValue :value="row.itemSize" /></BTd>
-        <BTd><MemoryValue :value="row.limit" /></BTd>
-        <BTd><MemoryValue :value="row.used" /></BTd>
-        <BTd><MemoryValue :value="row.free" /></BTd>
-        <BTd><MemoryValue :value="row.requests" /></BTd>
-        <BTd><MemoryValue :value="row.failures" /></BTd>
+        <th scope="row">{{ row.name || '–' }}</th>
+        <td><MemoryValue :value="row.itemSize" /></td>
+        <td><MemoryValue :value="row.limit" /></td>
+        <td><MemoryValue :value="row.used" /></td>
+        <td><MemoryValue :value="row.free" /></td>
+        <td><MemoryValue :value="row.requests" /></td>
+        <td><MemoryValue :value="row.failures" /></td>
       </template>
     </ListTable>
   </section>

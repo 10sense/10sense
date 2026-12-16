@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { BPlaceholder } from 'bootstrap-vue-next'
-
 /**
- * The frame of a list: its controls (`TableToolbar`), its table (`ListTable` or
- * `DataTable`) and what goes with it, then a row with its Add button and, at
- * the right, the list's own actions. When `empty`, the `empty` sentence instead
- * of the controls and the table; before the first answer, a placeholder line.
+ * The frame of a list: a row at the right with the list's own actions and its
+ * Add button, then its controls (`TableToolbar`), its table (`ListTable` or
+ * `DataTable`) and what goes with it. When `empty`, an empty state with the
+ * `empty` sentence and the Add button instead of the controls and the table;
+ * before the first answer, a placeholder line.
  */
 defineProps<{
   /**
@@ -23,44 +22,47 @@ defineSlots<{
   default(): unknown
   /** The list's `AddButton`; none for a list the user cannot add to, e.g. a log. */
   add?(): unknown
-  /** Actions on the whole list, e.g. "Update now", at the right of Add. */
+  /** Actions on the whole list, e.g. "Update now", left of Add. */
   actions?(): unknown
 }>()
 </script>
 
 <template>
-  <div class="border rounded p-3">
-    <p
-      v-if="empty !== false"
-      class="text-body-secondary"
-      :class="{ 'mb-0': !$slots.add && !$slots.actions }"
+  <div>
+    <div
+      v-if="(empty === false && $slots.add) || $slots.actions"
+      class="d-flex flex-wrap align-center justify-end ga-2 mb-2"
     >
+      <slot name="actions" />
       <slot
-        v-if="empty"
-        name="empty"
+        v-if="empty === false"
+        name="add"
       />
-      <BPlaceholder
-        v-else
-        width="40"
-        animation="glow"
-      />
-    </p>
-    <template v-else>
+    </div>
+    <v-skeleton-loader
+      v-if="empty === null"
+      type="text"
+      max-width="40%"
+    />
+    <v-list-empty v-else-if="empty">
+      <template #text>
+        <slot name="empty" />
+      </template>
+      <template
+        v-if="$slots.add"
+        #actions
+      >
+        <slot name="add" />
+      </template>
+    </v-list-empty>
+    <!-- Mounted, hidden, before the first answer: a table the firewall pages
+         asks for its first page itself (DataTable's update:options). -->
+    <div
+      v-if="empty !== true"
+      v-show="empty === false"
+    >
       <slot name="toolbar" />
       <slot />
-    </template>
-    <div
-      v-if="$slots.add || $slots.actions"
-      class="d-flex flex-wrap align-items-center gap-2"
-      :class="{ 'mt-3': empty === false }"
-    >
-      <slot name="add" />
-      <div
-        v-if="$slots.actions"
-        class="ms-auto"
-      >
-        <slot name="actions" />
-      </div>
     </div>
   </div>
 </template>

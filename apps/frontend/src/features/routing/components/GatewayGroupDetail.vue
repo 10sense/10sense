@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { BButton, BDropdown, BDropdownItemButton } from 'bootstrap-vue-next'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
@@ -17,6 +14,7 @@ import { memberStatus } from '../memberStatus'
 import { routingPaths } from '../paths'
 import { MAX_TIERS, useGatewayGroupsStore } from '../stores/gatewayGroups'
 import { useGatewaysStore } from '../stores/gateways'
+import { mdiClose, mdiPlus } from '@mdi/js'
 
 /**
  * Drawer of a gateway group (upstream's dialogEditGatewayGroup.xml); adds one
@@ -101,9 +99,11 @@ function remove(id: string) {
     :title="id ? t('routing.gateway_groups.edit') : t('routing.gateway_groups.new')"
   >
     <template v-if="draft && editor.detail">
-      <div
+      <v-alert
         v-if="editor.detail.notices.length"
-        class="alert alert-warning"
+        color="warning"
+        role="note"
+        class="mb-3"
       >
         <p
           v-for="notice in editor.detail.notices"
@@ -112,7 +112,7 @@ function remove(id: string) {
         >
           {{ render(notice) }}
         </p>
-      </div>
+      </v-alert>
 
       <FormCard>
         <!-- The help follows the model's Mask, which also allows "-" and 32 characters;
@@ -125,14 +125,14 @@ function remove(id: string) {
           :required="required('name')"
           :placeholder="required('name') ? t('app.form.required_placeholder') : undefined"
           :help="id ? text.hint('name') : text.help('name')"
-          :error="errors.name"
+          name="name"
         />
         <TextField
           id="group-description"
           v-model="draft.descr"
           :label="text.label('descr')"
           :help="text.help('descr')"
-          :error="errors.descr"
+          name="descr"
         />
         <SelectField
           id="group-trigger"
@@ -141,7 +141,7 @@ function remove(id: string) {
           :help="text.help('trigger')"
           :options="editor.detail.options.trigger"
           :required="required('trigger')"
-          :error="errors.trigger"
+          name="trigger"
         />
         <SelectField
           id="group-poolopts"
@@ -149,18 +149,18 @@ function remove(id: string) {
           :label="text.label('poolopts')"
           :help="text.help('poolopts')"
           :options="editor.detail.options.poolopts"
-          :error="errors.poolopts"
+          name="poolopts"
         />
       </FormCard>
 
       <FormCard :title="text.section('tiers')">
-        <p class="text-body-secondary small mb-2">
+        <p class="text-medium-emphasis text-body-small mb-2">
           {{ $t('routing.gateway_groups.tiers.first_used') }}
         </p>
         <p
           v-if="errors.tiers"
           id="group-tiers-error"
-          class="text-danger small"
+          class="text-error text-body-small"
         >
           {{ errors.tiers }}
         </p>
@@ -177,85 +177,95 @@ function remove(id: string) {
             :aria-labelledby="`group-tier-${i + 1}`"
             :aria-describedby="errors.tiers ? 'group-tiers-error' : undefined"
           >
-            <div class="d-flex align-items-baseline justify-content-between gap-2 mb-1">
+            <div class="d-flex align-baseline justify-space-between ga-2 mb-1">
               <h3
                 :id="`group-tier-${i + 1}`"
-                class="small fw-semibold text-body-secondary mb-0"
+                class="text-body-small font-weight-semibold text-medium-emphasis mb-0"
               >
                 {{ $t('routing.gateway_groups.tiers.tier', { number: i + 1 }) }}
               </h3>
-              <BButton
+              <v-btn
                 v-if="draft.tiers.length > 1"
-                variant="link"
-                size="sm"
-                class="text-danger p-0"
+                variant="text"
+                size="small"
+                class="text-error pa-0"
                 :aria-label="$t('routing.gateway_groups.tiers.remove_tier', { number: i + 1 })"
                 @click="removeTier(i)"
               >
                 {{ $t('common.remove') }}
-              </BButton>
+              </v-btn>
             </div>
             <ul
               v-if="members.length"
-              class="list-unstyled mb-2"
+              class="list-none mb-2"
             >
               <li
                 v-for="name in members"
                 :key="name"
-                class="d-flex align-items-center justify-content-between gap-2"
+                class="d-flex align-center justify-space-between ga-2"
               >
                 <span><StatusDot :status="gatewayStatus(name)" />{{ name }}</span>
-                <BButton
-                  variant="link"
-                  size="sm"
-                  class="text-body-secondary"
+                <v-btn
+                  variant="text"
+                  size="small"
+                  class="text-medium-emphasis"
                   :aria-label="
                     $t('routing.gateway_groups.tiers.remove_member', { name, number: i + 1 })
                   "
                   @click="removeMember(i, name)"
                 >
-                  <FontAwesomeIcon
-                    :icon="faXmark"
+                  <v-icon
+                    :icon="mdiClose"
                     aria-hidden="true"
                   />
-                </BButton>
+                </v-btn>
               </li>
             </ul>
             <div>
-              <BDropdown
-                :id="`group-add-${i + 1}`"
-                :text="$t('routing.gateway_groups.tiers.add_gateway')"
-                size="sm"
-                variant="outline-secondary"
-                :disabled="unassigned.length === 0"
-              >
-                <BDropdownItemButton
-                  v-for="option in unassigned"
-                  :key="option.value"
-                  @click="addMember(i, option.value)"
-                >
-                  <!-- The name alone: the firewall's label adds the address, which can be long. -->
-                  <StatusDot :status="gatewayStatus(option.value)" />{{ option.value }}
-                </BDropdownItemButton>
-              </BDropdown>
+              <v-menu>
+                <template #activator="{ props: activator }">
+                  <v-btn
+                    v-bind="activator"
+                    :id="`group-add-${i + 1}`"
+                    size="small"
+                    variant="outlined"
+                    :disabled="unassigned.length === 0"
+                    append-icon="$dropdown"
+                  >
+                    {{ $t('routing.gateway_groups.tiers.add_gateway') }}
+                  </v-btn>
+                </template>
+                <v-list role="menu">
+                  <v-list-item
+                    role="menuitem"
+                    v-for="option in unassigned"
+                    :key="option.value"
+                    @click="addMember(i, option.value)"
+                  >
+                    <!-- The name alone: the firewall's label adds the address, which can be long. -->
+                    <StatusDot :status="gatewayStatus(option.value)" />{{ option.value }}
+                  </v-list-item>
+                </v-list>
+              </v-menu>
             </div>
           </div>
         </template>
         <hr class="my-3" />
-        <BButton
-          variant="outline-primary"
-          size="sm"
+        <v-btn
+          color="primary"
+          variant="outlined"
+          size="small"
           class="align-self-start"
           :disabled="!canAddTier"
           @click="addTier"
         >
-          <FontAwesomeIcon
-            :icon="faPlus"
+          <v-icon
+            :icon="mdiPlus"
             class="me-2"
             aria-hidden="true"
           />
           {{ $t('routing.gateway_groups.tiers.add_tier') }}
-        </BButton>
+        </v-btn>
       </FormCard>
 
       <RecordRemoval

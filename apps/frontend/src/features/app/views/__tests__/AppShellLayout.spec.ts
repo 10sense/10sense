@@ -3,9 +3,9 @@ import { defineComponent, h } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { routes } from '@/router'
 import { getJson, postJson } from '@/lib/api'
+import { chooseAt, optionLabels } from '@/tests/select'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -125,15 +125,15 @@ async function open(path: string) {
   await router.isReady()
   wrapper = mount(Root, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')
 /** The open confirmation popover. */
 function popover(): HTMLElement {
-  const found = document.querySelector<HTMLElement>('.popover')
+  const found = document.querySelector<HTMLElement>('.confirm-popover')
   if (!found) throw new Error('No popover')
   return found
 }
@@ -179,13 +179,12 @@ afterEach(() => {
 // Each test mounts the whole app, which can pass the default 5 s when the other
 // spec files are competing for the CPU.
 describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
-  it('renders rail, section nav, tabs and list, without a context panel or drawer', async () => {
+  it('renders rail, section nav, tabs and list, without a drawer', async () => {
     await open('/routing')
 
     expect(router.currentRoute.value.path).toBe('/routing/routes/static')
     expect(wrapper.get('a[aria-current="page"][href="/routing"]').text()).toContain('Routing')
-    expect(wrapper.get('aside[aria-label="Routing navigation"]').text()).toContain('Gateways')
-    expect(wrapper.find('aside[aria-label="Page tools"]').exists()).toBe(false)
+    expect(wrapper.get('nav[aria-label="Routing navigation"]').text()).toContain('Gateways')
     expect(wrapper.get('main nav[aria-label="Route views"]').text()).toContain('Routing table')
     expect(tableRows()).toHaveLength(3)
     expect(drawer()).toBeNull()
@@ -195,18 +194,17 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     await open('/routing/routes/static')
     const disabled = wrapper.get('[aria-disabled="true"]')
     expect(disabled.text()).toContain('Policy routing')
-    expect(disabled.element.tagName).toBe('SPAN')
+    // Not a link.
+    expect(disabled.element.tagName).not.toBe('A')
   })
 
   it('filters the list from the filter bar above it', async () => {
     await open('/routing/routes/static')
-    const families = wrapper.findAll('#listbox-route-family li[role=option] .multiselect__option')
-    expect(families.map((o) => o.text())).toEqual(['IPv4 + IPv6 (3)', 'IPv4 (2)', 'IPv6 (1)'])
-    await families[2]!.trigger('click')
+    const family = () => wrapper.get('#route-family').element
+    expect(optionLabels(family())).toEqual(['IPv4 + IPv6 (3)', 'IPv4 (2)', 'IPv6 (1)'])
+    await chooseAt(family(), 2)
     expect(tableRows()).toHaveLength(1)
-    await wrapper
-      .findAll('#listbox-route-family li[role=option] .multiselect__option')[0]!
-      .trigger('click')
+    await chooseAt(family(), 0)
     expect(tableRows()).toHaveLength(3)
   })
 
@@ -265,7 +263,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
   it('closes the drawer with its close button and returns to the list', async () => {
     await open('/routing/routes/static/edit/1')
-    document.querySelector<HTMLButtonElement>('.offcanvas.detail-drawer .btn-close')!.click()
+    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
   })
 
@@ -341,7 +339,11 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
   it('renders no side panel at all for power', async () => {
     await open('/power')
-    expect(wrapper.find('aside').exists()).toBe(false)
+    expect(
+      wrapper
+        .find('aside, nav[aria-label$=" navigation"]:not([aria-label="Main navigation"])')
+        .exists()
+    ).toBe(false)
     expect(wrapper.find('main').text()).toContain('Shut down')
   })
 
@@ -393,13 +395,19 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(wrapper.text()).not.toContain('Saved, not applied.')
   })
 
-  it('collapses a side panel', async () => {
+  it('hides and shows the section navigation with the menu button in the top bar', async () => {
     await open('/routing/routes/static')
+    const nav = () => wrapper.get('nav[aria-label="Routing navigation"]')
     const toggle = wrapper.get('button[aria-label="Hide Routing navigation"]')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(toggle.attributes('aria-controls')).toBe(nav().attributes('id'))
+
     await toggle.trigger('click')
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(wrapper.find('aside[aria-label="Routing navigation"] .panel-content').isVisible()).toBe(
-      false
-    )
+    expect(toggle.attributes('aria-label')).toBe('Show Routing navigation')
+    expect(nav().attributes('data-open')).toBe('false')
+
+    await toggle.trigger('click')
+    expect(nav().attributes('data-open')).toBe('true')
   })
 })

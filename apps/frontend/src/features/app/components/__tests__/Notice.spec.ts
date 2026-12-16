@@ -24,18 +24,18 @@ describe('Notice', () => {
     ['danger', 'Error'],
   ] as const)('says that it is %s without relying on colour', (variant, name) => {
     const wrapper = mountNotice({ variant })
-    expect(wrapper.classes()).toContain(`alert-${variant}`)
+    expect(wrapper.classes()).toContain(`text-${variant === 'danger' ? 'error' : variant}`)
     expect(wrapper.find('[role=img]').attributes('aria-label')).toBe(name)
     expect(wrapper.find('svg').attributes('aria-hidden')).toBe('true')
   })
 
   it('informs by default', () => {
-    expect(mountNotice().classes()).toContain('alert-info')
+    expect(mountNotice().classes()).toContain('text-info')
   })
 
   it('can be a plain remark', () => {
     const wrapper = mountNotice({ variant: 'secondary' })
-    expect(wrapper.classes()).toContain('alert-secondary')
+    expect(wrapper.classes().filter((c) => /^text-(info|warning|error)$/.test(c))).toEqual([])
     expect(wrapper.find('[role=img]').exists()).toBe(false)
   })
 

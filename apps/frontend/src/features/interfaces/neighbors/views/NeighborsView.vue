@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -42,18 +41,18 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.neighbors.columns.mac') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.neighbors.columns.ip') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.neighbors.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.neighbors.columns.origin') }}</BTh>
+          <th scope="col">{{ $t('interfaces.neighbors.columns.mac') }}</th>
+          <th scope="col">{{ $t('interfaces.neighbors.columns.ip') }}</th>
+          <th scope="col">{{ $t('interfaces.neighbors.columns.description') }}</th>
+          <th scope="col">{{ $t('interfaces.neighbors.columns.origin') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.mac }}</RowLink>
-          </BTh>
-          <BTd>{{ row.ip }}</BTd>
-          <BTd class="text-break">{{ row.description }}</BTd>
-          <BTd>{{ row.origin }}</BTd>
+          </th>
+          <td>{{ row.ip }}</td>
+          <td class="text-break">{{ row.description }}</td>
+          <td>{{ row.origin }}</td>
         </template>
       </ListTable>
       <template #add>

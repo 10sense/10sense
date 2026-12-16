@@ -104,7 +104,6 @@
     "page_title": "{page} · {app}",
     "panel": {
       "hide": "Hide {panel}",
-      "page_tools": "Page tools",
       "show": "Show {panel}"
     },
     "pending": {
@@ -185,6 +184,11 @@
       "show_level": "Show system status ({level, select, error {errors} warning {warnings} other {notices}} pending)",
       "title": "System Status"
     },
+    "table": {
+      "disabled": "Disabled",
+      "no_description": "(no description)",
+      "no_matches": "Nothing matches the search or the filters."
+    },
     "text_filter": {
       "clear": "Clear",
       "matches": "{count, plural, =0 {No rows match.} one {# row matches.} other {# rows match.}}"
@@ -250,9 +254,6 @@
     "remove": "Remove",
     "reset_columns": "Reset columns",
     "retry": "Retry",
-    "row_range": "{from, number}–{to, number} of {total, number}",
-    "row_range_open": "{from, number}–{to, number}",
-    "rows_per_page": "Rows per page",
     "save": "Save",
     "saving": "Saving…",
     "search": "Search",
@@ -10668,6 +10669,7 @@
         "logs": "Logs · WireGuard",
         "peers": "Peers · WireGuard"
       },
+      "peers_of": "Peers of {name}",
       "tabs": {
         "instances": "Instances",
         "logs": "Logs",
@@ -10831,6 +10833,35 @@
         "title": "Remove peer?"
       },
       "title_one": "Peer"
+    }
+  },
+  "vuetify": {
+    "data_footer": {
+      "first_page": "First page",
+      "items_per_page_text": "Rows per page:",
+      "last_page": "Last page",
+      "next_page": "Next page",
+      "page_text": "{0}–{1} of {2}",
+      "page_text_open": "{0}–{1}",
+      "prev_page": "Previous page"
+    },
+    "data_table": {
+      "aria_label": {
+        "select_all": "Select all rows on this page",
+        "select_row": "Select row"
+      }
+    },
+    "no_data_text": "No matches.",
+    "pagination": {
+      "aria_label": {
+        "current_page": "Page {0}, current page",
+        "first": "First page",
+        "last": "Last page",
+        "next": "Next page",
+        "page": "Go to page {0}",
+        "previous": "Previous page",
+        "root": "Pages"
+      }
     }
   }
 }

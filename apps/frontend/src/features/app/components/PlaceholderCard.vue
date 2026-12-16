@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { BPlaceholder } from 'bootstrap-vue-next'
-
 /**
  * A card of grey bars where one will be: a title and `rows` lines, or as many
  * fields (a label over an input) with `fields`.
@@ -13,13 +11,13 @@ const WIDTHS = [80, 65, 72, 55, 68]
 
 <template>
   <div
-    class="card card-body mb-3"
+    class="placeholder-card border rounded pa-4 mb-3"
     aria-hidden="true"
   >
-    <BPlaceholder
+    <v-skeleton-loader
+      type="heading"
+      width="35%"
       class="mb-3"
-      animation="glow"
-      :width="35"
     />
     <div
       v-for="i in rows"
@@ -27,29 +25,26 @@ const WIDTHS = [80, 65, 72, 55, 68]
       :class="fields ? 'mb-3' : 'mb-2'"
     >
       <template v-if="fields">
-        <BPlaceholder
-          animation="glow"
-          size="sm"
-          :width="25"
+        <v-skeleton-loader
+          type="text"
+          width="25%"
         />
-        <BPlaceholder
+        <v-skeleton-loader
+          type="text"
           class="field"
-          animation="glow"
-          :width="100"
         />
       </template>
-      <BPlaceholder
+      <v-skeleton-loader
         v-else
-        animation="glow"
-        :width="WIDTHS[(i - 1) % WIDTHS.length]"
+        type="text"
+        :width="`${WIDTHS[(i - 1) % WIDTHS.length]}%`"
       />
     </div>
   </div>
 </template>
 
 <style scoped>
-.field :deep(.placeholder) {
+.field :deep(.v-skeleton-loader__text) {
   height: 2.25rem;
-  opacity: 0.11;
 }
 </style>

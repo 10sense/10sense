@@ -42,7 +42,10 @@ export function useRowCard<T>(key: (row: T) => string, rows: () => unknown): Row
   )
 
   function show(row: T, event: Event, now: boolean) {
-    const anchor = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('th')
+    // The row's header cell: a `<th>`, or a data table's cell with the role.
+    const anchor = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+      'th, [role="rowheader"]'
+    )
     if (!anchor) return
     keep()
     cancelOpen()

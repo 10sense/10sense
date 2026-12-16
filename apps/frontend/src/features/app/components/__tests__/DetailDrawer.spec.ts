@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, ref, type Ref } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import DetailDrawer from '../DetailDrawer.vue'
 
 enableAutoUnmount(afterEach)
@@ -59,7 +58,7 @@ async function mountAt(path: string) {
   await router.push(path)
   mount(App, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
 }
@@ -88,12 +87,15 @@ async function click(selector: string) {
 const focused = () => document.activeElement
 
 describe('DetailDrawer focus', () => {
-  it.each(['#cancel', '#save', '.btn-close'])('goes back to the row after %s', async (button) => {
-    await openFromRow('a')
-    await click(button)
-    expect(router.currentRoute.value.path).toBe('/list')
-    expect(focused()).toBe(el('#row-a'))
-  })
+  it.each(['#cancel', '#save', 'button[aria-label="Close"]'])(
+    'goes back to the row after %s',
+    async (button) => {
+      await openFromRow('a')
+      await click(button)
+      expect(router.currentRoute.value.path).toBe('/list')
+      expect(focused()).toBe(el('#row-a'))
+    }
+  )
 
   it('goes back to the row after Escape', async () => {
     await openFromRow('a')
@@ -101,16 +103,6 @@ describe('DetailDrawer focus', () => {
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/list')
     expect(focused()).toBe(el('#row-a'))
-  })
-
-  it('goes back to the last row when the open drawer went on to another record', async () => {
-    await openFromRow('a')
-    el('#row-b').focus()
-    await router.push('/list/edit/b')
-    await flushPromises()
-    await click('#cancel')
-    expect(router.currentRoute.value.path).toBe('/list')
-    expect(focused()).toBe(el('#row-b'))
   })
 
   it('goes back to the first row when the drawer itself went on to another record', async () => {

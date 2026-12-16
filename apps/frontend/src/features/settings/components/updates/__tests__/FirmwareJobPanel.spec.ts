@@ -59,7 +59,7 @@ describe('FirmwareJobPanel', () => {
     await flushPromises()
     expect(job.status).toBe('idle')
     expect(job.log).toBe('')
-    expect(again.get('section').classes()).toContain('visually-hidden')
+    expect(again.get('section').classes()).toContain('d-sr-only')
   })
 
   it('keeps a job that runs when a view opens', async () => {
@@ -126,13 +126,13 @@ describe('FirmwareJobPanel', () => {
   it('shows nothing once dismissed', async () => {
     const { wrapper } = await installing()
     await wrapper.setProps({ dismissed: true })
-    expect(wrapper.get('section').classes()).toContain('visually-hidden')
+    expect(wrapper.get('section').classes()).toContain('d-sr-only')
   })
 
   it('shows nothing while the firewall does not answer whether a job runs', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const { wrapper } = await open()
-    expect(wrapper.get('section').classes()).toContain('visually-hidden')
+    expect(wrapper.get('section').classes()).toContain('d-sr-only')
     expect(wrapper.text()).not.toContain('does not answer')
   })
 
@@ -182,20 +182,20 @@ describe('FirmwareJobPanel', () => {
     await flushPromises()
     const starting = wrapper.get('[role="status"]')
     expect(starting.text()).toContain('Starting.')
-    expect(starting.classes()).toContain('visually-hidden')
+    expect(starting.classes()).toContain('d-sr-only')
     log = header
     await poll()
-    expect(wrapper.get('h2').classes()).toContain('visually-hidden')
+    expect(wrapper.get('h2').classes()).toContain('d-sr-only')
     const status = wrapper.get('[role="status"]')
     expect(status.text()).toContain('Running.')
-    expect(status.classes()).toContain('visually-hidden')
-    expect(wrapper.find('.spinner-border').exists()).toBe(false)
+    expect(status.classes()).toContain('d-sr-only')
+    expect(wrapper.find('.v-progress-circular').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Output shown here for diagnostic purposes.')
-    expect(wrapper.get('section').classes()).not.toContain('card')
+    expect(wrapper.get('section').classes()).not.toContain('border')
     log = `${header}\n***DONE***`
     await poll()
     expect(status.text()).toBe('The job has ended. Check the output for problems.')
-    expect(status.classes()).toContain('visually-hidden')
+    expect(status.classes()).toContain('d-sr-only')
   })
 
   it('follows the job only while it is on the page', async () => {

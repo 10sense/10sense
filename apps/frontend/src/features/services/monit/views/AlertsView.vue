@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -38,28 +37,27 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.monit.alerts.columns.enabled') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.alerts.columns.recipient') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.alerts.columns.noton') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.alerts.columns.events') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.alerts.columns.description') }}</BTh>
+          <th scope="col">{{ $t('services.monit.alerts.columns.enabled') }}</th>
+          <th scope="col">{{ $t('services.monit.alerts.columns.recipient') }}</th>
+          <th scope="col">{{ $t('services.monit.alerts.columns.noton') }}</th>
+          <th scope="col">{{ $t('services.monit.alerts.columns.events') }}</th>
+          <th scope="col">{{ $t('services.monit.alerts.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
-            <BFormCheckbox
+          <td>
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="$t('services.monit.alerts.toggle', { name: row.recipient })"
               @update:model-value="toggle.run(row.id, $event === true, row.recipient)"
             />
-          </BTd>
-          <BTh scope="row">
+          </td>
+          <th scope="row">
             <RowLink :to="to">{{ row.recipient }}</RowLink>
-          </BTh>
-          <BTd>{{ row.noton ? $t('common.yes') : $t('common.no') }}</BTd>
-          <BTd>{{ row.events.join(', ') || '–' }}</BTd>
-          <BTd>{{ row.description }}</BTd>
+          </th>
+          <td>{{ row.noton ? $t('common.yes') : $t('common.no') }}</td>
+          <td>{{ row.events.join(', ') || '–' }}</td>
+          <td>{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
@@ -54,19 +53,19 @@ const summary = computed(() => store.summary.join('\n'))
       :empty-text="store.isLoaded ? $t('settings.activity.processes.empty') : undefined"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.activity.processes.columns.pid') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.processes.columns.user') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.processes.columns.cpu') }}</BTh>
-        <BTh scope="col">{{ $t('settings.activity.processes.columns.command') }}</BTh>
+        <th scope="col">{{ $t('settings.activity.processes.columns.pid') }}</th>
+        <th scope="col">{{ $t('settings.activity.processes.columns.user') }}</th>
+        <th scope="col">{{ $t('settings.activity.processes.columns.cpu') }}</th>
+        <th scope="col">{{ $t('settings.activity.processes.columns.command') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
+        <th scope="row">
           <!-- A thread that started after procstat ran has no PID; the link needs a text. -->
           <RowLink :to="to">{{ row.pid || '–' }}</RowLink>
-        </BTh>
-        <BTd>{{ row.user }}</BTd>
-        <BTd>{{ row.cpu }}</BTd>
-        <BTd class="text-break">{{ row.command }}</BTd>
+        </th>
+        <td>{{ row.user }}</td>
+        <td>{{ row.cpu }}</td>
+        <td class="text-break">{{ row.command }}</td>
       </template>
     </ListTable>
   </SettingsPage>

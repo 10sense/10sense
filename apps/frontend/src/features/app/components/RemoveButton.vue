@@ -12,8 +12,8 @@ const emit = defineEmits<{ confirm: [] }>()
 
 <template>
   <ConfirmingButton
-    variant="link"
-    class="text-danger p-0 text-start"
+    variant="text"
+    class="text-error pa-0 text-start"
     :title="title"
     :message="message"
     :disabled="disabled"

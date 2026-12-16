@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Fragment, h } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import AsyncStateFeedback from '../AsyncStateFeedback.vue'
 
 type Props = { loading: boolean; hasData: boolean; busy?: boolean }
@@ -13,14 +12,13 @@ const mountWith = (props: Props, empty = true) =>
       default: '<section class="content"><input /></section>',
       ...(empty ? { empty: '<p class="empty">Nothing</p>' } : {}),
     },
-    global: { plugins: [createBootstrap()] },
   })
 
 describe('AsyncStateFeedback', () => {
   it('shows a placeholder until the first data', () => {
     const wrapper = mountWith({ loading: true, hasData: false })
     expect(wrapper.find('.content').exists()).toBe(false)
-    expect(wrapper.find('.card[aria-hidden="true"]').exists()).toBe(true)
+    expect(wrapper.find('.placeholder-card[aria-hidden="true"]').exists()).toBe(true)
   })
 
   it('fades the content in place while it reloads or is busy, without rebuilding it', async () => {

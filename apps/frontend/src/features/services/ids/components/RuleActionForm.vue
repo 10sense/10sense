@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -56,13 +55,14 @@ async function save() {
       :options="rule.actions"
     />
     <ActionError :action="rules.save" />
-    <BButton
+    <v-btn
       v-if="!formId"
       type="submit"
-      variant="primary"
+      color="primary"
+      variant="flat"
       :disabled="!changed || rules.save.busy"
     >
       {{ $t('common.save') }}
-    </BButton>
+    </v-btn>
   </form>
 </template>

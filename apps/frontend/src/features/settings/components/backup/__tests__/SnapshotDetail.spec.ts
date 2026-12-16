@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import getFixture from '@/tests/fixtures/settings/core-snapshots-get.json'
 import searchFixture from '@/tests/fixtures/settings/core-snapshots-search.json'
 import { getJson, postJson, postSearch } from '@/lib/api'
@@ -55,14 +54,14 @@ async function openDrawer(path: string) {
   await router.push(path)
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return router
 }
 
 const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
-const title = () => drawer().querySelector('.offcanvas-title')?.textContent
+const title = () => drawer().querySelector('.detail-drawer h2')?.textContent
 const field = <E extends HTMLInputElement | HTMLTextAreaElement>(label: string) => {
   const el = [...drawer().querySelectorAll('label')].find((l) => l.textContent === label)
   return document.getElementById(el?.htmlFor ?? '') as E

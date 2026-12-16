@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import type { DnsRecord, DnsSlice } from '../stores/toolsStore'
 
@@ -14,16 +13,18 @@ const key = (r: DnsRecord) => `${r.type}/${r.name}/${r.data}`
     <div role="status">
       <p
         v-if="running"
-        class="text-body-secondary"
+        class="text-medium-emphasis"
       >
         {{ $t('tools.dns.running') }}
       </p>
-      <p
+      <v-alert
         v-else-if="result?.error"
-        class="alert alert-warning text-break"
+        color="warning"
+        role="none"
+        class="text-break mb-3"
       >
         {{ result.error }}
-      </p>
+      </v-alert>
     </div>
 
     <ListTable
@@ -34,20 +35,20 @@ const key = (r: DnsRecord) => `${r.type}/${r.name}/${r.data}`
       :empty-text="$t('tools.dns.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('tools.dns.columns.type') }}</BTh>
-        <BTh scope="col">{{ $t('tools.dns.columns.name') }}</BTh>
-        <BTh scope="col">{{ $t('tools.dns.columns.ttl') }}</BTh>
-        <BTh scope="col">{{ $t('tools.dns.columns.answer') }}</BTh>
-        <BTh scope="col">{{ $t('tools.dns.columns.server') }}</BTh>
-        <BTh scope="col">{{ $t('tools.dns.columns.query_time') }}</BTh>
+        <th scope="col">{{ $t('tools.dns.columns.type') }}</th>
+        <th scope="col">{{ $t('tools.dns.columns.name') }}</th>
+        <th scope="col">{{ $t('tools.dns.columns.ttl') }}</th>
+        <th scope="col">{{ $t('tools.dns.columns.answer') }}</th>
+        <th scope="col">{{ $t('tools.dns.columns.server') }}</th>
+        <th scope="col">{{ $t('tools.dns.columns.query_time') }}</th>
       </template>
       <template #row="{ row }">
-        <BTh scope="row">{{ row.type }}</BTh>
-        <BTd class="text-break">{{ row.name }}</BTd>
-        <BTd>{{ row.ttl }}</BTd>
-        <BTd class="font-monospace text-break">{{ row.data }}</BTd>
-        <BTd class="font-monospace">{{ row.server }}</BTd>
-        <BTd class="text-nowrap">{{ row.queryTime }}</BTd>
+        <th scope="row">{{ row.type }}</th>
+        <td class="text-break">{{ row.name }}</td>
+        <td>{{ row.ttl }}</td>
+        <td class="text-mono text-break">{{ row.data }}</td>
+        <td class="text-mono">{{ row.server }}</td>
+        <td class="text-no-wrap">{{ row.queryTime }}</td>
       </template>
     </ListTable>
   </div>

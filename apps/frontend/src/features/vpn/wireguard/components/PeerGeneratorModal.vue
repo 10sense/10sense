@@ -2,9 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import QRCode from 'qrcode'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faGear } from '@fortawesome/free-solid-svg-icons'
-import { BAlert, BButton, BForm, BFormTextarea, BModal, BTab, BTabs } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import IpField from '@/features/app/components/form/IpField.vue'
@@ -14,6 +12,7 @@ import { useRemoteChecks } from '@/features/app/composables/useRemoteChecks'
 import { endpointOf, usePeerGeneratorStore, type PeerMode } from '../stores/peerGenerator'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
+import { mdiCog } from '@mdi/js'
 
 const { t } = useTranslation()
 const { render } = useMessage()
@@ -119,44 +118,43 @@ async function copy() {
 </script>
 
 <template>
-  <BModal
+  <AppDialog
     :model-value="open"
     :title="generator?.review ? $t('vpn.generator.title_review') : $t('vpn.generator.title')"
-    teleport-to="body"
-    size="lg"
-    scrollable
+    wide
     @update:model-value="!$event && open && store.closeGenerator()"
   >
     <p
       v-if="!generator && busy"
-      class="text-body-secondary"
+      class="text-medium-emphasis"
       role="status"
     >
       {{ $t('common.loading') }}
     </p>
-    <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-    <BAlert
+    <v-alert
       :model-value="!!error"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ render(error) }}
-    </BAlert>
-    <BAlert
+    </v-alert>
+    <v-alert
       :model-value="!error && Object.keys(saveErrors).length > 0"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ $t('vpn.generator.rejected') }}
-    </BAlert>
+    </v-alert>
 
-    <BForm
+    <v-form
       v-if="generator"
       id="peer-generator-form"
-      novalidate
       @submit.prevent="store.saveGeneratedPeer()"
     >
-      <div
+      <v-alert
         v-if="generator.saved"
-        class="alert alert-success"
+        color="success"
+        class="mb-3"
         role="status"
       >
         {{
@@ -164,30 +162,30 @@ async function copy() {
             ? $t('vpn.generator.saved_key_not_stored')
             : $t('vpn.generator.saved')
         }}
-      </div>
+      </v-alert>
 
-      <BTabs
+      <v-tabs
         v-if="!generator.review"
-        v-model:index="tab"
+        v-model="tab"
         class="mb-3"
-        no-fade
       >
-        <BTab
-          v-for="{ mode, title } in modes"
+        <v-tab
+          v-for="({ mode, title }, index) in modes"
           :key="mode"
-          :title="title"
+          :value="index"
+          :text="title"
           :disabled="generator.saved && generator.mode !== mode"
         />
-      </BTabs>
+      </v-tabs>
       <p
         v-if="!generator.review"
-        class="text-body-secondary"
+        class="text-medium-emphasis"
       >
         {{ $t(`vpn.generator.modes.${generator.mode}.description`) }}
       </p>
 
-      <div class="row">
-        <div class="col-sm-6">
+      <v-row>
+        <v-col cols="6">
           <SelectField
             id="peer-instance"
             :model-value="generator.form.instance"
@@ -198,8 +196,8 @@ async function copy() {
             :error="errors.servers"
             @update:model-value="store.selectInstance($event)"
           />
-        </div>
-        <div class="col-sm-6">
+        </v-col>
+        <v-col cols="6">
           <TextField
             id="peer-name"
             v-model="generator.form.name"
@@ -209,19 +207,16 @@ async function copy() {
             :error="errors.name"
             :required="checks.required.value.includes('name')"
           />
-        </div>
-      </div>
+        </v-col>
+      </v-row>
 
       <template v-if="!generator.review">
         <fieldset :disabled="generator.saved || busy">
-          <legend class="fs-6 fw-semibold border-bottom pb-1 mb-3">
+          <legend class="text-body-large font-weight-semibold border-b pb-1 mb-3">
             {{ $t('vpn.generator.sections.tunnel') }}
           </legend>
-          <div
-            v-if="generator.mode === 'device'"
-            class="row"
-          >
-            <div class="col-lg-6">
+          <v-row v-if="generator.mode === 'device'">
+            <v-col cols="6">
               <IpField
                 id="peer-address"
                 v-model:invalid="invalid.address"
@@ -235,8 +230,8 @@ async function copy() {
                 :error="errors.address"
                 @update:model-value="store.setTunnelAddresses({ address: $event })"
               />
-            </div>
-            <div class="col-lg-6">
+            </v-col>
+            <v-col cols="6">
               <IpField
                 id="peer-dns"
                 v-model="generator.form.peerDns"
@@ -245,8 +240,8 @@ async function copy() {
                 :help="$t('vpn.generator.fields.dns.help')"
                 multiple
               />
-            </div>
-            <div class="col-12">
+            </v-col>
+            <v-col cols="12">
               <IpField
                 id="peer-allowed-ips"
                 v-model="generator.form.allowedIps"
@@ -256,13 +251,10 @@ async function copy() {
                 multiple
                 subnets
               />
-            </div>
-          </div>
-          <div
-            v-else
-            class="row"
-          >
-            <div class="col-lg-6">
+            </v-col>
+          </v-row>
+          <v-row v-else>
+            <v-col cols="6">
               <IpField
                 id="peer-address"
                 v-model:invalid="invalid.address"
@@ -275,8 +267,8 @@ async function copy() {
                 :offer-any="false"
                 @update:model-value="store.setTunnelAddresses({ address: $event })"
               />
-            </div>
-            <div class="col-lg-6">
+            </v-col>
+            <v-col cols="6">
               <IpField
                 id="peer-networks"
                 v-model:invalid="invalid.networks"
@@ -289,8 +281,8 @@ async function copy() {
                 :offer-any="false"
                 @update:model-value="store.setTunnelAddresses({ networks: $event })"
               />
-            </div>
-            <div class="col-12">
+            </v-col>
+            <v-col cols="12">
               <IpField
                 id="peer-accepted-ips"
                 v-model="generator.form.acceptedIps"
@@ -301,8 +293,8 @@ async function copy() {
                 subnets
                 :error="errors.acceptedIps"
               />
-            </div>
-            <div class="col-12">
+            </v-col>
+            <v-col cols="12">
               <IpField
                 id="peer-routed-ips"
                 v-model="generator.form.routedIps"
@@ -312,16 +304,16 @@ async function copy() {
                 multiple
                 subnets
               />
-            </div>
-          </div>
+            </v-col>
+          </v-row>
         </fieldset>
 
         <fieldset :disabled="generator.saved || busy">
-          <legend class="fs-6 fw-semibold border-bottom pb-1 mb-3">
+          <legend class="text-body-large font-weight-semibold border-b pb-1 mb-3">
             {{ $t('vpn.generator.sections.endpoints') }}
           </legend>
-          <div class="row">
-            <div class="col-8">
+          <v-row>
+            <v-col cols="8">
               <IpField
                 id="peer-endpoint"
                 v-model="generator.form.endpointHost"
@@ -332,8 +324,8 @@ async function copy() {
                 hostnames
                 :error="errors.endpoint"
               />
-            </div>
-            <div class="col-4 col-sm-3">
+            </v-col>
+            <v-col cols="3">
               <TextField
                 id="peer-endpoint-port"
                 v-model="generator.form.endpointPort"
@@ -341,19 +333,16 @@ async function copy() {
                 inputmode="numeric"
                 :placeholder="examples.port"
               />
-            </div>
-          </div>
+            </v-col>
+          </v-row>
           <p
             v-if="generator.form.instance && !generator.server.port && !busy"
-            class="small text-warning-emphasis"
+            class="text-body-small text-warning"
           >
             {{ $t('vpn.generator.no_listen_port') }}
           </p>
-          <div
-            v-if="generator.mode === 'peer'"
-            class="row"
-          >
-            <div class="col-8">
+          <v-row v-if="generator.mode === 'peer'">
+            <v-col cols="8">
               <IpField
                 id="peer-their-host"
                 v-model="generator.form.theirHost"
@@ -363,8 +352,8 @@ async function copy() {
                 hostnames
                 :error="errors.serveraddress"
               />
-            </div>
-            <div class="col-4 col-sm-3">
+            </v-col>
+            <v-col cols="3">
               <TextField
                 id="peer-their-port"
                 v-model="generator.form.theirPort"
@@ -373,12 +362,12 @@ async function copy() {
                 :placeholder="examples.port"
                 :error="errors.serverport"
               />
-            </div>
-          </div>
+            </v-col>
+          </v-row>
         </fieldset>
 
         <fieldset :disabled="generator.saved || busy">
-          <legend class="fs-6 fw-semibold border-bottom pb-1 mb-3">
+          <legend class="text-body-large font-weight-semibold border-b pb-1 mb-3">
             {{ $t('vpn.generator.sections.keys') }}
           </legend>
           <div class="key-width">
@@ -393,17 +382,17 @@ async function copy() {
                 :error="errors.privkey"
               >
                 <template #append>
-                  <BButton
-                    variant="outline-secondary"
+                  <v-btn
+                    variant="outlined"
                     :aria-label="$t('vpn.generate.new_keypair')"
                     :title="$t('vpn.generate.new_keypair')"
                     @click="store.generatePeerKeys()"
                   >
-                    <FontAwesomeIcon
-                      :icon="faGear"
+                    <v-icon
+                      :icon="mdiCog"
                       aria-hidden="true"
                     />
-                  </BButton>
+                  </v-btn>
                 </template>
               </TextField>
               <TextField
@@ -433,17 +422,17 @@ async function copy() {
               :error="errors.psk"
             >
               <template #append>
-                <BButton
-                  variant="outline-secondary"
+                <v-btn
+                  variant="outlined"
                   :aria-label="$t('vpn.generate.new_psk')"
                   :title="$t('vpn.generate.new_psk')"
                   @click="store.generatePeerPsk()"
                 >
-                  <FontAwesomeIcon
-                    :icon="faGear"
+                  <v-icon
+                    :icon="mdiCog"
                     aria-hidden="true"
                   />
-                </BButton>
+                </v-btn>
               </template>
             </TextField>
           </div>
@@ -468,15 +457,15 @@ async function copy() {
       </template>
 
       <template v-if="generator.form.instance">
-        <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
+        <div class="d-flex align-center justify-space-between ga-3 mb-2">
           <label
             for="peer-config"
-            class="form-label mb-0"
+            class="text-body-medium font-weight-medium"
             >{{ $t(`vpn.generator.config_label.${generator.mode}`) }}</label
           >
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex align-center ga-2">
             <span
-              class="small"
+              class="text-body-small"
               role="status"
             >
               <template v-if="copied === 'yes'">{{ $t('vpn.generator.copied') }}</template>
@@ -484,26 +473,27 @@ async function copy() {
                 $t('vpn.generator.copy_failed')
               }}</template>
             </span>
-            <BButton
-              variant="outline-primary"
-              size="sm"
+            <v-btn
+              color="primary"
+              variant="outlined"
+              size="small"
               :disabled="busy"
               @click="copy"
             >
               {{ $t('vpn.generator.copy') }}
-            </BButton>
+            </v-btn>
           </div>
         </div>
-        <BFormTextarea
+        <v-textarea
           id="peer-config"
           :model-value="peerConfig"
-          class="font-monospace small mb-3"
+          class="text-mono text-body-small mb-3"
           :rows="generator.mode === 'device' ? 11 : 6"
           readonly
         />
         <p
           v-if="generator.mode === 'device' && !complete && !busy"
-          class="text-body-secondary"
+          class="text-medium-emphasis"
         >
           {{ $t('vpn.generator.qr_needs') }}
         </p>
@@ -516,23 +506,24 @@ async function copy() {
           height="256"
         />
       </template>
-    </BForm>
+    </v-form>
 
     <template #footer>
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         @click="store.closeGenerator()"
       >
         {{ generator?.review || generator?.saved ? $t('common.close') : $t('common.cancel') }}
-      </BButton>
+      </v-btn>
       <DisabledHint
         v-if="generator && !generator.review && !generator.saved"
         :hint="checks.invalid.value ? $t('app.form.invalid_hint') : undefined"
       >
-        <BButton
+        <v-btn
           type="submit"
           form="peer-generator-form"
-          variant="primary"
+          color="primary"
+          variant="flat"
           :disabled="
             busy ||
             !generator.form.instance ||
@@ -543,10 +534,10 @@ async function copy() {
           "
         >
           {{ $t('vpn.generator.save') }}
-        </BButton>
+        </v-btn>
       </DisabledHint>
     </template>
-  </BModal>
+  </AppDialog>
 </template>
 
 <style scoped>

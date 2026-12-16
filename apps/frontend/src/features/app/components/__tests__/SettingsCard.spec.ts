@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { defineComponent, type Component } from 'vue'
-import { createBootstrap } from 'bootstrap-vue-next'
 import TextField from '@/features/app/components/form/TextField.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -26,7 +25,7 @@ function mountCard(template: string) {
       setup: () => ({ options: [{ value: 'a', label: 'A' }] }),
       template,
     }),
-    { attachTo: document.body, global: { plugins: [createBootstrap()] } }
+    { attachTo: document.body }
   )
 }
 

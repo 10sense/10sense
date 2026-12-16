@@ -1,29 +1,34 @@
 <script setup lang="ts" generic="T">
-import { BPopover } from 'bootstrap-vue-next'
 import type { RowCard } from './useRowCard'
 
-/** The popup card of the row that `card` (`useRowCard`) has open. */
+/**
+ * The popup card of the row that `card` (`useRowCard`) has open, under the
+ * row's header cell. It describes the row (the row link's aria-describedby),
+ * and does not take the focus.
+ */
 defineProps<{ card: RowCard<T> }>()
 defineSlots<{ default(props: { row: T }): unknown }>()
 </script>
 
 <template>
-  <BPopover
+  <v-menu
     v-if="card.open.value"
-    :id="card.id"
     :key="card.open.value.key"
-    :target="card.open.value.anchor"
     :model-value="true"
-    manual
-    placement="bottom-start"
-    teleport-to="body"
-    body-class="row-card"
+    :target="card.open.value.anchor"
+    location="bottom start"
+    :close-on-content-click="false"
+    :capture-focus="false"
+    @update:model-value="(open: boolean) => open || card.hide()"
   >
-    <div
+    <v-card
+      :id="card.id"
+      role="tooltip"
+      class="row-card pa-3"
       @pointerenter="card.keep"
       @pointerleave="card.leave"
     >
       <slot :row="card.open.value.row" />
-    </div>
-  </BPopover>
+    </v-card>
+  </v-menu>
 </template>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BFormCheckbox, BFormCheckboxGroup } from 'bootstrap-vue-next'
 import type { Option } from '@shared/zod/common.dto'
 
 /** The checkboxes of a `MultiSelectField`, which names them. */
@@ -13,19 +12,17 @@ const model = defineModel<string[]>({ required: true })
 </script>
 
 <template>
-  <BFormCheckboxGroup
-    v-model="model"
-    :state="invalid ? false : null"
-    stacked
-  >
-    <BFormCheckbox
+  <div>
+    <v-checkbox
       v-for="option in options"
       :key="option.value"
-      :class="{ 'border-bottom pb-2 mb-2': option.value === lineAfter }"
+      v-model="model"
+      :class="{ 'border-b pb-2 mb-2': option.value === lineAfter }"
       :value="option.value"
+      :label="option.label"
+      :error="invalid"
       :aria-invalid="invalid ? 'true' : undefined"
-    >
-      {{ option.label }}
-    </BFormCheckbox>
-  </BFormCheckboxGroup>
+      hide-details
+    />
+  </div>
 </template>

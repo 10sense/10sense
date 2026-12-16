@@ -159,12 +159,12 @@ function remove(id: string) {
       <section
         v-for="(card, cardIndex) in cards"
         :key="card[0]?.id"
-        class="card card-body mb-3"
+        class="border rounded pa-4 mb-3"
       >
         <template v-if="cardIndex === 0">
           <h2
             v-if="id && heading && !noHeading"
-            class="fs-5 fw-semibold text-break mb-3"
+            class="text-title-large font-weight-semibold text-break mb-3"
           >
             <CopyableLabel>{{ heading }}</CopyableLabel>
           </h2>
@@ -183,13 +183,13 @@ function remove(id: string) {
           <!-- A card of its own opens with its title; the first card's first group has none. -->
           <h2
             v-if="index === 0 && cardIndex > 0"
-            class="fs-6 fw-semibold mb-3"
+            class="text-body-large font-weight-semibold mb-3"
           >
             {{ groupTitle?.(group.id) }}
           </h2>
           <h3
             v-else-if="index > 0"
-            class="fs-6 fw-semibold border-top pt-3 mt-2 mb-3"
+            class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3"
           >
             {{ groupTitle?.(group.id) }}
           </h3>
@@ -239,15 +239,16 @@ function remove(id: string) {
       >
         <h2
           :id="`${idPrefix}-danger`"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.common.danger_zone') }}
         </h2>
         <ActionError :action="removal" />
         <div>
           <ConfirmingButton
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="removeTitle"
             :message="removeMessage"
             :confirm-label="removeLabel"

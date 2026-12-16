@@ -54,7 +54,7 @@ onMounted(() => void store.settings.load())
             :label="$t('reporting.netflow.capture.fields.interfaces.label')"
             :help="$t('reporting.netflow.capture.fields.interfaces.help')"
             :options="options.interfaces"
-            :error="errors.interfaces"
+            name="interfaces"
           />
           <TagSelectField
             id="netflow-egress_only"
@@ -62,21 +62,21 @@ onMounted(() => void store.settings.load())
             :label="$t('reporting.netflow.capture.fields.egress_only.label')"
             :help="$t('reporting.netflow.capture.fields.egress_only.help')"
             :options="options.egress_only"
-            :error="errors.egress_only"
+            name="egress_only"
           />
           <CheckField
             id="netflow-enable"
             v-model="form.enable"
             :label="$t('reporting.netflow.capture.fields.enable.label')"
             :help="$t('reporting.netflow.capture.fields.enable.help')"
-            :error="errors.enable"
+            name="enable"
           />
           <FieldFrame
             id="netflow-version"
             v-slot="{ describedBy }"
             :label="$t('reporting.netflow.capture.fields.version.label')"
             :help="$t('reporting.netflow.capture.fields.version.help')"
-            :error="errors.version"
+            name="version"
           >
             <OptionSelect
               id="netflow-version"
@@ -90,7 +90,7 @@ onMounted(() => void store.settings.load())
             v-model="form.targets"
             :label="$t('reporting.netflow.capture.fields.targets.label')"
             :help="$t('reporting.netflow.capture.fields.targets.help')"
-            :error="errors.targets"
+            name="targets"
           />
           <!-- What the firewall rejects is shown whatever the switch says. -->
           <TextField
@@ -100,7 +100,7 @@ onMounted(() => void store.settings.load())
             inputmode="numeric"
             :label="$t('reporting.netflow.capture.fields.active_timeout.label')"
             :help="$t('reporting.netflow.capture.fields.active_timeout.help')"
-            :error="errors.activeTimeout"
+            name="activeTimeout"
           />
           <TextField
             v-show="advanced || errors.inactiveTimeout"
@@ -109,7 +109,7 @@ onMounted(() => void store.settings.load())
             inputmode="numeric"
             :label="$t('reporting.netflow.capture.fields.inactive_timeout.label')"
             :help="$t('reporting.netflow.capture.fields.inactive_timeout.help')"
-            :error="errors.inactiveTimeout"
+            name="inactiveTimeout"
           />
         </SettingsCard>
       </template>

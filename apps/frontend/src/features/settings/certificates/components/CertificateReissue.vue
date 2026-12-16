@@ -43,8 +43,8 @@ function start() {
     </template>
     <template #actions>
       <ConfirmingButton
-        variant="outline-secondary"
-        size="sm"
+        variant="outlined"
+        size="small"
         :title="$t('settings.certificates.certificates.reissue.title', { name })"
         :message="$t('settings.certificates.certificates.reissue.message')"
         :confirm-label="$t('settings.certificates.certificates.reissue.proceed')"
@@ -56,7 +56,7 @@ function start() {
       </ConfirmingButton>
       <p
         v-if="!offer.available"
-        class="small text-body-secondary w-100 mb-0"
+        class="text-body-small text-medium-emphasis w-100 mb-0"
       >
         {{ t(`settings.certificates.certificates.reissue.unavailable.${offer.reason}`) }}
       </p>

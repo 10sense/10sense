@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ListTable from '../ListTable.vue'
 
 const push = vi.fn()
@@ -41,7 +40,7 @@ function mountTable(props: Record<string, unknown> = {}) {
         }
       ),
   })
-  return mount(Host, { global: { plugins: [createBootstrap()] } })
+  return mount(Host)
 }
 
 describe('ListTable', () => {
@@ -125,7 +124,7 @@ describe('ListTable', () => {
     params.value = { id: 'b' }
     const [first, second] = mountTable().findAll('tbody tr')
     expect(second!.attributes('aria-current')).toBe('true')
-    expect(second!.classes()).toContain('table-active')
+    expect(second!.classes()).toContain('row-current')
     expect(first!.attributes('aria-current')).toBeUndefined()
   })
 
@@ -145,19 +144,19 @@ describe('ListTable', () => {
   it('says that it is loading and marks the table busy', () => {
     const idle = mountTable()
     expect(idle.find('[role="status"]').text()).toBe('')
-    expect(idle.find('table').attributes('aria-busy')).toBeUndefined()
+    expect(idle.find('.v-table').attributes('aria-busy')).toBeUndefined()
 
     const wrapper = mountTable({ loading: true })
     expect(wrapper.find('[role="status"]').text()).toBe('Loading…')
-    expect(wrapper.find('table').attributes('aria-busy')).toBe('true')
+    expect(wrapper.find('.v-table').attributes('aria-busy')).toBe('true')
   })
 
   it('has placeholder rows until there are rows, then dims them while loading', () => {
     const first = mountTable({ loading: true, rows: [] })
-    expect(first.findAll('tbody .placeholder')).toHaveLength(5)
+    expect(first.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
 
     const again = mountTable({ loading: true })
     expect(again.find('tbody').classes()).toContain('reloading')
-    expect(again.find('tbody .placeholder').exists()).toBe(false)
+    expect(again.find('tbody .v-skeleton-loader').exists()).toBe(false)
   })
 })

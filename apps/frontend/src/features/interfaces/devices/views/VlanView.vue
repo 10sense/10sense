@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -39,18 +38,18 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.devices.vlan.columns.device') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.devices.vlan.columns.parent') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.devices.vlan.columns.tag') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.devices.vlan.columns.description') }}</BTh>
+          <th scope="col">{{ $t('interfaces.devices.vlan.columns.device') }}</th>
+          <th scope="col">{{ $t('interfaces.devices.vlan.columns.parent') }}</th>
+          <th scope="col">{{ $t('interfaces.devices.vlan.columns.tag') }}</th>
+          <th scope="col">{{ $t('interfaces.devices.vlan.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </BTh>
-          <BTd class="text-break">{{ row.parent }}</BTd>
-          <BTd class="text-break">{{ row.tag }}</BTd>
-          <BTd class="text-break">{{ row.description }}</BTd>
+          </th>
+          <td class="text-break">{{ row.parent }}</td>
+          <td class="text-break">{{ row.tag }}</td>
+          <td class="text-break">{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

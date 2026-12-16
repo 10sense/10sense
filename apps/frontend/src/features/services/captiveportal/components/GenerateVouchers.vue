@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BLink } from 'bootstrap-vue-next'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -150,13 +149,13 @@ async function submit() {
       variant="warning"
     >
       {{ $t('services.captive_portal.vouchers.no_providers') }}
-      <BLink :to="settingsPaths.authenticationServers">{{
+      <router-link :to="settingsPaths.authenticationServers">{{
         $t('services.captive_portal.vouchers.servers_link')
-      }}</BLink>
+      }}</router-link>
     </Notice>
     <section
       v-else
-      class="card card-body mb-3"
+      class="border rounded pa-4 mb-3"
     >
       <SelectField
         v-if="providerOptions.length > 1"

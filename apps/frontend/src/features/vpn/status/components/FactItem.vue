@@ -12,11 +12,11 @@ defineSlots<{ default?(): unknown }>()
 
 <template>
   <div :class="{ wide }">
-    <dt class="small fw-normal text-body-secondary">{{ label }}</dt>
+    <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
     <dd class="mb-0 text-break">
       <span
         v-if="empty"
-        class="text-body-tertiary"
+        class="text-disabled"
         >–</span
       >
       <slot v-else />

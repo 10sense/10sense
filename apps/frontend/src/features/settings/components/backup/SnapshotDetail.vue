@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const { render } = useMessage()
 const text = useFieldText('settings.backup.snapshots')
 const { editor, list, removal, activation } = useSnapshotsStore()
-const { draft, errors, save, closeAfter } = useRecordDrawer({
+const { draft, save, closeAfter } = useRecordDrawer({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.backupSnapshots,
@@ -101,13 +101,13 @@ function activate(id: string) {
           id="snapshot-name"
           v-model="draft.name"
           :label="text.label('name')"
-          :error="errors.name"
+          name="name"
         />
         <TextAreaField
           id="snapshot-note"
           v-model="draft.note"
           :label="text.label('note')"
-          :error="errors.note"
+          name="note"
           :rows="6"
         />
       </SettingsCard>
@@ -127,8 +127,8 @@ function activate(id: string) {
         <template #actions>
           <ConfirmingButton
             v-if="!snapshot.onReboot"
-            variant="outline-secondary"
-            size="sm"
+            variant="outlined"
+            size="small"
             :title="$t('settings.backup.snapshots.activate.title', { name })"
             :message="$t('settings.backup.snapshots.activate.message')"
             :confirm-label="$t('settings.backup.snapshots.activate.proceed')"
@@ -148,7 +148,7 @@ function activate(id: string) {
           />
           <p
             v-if="snapshot.isActive"
-            class="small text-body-secondary w-100 mb-0"
+            class="text-body-small text-medium-emphasis w-100 mb-0"
           >
             {{ $t('settings.backup.snapshots.remove.active_notice') }}
           </p>

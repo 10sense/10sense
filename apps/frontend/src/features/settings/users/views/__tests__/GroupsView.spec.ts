@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
 import GroupsView from '../GroupsView.vue'
@@ -21,7 +20,7 @@ async function mountView() {
   })
   await router.push('/settings/users/groups')
   const wrapper = mount(GroupsView, {
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return { wrapper, router }

@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import TextFilter from '../TextFilter.vue'
 
 enableAutoUnmount(afterEach)
@@ -15,7 +14,6 @@ function mountFilter(props: { modelValue?: string; count?: number } = {}) {
       ...props,
     },
     attachTo: document.body,
-    global: { plugins: [createBootstrap()] },
   })
   return wrapper
 }

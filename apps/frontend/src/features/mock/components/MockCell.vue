@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import type { MockView } from '../types'
@@ -10,7 +9,7 @@ defineProps<{ view: MockView; row: string[]; column: number; to?: RouteLocationR
 </script>
 
 <template>
-  <BTh
+  <th
     v-if="column === 0"
     scope="row"
   >
@@ -18,6 +17,6 @@ defineProps<{ view: MockView; row: string[]; column: number; to?: RouteLocationR
       v-if="view.rowStatus"
       :status="view.rowStatus(row)"
     /><RowLink :to="to">{{ row[0] }}</RowLink>
-  </BTh>
-  <BTd v-else>{{ row[column] ?? '' }}</BTd>
+  </th>
+  <td v-else>{{ row[column] ?? '' }}</td>
 </template>

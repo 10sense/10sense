@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { nextTick, ref, useId } from 'vue'
-import { BButton, BFormInput, BInputGroup } from 'bootstrap-vue-next'
 import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { saveText } from '@/lib/download'
@@ -36,7 +35,7 @@ function download() {
   >
     <p
       :id="`${id}-created`"
-      class="small mb-2"
+      class="text-body-small mb-2"
     >
       {{ $t('settings.users.users.api_keys.created') }}
     </p>
@@ -44,63 +43,67 @@ function download() {
     <div class="mb-2">
       <label
         :for="`${id}-key`"
-        class="form-label small mb-1"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('settings.users.users.api_keys.fields.key.label') }}</label
       >
-      <BInputGroup size="sm">
-        <BFormInput
-          :id="`${id}-key`"
-          :model-value="apiKey.key"
-          readonly
-          autocomplete="off"
-          class="font-monospace"
-          @keydown.enter.prevent
-        />
-        <BButton
-          variant="outline-secondary"
-          :aria-label="$t('settings.users.users.api_keys.copy_key')"
-          @click="copy(apiKey.key)"
-        >
-          {{ $t('settings.users.users.api_keys.copy') }}
-        </BButton>
-      </BInputGroup>
+      <v-text-field
+        :id="`${id}-key`"
+        :model-value="apiKey.key"
+        readonly
+        autocomplete="off"
+        class="text-mono"
+        @keydown.enter.prevent
+      >
+        <template #append-inner>
+          <v-btn
+            variant="text"
+            size="small"
+            :aria-label="$t('settings.users.users.api_keys.copy_key')"
+            @click="copy(apiKey.key)"
+          >
+            {{ $t('settings.users.users.api_keys.copy') }}
+          </v-btn>
+        </template>
+      </v-text-field>
     </div>
     <div class="mb-2">
       <label
         :for="`${id}-secret`"
-        class="form-label small mb-1"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('settings.users.users.api_keys.fields.secret.label') }}</label
       >
-      <BInputGroup size="sm">
-        <BFormInput
-          :id="`${id}-secret`"
-          :model-value="apiKey.secret"
-          readonly
-          autocomplete="off"
-          class="font-monospace"
-          @keydown.enter.prevent
-        />
-        <BButton
-          variant="outline-secondary"
-          :aria-label="$t('settings.users.users.api_keys.copy_secret')"
-          @click="copy(apiKey.secret)"
-        >
-          {{ $t('settings.users.users.api_keys.copy') }}
-        </BButton>
-      </BInputGroup>
+      <v-text-field
+        :id="`${id}-secret`"
+        :model-value="apiKey.secret"
+        readonly
+        autocomplete="off"
+        class="text-mono"
+        @keydown.enter.prevent
+      >
+        <template #append-inner>
+          <v-btn
+            variant="text"
+            size="small"
+            :aria-label="$t('settings.users.users.api_keys.copy_secret')"
+            @click="copy(apiKey.secret)"
+          >
+            {{ $t('settings.users.users.api_keys.copy') }}
+          </v-btn>
+        </template>
+      </v-text-field>
     </div>
     <p
-      class="small text-body-secondary mb-2"
+      class="text-body-small text-medium-emphasis mb-2"
       role="status"
     >
       {{ render(copyResult) }}
     </p>
-    <BButton
-      size="sm"
-      variant="outline-secondary"
+    <v-btn
+      size="small"
+      variant="outlined"
       @click="download"
     >
       {{ $t('settings.users.users.api_keys.download') }}
-    </BButton>
+    </v-btn>
   </div>
 </template>

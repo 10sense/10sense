@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import type { ListSlice } from '@/store/slices'
 import { createPath, editPath } from '../../paths'
-import { enabledStatus } from '../../status'
 import type { Server } from '../stores/servers'
 
 /**
@@ -32,30 +29,34 @@ defineSlots<{
       :caption="$t('services.unbound.servers.caption')"
       :rows="list.rows"
       :row-key="(row) => row.id"
+      :row-enabled="(row) => row.enabled"
       :to="(row) => editPath(path, row.id)"
       :loading="list.loading"
     >
       <template #header>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.server') }}</BTh>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.port') }}</BTh>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.domain') }}</BTh>
-        <BTh scope="col">{{ $t('services.unbound.servers.columns.description') }}</BTh>
+        <th scope="col">{{ $t('services.unbound.servers.columns.server') }}</th>
+        <th scope="col">{{ $t('services.unbound.servers.columns.port') }}</th>
+        <th scope="col">{{ $t('services.unbound.servers.columns.domain') }}</th>
+        <th scope="col">{{ $t('services.unbound.servers.columns.description') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
-          <StatusDot :status="enabledStatus(row.enabled)" />
-          <RowLink :to="to">{{ row.server }}</RowLink>
-          <BBadge
+        <th scope="row">
+          <RowLink
+            :enabled="row.enabled"
+            :to="to"
+            >{{ row.server }}</RowLink
+          >
+          <v-status-chip
             v-if="row.tls"
-            variant="info"
+            color="info"
             class="ms-2"
             :title="$t('services.unbound.servers.tls')"
-            >{{ $t('services.unbound.servers.dot') }}</BBadge
+            >{{ $t('services.unbound.servers.dot') }}</v-status-chip
           >
-        </BTh>
-        <BTd>{{ row.port || '–' }}</BTd>
-        <BTd>{{ row.domain || $t('services.unbound.servers.all_domains') }}</BTd>
-        <BTd>{{ row.description }}</BTd>
+        </th>
+        <td>{{ row.port || '–' }}</td>
+        <td>{{ row.domain || $t('services.unbound.servers.all_domains') }}</td>
+        <td>{{ row.description }}</td>
       </template>
     </ListTable>
     <slot name="notice" />

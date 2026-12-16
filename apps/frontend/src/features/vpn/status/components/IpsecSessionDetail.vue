@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
-import { BBadge, BButton } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -54,20 +54,24 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
     :close-to="vpnPaths.statusIpsec"
   >
     <template v-if="session">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">{{ session.name }}</h2>
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ session.name }}</h2>
         <FactList>
           <FactItem :label="$t('vpn.status.ipsec.fields.status')">
-            <BBadge :variant="session.status.severity">{{ render(session.status.label) }}</BBadge>
+            <v-status-chip :color="severityColor(session.status.severity)">{{
+              render(session.status.label)
+            }}</v-status-chip>
           </FactItem>
           <FactItem
             :label="$t('vpn.status.ipsec.fields.version')"
             :empty="!session.version"
           >
-            <BBadge
+            <v-status-chip
               v-if="session.deprecated"
-              variant="warning"
-              >{{ $t('vpn.status.ipsec.version_deprecated', { version: session.version }) }}</BBadge
+              color="warning"
+              >{{
+                $t('vpn.status.ipsec.version_deprecated', { version: session.version })
+              }}</v-status-chip
             >
             <template v-else>{{ session.version }}</template>
           </FactItem>
@@ -132,7 +136,7 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
       >
         <h2
           id="vpn-status-ipsec-phase2"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('vpn.status.ipsec.phase2.title') }}
         </h2>
@@ -143,14 +147,14 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
         />
         <p
           v-else-if="!children"
-          class="text-body-secondary mb-0"
+          class="text-medium-emphasis mb-0"
           role="status"
         >
           {{ $t('common.loading') }}
         </p>
         <p
           v-else-if="children.length === 0"
-          class="small text-body-secondary mb-0"
+          class="text-body-small text-medium-emphasis mb-0"
         >
           {{ $t('vpn.status.ipsec.phase2.empty') }}
         </p>
@@ -158,9 +162,9 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
           <section
             v-for="child in children"
             :key="child.id"
-            class="card card-body mb-3"
+            class="border rounded pa-4 mb-3"
           >
-            <h3 class="fs-6 fw-semibold text-break mb-3">{{ child.name }}</h3>
+            <h3 class="text-body-large font-weight-semibold text-break mb-3">{{ child.name }}</h3>
             <FactList>
               <FactItem
                 :label="$t('vpn.status.ipsec.phase2.fields.local_subnets')"
@@ -223,14 +227,13 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
       </section>
 
       <ActionError :action="store.act" />
-      <BButton
+      <v-btn
         v-if="!session.connected"
-        variant="secondary"
+        variant="tonal"
         :disabled="store.act.busy"
         :loading="running('connect')"
-        :loading-text="$t('common.loading')"
         @click="run(session, 'connect')"
-        >{{ $t('vpn.status.actions.connect') }}</BButton
+        >{{ $t('vpn.status.actions.connect') }}</v-btn
       >
       <DangerZoneSection
         v-else
@@ -238,14 +241,15 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
       >
         <h2
           id="vpn-status-ipsec-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('vpn.status.danger_zone') }}
         </h2>
         <div>
           <ConfirmingButton
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="$t('vpn.status.confirm.disconnect.title', { name: session.name })"
             :message="$t('vpn.status.confirm.disconnect.message')"
             :confirm-label="$t('vpn.status.actions.disconnect')"

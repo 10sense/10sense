@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import StateNotice from '../StateNotice.vue'
 
 enableAutoUnmount(afterEach)
 
 const mountNotice = (props: Record<string, unknown>, slots: Record<string, string> = {}) =>
-  mount(StateNotice, { props, slots, global: { plugins: [createBootstrap()] } })
+  mount(StateNotice, { props, slots })
 const alert = (wrapper: ReturnType<typeof mountNotice>) => wrapper.find('[role=alert]')
 
 describe('StateNotice', () => {
@@ -69,7 +68,7 @@ describe('StateNotice', () => {
       { state: 'unreachable', message: 'Not accessible.' },
       { actions: '<button>Open Configuration</button>' }
     )
-    expect(wrapper.find('.alert button').text()).toBe('Open Configuration')
+    expect(wrapper.find('.v-alert button').text()).toBe('Open Configuration')
   })
 
   it.each([
@@ -83,7 +82,6 @@ describe('StateNotice', () => {
         onRetry: () => void wrapper.setProps({ state }),
       },
       attachTo: document.body,
-      global: { plugins: [createBootstrap()] },
     })
     const button = wrapper.find('button')
     button.element.focus()

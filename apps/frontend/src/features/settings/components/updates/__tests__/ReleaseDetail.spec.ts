@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
@@ -57,17 +56,17 @@ async function open(version: string) {
   await router.push(`${TAB}/edit/${version}`)
   const pinia = createPinia()
   setActivePinia(pinia)
-  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router, createBootstrap()] } })
+  mount(Shell, { attachTo: document.body, global: { plugins: [pinia, router] } })
   await flushPromises()
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
 const text = () => drawer().textContent?.replace(/\s+/g, ' ') ?? ''
 
 describe('Updates / Status / release drawer', () => {
   it('shows the date and series of the release, and reads its notes at once', async () => {
     await open('25.7.11')
-    expect(drawer().querySelector('.offcanvas-title')?.textContent?.trim()).toBe('Release 25.7.11')
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent?.trim()).toBe('Release 25.7.11')
     expect([...drawer().querySelectorAll('dt')].map((dt) => dt.textContent?.trim())).toEqual([
       'Date',
       'Series',

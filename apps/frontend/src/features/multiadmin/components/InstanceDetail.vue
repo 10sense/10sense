@@ -2,9 +2,6 @@
 import { computed, onUnmounted, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BAlert, BButton, BFormRadioGroup } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCheck, faXmark } from '@fortawesome/free-solid-svg-icons'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import DetailSection from '@/features/app/components/DetailSection.vue'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
@@ -20,6 +17,7 @@ import { errorKey } from '@/lib/multiadminErrors'
 import { useInstanceEditor, type InstanceForm } from '../stores/instanceEditor'
 import { parseKeyFile } from '../keyFile'
 import { instancesPath } from '../paths'
+import { mdiCheck, mdiClose } from '@mdi/js'
 
 /** Drawer to add (no `id`) or edit one managed firewall. */
 const props = defineProps<{ id?: string }>()
@@ -92,9 +90,12 @@ const keyFileError = computed(() => {
 })
 
 const testResult = computed(() => (draft.value ? editor.testResult(draft.value) : null))
-const testVariant = computed(() => {
-  if (testResult.value === 'passed') return 'success'
-  return testResult.value === 'failed' ? 'warning' : 'outline-primary'
+/** The test button: outlined until a test ran, then filled in its outcome's colour. */
+const testButton = computed(() => {
+  if (testResult.value === 'passed') return { color: 'success', variant: 'flat' as const }
+  return testResult.value === 'failed'
+    ? { color: 'warning', variant: 'flat' as const }
+    : { color: 'primary', variant: 'outlined' as const }
 })
 
 async function test() {
@@ -125,14 +126,14 @@ async function remove() {
     @submit="save"
   >
     <template #actions>
-      <BButton
-        :variant="testVariant"
+      <v-btn
+        v-bind="testButton"
         :disabled="!draft || !editor.canTest(draft) || editor.testing"
         @click="test"
       >
-        <FontAwesomeIcon
+        <v-icon
           v-if="testResult"
-          :icon="testResult === 'passed' ? faCheck : faXmark"
+          :icon="testResult === 'passed' ? mdiCheck : mdiClose"
           class="me-2"
           aria-hidden="true"
         />
@@ -141,7 +142,7 @@ async function remove() {
             ? $t('multiadmin.instances.test.pending')
             : $t('multiadmin.instances.test.label')
         }}
-      </BButton>
+      </v-btn>
     </template>
     <template v-if="draft">
       <DetailSection>
@@ -169,22 +170,27 @@ async function remove() {
       </DetailSection>
 
       <DetailSection :legend="text.label('credentials')">
-        <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-        <BAlert
+        <v-alert
           :model-value="!!editor.credentialsError"
-          variant="danger"
+          color="error"
+          class="mb-3"
         >
           {{ render(editor.credentialsError) }}
-        </BAlert>
-        <BFormRadioGroup
+        </v-alert>
+        <v-radio-group
           id="instance-credentials"
           v-model="draft.choice"
           name="instance-credentials"
           :aria-label="text.label('credentials')"
-          :options="choices"
-          stacked
           :class="{ 'mb-3': draft.choice !== 'keep' }"
-        />
+        >
+          <v-radio
+            v-for="choice in choices"
+            :key="choice.value"
+            :label="choice.text"
+            :value="choice.value"
+          />
+        </v-radio-group>
         <template v-if="draft.choice === 'login'">
           <TextField
             id="instance-username"
@@ -217,7 +223,7 @@ async function remove() {
         <!-- The button shows a pass by colour and icon; this says it aloud. A
              failure is announced by the alert above. -->
         <p
-          class="visually-hidden"
+          class="d-sr-only"
           role="status"
         >
           {{ testResult === 'passed' ? $t('multiadmin.instances.test.succeeded') : '' }}

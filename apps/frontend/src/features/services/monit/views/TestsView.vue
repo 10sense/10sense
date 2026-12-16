@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -36,16 +35,16 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.monit.tests.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.tests.columns.condition') }}</BTh>
-          <BTh scope="col">{{ $t('services.monit.tests.columns.action') }}</BTh>
+          <th scope="col">{{ $t('services.monit.tests.columns.name') }}</th>
+          <th scope="col">{{ $t('services.monit.tests.columns.condition') }}</th>
+          <th scope="col">{{ $t('services.monit.tests.columns.action') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.condition }}</BTd>
-          <BTd>{{ row.action }}</BTd>
+          </th>
+          <td>{{ row.condition }}</td>
+          <td>{{ row.action }}</td>
         </template>
       </ListTable>
       <template #add>

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import defaultItem from '@/tests/fixtures/settings/core-tunables-get_item.json'
 import configuredItem from '@/tests/fixtures/settings/core-tunables-configured-get_item.handmade.json'
@@ -44,13 +43,8 @@ async function open(path: string) {
   mount(RouterView, {
     attachTo: document.body,
     global: {
-      // Without layout (jsdom), BPopover takes its trigger for scrolled out of view.
-      plugins: [
-        createPinia(),
-        router,
-        createBootstrap({ components: { BPopover: { noHide: true } } }),
-      ],
-      // BPopover's `shown` event comes from the real transition.
+      plugins: [createPinia(), router],
+      // The confirmation menu opens in the real transition.
       stubs: { transition: false },
     },
   })
@@ -61,7 +55,7 @@ async function open(path: string) {
 const query = <E extends Element>(selector: string) => document.querySelector<E>(selector)
 const button = (label: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
-const title = () => query('.offcanvas-title')?.textContent
+const title = () => query('.detail-drawer h2')?.textContent
 const cards = () =>
   [...document.querySelectorAll('legend, section > h2')].map((el) =>
     el.textContent?.replace(/\s+/g, ' ').trim()
@@ -93,7 +87,9 @@ async function submit() {
 
 /** The confirmation's own buttons: the one that proceeds reads as the one that asks. */
 const popoverButton = (label: string) =>
-  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+  [...query('.confirm-popover')!.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label
+  )!
 
 /** Opens the confirmation of "Remove tunable". */
 async function askToRemove() {
@@ -151,7 +147,7 @@ describe('TunableDetail of a configured tunable', () => {
   it('removes nothing until that is confirmed', async () => {
     const { path } = await open(configured)
     await askToRemove()
-    const popover = query('.popover')!.textContent
+    const popover = query('.confirm-popover')!.textContent
     expect(popover).toContain('Remove "net.inet.tcp.tso"?')
     expect(popover).toContain(
       'A runtime tunable with a system default returns to it after Apply changes. Any other tunable keeps its current value until the firewall restarts. This cannot be undone.'
@@ -166,7 +162,7 @@ describe('TunableDetail of a configured tunable', () => {
     vi.mocked(getJson).mockResolvedValue({ sysctl: { ...configuredItem.sysctl, tunable: '' } })
     await open(configured)
     await askToRemove()
-    expect(query('.popover')!.textContent).toContain('Remove "–"?')
+    expect(query('.confirm-popover')!.textContent).toContain('Remove "–"?')
   })
 
   it('removes the tunable once confirmed, and closes', async () => {
@@ -203,13 +199,13 @@ describe('TunableDetail of a system default', () => {
     expect(cards()).toEqual(['Tunable', 'Danger zone'])
     const remove = button('Remove tunable')!
     expect(remove.hasAttribute('disabled')).toBe(true)
-    expect(query('.offcanvas')?.textContent).toContain(
+    expect(query('.detail-drawer')?.textContent).toContain(
       'This is a system default. Saving it stores your value as a new entry; there is nothing to remove.'
     )
 
     remove.click()
     await flushPromises()
-    expect(query('.popover')).toBeNull()
+    expect(query('.confirm-popover')).toBeNull()
     expect(calls()).toEqual([])
   })
 
@@ -300,6 +296,6 @@ describe('TunableDetail of a new tunable', () => {
 it('says why a tunable could not be loaded, and has nothing to save', async () => {
   vi.mocked(getJson).mockRejectedValue(new Error('down'))
   await open(configured)
-  expect(query('.offcanvas [role=alert]')?.textContent).toContain('Could not load the tunable.')
+  expect(query('.detail-drawer [role=alert]')?.textContent).toContain('Could not load the tunable.')
   expect(button('Save')).toBeUndefined()
 })

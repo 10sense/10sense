@@ -1,6 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import vuetify from 'vite-plugin-vuetify'
 import mkcert from 'vite-plugin-mkcert'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import {
@@ -23,7 +24,13 @@ export default defineConfig(({ mode }) => {
     // The devtools toolbar is served by the dev server only; builds leave it out.
     // mkcert serves HTTPS with a certificate from a local CA, which it creates and installs
     // on first run. It keeps them in ~/.vite-plugin-mkcert, so the CA key stays out of the repo.
-    plugins: [vue(), vueDevTools(), mkcert({ hosts: [hostname, mdnsName] })],
+    // vuetify: imports only the Vuetify components a template uses, with their styles.
+    plugins: [
+      vue(),
+      vuetify({ autoImport: true }),
+      vueDevTools(),
+      mkcert({ hosts: [hostname, mdnsName] }),
+    ],
     css: {
       preprocessorOptions: {
         scss: {

@@ -20,7 +20,7 @@ const text = useFieldText('settings.general.appearance')
     id-prefix="general"
     :field-label="text.label"
   >
-    <template #default="{ form, options, errors }">
+    <template #default="{ form, options }">
       <SettingsCard :title="$t('settings.general.appearance.sections.web_interface')">
         <SelectField
           id="general-language"
@@ -28,7 +28,7 @@ const text = useFieldText('settings.general.appearance')
           :options="options.language"
           :label="text.label('language')"
           :help="text.help('language')"
-          :error="errors.language"
+          name="language"
         />
         <SelectField
           id="general-theme"
@@ -36,7 +36,7 @@ const text = useFieldText('settings.general.appearance')
           :options="options.theme"
           :label="text.label('theme')"
           :help="text.help('theme')"
-          :error="errors.theme"
+          name="theme"
         />
       </SettingsCard>
       <SettingsCard

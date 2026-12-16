@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ApiNotice from '../ApiNotice.vue'
 
 type Level = 'tab' | 'card' | 'control'
@@ -9,7 +8,6 @@ const mountNotice = (props: { level: Level; id?: string }, slot?: string) =>
   mount(ApiNotice, {
     props,
     slots: slot ? { default: slot } : {},
-    global: { plugins: [createBootstrap()] },
   })
 
 describe('ApiNotice', () => {
@@ -51,7 +49,7 @@ describe('ApiNotice', () => {
             <ApiNotice id="no-api" level="${level}" />
           </div>`,
         },
-        { attachTo: document.body, global: { plugins: [createBootstrap()] } }
+        { attachTo: document.body }
       )
       const id = wrapper.find('button').attributes('aria-describedby')!
       expect(document.getElementById(id)?.textContent).toContain('OPNsense has no API')

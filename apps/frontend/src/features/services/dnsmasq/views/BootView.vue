@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -49,7 +48,7 @@ useNetworkInterfaceColors(
         <TableToolbar>
           <label
             for="dnsmasq-boots-tags"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.dnsmasq.filter.label') }}</label
           >
           <TagFilter
@@ -66,32 +65,32 @@ useNetworkInterfaceColors(
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dnsmasq.boots.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.boots.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.boots.columns.tag') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.boots.columns.filename') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.boots.columns.servername') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.boots.columns.address') }}</BTh>
+          <th scope="col">{{ $t('services.dnsmasq.boots.columns.description') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.boots.columns.interface') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.boots.columns.tag') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.boots.columns.filename') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.boots.columns.servername') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.boots.columns.address') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>
+          <th scope="row">
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
+          </th>
+          <td>
             <InterfaceBadge
               v-if="row.interface"
               :name="row.interface"
             />
             <span
               v-else
-              class="text-body-secondary"
+              class="text-medium-emphasis"
               >{{ $t('services.dnsmasq.any') }}</span
             >
-          </BTd>
-          <BTd>{{ formatList(row.tags) }}</BTd>
-          <BTd class="text-break">{{ row.filename }}</BTd>
-          <BTd>{{ row.servername }}</BTd>
-          <BTd>{{ row.address }}</BTd>
+          </td>
+          <td>{{ formatList(row.tags) }}</td>
+          <td class="text-break">{{ row.filename }}</td>
+          <td>{{ row.servername }}</td>
+          <td>{{ row.address }}</td>
         </template>
         <template #empty>
           <EmptyState :text="$t('services.common.no_matches')" />

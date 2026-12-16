@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mdiCheck, mdiClose } from '@mdi/js'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import {
   createInstance,
@@ -43,7 +43,7 @@ async function drawer(id?: string) {
   const mounted = mount(InstanceDetail, {
     props: { id },
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   wrapper = mounted
   await flushPromises()
@@ -91,8 +91,7 @@ async function fillLogin(password = 'pw') {
   await fill('instance-password', password)
 }
 
-const alert = () =>
-  $<HTMLElement>('form .alert[role=alert]:not([style*="display: none"])')?.textContent
+const alert = () => $<HTMLElement>('form [role=alert]:not([style*="display: none"])')?.textContent
 
 async function submit() {
   $<HTMLFormElement>('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -299,12 +298,12 @@ describe('test result', () => {
 
   it('turns the button green with a checkmark, and tells screen readers only', async () => {
     await drawer()
-    expect(testButton().classList).toContain('btn-outline-primary')
+    expect(testButton().classList).toContain('v-btn--variant-outlined')
     await readyToSave()
-    expect(testButton().classList).toContain('btn-success')
-    expect(testButton().querySelector('[data-icon=check]')).not.toBeNull()
+    expect(testButton().classList).toContain('bg-success')
+    expect(testButton().querySelector(`path[d="${mdiCheck}"]`)).not.toBeNull()
     expect(live().textContent?.trim()).toBe('Connection successful.')
-    expect(live().classList).toContain('visually-hidden')
+    expect(live().classList).toContain('d-sr-only')
   })
 
   it('turns the button to warning with an error icon when the test fails', async () => {
@@ -313,13 +312,13 @@ describe('test result', () => {
     )
     await drawer()
     await readyToSave()
-    expect(testButton().classList).toContain('btn-warning')
-    expect(testButton().querySelector('[data-icon=xmark]')).not.toBeNull()
+    expect(testButton().classList).toContain('bg-warning')
+    expect(testButton().querySelector(`path[d="${mdiClose}"]`)).not.toBeNull()
 
     // The result no longer applies once the key is edited.
     await fill('instance-key-file', keyFile('other'))
-    expect(testButton().classList).toContain('btn-outline-primary')
-    expect(testButton().querySelector('[data-icon]')).toBeNull()
+    expect(testButton().classList).toContain('v-btn--variant-outlined')
+    expect(testButton().querySelector('.v-icon')).toBeNull()
   })
 
   it.each(['invalid_credentials', 'key_rejected', 'login_rejected', 'password_change_required'])(
@@ -330,7 +329,7 @@ describe('test result', () => {
       await fillLogin()
       await click('Test connection')
       await vi.waitFor(() => {
-        const shown = $<HTMLElement>('form .alert[role=alert]:not([style*="display: none"])')
+        const shown = $<HTMLElement>('form [role=alert]:not([style*="display: none"])')
         expect(shown?.closest('fieldset')?.querySelector('#instance-username')).toBeTruthy()
       })
     }
@@ -344,9 +343,7 @@ describe('test result', () => {
     await fillLogin()
     await click('Test connection')
     await vi.waitFor(() => expect(alert()).toContain('could not be reached'))
-    expect(
-      $('form .alert[role=alert]:not([style*="display: none"])')?.closest('fieldset')
-    ).toBeNull()
+    expect($('form [role=alert]:not([style*="display: none"])')?.closest('fieldset')).toBeNull()
   })
 })
 

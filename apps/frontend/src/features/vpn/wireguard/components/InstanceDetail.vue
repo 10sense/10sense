@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { mdiCog } from '@mdi/js'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BButton } from 'bootstrap-vue-next'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
@@ -75,13 +75,18 @@ function remove(id: string) {
       <TextField v-bind="form.text('instance')" />
       <TextField v-bind="form.text('pubkey')">
         <template #append>
-          <BButton
-            variant="outline-secondary"
+          <v-btn
+            variant="outlined"
             :disabled="keyPair.busy"
+            :aria-label="t('vpn.generate.new_keypair')"
+            :title="t('vpn.generate.new_keypair')"
             @click="generateKeys"
           >
-            {{ t('vpn.generate.new_keypair') }}
-          </BButton>
+            <v-icon
+              :icon="mdiCog"
+              aria-hidden="true"
+            />
+          </v-btn>
         </template>
       </TextField>
       <ActionError :action="keyPair" />
@@ -114,12 +119,13 @@ function remove(id: string) {
       v-if="id"
       class="mb-3"
     >
-      <BButton
-        variant="outline-primary"
+      <v-btn
+        color="primary"
+        variant="outlined"
         @click="generatePeer(id)"
       >
         {{ t('vpn.record.generate_peer') }}
-      </BButton>
+      </v-btn>
     </div>
 
     <RecordRemoval

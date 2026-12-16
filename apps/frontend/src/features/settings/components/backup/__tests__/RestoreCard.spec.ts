@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { useRestoreStore } from '../../../stores/backup/restore'
@@ -32,7 +31,7 @@ async function mountCard() {
   })
   const wrapper = mount(RestoreCard, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()], stubs: { transition: false } },
+    global: { plugins: [router], stubs: { transition: false } },
   })
   await flushPromises()
   return wrapper

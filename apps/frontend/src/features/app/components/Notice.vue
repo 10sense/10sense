@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import {
-  faCircleExclamation,
-  faCircleInfo,
-  faTriangleExclamation,
-} from '@fortawesome/free-solid-svg-icons'
+import { mdiAlert, mdiAlertCircle, mdiInformation } from '@mdi/js'
 
 /**
  * A message next to the content, as part of the page: the slot is its text.
@@ -18,8 +13,8 @@ import {
  * - `ApiNotice`: the firewall has no API for what is shown disabled. The
  *   settings page and cards add it themselves.
  *
- * Not a BAlert: in bootstrap-vue-next 1.5.0 that is always a live region and a
- * tab stop.
+ * A v-alert with `role="note"` in place of its own `role="alert"`: it is not a
+ * live region.
  */
 // eslint-plugin-vue wants two words, in case HTML gets a <notice>.
 defineOptions({ name: 'SettingsNotice' })
@@ -38,18 +33,20 @@ defineSlots<{
 
 /** `secondary` is a plain remark, without a meaning that only its colour would tell. */
 const icons = {
-  info: faCircleInfo,
-  warning: faTriangleExclamation,
-  danger: faCircleExclamation,
+  info: mdiInformation,
+  warning: mdiAlert,
+  danger: mdiAlertCircle,
   secondary: undefined,
 }
 const icon = computed(() => icons[props.variant])
+const colors = { info: 'info', warning: 'warning', danger: 'error', secondary: undefined }
 </script>
 
 <template>
-  <div
-    class="alert mb-3"
-    :class="`alert-${variant}`"
+  <v-alert
+    :color="colors[variant]"
+    role="note"
+    class="mb-3"
   >
     <p class="mb-0">
       <span
@@ -57,7 +54,7 @@ const icon = computed(() => icons[props.variant])
         class="me-2"
         role="img"
         :aria-label="$t(`settings.common.notice.variants.${variant}`)"
-        ><FontAwesomeIcon
+        ><v-icon
           :icon="icon"
           aria-hidden="true"
       /></span>
@@ -65,9 +62,9 @@ const icon = computed(() => icons[props.variant])
     </p>
     <div
       v-if="$slots.actions"
-      class="d-flex flex-wrap gap-2 mt-2"
+      class="d-flex flex-wrap ga-2 mt-2"
     >
       <slot name="actions" />
     </div>
-  </div>
+  </v-alert>
 </template>

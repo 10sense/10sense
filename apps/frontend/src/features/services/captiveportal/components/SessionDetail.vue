@@ -52,13 +52,13 @@ async function disconnect(session: Session) {
     :close-to="servicesPaths.captivePortalSessions"
   >
     <template v-if="session">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ nameOf(session) }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.ip') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -71,51 +71,51 @@ async function disconnect(session: Session) {
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.mac') }}
             </dt>
             <dd class="mb-0">
               <CopyableLabel v-if="session.mac">{{ session.mac }}</CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.zone') }}
             </dt>
             <dd class="mb-0">{{ zoneOf(session) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.via') }}
             </dt>
             <dd class="mb-0">
               <template v-if="session.via">{{ session.via }}</template>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.bytes_in') }}
             </dt>
             <dd class="mb-0">{{ formatBytes(session.bytesIn) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.bytes_out') }}
             </dt>
             <dd class="mb-0">{{ formatBytes(session.bytesOut) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.since') }}
             </dt>
             <!-- The full date and time is what is copied. -->
@@ -126,7 +126,7 @@ async function disconnect(session: Session) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.last_accessed') }}
             </dt>
             <dd class="mb-0">
@@ -136,7 +136,7 @@ async function disconnect(session: Session) {
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.session') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -149,15 +149,16 @@ async function disconnect(session: Session) {
       <DangerZoneSection aria-labelledby="captive-portal-session-danger">
         <h2
           id="captive-portal-session-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.common.danger_zone') }}
         </h2>
         <ActionError :action="store.disconnect" />
         <div>
           <ConfirmingButton
-            :variant="failedError ? 'warning' : 'danger'"
-            size="sm"
+            :color="failedError ? 'warning' : 'error'"
+            variant="flat"
+            size="small"
             :title="$t('services.captive_portal.sessions.disconnect.title')"
             :message="$t('services.captive_portal.sessions.disconnect.message')"
             :confirm-label="$t('services.captive_portal.sessions.disconnect.label')"

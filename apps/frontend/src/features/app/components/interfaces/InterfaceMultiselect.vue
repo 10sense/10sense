@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
-import Multiselect from '@/features/app/components/multiselect'
 import InterfaceBadge from './InterfaceBadge.vue'
+import { mdiClose } from '@mdi/js'
 
 /**
  * Chooses network interfaces, shown as badges in the colours that
@@ -16,64 +14,81 @@ const props = defineProps<{
   placeholder?: string
   required?: boolean
   small?: boolean
+  /** Ids of the field's help and message. */
+  describedby?: string
 }>()
 const model = defineModel<string[]>({ required: true })
 
 const removable = computed(() => !props.required || model.value.length > 1)
-/** In the order of the options, not of choosing. */
+/** In the order of the options, not of choosing; never none if required. */
 function choose(names: string[]) {
+  if (props.required && names.length === 0) return
   model.value = props.options.filter((name) => names.includes(name))
 }
+const remove = (name: string) => choose(model.value.filter((n) => n !== name))
+/** Small, in a toolbar: at least wide enough for the placeholder and the arrow. */
+const minWidth = computed(() =>
+  props.small ? `calc(${(props.placeholder ?? '').length}ch + 4.5rem)` : undefined
+)
 </script>
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
   <div
-    :class="{ 'select-sm': small }"
+    :style="{ minWidth }"
     @keydown.esc.stop
   >
-    <Multiselect
+    <v-autocomplete
       :id="id"
       :model-value="model"
-      :options="options"
+      :items="options"
+      :placeholder="placeholder"
+      :aria-describedby="describedby"
+      :no-data-text="$t('app.interfaces.no_matches')"
       multiple
-      :allow-empty="!required"
-      :close-on-select="false"
-      :show-labels="false"
-      :max-height="240"
-      :placeholder="placeholder ?? ''"
+      hide-details
       @update:model-value="choose"
     >
-      <template #tag="{ option, remove }">
+      <template #selection="{ internalItem: item }">
         <InterfaceBadge
           class="me-1"
-          :name="option"
-          @mousedown.prevent
+          :name="item.title"
+          @mousedown.stop
         >
           <button
             v-if="removable"
             type="button"
             class="remove"
-            :aria-label="$t('app.interfaces.remove', { name: option })"
+            :aria-label="$t('app.interfaces.remove', { name: item.title })"
             @mousedown.prevent.stop
-            @click.stop="remove(option)"
+            @click.stop="remove(item.title)"
           >
-            <FontAwesomeIcon
-              :icon="faXmark"
+            <v-icon
+              :icon="mdiClose"
+              size="small"
               aria-hidden="true"
             />
           </button>
         </InterfaceBadge>
       </template>
-      <template #option="{ option }">
-        <InterfaceBadge :name="option" />
+      <template #item="{ props: itemProps, internalItem: item }">
+        <v-list-item
+          v-bind="itemProps"
+          :title="undefined"
+        >
+          <template #prepend="{ isSelected }">
+            <v-checkbox-btn
+              :model-value="isSelected"
+              tabindex="-1"
+            />
+          </template>
+          <InterfaceBadge :name="item.title" />
+        </v-list-item>
       </template>
-      <template #noResult>{{ $t('app.interfaces.no_matches') }}</template>
-    </Multiselect>
+    </v-autocomplete>
   </div>
 </template>
 
-<style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>
 <style scoped>
 .remove {
   margin-left: 0.35rem;

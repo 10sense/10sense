@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BLink } from 'bootstrap-vue-next'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import type { RuleInfo } from '../stores/rules'
 
@@ -11,26 +10,26 @@ defineProps<{ rule: RuleInfo }>()
 </script>
 
 <template>
-  <section class="card card-body mb-3">
-    <h2 class="fs-5 fw-semibold text-break mb-3">{{ rule.message }}</h2>
+  <section class="border rounded pa-4 mb-3">
+    <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ rule.message }}</h2>
     <dl class="facts mb-0">
       <div>
-        <dt class="small fw-normal text-body-secondary">
+        <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.fields.sid.label') }}
         </dt>
-        <dd class="mb-0">
+        <dd>
           <CopyableLabel>{{ rule.sid }}</CopyableLabel>
         </dd>
       </div>
       <div>
-        <dt class="small fw-normal text-body-secondary">
+        <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.fields.rev.label') }}
         </dt>
-        <dd class="mb-0">
+        <dd>
           <template v-if="rule.revision">{{ rule.revision }}</template>
           <span
             v-else
-            class="text-body-tertiary"
+            class="text-disabled"
             >–</span
           >
         </dd>
@@ -40,28 +39,28 @@ defineProps<{ rule: RuleInfo }>()
         :key="name"
         class="wide"
       >
-        <dt class="small fw-normal text-body-secondary">{{ name }}</dt>
-        <dd class="mb-0 text-break pre-line">{{ value }}</dd>
+        <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ name }}</dt>
+        <dd class="text-break pre-line">{{ value }}</dd>
       </div>
       <div
         v-if="rule.references.length > 0"
         class="wide"
       >
-        <dt class="small fw-normal text-body-secondary">
+        <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.references') }}
         </dt>
-        <dd class="mb-0">
-          <ul class="list-unstyled mb-0">
+        <dd>
+          <ul class="list-none mb-0">
             <li
               v-for="reference in rule.references"
               :key="reference.url"
               class="text-break"
             >
-              <BLink
+              <a
                 :href="reference.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                >{{ reference.label }}</BLink
+                >{{ reference.label }}</a
               >
             </li>
           </ul>

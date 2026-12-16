@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { BBadge } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
@@ -19,6 +17,7 @@ import {
   isThirdParty,
   pluginState,
 } from '../../stores/updates/pluginState'
+import { mdiPlus } from '@mdi/js'
 import ContentPlaceholder from '../common/ContentPlaceholder.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
@@ -184,15 +183,15 @@ const installConfirm = computed(() => {
       <SettingsCard :title="`${plugin.name} ${plugin.version}`">
         <template #title>
           {{ plugin.name }}
-          <span class="fw-normal text-body-secondary ms-1">{{ plugin.version }}</span>
+          <span class="font-weight-regular text-medium-emphasis ms-1">{{ plugin.version }}</span>
           <template v-if="state">{{ ' ' }}</template>
-          <BBadge
+          <v-status-chip
             v-if="state"
-            :variant="stateVariant"
-            class="ms-2 text-wrap text-start align-text-bottom"
+            :color="severityColor(stateVariant)"
+            class="ms-2 text-wrap text-start"
           >
             {{ $t(`settings.updates.plugins.states.${state}`) }}
-          </BBadge>
+          </v-status-chip>
         </template>
         <template #info>
           <!-- The repository's text about the plugin, under its name. -->
@@ -245,12 +244,12 @@ const installConfirm = computed(() => {
       <div ref="actionBox">
         <ConfirmingButton
           v-if="action === 'remove'"
-          variant="outline-danger"
-          size="sm"
+          color="error"
+          variant="outlined"
+          size="small"
           :title="$t('settings.updates.plugins.remove_confirm.title', { name: plugin.name })"
           :message="$t('settings.updates.plugins.remove_confirm.message')"
           :loading="pressed === 'remove'"
-          :loading-text="$t('common.working')"
           :disabled="blocked"
           @confirm="run()"
         >
@@ -258,17 +257,17 @@ const installConfirm = computed(() => {
         </ConfirmingButton>
         <ConfirmingButton
           v-else
-          variant="primary"
+          color="primary"
+          variant="flat"
           :title="installConfirm?.title"
           :message="installConfirm?.message"
           :confirm-label="installConfirm?.proceed"
           :loading="pressed === 'install'"
-          :loading-text="$t('settings.updates.plugins.actions.installing')"
           :disabled="blocked"
           @confirm="run()"
         >
-          <FontAwesomeIcon
-            :icon="faPlus"
+          <v-icon
+            :icon="mdiPlus"
             class="me-1"
             aria-hidden="true"
           />{{ $t('settings.updates.plugins.actions.install') }}

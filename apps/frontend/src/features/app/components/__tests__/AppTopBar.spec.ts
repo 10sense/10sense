@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
 import { reloadTo } from '@/lib/reload'
 import AppTopBar from '../AppTopBar.vue'
@@ -38,21 +37,20 @@ async function topBar() {
   await router.push('/dashboard')
   const pinia = createPinia()
   setActivePinia(pinia)
-  const wrapper = mount(AppTopBar, { global: { plugins: [pinia, router, createBootstrap()] } })
+  const wrapper = mount(AppTopBar, { global: { plugins: [pinia, router] } })
   await flushPromises()
   return wrapper
 }
 
-/** Opens the instance menu and returns its entries. */
+/** Opens the instance menu and returns it (in Vuetify's overlay container, outside the wrapper). */
 async function openMenu(wrapper: Awaited<ReturnType<typeof topBar>>) {
-  const menu = wrapper.get('[data-testid="instance-menu"]')
-  await menu.get('button').trigger('click')
+  await wrapper.get('[data-testid="instance-menu"] button').trigger('click')
   await flushPromises()
-  return menu
+  return new DOMWrapper(document.querySelector<HTMLElement>('[role=menu]')!)
 }
 
 const entry = (menu: Awaited<ReturnType<typeof openMenu>>, name: string) => {
-  const found = menu.findAll('.dropdown-item').find((i) => i.text().includes(name))
+  const found = menu.findAll('[role=menuitem]').find((i) => i.text().includes(name))
   if (!found) throw new Error(`no menu entry for ${name}`)
   return found
 }
@@ -87,7 +85,7 @@ describe('AppTopBar', () => {
   it('single: shows the identity and user menu, no instance menu', async () => {
     const wrapper = await topBar()
     expect(wrapper.text()).toContain(window.location.hostname)
-    expect(wrapper.text()).toContain('User menu')
+    expect(wrapper.find('button[aria-label="User menu"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="instance-menu"]').exists()).toBe(false)
     expect(listInstances).not.toHaveBeenCalled()
   })

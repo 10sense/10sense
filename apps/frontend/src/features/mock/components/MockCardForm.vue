@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { BTableSimple, BTbody, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
@@ -73,25 +72,25 @@ const outputId = `${id}-output`
 <template>
   <component
     :is="card.danger ? DangerZoneSection : isFieldset ? 'fieldset' : 'section'"
-    :class="{ 'card card-body mb-3': !card.danger }"
+    :class="{ 'border rounded pa-4 mb-3': !card.danger }"
     :aria-labelledby="isFieldset ? undefined : headingId"
   >
     <legend
       v-if="isFieldset"
-      class="fs-6 fw-semibold mb-3"
+      class="text-body-large font-weight-semibold mb-3"
     >
       {{ card.title }}
     </legend>
     <h2
       v-else
       :id="headingId"
-      class="fs-6 fw-semibold mb-3"
+      class="text-body-large font-weight-semibold mb-3"
     >
       {{ card.title }}
     </h2>
     <p
       v-if="card.description"
-      class="small text-body-secondary"
+      class="text-body-small text-medium-emphasis"
     >
       {{ card.description }}
     </p>
@@ -108,7 +107,7 @@ const outputId = `${id}-output`
         v-for="[label, value] in card.info"
         :key="label"
       >
-        <dt class="small fw-normal text-body-secondary">{{ label }}</dt>
+        <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
         <dd class="mb-2 text-break">{{ value }}</dd>
       </template>
     </dl>
@@ -178,44 +177,46 @@ const outputId = `${id}-output`
       />
     </div>
 
-    <BTableSimple
-      :aria-label="card.title"
+    <v-table
       v-if="card.table"
-      small
-      responsive
-      class="align-middle mb-3"
+      class="mb-3"
     >
-      <BThead>
-        <BTr>
-          <BTh
+      <caption class="d-sr-only">
+        {{
+          card.title
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th
             v-for="label in card.table.columns"
             :key="label"
             scope="col"
           >
             {{ label }}
-          </BTh>
-        </BTr>
-      </BThead>
-      <BTbody>
-        <BTr
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
           v-for="row in card.table.rows"
           :key="row.join('|')"
         >
-          <BTd
+          <td
             v-for="(value, i) in row"
             :key="i"
           >
             {{ value }}
-          </BTd>
-        </BTr>
-      </BTbody>
-    </BTableSimple>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
 
     <!-- Scrollable, so it is focusable for keyboard users and named. -->
     <pre
       v-if="card.output !== undefined"
       :id="outputId"
-      class="mock-output small bg-body-tertiary border rounded p-2 mb-3"
+      class="mock-output text-body-small bg-surface-light border rounded pa-2 mb-3"
       tabindex="0"
       :aria-label="card.title"
       >{{ card.output }}</pre

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -34,19 +33,19 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.logging.remote.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('settings.logging.remote.columns.transport') }}</BTh>
-          <BTh scope="col">{{ $t('settings.logging.remote.columns.hostname') }}</BTh>
-          <BTh scope="col">{{ $t('settings.logging.remote.columns.port') }}</BTh>
+          <th scope="col">{{ $t('settings.logging.remote.columns.description') }}</th>
+          <th scope="col">{{ $t('settings.logging.remote.columns.transport') }}</th>
+          <th scope="col">{{ $t('settings.logging.remote.columns.hostname') }}</th>
+          <th scope="col">{{ $t('settings.logging.remote.columns.port') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <!-- Never empty: it is the link to the drawer. -->
             <RowLink :to="to">{{ destinationLabel(row) }}</RowLink>
-          </BTh>
-          <BTd>{{ row.transport }}</BTd>
-          <BTd>{{ row.hostname }}</BTd>
-          <BTd>{{ row.port }}</BTd>
+          </th>
+          <td>{{ row.transport }}</td>
+          <td>{{ row.hostname }}</td>
+          <td>{{ row.port }}</td>
         </template>
       </ListTable>
       <template #add>

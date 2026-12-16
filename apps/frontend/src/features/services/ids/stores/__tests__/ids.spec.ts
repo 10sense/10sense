@@ -28,7 +28,7 @@ beforeEach(() => {
   search.mockReset()
 })
 
-const page = { page: 2, pageSize: 25, sort: null }
+const page = { page: 2, itemsPerPage: 25, sortBy: [] }
 
 describe('service', () => {
   it('apply rule changes with reload_rules, whose "OK" is configd output', async () => {
@@ -159,9 +159,8 @@ describe('rules', () => {
       total: 30,
     })
     const store = useIdsRulesStore()
-    store.filters.search = 'ssh'
     store.filters.filters = { classtype: 'attempted-recon' }
-    await store.list.load({ ...page, sort: { id: 'msg', desc: true } })
+    await store.list.load({ ...page, sortBy: [{ key: 'msg', order: 'desc' }], search: 'ssh' })
     expect(post).toHaveBeenCalledWith('/ids/settings/search_installed_rules', {
       current: 2,
       rowCount: 25,

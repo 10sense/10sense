@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import { selectionKey } from './context'
 
 /**
@@ -14,7 +13,7 @@ const list = inject(selectionKey)!
 </script>
 
 <template>
-  <BFormCheckbox
+  <v-checkbox-btn
     :id="list.checkboxId(item)"
     :model-value="list.isSelected(item)"
     @update:model-value="list.selection().set(item, $event === true)"

@@ -3,7 +3,6 @@ import { defineComponent, reactive } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { copyText } from '@/lib/clipboard'
@@ -61,7 +60,7 @@ async function open() {
   pinia = createPinia()
   const wrapper = mount(form, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, props }
@@ -120,7 +119,7 @@ describe('UserApiKeys', () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
     await open()
     await vi.waitFor(() =>
-      expect(document.querySelector('[role=alert].alert-danger')?.textContent).toContain(
+      expect(document.querySelector('[role=alert].v-alert.text-error')?.textContent).toContain(
         'Could not load the API keys.'
       )
     )

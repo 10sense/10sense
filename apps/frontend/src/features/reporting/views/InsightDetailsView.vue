@@ -2,13 +2,12 @@
 import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
-import { BFormInput, BTd, BTh } from 'bootstrap-vue-next'
 import DateField from '@/features/app/components/form/DateField.vue'
 import InterfaceSelect from '@/features/app/components/interfaces/InterfaceSelect.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableTools from '@/features/app/components/table/TableTools.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBytes, formatDateTime, formatPercent } from '@/lib/format'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
@@ -59,30 +58,28 @@ const stats = computed(() => [
 
 const columns = computed((): DataColumn<Flow>[] => [
   {
-    id: 'service',
-    label: t('reporting.insight.details.columns.service'),
-    value: (row) => row.service,
-    fixed: true,
+    key: 'service',
+    title: t('reporting.insight.details.columns.service'),
+    rowHeader: true,
+    cellProps: { class: 'font-weight-regular' },
   },
   {
-    id: 'source',
-    label: t('reporting.insight.details.columns.source'),
-    value: (row) => row.source,
+    key: 'source',
+    title: t('reporting.insight.details.columns.source'),
   },
   {
-    id: 'destination',
-    label: t('reporting.insight.details.columns.destination'),
-    value: (row) => row.destination,
+    key: 'destination',
+    title: t('reporting.insight.details.columns.destination'),
   },
-  { id: 'bytes', label: t('reporting.insight.details.columns.bytes'), value: (row) => row.bytes },
+  { key: 'bytes', title: t('reporting.insight.details.columns.bytes') },
   {
-    id: 'lastSeen',
-    label: t('reporting.insight.details.columns.last_seen'),
+    key: 'lastSeen',
+    title: t('reporting.insight.details.columns.last_seen'),
     value: (row) => row.lastSeen ?? 0,
   },
-  { id: 'share', label: t('reporting.insight.details.columns.share'), value: (row) => row.share },
+  { key: 'share', title: t('reporting.insight.details.columns.share') },
 ])
-const table = useDataTable<Flow>({ rows: () => store.list.rows, columns, rowKey: ({ id }) => id })
+const table = useColumns(columns)
 
 const cells: Record<string, (row: Flow) => string> = {
   source: (row) => row.source,
@@ -147,10 +144,9 @@ const cells: Record<string, (row: Flow) => string> = {
           id="insight-port"
           :label="$t('reporting.insight.details.filters.port')"
         >
-          <BFormInput
+          <v-text-field
             id="insight-port"
             v-model="store.filters.port"
-            size="sm"
             autocomplete="off"
           />
         </FilterField>
@@ -158,10 +154,9 @@ const cells: Record<string, (row: Flow) => string> = {
           id="insight-destination"
           :label="$t('reporting.insight.details.filters.destination')"
         >
-          <BFormInput
+          <v-text-field
             id="insight-destination"
             v-model="store.filters.destination"
-            size="sm"
             autocomplete="off"
           />
         </FilterField>
@@ -169,10 +164,9 @@ const cells: Record<string, (row: Flow) => string> = {
           id="insight-source"
           :label="$t('reporting.insight.details.filters.source')"
         >
-          <BFormInput
+          <v-text-field
             id="insight-source"
             v-model="store.filters.source"
-            size="sm"
             autocomplete="off"
           />
         </FilterField>
@@ -182,21 +176,24 @@ const cells: Record<string, (row: Flow) => string> = {
         :loading="store.list.loading"
       />
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="store.list.rows"
+        item-value="id"
         :caption="$t('reporting.insight.details.caption')"
         :to="(row) => detailPath(reportingPaths.insightDetails, row.id)"
         :loading="store.list.loading"
         :empty-text="$t('reporting.insight.details.empty')"
       >
-        <template #cell="{ id, row, to }">
-          <BTh
-            v-if="id === 'service'"
-            scope="row"
-            class="fw-normal"
-          >
-            <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
-          </BTh>
-          <BTd v-else>{{ cells[id]?.(row) }}</BTd>
+        <template #item.service="{ item: row, to }">
+          <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
+        </template>
+        <!-- The cells of plain text, as `cells` formats them. -->
+        <template
+          v-for="(format, key) in cells"
+          :key="key"
+          #[`item.${key}`]="{ item: row }"
+        >
+          {{ format(row) }}
         </template>
       </DataTable>
     </InsightGate>

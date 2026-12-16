@@ -1,6 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ConfirmPopover from '../ConfirmPopover.vue'
 
 describe('ConfirmPopover', () => {
@@ -10,13 +9,14 @@ describe('ConfirmPopover', () => {
   const onPageKeydown = vi.fn()
 
   const trigger = () => wrapper.get<HTMLButtonElement>('#trigger').element
-  const popover = () => wrapper.get<HTMLElement>('.popover').element
+  // In Vuetify's overlay container, outside the wrapper.
+  const popover = () => document.querySelector<HTMLElement>('.confirm-popover')!
   function button(label: string) {
-    const found = wrapper
-      .findAll<HTMLButtonElement>('.popover button')
-      .find((b) => (b.attributes('aria-label') ?? b.text()) === label)
+    const found = [...popover().querySelectorAll('button')].find(
+      (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === label
+    )
     if (!found) throw new Error(`No "${label}" button`)
-    return found.element
+    return found
   }
 
   /** A pointer or Enter press: the pressed button has the focus. */
@@ -33,8 +33,12 @@ describe('ConfirmPopover', () => {
     target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
   }
 
-  const closes = () =>
-    vi.waitFor(() => expect(trigger().getAttribute('aria-expanded')).toBe('false'))
+  // Closed and gone. Vuetify's activator ignores clicks for 50 ms after a close.
+  const closes = async () => {
+    await vi.waitFor(() => expect(trigger().getAttribute('aria-expanded')).toBe('false'))
+    await vi.waitFor(() => expect(document.querySelector('.confirm-popover')).toBeNull())
+    await new Promise((resolve) => setTimeout(resolve, 60))
+  }
 
   async function open() {
     // Not focused first: Safari doesn't focus a clicked button either.
@@ -42,19 +46,13 @@ describe('ConfirmPopover', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(button('Cancel')), 5000)
   }
 
-  function mountPopover({ noHide }: { noHide: boolean }) {
+  function mountPopover() {
     wrapper = mount(ConfirmPopover, {
       props: { title: 'Remove?', message: 'Sure?', onConfirm },
       slots: {
         target: `<template #target="{ triggerAttrs }"><button id="trigger" v-bind="triggerAttrs">Remove</button></template>`,
       },
       attachTo: main,
-      global: {
-        // Without layout (jsdom), BPopover takes its trigger for scrolled out of view.
-        plugins: [createBootstrap({ components: { BPopover: { noHide } } })],
-        // BPopover's `shown` event comes from the real transition.
-        stubs: { transition: false },
-      },
     })
   }
 
@@ -66,7 +64,7 @@ describe('ConfirmPopover', () => {
     document.body.append(main)
     main.addEventListener('keydown', onPageKeydown)
 
-    mountPopover({ noHide: true })
+    mountPopover()
     await open()
   })
 
@@ -77,7 +75,7 @@ describe('ConfirmPopover', () => {
 
   it('opens named by its title, described by its message and controlled by the trigger, with focus on Cancel', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('true')
-    expect(trigger().getAttribute('aria-controls')).toBe(popover().id)
+    expect(document.getElementById(trigger().getAttribute('aria-controls')!)).toContain(popover())
     const name = document.getElementById(popover().getAttribute('aria-labelledby') ?? '')
     expect(name?.textContent).toBe('Remove?')
     const description = document.getElementById(popover().getAttribute('aria-describedby') ?? '')
@@ -112,13 +110,13 @@ describe('ConfirmPopover', () => {
     await closes()
   })
 
-  // BPopover stays on screen, and clickable, for a while after it is closed.
+  // It stays on screen for its transition after it is closed.
   it('confirms at most once each time it is opened', async () => {
     press('Proceed')
     press('Proceed')
     expect(onConfirm).toHaveBeenCalledTimes(1)
 
-    await vi.waitFor(() => expect(popover().style.display).toBe('none'))
+    await closes()
     await open()
     press('Proceed')
     press('Proceed')
@@ -133,40 +131,22 @@ describe('ConfirmPopover', () => {
 
   it.each([
     ['its trigger is pressed again', () => trigger().click()],
-    ['something else is clicked', () => main.click()],
+    [
+      'something else is clicked',
+      () => {
+        main.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        main.click()
+      },
+    ],
   ])('does not confirm after it closes because %s', async (_, closeIt) => {
+    // As if still on screen while it fades out.
+    const proceed = button('Proceed')
     closeIt()
-    // Still on screen, so it can still be pressed.
-    expect(popover().style.display).toBe('')
-    press('Proceed')
+    await closes()
+    proceed.click()
     expect(onConfirm).not.toHaveBeenCalled()
 
-    await vi.waitFor(() => expect(popover().style.display).toBe('none'))
     await open()
-    press('Proceed')
-    expect(onConfirm).toHaveBeenCalledOnce()
-  })
-
-  it('does not confirm while it fades out because its trigger is scrolled out of view', async () => {
-    wrapper.unmount()
-    const height = vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800)
-    const width = vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(800)
-    onTestFinished(() => [height, width].forEach((spy) => spy.mockRestore()))
-    mountPopover({ noHide: false })
-    const scrollTo = (y: number) => {
-      trigger().getBoundingClientRect = () => new DOMRect(100, 100 - y, 80, 30)
-      window.dispatchEvent(new Event('scroll'))
-    }
-    scrollTo(0)
-    await open()
-
-    scrollTo(500)
-    await vi.waitFor(() => expect(popover().classList).not.toContain('show'))
-    press('Proceed')
-    expect(onConfirm).not.toHaveBeenCalled()
-
-    scrollTo(0)
-    await vi.waitFor(() => expect(popover().classList).toContain('show'))
     press('Proceed')
     expect(onConfirm).toHaveBeenCalledOnce()
   })

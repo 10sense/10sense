@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -36,20 +35,20 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.options.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.options.columns.match_code') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.options.columns.match_data') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.options.columns.code') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.options.columns.data') }}</BTh>
+          <th scope="col">{{ $t('services.kea.dhcpv4.options.columns.description') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.options.columns.match_code') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.options.columns.match_data') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.options.columns.code') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.options.columns.data') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>{{ row.matchCode || '–' }}</BTd>
-          <BTd class="text-break">{{ row.matchData || '–' }}</BTd>
-          <BTd>{{ row.code }}</BTd>
-          <BTd class="text-break">{{ row.data }}</BTd>
+          <th scope="row">
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
+          </th>
+          <td>{{ row.matchCode || '–' }}</td>
+          <td class="text-break">{{ row.matchData || '–' }}</td>
+          <td>{{ row.code }}</td>
+          <td class="text-break">{{ row.data }}</td>
         </template>
       </ListTable>
       <template #add>

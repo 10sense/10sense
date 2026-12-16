@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -53,16 +52,16 @@ onMounted(() => void list.load())
         :empty-text="noMatches"
       >
         <template #header>
-          <BTh scope="col">{{ $t('settings.users.privileges.columns.privilege') }}</BTh>
-          <BTh scope="col">{{ $t('settings.users.privileges.columns.users') }}</BTh>
-          <BTh scope="col">{{ $t('settings.users.privileges.columns.groups') }}</BTh>
+          <th scope="col">{{ $t('settings.users.privileges.columns.privilege') }}</th>
+          <th scope="col">{{ $t('settings.users.privileges.columns.users') }}</th>
+          <th scope="col">{{ $t('settings.users.privileges.columns.groups') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.users.length }}</BTd>
-          <BTd>{{ row.groups.length }}</BTd>
+          </th>
+          <td>{{ row.users.length }}</td>
+          <td>{{ row.groups.length }}</td>
         </template>
       </ListTable>
     </TableContainer>

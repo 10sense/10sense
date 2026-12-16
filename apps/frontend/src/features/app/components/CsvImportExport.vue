@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import { BButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDownload, faUpload } from '@fortawesome/free-solid-svg-icons'
 import ActionError from '@/features/app/components/ActionError.vue'
 import type { ActionSlice } from '@/store/slices'
+import { mdiDownload, mdiUpload } from '@mdi/js'
 
 /**
  * Import and export of a list as CSV, in the `tools` slot of its `TableToolbar`:
@@ -32,19 +30,13 @@ async function read(event: Event) {
 </script>
 
 <template>
-  <BButton
-    variant="outline-secondary"
-    size="sm"
+  <v-icon-button
     :disabled="importer.busy"
     :aria-label="$t('app.csv.import')"
     :title="$t('app.csv.import')"
     @click="file?.click()"
-  >
-    <FontAwesomeIcon
-      :icon="faUpload"
-      aria-hidden="true"
-    />
-  </BButton>
+    :icon="mdiUpload"
+  />
   <input
     ref="file"
     type="file"
@@ -53,19 +45,13 @@ async function read(event: Event) {
     :aria-label="$t('app.csv.import')"
     @change="read"
   />
-  <BButton
-    variant="outline-secondary"
-    size="sm"
+  <v-icon-button
     :disabled="exporter.busy || noExport"
     :aria-label="$t('app.csv.export')"
     :title="$t('app.csv.export')"
     @click="exporter.run()"
-  >
-    <FontAwesomeIcon
-      :icon="faDownload"
-      aria-hidden="true"
-    />
-  </BButton>
+    :icon="mdiDownload"
+  />
   <div
     v-show="importer.error || exporter.error"
     class="order-last w-100"

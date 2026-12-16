@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postSearch } from '@/lib/api'
 import caListFixture from '@/tests/fixtures/settings/trust-cert-ca_list.json'
 import fixture from '@/tests/fixtures/settings/trust-cert-search.handmade.json'
@@ -27,7 +26,7 @@ async function mountView() {
   await router.push(path)
   const wrapper = mount(CertificatesView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return { wrapper, router }

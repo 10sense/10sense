@@ -6,7 +6,7 @@ defineProps<{ name: string }>()
 </script>
 
 <template>
-  <h2 class="fs-5 fw-semibold text-break mb-3">
+  <h2 class="text-title-large font-weight-semibold text-break mb-3">
     <CopyableLabel>{{ name }}</CopyableLabel>
   </h2>
 </template>

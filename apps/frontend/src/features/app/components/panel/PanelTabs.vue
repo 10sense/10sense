@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import type { PanelTabDef } from '../../nav'
 import { isPathUnder } from '../../sections'
 
-/** Segmented switch between a page's sub-views. Each tab is a route link. */
+/** Tabs between a page's sub-views. Each tab is a route link. */
 const props = defineProps<{ label: string; tabs: PanelTabDef[] }>()
 const route = useRoute()
 
@@ -26,49 +26,31 @@ const active = computed(() =>
 <template>
   <nav
     :aria-label="label"
-    class="mb-3"
+    class="panel-tabs mb-3"
   >
-    <ul class="panel-tabs list-unstyled d-flex flex-wrap mb-0 p-1 rounded">
-      <li
+    <!-- Selection is ours (`active`), not the router's: its own would mark a tab's
+         parent too, and none on a record under a tab. -->
+    <v-tabs
+      :model-value="active"
+      show-arrows
+    >
+      <v-tab
         v-for="tab in tabs"
         :key="tab.to"
-        class="flex-fill"
+        :value="tab.to"
+        :to="tab.to"
+        :aria-current="active === tab.to ? 'page' : null"
       >
-        <RouterLink
-          :to="tab.to"
-          class="panel-tab"
-          :class="{ active: active === tab.to }"
-          :aria-current="active === tab.to ? 'page' : undefined"
-        >
-          {{ tab.label }}
-        </RouterLink>
-      </li>
-    </ul>
+        {{ tab.label }}
+      </v-tab>
+    </v-tabs>
   </nav>
 </template>
 
 <style scoped>
+/* No wider than the row it is in (a flex item would take its tabs' width): the
+   tabs scroll instead of widening the page. */
 .panel-tabs {
-  background: var(--bs-secondary-bg);
-  gap: 0.25rem;
-}
-.panel-tab {
-  display: block;
-  text-align: center;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--bs-border-radius-sm);
-  color: var(--bs-body-color);
-  text-decoration: none;
-  font-size: 0.875rem;
-}
-.panel-tab.active {
-  background: var(--bs-body-bg);
-  color: var(--bs-primary);
-  font-weight: 600;
-  box-shadow: 0 0 0 1px var(--bs-border-color);
-}
-.panel-tab:focus-visible {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 1px;
+  max-width: 100%;
 }
 </style>

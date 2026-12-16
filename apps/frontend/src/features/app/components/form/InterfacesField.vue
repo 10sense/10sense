@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFieldState } from './useFieldState'
 import { computed } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
@@ -13,6 +14,8 @@ import FieldFrame from './FieldFrame.vue'
 const props = defineProps<{
   id: string
   label: string
+  /** The field's key: inside a form, its message and required state come from the form's checks. */
+  name?: string
   /** Marks the label: the field must have a value. */
   required?: boolean
   options: Option[]
@@ -22,6 +25,7 @@ const props = defineProps<{
   error?: string
 }>()
 const model = defineModel<string[]>({ required: true })
+const { error, required } = useFieldState(props)
 
 const labels = computed(() => props.options.map((o) => o.label))
 useNetworkInterfaceColors(labels)
@@ -37,6 +41,7 @@ const chosen = computed({
 <template>
   <FieldFrame
     :id="id"
+    v-slot="{ describedBy }"
     :label="label"
     :required="required"
     :filled="model.length > 0"
@@ -48,6 +53,7 @@ const chosen = computed({
       v-model="chosen"
       :options="labels"
       :placeholder="placeholder"
+      :describedby="describedBy"
     />
   </FieldFrame>
 </template>

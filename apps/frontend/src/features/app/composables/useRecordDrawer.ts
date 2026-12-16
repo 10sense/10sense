@@ -1,9 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { EditorSlice } from '@/store/slices'
 import { useCloseAfter } from './useCloseAfter'
-import { useFieldErrors } from './useFieldErrors'
-import { useLiveChecks } from './useLiveChecks'
-import { useRemoteChecks } from './useRemoteChecks'
+import { useFormChecks } from './useFormChecks'
 
 export interface RecordDrawerOptions<Form, Detail> {
   /** The store's editor. */
@@ -66,28 +64,16 @@ export function useRecordDrawer<
 }: RecordDrawerOptions<Form, Detail>): RecordDrawer<Form> {
   const closeAfter = useCloseAfter(closeTo)
   const draft = ref(null) as Ref<Form | null>
-  const answered = useFieldErrors(
-    draft,
-    computed(() => editor.validations),
-    dependsOn
-  )
-  const live = useLiveChecks(
-    draft,
-    () => editor.detail?.form,
-    () => editor.validator,
-    skip
-  )
-  const remote = useRemoteChecks(
-    draft,
-    () => editor.detail?.form,
-    () => editor.verify,
-    skip
-  )
-  const errors = computed(() => ({
-    ...answered.errors.value,
-    ...live.errors.value,
-    ...remote.errors.value,
-  }))
+  // Provides the fields' state by name, and `dirty` to the drawer's guard.
+  const checks = useFormChecks({
+    values: draft,
+    saved: () => editor.detail?.form,
+    validator: () => editor.validator,
+    verify: () => editor.verify,
+    validations: computed(() => editor.validations),
+    dependsOn,
+    skip,
+  })
 
   watch(
     id,
@@ -107,21 +93,17 @@ export function useRecordDrawer<
   async function save() {
     const form = draft.value
     if (!form || editor.saving) return
-    answered.markSubmitted()
+    checks.markSubmitted()
     await closeAfter(() => editor.save(form), next)
   }
 
   return {
     draft,
-    errors,
-    required: computed(() => [...new Set([...live.required.value, ...remote.required.value])]),
-    valid: computed(() =>
-      [...new Set([...live.valid.value, ...remote.valid.value])].filter(
-        (field) => errors.value[field] === undefined
-      )
-    ),
-    invalid: computed(() => live.invalid.value || remote.invalid.value),
-    pending: computed(() => remote.pending.value),
+    errors: checks.errors,
+    required: checks.required,
+    valid: checks.valid,
+    invalid: checks.invalid,
+    pending: checks.pending,
     save,
     closeAfter,
   }

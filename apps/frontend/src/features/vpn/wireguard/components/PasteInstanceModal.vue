@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { BAlert, BButton, BForm, BFormTextarea, BModal } from 'bootstrap-vue-next'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useConfigImportStore } from '../stores/configImport'
@@ -59,37 +59,35 @@ async function create() {
 </script>
 
 <template>
-  <BModal
+  <AppDialog
     v-model="open"
     :title="$t('vpn.paste.title')"
-    teleport-to="body"
-    size="lg"
-    scrollable
+    wide
   >
-    <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-    <BAlert
+    <v-alert
       :model-value="!!importError"
-      variant="danger"
+      color="error"
+      class="mb-3"
     >
       {{ render(importError) }}
-    </BAlert>
-    <BForm
+    </v-alert>
+    <v-form
       id="paste-instance-form"
-      novalidate
       @submit.prevent="create"
     >
       <label
         for="paste-config"
-        class="form-label"
+        class="text-body-medium font-weight-medium d-block mb-1"
         >{{ $t('vpn.paste.configuration') }}</label
       >
-      <BFormTextarea
+      <v-textarea
         id="paste-config"
         v-model="text"
-        class="font-monospace small mb-3"
+        class="text-mono text-body-small mb-3"
         rows="11"
+        no-resize
         :placeholder="'[Interface]\nPrivateKey = …\n\n[Peer]\nPublicKey = …'"
-        :state="parsed.error ? false : null"
+        :error="!!parsed.error"
         :aria-describedby="parsed.error ? 'paste-config-error' : undefined"
         spellcheck="false"
         autocomplete="off"
@@ -97,7 +95,7 @@ async function create() {
       <div
         v-if="parsed.error"
         id="paste-config-error"
-        class="text-danger small mb-3"
+        class="text-error text-body-small mb-3"
         role="status"
       >
         {{ render(parsed.error) }}
@@ -114,9 +112,11 @@ async function create() {
               : $t('vpn.paste.summary', { peers: parsed.config.peers.length })
           }}
         </p>
-        <div
+        <v-alert
           v-if="parsed.config.ignored.length"
-          class="alert alert-warning"
+          color="warning"
+          role="note"
+          class="mb-3"
         >
           {{ $t('vpn.paste.not_imported') }}
           <ul class="mb-0">
@@ -127,7 +127,7 @@ async function create() {
               {{ render(entry) }}
             </li>
           </ul>
-        </div>
+        </v-alert>
         <TextField
           id="paste-name"
           v-model="name"
@@ -142,28 +142,29 @@ async function create() {
         />
         <p
           v-if="routesEverything(parsed.config)"
-          class="small text-body-secondary"
+          class="text-body-small text-medium-emphasis"
         >
           {{ $t('vpn.paste.routes_everything') }}
         </p>
       </template>
-    </BForm>
+    </v-form>
 
     <template #footer>
-      <BButton
-        variant="outline-secondary"
+      <v-btn
+        variant="outlined"
         @click="open = false"
       >
         {{ $t('common.cancel') }}
-      </BButton>
-      <BButton
+      </v-btn>
+      <v-btn
         type="submit"
         form="paste-instance-form"
-        variant="primary"
+        color="primary"
+        variant="flat"
         :disabled="importing || !parsed.config || !name.trim()"
       >
         {{ importing ? $t('vpn.paste.creating') : $t('vpn.paste.create') }}
-      </BButton>
+      </v-btn>
     </template>
-  </BModal>
+  </AppDialog>
 </template>

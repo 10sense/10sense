@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import CreateLink from '@/features/app/components/CreateLink.vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { instanceRowStatus } from '@/features/app/components/instanceStatus'
@@ -34,7 +33,7 @@ function openRow(instance: Instance) {
 
 <template>
   <div>
-    <h1 class="h5 mb-3">{{ $t('multiadmin.title') }}</h1>
+    <h1 class="text-title-large mb-3">{{ $t('multiadmin.title') }}</h1>
     <div role="alert">
       <LoadErrorAlert
         v-if="instances.list.error"
@@ -52,41 +51,42 @@ function openRow(instance: Instance) {
       :empty-text="instances.list.error ? undefined : $t('multiadmin.instances.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('multiadmin.instances.columns.name') }}</BTh>
-        <BTh scope="col">{{ $t('multiadmin.instances.columns.url') }}</BTh>
-        <BTh scope="col">{{ $t('multiadmin.instances.columns.enabled') }}</BTh>
-        <BTh scope="col">
-          <span class="visually-hidden">{{ $t('multiadmin.instances.columns.actions') }}</span>
-        </BTh>
+        <th scope="col">{{ $t('multiadmin.instances.columns.name') }}</th>
+        <th scope="col">{{ $t('multiadmin.instances.columns.url') }}</th>
+        <th scope="col">{{ $t('multiadmin.instances.columns.enabled') }}</th>
+        <th scope="col">
+          <span class="d-sr-only">{{ $t('multiadmin.instances.columns.actions') }}</span>
+        </th>
       </template>
       <template #row="{ row }">
-        <BTh scope="row">
+        <th scope="row">
           <template v-if="row.enabled">
             <StatusDot :status="statusOf(row)" />
             <!-- The row's action for keyboard and screen-reader users. -->
-            <BButton
-              variant="link"
+            <v-btn
+              variant="text"
               class="row-name"
               :aria-label="$t('multiadmin.instances.connect_to', { name: row.name })"
               @click="instances.connect(row.id)"
             >
               {{ row.name }}
-            </BButton>
+            </v-btn>
           </template>
           <!-- The space keeps the names of disabled instances aligned. -->
           <template v-else><span class="dot-space" />{{ row.name }}</template>
-        </BTh>
-        <BTd>{{ row.url }}</BTd>
-        <BTd>{{ row.enabled ? $t('common.yes') : $t('common.no') }}</BTd>
-        <BTd class="text-end text-nowrap">
-          <RouterLink
+        </th>
+        <td>{{ row.url }}</td>
+        <td>{{ row.enabled ? $t('common.yes') : $t('common.no') }}</td>
+        <td class="text-end text-no-wrap">
+          <v-btn
             :to="editPath(row)"
-            class="btn btn-sm btn-outline-secondary"
+            variant="outlined"
+            size="small"
             :aria-label="$t('multiadmin.instances.edit_named', { name: row.name })"
           >
             {{ $t('multiadmin.instances.edit') }}
-          </RouterLink>
-        </BTd>
+          </v-btn>
+        </td>
       </template>
     </ListTable>
     <CreateLink :to="`${instancesPath}/create`">

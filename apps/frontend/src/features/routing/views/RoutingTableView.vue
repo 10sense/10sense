@@ -2,16 +2,14 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
-import { BButton, BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import type { Option } from '@shared/zod/common.dto'
 import RoutingPage from '../components/RoutingPage.vue'
@@ -46,27 +44,27 @@ const familyOptions = computed<Option[]>(() => [
 
 const columns = computed((): DataColumn<RoutingTableEntry>[] => [
   {
-    id: 'destination',
-    label: t('routing.table.columns.destination'),
-    value: (r) => r.destination,
-    fixed: true,
+    key: 'destination',
+    title: t('routing.table.columns.destination'),
+    rowHeader: true,
+    cellProps: { class: 'font-weight-regular text-mono text-break' },
   },
-  { id: 'protocol', label: t('routing.table.columns.protocol'), value: (r) => r.protocol },
-  { id: 'gateway', label: t('routing.table.columns.gateway'), value: (r) => r.gateway },
-  { id: 'flags', label: t('routing.table.columns.flags'), value: (r) => r.flags },
-  { id: 'interface', label: t('routing.table.columns.interface'), value: (r) => r.interfaceName },
+  { key: 'protocol', title: t('routing.table.columns.protocol') },
   {
-    id: 'actions',
-    label: t('routing.table.columns.actions'),
+    key: 'gateway',
+    title: t('routing.table.columns.gateway'),
+    cellProps: { class: 'text-mono text-break' },
+  },
+  { key: 'flags', title: t('routing.table.columns.flags'), cellProps: { class: 'text-mono' } },
+  { key: 'interface', title: t('routing.table.columns.interface'), value: (r) => r.interfaceName },
+  {
+    key: 'actions',
+    title: t('routing.table.columns.actions'),
     value: () => '',
-    unsortable: true,
+    sortable: false,
   },
 ])
-const table = useDataTable({
-  rows: computed(() => store.filtered),
-  columns,
-  rowKey: (r) => r.id,
-})
+const table = useColumns(columns)
 
 const routeName = (r: RoutingTableEntry) =>
   t('routing.table.route_name', { destination: r.destination, gateway: r.gateway })
@@ -90,7 +88,7 @@ const routeName = (r: RoutingTableEntry) =>
           <SearchField v-model="search" />
           <label
             for="table-family"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('routing.table.filter.family.title') }}</label
           >
           <OptionSelect
@@ -100,16 +98,13 @@ const routeName = (r: RoutingTableEntry) =>
             small
             @update:model-value="family = $event as RouteTableFamily"
           />
-          <div class="d-flex align-items-center gap-1">
-            <BFormCheckbox
+          <div class="d-flex align-center ga-1">
+            <v-switch
               id="table-resolve"
               v-model="resolve"
-              :unchecked-value="false"
-              switch
               aria-describedby="table-resolve-help"
-            >
-              {{ $t('routing.table.filter.resolve.label') }}
-            </BFormCheckbox>
+              :label="$t('routing.table.filter.resolve.label')"
+            />
             <HelpTip
               id="table-resolve-help"
               :label="$t('routing.table.filter.resolve.label')"
@@ -121,61 +116,36 @@ const routeName = (r: RoutingTableEntry) =>
 
       <ActionError :action="store.removal" />
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="store.filtered"
+        item-value="id"
         :caption="$t('routing.table.title')"
         :loading="store.list.loading"
       >
-        <template #cell="{ id, row }">
-          <BTh
-            v-if="id === 'destination'"
-            scope="row"
-            class="fw-normal font-monospace text-break"
+        <template #item.actions="{ item: row }">
+          <ConfirmPopover
+            v-if="isRemovable(row)"
+            :title="$t('routing.table.remove.title', { name: routeName(row) })"
+            :message="$t('routing.table.remove.message')"
+            :confirm-label="$t('common.remove')"
+            placement="left"
+            @confirm="store.removal.run(row)"
           >
-            {{ row.destination }}
-          </BTh>
-          <BTd v-else-if="id === 'protocol'">{{ row.protocol }}</BTd>
-          <BTd
-            v-else-if="id === 'gateway'"
-            class="font-monospace text-break"
-            >{{ row.gateway }}</BTd
-          >
-          <BTd
-            v-else-if="id === 'flags'"
-            class="font-monospace"
-            >{{ row.flags }}</BTd
-          >
-          <BTd v-else-if="id === 'interface'">{{ row.interfaceName }}</BTd>
-          <BTd v-else>
-            <ConfirmPopover
-              v-if="isRemovable(row)"
-              :title="$t('routing.table.remove.title', { name: routeName(row) })"
-              :message="$t('routing.table.remove.message')"
-              :confirm-label="$t('common.remove')"
-              placement="left"
-              @confirm="store.removal.run(row)"
-            >
-              <template #target="{ triggerAttrs }">
-                <BButton
-                  variant="link"
-                  size="sm"
-                  class="text-danger p-0"
-                  :disabled="store.removal.busy"
-                  v-bind="triggerAttrs"
+            <template #target="{ triggerAttrs }">
+              <v-btn
+                variant="text"
+                size="small"
+                class="text-error pa-0"
+                :disabled="store.removal.busy"
+                v-bind="triggerAttrs"
+              >
+                {{ $t('common.remove')
+                }}<span class="d-sr-only">
+                  {{ $t('routing.table.remove.hidden_suffix', { name: routeName(row) }) }}</span
                 >
-                  {{ $t('common.remove')
-                  }}<span class="visually-hidden">
-                    {{ $t('routing.table.remove.hidden_suffix', { name: routeName(row) }) }}</span
-                  >
-                </BButton>
-              </template>
-            </ConfirmPopover>
-          </BTd>
-        </template>
-        <template #empty>
-          <EmptyState
-            v-if="store.filtersActive"
-            :text="$t('services.common.no_matches')"
-          />
+              </v-btn>
+            </template>
+          </ConfirmPopover>
         </template>
       </DataTable>
     </TableContainer>

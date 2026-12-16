@@ -3,11 +3,8 @@ import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import { computed, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
-import { BAlert, BButton, BForm, BLink } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
-import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
-import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
-import { useRemoteChecks } from '@/features/app/composables/useRemoteChecks'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import SaveButton from './SaveButton.vue'
@@ -53,37 +50,23 @@ const values = computed(() => props.form.form)
 const submitted = ref(props.form.saving)
 const validations = computed(() => (submitted.value ? props.form.validations : {}))
 const saveError = computed(() => (submitted.value ? props.form.saveError : null))
-const answered = useFieldErrors(values, validations)
-const markSubmitted = answered.markSubmitted
-/** The form's own checks, as the user types: a failure keeps Save disabled. */
-const live = useLiveChecks(
+/**
+ * The firewall's answer to a save, the form's own checks as the user types and
+ * the firewall's checks shortly after (`SettingsFormSlice.verify`). The fields
+ * in the slot read theirs by name; a failure keeps Save disabled.
+ */
+const checks = useFormChecks({
   values,
-  () => props.form.saved,
-  () => props.form.validator
-)
-/** The firewall's own checks, shortly after the user stops typing (`SettingsFormSlice.verify`). */
-const remote = useRemoteChecks(
-  values,
-  () => props.form.saved,
-  () => props.form.verify
-)
-const errors = computed(() => ({
-  ...answered.errors.value,
-  ...live.errors.value,
-  ...remote.errors.value,
-}))
-const required = computed(() => [...new Set([...live.required.value, ...remote.required.value])])
-const valid = computed(() =>
-  [...new Set([...live.valid.value, ...remote.valid.value])].filter(
-    (field) => errors.value[field] === undefined
-  )
-)
-/** A check fails: Save stays disabled, and says why. */
-const invalid = computed(() => live.invalid.value || remote.invalid.value)
+  saved: () => props.form.saved,
+  validator: () => props.form.validator,
+  verify: () => props.form.verify,
+  validations,
+})
+const { errors, required, valid, invalid, markSubmitted } = checks
 /** In the order of the form's fields; those a save got back, not those as the user types. */
 const fieldErrors = computed(() =>
   Object.keys(values.value ?? {}).flatMap((field) => {
-    const message = answered.errors.value[field]
+    const message = checks.submitErrors.value[field]
     return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
   })
 )
@@ -124,14 +107,15 @@ function applyAgain() {
 </script>
 
 <template>
-  <BForm
+  <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
+  <v-form
     class="settings-form"
     :class="{ 'settings-form-wide': wide }"
-    novalidate
+    :readonly="isBlocked"
     @submit.prevent="submit"
   >
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
       >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >
@@ -162,17 +146,10 @@ function applyAgain() {
     </AsyncStateFeedback>
 
     <div ref="footer">
-      <!-- bootstrap-vue-next 1.5.0 bug: BAlert always sets tabindex="0" (an extra tab stop on a non-interactive element). -->
-      <!--
-        bootstrap-vue-next 1.5.0 bug: a BAlert that is shown by turning model-value true gets its
-        role and aria-live a frame after its content (useShowHide sets showRef in requestAnimationFrame),
-        so the alert may not be announced. Mounted with model-value already true, it has them at once.
-      -->
-      <BAlert
+      <v-alert
         v-if="hasErrors"
-        :model-value="true"
-        variant="danger"
-        no-animation
+        color="error"
+        class="mb-3"
       >
         <p
           v-if="saveError"
@@ -194,30 +171,25 @@ function applyAgain() {
             v-for="{ id, field, message } in fieldErrors"
             :key="field"
           >
-            <!--
-              bootstrap-vue-next 1.5.0 bug: with the router installed, a BLink without `to` renders
-              the invalid attributes to="" and replace="false" on its <a>.
-            -->
-            <BLink
-              class="alert-link"
+            <a
+              class="font-weight-bold"
               :href="`#${id}`"
               @click.prevent="focusField(id)"
-              >{{ fieldLabel(field) }}</BLink
+              >{{ fieldLabel(field) }}</a
             >
             <div>{{ message }}</div>
           </li>
         </ul>
-      </BAlert>
+      </v-alert>
 
-      <!--
-        Not a BAlert, which is always a live region (bootstrap-vue-next 1.5.0): the slice's toast
-        already announces the failure.
-      -->
-      <div
+      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
+      <v-alert
         v-if="form.pending"
-        class="alert alert-warning"
+        color="warning"
+        role="note"
+        class="mb-3"
       >
-        <p class="fw-semibold mb-1">
+        <p class="font-weight-semibold mb-1">
           {{
             wasRejected
               ? $t('settings.common.not_applied.earlier')
@@ -230,30 +202,30 @@ function applyAgain() {
         >
           {{ render(form.applyError) }}
         </p>
-        <BButton
-          variant="primary"
-          size="sm"
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
           :loading="form.applying && !form.saving"
-          :loading-text="$t('common.loading')"
           :disabled="(form.applying && !form.saving) || form.saving"
           @click="applyAgain"
         >
           {{ $t('settings.common.not_applied.apply') }}
-        </BButton>
-      </div>
+        </v-btn>
+      </v-alert>
 
-      <div class="d-flex justify-content-end mb-3">
+      <div class="d-flex justify-end mb-3">
         <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
           <SaveButton
             ref="saveButton"
             v-bind="save"
             :label="submitLabel"
-            :disabled="!values || invalid || remote.pending.value"
+            :disabled="!values || invalid || checks.pending.value"
           />
         </DisabledHint>
       </div>
     </div>
-  </BForm>
+  </v-form>
 </template>
 
 <style scoped>

@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BBadge, BTd, BTh } from 'bootstrap-vue-next'
-import { faPlug, faPlugCircleXmark } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -16,6 +13,7 @@ import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
 import { useInterfacesOverviewStore } from '../stores/overview'
+import { mdiPowerPlug, mdiPowerPlugOff } from '@mdi/js'
 
 /** The assigned interfaces and their state; below, the devices not assigned yet. */
 const { list } = useInterfacesOverviewStore()
@@ -37,7 +35,7 @@ const unassignedEmpty = computed(() =>
 )
 
 /** Upstream's assignment icon: a plug, green while enabled; unplugged and grey until applied. */
-const iconOf = (row: InterfaceRow) => (row.pending ? faPlugCircleXmark : faPlug)
+const iconOf = (row: InterfaceRow) => (row.pending ? mdiPowerPlugOff : mdiPowerPlug)
 function stateOf(row: InterfaceRow): string {
   if (row.pending) {
     return row.enabled
@@ -66,7 +64,7 @@ function onApply() {
   <div>
     <h1
       ref="heading"
-      class="h5 mb-3"
+      class="text-title-large mb-3"
       tabindex="-1"
     >
       {{ $t('interfaces.overview.title') }}
@@ -102,40 +100,36 @@ function onApply() {
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.overview.columns.interface') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.overview.columns.device') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.overview.columns.ipv4') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.overview.columns.ipv6') }}</BTh>
+          <th scope="col">{{ $t('interfaces.overview.columns.interface') }}</th>
+          <th scope="col">{{ $t('interfaces.overview.columns.device') }}</th>
+          <th scope="col">{{ $t('interfaces.overview.columns.ipv4') }}</th>
+          <th scope="col">{{ $t('interfaces.overview.columns.ipv6') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <span
               class="me-2"
               :title="stateOf(row)"
             >
-              <FontAwesomeIcon
+              <v-icon
                 :icon="iconOf(row)"
-                :class="row.enabled && !row.pending ? 'text-success' : 'text-secondary'"
+                :class="row.enabled && !row.pending ? 'text-success' : 'text-medium-emphasis'"
                 aria-hidden="true"
               />
-              <span class="visually-hidden">{{ stateOf(row) }}</span>
+              <span class="d-sr-only">{{ stateOf(row) }}</span>
             </span>
             <RowLink :to="to"
-              ><BBadge
-                variant="info"
-                pill
-                >{{ row.name }}</BBadge
-              ></RowLink
+              ><v-status-chip color="info">{{ row.name }}</v-status-chip></RowLink
             >
-          </BTh>
-          <BTd>{{ row.device }}</BTd>
-          <BTd class="text-break">{{ row.ipv4 }}</BTd>
-          <BTd class="text-break">{{ row.ipv6 }}</BTd>
+          </th>
+          <td>{{ row.device }}</td>
+          <td class="text-break">{{ row.ipv4 }}</td>
+          <td class="text-break">{{ row.ipv6 }}</td>
         </template>
       </ListTable>
     </TableContainer>
 
-    <h2 class="h6 mt-4">{{ $t('interfaces.unassigned.title') }}</h2>
+    <h2 class="text-title-medium mt-4">{{ $t('interfaces.unassigned.title') }}</h2>
     <TableContainer :empty="unassignedEmpty">
       <template #empty>{{ $t('interfaces.unassigned.empty') }}</template>
       <ListTable
@@ -147,14 +141,14 @@ function onApply() {
         :loading="devices.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.unassigned.columns.device') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.unassigned.columns.details') }}</BTh>
+          <th scope="col">{{ $t('interfaces.unassigned.columns.device') }}</th>
+          <th scope="col">{{ $t('interfaces.unassigned.columns.details') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </BTh>
-          <BTd class="text-break">{{ row.details }}</BTd>
+          </th>
+          <td class="text-break">{{ row.details }}</td>
         </template>
       </ListTable>
     </TableContainer>

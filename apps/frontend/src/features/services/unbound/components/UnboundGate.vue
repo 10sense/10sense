@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useUnboundServiceStore } from '../stores/service'
@@ -19,6 +18,8 @@ onMounted(() => void status.load())
     variant="warning"
   >
     {{ $t('services.unbound.gate.disabled') }}
-    <BLink :to="servicesPaths.unboundSettings">{{ $t('services.unbound.gate.settings') }}</BLink>
+    <router-link :to="servicesPaths.unboundSettings">{{
+      $t('services.unbound.gate.settings')
+    }}</router-link>
   </Notice>
 </template>

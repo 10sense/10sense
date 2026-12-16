@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import type { ParseKeys } from 'i18next'
-import { BButton, BSpinner } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCopy } from '@fortawesome/free-solid-svg-icons'
 import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
 import { useFirmwareJobStore, type FirmwareJobState } from '../../stores/updates/job'
 import OutputBlock from '../common/OutputBlock.vue'
+import { mdiContentCopy } from '@mdi/js'
 
 /**
  * The firmware job: what it does, how it goes, and its output. Every Updates
@@ -52,7 +50,9 @@ const quiet = computed(
   () => props.compact && ['starting', 'running', 'rebooting', 'done'].includes(job.status)
 )
 const visible = computed(() => !props.dismissed && (statusKey.value !== null || job.error !== null))
-const layout = computed(() => (props.compact ? 'd-flex flex-column mb-3' : 'card card-body mb-3'))
+const layout = computed(() =>
+  props.compact ? 'd-flex flex-column mb-3' : 'border rounded pa-4 mb-3'
+)
 
 let unfollow: (() => void) | undefined
 onMounted(() => {
@@ -77,37 +77,38 @@ watch(
 
 <template>
   <section
-    :class="visible ? layout : 'visually-hidden'"
+    :class="visible ? layout : 'd-sr-only'"
     :aria-labelledby="job.title ? titleId : undefined"
   >
     <h2
       v-if="job.title"
       :id="titleId"
-      class="fs-6 fw-semibold mb-2"
-      :class="{ 'visually-hidden': compact }"
+      class="text-body-large font-weight-semibold mb-2"
+      :class="{ 'd-sr-only': compact }"
     >
       {{ render(job.title) }}
     </h2>
     <div role="alert">
-      <p
+      <v-alert
         v-if="job.error"
-        class="alert alert-danger py-2 mb-2"
+        color="error"
+        role="none"
+        class="py-2 mb-2"
       >
         {{ render(job.error) }}
-      </p>
+      </v-alert>
     </div>
     <div
-      class="d-flex align-items-center gap-2"
+      class="d-flex align-center ga-2"
       :class="{ 'mb-2': statusKey && !quiet }"
     >
-      <BSpinner
+      <v-spinner
         v-if="job.busy && !quiet"
-        small
         aria-hidden="true"
       />
       <p
         class="mb-0"
-        :class="{ 'visually-hidden': quiet }"
+        :class="{ 'd-sr-only': quiet }"
         role="status"
       >
         {{ statusKey ? $t(statusKey) : '' }}
@@ -124,29 +125,29 @@ watch(
           follow
         />
         <!-- Inside the block: over its bottom margin, if any, clear of its scrollbar. -->
-        <BButton
-          size="sm"
-          variant="outline-secondary"
-          class="position-absolute bottom-0 end-0 me-4 bg-body"
+        <v-btn
+          size="small"
+          variant="outlined"
+          class="position-absolute bottom-0 right-0 me-4 bg-surface"
           :class="compact ? 'mb-2' : 'mb-4'"
           :aria-label="$t('settings.updates.job.copy')"
           :title="$t('settings.updates.job.copy')"
           @click="copy"
         >
-          <FontAwesomeIcon
-            :icon="faCopy"
+          <v-icon
+            :icon="mdiContentCopy"
             aria-hidden="true"
           />
-        </BButton>
+        </v-btn>
       </div>
       <p
         v-if="!compact"
-        class="small text-body-secondary mb-2"
+        class="text-body-small text-medium-emphasis mb-2"
       >
         {{ $t('settings.updates.job.note') }}
       </p>
       <span
-        class="small"
+        class="text-body-small"
         role="status"
         data-testid="copy-result"
         >{{ render(copyResult) }}</span

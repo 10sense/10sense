@@ -5,8 +5,12 @@ import type { RouteLocationRaw } from 'vue-router'
  * A row header's text as the link to the row's detail view (`ListTable`'s
  * `to` slot prop), styled as plain text: the whole row is the click target,
  * the link serves keyboard and screen-reader users. Without `to`, plain text.
+ * A record that can be on or off says so by `enabled`: its name in bold when
+ * on; when off, plain (its table fades the row, `rowEnabled`), and "(disabled)"
+ * to screen readers.
  */
-defineProps<{ to?: RouteLocationRaw }>()
+// Not given is neither on nor off: without the default, Vue makes a missing boolean false.
+withDefaults(defineProps<{ to?: RouteLocationRaw; enabled?: boolean }>(), { enabled: undefined })
 defineSlots<{ default(): unknown }>()
 </script>
 
@@ -15,8 +19,19 @@ defineSlots<{ default(): unknown }>()
     v-if="to"
     :to="to"
     class="row-link"
+    :class="{ 'font-weight-bold': enabled === true }"
   >
     <slot />
   </RouterLink>
-  <span v-else><slot /></span>
+  <span
+    v-else
+    :class="{ 'font-weight-bold': enabled === true }"
+    ><slot
+  /></span>
+  <span
+    v-if="enabled === false"
+    class="d-sr-only"
+  >
+    {{ $t('app.table.disabled') }}</span
+  >
 </template>

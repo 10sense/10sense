@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, reactive, type Component } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/store/slices'
@@ -99,8 +98,8 @@ const components = {
 function mountTemplate(template: string, bindings: Record<string, unknown> = {}) {
   return mount(defineComponent({ components, setup: () => bindings, template }), {
     attachTo: document.body,
-    // BAlert's `shown` event comes from its transition.
-    global: { plugins: [router, createBootstrap()], stubs: { transition: false } },
+    // The alerts open in their transitions.
+    global: { plugins: [router], stubs: { transition: false } },
   })
 }
 
@@ -133,7 +132,7 @@ const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement
 const button = (label: string) => all('button').find((b) => b.textContent?.trim() === label)
 const save = () => button('Save')!
 const input = () => document.getElementById('log-files') as HTMLInputElement
-const shownAlerts = () => all('.alert[role=alert]').filter((a) => a.style.display !== 'none')
+const shownAlerts = () => all('.v-alert[role=alert]')
 const alertText = () =>
   shownAlerts()
     .map((a) => a.textContent)
@@ -166,7 +165,7 @@ describe('SettingsPage frame', () => {
 
   it('has no form, no Save, no notice and no actions by default', () => {
     const wrapper = mountTemplate(`<SettingsPage page="logging">Rows</SettingsPage>`)
-    expect(wrapper.find('form, button, .alert').exists()).toBe(false)
+    expect(wrapper.find('form, button, .v-alert').exists()).toBe(false)
   })
 
   it('shows the page actions next to the tabs', () => {
@@ -281,7 +280,7 @@ describe('SettingsPage static tab', () => {
 
   it('says once that there is no API and disables every control', () => {
     mountStatic('save')
-    const notices = all('.alert').filter((a) => a.textContent?.includes('OPNsense has no API'))
+    const notices = all('.v-alert').filter((a) => a.textContent?.includes('OPNsense has no API'))
     expect(notices).toHaveLength(1)
     const id = notices[0]!.id
     for (const card of all('fieldset')) expect(card.getAttribute('aria-describedby')).toBe(id)
@@ -464,7 +463,7 @@ describe('SettingsPage error summary', () => {
     await vi.waitFor(() => expect(alertText()).toContain('Not now'))
     write.mockReturnValueOnce(new Promise(() => {}))
     await submit()
-    expect(all('form .alert')).toEqual([])
+    expect(all('form .v-alert')).toEqual([])
   })
 
   it.each([
@@ -485,7 +484,7 @@ describe('SettingsPage error summary', () => {
     // Nothing may show itself, or scroll, some ticks after the mount.
     await new Promise((resolve) => setTimeout(resolve, 50))
     const expectNoErrors = () => {
-      expect(all('form .alert')).toEqual([])
+      expect(all('form .v-alert')).toEqual([])
       expect(shownAlerts()).toEqual([])
       expect(input().getAttribute('aria-invalid')).not.toBe('true')
     }
@@ -534,14 +533,14 @@ describe('SettingsPage saved but not applied', () => {
   it('says that the settings are saved but not active, not that saving failed', async () => {
     const { wrapper } = await mountNotApplied()
     expect(wrapper.text()).toContain(notApplied)
-    expect(wrapper.find('.alert-danger:not([style*="display: none"])').exists()).toBe(false)
+    expect(wrapper.find('.v-alert.text-error').exists()).toBe(false)
     expect(document.activeElement).toBe(save())
   })
 
   it('leaves the announcement to the toast', async () => {
     await mountNotApplied()
     expect(toasts).toHaveLength(1)
-    const notice = all('.alert').find((a) => a.textContent?.includes(notApplied))!
+    const notice = all('.v-alert').find((a) => a.textContent?.includes(notApplied))!
     expect(notice.closest('[role=alert], [role=status], [aria-live]')).toBeNull()
   })
 

@@ -21,7 +21,7 @@ const text = useFieldText('settings.authentication.policy')
     id-prefix="authentication"
     :field-label="text.label"
   >
-    <template #default="{ form, options, errors }">
+    <template #default="{ form, options }">
       <SettingsCard :title="$t('settings.authentication.policy.sections.authentication')">
         <MultiSelectField
           id="authentication-authmode"
@@ -29,7 +29,7 @@ const text = useFieldText('settings.authentication.policy')
           :options="options.authmode"
           :label="text.label('authmode')"
           :help="text.help('authmode')"
-          :error="errors.authmode"
+          name="authmode"
         />
         <SelectField
           id="authentication-sudo_allow_wheel"
@@ -37,7 +37,7 @@ const text = useFieldText('settings.authentication.policy')
           :options="options.sudo_allow_wheel"
           :label="text.label('sudo_allow_wheel')"
           :help="text.help('sudo_allow_wheel')"
-          :error="errors.sudo_allow_wheel"
+          name="sudo_allow_wheel"
         />
         <MultiSelectField
           id="authentication-user_allow_gen_token"
@@ -45,14 +45,14 @@ const text = useFieldText('settings.authentication.policy')
           :options="options.user_allow_gen_token"
           :label="text.label('user_allow_gen_token')"
           :help="text.help('user_allow_gen_token')"
-          :error="errors.user_allow_gen_token"
+          name="user_allow_gen_token"
         />
         <CheckField
           id="authentication-noroot"
           v-model="form.noroot"
           :label="text.label('noroot')"
           :help="text.help('noroot')"
-          :error="errors.noroot"
+          name="noroot"
         />
       </SettingsCard>
     </template>

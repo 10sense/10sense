@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BTableSimple, BTbody, BTd, BTh, BThead, BTr } from 'bootstrap-vue-next'
 import CollapsibleSection from '../common/CollapsibleSection.vue'
 import type { PackageChange } from '../../stores/updates/firmwareStatus'
 import PackageNameDetails from './PackageNameDetails.vue'
@@ -16,42 +15,38 @@ defineProps<{
 
 <template>
   <CollapsibleSection :title="caption">
-    <BTableSimple
-      small
-      responsive
-      class="mt-1 mb-3"
-    >
-      <caption class="visually-hidden">
+    <v-table class="mt-1 mb-3">
+      <caption class="d-sr-only">
         {{
           caption
         }}
       </caption>
-      <BThead>
-        <BTr>
-          <BTh scope="col">{{ $t('settings.updates.status.detail.changes.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('settings.updates.status.detail.changes.columns.current') }}</BTh>
-          <BTh scope="col">{{ $t('settings.updates.status.detail.changes.columns.next') }}</BTh>
-        </BTr>
-      </BThead>
-      <BTbody>
-        <BTr
+      <thead>
+        <tr>
+          <th scope="col">{{ $t('settings.updates.status.detail.changes.columns.name') }}</th>
+          <th scope="col">{{ $t('settings.updates.status.detail.changes.columns.current') }}</th>
+          <th scope="col">{{ $t('settings.updates.status.detail.changes.columns.next') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
           v-for="change in changes"
           :key="change.name"
         >
-          <BTh
+          <th
             scope="row"
-            class="fw-normal text-break"
+            class="font-weight-regular text-break"
           >
             <PackageNameDetails :name="change.name" />
-          </BTh>
-          <BTd class="text-break">
+          </th>
+          <td class="text-break">
             {{ change.current || $t('settings.updates.status.detail.changes.none') }}
-          </BTd>
-          <BTd class="text-break">
+          </td>
+          <td class="text-break">
             {{ change.next || $t('settings.updates.status.detail.changes.none') }}
-          </BTd>
-        </BTr>
-      </BTbody>
-    </BTableSimple>
+          </td>
+        </tr>
+      </tbody>
+    </v-table>
   </CollapsibleSection>
 </template>

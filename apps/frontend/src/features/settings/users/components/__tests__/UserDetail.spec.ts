@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
@@ -59,7 +58,7 @@ async function open(path = 'edit/u1') {
   wrapper = mount(RouterView, {
     attachTo: document.body,
     global: {
-      plugins: [pinia, router, createBootstrap()],
+      plugins: [pinia, router],
       // Phase 2.6's; this spec is about what it is given.
       stubs: { UserApiKeys: true },
     },
@@ -76,9 +75,11 @@ const button = (label: string) =>
 const tabNames = () =>
   [...document.querySelectorAll('[role=tab]')].map((t) => t.textContent?.trim())
 const cards = (tab: string) =>
-  [...byId(`user-tab-${tab}`).querySelectorAll('.card > h2, .card > legend')].map((heading) =>
-    heading.textContent?.trim()
-  )
+  [
+    ...byId(`user-tab-${tab}`).querySelectorAll(
+      '.form-card > h2, .detail-section > legend, .settings-card > h2, .settings-card > legend, .danger-zone > h2'
+    ),
+  ].map((heading) => heading.textContent?.trim())
 const labelOf = (id: string) => document.querySelector(`label[for="${id}"]`)?.textContent?.trim()
 
 async function type(name: string, value: string) {
@@ -107,7 +108,7 @@ const sent = () => (vi.mocked(postJson).mock.lastCall![1] as { user: Record<stri
 describe('UserDetail', () => {
   it('has the tabs and cards of the mock', async () => {
     await open()
-    expect(document.querySelector('.offcanvas-title')?.textContent).toBe('alice')
+    expect(document.querySelector('.detail-drawer h2')?.textContent).toBe('alice')
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH', 'API'])
     expect(cards('basic')).toEqual(['User', 'Membership', 'Danger zone'])
     expect(cards('otp')).toEqual(['One-time password'])
@@ -126,7 +127,7 @@ describe('UserDetail', () => {
 
   it('creates a user without an API tab, removal or ids', async () => {
     await open('create')
-    expect(document.querySelector('.offcanvas-title')?.textContent).toBe('Add user')
+    expect(document.querySelector('.detail-drawer h2')?.textContent).toBe('Add user')
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH'])
     expect(cards('basic')).toEqual(['User', 'Membership'])
     expect(byId('user-tab-basic').textContent).not.toContain('Defined by')
@@ -398,17 +399,21 @@ describe('UserDetail', () => {
 
   // Opening the confirmation is slow on a busy machine.
   describe('removal', { timeout: 15_000 }, () => {
+    /** The trigger, not the confirmation's button of the same name (in the overlay container). */
+    const trigger = () =>
+      [...document.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Remove user' && !b.closest('.v-overlay-container')
+      )!
     async function ask() {
-      button('Remove user')!.click()
-      await vi.waitFor(
-        () => expect(button('Remove user')!.getAttribute('aria-expanded')).toBe('true'),
-        { timeout: 4000 }
-      )
+      trigger().click()
+      await vi.waitFor(() => expect(trigger().getAttribute('aria-expanded')).toBe('true'), {
+        timeout: 4000,
+      })
     }
     beforeEach(() => void vi.mocked(postJson).mockResolvedValue({ result: 'deleted' }))
     /** The confirmation's own buttons: the label of the one that proceeds repeats the trigger's. */
     const popoverButton = (label: string) =>
-      [...document.querySelector('.popover')!.querySelectorAll('button')].find(
+      [...document.querySelector('.confirm-popover')!.querySelectorAll('button')].find(
         (b) => b.textContent?.trim() === label
       )!
     async function proceed() {
@@ -447,7 +452,7 @@ describe('UserDetail', () => {
 
     it('has no note for a user that can be removed', async () => {
       await open()
-      expect(byId('user-tab-basic').querySelector('p.small')).toBeNull()
+      expect(byId('user-tab-basic').textContent).not.toContain('cannot be removed')
     })
 
     it('is disabled for a system user, and says why', async () => {

@@ -8,7 +8,7 @@ defineSlots<{
 </script>
 
 <template>
-  <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+  <div class="d-flex flex-wrap align-end ga-3 mb-3">
     <slot />
     <div
       v-if="$slots.end"

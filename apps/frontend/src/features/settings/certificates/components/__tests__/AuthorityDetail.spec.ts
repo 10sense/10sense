@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { saveText } from '@/lib/download'
 import existingFixture from '@/tests/fixtures/settings/trust-ca-get-existing.handmade.json'
@@ -57,11 +56,7 @@ async function open() {
   mount(RouterView, {
     attachTo: document.body,
     global: {
-      plugins: [
-        createPinia(),
-        router,
-        createBootstrap({ components: { BPopover: { noHide: true } } }),
-      ],
+      plugins: [createPinia(), router],
       stubs: { transition: false },
     },
   })
@@ -91,7 +86,9 @@ async function askToRemove() {
 
 /** The confirmation's own buttons: the label of the one that proceeds repeats the trigger's. */
 const popoverButton = (label: string) =>
-  [...query('.popover')!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
+  [...query('.confirm-popover')!.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === label
+  )!
 
 describe('AuthorityDetail', () => {
   it('shows what the certificate says, the fields that can be changed, and its output', async () => {
@@ -190,7 +187,9 @@ describe('AuthorityDetail', () => {
   it('says why it could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain('Could not load the authority.')
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
+      'Could not load the authority.'
+    )
     expect(button('Save')).toBeUndefined()
   })
 
@@ -222,7 +221,7 @@ describe('AuthorityDetail', () => {
       await open()
       expect(button('Download certificate')).toBeDefined()
       expect(button('Download private key')).toBeUndefined()
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'The private key is not stored on this firewall.'
       )
     })
@@ -255,12 +254,12 @@ describe('AuthorityDetail', () => {
     it('is not offered for an authority in use', async () => {
       await open()
       expect(button('Remove authority')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.offcanvas')?.textContent).toContain(
+      expect(query('.detail-drawer')?.textContent).toContain(
         'This authority is in use and cannot be removed.'
       )
       button('Remove authority')!.click()
       await flushPromises()
-      expect(query('.popover')).toBeNull()
+      expect(query('.confirm-popover')).toBeNull()
       expect(calls()).toEqual([])
     })
 
@@ -268,8 +267,8 @@ describe('AuthorityDetail', () => {
       removable()
       const { path } = await open()
       await askToRemove()
-      expect(query('.popover')!.textContent).toContain('Remove "Lab CA"?')
-      expect(query('.popover')!.textContent).toContain('This cannot be undone.')
+      expect(query('.confirm-popover')!.textContent).toContain('Remove "Lab CA"?')
+      expect(query('.confirm-popover')!.textContent).toContain('This cannot be undone.')
       popoverButton('Cancel').click()
       await flushPromises()
       expect(calls()).toEqual([])
@@ -306,6 +305,8 @@ describe('AuthorityDetail', () => {
       structuredClone(path === '/trust/ca/raw_dump/{uuid}' ? [] : record)
     )
     await open()
-    expect(query('.offcanvas')?.textContent).toContain('No certificate information is available.')
+    expect(query('.detail-drawer')?.textContent).toContain(
+      'No certificate information is available.'
+    )
   })
 })

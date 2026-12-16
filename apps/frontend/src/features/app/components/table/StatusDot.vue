@@ -13,7 +13,7 @@ const { render } = useMessage()
     :class="`status-${status.severity}`"
     :title="render(status.label)"
     aria-hidden="true"
-  /><span class="visually-hidden">{{
+  /><span class="d-sr-only">{{
     $t('app.status_dot.label', { status: render(status.label) })
   }}</span>
 </template>
@@ -29,15 +29,15 @@ const { render } = useMessage()
   vertical-align: middle;
 }
 .status-success {
-  background: var(--bs-success);
+  background: rgb(var(--v-theme-success));
 }
 .status-warning {
-  background: var(--bs-warning);
+  background: rgb(var(--v-theme-warning));
 }
 .status-danger {
-  background: var(--bs-danger);
+  background: rgb(var(--v-theme-error));
 }
 .status-secondary {
-  background: var(--bs-secondary);
+  background: rgba(var(--v-theme-on-surface), var(--v-disabled-opacity));
 }
 </style>

@@ -59,7 +59,7 @@ const serviceControl = useUnboundServiceStore().control
     :retry="form.load"
   >
     <div class="form-width">
-      <div class="d-flex justify-content-end">
+      <div class="d-flex justify-end">
         <CheckField
           id="unbound-settings-advanced"
           v-model="advanced"
@@ -89,7 +89,7 @@ const serviceControl = useUnboundServiceStore().control
               >
                 <h3
                   v-if="group.id !== 'main'"
-                  class="fs-6 fw-semibold border-top pt-3 mt-2 mb-3"
+                  class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3"
                 >
                   {{ subheading(group.id) }}
                 </h3>

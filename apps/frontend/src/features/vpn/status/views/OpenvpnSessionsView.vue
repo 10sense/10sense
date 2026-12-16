@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import VpnPage from '../../components/VpnPage.vue'
@@ -53,58 +51,58 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<OpenvpnSession>[] => [
   {
-    id: 'name',
-    label: t('vpn.status.openvpn.fields.name'),
-    value: (row) => row.name,
-    fixed: true,
+    key: 'name',
+    title: t('vpn.status.openvpn.fields.name'),
+    rowHeader: true,
+    cellProps: { class: 'text-no-wrap' },
   },
-  { id: 'type', label: t('vpn.status.openvpn.fields.type'), value: typeOf },
+  { key: 'type', title: t('vpn.status.openvpn.fields.type'), value: typeOf },
   {
-    id: 'common_name',
-    label: t('vpn.status.openvpn.fields.common_name'),
+    key: 'common_name',
+    title: t('vpn.status.openvpn.fields.common_name'),
     value: (row) => row.commonName,
   },
   {
-    id: 'username',
-    label: t('vpn.status.openvpn.fields.username'),
-    value: (row) => row.username,
+    key: 'username',
+    title: t('vpn.status.openvpn.fields.username'),
     hidden: true,
   },
   {
-    id: 'real_address',
-    label: t('vpn.status.openvpn.fields.real_address'),
+    key: 'real_address',
+    title: t('vpn.status.openvpn.fields.real_address'),
     value: (row) => row.realAddress,
+    cellProps: { class: 'text-mono' },
   },
   {
-    id: 'virtual_address',
-    label: t('vpn.status.openvpn.fields.virtual_address'),
+    key: 'virtual_address',
+    title: t('vpn.status.openvpn.fields.virtual_address'),
     value: (row) => row.virtualAddress,
+    cellProps: { class: 'text-mono' },
   },
   {
-    id: 'virtual_ipv6',
-    label: t('vpn.status.openvpn.fields.virtual_ipv6'),
+    key: 'virtual_ipv6',
+    title: t('vpn.status.openvpn.fields.virtual_ipv6'),
     value: (row) => row.virtualIpv6,
     hidden: true,
+    cellProps: { class: 'text-mono' },
   },
   {
-    id: 'connected_since',
-    label: t('vpn.status.openvpn.fields.connected_since'),
+    key: 'connected_since',
+    title: t('vpn.status.openvpn.fields.connected_since'),
     value: (row) => row.connectedAt ?? row.connectedSince,
   },
   {
-    id: 'sent',
-    label: t('vpn.status.openvpn.fields.sent'),
+    key: 'sent',
+    title: t('vpn.status.openvpn.fields.sent'),
     value: (row) => row.sent ?? -1,
   },
   {
-    id: 'received',
-    label: t('vpn.status.openvpn.fields.received'),
+    key: 'received',
+    title: t('vpn.status.openvpn.fields.received'),
     value: (row) => row.received ?? -1,
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
-
-const filtered = computed(() => search.value !== '' || type.value !== '')
+const table = useColumns(columns)
 </script>
 
 <template>
@@ -125,7 +123,7 @@ const filtered = computed(() => search.value !== '' || type.value !== '')
           <SearchField v-model="search" />
           <label
             for="vpn-status-openvpn-type"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('vpn.status.openvpn.filter.label') }}</label
           >
           <OptionSelect
@@ -137,47 +135,28 @@ const filtered = computed(() => search.value !== '' || type.value !== '')
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('vpn.status.openvpn.caption', { title: $t('vpn.status.title') })"
         :to="(row) => editPath(vpnPaths.statusOpenvpn, encodeURIComponent(row.id))"
         :loading="list.loading"
       >
-        <template #cell="{ id, row, to }">
-          <BTh
-            v-if="id === 'name'"
-            scope="row"
-            class="text-nowrap"
-          >
-            <StatusDot :status="row.status" />
-            <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'type'">{{ typeOf(row) }}</BTd>
-          <BTd v-else-if="id === 'common_name'">{{ row.commonName }}</BTd>
-          <BTd v-else-if="id === 'username'">{{ row.username }}</BTd>
-          <BTd
-            v-else-if="id === 'real_address'"
-            class="font-monospace"
-            >{{ row.realAddress }}</BTd
-          >
-          <BTd
-            v-else-if="id === 'virtual_address'"
-            class="font-monospace"
-            >{{ row.virtualAddress }}</BTd
-          >
-          <BTd
-            v-else-if="id === 'virtual_ipv6'"
-            class="font-monospace"
-            >{{ row.virtualIpv6 }}</BTd
-          >
-          <BTd v-else-if="id === 'connected_since'">{{ since(row) }}</BTd>
-          <BTd v-else-if="id === 'sent'">{{ bytes(row.sent) }}</BTd>
-          <BTd v-else>{{ bytes(row.received) }}</BTd>
+        <template #item.name="{ item: row, to }">
+          <StatusDot :status="row.status" />
+          <RowLink :to="to">{{ row.name }}</RowLink>
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('vpn.status.no_matches')"
-          />
+        <template #item.type="{ item: row }">
+          {{ typeOf(row) }}
+        </template>
+        <template #item.connected_since="{ item: row }">
+          {{ since(row) }}
+        </template>
+        <template #item.sent="{ item: row }">
+          {{ bytes(row.sent) }}
+        </template>
+        <template #item.received="{ item: row }">
+          {{ bytes(row.received) }}
         </template>
       </DataTable>
     </TableContainer>

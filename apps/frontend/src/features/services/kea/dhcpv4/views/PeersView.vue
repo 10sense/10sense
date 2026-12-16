@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -36,16 +35,16 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.peers.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.peers.columns.role') }}</BTh>
-          <BTh scope="col">{{ $t('services.kea.dhcpv4.peers.columns.url') }}</BTh>
+          <th scope="col">{{ $t('services.kea.dhcpv4.peers.columns.name') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.peers.columns.role') }}</th>
+          <th scope="col">{{ $t('services.kea.dhcpv4.peers.columns.url') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.role }}</BTd>
-          <BTd class="text-break">{{ row.url }}</BTd>
+          </th>
+          <td>{{ row.role }}</td>
+          <td class="text-break">{{ row.url }}</td>
         </template>
       </ListTable>
       <template #add>

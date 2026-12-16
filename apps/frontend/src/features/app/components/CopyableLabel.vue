@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue'
 import { useTimeoutFn } from '@vueuse/core'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCopy } from '@fortawesome/free-solid-svg-icons'
 import { copyText, type CopyResult } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
+import { mdiContentCopy } from '@mdi/js'
 
 /**
  * Text that is copied to the clipboard when it is clicked or touched. A
@@ -50,15 +49,15 @@ async function copy() {
       ><span
         class="icon"
         :class="{ hidden: result }"
-        ><FontAwesomeIcon
-          :icon="faCopy"
+        ><v-icon
+          :icon="mdiContentCopy"
           aria-hidden="true"
-        /><span class="visually-hidden">{{ $t('app.clipboard.copy') }}</span></span
+        /><span class="d-sr-only">{{ $t('app.clipboard.copy') }}</span></span
       ><span
         v-if="result"
         :key="copies"
-        class="badge fades"
-        :class="result.copied ? 'text-bg-success' : 'text-bg-danger'"
+        class="copied-badge rounded px-2 py-1 text-label-small font-weight-bold fades"
+        :class="result.copied ? 'bg-success' : 'bg-error'"
         :style="{ animationDuration: `${SHOWN}ms` }"
         aria-hidden="true"
         >{{
@@ -68,7 +67,7 @@ async function copy() {
     >
   </button>
   <span
-    class="visually-hidden"
+    class="d-sr-only"
     role="status"
     >{{ result ? render(result.message) : '' }}</span
   >
@@ -95,7 +94,7 @@ async function copy() {
   line-height: 1;
   transform: translateY(-50%);
 }
-.badge {
+.copied-badge {
   position: absolute;
   top: 50%;
   left: 0;
@@ -104,7 +103,7 @@ async function copy() {
   white-space: nowrap;
 }
 .icon {
-  color: var(--bs-secondary-color);
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   opacity: 0;
 }
 .copyable:hover .icon,

@@ -30,7 +30,7 @@ onMounted(() => void settings.load())
       id-prefix="logging-local"
       :field-label="text.label"
     >
-      <template #default="{ form, errors }">
+      <template #default="{ form }">
         <SettingsCard :title="$t('settings.logging.local.sections.local')">
           <template #notice>
             <ActionError :action="reset" />
@@ -40,7 +40,7 @@ onMounted(() => void settings.load())
             v-model="form.loglocal"
             :label="text.label('loglocal')"
             :help="text.help('loglocal')"
-            :error="errors.loglocal"
+            name="loglocal"
           />
           <TextField
             id="logging-local-maxpreserve"
@@ -48,7 +48,7 @@ onMounted(() => void settings.load())
             inputmode="numeric"
             :label="text.label('maxpreserve')"
             :help="text.help('maxpreserve')"
-            :error="errors.maxpreserve"
+            name="maxpreserve"
           />
           <TextField
             id="logging-local-maxfilesize"
@@ -56,12 +56,12 @@ onMounted(() => void settings.load())
             inputmode="numeric"
             :label="text.label('maxfilesize')"
             :help="text.help('maxfilesize')"
-            :error="errors.maxfilesize"
+            name="maxfilesize"
           />
           <template #actions>
             <ConfirmingButton
-              variant="outline-secondary"
-              size="sm"
+              variant="outlined"
+              size="small"
               :title="$t('settings.logging.local.reset.title')"
               :message="$t('settings.logging.local.reset.message')"
               :confirm-label="$t('settings.logging.local.reset.proceed')"

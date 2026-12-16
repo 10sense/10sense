@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { BPlaceholder } from 'bootstrap-vue-next'
-
 /**
  * Glowing bars in the shape of content that is still loading, read out as
  * loading. `lines` are the bars' widths in per cent, one per line.
@@ -16,13 +14,13 @@ defineProps<{ lines: number[] }>()
       class="mb-2"
       aria-hidden="true"
     >
-      <BPlaceholder
-        animation="glow"
+      <v-skeleton-loader
         :width="width"
+        type="text"
       />
     </p>
     <span
-      class="visually-hidden"
+      class="d-sr-only"
       role="status"
       >{{ $t('common.loading') }}</span
     >

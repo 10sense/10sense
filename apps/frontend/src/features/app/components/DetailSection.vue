@@ -4,10 +4,10 @@ defineProps<{ legend?: string }>()
 </script>
 
 <template>
-  <fieldset class="detail-section card card-body mb-3">
+  <fieldset class="detail-section border rounded pa-4 mb-3">
     <legend
       v-if="legend"
-      class="fs-6 fw-semibold mb-2"
+      class="text-body-large font-weight-semibold mb-2"
     >
       {{ legend }}
     </legend>

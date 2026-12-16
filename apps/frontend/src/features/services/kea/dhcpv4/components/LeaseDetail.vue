@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BBadge, BButton, BDropdown, BDropdownItem } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -17,6 +15,7 @@ import { formatDateTime } from '@/lib/format'
 import { createPath, servicesPaths } from '../../../paths'
 import { leaseStateKey, leaseTypeKey, leaseVariant } from '../leaseText'
 import { useKeaLeases4Store, type Lease4 } from '../stores/leases'
+import { mdiPlus } from '@mdi/js'
 
 /**
  * A lease, read-only: what Kea handed out to whom, and until when. Below it, a
@@ -69,13 +68,13 @@ async function remove(lease: Lease4) {
     :close-to="servicesPaths.keaDhcpv4Leases"
   >
     <template v-if="lease">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.ip') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -83,7 +82,7 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.interface') }}
             </dt>
             <dd class="mb-0">
@@ -93,13 +92,13 @@ async function remove(lease: Lease4) {
               />
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.mac') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -107,33 +106,33 @@ async function remove(lease: Lease4) {
                 <CopyableLabel>{{ lease.mac }}</CopyableLabel>
                 <div
                   v-if="lease.vendor"
-                  class="small text-body-secondary"
+                  class="text-body-small text-medium-emphasis"
                 >
                   {{ lease.vendor }}
                 </div>
               </template>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div class="wide">
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.client_id') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
               <span
                 v-else
-                class="text-body-tertiary"
+                class="text-disabled"
                 >–</span
               >
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.start') }}
             </dt>
             <!-- The full date and time is what is copied. -->
@@ -144,7 +143,7 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.expires') }}
             </dt>
             <dd class="mb-0">
@@ -154,23 +153,23 @@ async function remove(lease: Lease4) {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.state') }}
             </dt>
             <dd class="mb-0">
-              <BBadge :variant="leaseVariant(lease.state)">{{
+              <v-status-chip :color="severityColor(leaseVariant(lease.state))">{{
                 $t(leaseStateKey(lease.state))
-              }}</BBadge>
+              }}</v-status-chip>
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.type') }}
             </dt>
             <dd class="mb-0">{{ $t(leaseTypeKey(lease.reserved)) }}</dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv4.leases.columns.lifetime') }}
             </dt>
             <dd class="mb-0">
@@ -180,55 +179,65 @@ async function remove(lease: Lease4) {
         </dl>
       </section>
 
-      <div class="d-flex justify-content-end mb-3">
-        <BButton
+      <div class="d-flex justify-end mb-3">
+        <v-btn
           v-if="lease.reserved"
-          variant="outline-secondary"
-          size="sm"
+          variant="outlined"
+          size="small"
           :to="findReservation(lease)"
         >
           {{ $t('services.kea.dhcpv4.leases.find_reservation') }}
-        </BButton>
-        <BDropdown
+        </v-btn>
+        <v-menu
           v-else-if="lease.mac || lease.clientId"
-          variant="outline-secondary"
-          size="sm"
-          placement="bottom-end"
+          location="bottom end"
         >
-          <template #button-content>
-            <FontAwesomeIcon
-              :icon="faPlus"
-              class="me-1"
-              aria-hidden="true"
-            />{{ $t('services.kea.dhcpv4.leases.add_reservation') }}
+          <template #activator="{ props: activator }">
+            <v-btn
+              v-bind="activator"
+              variant="outlined"
+              size="small"
+              append-icon="$dropdown"
+            >
+              <v-icon
+                :icon="mdiPlus"
+                class="me-1"
+                aria-hidden="true"
+              />{{ $t('services.kea.dhcpv4.leases.add_reservation') }}
+            </v-btn>
           </template>
-          <BDropdownItem
-            v-if="lease.mac"
-            :to="addReservation(lease, 'hw_address')"
-          >
-            {{ $t('services.kea.dhcpv4.leases.reserve_by_mac') }}
-          </BDropdownItem>
-          <BDropdownItem
-            v-if="lease.clientId"
-            :to="addReservation(lease, 'client_id')"
-          >
-            {{ $t('services.kea.dhcpv4.leases.reserve_by_client_id') }}
-          </BDropdownItem>
-        </BDropdown>
+          <v-list role="menu">
+            <v-list-item
+              role="menuitem"
+              v-if="lease.mac"
+              :to="addReservation(lease, 'hw_address')"
+            >
+              {{ $t('services.kea.dhcpv4.leases.reserve_by_mac') }}
+            </v-list-item>
+            <v-list-item
+              role="menuitem"
+              v-if="lease.clientId"
+              :to="addReservation(lease, 'client_id')"
+            >
+              {{ $t('services.kea.dhcpv4.leases.reserve_by_client_id') }}
+            </v-list-item>
+          </v-list>
+        </v-menu>
       </div>
 
       <DangerZoneSection aria-labelledby="kea4-lease-danger">
         <h2
           id="kea4-lease-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('services.common.danger_zone') }}
         </h2>
         <ActionError :action="store.removal" />
         <div>
           <ConfirmingButton
-            :variant="failedError ? 'warning' : 'danger'"
-            size="sm"
+            :color="failedError ? 'warning' : 'error'"
+            variant="flat"
+            size="small"
             :title="$t('services.kea.dhcpv4.leases.remove.title')"
             :message="$t('services.kea.dhcpv4.leases.remove.message')"
             :confirm-label="$t('services.kea.dhcpv4.leases.remove.label')"

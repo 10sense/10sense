@@ -1,99 +1,58 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
+import { mdiOpenInNew } from '@mdi/js'
 import type { NavItemDef } from '../nav'
 import { isPathUnder } from '../sections'
 
 const props = defineProps<{ item: NavItemDef }>()
 const route = useRoute()
 
-// Active on the target and every path below it (sub-views, create/edit).
+// Active on the target and every path below it (sub-views, create/edit):
+// not RouterLink's own matching.
 const active = computed(() => !!props.item.to && isPathUnder(route.path, props.item.to))
 </script>
 
+<!-- Vuetify draws a link item as `<a role="link">` straight in `role="list"`: the
+     wrapper keeps the list's items list items. Other items are list items already. -->
 <template>
-  <li>
-    <RouterLink
-      v-if="item.to"
+  <div
+    v-if="item.to"
+    role="listitem"
+  >
+    <v-list-item
       :to="item.to"
-      class="nav-entry"
-      :class="{ active }"
+      :active="active"
       :aria-current="active ? 'page' : undefined"
-    >
-      <FontAwesomeIcon
-        v-if="item.icon"
-        :icon="item.icon"
-        fixed-width
-        aria-hidden="true"
-      />
-      <span>{{ item.label }}</span>
-    </RouterLink>
-    <a
-      v-else-if="item.href"
+      :prepend-icon="item.icon"
+      :title="item.label"
+    />
+  </div>
+  <div
+    v-else-if="item.href"
+    role="listitem"
+  >
+    <v-list-item
       :href="item.href"
-      class="nav-entry"
       target="_blank"
       rel="noopener noreferrer"
+      :prepend-icon="item.icon"
+      :append-icon="mdiOpenInNew"
     >
-      <FontAwesomeIcon
-        v-if="item.icon"
-        :icon="item.icon"
-        fixed-width
-        aria-hidden="true"
-      />
-      <span>{{ item.label }}</span>
-      <FontAwesomeIcon
-        :icon="faArrowUpRightFromSquare"
-        class="ms-auto small text-body-secondary"
-        aria-hidden="true"
-      />
-      <span class="visually-hidden">{{ $t('app.nav.external') }}</span>
-    </a>
-    <span
-      v-else
-      class="nav-entry disabled"
-      aria-disabled="true"
-      :title="$t('app.nav.unavailable_title')"
-    >
-      <FontAwesomeIcon
-        v-if="item.icon"
-        :icon="item.icon"
-        fixed-width
-        aria-hidden="true"
-      />
-      <span>{{ item.label }}</span>
-      <span class="visually-hidden">{{ $t('app.nav.unavailable') }}</span>
-    </span>
-  </li>
+      <template #title>
+        {{ item.label }}<span class="d-sr-only">{{ $t('app.nav.external') }}</span>
+      </template>
+    </v-list-item>
+  </div>
+  <v-list-item
+    v-else
+    disabled
+    aria-disabled="true"
+    :prepend-icon="item.icon"
+  >
+    <template #title>
+      <span :title="$t('app.nav.unavailable_title')">{{ item.label }}</span
+      ><span class="d-sr-only">{{ $t('app.nav.unavailable') }}</span>
+    </template>
+  </v-list-item>
 </template>
-
-<style scoped>
-.nav-entry {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.5rem;
-  border-radius: var(--bs-border-radius);
-  color: var(--bs-body-color);
-  text-decoration: none;
-}
-a.nav-entry:hover {
-  background: var(--bs-secondary-bg);
-}
-.nav-entry.active {
-  background: var(--bs-secondary-bg);
-  color: var(--bs-primary);
-  font-weight: 600;
-}
-.nav-entry.disabled {
-  color: var(--bs-secondary-color);
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-.nav-entry:focus-visible {
-  outline: 2px solid var(--bs-primary);
-  outline-offset: 1px;
-}
-</style>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { BSpinner } from 'bootstrap-vue-next'
 import { useMessage } from '@/lib/useMessage'
 import { useReleaseNotesStore } from '../../stores/updates/releaseNotes'
 
@@ -16,7 +15,7 @@ const held = computed(() => notes.get(props.version))
   <div class="release-notes">
     <p
       v-if="held?.error"
-      class="text-danger mb-0"
+      class="text-error mb-0"
     >
       {{ render(held.error) }}
     </p>
@@ -36,8 +35,7 @@ const held = computed(() => notes.get(props.version))
       v-else
       class="mb-0"
     >
-      <BSpinner
-        small
+      <v-spinner
         aria-hidden="true"
         class="me-2"
       />{{ $t('common.loading') }}

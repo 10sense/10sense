@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
 import searchFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
@@ -46,7 +45,7 @@ async function open() {
   await router.push(`${list}/create`)
   mount(RouterView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()], stubs: { transition: false } },
+    global: { plugins: [createPinia(), router], stubs: { transition: false } },
   })
   await flushPromises()
   return { path: () => router.currentRoute.value.path }
@@ -270,7 +269,7 @@ describe('AuthorityCreate', () => {
   it('says why the options could not be loaded, and has nothing to save', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.offcanvas [role=alert]')?.textContent).toContain(
+    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
       'Could not load the options for a new authority.'
     )
     expect(button('Save')).toBeUndefined()

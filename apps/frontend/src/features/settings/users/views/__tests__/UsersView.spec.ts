@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { postSearch } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/auth-user-search.json'
 import UsersView from '../UsersView.vue'
@@ -28,7 +27,7 @@ async function mountView() {
   await router.push(path)
   const wrapper = mount(UsersView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return { wrapper, router }

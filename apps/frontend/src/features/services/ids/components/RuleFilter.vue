@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import Multiselect from '@/features/app/components/multiselect'
 
 /**
  * Filters the installed rules by metadata, as upstream's Filters list: one
@@ -31,8 +30,6 @@ const choice = (property: string, value: string, group: string, label: string): 
 })
 
 const { t } = useTranslation()
-/** The choices' property the list shows. */
-const LABEL = 'label'
 
 const groups = computed(() => {
   const action = t('services.intrusion_detection.rules.filter.action')
@@ -61,16 +58,24 @@ const groups = computed(() => {
   ]
 })
 
+const choices = computed(() => groups.value.flatMap((group) => group.choices))
+/** The groups' names as subheaders, then their choices. */
+const items = computed(() =>
+  groups.value.flatMap(({ label, choices }) => [{ type: 'subheader' as const, label }, ...choices])
+)
 const current = computed(() =>
-  groups.value
-    .flatMap((group) => group.choices)
+  choices.value
     .filter((choice) => model.value[choice.property] === choice.value)
+    .map(({ key }) => key)
 )
 
-function update(chosen: Choice[]) {
-  // The newest choice of a property wins.
+/** Takes the keys in the order chosen: the newest choice of a property wins. */
+function update(keys: string[]) {
   const next: Record<string, string> = {}
-  for (const choice of chosen) next[choice.property] = choice.value
+  for (const key of keys) {
+    const choice = choices.value.find((c) => c.key === key)
+    if (choice) next[choice.property] = choice.value
+  }
   model.value = next
 }
 </script>
@@ -78,32 +83,32 @@ function update(chosen: Choice[]) {
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
   <div
-    class="select-sm small filter"
+    class="filter"
     @keydown.esc.stop
   >
-    <Multiselect
+    <v-autocomplete
       :id="id"
       :model-value="current"
-      :options="groups"
-      group-values="choices"
-      group-label="label"
-      :group-select="false"
-      track-by="key"
-      :label="LABEL"
-      multiple
-      :close-on-select="false"
-      :show-labels="false"
-      :max-height="320"
+      :items="items"
+      item-title="label"
+      item-value="key"
       :placeholder="$t('services.intrusion_detection.rules.filter.placeholder')"
-      @update:model-value="update($event as Choice[])"
+      :no-data-text="$t('app.multiselect.no_matches')"
+      multiple
+      chips
+      hide-details
+      @update:model-value="update"
     >
-      <template #noResult>{{ $t('app.multiselect.no_matches') }}</template>
-      <template #noOptions>{{ $t('app.multiselect.no_options') }}</template>
-    </Multiselect>
+      <template #chip="{ props: chipProps, internalItem: item }">
+        <v-chip
+          v-bind="chipProps"
+          :close-label="$t('app.multiselect.remove', { value: item.title })"
+          closable
+        />
+      </template>
+    </v-autocomplete>
   </div>
 </template>
-
-<style scoped lang="scss" src="@/features/app/components/multiselect/field.scss"></style>
 
 <style scoped>
 .filter {

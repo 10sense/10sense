@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import { useMessage } from '@/lib/useMessage'
 import { settingsPaths } from '../../paths'
@@ -13,6 +11,7 @@ import InfoList from '../common/InfoList.vue'
 import ContentPlaceholder from '../common/ContentPlaceholder.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import ReleaseNotesText from './ReleaseNotesText.vue'
+import { mdiOpenInNew } from '@mdi/js'
 
 /**
  * One release of the history: its date, its notes and its page on GitHub. The
@@ -85,7 +84,7 @@ watch(
     <template v-if="release">
       <p
         v-if="installed"
-        class="fw-semibold"
+        class="font-weight-semibold"
       >
         {{ $t('settings.updates.status.release.installed') }}
       </p>
@@ -100,13 +99,15 @@ watch(
         target="_blank"
         rel="noopener noreferrer"
         >{{ $t('settings.updates.status.release.github')
-        }}<FontAwesomeIcon
-          :icon="faArrowUpRightFromSquare"
-          class="ms-1 small"
+        }}<v-icon
+          :icon="mdiOpenInNew"
+          class="ms-1 text-body-small"
           aria-hidden="true"
       /></a>
 
-      <h3 class="fs-6 fw-semibold mt-3">{{ $t('settings.updates.status.release.notes') }}</h3>
+      <h3 class="text-body-large font-weight-semibold mt-3">
+        {{ $t('settings.updates.status.release.notes') }}
+      </h3>
       <ReleaseNotesText
         :version="release.version"
         class="mb-3"

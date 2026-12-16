@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import itemFixture from '@/tests/fixtures/settings/cron-settings-get_job.handmade.json'
@@ -48,7 +47,7 @@ async function openDrawer(id?: string) {
   mount(JobDetail, {
     props: { id },
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { path: () => router.currentRoute.value.path, apply: useJobsStore().apply }
@@ -79,7 +78,8 @@ async function type(name: string, value: string) {
 const choose = (label: string) => chooseOption(command(), label)
 
 /** The confirmation's own buttons: the one that proceeds reads as the one that asks. */
-const popoverButton = (label: string) => all('.popover button').find((b) => text(b) === label)!
+const popoverButton = (label: string) =>
+  all('.confirm-popover button').find((b) => text(b) === label)!
 
 async function submit() {
   $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -89,7 +89,7 @@ async function submit() {
 describe('JobDetail', () => {
   it('shows a job in the cards of the mock', async () => {
     await openDrawer(nightlyId)
-    expect(text($('.offcanvas-title'))).toBe('Nightly update')
+    expect(text($('.detail-drawer h2'))).toBe('Nightly update')
     expect(cards()).toEqual(['Job', 'Schedule', 'Danger zone'])
     expect(field('enabled').checked).toBe(true)
     expect(chosen()).toBe('Automatic firmware update')
@@ -161,7 +161,7 @@ describe('JobDetail', () => {
       item({ description: '', hours: '0', command: noneSelected })
     )
     const { path } = await openDrawer()
-    expect(text($('.offcanvas-title'))).toBe('Add job')
+    expect(text($('.detail-drawer h2'))).toBe('Add job')
     expect(cards()).toEqual(['Job', 'Schedule'])
     expect(chosen()).toBe('Select a command')
     vi.mocked(postJson).mockImplementation(async (path, body) =>
@@ -237,9 +237,9 @@ describe('JobDetail', () => {
     const { path, apply } = await openDrawer(nightlyId)
     await type('description', 'edited')
     button('Remove job')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
-    expect(text($('.popover strong'))).toBe('Remove "Nightly update"?')
-    expect($('.popover')!.textContent).toContain(
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
+    expect(text($('.confirm-popover strong'))).toBe('Remove "Nightly update"?')
+    expect($('.confirm-popover')!.textContent).toContain(
       'The job stops running after Apply changes. This cannot be undone.'
     )
     expect(calls()).toEqual([])
@@ -255,10 +255,10 @@ describe('JobDetail', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await openDrawer(nightlyId)
     button('Remove job')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
     popoverButton('Remove job').click()
     await flushPromises()
-    expect(text($('.offcanvas [role="alert"]'))).toBe('Could not remove job "Nightly update".')
+    expect(text($('.detail-drawer [role="alert"]'))).toBe('Could not remove job "Nightly update".')
     expect(path()).toBe(`${list}/edit/${nightlyId}`)
   })
 })
@@ -274,9 +274,9 @@ describe('JobDetail for a job of another module', () => {
   it('says whose job it is and shows its values as text', async () => {
     vi.mocked(getJson).mockResolvedValue(foreign)
     await openDrawer(idsId)
-    expect(text($('.offcanvas-title'))).toBe('ids rule updates')
+    expect(text($('.detail-drawer h2'))).toBe('ids rule updates')
     expect(cards()).toEqual(['Job', 'Schedule'])
-    expect(text($('.settings-card .alert-secondary'))).toBe(
+    expect(text($('.settings-card .v-alert:not([class*=text-])'))).toBe(
       'This job belongs to IDS. Change it there; it cannot be edited or removed here.'
     )
     const terms = all('dt').map(text)
@@ -299,10 +299,9 @@ describe('JobDetail for a job of another module', () => {
     const { path } = await openDrawer(idsId)
     expect(all('input, select, textarea')).toEqual([])
     // The first is the × in the header.
-    expect(all('.offcanvas button').map((b) => b.getAttribute('aria-label') ?? text(b))).toEqual([
-      'Close',
-      'Close',
-    ])
+    expect(
+      all('.detail-drawer button').map((b) => b.getAttribute('aria-label') ?? text(b))
+    ).toEqual(['Close', 'Close'])
     await submit()
     expect(calls()).toEqual([])
     button('Close')!.click()

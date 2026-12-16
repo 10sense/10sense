@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { storeToRefs } from 'pinia'
-import { BButton, BForm, BFormCheckbox, BFormGroup, BFormInput, BSpinner } from 'bootstrap-vue-next'
 import { useLocalStore } from '@/store/localStore'
 import { useAuthStore } from '../stores/authStore'
 
@@ -22,73 +21,63 @@ async function submit() {
   if (invalid.value) {
     password.value = ''
     await nextTick()
-    passwordInput.value?.element?.focus()
+    passwordInput.value?.focus()
   }
 }
 </script>
 
 <template>
-  <BForm @submit.prevent="submit">
-    <BFormGroup
-      class="mb-3"
+  <v-form @submit.prevent="submit">
+    <v-text-field
       :label="$t('login.fields.username.label')"
-      label-for="username"
-    >
-      <BFormInput
-        id="username"
-        v-model="username"
-        name="username"
-        autocomplete="username"
-        autocapitalize="off"
-        spellcheck="false"
-        required
-        :autofocus="username === ''"
-        :aria-invalid="invalid"
-        :aria-describedby="invalid ? 'login-error' : undefined"
-      />
-    </BFormGroup>
-
-    <BFormGroup
       class="mb-3"
+      id="username"
+      v-model="username"
+      name="username"
+      autocomplete="username"
+      autocapitalize="off"
+      spellcheck="false"
+      required
+      :autofocus="username === ''"
+      :aria-invalid="invalid"
+      :aria-describedby="invalid ? 'login-error' : undefined"
+    />
+
+    <v-text-field
       :label="$t('login.fields.password.label')"
-      label-for="password"
-    >
-      <BFormInput
-        id="password"
-        ref="passwordInput"
-        v-model="password"
-        name="password"
-        type="password"
-        autocomplete="current-password"
-        required
-        :autofocus="username !== ''"
-        :aria-invalid="invalid"
-        :aria-describedby="invalid ? 'login-error' : undefined"
-      />
-    </BFormGroup>
-
-    <BFormCheckbox
-      v-model="remember"
-      :unchecked-value="false"
       class="mb-3"
-    >
-      {{ $t('login.fields.remember_username.label') }}
-    </BFormCheckbox>
+      id="password"
+      ref="passwordInput"
+      v-model="password"
+      name="password"
+      type="password"
+      autocomplete="current-password"
+      required
+      :autofocus="username !== ''"
+      :aria-invalid="invalid"
+      :aria-describedby="invalid ? 'login-error' : undefined"
+    />
+
+    <v-checkbox
+      v-model="remember"
+      class="mb-3"
+      :label="$t('login.fields.remember_username.label')"
+    />
 
     <!-- aria-disabled rather than disabled, so the button keeps focus while submitting -->
-    <BButton
+    <v-btn
       type="submit"
-      variant="primary"
+      color="primary"
+      variant="flat"
       class="w-100"
       :aria-disabled="busy"
     >
-      <BSpinner
+      <v-spinner
         v-if="busy"
-        small
         class="me-2"
         aria-hidden="true"
       />
       {{ busy ? $t('login.status.submitting') : $t('login.actions.submit') }}
-    </BButton>
-  </BForm>
+    </v-btn>
+  </v-form>
 </template>

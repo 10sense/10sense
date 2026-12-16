@@ -12,6 +12,6 @@ const text = computed(() => memoryText(props.value, props.bytes ? 'bytes' : 'cou
   <template v-if="value !== undefined">{{ text }}</template>
   <template v-else>
     <span aria-hidden="true">–</span>
-    <span class="visually-hidden">{{ $t('settings.activity.statistics.missing') }}</span>
+    <span class="d-sr-only">{{ $t('settings.activity.statistics.missing') }}</span>
   </template>
 </template>

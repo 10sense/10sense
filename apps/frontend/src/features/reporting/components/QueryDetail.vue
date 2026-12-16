@@ -49,13 +49,13 @@ const facts = computed((): [string, string][] => {
     :close-to="reportingPaths.unboundDetails"
   >
     <template v-if="query">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ query.domain }}</CopyableLabel>
         </h2>
         <dl class="facts mb-0">
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.unbound.details.columns.client') }}
             </dt>
             <dd class="mb-0 text-break">
@@ -63,7 +63,7 @@ const facts = computed((): [string, string][] => {
             </dd>
           </div>
           <div>
-            <dt class="small fw-normal text-body-secondary">
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.unbound.details.columns.time') }}
             </dt>
             <!-- The full date and time is what is copied. -->
@@ -77,10 +77,10 @@ const facts = computed((): [string, string][] => {
             v-for="[label, value] in facts"
             :key="label"
           >
-            <dt class="small fw-normal text-body-secondary">{{ label }}</dt>
+            <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
             <dd
               class="mb-0 text-break"
-              :class="{ 'text-body-tertiary': !value }"
+              :class="{ 'text-disabled': !value }"
             >
               {{ value || '–' }}
             </dd>

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import statsFixture from '@/tests/fixtures/settings/syslog-service-stats.json'
 import { postSearch } from '@/lib/api'
 import StatisticsView from '../StatisticsView.vue'
@@ -19,7 +18,7 @@ async function mountView() {
   await router.push('/settings/logging/statistics')
   const wrapper = mount(StatisticsView, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return wrapper

@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import type { Message } from '@shared/i18n/message'
+import { isSame } from './isSame'
 
 /**
  * Validation messages as shown on a form, the firewall's or the form's own
@@ -28,7 +29,8 @@ export function useFieldErrors<F extends object>(
     const shown: Record<string, string> = {}
     const now = draft.value as Record<string, unknown> | null
     const then = submitted.value as Record<string, unknown> | null
-    const edited = (field: string) => !!now && !!then && field in now && now[field] !== then[field]
+    const edited = (field: string) =>
+      !!now && !!then && field in now && !isSame(now[field], then[field])
     for (const [field, message] of Object.entries(validations.value)) {
       const related = (dependsOn as Record<string, string[] | undefined>)[field] ?? []
       if (![field, ...related].some(edited)) {

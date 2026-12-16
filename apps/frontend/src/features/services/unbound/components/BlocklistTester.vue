@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, ref } from 'vue'
-import { BBadge, BButton, BForm, BTd, BTh } from 'bootstrap-vue-next'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -44,9 +44,8 @@ function actionVariant(row: BlocklistTest) {
 
 <template>
   <div>
-    <BForm
+    <v-form
       class="form-width"
-      novalidate
       @submit.prevent="test"
     >
       <SettingsCard :title="$t('services.unbound.tester.sections.tester')">
@@ -69,19 +68,20 @@ function actionVariant(row: BlocklistTest) {
             :label="text.label('source')"
             :help="text.help('source')"
           />
-          <div class="d-flex justify-content-end">
-            <BButton
+          <div class="d-flex justify-end">
+            <v-btn
               type="submit"
-              variant="primary"
+              color="primary"
+              variant="flat"
               :loading="results.loading"
               :disabled="domains.length === 0"
             >
               {{ $t('services.unbound.tester.test') }}
-            </BButton>
+            </v-btn>
           </div>
         </template>
       </SettingsCard>
-    </BForm>
+    </v-form>
     <template v-if="tested && !empty">
       <!-- The page shows the tester only once the firewall can test; should it refuse all the same, the test failed. -->
       <LoadErrorAlert
@@ -98,35 +98,36 @@ function actionVariant(row: BlocklistTest) {
         :empty-text="$t('services.unbound.tester.empty')"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.domain') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.status') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.action') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.blocklist') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.source_nets') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.address') }}</BTh>
-          <BTh scope="col">{{ $t('services.unbound.tester.columns.rcode') }}</BTh>
+          <th scope="col">{{ $t('services.unbound.tester.columns.domain') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.status') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.action') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.blocklist') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.description') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.source_nets') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.address') }}</th>
+          <th scope="col">{{ $t('services.unbound.tester.columns.rcode') }}</th>
         </template>
         <template #row="{ row }">
-          <BTh
+          <th
             scope="row"
-            class="fw-normal text-break"
-            >{{ row.domain }}</BTh
+            class="font-weight-regular text-break"
           >
-          <BTd>{{ row.status || '–' }}</BTd>
-          <BTd>
-            <BBadge
+            {{ row.domain }}
+          </th>
+          <td>{{ row.status || '–' }}</td>
+          <td>
+            <v-status-chip
               v-if="row.action"
-              :variant="actionVariant(row)"
-              >{{ row.action }}</BBadge
+              :color="severityColor(actionVariant(row))"
+              >{{ row.action }}</v-status-chip
             >
             <template v-else>–</template>
-          </BTd>
-          <BTd>{{ row.blocklist || '–' }}</BTd>
-          <BTd>{{ row.description || '–' }}</BTd>
-          <BTd>{{ formatList(row.sourceNets) || '–' }}</BTd>
-          <BTd>{{ row.address || '–' }}</BTd>
-          <BTd>{{ row.rcode || '–' }}</BTd>
+          </td>
+          <td>{{ row.blocklist || '–' }}</td>
+          <td>{{ row.description || '–' }}</td>
+          <td>{{ formatList(row.sourceNets) || '–' }}</td>
+          <td>{{ row.address || '–' }}</td>
+          <td>{{ row.rcode || '–' }}</td>
         </template>
       </ListTable>
     </template>

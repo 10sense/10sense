@@ -7,9 +7,5 @@ defineProps<{ label: string; groups: NavGroupDef[] }>()
 </script>
 
 <template>
-  <SectionNav
-    :label="label"
-    :groups="groups"
-  >
-  </SectionNav>
+  <SectionNav :groups="groups"> </SectionNav>
 </template>

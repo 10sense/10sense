@@ -2,14 +2,12 @@
 import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
-import { BButton } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPause, faPlay, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import SystemCard from '../components/SystemCard.vue'
 import InterfacesCard from '../components/InterfacesCard.vue'
 import GatewaysCard from '../components/GatewaysCard.vue'
+import { mdiPause, mdiPlay, mdiRefresh } from '@mdi/js'
 
 // The default tick of upstream's dashboard widgets.
 const POLL_INTERVAL_MS = 10_000
@@ -32,47 +30,48 @@ watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate:
 </script>
 
 <template>
-  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0 me-auto">{{ $t('dashboard.title') }}</h1>
+  <div class="d-flex flex-wrap align-center ga-2 mb-3">
+    <h1 class="text-headline-medium mb-0 me-auto">{{ $t('dashboard.title') }}</h1>
     <span
       v-if="lastUpdated"
-      class="text-body-secondary small"
+      class="text-medium-emphasis text-body-small"
     >
       {{ $t('dashboard.last_updated', { time: lastUpdated }) }}
     </span>
-    <BButton
-      variant="secondary"
+    <v-btn
+      variant="tonal"
       @click="paused = !paused"
     >
-      <FontAwesomeIcon
-        :icon="paused ? faPlay : faPause"
+      <v-icon
+        :icon="paused ? mdiPlay : mdiPause"
         class="me-2"
         aria-hidden="true"
       />
       {{ paused ? $t('dashboard.actions.resume') : $t('dashboard.actions.pause') }}
-    </BButton>
-    <BButton
-      variant="primary"
+    </v-btn>
+    <v-btn
+      color="primary"
+      variant="flat"
       @click="store.reload()"
     >
-      <FontAwesomeIcon
-        :icon="faRotateRight"
+      <v-icon
+        :icon="mdiRefresh"
         class="me-2"
         aria-hidden="true"
       />
       {{ $t('common.refresh') }}
-    </BButton>
+    </v-btn>
   </div>
 
-  <div class="row g-3">
-    <div class="col-xl-5">
+  <v-row>
+    <v-col cols="5">
       <SystemCard />
-    </div>
-    <div class="col-xl-7">
+    </v-col>
+    <v-col cols="7">
       <GatewaysCard />
-    </div>
-    <div class="col-12">
+    </v-col>
+    <v-col cols="12">
       <InterfacesCard />
-    </div>
-  </div>
+    </v-col>
+  </v-row>
 </template>

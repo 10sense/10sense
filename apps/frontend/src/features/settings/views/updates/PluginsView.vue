@@ -2,10 +2,7 @@
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
-import { BTd, BTh, BButton } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -22,6 +19,7 @@ import { useFirmwareInfoStore, type FirmwarePlugin } from '../../stores/updates/
 import { useFirmwareJobStore } from '../../stores/updates/job'
 import { usePluginFilterStore, type InstalledChoice } from '../../stores/updates/pluginFilter'
 import { isOffered, pluginState } from '../../stores/updates/pluginState'
+import { mdiCheckCircle } from '@mdi/js'
 
 const { t } = useTranslation()
 const info = useFirmwareInfoStore()
@@ -158,8 +156,8 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
       <template #actions>
         <ConfirmingButton
           v-if="hasMissing"
-          variant="secondary"
-          size="sm"
+          variant="tonal"
+          size="small"
           :title="$t('settings.updates.plugins.conflicts.resolve_confirm.title')"
           :message="$t('settings.updates.plugins.conflicts.resolve_confirm.message')"
           :confirm-label="$t('settings.updates.plugins.conflicts.resolve_confirm.proceed')"
@@ -170,8 +168,8 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
           {{ $t('settings.updates.plugins.conflicts.resolve') }}
         </ConfirmingButton>
         <ConfirmingButton
-          variant="secondary"
-          size="sm"
+          variant="tonal"
+          size="small"
           :title="$t('settings.updates.plugins.conflicts.reset_confirm.title')"
           :message="$t('settings.updates.plugins.conflicts.reset_confirm.message')"
           :confirm-label="$t('settings.updates.plugins.conflicts.reset_confirm.proceed')"
@@ -189,16 +187,15 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
     >
       {{ $t('settings.updates.plugins.no_check.message') }}
       <template #actions>
-        <BButton
-          variant="secondary"
-          size="sm"
+        <v-btn
+          variant="tonal"
+          size="small"
           :loading="job.busy && pressed === 'check'"
-          :loading-text="$t('common.loading')"
           :disabled="blocked"
           @click="run('check')"
         >
           {{ $t('settings.updates.plugins.no_check.action') }}
-        </BButton>
+        </v-btn>
       </template>
     </Notice>
     <Notice
@@ -256,27 +253,30 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
       >
         <template #header>
           <!-- The columns speak for themselves: their names are for screen readers. -->
-          <BTh
+          <th
             scope="col"
-            class="visually-hidden"
-            >{{ $t('settings.updates.plugins.columns.name') }}</BTh
+            class="d-sr-only"
           >
-          <BTh
+            {{ $t('settings.updates.plugins.columns.name') }}
+          </th>
+          <th
             scope="col"
-            class="visually-hidden"
-            >{{ $t('settings.updates.plugins.columns.description') }}</BTh
+            class="d-sr-only"
           >
-          <BTh
+            {{ $t('settings.updates.plugins.columns.description') }}
+          </th>
+          <th
             scope="col"
-            class="visually-hidden"
-            >{{ $t('settings.updates.plugins.columns.version') }}</BTh
+            class="d-sr-only"
           >
+            {{ $t('settings.updates.plugins.columns.version') }}
+          </th>
         </template>
         <template #row="{ row, to }">
           <!-- Installed plugins: bold, after a check mark that says so. -->
-          <BTh
+          <th
             scope="row"
-            :class="{ 'fw-normal': !row.installed }"
+            :class="{ 'font-weight-regular': !row.installed }"
           >
             <span
               class="installed-mark me-2"
@@ -285,17 +285,17 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
                 row.installed ? $t('settings.updates.plugins.states.installed') : undefined
               "
             >
-              <FontAwesomeIcon
+              <v-icon
                 v-if="row.installed"
-                :icon="faCircleCheck"
+                :icon="mdiCheckCircle"
                 class="text-success"
                 aria-hidden="true"
               />
             </span>
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd class="text-body-secondary">{{ row.comment }}</BTd>
-          <BTd>{{ row.version }}</BTd>
+          </th>
+          <td class="text-medium-emphasis">{{ row.comment }}</td>
+          <td>{{ row.version }}</td>
         </template>
       </ListTable>
     </div>

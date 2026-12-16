@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import { BPlaceholder } from 'bootstrap-vue-next'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import type { Bar } from './chart'
 
@@ -26,19 +25,19 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
 
 <template>
   <section
-    class="card card-body"
+    class="border rounded pa-4"
     :aria-labelledby="titleId"
     :aria-busy="loading || undefined"
   >
     <h2
       :id="titleId"
-      class="fs-6 fw-semibold mb-3"
+      class="text-body-large font-weight-semibold mb-3"
     >
       {{ title }}
     </h2>
     <ol
       v-if="state === 'placeholder'"
-      class="list-unstyled mb-0"
+      class="list-none mb-0"
       aria-hidden="true"
     >
       <li
@@ -46,22 +45,21 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
         :key="width"
         class="mb-2"
       >
-        <BPlaceholder
-          animation="glow"
-          size="sm"
-          :width="width"
+        <v-skeleton-loader
+          type="text"
+          :width="`${width}%`"
         />
       </li>
     </ol>
     <p
       v-else-if="state === 'empty'"
-      class="text-body-secondary mb-0"
+      class="text-medium-emphasis mb-0"
     >
       {{ $t('app.charts.no_data') }}
     </p>
     <ol
       v-else
-      class="list-unstyled mb-0"
+      class="list-none mb-0"
       :class="{ reloading: state === 'reloading' }"
     >
       <li
@@ -69,9 +67,9 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
         :key="i"
         class="mb-2"
       >
-        <div class="d-flex justify-content-between gap-3 small">
+        <div class="d-flex justify-space-between ga-3 text-body-small">
           <span class="text-break">{{ label }}</span>
-          <span class="text-nowrap text-body-secondary">{{ note ?? format(value) }}</span>
+          <span class="text-no-wrap text-medium-emphasis">{{ note ?? format(value) }}</span>
         </div>
         <div
           class="bar"

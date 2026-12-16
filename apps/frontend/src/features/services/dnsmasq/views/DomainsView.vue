@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -36,20 +35,20 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dnsmasq.domains.columns.domain') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.domains.columns.ip') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.domains.columns.port') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.domains.columns.alias') }}</BTh>
-          <BTh scope="col">{{ $t('services.dnsmasq.domains.columns.description') }}</BTh>
+          <th scope="col">{{ $t('services.dnsmasq.domains.columns.domain') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.domains.columns.ip') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.domains.columns.port') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.domains.columns.alias') }}</th>
+          <th scope="col">{{ $t('services.dnsmasq.domains.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.domain }}</RowLink>
-          </BTh>
-          <BTd>{{ row.ip || '–' }}</BTd>
-          <BTd>{{ row.port }}</BTd>
-          <BTd>{{ row.alias }}</BTd>
-          <BTd>{{ row.description }}</BTd>
+          </th>
+          <td>{{ row.ip || '–' }}</td>
+          <td>{{ row.port }}</td>
+          <td>{{ row.alias }}</td>
+          <td>{{ row.description }}</td>
         </template>
       </ListTable>
       <template #add>

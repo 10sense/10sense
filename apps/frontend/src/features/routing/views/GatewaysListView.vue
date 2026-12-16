@@ -2,7 +2,6 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { BBadge, BButton, BTd, BTh } from 'bootstrap-vue-next'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import DetailList from '@/features/app/components/DetailList.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
@@ -120,46 +119,46 @@ async function removeSelected() {
           :loading="store.list.loading"
         >
           <template #header>
-            <BTh
+            <th
               v-if="managing"
               scope="col"
               class="select-col"
             >
               <SelectAll :label="$t('routing.gateways.select_all')" />
-            </BTh>
-            <BTh scope="col">{{ $t('routing.gateways.columns.name') }}</BTh>
-            <BTh scope="col">{{ $t('routing.gateways.columns.interface') }}</BTh>
-            <BTh scope="col">{{ $t('routing.gateways.columns.gateway') }}</BTh>
-            <BTh
+            </th>
+            <th scope="col">{{ $t('routing.gateways.columns.name') }}</th>
+            <th scope="col">{{ $t('routing.gateways.columns.interface') }}</th>
+            <th scope="col">{{ $t('routing.gateways.columns.gateway') }}</th>
+            <th
               scope="col"
               class="text-end"
             >
               {{ $t('routing.gateways.columns.priority') }}
-            </BTh>
-            <BTh
+            </th>
+            <th
               scope="col"
               class="text-end"
             >
               {{ $t('routing.gateways.columns.rtt') }}
-            </BTh>
-            <BTh
+            </th>
+            <th
               scope="col"
               class="text-end"
             >
               {{ $t('routing.gateways.columns.loss') }}
-            </BTh>
-            <BTh scope="col">{{ $t('routing.gateways.columns.monitor') }}</BTh>
+            </th>
+            <th scope="col">{{ $t('routing.gateways.columns.monitor') }}</th>
           </template>
           <template #row="{ row, to }">
-            <BTd
+            <td
               v-if="managing"
               class="select-col"
             >
               <SelectItem :item="row.id" />
-            </BTd>
-            <BTh
+            </td>
+            <th
               scope="row"
-              class="text-nowrap"
+              class="text-no-wrap"
             >
               <StatusDot :status="{ severity: row.severity, label: row.status }" />
               <!-- Bold marks the active default gateway (one per address family). -->
@@ -167,40 +166,39 @@ async function removeSelected() {
                 v-if="managing"
                 :for="checkboxId(row.id)"
                 class="mb-0"
-                :class="row.active ? 'fw-bold' : 'fw-normal'"
+                :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
               >
                 {{ row.name }}
               </label>
               <RowLink
                 v-else
                 :to="to"
-                :class="row.active ? 'fw-bold' : 'fw-normal'"
+                :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
                 :aria-describedby="card.describedBy(row)"
               >
                 {{ row.name }}
               </RowLink>
-              <BBadge
+              <v-status-chip
                 v-if="row.protocol"
-                variant="secondary"
                 class="ms-2"
               >
                 {{ row.protocol }}
-              </BBadge>
+              </v-status-chip>
               <span
                 v-if="row.active"
-                class="visually-hidden"
+                class="d-sr-only"
               >
                 {{ $t('routing.gateways.default_gateway_hint') }}
               </span>
-            </BTh>
-            <BTd><InterfaceBadge :name="row.interfaceName" /></BTd>
-            <BTd class="font-monospace">
+            </th>
+            <td><InterfaceBadge :name="row.interfaceName" /></td>
+            <td class="text-mono">
               {{ row.address ?? $t('routing.gateways.address_dynamic') }}
-            </BTd>
-            <BTd class="text-end">{{ row.priority || dash }}</BTd>
-            <BTd class="text-end text-nowrap">{{ row.rtt ?? dash }}</BTd>
-            <BTd class="text-end">{{ row.loss ?? dash }}</BTd>
-            <BTd class="font-monospace">{{ row.monitor ?? dash }}</BTd>
+            </td>
+            <td class="text-end">{{ row.priority || dash }}</td>
+            <td class="text-end text-no-wrap">{{ row.rtt ?? dash }}</td>
+            <td class="text-end">{{ row.loss ?? dash }}</td>
+            <td class="text-mono">{{ row.monitor ?? dash }}</td>
           </template>
         </ListTable>
       </SelectableList>
@@ -208,7 +206,7 @@ async function removeSelected() {
         v-slot="{ row }"
         :card="card"
       >
-        <p class="fw-semibold mb-0">{{ row.name }}</p>
+        <p class="font-weight-semibold mb-0">{{ row.name }}</p>
         <p
           v-if="row.description"
           class="mb-0 text-break"
@@ -221,7 +219,7 @@ async function removeSelected() {
 
       <p
         v-if="managing && hiddenCount > 0"
-        class="text-body-secondary small"
+        class="text-medium-emphasis text-body-small"
       >
         {{ $t('routing.gateways.hidden_while_managing', { count: hiddenCount }) }}
       </p>
@@ -233,30 +231,30 @@ async function removeSelected() {
         @done="store.selection.stop()"
       >
         <template #actions>
-          <BButton
-            variant="link"
-            size="sm"
-            class="p-0"
+          <v-btn
+            variant="text"
+            size="small"
+            class="pa-0"
             :disabled="store.toggle.busy"
             @click="toggleSelected"
           >
             {{ selectionDisabled ? $t('common.enable') : $t('common.disable') }}
-          </BButton>
+          </v-btn>
           <ConfirmPopover
             :title="t('routing.gateways.remove.title_selected', removeParams)"
             :message="t('routing.gateways.remove.message_selected', removeParams)"
             @confirm="removeSelected"
           >
             <template #target="{ triggerAttrs }">
-              <BButton
-                variant="link"
-                size="sm"
-                class="p-0 text-danger"
+              <v-btn
+                variant="text"
+                size="small"
+                class="pa-0 text-error"
                 :disabled="store.removeMany.busy"
                 v-bind="triggerAttrs"
               >
                 {{ $t('common.remove') }}
-              </BButton>
+              </v-btn>
             </template>
           </ConfirmPopover>
         </template>

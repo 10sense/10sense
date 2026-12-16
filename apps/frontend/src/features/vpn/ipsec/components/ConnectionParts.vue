@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { useMessage } from '@/lib/useMessage'
-import { enabledStatus } from '../../enabledStatus'
 import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
@@ -31,7 +28,9 @@ watch(
 
 <template>
   <section class="mb-3">
-    <h2 class="fs-6 fw-semibold mb-2">{{ $t('vpn.ipsec_local.part_title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-2">
+      {{ $t('vpn.ipsec_local.part_title') }}
+    </h2>
     <LoadErrorAlert
       v-if="locals.list.error"
       :message="render(locals.list.error)"
@@ -43,25 +42,29 @@ watch(
         :caption="$t('vpn.ipsec_local.caption', { title: $t('vpn.ipsec.title') })"
         :rows="locals.list.rows"
         :row-key="(round) => round.id"
+        :row-enabled="(round) => round.enabled"
         :to="(round) => connectionPartPath(connection, 'local', round.id)"
         :is-current="() => false"
         :loading="locals.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_local.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_local.columns.round') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_local.columns.auth') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_local.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_local.columns.round') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_local.columns.auth') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.auth }}</RowLink>
-          </BTh>
-          <BTd>{{ row.round }}</BTd>
-          <BTd>{{ row.auth }}</BTd>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.auth }}</RowLink
+            >
+          </th>
+          <td>{{ row.round }}</td>
+          <td>{{ row.auth }}</td>
         </template>
       </ListTable>
       <template #add>
@@ -73,7 +76,9 @@ watch(
   </section>
 
   <section class="mb-3">
-    <h2 class="fs-6 fw-semibold mb-2">{{ $t('vpn.ipsec_remote.part_title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-2">
+      {{ $t('vpn.ipsec_remote.part_title') }}
+    </h2>
     <LoadErrorAlert
       v-if="remotes.list.error"
       :message="render(remotes.list.error)"
@@ -85,25 +90,29 @@ watch(
         :caption="$t('vpn.ipsec_remote.caption', { title: $t('vpn.ipsec.title') })"
         :rows="remotes.list.rows"
         :row-key="(round) => round.id"
+        :row-enabled="(round) => round.enabled"
         :to="(round) => connectionPartPath(connection, 'remote', round.id)"
         :is-current="() => false"
         :loading="remotes.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_remote.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_remote.columns.round') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_remote.columns.auth') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_remote.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_remote.columns.round') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_remote.columns.auth') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.auth }}</RowLink>
-          </BTh>
-          <BTd>{{ row.round }}</BTd>
-          <BTd>{{ row.auth }}</BTd>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.auth }}</RowLink
+            >
+          </th>
+          <td>{{ row.round }}</td>
+          <td>{{ row.auth }}</td>
         </template>
       </ListTable>
       <template #add>
@@ -115,7 +124,9 @@ watch(
   </section>
 
   <section class="mb-3">
-    <h2 class="fs-6 fw-semibold mb-2">{{ $t('vpn.ipsec_child.part_title') }}</h2>
+    <h2 class="text-body-large font-weight-semibold mb-2">
+      {{ $t('vpn.ipsec_child.part_title') }}
+    </h2>
     <LoadErrorAlert
       v-if="children.list.error"
       :message="render(children.list.error)"
@@ -127,25 +138,29 @@ watch(
         :caption="$t('vpn.ipsec_child.caption', { title: $t('vpn.ipsec.title') })"
         :rows="children.list.rows"
         :row-key="(child) => child.id"
+        :row-enabled="(child) => child.enabled"
         :to="(child) => connectionPartPath(connection, 'child', child.id)"
         :is-current="() => false"
         :loading="children.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_child.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_child.columns.local_ts') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_child.columns.remote_ts') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_child.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_child.columns.local_ts') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_child.columns.remote_ts') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.id }}</RowLink>
-          </BTh>
-          <BTd>{{ row.localTs }}</BTd>
-          <BTd>{{ row.remoteTs }}</BTd>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.id }}</RowLink
+            >
+          </th>
+          <td>{{ row.localTs }}</td>
+          <td>{{ row.remoteTs }}</td>
         </template>
       </ListTable>
       <template #add>

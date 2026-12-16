@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import RequiredMark from './RequiredMark.vue'
-import { computed } from 'vue'
 import HelpTip from './HelpTip.vue'
-import { BFormInvalidFeedback, BFormTextarea } from 'bootstrap-vue-next'
+import { useFieldState } from './useFieldState'
 
-/** Labelled multi-line text input with an (i) help popover and an error message. */
+/**
+ * Labelled multi-line text input with an (i) help popover and an error message.
+ * Given a `name` inside a form, its message, required and valid state come from
+ * the form's checks.
+ */
 const props = withDefaults(
   defineProps<{
     id: string
     label: string
+    name?: string
     /** Marks the label: the field must have a value. */
     required?: boolean
     /** Passed its checks: the control shows so. */
@@ -22,24 +26,19 @@ const props = withDefaults(
     /** For keys, certificates and the like: fixed-width and not spell-checked. */
     monospace?: boolean
   }>(),
-  { help: undefined, error: undefined, placeholder: undefined, rows: 4 }
+  { name: undefined, help: undefined, error: undefined, placeholder: undefined, rows: 4 }
 )
 const model = defineModel<string>({ required: true })
-
-const describedBy = computed(
-  () =>
-    [props.help && `${props.id}-help`, props.error && `${props.id}-error`]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+const { error, required, valid, describedBy } = useFieldState(props)
 </script>
 
 <template>
-  <div class="mb-3">
-    <div class="d-flex align-items-center gap-1 mb-2">
+  <div class="field">
+    <div class="d-flex align-center ga-1 mb-1">
       <label
+        :id="`${id}-label`"
         :for="id"
-        class="form-label mb-0"
+        class="field-label"
         >{{ label
         }}<RequiredMark
           v-if="required"
@@ -53,25 +52,37 @@ const describedBy = computed(
       />
     </div>
     <!-- No spell check for monospace: browsers may send the text to a service. -->
-    <BFormTextarea
+    <v-textarea
       :id="id"
       v-model="model"
-      :class="{ 'font-monospace': monospace }"
-      :state="error ? false : valid ? true : null"
-      :aria-describedby="describedBy"
+      :name="name"
+      :class="{ monospace }"
       :placeholder="placeholder"
-      :readonly="readonly"
+      :readonly="readonly || undefined"
       :rows="rows"
+      :error-messages="error"
+      :base-color="valid ? 'success' : undefined"
+      :color="valid ? 'success' : undefined"
+      :aria-describedby="describedBy"
+      :aria-invalid="error ? 'true' : undefined"
       :autocapitalize="monospace ? 'off' : undefined"
       :spellcheck="monospace ? false : undefined"
       autocomplete="off"
+      hide-details
     />
-    <BFormInvalidFeedback
+    <div
       v-if="error"
       :id="`${id}-error`"
-      force-show
+      class="field-message text-error"
     >
       {{ error }}
-    </BFormInvalidFeedback>
+    </div>
   </div>
 </template>
+
+<style scoped src="./field.css"></style>
+<style scoped>
+.monospace :deep(textarea) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+</style>

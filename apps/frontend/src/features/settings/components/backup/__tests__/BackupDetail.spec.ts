@@ -4,7 +4,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.json'
 import diffFixture from '@/tests/fixtures/settings/core-backup-diff-this.json'
 import { getJson, postJson } from '@/lib/api'
@@ -64,7 +63,7 @@ async function openDrawer(id: string) {
   await router.push(`${list}/edit/${id}`)
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return router
@@ -98,7 +97,7 @@ async function ask(label: string) {
   })
 }
 async function confirm(label: string) {
-  const proceed = [...document.querySelectorAll('.popover button')].find(
+  const proceed = [...document.querySelectorAll('.confirm-popover button')].find(
     (b) => b.textContent?.trim() === label
   ) as HTMLElement
   proceed.click()
@@ -111,7 +110,7 @@ async function choose(value: string) {
 describe('BackupDetail: a backup that is not the newest', () => {
   it('shows what it is', async () => {
     await openDrawer(second.id)
-    expect(drawer().querySelector('.offcanvas-title')?.textContent).toMatch(/Dec 9, 2026/)
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent).toMatch(/Dec 9, 2026/)
     expect(info()).toMatchObject({
       User: second.username,
       Change: second.description,
@@ -151,7 +150,7 @@ describe('BackupDetail: a backup that is not the newest', () => {
     expect(block.textContent).toContain('-    <time>1796856246.76</time>')
     // The `<revision>` of the file is text, not an element.
     expect(block.querySelector('revision')).toBeNull()
-    expect(block.querySelectorAll('.bg-success-subtle')).not.toHaveLength(0)
+    expect(block.querySelectorAll('.diff-added')).not.toHaveLength(0)
   })
 
   it('says when there are no differences', async () => {
@@ -225,7 +224,7 @@ describe('BackupDetail: a backup that is not the newest', () => {
   it('reverts after a confirmation that says what happens, and stays open', async () => {
     const router = await openDrawer(second.id)
     await ask('Revert to this configuration')
-    expect(document.querySelector('.popover')!.textContent).toContain(
+    expect(document.querySelector('.confirm-popover')!.textContent).toContain(
       'Services keep running with their current settings until they are applied again or the firewall reboots.'
     )
     expect(postJson).not.toHaveBeenCalled()

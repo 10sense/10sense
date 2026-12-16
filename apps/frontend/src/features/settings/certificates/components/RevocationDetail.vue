@@ -42,7 +42,7 @@ const { t } = useTranslation()
 const { render } = useMessage()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
-const { draft, errors, save, closeAfter } = useRecordDrawer({
+const { draft, save, closeAfter } = useRecordDrawer({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.certificatesRevocation,
@@ -189,13 +189,13 @@ function remove() {
             v-model="method"
             :label="text.label('method')"
             :options="methods"
-            :error="errors.method"
+            name="method"
           />
           <TextField
             id="revocation-descr"
             v-model="draft.descr"
             :label="text.label('descr')"
-            :error="errors.descr"
+            name="descr"
           />
           <template v-if="method === 'internal'">
             <TextField
@@ -204,14 +204,14 @@ function remove() {
               inputmode="numeric"
               :label="text.label('serial')"
               :help="text.help('serial')"
-              :error="errors.serial"
+              name="serial"
             />
             <TextField
               id="revocation-lifetime"
               v-model="draft.lifetime"
               inputmode="numeric"
               :label="text.label('lifetime')"
-              :error="errors.lifetime"
+              name="lifetime"
             />
           </template>
           <template v-else>
@@ -221,7 +221,7 @@ function remove() {
               monospace
               :label="text.label('text')"
               :help="text.help('text')"
-              :error="errors.text"
+              name="text"
             />
           </template>
         </SettingsCard>
@@ -238,7 +238,7 @@ function remove() {
           </template>
           <p
             v-if="certificates.length === 0"
-            class="text-body-secondary"
+            class="text-medium-emphasis"
           >
             {{ $t('settings.certificates.revocation.revoked.empty') }}
           </p>
@@ -252,7 +252,7 @@ function remove() {
             />
             <p
               v-if="certificates.length > FILTER_FROM"
-              class="small text-body-secondary"
+              class="text-body-small text-medium-emphasis"
             >
               {{
                 $t('settings.certificates.revocation.revoked.summary', {
@@ -263,7 +263,7 @@ function remove() {
             </p>
             <p
               v-if="shown.length === 0"
-              class="text-body-secondary"
+              class="text-medium-emphasis"
             >
               {{ $t('settings.certificates.revocation.revoked.none_match') }}
             </p>

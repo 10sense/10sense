@@ -18,7 +18,7 @@ const props = defineProps<{ id: string }>()
 
 const store = usePrivilegesStore()
 const { list, editor } = store
-const { draft, errors, save } = useRecordDrawer({
+const { draft, save } = useRecordDrawer({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.usersPrivileges,
@@ -90,14 +90,14 @@ const knownEditor = computed(() =>
           v-model="draft.users"
           :label="$t('settings.users.privileges.fields.users.label')"
           :options="editor.detail.users"
-          :error="errors.users"
+          name="users"
         />
         <MultiSelectField
           id="privilege-groups"
           v-model="draft.groups"
           :label="$t('settings.users.privileges.fields.groups.label')"
           :options="editor.detail.groups"
-          :error="errors.groups"
+          name="groups"
         />
       </SettingsCard>
     </template>

@@ -2,7 +2,6 @@ import { chooseValue, chosenValue, optionLabels } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/core-hasync-get.json'
@@ -29,7 +28,7 @@ async function mountView() {
   const wrapper = mount(ConfigurationView, {
     attachTo: document.body,
     global: {
-      plugins: [createPinia(), router, createBootstrap()],
+      plugins: [createPinia(), router],
       stubs: { transition: false },
     },
   })
@@ -41,15 +40,23 @@ type View = Awaited<ReturnType<typeof mountView>>
 /** The card with this legend. */
 function card(wrapper: View, title: string) {
   const found = wrapper
-    .findAll('fieldset.card')
+    .findAll('fieldset.settings-card')
     .find((fieldset) => fieldset.get('legend').text() === title)
   if (!found) throw new Error(`no card "${title}"`)
   return found
 }
 
+/** A label's own text, without the required mark. */
+const labelText = (el: Element) =>
+  [...el.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent)
+    .join('')
+    .trim()
+
 /** The control that a `<label>` with this text belongs to. */
 function control(wrapper: View, label: string) {
-  const found = wrapper.findAll('label').find((el) => el.text() === label)
+  const found = wrapper.findAll('label').find((el) => labelText(el.element) === label)
   if (!found) throw new Error(`no label "${label}"`)
   return wrapper.get<HTMLInputElement>(`[id="${found.attributes('for')}"]`)
 }
@@ -102,7 +109,7 @@ describe('High availability / Configuration', () => {
     expect(card(wrapper, configCard).get('#hasync-syncitems legend').text()).toBe(
       'Services to synchronize'
     )
-    expect(wrapper.findAll('fieldset.card')).toHaveLength(2)
+    expect(wrapper.findAll('fieldset.settings-card')).toHaveLength(2)
   })
 
   it('has one Save button', async () => {

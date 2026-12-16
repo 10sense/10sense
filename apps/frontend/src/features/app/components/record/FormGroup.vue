@@ -5,7 +5,7 @@ defineSlots<{ default(): unknown }>()
 </script>
 
 <template>
-  <h3 class="fs-6 fw-semibold border-top pt-3 mt-2 mb-3">
+  <h3 class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3">
     {{ title }}
   </h3>
   <slot />

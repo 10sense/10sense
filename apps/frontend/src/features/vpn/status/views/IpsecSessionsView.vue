@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -41,29 +40,29 @@ const to = (session: IpsecSession) => editPath(vpnPaths.statusIpsec, encodeURICo
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.status.ipsec.fields.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.ipsec.fields.local_address') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.ipsec.fields.remote_address') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.ipsec.fields.version') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.status.ipsec.fields.time') }}</BTh>
+          <th scope="col">{{ $t('vpn.status.ipsec.fields.name') }}</th>
+          <th scope="col">{{ $t('vpn.status.ipsec.fields.local_address') }}</th>
+          <th scope="col">{{ $t('vpn.status.ipsec.fields.remote_address') }}</th>
+          <th scope="col">{{ $t('vpn.status.ipsec.fields.version') }}</th>
+          <th scope="col">{{ $t('vpn.status.ipsec.fields.time') }}</th>
         </template>
         <template #row="{ row, to: link }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
             <StatusDot :status="row.status" />
             <RowLink :to="link">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd class="font-monospace">{{ row.localAddress || '–' }}</BTd>
-          <BTd class="font-monospace">{{ row.remoteAddress || '–' }}</BTd>
-          <BTd :class="{ 'text-warning-emphasis': row.deprecated }">
+          </th>
+          <td class="text-mono">{{ row.localAddress || '–' }}</td>
+          <td class="text-mono">{{ row.remoteAddress || '–' }}</td>
+          <td :class="{ 'text-warning': row.deprecated }">
             <template v-if="row.deprecated">{{
               $t('vpn.status.ipsec.version_deprecated', { version: row.version })
             }}</template>
             <template v-else>{{ row.version || '–' }}</template>
-          </BTd>
-          <BTd>{{ row.installed === null ? '–' : formatDateTime(row.installed) }}</BTd>
+          </td>
+          <td>{{ row.installed === null ? '–' : formatDateTime(row.installed) }}</td>
         </template>
       </ListTable>
     </TableContainer>

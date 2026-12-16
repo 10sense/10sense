@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faKey } from '@fortawesome/free-solid-svg-icons'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowCard from '@/features/app/components/table/RowCard.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
-import { msg } from '@shared/i18n/message'
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
@@ -19,6 +14,7 @@ import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
 import { usePeersStore, type Peer } from '../stores/peers'
 import { useWireguardServiceStore } from '../stores/service'
+import { mdiKey } from '@mdi/js'
 
 /** Every peer, with the instances it belongs to. */
 const { t } = useTranslation()
@@ -28,11 +24,6 @@ const generator = usePeerGeneratorStore()
 
 onMounted(() => void list.load())
 onUnmounted(() => generator.closeGenerator())
-
-const status = (peer: Peer) =>
-  peer.enabled
-    ? { severity: 'success' as const, label: msg('vpn.record_list.status.enabled') }
-    : { severity: 'secondary' as const, label: msg('vpn.record_list.status.disabled') }
 
 /** The details of a peer, in its row card. */
 const details = (peer: Peer): [string, string[]][] => [
@@ -70,22 +61,23 @@ const card = useRowCard(
         :caption="$t('vpn.wireguard_peer.caption', { title: $t('vpn.wireguard.title') })"
         :rows="list.rows"
         :row-key="(peer) => peer.id"
+        :row-enabled="(peer) => peer.enabled"
         :to="(peer) => editPath(vpnPaths.wireguardPeers, peer.id)"
         :row-attrs="card.rowAttrs"
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.wireguard_peer.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_peer.columns.servers') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.wireguard_peer.columns.tunneladdress') }}</BTh>
+          <th scope="col">{{ $t('vpn.wireguard_peer.columns.name') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_peer.columns.servers') }}</th>
+          <th scope="col">{{ $t('vpn.wireguard_peer.columns.tunneladdress') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
-            <StatusDot :status="status(row)" />
             <RowLink
+              :enabled="row.enabled"
               :to="to"
               :aria-describedby="card.describedBy(row)"
             >
@@ -93,25 +85,25 @@ const card = useRowCard(
             </RowLink>
             <span
               v-if="row.keyStored"
-              class="ms-2 text-body-secondary"
+              class="ms-2 text-medium-emphasis"
               :title="$t('vpn.record_list.key_stored')"
             >
-              <FontAwesomeIcon
-                :icon="faKey"
+              <v-icon
+                :icon="mdiKey"
                 aria-hidden="true"
               />
-              <span class="visually-hidden">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
+              <span class="d-sr-only">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
             </span>
-          </BTh>
-          <BTd>{{ row.instanceNames }}</BTd>
-          <BTd>
+          </th>
+          <td>{{ row.instanceNames }}</td>
+          <td>
             <div
               v-for="address in row.allowedIps"
               :key="address"
             >
               {{ address }}
             </div>
-          </BTd>
+          </td>
         </template>
       </ListTable>
       <template #add>
@@ -124,15 +116,15 @@ const card = useRowCard(
       v-slot="{ row }"
       :card="card"
     >
-      <p class="fw-semibold mb-0">{{ row.name }}</p>
+      <p class="font-weight-semibold mb-0">{{ row.name }}</p>
       <hr class="my-2" />
-      <dl class="row g-1 mb-0">
+      <dl class="dl-grid">
         <template
           v-for="[label, values] in details(row)"
           :key="label"
         >
-          <dt class="col-5 fw-normal text-body-secondary">{{ label }}</dt>
-          <dd class="col-7 mb-0 text-break">
+          <dt class="font-weight-regular text-medium-emphasis">{{ label }}</dt>
+          <dd class="text-break">
             <div
               v-for="(value, i) in values.length > 0 ? values : ['–']"
               :key="i"

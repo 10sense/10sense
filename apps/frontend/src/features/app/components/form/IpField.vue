@@ -3,9 +3,6 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import { BBadge, BButton, BFormInput, BFormInvalidFeedback } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import HelpTip from './HelpTip.vue'
 import { anyNetworks, parseIp } from './ipToken'
 
@@ -161,11 +158,11 @@ const describedBy = computed(
 </script>
 
 <template>
-  <div class="mb-3">
-    <div class="d-flex align-items-center gap-1 mb-2">
+  <div class="field">
+    <div class="d-flex align-center ga-1 mb-1">
       <label
         :for="id"
-        class="form-label mb-0"
+        class="field-label"
         >{{ label }}</label
       >
       <HelpTip
@@ -177,33 +174,25 @@ const describedBy = computed(
     </div>
 
     <div
-      class="form-control ip-box"
-      :class="{ 'is-invalid': error || draftError }"
+      class="ip-box rounded"
+      :class="{ invalid: error || draftError }"
     >
-      <BBadge
+      <v-chip
         v-for="token in tokens"
         :key="token"
-        variant="secondary"
         class="ip-token"
+        size="small"
+        :close-label="$t('app.ip_field.remove', { token: tokenLabel(token) })"
+        closable
+        @click:close="remove(token)"
       >
         {{ tokenLabel(token) }}
-        <BButton
-          variant="secondary"
-          class="ip-remove"
-          :aria-label="$t('app.ip_field.remove', { token: tokenLabel(token) })"
-          @click="remove(token)"
-        >
-          <FontAwesomeIcon
-            :icon="faXmark"
-            aria-hidden="true"
-          />
-        </BButton>
-      </BBadge>
+      </v-chip>
 
       <span class="ip-entry">
-        <BFormInput
+        <input
           :id="id"
-          :model-value="draft"
+          :value="draft"
           class="ip-input"
           :class="{ typing: draft }"
           :style="draft ? { width: `${draft.length + 2}ch` } : undefined"
@@ -218,7 +207,7 @@ const describedBy = computed(
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
-          @update:model-value="onInput"
+          @input="onInput(($event.target as HTMLInputElement).value)"
           @keydown="onKeydown"
           @focus="focused = true"
           @click="dismissed = false"
@@ -235,7 +224,7 @@ const describedBy = computed(
         <ul
           v-show="open"
           :id="`${id}-suggestions`"
-          class="dropdown-menu show ip-suggestions"
+          class="ip-suggestions bg-surface rounded elevation-4"
           role="listbox"
           :aria-label="$t('app.ip_field.suggestions', { label })"
         >
@@ -243,7 +232,7 @@ const describedBy = computed(
             v-for="(suggestion, i) in suggestions"
             :id="`${id}-option-${i}`"
             :key="suggestion.value"
-            class="dropdown-item"
+            class="ip-suggestion"
             :class="{ active: i === active }"
             role="option"
             :aria-selected="i === active"
@@ -256,7 +245,7 @@ const describedBy = computed(
     </div>
     <span
       :id="`${id}-tokens`"
-      class="visually-hidden"
+      class="d-sr-only"
       >{{
         tokens.length
           ? $t('app.ip_field.entered', { tokens: formatList(tokens.map(tokenLabel)) })
@@ -264,46 +253,42 @@ const describedBy = computed(
       }}</span
     >
 
-    <BFormInvalidFeedback
+    <div
       v-if="error"
       :id="`${id}-error`"
-      force-show
+      class="field-message text-error"
     >
       {{ error }}
-    </BFormInvalidFeedback>
+    </div>
   </div>
 </template>
 
+<style scoped src="./field.css"></style>
 <style scoped>
 .ip-box {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem;
-  /* The warning icon of .is-invalid would sit among the tokens. */
-  background-image: none;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  border: thin solid rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+.ip-box:hover {
+  border-color: rgb(var(--v-theme-on-surface));
 }
 .ip-box:focus-within {
-  border-color: var(--bs-primary);
-  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+  border-color: rgb(var(--v-theme-primary));
+  outline: 1px solid rgb(var(--v-theme-primary));
 }
-.ip-box.is-invalid:focus-within {
-  border-color: var(--bs-danger);
-  box-shadow: 0 0 0 0.25rem rgba(var(--bs-danger-rgb), 0.25);
+.ip-box.invalid,
+.ip-box.invalid:focus-within {
+  border-color: rgb(var(--v-theme-error));
+  outline-color: rgb(var(--v-theme-error));
 }
 .ip-token {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.875rem;
   overflow-wrap: anywhere;
   white-space: normal;
-}
-.ip-remove {
-  --bs-btn-padding-x: 0.25rem;
-  --bs-btn-padding-y: 0;
-  --bs-btn-font-size: 0.75rem;
-  --bs-btn-border-width: 0;
 }
 .ip-entry {
   position: relative;
@@ -313,22 +298,18 @@ const describedBy = computed(
 }
 .ip-input {
   width: 100%;
-  min-height: 0;
   padding: 0;
   border: 0;
+  outline: 0;
   background: transparent;
-  box-shadow: none;
-}
-.ip-input:focus {
-  background: transparent;
-  box-shadow: none;
+  color: inherit;
 }
 /* Text being typed looks like the token it will become. */
 .ip-input.typing {
   max-width: 100%;
   padding: 0.1rem 0.5rem;
-  border-radius: var(--bs-border-radius);
-  background: var(--bs-secondary-bg);
+  border-radius: 999px;
+  background: rgba(var(--v-theme-on-surface), var(--v-activated-opacity));
   font-size: 0.875rem;
 }
 .ip-tooltip {
@@ -337,9 +318,9 @@ const describedBy = computed(
   left: 0;
   z-index: 10;
   padding: 0.25rem 0.6rem;
-  border-radius: var(--bs-border-radius);
-  background: var(--bs-danger);
-  color: #fff;
+  border-radius: 4px;
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-on-error));
   font-size: 0.875rem;
   white-space: nowrap;
 }
@@ -349,11 +330,27 @@ const describedBy = computed(
   top: 100%;
   left: 1rem;
   border: 0.35rem solid transparent;
-  border-top-color: var(--bs-danger);
+  border-top-color: rgb(var(--v-theme-error));
 }
 .ip-suggestions {
+  position: absolute;
   top: calc(100% + 0.5rem);
   left: 0;
+  z-index: 10;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
   cursor: pointer;
+}
+.ip-suggestion {
+  padding: 0.375rem 1rem;
+}
+.ip-suggestion:hover,
+.ip-suggestion.active {
+  background: rgba(var(--v-theme-on-surface), var(--v-hover-opacity));
+}
+.ip-suggestion.active {
+  background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
 }
 </style>

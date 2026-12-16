@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId, useTemplateRef } from 'vue'
 import { useElementSize } from '@vueuse/core'
-import { BPlaceholder } from 'bootstrap-vue-next'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import PlotPlaceholder from './PlotPlaceholder.vue'
 import { i18next } from '@shared/i18n'
@@ -184,21 +183,20 @@ const tooltipStyle = computed(() => {
 
 <template>
   <section
-    class="card card-body time-chart"
+    class="border rounded pa-4 time-chart"
     :aria-labelledby="titleId"
   >
-    <div class="d-flex flex-wrap align-items-center column-gap-2 row-gap-1 mb-2">
+    <div class="d-flex flex-wrap align-center gc-2 gr-1 mb-2">
       <h2
         :id="titleId"
-        class="fs-6 fw-semibold mb-0"
+        class="text-body-large font-weight-semibold mb-0"
       >
         <!-- No title while there is nothing to show at all. -->
         <span
           v-if="!title"
           class="title-placeholder"
-          ><BPlaceholder
-            animation="glow"
-            :width="100"
+          aria-hidden="true"
+          ><v-skeleton-loader type="text"
         /></span>
         <template v-else>{{ title }}</template>
       </h2>
@@ -206,12 +204,11 @@ const tooltipStyle = computed(() => {
     </div>
     <ul
       v-if="series.length > 1"
-      class="list-inline small text-body-secondary mb-1"
+      class="list-none d-flex flex-wrap gc-3 text-body-small text-medium-emphasis mb-1"
     >
       <li
         v-for="line in series"
         :key="line.name"
-        class="list-inline-item"
       >
         <span
           class="line-key"
@@ -240,7 +237,7 @@ const tooltipStyle = computed(() => {
       />
       <p
         v-else-if="state === 'empty'"
-        class="text-body-secondary mb-0"
+        class="text-medium-emphasis mb-0"
       >
         {{ $t('app.charts.no_data') }}
       </p>
@@ -319,20 +316,20 @@ const tooltipStyle = computed(() => {
       </svg>
       <div
         v-if="at !== null"
-        class="tip small border rounded p-2"
+        class="tip text-body-small border rounded pa-2"
         :style="tooltipStyle"
       >
-        <div class="text-body-secondary">{{ dateFormat.format(times[at]) }}</div>
+        <div class="text-medium-emphasis">{{ dateFormat.format(times[at]) }}</div>
         <div
           v-for="line in series"
           :key="line.name"
-          class="text-nowrap"
+          class="text-no-wrap"
         >
           <span
             class="line-key"
             :style="{ background: dataColor(line.slot).color }"
           /><strong>{{ valueText(line, at) }}</strong>
-          <span class="text-body-secondary ms-2">{{ line.name }}</span>
+          <span class="text-medium-emphasis ms-2">{{ line.name }}</span>
         </div>
       </div>
     </div>
@@ -353,18 +350,18 @@ const tooltipStyle = computed(() => {
   width: 12rem;
 }
 .plot:focus-visible {
-  outline: 2px solid var(--bs-primary);
+  outline: 2px solid rgb(var(--v-theme-primary));
 }
 text {
-  fill: var(--bs-secondary-color);
+  fill: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 .grid {
-  stroke: var(--bs-border-color-translucent);
+  stroke: rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .crosshair {
-  stroke: var(--bs-secondary-color);
+  stroke: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .line {
   fill: none;
@@ -374,7 +371,7 @@ text {
   stroke-linecap: round;
 }
 .dot {
-  stroke: var(--bs-body-bg);
+  stroke: rgb(var(--v-theme-surface));
   stroke-width: 2;
 }
 .line-key {
@@ -390,6 +387,6 @@ text {
   top: 0;
   z-index: 1;
   pointer-events: none;
-  background: var(--bs-tertiary-bg);
+  background: rgb(var(--v-theme-surface-light));
 }
 </style>

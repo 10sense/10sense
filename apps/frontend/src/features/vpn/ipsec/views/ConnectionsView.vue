@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
-import { enabledStatus } from '../../enabledStatus'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useIpsecServiceStore } from '../stores/service'
 import { useConnectionsStore } from '../stores/connections'
@@ -40,26 +37,30 @@ onMounted(() => void list.load())
         :caption="$t('vpn.ipsec_connection.caption', { title: $t('vpn.ipsec.title') })"
         :rows="list.rows"
         :row-key="(connection) => connection.id"
+        :row-enabled="(connection) => connection.enabled"
         :to="(connection) => editPath(vpnPaths.ipsecConnections, connection.id)"
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_connection.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_connection.columns.local_addrs') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_connection.columns.remote_addrs') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_connection.columns.version') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_connection.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_connection.columns.local_addrs') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_connection.columns.remote_addrs') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_connection.columns.version') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh
+          <th
             scope="row"
-            class="text-nowrap"
+            class="text-no-wrap"
           >
-            <StatusDot :status="enabledStatus(row.enabled)" />
-            <RowLink :to="to">{{ row.description || row.id }}</RowLink>
-          </BTh>
-          <BTd>{{ row.localAddrs }}</BTd>
-          <BTd>{{ row.remoteAddrs }}</BTd>
-          <BTd>{{ row.version }}</BTd>
+            <RowLink
+              :enabled="row.enabled"
+              :to="to"
+              >{{ row.description || row.id }}</RowLink
+            >
+          </th>
+          <td>{{ row.localAddrs }}</td>
+          <td>{{ row.remoteAddrs }}</td>
+          <td>{{ row.version }}</td>
         </template>
       </ListTable>
       <template #add>

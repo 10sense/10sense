@@ -3,9 +3,9 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { chooseAt, optionLabels } from '@/tests/select'
 import fixture from '@/tests/fixtures/settings/core-firmware-info-plugins.handmade.json'
 import detailsFixture from '@/tests/fixtures/settings/core-firmware-details.json'
 import PluginsView from '../../../views/updates/PluginsView.vue'
@@ -52,16 +52,16 @@ async function open(path: string) {
   setActivePinia(pinia)
   const wrapper = mount(Shell, {
     attachTo: document.body,
-    global: { plugins: [pinia, router, createBootstrap()] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore() }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.offcanvas.detail-drawer')!
-const title = () => drawer().querySelector('.offcanvas-title')?.textContent?.trim()
+const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
 const buttonIn = (root: ParentNode, name: string) =>
-  [...root.querySelectorAll('button, a.btn')].find((b) => b.textContent?.trim() === name) as
+  [...root.querySelectorAll('button, a.v-btn')].find((b) => b.textContent?.trim() === name) as
     | HTMLElement
     | undefined
 const button = (name: string) => buttonIn(drawer(), name)
@@ -72,7 +72,7 @@ const cards = () =>
   [...drawer().querySelectorAll('.settings-card')].map((c) =>
     c.querySelector('h2, legend')?.textContent?.trim()
   )
-const popover = () => document.querySelector('.popover')
+const popover = () => document.querySelector('.confirm-popover')
 const proceed = (label: string) =>
   [...popover()!.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!
 const rows = (wrapper: ReturnType<typeof mount>) =>
@@ -82,7 +82,7 @@ const info = (name: string) =>
     ?.textContent
 
 /** The state badge after the plugin's name and version. */
-const badge = () => drawer().querySelector('.settings-card h2 .badge')?.textContent?.trim()
+const badge = () => drawer().querySelector('.settings-card h2 .v-chip')?.textContent?.trim()
 
 const nothingRuns = { status: 'ready', log: '' }
 const answer = (infoAnswer: unknown) => (path: string) =>
@@ -101,7 +101,7 @@ describe('plugins tab', () => {
     // The column names are for screen readers only.
     const headers = wrapper.findAll('main th[scope=col]')
     expect(headers.map((th) => th.text())).toEqual(['Name', 'Description', 'Version'])
-    expect(headers.every((th) => th.classes('visually-hidden'))).toBe(true)
+    expect(headers.every((th) => th.classes('d-sr-only'))).toBe(true)
     expect(rows(wrapper).map(([name, , version]) => [name, version])).toEqual([
       ['os-frr', 'N/A'],
       ['os-restored', '1.1'],
@@ -118,7 +118,7 @@ describe('plugins tab', () => {
       .findAll('main tbody th')
       .map((th) => [
         th.find('[role=img]').exists() ? th.get('[role=img]').attributes('aria-label') : null,
-        th.classes('fw-normal'),
+        th.classes('font-weight-regular'),
       ])
     expect(marked).toEqual([
       [null, true],
@@ -186,12 +186,10 @@ describe('plugins tab', () => {
 
 describe('plugin filter bar', () => {
   /** The options of a select of the bar, as it lists them. */
-  const options = (wrapper: ReturnType<typeof mount>, id: string) =>
-    wrapper.findAll(`#listbox-${id} li[role=option] .multiselect__option`)
   const labels = (wrapper: ReturnType<typeof mount>, id: string) =>
-    options(wrapper, id).map((o) => o.text())
+    optionLabels(wrapper.get(`#${id}`).element)
   const choose = (wrapper: ReturnType<typeof mount>, id: string, index: number) =>
-    options(wrapper, id)[index]!.trigger('click')
+    chooseAt(wrapper.get(`#${id}`).element, index)
   const names = (wrapper: ReturnType<typeof mount>) => rows(wrapper).map(([name]) => name)
 
   it('has the search first, then the tier and whether a plugin is installed, with counts', async () => {
@@ -260,7 +258,7 @@ describe('plugin filter bar', () => {
 describe('conflicts', () => {
   it('tells about the conflicts, and offers the resolver and the reset', async () => {
     await open(LIST)
-    const notice = document.querySelector('main .alert-warning')!
+    const notice = document.querySelector('main .v-alert.text-warning')!
     expect(notice.textContent).toContain(
       'Some plugins are configured but not installed, or installed but not configured.'
     )
@@ -286,7 +284,7 @@ describe('conflicts', () => {
       answer({ ...fixture, plugin: fixture.plugin.filter(({ name }) => name === 'os-wireguard') })
     )
     await open(LIST)
-    expect(document.querySelector('main .alert-warning')).toBeNull()
+    expect(document.querySelector('main .v-alert.text-warning')).toBeNull()
   })
 
   it('runs the resolver only after a confirmation', async () => {
@@ -318,7 +316,7 @@ describe('conflicts', () => {
     const start = vi.spyOn(job, 'start')
     job.status = 'running'
     await flushPromises()
-    expect(document.querySelector('main .alert-info')?.textContent).toContain(
+    expect(document.querySelector('main .v-alert.text-info')?.textContent).toContain(
       'Plugin actions are disabled while a firmware job is running.'
     )
     for (const name of ['Run the automatic resolver', 'Reset all local conflicts']) {
@@ -341,12 +339,14 @@ describe('conflicts', () => {
     reset.click()
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Reset').click()
-    await vi.waitFor(() => expect(reset.querySelector('.spinner-border')).not.toBeNull())
-    expect(mainButton('Run the automatic resolver')!.querySelector('.spinner-border')).toBeNull()
+    await vi.waitFor(() => expect(reset.querySelector('[role=progressbar]')).not.toBeNull())
+    expect(
+      mainButton('Run the automatic resolver')!.querySelector('.v-progress-circular')
+    ).toBeNull()
     expect(mainButton('Run the automatic resolver')!.hasAttribute('disabled')).toBe(true)
     job.status = 'done'
     await flushPromises()
-    expect(reset.querySelector('.spinner-border')).toBeNull()
+    expect(reset.querySelector('[role=progressbar]')).toBeNull()
     expect(reset.hasAttribute('disabled')).toBe(false)
   })
 
@@ -357,7 +357,9 @@ describe('conflicts', () => {
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Reset').click()
     await flushPromises()
-    expect(mainButton('Reset all local conflicts')!.querySelector('.spinner-border')).toBeNull()
+    expect(
+      mainButton('Reset all local conflicts')!.querySelector('.v-progress-circular')
+    ).toBeNull()
   })
 
   it('does not call the list a conflict-free one before the firewall answered', async () => {
@@ -366,7 +368,7 @@ describe('conflicts', () => {
       path === '/core/firmware/info' ? list.promise : Promise.resolve(nothingRuns)
     )
     await open(LIST)
-    expect(document.querySelector('main .alert')).toBeNull()
+    expect(document.querySelector('main .v-alert')).toBeNull()
     expect(document.querySelector('main')?.textContent).not.toContain('No plugins were found.')
   })
 })
@@ -380,14 +382,14 @@ describe('no update check yet', () => {
   it('says so when no repository offers a plugin, and offers the check', async () => {
     vi.mocked(getJson).mockImplementation(answer(none))
     await open(LIST)
-    const notice = document.querySelector('main .alert-secondary')!
+    const notice = document.querySelector('main .v-alert:not([class*=text-])')!
     expect(notice.textContent).toContain('Check for updates to view available plugins.')
     expect(buttonIn(notice, 'Check for updates')).toBeDefined()
   })
 
   it('does not say it when a repository offers one', async () => {
     await open(LIST)
-    expect(document.querySelector('main .alert-secondary')).toBeNull()
+    expect(document.querySelector('main .v-alert:not([class*=text-])')).toBeNull()
   })
 
   it('does not start a check by itself, only on the button', async () => {
@@ -418,7 +420,7 @@ describe('no update check yet', () => {
     vi.mocked(getJson).mockImplementation(answer({ ...fixture, plugin: [] }))
     const { wrapper } = await open(LIST)
     expect(wrapper.get('main').text()).toContain('No plugins were found.')
-    expect(document.querySelector('main .alert-secondary')).not.toBeNull()
+    expect(document.querySelector('main .v-alert:not([class*=text-])')).not.toBeNull()
   })
 })
 
@@ -443,8 +445,10 @@ describe('plugin drawer', () => {
     expect(details()?.textContent?.trim()).toBe(detailsFixture.details.trim())
     expect(drawer().querySelector('pre')).toBeNull()
     expect(button('Install plugin')).toBeUndefined()
-    expect(drawer().querySelector('.border-top')?.textContent?.trim()).toBe('Close')
-    expect(button('Uninstall')?.classList).toContain('btn-outline-danger')
+    expect(drawer().querySelector('.border-t')?.textContent?.trim()).toBe('Close')
+    expect([...button('Uninstall')!.classList]).toEqual(
+      expect.arrayContaining(['v-btn--variant-outlined', 'text-error'])
+    )
     expect(drawer().querySelectorAll('.settings-card')).toHaveLength(1)
   })
 
@@ -453,7 +457,6 @@ describe('plugin drawer', () => {
     expect(cards()).toEqual(['os-acme-client 4.10 Not installed'])
     expect(badge()).toBe('Not installed')
     expect(button('Uninstall')).toBeUndefined()
-    expect(drawer().querySelector('.settings-card.border-danger')).toBeNull()
   })
 
   it.each([
@@ -658,7 +661,7 @@ describe('plugin drawer', () => {
     const start = vi.spyOn(job, 'start')
     job.status = 'running'
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     expect(button('Uninstall')!.hasAttribute('disabled')).toBe(true)
     button('Uninstall')!.click()
     await flushPromises()
@@ -675,7 +678,7 @@ describe('plugin drawer', () => {
     )
     void useFirmwareInfoStore().reload()
     await flushPromises()
-    expect(drawer().querySelector('.alert')).toBeNull()
+    expect(drawer().querySelector('.v-alert')).toBeNull()
     button('Uninstall')!.click()
     await flushPromises()
     expect(start).not.toHaveBeenCalled()
@@ -695,9 +698,9 @@ describe('plugin drawer', () => {
     await vi.waitFor(() => expect(popover()).not.toBeNull())
     proceed('Proceed').click()
     await vi.waitFor(() => expect(uninstall.hasAttribute('disabled')).toBe(true))
-    // At work like the package buttons: a spinner and "Working…".
-    expect(uninstall.querySelector('.spinner-border')).not.toBeNull()
-    expect(uninstall.textContent).toContain('Working…')
+    // At work like the package buttons: busy, with a spinner.
+    expect(uninstall.querySelector('[role=progressbar]')).not.toBeNull()
+    expect(uninstall.getAttribute('aria-busy')).toBe('true')
     // `done` is not success: the card changes only when the list says so.
     job.status = 'done'
     await flushPromises()
@@ -775,10 +778,10 @@ describe('plugin drawer', () => {
     const install = button('Install plugin')!
     install.click()
     await flushPromises()
-    expect(install.querySelector('.spinner-border')).not.toBeNull()
-    expect(install.textContent).toContain('Installing…')
+    expect(install.querySelector('[role=progressbar]')).not.toBeNull()
+    expect(install.getAttribute('aria-busy')).toBe('true')
     await router.push(`${LIST}/edit/os-sample-vendor`)
     await flushPromises()
-    expect(button('Install plugin')!.querySelector('.spinner-border')).toBeNull()
+    expect(button('Install plugin')!.querySelector('.v-progress-circular')).toBeNull()
   })
 })

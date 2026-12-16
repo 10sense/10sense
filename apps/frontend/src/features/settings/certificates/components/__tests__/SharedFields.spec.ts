@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import KeyFields from '../KeyFields.vue'
 import SigningFields from '../SigningFields.vue'
 import SubjectInfo from '../SubjectInfo.vue'
@@ -45,7 +44,6 @@ describe('SubjectInfo', () => {
     mount(SubjectInfo, {
       props: { textBase: base, subject, extra: [['Alternative names', 'web.example.org']] },
       attachTo: document.body,
-      global: { plugins: [createBootstrap()] },
     })
     expect(document.querySelector('h2, legend')?.textContent?.trim()).toBe('Subject')
     expect(info()).toEqual([

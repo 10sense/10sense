@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BFormCheckbox, BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -38,34 +37,33 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.intrusion_detection.user_rules.columns.enabled') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.intrusion_detection.user_rules.columns.description')
-          }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.user_rules.columns.action') }}</BTh>
-          <BTh scope="col">{{ $t('services.intrusion_detection.user_rules.columns.source') }}</BTh>
-          <BTh scope="col">{{
-            $t('services.intrusion_detection.user_rules.columns.destination')
-          }}</BTh>
+          <th scope="col">{{ $t('services.intrusion_detection.user_rules.columns.enabled') }}</th>
+          <th scope="col">
+            {{ $t('services.intrusion_detection.user_rules.columns.description') }}
+          </th>
+          <th scope="col">{{ $t('services.intrusion_detection.user_rules.columns.action') }}</th>
+          <th scope="col">{{ $t('services.intrusion_detection.user_rules.columns.source') }}</th>
+          <th scope="col">
+            {{ $t('services.intrusion_detection.user_rules.columns.destination') }}
+          </th>
         </template>
         <template #row="{ row, to }">
-          <BTd>
-            <BFormCheckbox
+          <td>
+            <v-switch
               :model-value="row.enabled"
-              switch
               :disabled="toggle.busy"
               :aria-label="
                 $t('services.intrusion_detection.user_rules.toggle', { name: row.description })
               "
               @update:model-value="toggle.run(row.id, $event === true, row.description)"
             />
-          </BTd>
-          <BTh scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>{{ row.action }}</BTd>
-          <BTd>{{ row.source || $t('services.intrusion_detection.user_rules.any') }}</BTd>
-          <BTd>{{ row.destination || $t('services.intrusion_detection.user_rules.any') }}</BTd>
+          </td>
+          <th scope="row">
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
+          </th>
+          <td>{{ row.action }}</td>
+          <td>{{ row.source || $t('services.intrusion_detection.user_rules.any') }}</td>
+          <td>{{ row.destination || $t('services.intrusion_detection.user_rules.any') }}</td>
         </template>
       </ListTable>
       <template #add>

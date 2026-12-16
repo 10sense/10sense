@@ -26,14 +26,14 @@ describe('the interface colours', () => {
         return () => h(InterfaceBadge, { name: 'WAN' })
       })
     )
-    expect(wrapper.get('.badge').attributes('style')).toContain('--data-2')
+    expect(wrapper.get('.interface-badge').attributes('style')).toContain('--data-2')
     names.value = ['WAN']
     await nextTick()
-    expect(wrapper.get('.badge').attributes('style')).toContain('--data-1')
+    expect(wrapper.get('.interface-badge').attributes('style')).toContain('--data-1')
   })
 
   it('leave a badge grey when there are none', () => {
-    const badge = mount(InterfaceBadge, { props: { name: 'LAN' } }).get('.badge')
-    expect(badge.classes()).toContain('text-bg-secondary')
+    const badge = mount(InterfaceBadge, { props: { name: 'LAN' } }).get('.interface-badge')
+    expect(badge.classes()).toContain('bg-surface-variant')
   })
 })

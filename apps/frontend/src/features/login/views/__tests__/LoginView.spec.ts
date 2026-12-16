@@ -35,9 +35,9 @@ describe('LoginView', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    // BAlert becomes its own live region (role="alert") once its transition has shown it.
+    // The alert is rendered when there is an error, as its own live region (role="alert").
     await vi.waitFor(() =>
-      expect(wrapper.get('.alert[role="alert"]').text()).toBe('Wrong username or password.')
+      expect(wrapper.get('.v-alert[role="alert"]').text()).toBe('Wrong username or password.')
     )
     expect(wrapper.get('#password').attributes('aria-invalid')).toBe('true')
     expect((wrapper.get('#password').element as HTMLInputElement).value).toBe('')

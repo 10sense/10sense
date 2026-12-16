@@ -2,20 +2,8 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
-import {
-  BButton,
-  BDropdown,
-  BDropdownDivider,
-  BDropdownItem,
-  BDropdownItemButton,
-} from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import {
-  faCircleHalfStroke,
-  faKey,
-  faRightFromBracket,
-  faUser,
-} from '@fortawesome/free-solid-svg-icons'
+import { useDefaults } from 'vuetify'
+import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
@@ -25,6 +13,9 @@ import AppLogo from './AppLogo.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
 import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
+
+// Its buttons are compact (plugins/vuetify.ts).
+useDefaults()
 
 const route = useRoute()
 const shell = useShellStore()
@@ -47,78 +38,75 @@ async function logout() {
 </script>
 
 <template>
-  <header class="shell-top d-flex align-items-stretch border-bottom">
-    <div class="d-flex align-items-center px-3 border-end fw-semibold shell-name">
+  <header class="shell-top d-flex align-stretch border-b">
+    <div class="d-flex align-center px-3 border-e font-weight-semibold shell-name">
       <AppLogo class="shell-logo" />
     </div>
     <div
       v-if="section"
-      class="d-flex align-items-center gap-2 px-3 border-end shell-section-tab"
+      class="d-none d-md-flex align-center ga-2 px-3 border-e shell-section-tab"
     >
-      <FontAwesomeIcon
+      <v-icon
         :icon="section.icon"
         aria-hidden="true"
       />
       <span>{{ $t(sectionKey(section.id, 'label')) }}</span>
     </div>
-    <div class="flex-grow-1 d-flex justify-content-center">
+    <div class="flex-grow-1 d-flex justify-center">
       <TopBarInstanceMenu v-if="multiMode" />
       <TopBarIdentity v-else />
     </div>
-    <div class="d-flex align-items-center gap-2 px-3">
+    <div class="d-flex align-center ga-2 px-3">
       <SystemStatusMenu />
-      <BButton
+      <v-btn
         class="border-0"
-        variant="outline-secondary"
-        size="sm"
+        variant="outlined"
+        size="small"
         :aria-pressed="dark"
         :aria-label="$t('app.top_bar.dark_theme')"
         :title="$t('app.top_bar.dark_theme')"
         @click="shell.toggleTheme()"
-      >
-        <FontAwesomeIcon
-          :icon="faCircleHalfStroke"
-          aria-hidden="true"
-        />
-      </BButton>
+        :icon="mdiCircleHalfFull"
+      />
       <!-- Multi-admin has no firewall session, so there is no user. -->
-      <BDropdown
+      <v-menu
         v-if="!multiMode"
-        size="sm"
-        variant="outline-secondary"
-        toggle-class="border-0"
-        end
-        no-caret
-        :toggle-text="$t('app.top_bar.user_menu')"
+        location="bottom end"
       >
-        <template #button-content>
-          <FontAwesomeIcon
-            :icon="faUser"
-            aria-hidden="true"
+        <template #activator="{ props: activator }">
+          <v-btn
+            v-bind="activator"
+            variant="text"
+            size="small"
+            :icon="mdiAccount"
+            :aria-label="$t('app.top_bar.user_menu')"
           />
-          <span class="visually-hidden">{{ $t('app.top_bar.user_menu') }}</span>
         </template>
-        <BDropdownItemButton disabled>{{ username }}</BDropdownItemButton>
-        <BDropdownDivider />
-        <BDropdownItem to="/password">
-          <FontAwesomeIcon
-            :icon="faKey"
-            class="me-2"
-            fixed-width
-            aria-hidden="true"
+        <v-list
+          role="menu"
+          :aria-label="$t('app.top_bar.user_menu')"
+        >
+          <v-list-item
+            role="menuitem"
+            disabled
+            aria-disabled="true"
+            :title="username"
           />
-          {{ $t('app.top_bar.password') }}
-        </BDropdownItem>
-        <BDropdownItemButton @click="logout">
-          <FontAwesomeIcon
-            :icon="faRightFromBracket"
-            class="me-2"
-            fixed-width
-            aria-hidden="true"
+          <v-divider />
+          <v-list-item
+            role="menuitem"
+            to="/password"
+            :prepend-icon="mdiKey"
+            :title="$t('app.top_bar.password')"
           />
-          {{ $t('app.top_bar.logout') }}
-        </BDropdownItemButton>
-      </BDropdown>
+          <v-list-item
+            role="menuitem"
+            :prepend-icon="mdiLogout"
+            :title="$t('app.top_bar.logout')"
+            @click="logout"
+          />
+        </v-list>
+      </v-menu>
     </div>
   </header>
 </template>
@@ -126,7 +114,7 @@ async function logout() {
 <style scoped>
 .shell-top {
   height: var(--shell-top-h);
-  background: var(--bs-tertiary-bg);
+  background: rgb(var(--v-theme-surface-light));
 }
 .shell-name {
   min-width: 10rem;
@@ -136,7 +124,7 @@ async function logout() {
   width: auto;
 }
 .shell-section-tab {
-  color: var(--bs-primary);
-  background: var(--bs-body-bg);
+  color: rgb(var(--v-theme-primary));
+  background: rgb(var(--v-theme-surface));
 }
 </style>

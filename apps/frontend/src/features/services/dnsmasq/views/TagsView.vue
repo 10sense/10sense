@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
@@ -42,7 +41,7 @@ const rows = computed(() =>
         <TableToolbar>
           <label
             for="dnsmasq-tags-tags"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('services.dnsmasq.filter.label') }}</label
           >
           <TagFilter
@@ -60,12 +59,12 @@ const rows = computed(() =>
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dnsmasq.tags.columns.tag') }}</BTh>
+          <th scope="col">{{ $t('services.dnsmasq.tags.columns.tag') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.tag }}</RowLink>
-          </BTh>
+          </th>
         </template>
         <template #empty>
           <EmptyState :text="$t('services.common.no_matches')" />

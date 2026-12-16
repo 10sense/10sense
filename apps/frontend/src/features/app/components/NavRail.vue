@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { sectionForPath, sections } from '../sections'
-import NavRailItem from './NavRailItem.vue'
+import { useDefaults } from 'vuetify'
+import { sectionForPath, sectionKey, sections } from '../sections'
+
+/**
+ * Tier 0: the sections, as a Material 3 navigation rail (Vuetify's "Navigation
+ * rail" example): a rail drawer of navigation buttons, the second group at its foot.
+ * It stays at every width. Its look is the `NavRail` defaults.
+ */
+useDefaults()
 
 const route = useRoute()
 const activeId = computed(() => sectionForPath(route.path)?.id)
@@ -11,35 +18,29 @@ const bottom = sections.filter((s) => s.position === 'bottom')
 </script>
 
 <template>
-  <nav
-    class="nav-rail d-flex flex-column border-end py-2"
+  <v-navigation-drawer
+    tag="nav"
     :aria-label="$t('app.nav.label')"
   >
-    <ul class="list-unstyled d-flex flex-column align-items-center gap-1 mb-0">
-      <NavRailItem
-        v-for="section in top"
-        :key="section.id"
-        :section="section"
-        :active="section.id === activeId"
-      />
-    </ul>
-    <ul
-      class="list-unstyled d-flex flex-column align-items-center gap-1 mb-0 mt-auto pt-2 border-top"
-    >
-      <NavRailItem
+    <v-navigation-btn
+      v-for="section in top"
+      :key="section.id"
+      :to="`/${section.id}`"
+      :active="section.id === activeId"
+      :aria-current="section.id === activeId ? 'page' : null"
+      :icon="section.icon"
+      :text="$t(sectionKey(section.id, 'label'))"
+    />
+    <template #append>
+      <v-navigation-btn
         v-for="section in bottom"
         :key="section.id"
-        :section="section"
+        :to="`/${section.id}`"
         :active="section.id === activeId"
+        :aria-current="section.id === activeId ? 'page' : null"
+        :icon="section.icon"
+        :text="$t(sectionKey(section.id, 'label'))"
       />
-    </ul>
-  </nav>
+    </template>
+  </v-navigation-drawer>
 </template>
-
-<style scoped>
-.nav-rail {
-  width: var(--shell-rail-w);
-  flex-shrink: 0;
-  background: var(--bs-tertiary-bg);
-}
-</style>

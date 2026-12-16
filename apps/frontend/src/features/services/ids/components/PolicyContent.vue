@@ -36,23 +36,23 @@ function choose(property: string, values: string[]) {
   <section aria-labelledby="ids-policy-content-heading">
     <h3
       id="ids-policy-content-heading"
-      class="fs-6 fw-semibold border-top pt-3 mt-2 mb-1"
+      class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-1"
     >
       {{ $t('services.intrusion_detection.policies.fields.content.label') }}
     </h3>
-    <p class="small text-body-secondary">
+    <p class="text-body-small text-medium-emphasis">
       {{ $t('services.intrusion_detection.policies.fields.content.help') }}
     </p>
     <p
       v-if="error"
-      class="small text-danger-emphasis"
+      class="text-body-small text-error"
       role="alert"
     >
       {{ error }}
     </p>
     <p
       v-if="groups.length === 0"
-      class="small text-body-secondary"
+      class="text-body-small text-medium-emphasis"
     >
       {{ $t('services.intrusion_detection.policies.no_metadata') }}
     </p>

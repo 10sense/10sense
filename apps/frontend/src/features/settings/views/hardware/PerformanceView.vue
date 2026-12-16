@@ -21,7 +21,7 @@ const text = useFieldText('settings.hardware.performance')
     id-prefix="hardware"
     :field-label="text.label"
   >
-    <template #default="{ form, options, errors }">
+    <template #default="{ form, options }">
       <SettingsCard :title="$t('settings.hardware.performance.sections.cryptography')">
         <MultiSelectField
           id="hardware-crypto_hardware"
@@ -29,7 +29,7 @@ const text = useFieldText('settings.hardware.performance')
           :options="options.crypto_hardware"
           :label="text.label('crypto_hardware')"
           :help="text.help('crypto_hardware')"
-          :error="errors.crypto_hardware"
+          name="crypto_hardware"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.hardware.performance.sections.thermal_sensors')">
@@ -39,7 +39,7 @@ const text = useFieldText('settings.hardware.performance')
           :options="options.thermal_hardware"
           :label="text.label('thermal_hardware')"
           :help="text.help('thermal_hardware')"
-          :error="errors.thermal_hardware"
+          name="thermal_hardware"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.hardware.performance.sections.power_savings')">
@@ -48,21 +48,21 @@ const text = useFieldText('settings.hardware.performance')
           v-model="form.powerd_enable"
           :label="text.label('powerd_enable')"
           :help="text.help('powerd_enable')"
-          :error="errors.powerd_enable"
+          name="powerd_enable"
         />
         <SelectField
           id="hardware-powerd_ac_mode"
           v-model="form.powerd_ac_mode"
           :options="options.powerd_ac_mode"
           :label="text.label('powerd_ac_mode')"
-          :error="errors.powerd_ac_mode"
+          name="powerd_ac_mode"
         />
         <SelectField
           id="hardware-powerd_battery_mode"
           v-model="form.powerd_battery_mode"
           :options="options.powerd_battery_mode"
           :label="text.label('powerd_battery_mode')"
-          :error="errors.powerd_battery_mode"
+          name="powerd_battery_mode"
         />
       </SettingsCard>
       <SettingsCard :title="$t('settings.hardware.performance.sections.system_sounds')">
@@ -71,7 +71,7 @@ const text = useFieldText('settings.hardware.performance')
           v-model="form.disablebeep"
           :label="text.label('disablebeep')"
           :help="text.help('disablebeep')"
-          :error="errors.disablebeep"
+          name="disablebeep"
         />
       </SettingsCard>
     </template>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -39,16 +38,16 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('interfaces.tunnels.vxlan.columns.device') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.tunnels.vxlan.columns.vni') }}</BTh>
-          <BTh scope="col">{{ $t('interfaces.tunnels.vxlan.columns.source_address') }}</BTh>
+          <th scope="col">{{ $t('interfaces.tunnels.vxlan.columns.device') }}</th>
+          <th scope="col">{{ $t('interfaces.tunnels.vxlan.columns.vni') }}</th>
+          <th scope="col">{{ $t('interfaces.tunnels.vxlan.columns.source_address') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </BTh>
-          <BTd class="text-break">{{ row.vni }}</BTd>
-          <BTd class="text-break">{{ row.sourceAddress }}</BTd>
+          </th>
+          <td class="text-break">{{ row.vni }}</td>
+          <td class="text-break">{{ row.sourceAddress }}</td>
         </template>
       </ListTable>
       <template #add>

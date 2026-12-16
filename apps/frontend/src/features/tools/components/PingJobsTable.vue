@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { msg } from '@shared/i18n/message'
@@ -48,51 +47,51 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'is-faded')
     :empty-text="failed ? undefined : $t('tools.ping.jobs.empty')"
   >
     <template #header>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.host') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.source') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.sent') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.received') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.loss') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.min') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.avg') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.max') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.stddev') }}</BTh>
-      <BTh scope="col">{{ $t('tools.ping.jobs.columns.actions') }}</BTh>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.host') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.source') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.sent') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.received') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.loss') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.min') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.avg') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.max') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.stddev') }}</th>
+      <th scope="col">{{ $t('tools.ping.jobs.columns.actions') }}</th>
     </template>
     <template #row="{ row }">
-      <BTh
+      <th
         scope="row"
-        class="text-nowrap"
+        class="text-no-wrap"
       >
         <StatusDot :status="health(row)" />{{ row.hostname }}
         <div
           v-if="row.description"
-          class="small fw-normal"
-          :class="{ 'text-body-secondary': row.running }"
+          class="text-body-small font-weight-regular"
+          :class="{ 'text-medium-emphasis': row.running }"
         >
           {{ row.description }}
         </div>
         <div
           v-if="row.lastError || unanswered(row)"
-          class="small fw-normal text-wrap"
-          :class="{ 'text-danger': row.running }"
+          class="text-body-small font-weight-regular text-wrap"
+          :class="{ 'text-error': row.running }"
         >
           {{ row.lastError || $t('tools.ping.jobs.no_reply') }}
         </div>
-      </BTh>
-      <BTd>{{ row.source }}</BTd>
-      <BTd>{{ row.sent }}</BTd>
-      <BTd>{{ row.received }}</BTd>
-      <BTd>{{ row.loss }}</BTd>
-      <BTd>{{ row.min }}</BTd>
-      <BTd>{{ row.avg }}</BTd>
-      <BTd>{{ row.max }}</BTd>
-      <BTd>{{ row.stddev }}</BTd>
-      <BTd class="text-nowrap">
-        <BButton
-          variant="link"
-          size="sm"
-          class="p-0 me-3"
+      </th>
+      <td>{{ row.source }}</td>
+      <td>{{ row.sent }}</td>
+      <td>{{ row.received }}</td>
+      <td>{{ row.loss }}</td>
+      <td>{{ row.min }}</td>
+      <td>{{ row.avg }}</td>
+      <td>{{ row.max }}</td>
+      <td>{{ row.stddev }}</td>
+      <td class="text-no-wrap">
+        <v-btn
+          variant="text"
+          size="small"
+          class="pa-0 me-3"
           :aria-label="
             row.running
               ? $t('tools.ping.jobs.stop_label', { host: row.hostname })
@@ -102,18 +101,18 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'is-faded')
           @click="row.running ? emit('stop', row.id) : emit('start', row.id)"
         >
           {{ row.running ? $t('tools.ping.jobs.stop') : $t('tools.ping.jobs.start') }}
-        </BButton>
-        <BButton
-          variant="link"
-          size="sm"
-          class="p-0 text-danger"
+        </v-btn>
+        <v-btn
+          variant="text"
+          size="small"
+          class="pa-0 text-error"
           :aria-label="$t('tools.ping.jobs.remove_label', { host: row.hostname })"
           :disabled="busyIds.includes(row.id)"
           @click="emit('remove', row.id)"
         >
           {{ $t('common.remove') }}
-        </BButton>
-      </BTd>
+        </v-btn>
+      </td>
     </template>
   </ListTable>
 </template>

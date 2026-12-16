@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { useMessage } from '@/lib/useMessage'
 import VpnPage from '../../components/VpnPage.vue'
 import { useIpsecLeasesStore, type IpsecLease } from '../stores/ipsecLeases'
@@ -44,22 +42,20 @@ const rows = computed(() =>
 
 const columns = computed((): DataColumn<IpsecLease>[] => [
   {
-    id: 'address',
-    label: t('vpn.status.ipsec_leases.fields.address'),
-    value: (row) => row.address,
-    fixed: true,
+    key: 'address',
+    title: t('vpn.status.ipsec_leases.fields.address'),
+    rowHeader: true,
+    cellProps: { class: 'text-mono font-weight-regular text-no-wrap' },
   },
-  { id: 'pool', label: t('vpn.status.ipsec_leases.fields.pool'), value: (row) => row.pool },
-  { id: 'user', label: t('vpn.status.ipsec_leases.fields.user'), value: (row) => row.user },
+  { key: 'pool', title: t('vpn.status.ipsec_leases.fields.pool') },
+  { key: 'user', title: t('vpn.status.ipsec_leases.fields.user') },
   {
-    id: 'status',
-    label: t('vpn.status.ipsec_leases.fields.status'),
+    key: 'status',
+    title: t('vpn.status.ipsec_leases.fields.status'),
     value: (row) => render(row.status.label),
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
-
-const filtered = computed(() => search.value !== '' || pool.value !== '')
+const table = useColumns(columns)
 </script>
 
 <template>
@@ -80,7 +76,7 @@ const filtered = computed(() => search.value !== '' || pool.value !== '')
           <SearchField v-model="search" />
           <label
             for="vpn-status-ipsec-leases-pool"
-            class="visually-hidden"
+            class="d-sr-only"
             >{{ $t('vpn.status.ipsec_leases.filter.label') }}</label
           >
           <OptionSelect
@@ -92,28 +88,18 @@ const filtered = computed(() => search.value !== '' || pool.value !== '')
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('vpn.status.ipsec_leases.caption', { title: $t('vpn.status.title') })"
         :loading="list.loading"
       >
-        <template #cell="{ id, row }">
-          <BTh
-            v-if="id === 'address'"
-            scope="row"
-            class="font-monospace fw-normal text-nowrap"
-          >
-            <StatusDot :status="row.status" />
-            {{ row.address }}
-          </BTh>
-          <BTd v-else-if="id === 'pool'">{{ row.pool }}</BTd>
-          <BTd v-else-if="id === 'user'">{{ row.user }}</BTd>
-          <BTd v-else>{{ render(row.status.label) }}</BTd>
+        <template #item.address="{ item: row }">
+          <StatusDot :status="row.status" />
+          {{ row.address }}
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('vpn.status.no_matches')"
-          />
+        <template #item.status="{ item: row }">
+          {{ render(row.status.label) }}
         </template>
       </DataTable>
     </TableContainer>

@@ -1,19 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import DataTable from '@/features/app/components/table/DataTable.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import type { RowStatus } from '@/features/app/components/table/status'
-import { useDataTable, type DataColumn } from '@/features/app/components/table/useDataTable'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
 import { msg } from '@shared/i18n/message'
 import ServicePage from '../../components/ServicePage.vue'
@@ -61,50 +59,43 @@ const expiry = (lease: Lease) =>
 
 const columns = computed((): DataColumn<Lease>[] => [
   {
-    id: 'ip',
-    label: t('services.dnsmasq.leases.columns.ip'),
-    value: (row) => row.ip,
-    fixed: true,
+    key: 'ip',
+    title: t('services.dnsmasq.leases.columns.ip'),
+    rowHeader: true,
   },
   {
-    id: 'hostname',
-    label: t('services.dnsmasq.leases.columns.hostname'),
-    value: (row) => row.hostname,
+    key: 'hostname',
+    title: t('services.dnsmasq.leases.columns.hostname'),
   },
   {
-    id: 'interface',
-    label: t('services.dnsmasq.leases.columns.interface'),
-    value: (row) => row.interface,
+    key: 'interface',
+    title: t('services.dnsmasq.leases.columns.interface'),
   },
-  { id: 'type', label: t('services.dnsmasq.leases.columns.type'), value: typeText },
+  { key: 'type', title: t('services.dnsmasq.leases.columns.type'), value: typeText },
   {
-    id: 'expires',
-    label: t('services.dnsmasq.leases.columns.expires'),
+    key: 'expires',
+    title: t('services.dnsmasq.leases.columns.expires'),
     // Leases that never run out sort last.
     value: (row) => row.expires || Number.MAX_SAFE_INTEGER,
   },
   {
-    id: 'mac',
-    label: t('services.dnsmasq.leases.columns.mac'),
-    value: (row) => row.mac,
+    key: 'mac',
+    title: t('services.dnsmasq.leases.columns.mac'),
     hidden: true,
   },
   {
-    id: 'iaid',
-    label: t('services.dnsmasq.leases.columns.iaid'),
-    value: (row) => row.iaid,
+    key: 'iaid',
+    title: t('services.dnsmasq.leases.columns.iaid'),
     hidden: true,
   },
   {
-    id: 'duid',
-    label: t('services.dnsmasq.leases.columns.duid'),
+    key: 'duid',
+    title: t('services.dnsmasq.leases.columns.duid'),
     value: (row) => row.clientId,
     hidden: true,
   },
 ])
-const table = useDataTable({ rows, columns, rowKey: (row) => row.id })
-
-const filtered = computed(() => search.value !== '' || picked.value.length > 0)
+const table = useColumns(columns)
 </script>
 
 <template>
@@ -135,37 +126,28 @@ const filtered = computed(() => search.value !== '' || picked.value.length > 0)
         </TableToolbar>
       </template>
       <DataTable
-        :table="table"
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
         :caption="$t('services.dnsmasq.leases.caption')"
         :to="(row) => editPath(servicesPaths.dnsmasqLeases, row.id)"
         :loading="list.loading"
       >
-        <template #cell="{ id, row, to }">
-          <BTh
-            v-if="id === 'ip'"
-            scope="row"
-          >
-            <StatusDot :status="status(row)" />
-            <RowLink :to="to">{{ row.ip }}</RowLink>
-          </BTh>
-          <BTd v-else-if="id === 'hostname'">{{ row.hostname }}</BTd>
-          <BTd v-else-if="id === 'interface'">
-            <InterfaceBadge
-              v-if="row.interface"
-              :name="row.interface"
-            />
-          </BTd>
-          <BTd v-else-if="id === 'type'">{{ typeText(row) }}</BTd>
-          <BTd v-else-if="id === 'expires'">{{ expiry(row) }}</BTd>
-          <BTd v-else-if="id === 'mac'">{{ row.mac }}</BTd>
-          <BTd v-else-if="id === 'iaid'">{{ row.iaid }}</BTd>
-          <BTd v-else>{{ row.clientId }}</BTd>
+        <template #item.ip="{ item: row, to }">
+          <StatusDot :status="status(row)" />
+          <RowLink :to="to">{{ row.ip }}</RowLink>
         </template>
-        <template #empty>
-          <EmptyState
-            v-if="filtered"
-            :text="$t('services.common.no_matches')"
+        <template #item.interface="{ item: row }">
+          <InterfaceBadge
+            v-if="row.interface"
+            :name="row.interface"
           />
+        </template>
+        <template #item.type="{ item: row }">
+          {{ typeText(row) }}
+        </template>
+        <template #item.expires="{ item: row }">
+          {{ expiry(row) }}
         </template>
       </DataTable>
     </TableContainer>

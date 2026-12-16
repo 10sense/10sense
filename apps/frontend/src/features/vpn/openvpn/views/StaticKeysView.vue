@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -34,14 +33,14 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.openvpn_static_key.columns.description') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.openvpn_static_key.columns.mode') }}</BTh>
+          <th scope="col">{{ $t('vpn.openvpn_static_key.columns.description') }}</th>
+          <th scope="col">{{ $t('vpn.openvpn_static_key.columns.mode') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
-            <RowLink :to="to">{{ row.description }}</RowLink>
-          </BTh>
-          <BTd>{{ row.mode }}</BTd>
+          <th scope="row">
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
+          </th>
+          <td>{{ row.mode }}</td>
         </template>
       </ListTable>
       <template #add>

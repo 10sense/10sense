@@ -1,9 +1,7 @@
 import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue'
 import type { FieldMessages } from '@/store/slices/editor'
 import { useMessage } from '@/lib/useMessage'
-
-const isSame = (a: unknown, b: unknown) =>
-  Array.isArray(a) && Array.isArray(b) ? a.join('\n') === b.join('\n') : a === b
+import { isSame } from './isSame'
 
 const isEmpty = (value: unknown) =>
   value === undefined || value === '' || (Array.isArray(value) && value.length === 0)

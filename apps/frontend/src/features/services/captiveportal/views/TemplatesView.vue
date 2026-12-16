@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BButton, BTd, BTh } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -15,6 +12,7 @@ import { createPath, editPath, servicesPaths } from '../../paths'
 import { useCaptivePortalServiceStore } from '../stores/service'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
 import { useCaptivePortalZonesStore } from '../stores/zones'
+import { mdiDownload } from '@mdi/js'
 
 /** Login page templates, and the default one to start a new one from. */
 const store = useCaptivePortalTemplatesStore()
@@ -46,30 +44,30 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
         :loading="store.list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.captive_portal.templates.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.captive_portal.templates.columns.used_by') }}</BTh>
-          <BTh scope="col">
-            <span class="visually-hidden">{{
+          <th scope="col">{{ $t('services.captive_portal.templates.columns.name') }}</th>
+          <th scope="col">{{ $t('services.captive_portal.templates.columns.used_by') }}</th>
+          <th scope="col">
+            <span class="d-sr-only">{{
               $t('services.captive_portal.templates.columns.actions')
             }}</span>
-          </BTh>
+          </th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>
+          </th>
+          <td>
             <template v-if="usedBy(row.id).length">{{ formatList(usedBy(row.id)) }}</template>
             <span
               v-else
-              class="text-body-tertiary"
+              class="text-disabled"
               >–</span
             >
-          </BTd>
-          <BTd class="text-end">
-            <BButton
-              variant="outline-secondary"
-              size="sm"
+          </td>
+          <td class="text-end">
+            <v-btn
+              variant="outlined"
+              size="small"
               :title="$t('services.captive_portal.templates.download_named', { name: row.name })"
               :aria-label="
                 $t('services.captive_portal.templates.download_named', { name: row.name })
@@ -77,12 +75,12 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
               :disabled="store.download.busy"
               @click="store.download.run(row.fileid)"
             >
-              <FontAwesomeIcon
-                :icon="faDownload"
+              <v-icon
+                :icon="mdiDownload"
                 aria-hidden="true"
               />
-            </BButton>
-          </BTd>
+            </v-btn>
+          </td>
         </template>
       </ListTable>
       <ActionError :action="store.download" />
@@ -91,12 +89,12 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
           {{ $t('services.captive_portal.templates.add') }}
         </AddButton>
         <ConfirmingButton
-          variant="outline-secondary"
+          variant="outlined"
           :loading="store.download.busy"
           @confirm="store.download.run()"
         >
-          <FontAwesomeIcon
-            :icon="faDownload"
+          <v-icon
+            :icon="mdiDownload"
             class="me-2"
             aria-hidden="true"
           />

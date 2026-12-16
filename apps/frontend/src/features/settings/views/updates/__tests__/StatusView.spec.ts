@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
@@ -45,7 +44,7 @@ async function mountView() {
   await router.push('/settings/updates/status')
   const wrapper = mount(StatusView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore() }
@@ -60,7 +59,7 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     // Named for screen readers only.
     expect(wrapper.get('.settings-card h2').text()).toBe('Firmware status')
-    expect(wrapper.get('.settings-card h2').classes()).toContain('visually-hidden')
+    expect(wrapper.get('.settings-card h2').classes()).toContain('d-sr-only')
     expect(wrapper.get('.settings-card dt').text()).toBe('Installed version')
     expect(wrapper.get('.settings-card dd').text()).toBe('OPNsense 26.1.2')
   })
@@ -72,9 +71,9 @@ describe('Updates / Status', () => {
       'Installed version',
       'Mirror',
     ])
-    expect(wrapper.findAll('.settings-card dd .placeholder')).toHaveLength(2)
-    expect(wrapper.find('.settings-card .spinner-border').exists()).toBe(false)
-    expect(wrapper.find('.settings-card [role="status"] .alert').exists()).toBe(false)
+    expect(wrapper.findAll('.settings-card dd .v-skeleton-loader')).toHaveLength(2)
+    expect(wrapper.find('.settings-card .v-progress-circular').exists()).toBe(false)
+    expect(wrapper.find('.settings-card [role="status"] .v-alert').exists()).toBe(false)
   })
 
   it('always renders the firmware job panel, also without a job, below the status', async () => {
@@ -110,7 +109,7 @@ describe('Updates / Status', () => {
     expect(wrapper.findAll('th[scope=col]').map((th) => th.text())).toEqual(['Release', 'Date'])
     // A heading names the table: its column headers are for screen readers only.
     expect(wrapper.findAll('h2').map((h) => h.text())).toContain('Release history')
-    expect(wrapper.get('thead').classes()).toContain('visually-hidden')
+    expect(wrapper.get('thead').classes()).toContain('d-sr-only')
     expect(
       wrapper.findAll('tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
     ).toEqual([
@@ -130,10 +129,10 @@ describe('Updates / Status', () => {
       '25.7.11',
       '25.7.x',
     ])
-    expect(rows[0]!.classes()).toContain('fw-bold')
-    expect(rows[0]!.get('th').classes()).not.toContain('fw-normal')
-    expect(rows.slice(1).map((tr) => tr.classes('opacity-50'))).toEqual([true, true])
-    expect(rows[1]!.get('th').classes()).toContain('fw-normal')
+    expect(rows[0]!.classes()).toContain('font-weight-bold')
+    expect(rows[0]!.get('th').classes()).not.toContain('font-weight-regular')
+    expect(rows.slice(1).map((tr) => tr.classes('is-faded'))).toEqual([true, true])
+    expect(rows[1]!.get('th').classes()).toContain('font-weight-regular')
   })
 
   it('leaves newer releases as they are, and finds the release of a patch', async () => {
@@ -141,11 +140,11 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     const rows = wrapper.findAll('tbody tr')
     expect(rows.map((tr) => tr.classes())).toEqual([
-      expect.not.arrayContaining(['fw-bold', 'opacity-50']),
-      expect.arrayContaining(['fw-bold']),
-      expect.arrayContaining(['opacity-50']),
+      expect.not.arrayContaining(['font-weight-bold', 'is-faded']),
+      expect.arrayContaining(['font-weight-bold']),
+      expect.arrayContaining(['is-faded']),
     ])
-    expect(rows[0]!.get('th').classes()).toContain('fw-normal')
+    expect(rows[0]!.get('th').classes()).toContain('font-weight-regular')
     expect(rows[1]!.get('th').text()).toBe('25.7.11 (installed)')
   })
 
@@ -163,7 +162,7 @@ describe('Updates / Status', () => {
   it('marks and fades nothing when the installed release is not listed', async () => {
     answers['/core/firmware/info'] = { ...info, product_version: '24.1', changelog: releases }
     const { wrapper } = await mountView()
-    expect(wrapper.findAll('tbody tr.fw-bold, tbody tr.opacity-50')).toHaveLength(0)
+    expect(wrapper.findAll('tbody tr.font-weight-bold, tbody tr.is-faded')).toHaveLength(0)
     expect(wrapper.text()).not.toContain('(installed)')
   })
 
@@ -204,15 +203,15 @@ describe('Updates / Status', () => {
         job.status = 'running'
         return true
       })
-      // While loading, the button shows "Loading…" instead of its label.
+      // While loading, the button shows a spinner and is busy.
       const button = checkButton(wrapper)
       await button.trigger('click')
       await flushPromises()
-      expect(button.find('.spinner-border').exists()).toBe(true)
-      expect(button.text()).toContain('Checking for updates…')
+      expect(button.find('.v-progress-circular').exists()).toBe(true)
+      expect(button.attributes('aria-busy')).toBe('true')
       job.status = 'done'
       await flushPromises()
-      expect(button.find('.spinner-border').exists()).toBe(false)
+      expect(button.find('.v-progress-circular').exists()).toBe(false)
       expect(button.attributes('disabled')).toBeUndefined()
     })
 
@@ -221,13 +220,13 @@ describe('Updates / Status', () => {
       vi.spyOn(job, 'start').mockResolvedValue(false)
       await checkButton(wrapper).trigger('click')
       await flushPromises()
-      expect(checkButton(wrapper).find('.spinner-border').exists()).toBe(false)
+      expect(checkButton(wrapper).find('.v-progress-circular').exists()).toBe(false)
     })
   })
 
   describe('what the check found to install', () => {
     const showButton = (wrapper: Wrapper, label: string) =>
-      wrapper.findAll('a.btn').find((a) => a.text() === label)
+      wrapper.findAll('a.v-btn').find((a) => a.text() === label)
 
     it('shows Update available as a button alone, linked to the drawer of the update', async () => {
       answers['/core/firmware/status'] = updates
@@ -235,7 +234,7 @@ describe('Updates / Status', () => {
       const link = showButton(wrapper, 'Update available')!
       expect(link.attributes('href')).toBe('/settings/updates/status/update')
       // No alert around it, and not the firewall's words.
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('There are 3 updates available')
       // It does not install anything itself.
       expect(wrapper.text()).not.toContain('Update to')
@@ -265,7 +264,7 @@ describe('Updates / Status', () => {
   describe('what the firewall says of the check', () => {
     it('shows no notice for a firewall that has not checked', async () => {
       const { wrapper } = await mountView()
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('Last checked')
     })
 
@@ -276,8 +275,8 @@ describe('Updates / Status', () => {
         status_msg: 'There are no updates available on the selected mirror.',
       }
       const { wrapper } = await mountView()
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
-      expect(wrapper.find('.settings-card a.btn').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card a.v-btn').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('no updates')
     })
 
@@ -303,7 +302,7 @@ describe('Updates / Status', () => {
       expect(dd.text()).toContain('OPNsense (HTTPS, Amsterdam, NL)')
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
       expect(dd.get('.status-dot').classes()).toContain('status-success')
-      expect(dd.get('.visually-hidden').text()).toContain('Reachable')
+      expect(dd.get('.d-sr-only').text()).toContain('Reachable')
     })
 
     it('shows a mirror that the check could not reach in red, and the URL alone without a name', async () => {
@@ -332,7 +331,7 @@ describe('Updates / Status', () => {
         status_msg: 'No address record found for the selected mirror.',
       }
       const { wrapper } = await mountView()
-      expect(wrapper.get('.settings-card .alert-danger').text()).toContain(
+      expect(wrapper.get('.settings-card .v-alert.text-error').text()).toContain(
         'No address record found for the selected mirror.'
       )
     })
@@ -374,7 +373,7 @@ describe('Updates / Status', () => {
       const { wrapper } = await mountView()
       expect(wrapper.text()).toContain('Could not read the result of the update check.')
       // None in the card: one alert, one Retry.
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
       const retries = wrapper.findAll('button').filter((b) => b.text() === 'Retry')
       expect(retries).toHaveLength(1)
       vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
@@ -402,7 +401,7 @@ describe('Updates / Status', () => {
       const { wrapper } = await mountView()
       const row = checkButton(wrapper).element.parentElement!
       expect(row.textContent).toContain('The system is up to date.')
-      expect(wrapper.find('.settings-card .alert').exists()).toBe(false)
+      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
     })
 
     it('says nothing is up to date when there are updates', async () => {
@@ -448,7 +447,7 @@ describe('Updates / Status', () => {
       await flushPromises()
       expect(wrapper.vm.$router.currentRoute.value.path).toBe('/settings/updates/status/update')
       // The button stays.
-      expect(wrapper.findAll('a.btn').map((a) => a.text())).toContain('Update available')
+      expect(wrapper.findAll('a.v-btn').map((a) => a.text())).toContain('Update available')
     })
 
     it('opens nothing when a check finds no update', async () => {
@@ -481,7 +480,7 @@ describe('Updates / Status', () => {
         job.status = 'running'
         job.log = 'Fetching base-26.7.8-amd64.txz: done'
         await flushPromises()
-        expect(wrapper.get('.job-column').classes()).toContain('visually-hidden')
+        expect(wrapper.get('.job-column').classes()).toContain('d-sr-only')
       }
     })
 
@@ -491,7 +490,7 @@ describe('Updates / Status', () => {
       job.status = 'running'
       job.log = 'Fetching base-26.7.8-amd64.txz: done'
       await flushPromises()
-      expect(wrapper.get('.job-column').classes()).not.toContain('visually-hidden')
+      expect(wrapper.get('.job-column').classes()).not.toContain('d-sr-only')
     })
 
     it('hides the output of a check that went well, and keeps that of a failed one', async () => {
@@ -501,14 +500,14 @@ describe('Updates / Status', () => {
       job.status = 'running'
       job.log = 'Your packages are up to date.'
       await flushPromises()
-      expect(panel().classes()).not.toContain('visually-hidden')
+      expect(panel().classes()).not.toContain('d-sr-only')
       job.status = 'done'
       await flushPromises()
-      expect(panel().classes()).toContain('visually-hidden')
+      expect(panel().classes()).toContain('d-sr-only')
       job.status = 'failed'
       job.error = [msg('settings.updates.job.errors.start')]
       await flushPromises()
-      expect(panel().classes()).not.toContain('visually-hidden')
+      expect(panel().classes()).not.toContain('d-sr-only')
     })
   })
 

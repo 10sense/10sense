@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import GatewayGroupDetail from '../GatewayGroupDetail.vue'
 
 // The store is mocked: this tests how the drawer presents what the store says.
@@ -67,7 +66,7 @@ async function mountDrawer() {
   await router.push('/routing/gateway-groups/create')
   const wrapper = mount(GatewayGroupDetail, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { wrapper, router }

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { text } from '@shared/i18n/message'
 import { actionSlice } from '@/store/slices'
 import RecordRemoval from '../record/RecordRemoval.vue'
@@ -19,7 +18,7 @@ const mountRemoval = (extra: Record<string, unknown> = {}, slots = {}) =>
   mount(RecordRemoval, {
     props: { ...props, ...extra },
     slots,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
 
 describe('RecordRemoval', () => {

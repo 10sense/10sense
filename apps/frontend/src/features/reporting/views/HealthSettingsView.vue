@@ -27,7 +27,7 @@ onMounted(() => void store.settings.load())
       id-prefix="health"
       :field-label="() => t('reporting.health.settings.fields.enabled.label')"
     >
-      <template #default="{ form, errors }">
+      <template #default="{ form }">
         <SettingsCard :title="$t('reporting.health.settings.card')">
           <CheckField
             id="health-enabled"
@@ -35,7 +35,7 @@ onMounted(() => void store.settings.load())
             switch
             :label="$t('reporting.health.settings.fields.enabled.label')"
             :help="$t('reporting.health.settings.fields.enabled.help')"
-            :error="errors.enabled"
+            name="enabled"
           />
         </SettingsCard>
       </template>

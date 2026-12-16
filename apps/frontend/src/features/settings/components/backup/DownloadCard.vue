@@ -69,7 +69,8 @@ const unsupported = computed(() => (store.missing || restore.missing) && !store.
     </div>
     <template #actions>
       <ConfirmingButton
-        variant="primary"
+        color="primary"
+        variant="flat"
         :loading="store.download.busy"
         :disabled="unsupported"
         @confirm="store.download.run()"

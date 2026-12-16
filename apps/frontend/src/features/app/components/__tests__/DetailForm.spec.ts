@@ -3,7 +3,6 @@ import { text } from '@shared/i18n/message'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import DetailForm from '../DetailForm.vue'
 import RemoveButton from '../RemoveButton.vue'
 import type { DetailFormEditor } from '../detailForm'
@@ -40,7 +39,7 @@ function mountForm(
       default: '<template #default="{ detail }"><p id="body">{{ detail.name }}</p></template>',
     },
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
 }
 
@@ -59,7 +58,7 @@ describe('DetailForm', () => {
   it('shows a load error as an alert', async () => {
     const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
     await flushPromises()
-    expect(body().querySelector('.alert[role=alert]')?.textContent).toContain('Could not load')
+    expect(body().querySelector('[role=alert]')?.textContent).toContain('Could not load')
     wrapper.unmount()
   })
 
@@ -78,9 +77,7 @@ describe('DetailForm', () => {
   it('shows the save error in the live region, and no summary of field messages', async () => {
     const wrapper = mountForm(editor({ saveError: [text('Server said no')] }))
     await flushPromises()
-    const live = () =>
-      body().querySelector('form .alert[role=alert]:not([style*="display: none"])')?.textContent ??
-      ''
+    const live = () => body().querySelector('form [role=alert]')?.textContent ?? ''
     expect(live()).toContain('Server said no')
     // Field messages show at their fields.
     await wrapper.setProps({ editor: editor({ validations: { name: 'bad' } }) })
@@ -117,7 +114,7 @@ describe('DetailForm', () => {
     const wrapper = mountForm(editor(), { readOnly: true })
     await flushPromises()
     const labels = () =>
-      [...body().querySelectorAll('.offcanvas button')].map((b) => b.textContent?.trim())
+      [...body().querySelectorAll('.detail-drawer button')].map((b) => b.textContent?.trim())
     expect(labels()).not.toContain('Cancel')
     expect(body().querySelector('button[type=submit]')).toBeNull()
     // Without a submit button, Enter in the only text field still submits.
@@ -126,7 +123,7 @@ describe('DetailForm', () => {
       .dispatchEvent(new Event('submit', { cancelable: true }))
     expect(wrapper.emitted('submit')).toBeUndefined()
 
-    const buttons = [...body().querySelectorAll<HTMLElement>('.offcanvas button')]
+    const buttons = [...body().querySelectorAll<HTMLElement>('.detail-drawer button')]
     const close = buttons.find((b) => b.textContent?.trim() === 'Close')!
     close.focus()
     // Whether the record is read-only can be known only once it has loaded.
@@ -213,7 +210,6 @@ describe('RemoveButton', () => {
         label: 'Remove gateway',
       },
       attachTo: document.body,
-      global: { plugins: [createBootstrap()] },
     })
     const trigger = wrapper.find('button')
     expect(trigger.text()).toBe('Remove gateway')

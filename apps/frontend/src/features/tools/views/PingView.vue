@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted, toRefs } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
-import { BCard } from 'bootstrap-vue-next'
 import ToolForm from '@/features/app/components/ToolForm.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { useToolForm } from '../composables/useToolForm'
@@ -62,12 +61,9 @@ useIntervalFn(() => {
       />
     </ToolForm>
 
-    <BCard
-      tag="section"
-      class="mt-4"
-    >
-      <h2 class="h6">{{ $t('tools.ping.jobs.title') }}</h2>
-      <p class="text-body-secondary small">{{ $t('tools.ping.jobs.hint') }}</p>
+    <section class="border rounded pa-4 mt-4">
+      <h2 class="text-title-medium">{{ $t('tools.ping.jobs.title') }}</h2>
+      <p class="text-medium-emphasis text-body-small">{{ $t('tools.ping.jobs.hint') }}</p>
       <PingJobsTable
         :jobs="jobs.rows"
         :loading="jobs.loading"
@@ -77,6 +73,6 @@ useIntervalFn(() => {
         @stop="ping.stopJob"
         @remove="ping.removeJob"
       />
-    </BCard>
+    </section>
   </ToolPage>
 </template>

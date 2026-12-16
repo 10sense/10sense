@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BBadge, BButton } from 'bootstrap-vue-next'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -55,8 +55,8 @@ async function run(session: OpenvpnSession, action: SessionAction) {
     :close-to="vpnPaths.statusOpenvpn"
   >
     <template v-if="session">
-      <section class="card card-body mb-3">
-        <h2 class="fs-5 fw-semibold text-break mb-3">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel v-if="session.isClient && session.commonName">{{
             session.commonName
           }}</CopyableLabel>
@@ -64,7 +64,9 @@ async function run(session: OpenvpnSession, action: SessionAction) {
         </h2>
         <FactList>
           <FactItem :label="$t('vpn.status.openvpn.fields.status')">
-            <BBadge :variant="session.status.severity">{{ render(session.status.label) }}</BBadge>
+            <v-status-chip :color="severityColor(session.status.severity)">{{
+              render(session.status.label)
+            }}</v-status-chip>
           </FactItem>
           <FactItem :label="$t('vpn.status.openvpn.fields.type')">{{
             render(session.type)
@@ -124,25 +126,23 @@ async function run(session: OpenvpnSession, action: SessionAction) {
       <ActionError :action="store.act" />
       <div
         v-if="offers('start') || offers('restart')"
-        class="d-flex gap-2 mb-3"
+        class="d-flex ga-2 mb-3"
       >
-        <BButton
+        <v-btn
           v-if="offers('start')"
-          variant="secondary"
+          variant="tonal"
           :disabled="store.act.busy"
           :loading="running('start')"
-          :loading-text="$t('common.loading')"
           @click="run(session, 'start')"
-          >{{ $t('vpn.status.actions.start') }}</BButton
+          >{{ $t('vpn.status.actions.start') }}</v-btn
         >
-        <BButton
+        <v-btn
           v-if="offers('restart')"
-          variant="secondary"
+          variant="tonal"
           :disabled="store.act.busy"
           :loading="running('restart')"
-          :loading-text="$t('common.loading')"
           @click="run(session, 'restart')"
-          >{{ $t('vpn.status.actions.restart') }}</BButton
+          >{{ $t('vpn.status.actions.restart') }}</v-btn
         >
       </div>
 
@@ -152,15 +152,16 @@ async function run(session: OpenvpnSession, action: SessionAction) {
       >
         <h2
           id="vpn-status-openvpn-danger"
-          class="fs-6 fw-semibold mb-3"
+          class="text-body-large font-weight-semibold mb-3"
         >
           {{ $t('vpn.status.danger_zone') }}
         </h2>
         <div>
           <ConfirmingButton
             v-if="offers('stop')"
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="$t('vpn.status.confirm.stop.title', { name: session.name })"
             :message="$t('vpn.status.confirm.stop.message')"
             :confirm-label="$t('vpn.status.actions.stop')"
@@ -171,8 +172,9 @@ async function run(session: OpenvpnSession, action: SessionAction) {
           >
           <ConfirmingButton
             v-if="offers('kill')"
-            variant="danger"
-            size="sm"
+            color="error"
+            variant="flat"
+            size="small"
             :title="
               $t('vpn.status.confirm.kill.title', { name: session.commonName || session.name })
             "

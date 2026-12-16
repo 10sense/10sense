@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -33,14 +32,14 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('services.dhcp_relay.destinations.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('services.dhcp_relay.destinations.columns.server') }}</BTh>
+          <th scope="col">{{ $t('services.dhcp_relay.destinations.columns.name') }}</th>
+          <th scope="col">{{ $t('services.dhcp_relay.destinations.columns.server') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.servers.join(', ') }}</BTd>
+          </th>
+          <td>{{ row.servers.join(', ') }}</td>
         </template>
       </ListTable>
       <template #add>

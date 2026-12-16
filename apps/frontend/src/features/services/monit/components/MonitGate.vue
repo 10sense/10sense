@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BLink } from 'bootstrap-vue-next'
 import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useMonitSettingsStore } from '../stores/settings'
@@ -18,6 +17,8 @@ onMounted(() => {
     variant="warning"
   >
     {{ $t('services.monit.gate.disabled') }}
-    <BLink :to="servicesPaths.monitSettings">{{ $t('services.monit.gate.settings') }}</BLink>
+    <router-link :to="servicesPaths.monitSettings">{{
+      $t('services.monit.gate.settings')
+    }}</router-link>
   </Notice>
 </template>

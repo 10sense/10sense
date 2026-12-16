@@ -2,7 +2,6 @@ import { chooseValue, chosenValue, optionLabels } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import values from '@/tests/fixtures/settings/core-firmware-get.json'
@@ -30,7 +29,7 @@ async function mountView() {
   await router.push('/settings/updates/settings')
   const wrapper = mount(SettingsView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()], stubs: { transition: false } },
+    global: { plugins: [createPinia(), router], stubs: { transition: false } },
   })
   await flushPromises()
   return wrapper
@@ -52,7 +51,7 @@ async function save(wrapper: View) {
 describe('Updates / Settings', () => {
   it('shows one card with its fields in order', async () => {
     const wrapper = await mountView()
-    const cards = wrapper.findAll('fieldset.card')
+    const cards = wrapper.findAll('fieldset.settings-card')
     expect(cards.map((card) => card.get('legend').text())).toEqual(['Firmware settings'])
     expect(cards[0]?.findAll('label').map((el) => el.text())).toEqual([
       'Mirror',
@@ -66,7 +65,7 @@ describe('Updates / Settings', () => {
 
   it('says that a firmware update must follow a save', async () => {
     const wrapper = await mountView()
-    expect(wrapper.get('fieldset.card p').text()).toBe(
+    expect(wrapper.get('fieldset.settings-card p').text()).toBe(
       'To apply these settings, run a firmware update after saving. It may reboot the system.'
     )
   })
@@ -147,11 +146,11 @@ describe('Updates / Settings', () => {
     const wrapper = await mountView()
     await save(wrapper)
     await vi.waitFor(() =>
-      expect(wrapper.get('.alert-danger').text()).toContain(
+      expect(wrapper.get('.v-alert.text-error').text()).toContain(
         'A valid subscription is required for this firmware mirror'
       )
     )
-    expect(wrapper.get('.alert-danger').text()).toContain(
+    expect(wrapper.get('.v-alert.text-error').text()).toContain(
       'Unable to set invalid firmware release type'
     )
     expect(wrapper.findAll('select[aria-invalid="true"]')).toHaveLength(0)

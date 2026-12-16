@@ -14,17 +14,11 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "7.2.0",
-    "@fortawesome/free-solid-svg-icons": "7.2.0",
-    "@fortawesome/vue-fontawesome": "3.2.0",
-    "@tanstack/vue-table": "9.3.1",
     "@10sense/shared": "workspace:*",
-    "@vuepic/vue-datepicker": "14.1.0",
+    "@mdi/js": "7.4.47",
     "@vueuse/components": "15.1.0",
     "@vueuse/core": "catalog:",
     "axios": "1.21.1",
-    "bootstrap": "catalog:",
-    "bootstrap-vue-next": "catalog:",
     "dompurify": "^3.5.1",
     "i18next": "catalog:",
     "i18next-vue": "catalog:",
@@ -34,6 +28,7 @@
     "vue": "catalog:",
     "vue-router": "5.0.6",
     "vue-toastification": "2.0.0-rc.5",
+    "vuetify": "4.4.0",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -54,6 +49,7 @@
     "vite": "catalog:",
     "vite-plugin-mkcert": "catalog:",
     "vite-plugin-vue-devtools": "catalog:",
+    "vite-plugin-vuetify": "2.1.3",
     "vitest": "catalog:",
     "vue-tsc": "catalog:"
   }

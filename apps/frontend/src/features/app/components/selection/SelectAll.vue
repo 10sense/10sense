@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { BFormCheckbox } from 'bootstrap-vue-next'
 import { selectionKey } from './context'
 
 /** Selects, or clears, every visible item of the enclosing `SelectableList`. */
@@ -13,7 +12,7 @@ const list = inject(selectionKey)!
 </script>
 
 <template>
-  <BFormCheckbox
+  <v-checkbox-btn
     :aria-label="label ?? $t('common.select_all')"
     :model-value="list.selection().allSelected"
     :indeterminate="list.selection().someSelected"

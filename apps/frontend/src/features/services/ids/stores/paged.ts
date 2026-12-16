@@ -1,14 +1,10 @@
 import { reactive, ref } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
+import type { TableOptions } from '@/lib/api'
 
-/** The page the table shows, as `useDataTable`'s server mode gives it. */
-export interface PageQuery {
-  /** Counts from 1. */
-  page: number
-  pageSize: number
-  sort: { id: string; desc: boolean } | null
-}
+/** The page the table shows: `DataTable`'s `update:options`, which `load` takes as it is. */
+export type PageQuery = TableOptions
 
 export interface PagedSlice<Row> {
   /** The rows of the page asked for last. */
@@ -34,7 +30,7 @@ export function pagedSlice<Row>(options: {
   fetch(query: PageQuery): Promise<{ rows: Row[]; total: number }>
 }): PagedSlice<Row> {
   let latest = 0
-  let last: PageQuery = { page: 1, pageSize: 25, sort: null }
+  let last: PageQuery = { page: 1, itemsPerPage: 25, sortBy: [] }
   const answered = ref(false)
   const state = reactive({
     rows: [] as Row[],

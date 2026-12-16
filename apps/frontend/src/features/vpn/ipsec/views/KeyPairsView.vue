@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { BTd, BTh } from 'bootstrap-vue-next'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -42,18 +41,18 @@ onMounted(() => void list.load())
         :loading="list.loading"
       >
         <template #header>
-          <BTh scope="col">{{ $t('vpn.ipsec_key_pair.columns.name') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_type') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_size') }}</BTh>
-          <BTh scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_fingerprint') }}</BTh>
+          <th scope="col">{{ $t('vpn.ipsec_key_pair.columns.name') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_type') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_size') }}</th>
+          <th scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_fingerprint') }}</th>
         </template>
         <template #row="{ row, to }">
-          <BTh scope="row">
+          <th scope="row">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </BTh>
-          <BTd>{{ row.keyType }}</BTd>
-          <BTd>{{ row.keySize }}</BTd>
-          <BTd>{{ row.keyFingerprint }}</BTd>
+          </th>
+          <td>{{ row.keyType }}</td>
+          <td>{{ row.keySize }}</td>
+          <td>{{ row.keyFingerprint }}</td>
         </template>
       </ListTable>
       <template #add>

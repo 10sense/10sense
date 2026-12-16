@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
-import { BButton, BModal } from 'bootstrap-vue-next'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPowerOff, faRotateRight } from '@fortawesome/free-solid-svg-icons'
+import { useTranslation } from 'i18next-vue'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
+import { mdiPower, mdiRefresh } from '@mdi/js'
 
 /**
  * Shut down or restart the firewall. A modal asks first; once confirmed it stays
  * open with a spinner. If the request fails it closes, and the failure is
  * notified.
  */
+const { t } = useTranslation()
 const power = useSystemPowerStore()
 
 /** What the modal asks about. Kept while it fades out, so its text does not vanish. */
@@ -18,6 +19,22 @@ const asked = shallowRef<PowerAction>(power.accepted ?? 'halt')
 const working = computed(() => power.send.busy || !!power.accepted)
 /** Open again on returning to the page while the firewall goes down. */
 const open = shallowRef(working.value)
+
+const texts = computed(() =>
+  asked.value === 'reboot'
+    ? {
+        title: t('power.reboot.title'),
+        confirm: t('power.reboot.confirm'),
+        button: t('power.reboot.button'),
+        progress: t('power.reboot.progress'),
+      }
+    : {
+        title: t('power.halt.title'),
+        confirm: t('power.halt.confirm'),
+        button: t('power.halt.button'),
+        progress: t('power.halt.progress'),
+      }
+)
 
 const progress = useTemplateRef<HTMLElement>('progress')
 
@@ -43,125 +60,77 @@ watch(
 </script>
 
 <template>
-  <div class="h-100 d-flex flex-column align-items-center justify-content-center gap-4">
-    <h1 class="visually-hidden">{{ $t('app.sections.power.label') }}</h1>
-    <BButton
-      variant="danger"
-      size="lg"
-      class="power-button d-flex align-items-center justify-content-center gap-2"
+  <div class="power-page d-flex flex-column align-center justify-center ga-4">
+    <h1 class="d-sr-only">{{ $t('app.sections.power.label') }}</h1>
+    <v-btn
+      color="error"
+      variant="flat"
+      size="large"
+      class="power-button"
+      :prepend-icon="mdiPower"
       aria-haspopup="dialog"
       @click="ask('halt')"
     >
-      <FontAwesomeIcon
-        :icon="faPowerOff"
-        aria-hidden="true"
-      />
       {{ $t('power.halt.button') }}
-    </BButton>
+    </v-btn>
 
-    <BButton
-      variant="danger"
-      size="lg"
-      class="power-button d-flex align-items-center justify-content-center gap-2"
+    <v-btn
+      color="error"
+      variant="flat"
+      size="large"
+      class="power-button"
+      :prepend-icon="mdiRefresh"
       aria-haspopup="dialog"
       @click="ask('reboot')"
     >
-      <FontAwesomeIcon
-        :icon="faRotateRight"
-        aria-hidden="true"
-      />
       {{ $t('power.reboot.button') }}
-    </BButton>
+    </v-btn>
 
-    <!-- bootstrap-vue-next 1.5.0: BModal does not set aria-modal. -->
-    <BModal
-      v-if="asked === 'reboot'"
+    <AppDialog
       v-model="open"
-      :title="$t('power.reboot.title')"
-      title-tag="h2"
-      title-class="fs-5"
-      aria-modal="true"
-      centered
-      :header-close-label="$t('common.close')"
-      :no-header-close="working"
-      :no-close-on-backdrop="working"
-      :no-close-on-esc="working"
-      :no-footer="working"
+      :title="texts.title"
+      :locked="working"
     >
       <div
         v-if="working"
         ref="progress"
         tabindex="-1"
       >
-        <BootStatusIndicator :message="$t('power.reboot.progress')" />
+        <BootStatusIndicator :message="texts.progress" />
       </div>
       <p
         v-else
         class="mb-0"
       >
-        {{ $t('power.reboot.confirm') }}
+        {{ texts.confirm }}
       </p>
-      <template #footer="{ cancel }">
-        <BButton
-          variant="outline-secondary"
+      <template
+        v-if="!working"
+        #footer="{ cancel }"
+      >
+        <v-btn
+          variant="outlined"
           @click="cancel"
         >
           {{ $t('common.cancel') }}
-        </BButton>
-        <BButton
-          variant="danger"
-          @click="confirm('reboot')"
+        </v-btn>
+        <v-btn
+          color="error"
+          variant="flat"
+          @click="confirm(asked)"
         >
-          {{ $t('power.reboot.button') }}
-        </BButton>
+          {{ texts.button }}
+        </v-btn>
       </template>
-    </BModal>
-    <BModal
-      v-else
-      v-model="open"
-      :title="$t('power.halt.title')"
-      title-tag="h2"
-      title-class="fs-5"
-      aria-modal="true"
-      centered
-      :header-close-label="$t('common.close')"
-      :no-header-close="working"
-      :no-close-on-backdrop="working"
-      :no-close-on-esc="working"
-      :no-footer="working"
-    >
-      <div
-        v-if="working"
-        ref="progress"
-        tabindex="-1"
-      >
-        <BootStatusIndicator :message="$t('power.halt.progress')" />
-      </div>
-      <p
-        v-else
-        class="mb-0"
-      >
-        {{ $t('power.halt.confirm') }}
-      </p>
-      <template #footer="{ cancel }">
-        <BButton
-          variant="outline-secondary"
-          @click="cancel"
-        >
-          {{ $t('common.cancel') }}
-        </BButton>
-        <BButton
-          variant="danger"
-          @click="confirm('halt')"
-        >
-          {{ $t('power.halt.button') }}
-        </BButton>
-      </template>
-    </BModal>
+    </AppDialog>
   </div>
 </template>
 
 <style scoped>
+/* The height of the view: below the top bar, less the content's padding (2rem). */
+.power-page {
+  min-height: calc(100vh - var(--v-layout-top, 0px) - 2rem);
+}
 .power-button {
   width: 16rem;
   padding-block: 1rem;

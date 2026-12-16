@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, toSearchParams } from '@/lib/api'
 import { actionSlice, dataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema, optionsOf, type Option } from '@shared/zod/common.dto'
@@ -92,10 +92,7 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
     loadFailed: msg('services.intrusion_detection.rules.errors.load'),
     async fetch(query: PageQuery) {
       const body: Record<string, unknown> = {
-        current: query.page,
-        rowCount: query.pageSize,
-        ...(query.sort ? { sort: { [query.sort.id]: query.sort.desc ? 'desc' : 'asc' } } : {}),
-        ...(filters.search.trim() ? { searchPhrase: filters.search.trim() } : {}),
+        ...toSearchParams(query),
         // Upstream joins the values of one property with commas, which then match
         // nothing: the toolbar picks one value per property.
         ...filters.filters,

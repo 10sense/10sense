@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import activityFixture from '@/tests/fixtures/settings/diagnostics-activity-get_activity.json'
 import { getJson } from '@/lib/api'
 import { useProcessesStore } from '../../../stores/activity/processes'
@@ -35,7 +34,7 @@ async function openDrawer(id: string) {
   await router.push(`${list}/edit/${id}`)
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { store }
@@ -51,9 +50,7 @@ const terms = () =>
 describe('ThreadDetail', () => {
   it('shows every column of the thread, titled with its command and PID', async () => {
     await openDrawer('100260')
-    expect(drawer().querySelector('h1, h2, .offcanvas-title')?.textContent).toContain(
-      '/usr/local/bin/php (PID 13447)'
-    )
+    expect(drawer().querySelector('h2')?.textContent).toContain('/usr/local/bin/php (PID 13447)')
     expect(terms()).toEqual([
       ['Command', '/usr/local/bin/php'],
       ['PID', '13447'],

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import { BAlert, BButton, BSpinner } from 'bootstrap-vue-next'
 
 /**
  * What a page or drawer shows instead of its content: it is loading, has
@@ -29,9 +28,9 @@ defineSlots<{
   actions?(): unknown
 }>()
 
-const variants = { empty: 'secondary', unreachable: 'warning', error: 'danger' } as const
-const variant = computed(() =>
-  props.state && props.state !== 'loading' ? variants[props.state] : undefined
+const colors = { empty: undefined, unreachable: 'warning', error: 'error' } as const
+const color = computed(() =>
+  props.state && props.state !== 'loading' ? colors[props.state] : undefined
 )
 const isError = computed(() => props.state === 'unreachable' || props.state === 'error')
 const canRetry = computed(() => isError.value && props.onRetry !== undefined)
@@ -52,42 +51,40 @@ function retry() {
     <div role="status">
       <p
         v-if="state === 'loading'"
-        class="d-flex align-items-center gap-2 text-body-secondary"
+        class="d-flex align-center ga-2 text-medium-emphasis"
       >
-        <BSpinner
-          small
+        <v-progress-circular
+          indeterminate
+          size="16"
+          width="2"
           aria-hidden="true"
         />
         {{ message ?? $t('common.loading') }}
       </p>
     </div>
-    <!--
-      bootstrap-vue-next 1.5.0 bug: BAlert is always a live region and a tab stop (tabindex="0").
-      `is-status` makes it a polite one; the key announces a change of state as a new alert.
-    -->
-    <BAlert
-      v-if="variant"
+    <!-- An error is an alert, an empty state a polite status. The key announces a change of state as a new one. -->
+    <v-alert
+      v-if="state && state !== 'loading'"
       :key="state"
-      :model-value="true"
-      :variant="variant"
-      :is-status="!isError"
+      :color="color"
+      :role="isError ? 'alert' : 'status'"
       class="mb-3"
     >
       <p class="mb-0">{{ message }}</p>
       <div
         v-if="canRetry || $slots.actions"
-        class="d-flex flex-wrap gap-2 mt-2"
+        class="d-flex flex-wrap ga-2 mt-2"
       >
-        <BButton
+        <v-btn
           v-if="canRetry"
-          variant="secondary"
-          size="sm"
+          variant="tonal"
+          size="small"
           @click="retry"
         >
           {{ $t('common.retry') }}
-        </BButton>
+        </v-btn>
         <slot name="actions" />
       </div>
-    </BAlert>
+    </v-alert>
   </div>
 </template>

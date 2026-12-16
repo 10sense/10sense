@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { BTd, BTh, BButton } from 'bootstrap-vue-next'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
@@ -12,6 +9,7 @@ import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
 import { useSnapshotsStore, type Snapshot } from '../../stores/backup/snapshots'
+import { mdiPlus } from '@mdi/js'
 
 const { t } = useTranslation()
 const { render } = useMessage()
@@ -38,18 +36,19 @@ const notice = computed(() =>
       v-if="store.supported"
       #actions
     >
-      <BButton
+      <v-btn
         :to="`${settingsPaths.backupSnapshots}/create`"
-        variant="outline-primary"
-        size="sm"
+        color="primary"
+        variant="outlined"
+        size="small"
       >
-        <FontAwesomeIcon
-          :icon="faPlus"
+        <v-icon
+          :icon="mdiPlus"
           class="me-2"
           aria-hidden="true"
         />
         {{ $t('settings.backup.snapshots.add') }}
-      </BButton>
+      </v-btn>
     </template>
 
     <!-- Always mounted, for its live region. -->
@@ -66,18 +65,18 @@ const notice = computed(() =>
       :empty-text="store.list.error ? undefined : $t('settings.backup.snapshots.empty')"
     >
       <template #header>
-        <BTh scope="col">{{ $t('settings.backup.snapshots.columns.name') }}</BTh>
-        <BTh scope="col">{{ $t('settings.backup.snapshots.columns.active') }}</BTh>
-        <BTh scope="col">{{ $t('settings.backup.snapshots.columns.size') }}</BTh>
-        <BTh scope="col">{{ $t('settings.backup.snapshots.columns.created') }}</BTh>
+        <th scope="col">{{ $t('settings.backup.snapshots.columns.name') }}</th>
+        <th scope="col">{{ $t('settings.backup.snapshots.columns.active') }}</th>
+        <th scope="col">{{ $t('settings.backup.snapshots.columns.size') }}</th>
+        <th scope="col">{{ $t('settings.backup.snapshots.columns.created') }}</th>
       </template>
       <template #row="{ row, to }">
-        <BTh scope="row">
+        <th scope="row">
           <RowLink :to="to">{{ row.name }}</RowLink>
-        </BTh>
-        <BTd>{{ render(row.active) }}</BTd>
-        <BTd>{{ row.size }}</BTd>
-        <BTd>{{ $t('settings.backup.snapshots.created_at', { time: row.created }) }}</BTd>
+        </th>
+        <td>{{ render(row.active) }}</td>
+        <td>{{ row.size }}</td>
+        <td>{{ $t('settings.backup.snapshots.created_at', { time: row.created }) }}</td>
       </template>
     </ListTable>
   </SettingsPage>

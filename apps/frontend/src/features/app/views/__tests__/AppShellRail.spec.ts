@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import NavRail from '../../components/NavRail.vue'
 import AppShellLayout from '../AppShellLayout.vue'
 
@@ -16,7 +15,7 @@ async function shell(path: string) {
   setActivePinia(pinia)
   const wrapper = mount(AppShellLayout, {
     global: {
-      plugins: [pinia, router, createBootstrap()],
+      plugins: [pinia, router],
       stubs: { AppTopBar: true, NavRail: true },
     },
   })

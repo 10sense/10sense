@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
-import { BPopover, BSpinner } from 'bootstrap-vue-next'
+import { computed } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { isAddressablePackageName } from '../../stores/updates/packageName'
 import { usePackageDetailsStore } from '../../stores/updates/packageDetails'
 
 /**
- * A package name that shows the package's details in a popover on hover, on
+ * A package name that shows the package's details in a menu card on hover, on
  * focus and on a tap (which focuses the button). The details are read when it
  * first opens. A name the firewall cannot address is plain text.
  */
@@ -14,7 +13,6 @@ const props = defineProps<{ name: string }>()
 
 const { render } = useMessage()
 const details = usePackageDetailsStore()
-const id = useId()
 
 const isAddressable = computed(() => isAddressablePackageName(props.name))
 const entry = computed(() => details.get(props.name))
@@ -22,53 +20,60 @@ const entry = computed(() => details.get(props.name))
 
 <template>
   <template v-if="isAddressable">
-    <button
-      :id="id"
-      type="button"
-      class="btn btn-link p-0 border-0 align-baseline text-body text-start text-break package-name"
+    <v-menu
+      open-on-hover
+      open-on-focus
+      :close-on-content-click="false"
+      location="left"
+      @update:model-value="$event && details.load(name)"
     >
-      {{ name }}
-    </button>
-    <BPopover
-      :target="id"
-      hover
-      focus
-      lazy
-      placement="left"
-      :title="name"
-      body-class="package-details"
-      @show="details.load(name)"
-    >
-      <p
-        v-if="entry?.error"
-        class="mb-0 text-danger-emphasis"
+      <template #activator="{ props: activator }">
+        <!-- Not a menu: the details are text. -->
+        <button
+          v-bind="activator"
+          aria-haspopup="false"
+          type="button"
+          class="bg-transparent pa-0 border-0 text-high-emphasis text-start text-break package-name"
+        >
+          {{ name }}
+        </button>
+      </template>
+      <v-card
+        :title="name"
+        max-width="400"
       >
-        {{ render(entry.error) }}
-      </p>
-      <p
-        v-else-if="entry?.hasNone"
-        class="mb-0"
-      >
-        {{ $t('settings.updates.status.detail.details.none') }}
-      </p>
-      <!-- The repository's text: shown as text, nothing else. -->
-      <p
-        v-else-if="entry?.text"
-        class="mb-0 details-text"
-      >
-        {{ entry.text }}
-      </p>
-      <p
-        v-else
-        class="mb-0"
-      >
-        <BSpinner
-          small
-          class="me-2"
-          aria-hidden="true"
-        />{{ $t('common.loading') }}
-      </p>
-    </BPopover>
+        <v-card-text class="package-details">
+          <p
+            v-if="entry?.error"
+            class="mb-0 text-error"
+          >
+            {{ render(entry.error) }}
+          </p>
+          <p
+            v-else-if="entry?.hasNone"
+            class="mb-0"
+          >
+            {{ $t('settings.updates.status.detail.details.none') }}
+          </p>
+          <!-- The repository's text: shown as text, nothing else. -->
+          <p
+            v-else-if="entry?.text"
+            class="mb-0 details-text"
+          >
+            {{ entry.text }}
+          </p>
+          <p
+            v-else
+            class="mb-0"
+          >
+            <v-spinner
+              class="me-2"
+              aria-hidden="true"
+            />{{ $t('common.loading') }}
+          </p>
+        </v-card-text>
+      </v-card>
+    </v-menu>
   </template>
   <template v-else>{{ name }}</template>
 </template>
@@ -81,10 +86,6 @@ const entry = computed(() => details.get(props.name))
 .details-text {
   white-space: pre-line;
 }
-</style>
-
-<style>
-/* Teleported out of the component: not reachable by scoped styles. */
 .package-details {
   max-height: 16rem;
   overflow-y: auto;

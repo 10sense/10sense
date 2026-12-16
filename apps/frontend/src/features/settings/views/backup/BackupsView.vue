@@ -54,14 +54,14 @@ onMounted(() => {
       id-prefix="backup"
       :field-label="retentionText.label"
     >
-      <template #default="{ form, errors }">
+      <template #default="{ form }">
         <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
           <TextField
             id="backup-count"
             v-model="form.count"
             :label="retentionText.label('count')"
             :help="retentionText.help('count')"
-            :error="errors.count"
+            name="count"
           />
         </SettingsCard>
       </template>

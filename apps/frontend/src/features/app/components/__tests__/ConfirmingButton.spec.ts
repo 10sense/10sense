@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { createBootstrap } from 'bootstrap-vue-next'
 import ConfirmingButton from '../ConfirmingButton.vue'
 
 enableAutoUnmount(afterEach)
@@ -16,7 +15,6 @@ const mountButton = (props: Record<string, unknown> = {}) =>
     props,
     slots: { default: 'Reset log files' },
     attachTo: document.body,
-    global: { plugins: [createBootstrap()] },
   })
 
 const bodyButton = (label: string) =>
@@ -47,19 +45,18 @@ describe('ConfirmingButton', () => {
 
   it('says that it is loading', () => {
     const wrapper = mountButton({ loading: true })
-    expect(wrapper.find('button').text()).toContain('Loading…')
-    expect(wrapper.find('.spinner-border').exists()).toBe(true)
+    expect(wrapper.find('button').attributes('aria-busy')).toBe('true')
+    expect(wrapper.find('button [role=progressbar]').exists()).toBe(true)
   })
 
   it('passes the variant and the class to the button', () => {
     const wrapper = mount(ConfirmingButton, {
-      props: { ...confirmation, variant: 'link' },
-      attrs: { class: 'text-danger' },
+      props: confirmation,
+      attrs: { class: 'text-error', variant: 'text' },
       slots: { default: 'Reset' },
-      global: { plugins: [createBootstrap()] },
     })
     expect(wrapper.find('button').classes()).toEqual(
-      expect.arrayContaining(['btn-link', 'text-danger'])
+      expect.arrayContaining(['v-btn--variant-text', 'text-error'])
     )
   })
 })

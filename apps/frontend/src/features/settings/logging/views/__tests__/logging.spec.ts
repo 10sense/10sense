@@ -4,7 +4,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import settingsFixture from '@/tests/fixtures/settings/syslog-settings-get.json'
 import emptySearch from '@/tests/fixtures/settings/syslog-settings-search_destinations.json'
@@ -69,7 +68,7 @@ async function open(path: string) {
   const Root = defineComponent({
     render: () => [h('main', { tabindex: -1 }, h(RouterView)), h(RouterView, { name: 'detail' })],
   })
-  mount(Root, { attachTo: document.body, global: { plugins: [router, createBootstrap()] } })
+  mount(Root, { attachTo: document.body, global: { plugins: [router] } })
   await flushPromises()
 }
 
@@ -119,7 +118,8 @@ async function ask(label: string) {
   await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'), 10_000)
 }
 /** Presses a button of the open confirmation. */
-const answer = (label: string) => click(all('.popover button').find((b) => textOf(b) === label))
+const answer = (label: string) =>
+  click(all('.confirm-popover button').find((b) => textOf(b) === label))
 
 describe('Logging / Local', () => {
   it('shows the settings, with their help', async () => {
@@ -307,17 +307,17 @@ describe('destination drawer', () => {
   /** The facilities are a long list: it starts closed, with its checkboxes not in the document. */
   const openFacilities = () => click(document.getElementById('destination-facility-toggle')!)
 
-  const title = () => textOf(all('.offcanvas-title')[0])
+  const title = () => textOf(all('.detail-drawer h2')[0])
 
   it('shows the destination', async () => {
     await open(editUrl)
     expect(title()).toBe('Central syslog')
-    expect(all('.offcanvas section > h2').map(textOf)).toEqual([
+    expect(all('.detail-drawer section > h2').map(textOf)).toEqual([
       'Destination',
       'What to send',
       'Danger zone',
     ])
-    expect(all('.offcanvas fieldset > legend').map(textOf)).toEqual([
+    expect(all('.detail-drawer fieldset > legend').map(textOf)).toEqual([
       'Applications',
       'Levels',
       'Facilities',

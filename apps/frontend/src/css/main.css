@@ -1,10 +1,16 @@
 :root {
   --shell-top-h: 3rem;
-  --shell-rail-w: 3.5rem;
-  --shell-section-w: 16rem;
-  --shell-context-w: 17.5rem;
 }
 
+/* The skip link: out of sight until it has the focus. */
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
 .skip-link:focus {
   position: fixed;
   top: 0.5rem;
@@ -12,61 +18,54 @@
   z-index: 2000;
 }
 
-/* The detail drawer (BOffcanvas, teleported to <body>) starts below the top bar. */
-.offcanvas.detail-drawer {
-  top: var(--shell-top-h);
-}
-
 /* Faded: text of an inactive (e.g. disabled) item, still readable. The colours
    give 4.5:1 contrast; the strong one is for a hovered or highlighted table
    row, whose background is closer to the text. */
 :root,
-[data-bs-theme='light'] {
+[data-theme='light'] {
   --faded-color: #737678;
   --faded-color-strong: #646669;
 }
-[data-bs-theme='dark'] {
+[data-theme='dark'] {
   --faded-color: #898d91;
   --faded-color-strong: #a0a4a8;
 }
 .is-faded,
-.table tr.is-faded > * {
+.v-table tr.is-faded > * {
   color: var(--faded-color);
 }
-.table-hover tr.is-faded:hover > *,
-.table tr.is-faded.table-active > * {
+.v-table--hover tr.is-faded:hover > *,
+.v-table tr.is-faded.row-current > * {
   color: var(--faded-color-strong);
 }
 
 /* List tables: a click on a row opens its detail view; the row header holds
    a link to it for keyboard and screen-reader users, styled as plain text. */
-.table tr.clickable {
+.v-table tr.clickable {
   cursor: pointer;
+}
+/* The open record's row (ListTable, DataTable). */
+.v-table tr.row-current {
+  background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
 }
 .row-link {
   color: inherit;
   text-decoration: none;
 }
 .row-link:focus-visible {
-  outline: 2px solid var(--bs-primary);
+  outline: 2px solid rgb(var(--v-theme-primary));
   outline-offset: 2px;
   border-radius: 2px;
 }
-/* A row that is less prominent than the others. Keeps AA contrast, unlike opacity. */
-.table .is-faded {
-  --bs-table-color: var(--bs-secondary-color);
-}
-.table .select-col {
+.v-table .select-col {
   width: 2.5rem;
 }
 /* Row cards (RowCard.vue). */
-.popover:has(.row-card) {
-  --bs-popover-bg: var(--bs-tertiary-bg);
-  --bs-popover-max-width: 24rem;
-  box-shadow: var(--bs-box-shadow);
+.row-card {
+  max-width: 24rem;
 }
 
-/* Toasts (lib/toast.ts): below the top bar, in Bootstrap's theme colours. */
+/* Toasts (lib/toast.ts): below the top bar, in the theme's colours. */
 .Vue-Toastification__container.tensense-toast-container.top-right {
   top: calc(var(--shell-top-h) + 0.5rem);
 }
@@ -74,27 +73,27 @@
   border: 1px solid var(--toast-border);
   background-color: var(--toast-bg);
   color: var(--toast-color);
-  font-family: var(--bs-body-font-family);
+  font-family: inherit;
 }
 .Vue-Toastification__toast--success.tensense-toast {
-  --toast-bg: var(--bs-success-bg-subtle);
-  --toast-border: var(--bs-success-border-subtle);
-  --toast-color: var(--bs-success-text-emphasis);
+  --toast-bg: rgba(var(--v-theme-success), 0.12);
+  --toast-border: rgba(var(--v-theme-success), 0.4);
+  --toast-color: rgb(var(--v-theme-success));
 }
 .Vue-Toastification__toast--info.tensense-toast {
-  --toast-bg: var(--bs-info-bg-subtle);
-  --toast-border: var(--bs-info-border-subtle);
-  --toast-color: var(--bs-info-text-emphasis);
+  --toast-bg: rgba(var(--v-theme-info), 0.12);
+  --toast-border: rgba(var(--v-theme-info), 0.4);
+  --toast-color: rgb(var(--v-theme-info));
 }
 .Vue-Toastification__toast--warning.tensense-toast {
-  --toast-bg: var(--bs-warning-bg-subtle);
-  --toast-border: var(--bs-warning-border-subtle);
-  --toast-color: var(--bs-warning-text-emphasis);
+  --toast-bg: rgba(var(--v-theme-warning), 0.12);
+  --toast-border: rgba(var(--v-theme-warning), 0.4);
+  --toast-color: rgb(var(--v-theme-warning));
 }
 .Vue-Toastification__toast--error.tensense-toast {
-  --toast-bg: var(--bs-danger-bg-subtle);
-  --toast-border: var(--bs-danger-border-subtle);
-  --toast-color: var(--bs-danger-text-emphasis);
+  --toast-bg: rgba(var(--v-theme-error), 0.12);
+  --toast-border: rgba(var(--v-theme-error), 0.4);
+  --toast-color: rgb(var(--v-theme-error));
 }
 .tensense-toast .Vue-Toastification__close-button {
   color: inherit;
@@ -118,50 +117,92 @@
 
 /*
  * Content that is being loaded again: it stays, dimmed. The first load shows
- * placeholders instead (`BPlaceholder`).
+ * placeholders instead (`v-skeleton-loader`).
  */
 .reloading {
   opacity: 0.5;
   transition: opacity 0.2s;
 }
 
-/* Placeholders a quarter fainter than Bootstrap's (0.5, glowing down to 0.2). */
-.placeholder {
-  opacity: 0.375;
-}
-@keyframes placeholder-glow {
-  50% {
-    opacity: 0.15;
-  }
-}
-
 /* Coloured list rows (`RowColor`). */
-.table tr.row-success {
-  --bs-table-bg: var(--bs-success-bg-subtle);
+.v-table tr.row-success > * {
+  background: rgba(var(--v-theme-success), 0.12);
 }
-.table tr.row-info {
-  --bs-table-bg: var(--bs-info-bg-subtle);
+.v-table tr.row-info > * {
+  background: rgba(var(--v-theme-info), 0.12);
 }
-.table tr.row-warning {
-  --bs-table-bg: var(--bs-warning-bg-subtle);
+.v-table tr.row-warning > * {
+  background: rgba(var(--v-theme-warning), 0.12);
 }
-.table tr.row-danger {
-  --bs-table-bg: var(--bs-danger-bg-subtle);
+.v-table tr.row-danger > * {
+  background: rgba(var(--v-theme-error), 0.12);
 }
-.table tr.row-error {
-  --bs-table-bg: var(--bs-danger);
-  --bs-table-color: var(--bs-white);
-  --bs-table-hover-color: var(--bs-white);
-  --bs-table-active-color: var(--bs-white);
+.v-table tr.row-error > * {
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-on-error));
 }
 
-/*
- * A loading BButton (bootstrap-vue-next 1.5.0) renders its loading text and
- * the spinner side by side with no space between them. The gap applies only
- * between the two, so a spinner-only button (loading-fill) is unchanged.
- */
-.btn:has(> .spinner-border) {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+/* What Bootstrap's reboot reset and Vuetify's does not: no browser frame
+   around a group of fields, no indent for a description. */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+}
+dd {
+  margin-inline-start: 0;
+}
+/* Links in text: the primary colour, not the browser's blue and purple. Only
+   links without a class (components' links, such as list items and buttons,
+   have theirs); no specificity, so that any other rule wins. In an alert the
+   text's colour, as the alert's text is tinted. */
+:where(a:not([class])) {
+  color: rgb(var(--v-theme-primary));
+}
+.v-alert a {
+  color: inherit;
+}
+/* Checkbox, switch and radio labels at the size of the other field labels and
+   of body text, not a size larger. */
+.v-selection-control .v-label {
+  font-size: 0.875rem;
+}
+/* The scrim behind a temporary drawer: darker than Vuetify's 20% black, which on
+   the dark plane hardly shows, and blurred. The darkness is in the colour, not
+   the opacity, which would fade the blur with it. */
+.v-navigation-drawer__scrim {
+  --v-navigation-drawer-scrim-opacity: 1;
+  background: rgb(0 0 0 / 40%);
+  backdrop-filter: blur(4px);
+}
+[data-theme='dark'] .v-navigation-drawer__scrim {
+  background: rgb(0 0 0 / 60%);
+}
+/* A disabled outlined, text or tonal button keeps its colour at a quarter
+   opacity, which on the dark plane is all but invisible. Neutral instead, as
+   Vuetify does for flat buttons. */
+.v-btn--disabled:not(.v-btn--variant-flat, .v-btn--variant-elevated) {
+  opacity: 1;
+  color: rgba(var(--v-theme-on-surface), var(--v-disabled-opacity)) !important;
+}
+
+/* Utilities Vuetify has none of. */
+/* A description list in two columns, label and value (DetailList and its kin). */
+.dl-grid {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 0.25rem;
+  margin: 0;
+}
+.dl-grid > dd {
+  margin: 0;
+}
+/* A list without bullets or indent. */
+.list-none {
+  list-style: none;
+  padding-left: 0;
 }

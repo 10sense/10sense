@@ -1,0 +1,120 @@
+import { createVuetify, type VuetifyOptions } from 'vuetify'
+import { VBtn, VChip, VEmptyState, VProgressCircular } from 'vuetify/components'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { createI18nextAdapter } from './vuetifyLocale'
+
+/** Paging that every data table shares. */
+const table = { hover: true, itemsPerPage: 25, itemsPerPageOptions: [25, 50, 100] }
+
+/** Only a field with a message reserves room under it. */
+const fields = Object.fromEntries(
+  [
+    'VInput',
+    'VTextField',
+    'VTextarea',
+    'VSelect',
+    'VAutocomplete',
+    'VCombobox',
+    'VCheckbox',
+    'VSwitch',
+    'VRadioGroup',
+    'VFileInput',
+    'VDateInput',
+  ].map((key) => [key, { hideDetails: 'auto' }])
+)
+
+/**
+ * The app's appearance, set once. Call sites pass data and behaviour; a prop
+ * written in a template overrides what is here, so appearance props don't go
+ * in templates. Defaults under a wrapper's name (`DataTable`, `SectionDrawer`, …)
+ * apply inside that wrapper, which calls `useDefaults()`.
+ */
+export const vuetifyOptions = (): VuetifyOptions => ({
+  // No mobile layouts by default (card tables, stacked steppers). The section drawer
+  // has its own (AppShellLayout).
+  display: { mobileBreakpoint: 0 },
+  locale: { adapter: createI18nextAdapter() },
+  icons: { defaultSet: 'mdi', aliases, sets: { mdi } },
+  theme: {
+    defaultTheme: 'light',
+    // WCAG AA (4.5:1) for state colours as text, also on their own tonal tint, and
+    // for the text on them. Vuetify's light warning, success and info are too pale
+    // for text, and it puts white (by APCA) on the dark theme's light colours.
+    themes: {
+      light: { colors: { warning: '#A35200', success: '#1B5E20', info: '#0565A8' } },
+      dark: {
+        colors: {
+          // One plane, as in the light theme (both white there): tables and cards
+          // are bordered, not lighter boxes on a darker page.
+          background: '#212121',
+          // Neutral, not Vuetify's lavender (an off switch's thumb).
+          'surface-bright': '#bdbdbd',
+          ...Object.fromEntries(
+            ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
+          ),
+        },
+      },
+    },
+  },
+  aliases: {
+    VListEmpty: VEmptyState,
+    VNoMatches: VEmptyState,
+    VIconButton: VBtn,
+    VStatusChip: VChip,
+    VSpinner: VProgressCircular,
+  },
+  defaults: {
+    global: { density: 'compact' },
+    // First: the entries below add to these, not the other way round.
+    ...fields,
+    // Buttons keep Vuetify's own size; the top bar and the side panels keep theirs compact.
+    VBtn: { density: 'default' },
+    AppTopBar: { VBtn: { density: 'compact' } },
+    // Tinted, not filled: alerts sit in the page as notes and messages.
+    VAlert: { variant: 'tonal' },
+    // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.
+    VCard: { variant: 'flat', border: true },
+    VMenu: { VCard: { variant: 'elevated', border: false } },
+    // Tools beside fields (refresh, columns, CSV): tinted like a field and as tall as
+    // a compact one (40px); no density or size of an icon button comes to that.
+    VIconButton: { variant: 'tonal', rounded: true, height: 40, width: 40 },
+    // A state or a count beside text (Bootstrap's badge): small and tinted.
+    VStatusChip: { size: 'small', variant: 'tonal' },
+    // Work going on, inline in text or a button: as tall as the text.
+    VSpinner: { indeterminate: true, size: 16, width: 2 },
+    AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
+    ListTable: { VTable: { hover: true } },
+    DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
+    // Tier 0 at every width: the rail, wide enough for the labels under the icons.
+    NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88 } },
+    // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
+    SectionDrawer: {
+      VNavigationDrawer: { width: 256, disableResizeWatcher: true },
+      VList: { nav: true },
+    },
+    DetailDrawer: {
+      VNavigationDrawer: {
+        location: 'end',
+        temporary: true,
+        // First in the layout: above the side panels and the top bar, and so is its
+        // scrim (registered last, it would lie under the permanent drawers).
+        order: -1,
+        disableRouteWatcher: true,
+        // Modal: focus moves in on open (captureFocus) and Tab stays in (retainFocus).
+        captureFocus: true,
+        retainFocus: true,
+      },
+    },
+    // Modal dialogs: a confirmation's width; the content scrolls, the title and buttons stay.
+    AppDialog: { VDialog: { maxWidth: 500, scrollable: true } },
+    // On is the primary colour (Vuetify leaves on and off told apart by position only).
+    VSwitch: { color: 'primary', hideDetails: 'auto' },
+    VCheckbox: { color: 'primary', hideDetails: 'auto' },
+    VRadio: { color: 'primary' },
+    // Flush with the page's left edge, as the title and tables are.
+    VListEmpty: { justify: 'start', size: 40, class: 'px-0' },
+    VNoMatches: { justify: 'start', size: 32, class: 'px-0' },
+  },
+})
+
+export default () => createVuetify(vuetifyOptions())

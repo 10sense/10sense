@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import itemFixture from '@/tests/fixtures/settings/auth-group-get.json'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
@@ -31,7 +30,7 @@ async function openDrawer(id?: string) {
   mount(GroupDetail, {
     props: { id },
     attachTo: document.body,
-    global: { plugins: [createPinia(), router, createBootstrap()] },
+    global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
   // A long list starts closed, with its checkboxes not in the document.
@@ -78,7 +77,7 @@ describe('GroupDetail', () => {
   it('shows a group in the cards of the mock', async () => {
     vi.mocked(getJson).mockResolvedValue(systemGroup)
     await openDrawer('a')
-    expect(text($('.offcanvas-title'))).toBe('admins')
+    expect(text($('.detail-drawer h2'))).toBe('admins')
     expect(headings()).toEqual(['Group', 'Access', 'Danger zone'])
     expect(all('dl dt, dl dd').map(text)).toEqual(['Defined by', 'system', 'GID', '1999'])
     expect(field('name').value).toBe('admins')
@@ -110,7 +109,7 @@ describe('GroupDetail', () => {
       group: { ...userGroup.group, name: '', description: '', priv: {}, member: [] },
     })
     const { path } = await openDrawer()
-    expect(text($('.offcanvas-title'))).toBe('Add group')
+    expect(text($('.detail-drawer h2'))).toBe('Add group')
     expect($('dl')).toBeNull()
     expect(headings()).toEqual(['Group', 'Access'])
     await type('name', 'ops')
@@ -175,7 +174,7 @@ describe('GroupDetail', () => {
     await openDrawer('a')
     await submit()
     expect(field('source_networks').getAttribute('aria-invalid')).toBe('true')
-    const removers = all('button.multiselect__tag-icon')
+    const removers = all('.v-chip__close')
     expect(removers.map((b) => b.getAttribute('aria-label'))).toEqual([
       'Remove 10.0.0.0/8',
       'Remove 192.168.0.0/16',
@@ -208,12 +207,12 @@ describe('GroupDetail', () => {
     await openDrawer('a')
     const remove = button('Remove group')!
     expect(remove.hasAttribute('disabled')).toBe(true)
-    expect($('.offcanvas')?.textContent).toContain(
+    expect($('.detail-drawer')?.textContent).toContain(
       'This group is defined by the system and cannot be removed.'
     )
     remove.click()
     await flushPromises()
-    expect($('.popover')).toBeNull()
+    expect($('.confirm-popover')).toBeNull()
   })
 
   it('removes a group only after a confirmation, then closes', async () => {
@@ -221,14 +220,14 @@ describe('GroupDetail', () => {
     const { path } = await openDrawer('a')
     await type('name', 'edited')
     button('Remove group')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
-    expect(text($('.popover strong'))).toBe('Remove "ops"?')
-    expect($('.popover')!.textContent).toContain(
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
+    expect(text($('.confirm-popover strong'))).toBe('Remove "ops"?')
+    expect($('.confirm-popover')!.textContent).toContain(
       'Its members lose the privileges they have through it. This cannot be undone.'
     )
     expect(saves()).toEqual([])
 
-    button('Remove group', $('.popover')!)!.click()
+    button('Remove group', $('.confirm-popover')!)!.click()
     await flushPromises()
     expect(saves()).toEqual([['/auth/group/del/{uuids}', {}, { uuids: 'a' }]])
     expect(path()).toBe(list)
@@ -238,8 +237,8 @@ describe('GroupDetail', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { path } = await openDrawer('a')
     button('Remove group')!.click()
-    await vi.waitFor(() => expect($('.popover')).not.toBeNull())
-    button('Remove group', $('.popover')!)!.click()
+    await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
+    button('Remove group', $('.confirm-popover')!)!.click()
     await flushPromises()
     expect(text($('form [role="alert"]'))).toBe('Could not remove group "ops".')
     expect(path()).toBe(`${list}/edit/a`)

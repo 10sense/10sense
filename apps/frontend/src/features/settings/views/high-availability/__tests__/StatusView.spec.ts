@@ -3,7 +3,6 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
-import { createBootstrap } from 'bootstrap-vue-next'
 import servicesCapture from '@/tests/fixtures/settings/core-hasync_status-services.json'
 import versionCapture from '@/tests/fixtures/settings/core-hasync_status-version.json'
 import servicesFixture from '@/tests/fixtures/settings/core-hasync_status-services.handmade.json'
@@ -56,7 +55,7 @@ async function openPage(path = list) {
   await router.push(path)
   const wrapper = mount(Layout, {
     attachTo: document.body,
-    global: { plugins: [router, createBootstrap()] },
+    global: { plugins: [router] },
   })
   await flushPromises()
   return { router, wrapper }
@@ -150,7 +149,7 @@ describe('StatusView', () => {
       )
       expect(
         document
-          .querySelector('.alert a[href="/settings/high-availability/configuration"]')
+          .querySelector('.v-alert a[href="/settings/high-availability/configuration"]')
           ?.textContent?.trim()
       ).toBe('Open Configuration')
       expect(page().textContent).not.toContain('Backup firewall versions')
@@ -239,7 +238,7 @@ describe('StatusView', () => {
       await flushPromises()
       expect(page().textContent).toContain('Waiting for the backup firewall to answer.')
       expect(restartAll.disabled).toBe(true)
-      expect(restartAll.querySelector('.spinner-border')).not.toBeNull()
+      expect(restartAll.querySelector('[role=progressbar]')).not.toBeNull()
 
       answers['/core/hasync_status/services'] = () => ({
         rows: [{ name: 'unbound', description: 'Unbound DNS', status: false }],
@@ -268,7 +267,7 @@ describe('StatusView', () => {
 describe('ServiceDetail', () => {
   it('shows a running service with Synchronize and restart and Stop', async () => {
     await openPage(`${list}/edit/unbound`)
-    expect(drawer().querySelector('.offcanvas-title')?.textContent).toBe('Unbound DNS')
+    expect(drawer().querySelector('.detail-drawer h2')?.textContent).toBe('Unbound DNS')
     expect(info()).toEqual({
       Service: 'unbound',
       Description: 'Unbound DNS',

@@ -1,22 +1,18 @@
 <script setup lang="ts">
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-
 /** Full-width primary action, as a route link. */
-defineProps<{ to: string; icon?: IconDefinition }>()
+defineProps<{ to: string; icon?: string }>()
 </script>
 
 <template>
-  <RouterLink
+  <v-btn
     :to="to"
-    class="btn btn-sm btn-outline-primary w-100 mb-3"
+    :prepend-icon="icon"
+    color="primary"
+    variant="outlined"
+    size="small"
+    block
+    class="mb-3"
   >
-    <FontAwesomeIcon
-      v-if="icon"
-      :icon="icon"
-      class="me-2"
-      aria-hidden="true"
-    />
     <slot />
-  </RouterLink>
+  </v-btn>
 </template>

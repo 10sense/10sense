@@ -1,9 +1,7 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 import { useMessage } from '@/lib/useMessage'
+import { isSame } from './isSame'
 import type { FormValidator } from '@/features/app/validation/formValidator'
-
-const isSame = (a: unknown, b: unknown) =>
-  Array.isArray(a) && Array.isArray(b) ? a.join('\n') === b.join('\n') : a === b
 
 /**
  * A form's own checks as the user types (see `FormValidator`). A field the
