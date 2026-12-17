@@ -43,22 +43,27 @@ function pageRoutes(
 
 export const routingRoutes: RouteRecordRaw[] = [
   { path: 'routing', redirect: routingPaths.staticRoutes },
-  pageRoutes(routingPaths.routes, 'routes', [
-    { path: 'static', name: 'RoutingStaticRoutes', component: routesList },
-    {
-      path: 'static/create',
-      name: 'RoutingStaticRouteCreate',
-      components: { default: routesList, detail: routeDetail },
-    },
-    {
-      path: 'static/edit/:id',
-      name: 'RoutingStaticRouteEdit',
-      components: { default: routesList, detail: routeDetail },
-      props: { detail: true },
-    },
-    { path: 'table', name: 'RoutingTable', component: routingTable },
-    { path: 'logs', name: 'RoutingLogs', component: routingLogs },
-  ], routingPaths.staticRoutes),
+  pageRoutes(
+    routingPaths.routes,
+    'routes',
+    [
+      { path: 'static', name: 'RoutingStaticRoutes', component: routesList },
+      {
+        path: 'static/create',
+        name: 'RoutingStaticRouteCreate',
+        components: { default: routesList, detail: routeDetail },
+      },
+      {
+        path: 'static/edit/:id',
+        name: 'RoutingStaticRouteEdit',
+        components: { default: routesList, detail: routeDetail },
+        props: { detail: true },
+      },
+      { path: 'table', name: 'RoutingTable', component: routingTable },
+      { path: 'logs', name: 'RoutingLogs', component: routingLogs },
+    ],
+    routingPaths.staticRoutes
+  ),
   pageRoutes(routingPaths.gateways, 'gateways', [
     { path: '', name: 'RoutingGateways', component: gatewaysList },
     { path: 'logs', name: 'RoutingGatewayLogs', component: gatewayLogs },

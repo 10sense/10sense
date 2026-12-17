@@ -46,7 +46,6 @@ const card = useRowCard(
     :retry="list.load"
     :apply="service.apply"
   >
-
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.wireguard_peer.empty') }}</template>
       <ListTable

@@ -145,7 +145,6 @@ const card = useRowCard(
     :retry="load"
     :apply="service.apply"
   >
-
     <TableContainer :empty="instances.list.empty">
       <template #empty>{{ $t('vpn.wireguard_instance.empty') }}</template>
       <DataTable
