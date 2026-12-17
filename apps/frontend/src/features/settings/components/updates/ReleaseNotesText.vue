@@ -1,24 +1,24 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useMessage } from '@/lib/useMessage'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { useReleaseNotesStore } from '../../stores/updates/releaseNotes'
 
 /** The release notes of a version as read so far. The parent asks for them. */
 const props = defineProps<{ version: string }>()
 
-const { render } = useMessage()
 const notes = useReleaseNotesStore()
 const held = computed(() => notes.get(props.version))
+
+useLoadFailure(
+  () => held.value?.error,
+  () => notes.load(props.version)
+)
 </script>
 
 <template>
   <div class="release-notes">
-    <p
-      v-if="held?.error"
-      class="text-error mb-0"
-    >
-      {{ render(held.error) }}
-    </p>
+    <!-- A failure to load is a toast. -->
+    <template v-if="held?.error" />
     <p
       v-else-if="held?.hasNone"
       class="mb-0"

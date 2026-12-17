@@ -116,7 +116,8 @@ const ready = computed(
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
   loading: store.providers.loading,
-  loadError: store.providers.error,
+  // The vouchers page reports a failure to load the voucher servers.
+  loadError: null,
   validations: {},
   saving: store.generate.busy,
   saveError: store.generate.error,

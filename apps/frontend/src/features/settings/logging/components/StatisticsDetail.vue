@@ -29,10 +29,9 @@ const object = computed(() => list.rows.find(({ id }) => id === props.id))
 const state = computed(() => {
   if (object.value) return undefined
   if (list.loading || (!store.isLoaded && !list.error)) return { state: 'loading' as const }
-  return {
-    state: 'error' as const,
-    message: render(list.error ?? [msg('settings.common.drawer.not_found')]),
-  }
+  // The page behind says that the list did not load.
+  if (list.error) return undefined
+  return { state: 'empty' as const, message: render(msg('settings.common.drawer.not_found')) }
 })
 
 const info = computed((): [label: string, value: string][] =>
@@ -63,10 +62,7 @@ const counters = computed((): [label: string, value: string][] =>
     :title="object?.source || $t('settings.logging.statistics.title_one')"
     :close-to="settingsPaths.loggingStatistics"
   >
-    <StateNotice
-      v-bind="state"
-      @retry="list.load()"
-    />
+    <StateNotice v-bind="state" />
     <template v-if="object">
       <SettingsCard :title="$t('settings.logging.statistics.sections.object')">
         <template #info>

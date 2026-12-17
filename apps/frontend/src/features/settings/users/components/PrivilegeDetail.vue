@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { msg } from '@shared/i18n/message'
+import { useTranslation } from 'i18next-vue'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
@@ -26,8 +26,14 @@ const { draft, save } = useRecordDrawer({
 
 const privilege = computed(() => list.rows.find(({ id }) => id === props.id))
 
+const { t } = useTranslation()
 const isPending = computed(() => list.loading || (!store.isLoaded && !list.error))
-const missingError = computed(() => list.error ?? [msg('settings.common.drawer.not_found')])
+/** A list that failed to load says so on the page behind. */
+const missing = computed(() =>
+  !privilege.value && store.isLoaded && !list.loading
+    ? t('settings.common.drawer.not_found')
+    : undefined
+)
 
 /**
  * Nothing can be edited until the privilege is known to exist: `get_item`
@@ -39,7 +45,7 @@ const knownEditor = computed(() =>
     : {
         detail: null,
         loading: isPending.value,
-        loadError: isPending.value ? null : missingError.value,
+        loadError: null,
         validations: {},
         saving: false,
         saveError: null,
@@ -53,6 +59,7 @@ const knownEditor = computed(() =>
     :close-to="settingsPaths.usersPrivileges"
     form-id="privilege-form"
     :editor="knownEditor"
+    :unavailable="missing"
     @submit="save"
   >
     <template v-if="privilege">

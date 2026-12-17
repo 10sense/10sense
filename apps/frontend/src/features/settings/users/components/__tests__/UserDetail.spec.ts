@@ -1,3 +1,4 @@
+import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
@@ -289,11 +290,11 @@ describe('UserDetail', () => {
   })
 
   it('says that a user could not be loaded', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('offline'))
     await open()
-    expect(document.querySelector('.detail-drawer [role=alert]')?.textContent).toContain(
-      'Could not load the user.'
-    )
+    expect(errors().join()).toContain('Could not load the user.')
+    expect(document.querySelector('.detail-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
   })
 

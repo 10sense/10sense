@@ -214,24 +214,32 @@ describe('privilege drawer', () => {
   // get_item answers for any id, and set_item would assign it.
   it('says that an unknown id was not found, and does not offer to save it', async () => {
     await open(`${LIST}/edit/nope`)
-    expect(alerts()).toBe('This entry was not found.')
+    // Not a failure: a status, not an alert.
+    expect(drawer().textContent).toContain('This entry was not found.')
+    expect(alerts()).toBe('')
     expect(drawer().querySelectorAll('input')).toHaveLength(0)
     expect(button('Save')).toBeUndefined()
   })
 
-  it('does not say "not found" when the list could not be loaded', async () => {
+  it('does not say "not found" when the list could not be loaded, which the page reports', async () => {
+    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValue(httpError(403, {}))
     await open(`${LIST}/edit/page-all`)
-    expect(alerts()).toContain('Could not load the privileges.')
+    expect(errors()).toHaveLength(1)
+    expect(errors()[0]).toContain('Could not load the privileges.')
+    expect(drawer().textContent).not.toContain('This entry was not found.')
+    expect(alerts()).toBe('')
     expect(button('Save')).toBeUndefined()
   })
 
-  it('shows no assignment when that could not be loaded', async () => {
+  it('shows no assignment when that could not be loaded, and says why in a toast', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(httpError(403, {}))
     await open(`${LIST}/edit/page-all`)
-    expect(alerts()).toBe(
-      'Could not load who holds the privilege. The API key lacks the privilege for this action.'
-    )
+    expect(errors()).toEqual([
+      'Could not load who holds the privilege. The API key lacks the privilege for this action.',
+    ])
+    expect(alerts()).toBe('')
     expect(drawer().querySelectorAll('input')).toHaveLength(0)
     expect(button('Save')).toBeUndefined()
   })
