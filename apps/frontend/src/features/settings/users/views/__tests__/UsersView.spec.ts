@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { postSearch } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/auth-user-search.json'
 import UsersView from '../UsersView.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -70,15 +71,13 @@ describe('UsersView', () => {
     expect(wrapper.text()).toContain('No users configured.')
   })
 
-  it('shows a failed load, and loads again', async () => {
+  it('reports a failed load, and loads again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
     const { wrapper } = await mountView()
-    expect(wrapper.get('[role=alert]').text()).toContain('Could not load the users.')
+    expect(errors().join(' ')).toContain('Could not load the users.')
     expect(wrapper.text()).not.toContain('No users configured.')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })

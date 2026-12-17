@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import { useMessage } from '@/lib/useMessage'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { settingsPaths } from '../../paths'
 import { useFirmwareInfoStore } from '../../stores/updates/firmwareInfo'
@@ -15,6 +14,7 @@ import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../common/OutputBlock.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
@@ -28,7 +28,6 @@ import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const info = useFirmwareInfoStore()
 const job = useFirmwareJobStore()
 const license = usePackageLicenseStore()
@@ -43,10 +42,16 @@ const isAddressable = computed(() => isAddressablePackageName(props.id))
 const state = computed(() => {
   if (pkg.value) return undefined
   if (info.loading) return 'loading'
-  if (info.error && !info.isLoaded) return 'error'
+  // The page behind says that the list did not load.
+  if (info.error && !info.isLoaded) return undefined
   if (!info.isLoaded) return 'loading'
   return 'empty'
 })
+
+useLoadFailure(
+  () => license.error,
+  () => pkg.value && license.load(pkg.value.name)
+)
 
 /** The license section, closed at first: its text is read when it opens. */
 const licenseOpen = ref(false)
@@ -141,13 +146,7 @@ const reinstallConfirm = computed(() => {
     :close-to="settingsPaths.updatesPackages"
   >
     <StateNotice
-      v-if="state === 'error'"
-      state="error"
-      :message="info.error ? render(info.error) : ''"
-      @retry="info.load()"
-    />
-    <StateNotice
-      v-else-if="state === 'empty'"
+      v-if="state === 'empty'"
       state="empty"
       :message="$t('settings.common.drawer.not_found')"
     />
@@ -208,12 +207,6 @@ const reinstallConfirm = computed(() => {
             >
               {{ $t('settings.updates.packages.license.unavailable') }}
             </Notice>
-            <StateNotice
-              v-else-if="license.error"
-              state="error"
-              :message="render(license.error)"
-              @retry="license.load(pkg.name)"
-            />
             <StateNotice
               v-else-if="license.loading"
               state="loading"

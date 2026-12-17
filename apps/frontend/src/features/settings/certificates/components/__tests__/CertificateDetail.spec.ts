@@ -1,3 +1,4 @@
+import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
@@ -228,11 +229,11 @@ describe('CertificateDetail', () => {
   })
 
   it('says why it could not be loaded, and has nothing to save', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
-      'Could not load the certificate.'
-    )
+    expect(errors().join()).toContain('Could not load the certificate.')
+    expect(query('.detail-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
   })
 

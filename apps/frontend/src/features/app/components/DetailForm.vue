@@ -1,14 +1,17 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
+import { useLoadFailure } from '../composables/useLoadFailure'
 import DetailDrawer from './DetailDrawer.vue'
 import DisabledHint from './DisabledHint.vue'
+import StateNotice from './StateNotice.vue'
 import type { DetailFormEditor } from './detailForm'
 
 /**
- * Drawer scaffolding for a create/edit record: loading state, load error,
- * save error (a live region), the form (default slot, given `detail`) and
- * a Cancel/Save footer. Emits `submit` for the parent to validate and save, but
+ * Drawer scaffolding for a create/edit record: loading state, why there is
+ * nothing to edit, save error (a live region), the form (default slot, given
+ * `detail`) and a Cancel/Save footer. A failed load is an error toast
+ * (`useLoadFailure`), as on the pages. Emits `submit` for the parent to validate and save, but
  * not while the editor saves.
  *
  * The save error, if any, shows above the form; it may be out of view when the
@@ -30,9 +33,16 @@ const props = defineProps<{
   readOnly?: boolean
   /** While the record loads: a placeholder card instead of "Loading…". */
   skeleton?: boolean
+  /**
+   * Why there is nothing to edit, shown in place of the form: the record is
+   * gone, or cannot be edited here. Not a failure, which is a toast.
+   */
+  unavailable?: string
 }>()
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
+
+useLoadFailure(() => props.editor.loadError)
 
 defineSlots<{
   default(props: { detail: D }): unknown
@@ -86,14 +96,11 @@ function submit() {
     >
       {{ $t('common.loading') }}
     </p>
-    <v-alert
-      v-else-if="editor.loadError"
-      color="error"
-      class="mb-3"
-      role="alert"
-    >
-      {{ render(editor.loadError) }}
-    </v-alert>
+    <StateNotice
+      v-else-if="unavailable"
+      state="empty"
+      :message="unavailable"
+    />
     <v-form
       v-else-if="editor.detail"
       :id="formId"

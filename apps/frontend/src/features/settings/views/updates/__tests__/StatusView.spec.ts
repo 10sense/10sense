@@ -7,12 +7,19 @@ import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import { msg } from '@shared/i18n/message'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
 import updates from '@/tests/fixtures/settings/core-firmware-status.handmade.json'
+import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { useFirmwareStatusStore } from '../../../stores/updates/firmwareStatus'
 import { useFirmwareJobStore } from '../../../stores/updates/job'
 import FirmwareJobPanel from '../../../components/updates/FirmwareJobPanel.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 import StatusView from '../StatusView.vue'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  recheck: vi.fn(),
+}))
 enableAutoUnmount(afterEach)
 
 const nothingRuns = { status: 'ready', log: '' }
@@ -349,6 +356,7 @@ describe('Updates / Status', () => {
     })
 
     it('shows no old result after a check that was given up and a failed read', async () => {
+      const { errors } = recordToasts()
       answers['/core/firmware/status'] = updates
       const { wrapper, job } = await mountView()
       expect(wrapper.text()).toContain('Update available')
@@ -361,25 +369,27 @@ describe('Updates / Status', () => {
       job.status = 'failed'
       job.error = [msg('settings.updates.job.errors.start')]
       await flushPromises()
-      expect(wrapper.text()).toContain('Could not read the result of the update check.')
+      expect(errors().join(' ')).toContain('Could not read the result of the update check.')
       expect(wrapper.text()).not.toContain('Update available')
     })
 
-    it('says that the result could not be read in the one alert of the page, and reads it again on Retry', async () => {
+    it('says once that the result could not be read, and reads it again when the firewall answers', async () => {
+      const { errors } = recordToasts()
       vi.mocked(getJson).mockImplementation(async (path) => {
         if ((path as string) === '/core/firmware/status') throw new Error('offline')
         return answers[path as string] ?? nothingRuns
       })
       const { wrapper } = await mountView()
-      expect(wrapper.text()).toContain('Could not read the result of the update check.')
-      // None in the card: one alert, one Retry.
+      // One toast, none in the card.
+      expect(errors()).toHaveLength(1)
+      expect(errors()[0]).toContain('Could not read the result of the update check.')
       expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
-      const retries = wrapper.findAll('button').filter((b) => b.text() === 'Retry')
-      expect(retries).toHaveLength(1)
+      vi.mocked(getJson).mockClear()
       vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
-      await retries[0]!.trigger('click')
+      restoreConnection()
       await flushPromises()
-      expect(wrapper.text()).not.toContain('Could not read the result of the update check.')
+      expect(vi.mocked(getJson)).toHaveBeenCalledWith('/core/firmware/status')
+      expect(errors()).toHaveLength(1)
     })
 
     it('says nothing could be read while the firewall reboots', async () => {
@@ -418,8 +428,12 @@ describe('Updates / Status', () => {
       job.status = 'rebooting'
       await flushPromises()
       expect(start).not.toHaveBeenCalled()
+      // The reboot modal tells of it, not the connection-lost dialog.
+      const connection = useConnectionStore()
+      expect(connection.downtimeExpected).toBe(true)
       job.status = 'rebooted'
       await flushPromises()
+      expect(connection.downtimeExpected).toBe(false)
       expect(start).toHaveBeenCalledExactlyOnceWith('check')
       expect(wrapper.vm.$router.currentRoute.value.path).toBe('/settings/updates/status')
     })
@@ -517,7 +531,8 @@ describe('Updates / Status', () => {
     expect(reads('/core/firmware/status')).toBe(2)
   })
 
-  it('says that the package information could not be loaded, and loads it again on Retry', async () => {
+  it('says that the package information could not be loaded, and loads it again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation(async (path) => {
       if (path === '/core/firmware/info' && !failed) {
@@ -527,11 +542,8 @@ describe('Updates / Status', () => {
       return answers[path as string] ?? nothingRuns
     })
     const { wrapper } = await mountView()
-    expect(wrapper.text()).toContain('Could not load the package information.')
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
+    expect(errors().join(' ')).toContain('Could not load the package information.')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.get('.settings-card dd').text()).toBe('OPNsense 26.1.2')
   })

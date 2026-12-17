@@ -117,7 +117,17 @@ describe('MemoryTypeDetail', () => {
     await flushPromises()
     expect(drawer().querySelector('dl')).toBeNull()
     expect(drawer().textContent).toContain('CAM periph')
-    expect(drawer().querySelector('[role=alert]')).not.toBeNull()
+    // Not a failure: a status, not an alert.
+    expect(drawer().textContent).toContain('This entry was not found.')
+    expect(drawer().querySelector('[role=alert]')).toBeNull()
+  })
+
+  it('leaves a list that failed to load to the page behind', async () => {
+    vi.mocked(getJson).mockRejectedValue(new Error('down'))
+    await openDrawer('CAM periph')
+    expect(drawer().textContent).not.toContain('This entry was not found.')
+    expect(drawer().textContent).not.toContain('Could not load')
+    expect(drawer().querySelector('[role=alert]')).toBeNull()
   })
 
   it('waits for the first load instead of saying the type is missing', async () => {

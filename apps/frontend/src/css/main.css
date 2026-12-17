@@ -126,15 +126,18 @@ dd {
 .v-selection-control .v-label {
   font-size: 0.875rem;
 }
-/* The scrim behind a temporary drawer: darker than Vuetify's 20% black, which on
-   the dark plane hardly shows, and blurred. The darkness is in the colour, not
-   the opacity, which would fade the blur with it. */
-.v-navigation-drawer__scrim {
+/* The scrim behind a temporary drawer and the connection dialog: darker than
+   Vuetify's 20% black, which on the dark plane hardly shows, and blurred. The
+   darkness is in the colour, not the opacity, which would fade the blur with it. */
+.v-navigation-drawer__scrim,
+.connection-dialog > .v-overlay__scrim {
   --v-navigation-drawer-scrim-opacity: 1;
+  --v-overlay-opacity: 1;
   background: rgb(0 0 0 / 40%);
   backdrop-filter: blur(4px);
 }
-[data-theme='dark'] .v-navigation-drawer__scrim {
+[data-theme='dark'] .v-navigation-drawer__scrim,
+[data-theme='dark'] .connection-dialog > .v-overlay__scrim {
   background: rgb(0 0 0 / 60%);
 }
 /* A disabled outlined, text or tonal button keeps its colour at a quarter

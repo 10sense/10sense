@@ -4,17 +4,15 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import { useMessage } from '@/lib/useMessage'
 import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** The authentication rounds and children of a saved IPsec connection, each opening its drawer. */
 const props = defineProps<{ connection: string }>()
 
-const { render } = useMessage()
 const locals = useLocalsStore()
 const remotes = useRemotesStore()
 const children = useChildrenStore()
@@ -24,6 +22,11 @@ watch(
   (id) => void Promise.all([locals.show(id), remotes.show(id), children.show(id)]),
   { immediate: true }
 )
+
+useLoadFailure(
+  () => locals.list.error ?? remotes.list.error ?? children.list.error,
+  () => Promise.all([locals.list.load(), remotes.list.load(), children.list.load()])
+)
 </script>
 
 <template>
@@ -31,11 +34,6 @@ watch(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_local.part_title') }}
     </h2>
-    <LoadErrorAlert
-      v-if="locals.list.error"
-      :message="render(locals.list.error)"
-      @retry="locals.list.load"
-    />
     <TableContainer :empty="locals.list.empty">
       <template #empty>{{ $t('vpn.ipsec_local.empty') }}</template>
       <ListTable
@@ -79,11 +77,6 @@ watch(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_remote.part_title') }}
     </h2>
-    <LoadErrorAlert
-      v-if="remotes.list.error"
-      :message="render(remotes.list.error)"
-      @retry="remotes.list.load"
-    />
     <TableContainer :empty="remotes.list.empty">
       <template #empty>{{ $t('vpn.ipsec_remote.empty') }}</template>
       <ListTable
@@ -127,11 +120,6 @@ watch(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_child.part_title') }}
     </h2>
-    <LoadErrorAlert
-      v-if="children.list.error"
-      :message="render(children.list.error)"
-      @retry="children.list.load"
-    />
     <TableContainer :empty="children.list.empty">
       <template #empty>{{ $t('vpn.ipsec_child.empty') }}</template>
       <ListTable

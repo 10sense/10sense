@@ -125,8 +125,9 @@ describe('getFile', () => {
   })
 
   it('passes on an error whose body is not JSON', async () => {
-    transport.mockReturnValue({ status: 502, data: new Blob(['<html>Bad gateway</html>']) })
-    await expect(api.getFile(path, params)).rejects.toMatchObject({ response: { status: 502 } })
+    // Not a 502: that is an outage, which a read waits through (see apiRetry.spec).
+    transport.mockReturnValue({ status: 500, data: new Blob(['<html>Server error</html>']) })
+    await expect(api.getFile(path, params)).rejects.toMatchObject({ response: { status: 500 } })
   })
 })
 

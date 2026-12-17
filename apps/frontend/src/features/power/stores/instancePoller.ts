@@ -19,8 +19,11 @@ export const useInstancePollerStore = defineStore('power/instance-poller', () =>
   async function answers() {
     try {
       SystemTimeSchema.parse(
+        // Sent as it is, also while the app takes the firewall for down: this
+        // poll is what watches it come back.
         await getJson('/diagnostics/system/system_time', undefined, undefined, {
           timeout: POLL_INTERVAL,
+          retry: false,
         })
       )
       return true

@@ -19,6 +19,12 @@ afterEach(() => {
   toastState.queued.length = 0
 })
 
+/** The buttons of the snackbar that shows `message`. */
+const buttonsOf = (message: string) =>
+  [...document.body.querySelectorAll<HTMLElement>('.v-snackbar')]
+    .filter((snackbar) => snackbar.textContent?.includes(message))
+    .flatMap((snackbar) => [...snackbar.querySelectorAll<HTMLButtonElement>('button')])
+
 describe('toast queue', () => {
   it.each([
     ['success', 'success', 5000],
@@ -53,6 +59,15 @@ describe('toast queue', () => {
     bus.emit('notify', { severity: 'info', message: text('Hello there.') })
     await settle()
     expect(document.body.textContent).toContain('Hello there.')
+    wrapper.unmount()
+  })
+
+  it('dismisses a message with its close button', async () => {
+    const wrapper = mount(ToastQueue, { attachTo: document.body })
+    bus.emit('notify', { severity: 'info', message: text('Hello there.') })
+    await settle()
+    const labels = buttonsOf('Hello there.').map((button) => button.getAttribute('aria-label'))
+    expect(labels).toEqual(['Dismiss notification'])
     wrapper.unmount()
   })
 })

@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, shallowRef, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import { useMessage } from '@/lib/useMessage'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StaticAction from '../common/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useRestoreStore } from '../../stores/backup/restore'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
+import { useInstancePollerStore } from '@/features/power/stores/instancePoller'
 
 /**
  * The "Restore" card, with the fields of the legacy diag_backup.php. It is
@@ -19,9 +20,29 @@ import { useRestoreStore } from '../../stores/backup/restore'
  * Unlike upstream it asks before it restores, and warns about partial restores
  * on the page instead of in a dialog.
  */
-const { render } = useMessage()
 const store = useRestoreStore()
 onMounted(() => void store.load())
+
+// Without the plugin the disabled card says so itself, not a toast.
+useLoadFailure(
+  () => (store.missing ? null : store.loadError),
+  () => store.load()
+)
+
+// The card says that the firewall reboots: the app's connection-lost dialog
+// would only contradict it, until the firewall answers again.
+const poller = useInstancePollerStore()
+const back = shallowRef(false)
+watch(
+  () => store.outcome?.rebooting,
+  (rebooting) => {
+    if (!rebooting) return
+    back.value = false
+    void poller.waitForInstance().then(() => (back.value = true))
+  },
+  { immediate: true }
+)
+useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
 </script>
 
 <template>
@@ -40,14 +61,6 @@ onMounted(() => void store.load())
     :title="$t('settings.backup.backups.sections.restore')"
     :description="$t('settings.backup.backups.restore.description')"
   >
-    <template #notice>
-      <LoadErrorAlert
-        v-if="store.loadError"
-        :message="render(store.loadError)"
-        @retry="store.load"
-      />
-    </template>
-
     <MultiSelectField
       id="restore-areas"
       v-model="store.areas"

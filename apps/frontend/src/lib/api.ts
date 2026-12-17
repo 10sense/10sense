@@ -7,6 +7,7 @@ import axios, {
 import type { paths } from '@shared/api/generated/opnsense'
 import { useInstanceStore } from '@/store/instanceStore'
 import { useSessionStore } from '@/store/sessionStore'
+import { isRead, retryOutages } from './apiRetry'
 import { bus } from './bus'
 import { multiMode, pluginMode } from './mode'
 
@@ -55,12 +56,27 @@ export type PathParams = Record<string, string>
 export interface RequestOptions {
   /** Overrides the default request timeout (ms) for slow actions. */
   timeout?: number
+  /**
+   * When the request fails on the way to the firewall (see ./apiRetry): true
+   * waits through the outage and sends it again, which reads do by default; set
+   * it on a POST that only reads or checks, never on one that changes
+   * something. false is for a caller that handles no answer itself, such as a
+   * poll that waits for a reboot: the request is always sent and its failure
+   * passed on.
+   */
+  retry?: boolean
 }
 
 // Authentication is the API key, added outside the browser: by the dev proxy
 // (vite.common.ts), or in multi-admin mode by its backend (apps/multiadmin).
 // In plugin mode it is the login session's cookie, which the browser sends.
 const http = axios.create({ baseURL: '/api', timeout: 15000 })
+
+// Reads wait through an outage of the firewall's API, which the app shell shows.
+const outages = retryOutages(http, { probe: '/diagnostics/system/system_time' })
+
+/** During an outage: checks now whether the firewall answers again. */
+export const recheck = () => outages.retryNow()
 
 // Multi-admin: every request names the firewall it is for.
 http.interceptors.request.use((config) => {
@@ -73,11 +89,9 @@ http.interceptors.request.use((config) => {
 
 // Plugin mode: the firewall refuses a POST, PUT or DELETE without the session's
 // CSRF token in this header (ApiControllerBase::beforeExecuteRoute).
-const readOnly = (method?: string) => ['get', 'head', 'options'].includes(method ?? 'get')
-
 if (pluginMode) {
   http.interceptors.request.use(async (config) => {
-    if (!readOnly(config.method)) {
+    if (!isRead(config.method)) {
       const session = useSessionStore()
       await session.ensure()
       if (session.csrf) config.headers.set('X-CSRFToken', session.csrf)
@@ -155,7 +169,7 @@ if (pluginMode) {
       error.response?.status !== 403 ||
       isHtml(error.response) ||
       !config ||
-      readOnly(config.method) ||
+      isRead(config.method) ||
       config.csrfRetried
     ) {
       return Promise.reject(error)
@@ -215,6 +229,13 @@ export async function getJson(
   return response.data
 }
 
+/** POSTs that only check what they are sent: they wait through an outage like a read. */
+const CHECKS = new Set<PostPath>([
+  '/tensense/settings/validate',
+  '/tensense/model/validate/{module}/{controller}/{path}',
+  '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+])
+
 /**
  * POSTs a JSON body. Mutating endpoints answer 200 even when validation
  * fails, so callers must check `result` / `validations` in the response.
@@ -225,7 +246,8 @@ export async function postJson(
   params?: PathParams,
   options?: RequestOptions
 ): Promise<unknown> {
-  const response = await http.post<unknown>(fillPath(path, params), body, options)
+  const retry = options?.retry ?? CHECKS.has(path)
+  const response = await http.post<unknown>(fillPath(path, params), body, { ...options, retry })
   return response.data
 }
 
@@ -269,13 +291,14 @@ export function toSearchParams(options: TableOptions): SearchParams {
 /**
  * Searches with POST: some search endpoints accept nothing else, and many
  * ignore search parameters in a query string. Asks for every row by default.
+ * A search only reads, so it waits through an outage like a GET.
  */
 export function postSearch(
   path: PostPath,
   search: SearchParams = {},
   options?: RequestOptions
 ): Promise<unknown> {
-  return postJson(path, search, undefined, options)
+  return postJson(path, search, undefined, { retry: true, ...options })
 }
 
 export interface FileResponse {

@@ -58,14 +58,19 @@ export function opnsenseProxy(
         })
       : undefined,
     auth: useApiKey ? `${key}:${secret}` : undefined,
-    configure: useApiKey
-      ? (proxy) => {
-          // The firewall sets a session cookie even for key requests. Passing it on
-          // would overwrite the browser's own login session.
-          proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('cookie'))
-          proxy.on('proxyRes', (proxyRes) => delete proxyRes.headers['set-cookie'])
-        }
-      : undefined,
+    configure: (proxy) => {
+      // No answer from the firewall is a 502, as from a real gateway, which the
+      // app takes for an outage (apiRetry). Vite's own handler, which runs
+      // after this one, would answer 500, as if the firewall had failed.
+      proxy.on('error', (_error, _req, res) => {
+        if ('writeHead' in res && !res.headersSent && !res.writableEnded) res.writeHead(502).end()
+      })
+      if (!useApiKey) return
+      // The firewall sets a session cookie even for key requests. Passing it on
+      // would overwrite the browser's own login session.
+      proxy.on('proxyReq', (proxyReq) => proxyReq.removeHeader('cookie'))
+      proxy.on('proxyRes', (proxyRes) => delete proxyRes.headers['set-cookie'])
+    },
     secure: verify,
     // Returning false answers 404 instead of proxying.
     bypass: (req) => (isSameOriginRequest(req.headers) ? undefined : false),

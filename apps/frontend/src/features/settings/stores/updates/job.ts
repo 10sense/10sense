@@ -39,6 +39,10 @@ export const POLL_MAX = 3000
 const BACKOFF = 1.5
 /** Shorter than the app's default (ms), so a dead connection is noticed sooner. */
 const POLL_TIMEOUT = 10_000
+/** A poll sees the firewall go away and come back itself, so it doesn't wait through an outage. */
+const POLL = { timeout: POLL_TIMEOUT, retry: false }
+/** Starting a job handles no answer itself too (see `post`). */
+const START = { retry: false }
 /** A web GUI restart fails a poll or two; more than that is worth telling. */
 const RECONNECTING_AFTER = 3
 /**
@@ -183,14 +187,14 @@ function isRefusal(error: unknown) {
 
 async function readStatus(): Promise<FirmwareJobStatus> {
   return FirmwareJobStatusSchema.parse(
-    await getJson('/core/firmware/upgradestatus', undefined, undefined, { timeout: POLL_TIMEOUT })
+    await getJson('/core/firmware/upgradestatus', undefined, undefined, POLL)
   )
 }
 
 /** Whether a job holds the lock. Throws when configd does not answer. */
 async function isLocked(): Promise<boolean> {
   const { status } = FirmwareRunningSchema.parse(
-    await getJson('/core/firmware/running', undefined, undefined, { timeout: POLL_TIMEOUT })
+    await getJson('/core/firmware/running', undefined, undefined, POLL)
   )
   return status === 'busy'
 }
@@ -364,7 +368,8 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
     if (!before) before = headerOf((await readStatus()).log)
     try {
       const params = name === undefined ? undefined : { pkg_name: name }
-      const answer = StatusResultSchema.parse(await postJson(path, {}, params))
+      // Always sent: no answer is taken for a job that may have started.
+      const answer = StatusResultSchema.parse(await postJson(path, {}, params, START))
       if (answer.status === 'ok') return true
       refuse([msg('settings.updates.job.errors.not_started')])
       return false

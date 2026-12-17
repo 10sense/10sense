@@ -8,6 +8,7 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import { useSnapshotsStore } from '../../../stores/backup/snapshots'
 import SnapshotsView from '../SnapshotsView.vue'
 import SnapshotsActions from '../../../components/backup/SnapshotsActions.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -89,17 +90,17 @@ describe('SnapshotsView', () => {
     expect(wrapper.text()).not.toContain(notice)
   })
 
-  it('shows a failed load, and loads again on Retry', async () => {
+  it('reports a failed load, and loads again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountView()
     await flushPromises()
-    expect(wrapper.get('[role=alert] .v-alert').text()).toContain('Could not load the snapshots.')
+    expect(errors().join(' ')).toContain('Could not load the snapshots.')
     expect(wrapper.text()).not.toContain('There are no snapshots.')
     expect(addLink(wrapper).exists()).toBe(false)
 
-    await wrapper.get('[role=alert] button').trigger('click')
+    restoreConnection()
     await flushPromises()
-    expect(wrapper.find('[role=alert] .v-alert').exists()).toBe(false)
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 

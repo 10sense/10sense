@@ -3,7 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { rendered } from '@/tests/messages'
-import { failure } from '../apiErrors'
+import { failure, transportFailure } from '../apiErrors'
 
 function httpError(status: number, data?: unknown): AxiosError {
   const error = new AxiosError('failed')
@@ -62,5 +62,36 @@ describe('failure', () => {
     expect(logged).toContain('user.password')
     expect(logged).toContain('user.kind')
     expect(logged).not.toContain('hunter')
+  })
+})
+
+describe('transportFailure', () => {
+  const coded = (code: string) => new AxiosError('failed', code)
+
+  it('names a request that got no answer', () => {
+    expect(transportFailure(coded(AxiosError.ERR_NETWORK))).toBe('unreachable')
+    expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBe('timeout')
+    expect(transportFailure(coded(AxiosError.ETIMEDOUT))).toBe('timeout')
+  })
+
+  it('says offline when the browser has no network', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    onTestFinished(() => online.mockRestore())
+    expect(transportFailure(coded(AxiosError.ERR_NETWORK))).toBe('offline')
+  })
+
+  it('takes a proxy that answers for the firewall for an outage', () => {
+    expect(transportFailure(httpError(502))).toBe('gateway')
+    expect(transportFailure(httpError(503))).toBe('gateway')
+    expect(transportFailure(httpError(504))).toBe('gateway')
+    expect(transportFailure(httpError(500, { code: 'firewall_unreachable' }))).toBe('gateway')
+  })
+
+  it('leaves answers of the firewall, cancelled requests and other errors alone', () => {
+    expect(transportFailure(httpError(500, { errorMessage: 'no' }))).toBeNull()
+    expect(transportFailure(httpError(403))).toBeNull()
+    expect(transportFailure(httpError(404))).toBeNull()
+    expect(transportFailure(coded(AxiosError.ERR_CANCELED))).toBeNull()
+    expect(transportFailure(new Error('x'))).toBeNull()
   })
 })

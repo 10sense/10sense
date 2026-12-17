@@ -61,7 +61,7 @@ describe('api', () => {
   it('does not report other errors as a lost instance', async () => {
     const lost = vi.fn()
     bus.on('instance:lost', lost)
-    failWith = { status: 502, data: { code: 'firewall_unreachable' } }
+    failWith = { status: 400, data: { code: 'invalid_url' } }
     await expect(get()).rejects.toThrow()
     expect(lost).not.toHaveBeenCalled()
   })

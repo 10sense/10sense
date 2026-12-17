@@ -10,6 +10,7 @@ import PackagesView from '../../../views/updates/PackagesView.vue'
 import { useFirmwareInfoStore } from '../../../stores/updates/firmwareInfo'
 import { useFirmwareJobStore } from '../../../stores/updates/job'
 import PackageDetail from '../PackageDetail.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -166,16 +167,15 @@ describe('packages tab', () => {
     expect(wrapper.get('main').text()).toContain('No packages were found on the system.')
   })
 
-  it('shows why the list could not be loaded, and loads it again', async () => {
+  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     failListOnce(403)
     const { wrapper } = await open(LIST)
     await vi.waitFor(() =>
-      expect(wrapper.get('main [role=alert]').text()).toContain(
-        'Could not load the package information.'
-      )
+      expect(errors().join(' ')).toContain('Could not load the package information.')
     )
     expect(wrapper.text()).not.toContain('No packages were found')
-    await wrapper.get('main [role=alert] button').trigger('click')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
   })
@@ -242,13 +242,16 @@ describe('package drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('shows a failed list, and loads it again', async () => {
+  it('leaves a failed list to the page, and shows the package once it loads again', async () => {
+    const { errors } = recordToasts()
     failListOnce(500)
     await open(`${LIST}/edit/curl`)
     await vi.waitFor(() =>
-      expect(drawer().textContent).toContain('Could not load the package information.')
+      expect(errors().join()).toContain('Could not load the package information.')
     )
-    button('Retry')!.click()
+    expect(drawer().textContent).not.toContain('Could not load the package information.')
+    expect(errors()).toHaveLength(1)
+    restoreConnection()
     await flushPromises()
     expect(cards()[0]).toBe('curl')
     expect(cards()).toHaveLength(2)
@@ -272,13 +275,15 @@ describe('package drawer', () => {
   })
 
   it('stays whole when the license cannot be loaded, and loads it again', async () => {
+    const { errors } = recordToasts()
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/curl`)
     await openLicense()
-    expect(drawer().textContent).toContain('Could not load the license.')
+    expect(errors().join()).toContain('Could not load the license.')
+    expect(drawer().textContent).not.toContain('Could not load the license.')
     expect(cards()).toEqual(['curl', 'Actions'])
     expect(button('Lock')).toBeDefined()
-    button('Retry')!.click()
+    restoreConnection()
     await flushPromises()
     expect(drawer().querySelector('pre')?.textContent).toBe('MIT license')
   })
@@ -422,26 +427,6 @@ describe('package drawer', () => {
     again.resolve(fixture)
     await flushPromises()
     expect(button('Lock')!.hasAttribute('disabled')).toBe(false)
-  })
-
-  it('shows that a retry loads, and does not ask again for each click', async () => {
-    failListOnce(500)
-    await open(`${LIST}/edit/curl`)
-    await vi.waitFor(() => expect(button('Retry')).toBeDefined())
-    const again = deferred<unknown>()
-    vi.mocked(getJson).mockImplementation((path) =>
-      path === '/core/firmware/info' ? again.promise : Promise.resolve(nothingRuns)
-    )
-    button('Retry')!.click()
-    await flushPromises()
-    expect(drawer().textContent).toContain('Loading')
-    expect(button('Retry')).toBeUndefined()
-    expect(vi.mocked(getJson).mock.calls.filter(([p]) => p === '/core/firmware/info')).toHaveLength(
-      2
-    )
-    again.resolve(fixture)
-    await flushPromises()
-    expect(cards()[0]).toBe('curl')
   })
 
   it('does not show the spinner of one package on another', async () => {

@@ -183,20 +183,19 @@ describe('SettingsPage list and apply', () => {
   const newApply = (run: () => Promise<unknown>) =>
     applySlice({ applied: 'common.apply', id: 'test', run })
 
-  it('announces a failed load and retries it, without losing the focus', async () => {
+  it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([])
     const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
     await list.load()
     mountTemplate(listTemplate, { list })
-    expect(button('Retry')!.closest('[role=alert]')?.textContent).toContain(
-      'Could not load the rows.'
-    )
-    button('Retry')!.focus()
-    button('Retry')!.click()
+    expect(toasts).toMatchObject([{ severity: 'danger', message: list.error }])
+    expect(list.error).toContainEqual(text('Could not load the rows.'))
+    expect(button('Retry')).toBeUndefined()
+
+    bus.emit('api:restored')
     await flushPromises()
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(button('Retry')).toBeUndefined()
-    expect(document.activeElement).toBe(all('h1')[0])
+    expect(list.error).toBeNull()
   })
 
   it('shows the pending changes and applies them', async () => {
@@ -333,19 +332,18 @@ describe('SettingsPage form tab', () => {
     expect(write).not.toHaveBeenCalled()
   })
 
-  it('announces a failed load and retries it, without losing the focus', async () => {
+  it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
     read.mockRejectedValueOnce(new Error('boom'))
     const slice = newSlice()
     await slice.load()
     await mountForm(slice)
-    const retry = button('Retry')!
-    expect(retry.closest('[role=alert]')?.textContent).toContain('Could not load the settings.')
+    expect(toasts).toMatchObject([{ severity: 'danger', message: slice.loadError }])
+    expect(slice.loadError).toContainEqual(text('Could not load the settings.'))
     expect(save().matches(':disabled')).toBe(true)
-    retry.focus()
-    retry.click()
+
+    bus.emit('api:restored')
     await flushPromises()
-    expect(button('Retry')).toBeUndefined()
-    expect(document.activeElement).toBe(all('h1')[0])
+    expect(slice.loadError).toBeNull()
     expect(input().value).toBe('31')
   })
 
@@ -500,7 +498,10 @@ describe('SettingsPage error summary', () => {
     expectNoErrors()
     loading.reject(new Error('boom'))
     await flushPromises()
-    expect(button('Retry')).toBeDefined()
+    // The failed load is a toast, not an alert of the form.
+    expect(toasts).toContainEqual(
+      expect.objectContaining({ severity: 'danger', message: slice.loadError })
+    )
     expectNoErrors()
     expect(scrolledTo).toEqual([])
 

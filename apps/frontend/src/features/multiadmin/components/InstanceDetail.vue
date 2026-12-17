@@ -122,6 +122,7 @@ async function remove() {
     :close-to="instancesPath"
     form-id="instance-form"
     :editor="editor"
+    :unavailable="editor.unavailable ? render(editor.unavailable) : undefined"
     :save-disabled="!draft || !editor.canSave(draft)"
     @submit="save"
   >

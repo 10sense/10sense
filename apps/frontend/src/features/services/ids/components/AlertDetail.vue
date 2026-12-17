@@ -4,17 +4,16 @@ import { computed, onMounted, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
-import { useMessage } from '@/lib/useMessage'
 import { useInterfacesStore } from '@/store/interfacesStore'
 import { servicesPaths } from '../../paths'
 import { useIdsAlertsStore } from '../stores/alerts'
 import { useIdsRulesStore } from '../stores/rules'
 import RuleActionForm from './RuleActionForm.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * An alert, read-only, as upstream's Alert info; then the action of the rule
@@ -25,7 +24,6 @@ const alerts = useIdsAlertsStore()
 const rules = useIdsRulesStore()
 const interfaces = useInterfacesStore()
 const { t } = useTranslation()
-const { render } = useMessage()
 
 watch(
   () => props.id,
@@ -84,6 +82,11 @@ const actionLabel = (action: string) =>
     : action === 'allowed'
       ? t('services.intrusion_detection.alerts.actions.allowed')
       : action
+
+useLoadFailure(
+  () => alerts.detail.error,
+  () => alerts.detail.load(props.id)
+)
 </script>
 
 <template>
@@ -92,13 +95,6 @@ const actionLabel = (action: string) =>
     :title="$t('services.intrusion_detection.alerts.title_one')"
     :close-to="servicesPaths.idsAlerts"
   >
-    <div role="alert">
-      <LoadErrorAlert
-        v-if="alerts.detail.error"
-        :message="render(alerts.detail.error)"
-        @retry="alerts.detail.load(id)"
-      />
-    </div>
     <template v-if="alert && !alerts.detail.error">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>

@@ -2,18 +2,16 @@
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import CreateLink from '@/features/app/components/CreateLink.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { instanceRowStatus } from '@/features/app/components/instanceStatus'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
-import { useMessage } from '@/lib/useMessage'
 import { useInstanceStore } from '@/store/instanceStore'
 import type { Instance } from '@shared/zod/multiadmin/instance.dto'
 import { instancesPath } from '../paths'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** Multi-admin: the managed firewalls. */
 const instances = useInstanceStore()
-const { render } = useMessage()
 const router = useRouter()
 
 onMounted(async () => {
@@ -29,18 +27,16 @@ function openRow(instance: Instance) {
   if (instance.enabled) instances.connect(instance.id)
   else void router.push(editPath(instance))
 }
+
+useLoadFailure(
+  () => instances.list.error,
+  () => instances.list.load()
+)
 </script>
 
 <template>
   <div>
     <h1 class="text-title-large mb-3">{{ $t('multiadmin.title') }}</h1>
-    <div role="alert">
-      <LoadErrorAlert
-        v-if="instances.list.error"
-        :message="render(instances.list.error)"
-        @retry="instances.list.load()"
-      />
-    </div>
     <ListTable
       :caption="$t('multiadmin.instances.caption')"
       :rows="instances.list.rows"

@@ -2,6 +2,7 @@
 import { computed, nextTick, shallowRef, useTemplateRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import AppDialog from '@/features/app/components/AppDialog.vue'
+import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
 import { mdiPower, mdiRefresh } from '@mdi/js'
@@ -19,6 +20,8 @@ const asked = shallowRef<PowerAction>(power.accepted ?? 'halt')
 const working = computed(() => power.send.busy || !!power.accepted)
 /** Open again on returning to the page while the firewall goes down. */
 const open = shallowRef(working.value)
+// The modal tells of the firewall going down, not the app's connection-lost dialog.
+useExpectedDowntime(() => !!power.accepted)
 
 const texts = computed(() =>
   asked.value === 'reboot'

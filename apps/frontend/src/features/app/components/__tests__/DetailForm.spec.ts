@@ -3,6 +3,7 @@ import { text } from '@shared/i18n/message'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import { recordToasts } from '@/tests/toasts'
 import DetailForm from '../DetailForm.vue'
 import RemoveButton from '../RemoveButton.vue'
 import type { DetailFormEditor } from '../detailForm'
@@ -31,7 +32,7 @@ const editor = (over: Partial<DetailFormEditor<{ name: string }>> = {}) => ({
 
 function mountForm(
   ed: DetailFormEditor<{ name: string }>,
-  props: { readOnly?: boolean; onSubmit?: () => void } = {}
+  props: { readOnly?: boolean; unavailable?: string; onSubmit?: () => void } = {}
 ) {
   return mount(DetailForm, {
     props: { title: 'Edit', closeTo: '/list', formId: 'f', editor: ed, ...props },
@@ -55,10 +56,24 @@ describe('DetailForm', () => {
     wrapper.unmount()
   })
 
-  it('shows a load error as an alert', async () => {
+  it('reports a load error as a toast, not in the drawer', async () => {
+    const { errors } = recordToasts()
     const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
     await flushPromises()
-    expect(body().querySelector('[role=alert]')?.textContent).toContain('Could not load')
+    expect(errors()).toEqual(['Could not load'])
+    expect(body().querySelector('.detail-drawer')?.textContent).not.toContain('Could not load')
+    expect(body().querySelector('form')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('says why there is nothing to edit in place of the form, without a toast', async () => {
+    const { errors } = recordToasts()
+    const wrapper = mountForm(editor({ detail: null }), { unavailable: 'Not found.' })
+    await flushPromises()
+    const notes = [...body().querySelectorAll('.detail-drawer [role=status]')]
+    expect(notes.map((n) => n.textContent).join()).toContain('Not found.')
+    expect(body().querySelector('form')).toBeNull()
+    expect(errors()).toEqual([])
     wrapper.unmount()
   })
 

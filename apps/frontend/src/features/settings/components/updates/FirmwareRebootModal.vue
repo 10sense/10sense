@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import AppDialog from '@/features/app/components/AppDialog.vue'
+import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
 import BootStatusIndicator from '@/features/power/components/BootStatusIndicator.vue'
 import { useFirmwareJobStore } from '../../stores/updates/job'
 
@@ -20,6 +21,8 @@ const open = computed({
   // Closed only by the reboot ending.
   set: () => {},
 })
+// This modal tells of the reboot, not the app's connection-lost dialog.
+useExpectedDowntime(open)
 const title = computed(() =>
   job.title ? render(job.title) : t('settings.updates.job.titles.other')
 )

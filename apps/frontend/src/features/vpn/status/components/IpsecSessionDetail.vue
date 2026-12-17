@@ -5,7 +5,6 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
@@ -16,6 +15,7 @@ import { vpnPaths } from '../../paths'
 import { useIpsecSessionsStore, type IpsecSession } from '../stores/ipsecSessions'
 import FactItem from './FactItem.vue'
 import FactList from './FactList.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** A connection, read-only, its child SAs while it is up, and bringing it up or down. */
 const props = defineProps<{ id: string }>()
@@ -45,6 +45,11 @@ const running = (action: 'connect' | 'disconnect') => store.act.running === `${p
 function run(session: IpsecSession, action: 'connect' | 'disconnect') {
   void store.act.run(session, action)
 }
+
+useLoadFailure(
+  () => store.children.error,
+  () => session.value?.connected && store.children.load(session.value.id)
+)
 </script>
 
 <template>
@@ -140,25 +145,20 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
         >
           {{ $t('vpn.status.ipsec.phase2.title') }}
         </h2>
-        <LoadErrorAlert
-          v-if="store.children.error"
-          :message="render(store.children.error)"
-          @retry="store.children.load(session.id)"
-        />
         <p
-          v-else-if="!children"
+          v-if="!children && !store.children.error"
           class="text-medium-emphasis mb-0"
           role="status"
         >
           {{ $t('common.loading') }}
         </p>
         <p
-          v-else-if="children.length === 0"
+          v-else-if="children?.length === 0"
           class="text-body-small text-medium-emphasis mb-0"
         >
           {{ $t('vpn.status.ipsec.phase2.empty') }}
         </p>
-        <template v-else>
+        <template v-else-if="children">
           <section
             v-for="child in children"
             :key="child.id"

@@ -4,7 +4,6 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import { useMessage } from '@/lib/useMessage'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { settingsPaths } from '../../paths'
 import { useFirmwareInfoStore } from '../../stores/updates/firmwareInfo'
@@ -22,6 +21,7 @@ import ContentPlaceholder from '../common/ContentPlaceholder.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
@@ -35,7 +35,6 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const info = useFirmwareInfoStore()
 const job = useFirmwareJobStore()
 const details = usePluginDetailsStore()
@@ -51,10 +50,16 @@ const isAddressable = computed(() => isAddressablePackageName(props.id))
 const loadState = computed(() => {
   if (plugin.value) return undefined
   if (info.loading) return 'loading'
-  if (info.error && !info.isLoaded) return 'error'
+  // The page behind says that the list did not load.
+  if (info.error && !info.isLoaded) return undefined
   if (!info.isLoaded) return 'loading'
   return 'empty'
 })
+
+useLoadFailure(
+  () => details.error,
+  () => plugin.value && details.load(plugin.value.name)
+)
 
 // The details are loaded when the drawer opens, and again for another plugin.
 watch(
@@ -164,13 +169,7 @@ const installConfirm = computed(() => {
     :close-to="settingsPaths.updatesPlugins"
   >
     <StateNotice
-      v-if="loadState === 'error'"
-      state="error"
-      :message="info.error ? render(info.error) : ''"
-      @retry="info.load()"
-    />
-    <StateNotice
-      v-else-if="loadState === 'empty'"
+      v-if="loadState === 'empty'"
       state="empty"
       :message="$t('settings.common.drawer.not_found')"
     />
@@ -202,12 +201,6 @@ const installConfirm = computed(() => {
             >
               {{ $t('settings.updates.plugins.details.unavailable') }}
             </Notice>
-            <StateNotice
-              v-else-if="details.error"
-              state="error"
-              :message="render(details.error)"
-              @retry="details.load(plugin.name)"
-            />
             <ContentPlaceholder
               v-else-if="details.loading"
               :lines="[50, 100, 80]"

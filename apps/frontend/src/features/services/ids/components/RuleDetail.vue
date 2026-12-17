@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import { useMessage } from '@/lib/useMessage'
 import { servicesPaths } from '../../paths'
 import { useIdsRulesStore } from '../stores/rules'
 import RuleFacts from './RuleFacts.vue'
 import RuleActionForm from './RuleActionForm.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** An installed rule (dialogRule.xml): what it detects, and its state and action. */
 const props = defineProps<{ id: string }>()
 const rules = useIdsRulesStore()
 const closeAfter = useCloseAfter(servicesPaths.idsRules)
-const { render } = useMessage()
 
 watch(
   () => props.id,
@@ -29,6 +27,11 @@ watch(
 function saved() {
   void closeAfter(async () => true)
 }
+
+useLoadFailure(
+  () => rules.info.error,
+  () => rules.info.load(props.id)
+)
 </script>
 
 <template>
@@ -37,13 +40,6 @@ function saved() {
     :title="$t('services.intrusion_detection.rules.title_one')"
     :close-to="servicesPaths.idsRules"
   >
-    <div role="alert">
-      <LoadErrorAlert
-        v-if="rules.info.error"
-        :message="render(rules.info.error)"
-        @retry="rules.info.load(id)"
-      />
-    </div>
     <template v-if="!rules.info.error && rules.info.data && rules.info.data.sid === id">
       <RuleFacts :rule="rules.info.data" />
       <section class="border rounded pa-4 mb-3">
