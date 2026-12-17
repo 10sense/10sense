@@ -64,102 +64,102 @@ function onApply() {
 
 <template>
   <v-expand-x-transition appear>
-  <div
-    v-if="phase !== 'idle'"
-    ref="root"
-    class="d-flex align-center"
-  >
-    <!-- Two buttons of the size of the service controls, joined: a v-btn-group
-         sizes them by its own density instead. -->
     <div
-      class="d-flex"
-      role="group"
-      :aria-label="$t('app.pending.title')"
+      v-if="phase !== 'idle'"
+      ref="root"
+      class="d-flex align-center"
     >
-      <v-btn
-        :color="color"
-        variant="flat"
-        size="small"
-        class="pending-btn rounded-e-0"
-        :loading="phase === 'applying'"
-        :disabled="phase === 'applying'"
-        :readonly="phase === 'success'"
-        :aria-disabled="phase === 'success' ? 'true' : undefined"
-        @click="onApply"
+      <!-- Two buttons of the size of the service controls, joined: a v-btn-group
+         sizes them by its own density instead. -->
+      <div
+        class="d-flex"
+        role="group"
+        :aria-label="$t('app.pending.title')"
       >
-        <template v-if="phase === 'success'">
-          <v-icon
-            :icon="mdiCheck"
-            aria-hidden="true"
-          />
-          <span class="ms-1">{{ $t('app.pending.done') }}</span>
-        </template>
-        <template v-else>
-          {{ $t('app.pending.apply') }}
-          <v-badge
-            v-if="changes.length > 0"
-            :content="changes.length"
-            color="surface"
-            inline
-          />
-        </template>
-      </v-btn>
-      <v-menu
-        v-model="menu"
-        location="bottom end"
-        :close-on-content-click="false"
-      >
-        <template #activator="{ props: activator }">
-          <v-btn
-            v-bind="activator"
-            :disabled="phase === 'success'"
-            :color="color"
-            variant="flat"
-            size="small"
-            class="pending-btn rounded-s-0 border-s"
-            :aria-label="$t('app.pending.title')"
-          >
+        <v-btn
+          :color="color"
+          variant="flat"
+          size="small"
+          class="pending-btn rounded-e-0"
+          :loading="phase === 'applying'"
+          :disabled="phase === 'applying'"
+          :readonly="phase === 'success'"
+          :aria-disabled="phase === 'success' ? 'true' : undefined"
+          @click="onApply"
+        >
+          <template v-if="phase === 'success'">
             <v-icon
-              :icon="mdiChevronDown"
+              :icon="mdiCheck"
               aria-hidden="true"
             />
-          </v-btn>
-        </template>
-        <div
-          class="pending-menu border border-opacity-100 rounded pa-3"
-          :class="[color, `border-${color}`]"
-        >
-          <template v-if="phase !== 'success'">
-            <div
-              v-if="outcome"
-              class="text-body-medium mb-1"
-            >
-              {{ outcome }}
-            </div>
-            <v-list
-              v-if="changes.length > 0"
-              density="compact"
-              bg-color="transparent"
-              class="pa-0"
-            >
-                  <v-list-subheader>{{ $t('app.pending.title') }}</v-list-subheader>
-              <v-list-item
-                v-for="change in changes"
-                :key="change"
-                :title="change"
-                class=""
-              />
-            </v-list>
+            <span class="ms-1">{{ $t('app.pending.done') }}</span>
           </template>
-        </div>
-      </v-menu>
+          <template v-else>
+            {{ $t('app.pending.apply') }}
+            <v-badge
+              v-if="changes.length > 0"
+              :content="changes.length"
+              color="surface"
+              inline
+            />
+          </template>
+        </v-btn>
+        <v-menu
+          v-model="menu"
+          location="bottom end"
+          :close-on-content-click="false"
+        >
+          <template #activator="{ props: activator }">
+            <v-btn
+              v-bind="activator"
+              :disabled="phase === 'success'"
+              :color="color"
+              variant="flat"
+              size="small"
+              class="pending-btn rounded-s-0 border-s"
+              :aria-label="$t('app.pending.title')"
+            >
+              <v-icon
+                :icon="mdiChevronDown"
+                aria-hidden="true"
+              />
+            </v-btn>
+          </template>
+          <div
+            class="pending-menu border border-opacity-100 rounded pa-3"
+            :class="[color, `border-${color}`]"
+          >
+            <template v-if="phase !== 'success'">
+              <div
+                v-if="outcome"
+                class="text-body-medium mb-1"
+              >
+                {{ outcome }}
+              </div>
+              <v-list
+                v-if="changes.length > 0"
+                density="compact"
+                bg-color="transparent"
+                class="pa-0"
+              >
+                <v-list-subheader>{{ $t('app.pending.title') }}</v-list-subheader>
+                <v-list-item
+                  v-for="change in changes"
+                  :key="change"
+                  :title="change"
+                  class=""
+                />
+              </v-list>
+            </template>
+          </div>
+        </v-menu>
+      </div>
+      <span
+        role="status"
+        class="d-sr-only"
+        >{{ announcement }}</span
+      >
     </div>
-    <span
-      role="status"
-      class="d-sr-only"
-      >{{ announcement }}</span
-    >
-  </div>
   </v-expand-x-transition>
 </template>
 
@@ -168,7 +168,7 @@ function onApply() {
 .pending-menu {
   --tint: var(--v-theme-warning);
   transition: background-color 1s;
-  
+
   background:
     linear-gradient(rgba(var(--tint), 0.2), rgba(var(--tint), 0.2)), rgb(var(--v-theme-surface));
 }

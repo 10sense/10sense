@@ -134,20 +134,44 @@ describe('PendingChangesButton', () => {
     expect(menu()!.querySelectorAll('.v-list-item')).toHaveLength(0)
   })
 
-  it('lists a save under the slice it marked, not the one shown', async () => {
+  it('shows the changes of the tab on screen, each save listed under the slice it marked', async () => {
+    // Unbound: records (overrides, forwarding, ...) and blocklists apply apart.
     const records = newSlice()
     const blocklists = newSlice()
+    const recordsTab = mountFrame('a', records)
+    records.marks++
     records.pending = true
-    mountFrame('a', records)
-    // Another tab of the section, with its own slice.
+    notifyPending({ severity: 'success', message: text('Saved lan.') })
+    await flushPromises()
+
+    // The blocklists tab comes in, and a blocklist is saved there.
     mountFrame('a', blocklists)
+    recordsTab.unmount()
     await nextTick()
     blocklists.marks++
     blocklists.pending = true
     notifyPending({ severity: 'success', message: text('Saved testblocklists.') })
     await flushPromises()
-    // Shown: records, pending first; its list does not have the blocklist.
-    expect(status()).not.toBe('Saved testblocklists.')
+    expect(status()).toBe('Saved testblocklists.')
+    chevron().click()
+    await flushPromises()
+    expect(items()).toEqual(['Saved testblocklists.'])
+    buttonOf('Apply changes')!.click()
+    expect(blocklists.apply).toHaveBeenCalledOnce()
+    expect(records.apply).not.toHaveBeenCalled()
+  })
+
+  it('shows what else of the section is pending on a tab whose own changes are not', async () => {
+    const records = newSlice()
+    const blocklists = newSlice()
+    records.pending = true
+    const recordsTab = mountFrame('a', records)
+    mountFrame('a', blocklists)
+    recordsTab.unmount()
+    await nextTick()
+    // Nothing of the blocklists pending: the records' changes stay on offer.
+    buttonOf('Apply changes')!.click()
+    expect(records.apply).toHaveBeenCalledOnce()
   })
 
   it('announces the last change, instead of a toast', async () => {

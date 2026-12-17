@@ -40,6 +40,11 @@ const registry = reactive({
   slices: [] as PendingApply[],
   /** The scopes of the page frames on screen. */
   frames: [] as string[],
+  /**
+   * The tab on screen, which offered last: its slice, if it has one, and a
+   * token of its own (two tabs may offer one slice).
+   */
+  shown: null as { slice: PendingApply | null; owner: symbol } | null,
 })
 
 /**
@@ -100,9 +105,12 @@ function start() {
       registry.scope !== null && registry.frames.includes(registry.scope) ? registry.slices : []
     )
     watch(
-      slices,
-      (all) => {
-        const busy = all.find((s) => s.applying) ?? all.find((s) => s.pending)
+      // Also when the tab on screen changes.
+      () => ({ all: slices.value, own: registry.shown?.slice ?? null }),
+      ({ all, own }) => {
+        // The tab on screen first: its changes are the ones just saved.
+        const onScreen = own && all.includes(own) && own.pending ? own : undefined
+        const busy = all.find((s) => s.applying) ?? onScreen ?? all.find((s) => s.pending)
         if (busy) pendingChanges.active = busy
         else if (pendingChanges.active && !all.includes(pendingChanges.active)) {
           pendingChanges.active = null
@@ -195,7 +203,10 @@ export function offerPendingChanges(scope: string, apply: () => PendingApply | u
     registry.slices = []
   }
   registry.frames.push(scope)
+  const owner = Symbol(scope)
   onBeforeUnmount(() => {
+    // Gone, unless the tab that comes in has taken its place already.
+    if (registry.shown?.owner === owner) registry.shown = null
     // After the render: the tab that comes in has registered by then, so the
     // section is not without a page in between.
     void nextTick(() => {
@@ -211,7 +222,9 @@ export function offerPendingChanges(scope: string, apply: () => PendingApply | u
   watch(
     apply,
     (slice) => {
-      if (slice && registry.scope === scope && !registry.slices.includes(slice)) {
+      if (registry.scope !== scope) return
+      registry.shown = { slice: slice ?? null, owner }
+      if (slice && !registry.slices.includes(slice)) {
         registry.slices.push(slice)
         watchMarks(slice)
       }
@@ -227,6 +240,7 @@ export function resetPendingChanges() {
   registry.scope = null
   registry.slices = []
   registry.frames = []
+  registry.shown = null
   pendingChanges.notices.clear()
   Object.assign(pendingChanges, { phase: 'idle', active: null, outcome: null })
 }
