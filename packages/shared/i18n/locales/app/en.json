@@ -6053,9 +6053,9 @@
           "message": "The change takes effect once you apply it.",
           "title": "Remove this blocklist?"
         },
+        "test": "Test blocklists",
         "title_one": "Blocklist",
         "untitled": "Untitled blocklist",
-        "test": "Test blocklists",
         "update": "Update now"
       },
       "document_titles": {
