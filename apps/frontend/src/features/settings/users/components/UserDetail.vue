@@ -16,6 +16,7 @@ import InfoList from '../../components/common/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { userModel } from '../models'
 import { useUsersStore } from '../stores/users'
+import SshKeysField from './SshKeysField.vue'
 import UserApiKeys from './UserApiKeys.vue'
 import UserOtpCard from './UserOtpCard.vue'
 
@@ -134,12 +135,11 @@ function remove(id: string) {
       </template>
 
       <template #ssh>
-        <FormCard :title="text.section('ssh')">
-          <TextAreaField
-            v-bind="form.text('authorizedkeys')"
-            monospace
-          />
-        </FormCard>
+        <!-- Keyed, so a key left in its input does not reach the next user. -->
+        <SshKeysField
+          :key="id"
+          v-bind="form.text('authorizedkeys')"
+        />
       </template>
 
       <template

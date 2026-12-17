@@ -8987,7 +8987,7 @@
         },
         "fields": {
           "authorizedkeys": {
-            "help": "One public key per line.",
+            "help": "Public keys that may log in as this user. Paste one and add it.",
             "label": "Authorized keys"
           },
           "comment": {
@@ -9071,6 +9071,17 @@
           "hidden": "A seed is set.",
           "hide": "Hide seed",
           "show": "Show seed"
+        },
+        "ssh_keys": {
+          "add": "Add key",
+          "duplicate": "This key is already in the list.",
+          "empty": "No keys yet.",
+          "invalid": "Not a valid SSH public key",
+          "no_comment": "Key without comment",
+          "paste": "Paste from clipboard",
+          "paste_failed": "Could not read the clipboard.",
+          "placeholder": "ssh-ed25519 AAAA… user@host",
+          "remove": "Remove key {name}"
         },
         "title_one": "User"
       },

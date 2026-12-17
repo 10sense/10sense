@@ -112,7 +112,7 @@ describe('UserDetail', () => {
     expect(tabNames()).toEqual(['Basic', '2FA', 'SSH', 'API'])
     expect(cards('basic')).toEqual(['User', 'Membership', 'Danger zone'])
     expect(cards('otp')).toEqual(['One-time password'])
-    expect(cards('ssh')).toEqual(['Secure Shell'])
+    expect(cards('ssh')).toEqual([])
     expect(byId('user-tab-basic').textContent).toContain('Defined by')
     expect(byId('user-tab-basic').textContent).toContain('2000')
     expect(button('Save')).toBeDefined()
@@ -164,7 +164,7 @@ describe('UserDetail', () => {
     const help = field('expires').getAttribute('aria-describedby')!
     expect(byId(help).textContent).toContain('MM/DD/YYYY')
     for (const [name, text] of [
-      ['authorizedkeys', 'One public key per line.'],
+      ['authorizedkeys', 'Public keys that may log in as this user.'],
       ['otp_seed', 'Base32 seed for an authenticator app.'],
     ] as const) {
       expect(byId(field(name).getAttribute('aria-describedby')!).textContent).toContain(text)

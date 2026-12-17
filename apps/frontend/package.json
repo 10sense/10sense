@@ -16,6 +16,7 @@
   "dependencies": {
     "@10sense/shared": "workspace:*",
     "@mdi/js": "7.4.47",
+    "@noble/hashes": "2.5.0",
     "@vueuse/components": "15.1.0",
     "@vueuse/core": "catalog:",
     "axios": "1.21.1",
