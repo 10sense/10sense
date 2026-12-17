@@ -20,22 +20,22 @@ const ACTIONS: { action: PowerAction; icon: string }[] = [
   { action: 'reboot', icon: mdiRefresh },
 ]
 
-const texts = computed<Record<PowerAction, { title: string; confirm: string; button: string; progress: string }>>(
-  () => ({
-    halt: {
-      title: t('power.halt.title'),
-      confirm: t('power.halt.confirm'),
-      button: t('power.halt.button'),
-      progress: t('power.halt.progress'),
-    },
-    reboot: {
-      title: t('power.reboot.title'),
-      confirm: t('power.reboot.confirm'),
-      button: t('power.reboot.button'),
-      progress: t('power.reboot.progress'),
-    },
-  })
-)
+const texts = computed<
+  Record<PowerAction, { title: string; confirm: string; button: string; progress: string }>
+>(() => ({
+  halt: {
+    title: t('power.halt.title'),
+    confirm: t('power.halt.confirm'),
+    button: t('power.halt.button'),
+    progress: t('power.halt.progress'),
+  },
+  reboot: {
+    title: t('power.reboot.title'),
+    confirm: t('power.reboot.confirm'),
+    button: t('power.reboot.button'),
+    progress: t('power.reboot.progress'),
+  },
+}))
 
 const working = computed(() => power.send.busy || !!power.accepted)
 /** Open on returning to the page while the firewall goes down: the action in progress reopens. */
