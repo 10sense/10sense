@@ -111,7 +111,6 @@ const bars = (items: { label: string; value: number }[] = []) =>
 
 <template>
   <ReportingPage
-    page="insight"
     :error="insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error"
     :retry="retry"
   >

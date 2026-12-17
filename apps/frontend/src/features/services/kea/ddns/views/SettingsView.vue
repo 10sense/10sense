@@ -20,7 +20,7 @@ import { useKeaDdnsSettingsStore } from '../stores/settings'
  * rest. Apply saves and applies them, with whatever else of Kea was pending.
  */
 const { form } = useKeaDdnsSettingsStore()
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -51,7 +51,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
 <template>
   <ServicePage
     page="keaDdns"
-    :control="control"
     :error="form.loadError"
     :retry="form.load"
     :apply="apply"

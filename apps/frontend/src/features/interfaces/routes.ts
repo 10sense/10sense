@@ -26,7 +26,8 @@ function tabViews(view: LazyComponent, child: boolean): { components: Views; pro
 /**
  * A page of tabs whose frame (`InterfacesFrame`) stays mounted from tab to
  * tab: the frame is the route, the tabs (at their own paths) its children.
- * `first` is where the page itself goes.
+ * `first` is where the page itself goes: the page itself, on a page of one
+ * tab.
  */
 function pageRoutes(
   path: string,
@@ -42,7 +43,7 @@ function pageRoutes(
       default: framePerPage(() => import('./components/InterfacesFrame.vue'), { page }),
     },
     props: { section: nav.props, default: false },
-    redirect: first,
+    ...(first !== path && { redirect: first }),
     children,
   }
 }
@@ -233,13 +234,16 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       child
     ),
   ]),
-  // One view: no tabs, no frame of its own.
-  ...listRoutes(
-    interfacesPaths.neighbors,
-    'interfaces.neighbors.document_title',
-    neighbors.list,
-    neighbors.detail
-  ),
+  // One view: the page is its only tab.
+  pageRoutes(interfacesPaths.neighbors, 'neighbors', interfacesPaths.neighbors, [
+    ...listRoutes(
+      interfacesPaths.neighbors,
+      'interfaces.neighbors.document_title',
+      neighbors.list,
+      neighbors.detail,
+      child
+    ),
+  ]),
   pageRoutes(interfacesPaths.settings, 'settings', interfacesPaths.settingsGeneral, [
     viewRoute(
       interfacesPaths.settingsGeneral,

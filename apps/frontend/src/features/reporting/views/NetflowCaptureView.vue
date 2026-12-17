@@ -30,7 +30,6 @@ onMounted(() => void store.settings.load())
 
 <template>
   <ReportingPage
-    page="netflow"
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >

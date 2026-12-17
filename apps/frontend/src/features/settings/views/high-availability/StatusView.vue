@@ -45,7 +45,6 @@ const isEmpty = computed(
     :error="loadState.error"
     :retry="loadState.load"
   >
-
     <!-- Always mounted, for its live region. -->
     <StateNotice
       :state="store.connection === 'unknown' && store.versions.loading ? 'loading' : undefined"

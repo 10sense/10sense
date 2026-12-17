@@ -21,7 +21,7 @@ import { useIdsSettingsStore } from '../stores/settings'
 /** The rulesets to download, and downloading them. */
 const { list, toggle, toggleAll } = useIdsRulesetsStore()
 const rulesets = useIdsRulesetsStore()
-const { apply, control, updateRules } = useIdsServiceStore()
+const { apply, updateRules } = useIdsServiceStore()
 const settings = useIdsSettingsStore()
 onMounted(() => {
   void list.load()
@@ -51,7 +51,6 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

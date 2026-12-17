@@ -14,7 +14,7 @@ import { useIdsServiceStore } from '../stores/service'
 
 /** Changes to single rules, by SID. */
 const { list, toggle } = useIdsAdjustmentsStore()
-const { apply, control } = useIdsServiceStore()
+const { apply } = useIdsServiceStore()
 onMounted(() => void list.load())
 
 /** Upstream's check_policy_rule: past 100, policies keep the configuration small. */
@@ -24,7 +24,6 @@ const tooMany = computed(() => list.rows.length > 100)
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

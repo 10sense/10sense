@@ -11,12 +11,10 @@ import type { ModelValues } from '@/lib/modelForm'
 import ServicePage from '../../components/ServicePage.vue'
 import type { FieldGroup } from '../../fieldGroups'
 import { settingsGroups } from '../fields'
-import { useDnsmasqServiceStore } from '../stores/service'
 import { useDnsmasqSettingsStore } from '../stores/settings'
 
 /** The general settings, a card per header of upstream's form. Saving applies. */
 const { form } = useDnsmasqSettingsStore()
-const { control } = useDnsmasqServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -40,7 +38,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.dnsmasq.settings', fi
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="form.loadError"
     :retry="form.load"
   >

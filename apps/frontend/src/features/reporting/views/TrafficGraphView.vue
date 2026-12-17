@@ -81,7 +81,6 @@ const delay = computed(() => Number(interval.value) + 500)
 
 <template>
   <ReportingPage
-    page="traffic"
     :error="store.error ?? store.hostsError"
     :retry="store.pollRates"
   >

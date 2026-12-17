@@ -6,6 +6,7 @@ import { postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import { useJobsStore } from '../../stores/jobs'
 import ScheduledTasksView from '../ScheduledTasksView.vue'
+import SettingsFrame from '../../../components/SettingsFrame.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -23,10 +24,12 @@ async function mountView() {
   setActivePinia(pinia)
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+    routes: [{ path: '/:p(.*)*', component: ScheduledTasksView }],
   })
   await router.push(path)
-  const wrapper = mount(ScheduledTasksView, {
+  // The view in its page's frame, which has the pending-changes button.
+  const wrapper = mount(SettingsFrame, {
+    props: { page: 'scheduled-tasks' },
     attachTo: document.body,
     global: { plugins: [pinia, router] },
   })

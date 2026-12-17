@@ -18,11 +18,9 @@ import ServicePage from '../../components/ServicePage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
 import { useDnsmasqLeasesStore, type Lease } from '../stores/leases'
-import { useDnsmasqServiceStore } from '../stores/service'
 
 /** The leases dnsmasq handed out: unbounded, so sorted, paged, searched and filtered by interface. */
 const { list } = useDnsmasqLeasesStore()
-const { control } = useDnsmasqServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -101,7 +99,6 @@ const table = useColumns(columns)
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="list.error"
     :retry="list.load"
   >

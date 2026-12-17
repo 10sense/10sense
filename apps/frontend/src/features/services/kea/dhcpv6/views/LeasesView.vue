@@ -14,7 +14,6 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import { formatDateTime, formatNumber } from '@/lib/format'
 import ServicePage from '../../../components/ServicePage.vue'
 import { editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv6Gate from '../components/Dhcpv6Gate.vue'
 import { leaseStateKey, leaseStatus, leaseTypeKey } from '../leaseText'
 import { useKeaLeases6Store, type Lease6 } from '../stores/leases'
@@ -24,7 +23,6 @@ import { useKeaLeases6Store, type Lease6 } from '../stores/leases'
  * sorted, paged, searched and filtered by interface.
  */
 const { list } = useKeaLeases6Store()
-const { control } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -116,7 +114,6 @@ const table = useColumns(columns)
 <template>
   <ServicePage
     page="keaDhcpv6"
-    :control="control"
     :error="list.error"
     :retry="list.load"
   >

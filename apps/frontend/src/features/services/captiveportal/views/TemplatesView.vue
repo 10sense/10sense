@@ -17,7 +17,7 @@ import { mdiDownload } from '@mdi/js'
 /** Login page templates, and the default one to start a new one from. */
 const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
-const { apply, control } = useCaptivePortalServiceStore()
+const { apply } = useCaptivePortalServiceStore()
 onMounted(() => {
   void store.list.load()
   if (zones.list.empty === null && !zones.list.loading) void zones.list.load()
@@ -29,7 +29,6 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
 <template>
   <ServicePage
     page="captivePortal"
-    :control="control"
     :error="store.list.error"
     :retry="store.list.load"
     :apply="apply"

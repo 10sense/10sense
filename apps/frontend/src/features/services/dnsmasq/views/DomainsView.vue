@@ -12,14 +12,13 @@ import { useDnsmasqDomainsStore } from '../stores/domains'
 
 /** Domain overrides: the servers that answer for a domain, in their sequence. */
 const { list } = useDnsmasqDomainsStore()
-const { apply, control } = useDnsmasqServiceStore()
+const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

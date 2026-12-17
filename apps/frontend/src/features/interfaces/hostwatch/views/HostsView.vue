@@ -13,7 +13,6 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import TabbedPage from '../../components/TabbedPage.vue'
 import { useHostwatchHostsStore, type Host } from '../stores/hosts'
-import { useHostwatchServiceStore } from '../stores/service'
 import { useHostwatchSettingsStore } from '../stores/settings'
 
 /**
@@ -24,7 +23,6 @@ import { useHostwatchSettingsStore } from '../stores/settings'
  */
 const hosts = useHostwatchHostsStore()
 const { list } = hosts
-const { control } = useHostwatchServiceStore()
 const { t } = useTranslation()
 const settings = useHostwatchSettingsStore()
 onMounted(() => {
@@ -111,7 +109,6 @@ watch(
 <template>
   <TabbedPage
     page="hostwatch"
-    :control="control"
     :error="list.error"
     :retry="list.load"
   >

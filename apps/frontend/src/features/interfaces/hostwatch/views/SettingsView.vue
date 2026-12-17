@@ -7,12 +7,10 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabbedPage from '../../components/TabbedPage.vue'
 import { hostwatchFields } from '../fields'
-import { useHostwatchServiceStore } from '../stores/service'
 import { useHostwatchSettingsStore } from '../stores/settings'
 
 /** Host discovery's settings. Apply saves and applies them, as upstream's Apply. */
 const { form } = useHostwatchSettingsStore()
-const { control } = useHostwatchServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -22,7 +20,6 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings'
 <template>
   <TabbedPage
     page="hostwatch"
-    :control="control"
     :error="form.loadError"
     :retry="form.load"
   >

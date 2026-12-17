@@ -106,7 +106,6 @@ const cells: Record<string, (row: Talker) => string> = {
 
 <template>
   <ReportingPage
-    page="traffic"
     :error="store.error ?? store.hostsError"
     :retry="refresh"
   >

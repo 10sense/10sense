@@ -25,9 +25,7 @@ const { category, subject, detail } = storeToRefs(store)
 const categories = computed(() =>
   store.categories.map((id) => ({ value: id, label: categoryName(id) }))
 )
-const subjects = computed(() =>
-  store.subjects.map(({ id, name }) => ({ value: id, label: name }))
-)
+const subjects = computed(() => store.subjects.map(({ id, name }) => ({ value: id, label: name })))
 const details = computed(() => [
   { value: '0', label: t('reporting.health.graphs.granularity.minute') },
   { value: '1', label: t('reporting.health.graphs.granularity.five_minutes') },
@@ -79,7 +77,6 @@ const isEmpty = computed(
 
 <template>
   <ReportingPage
-    page="health"
     :error="reports.list.error ?? store.graph.error"
     :retry="retry"
   >

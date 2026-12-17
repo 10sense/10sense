@@ -81,7 +81,6 @@ async function openDialog(wrapper: Awaited<ReturnType<typeof mountView>>) {
 describe('BackupsView', () => {
   it('shows the four cards in the order of the mock, and no Save', async () => {
     const wrapper = await mountView()
-    expect(wrapper.get('h1').text()).toBe('Backup & recovery')
     expect(wrapper.findAll('legend, h2').map((h) => h.text())).toEqual([
       'Download backup',
       'Restore',

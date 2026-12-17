@@ -105,7 +105,6 @@ const isBlocked = (label: string) => button(label).disabled
 describe('StatusView', () => {
   it('shows the versions and the services, each a link to its drawer', async () => {
     await openPage()
-    expect(document.querySelector('h1')?.textContent).toBe('High availability')
     expect(page().textContent).toContain('Backup firewall versions')
     expect(
       [...document.querySelectorAll('dt')].map((dt) => [

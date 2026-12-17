@@ -13,14 +13,13 @@ import { useMonitServiceStore } from '../stores/service'
 
 /** Who gets mail about which events. */
 const { list, toggle } = useMonitAlertsStore()
-const { apply, control } = useMonitServiceStore()
+const { apply } = useMonitServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="monit"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

@@ -15,7 +15,7 @@ import { useDnsmasqTagsStore } from '../stores/tags'
 
 /** The DHCP tags that hosts, ranges and options set and match. */
 const { list } = useDnsmasqTagsStore()
-const { apply, control } = useDnsmasqServiceStore()
+const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 
 const tags = ref<string[]>([])
@@ -29,7 +29,6 @@ const rows = computed(() =>
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

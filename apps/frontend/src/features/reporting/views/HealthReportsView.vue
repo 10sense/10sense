@@ -24,7 +24,6 @@ onMounted(() => void store.list.load())
 
 <template>
   <ReportingPage
-    page="health"
     :error="store.list.error"
     :retry="store.list.load"
   >

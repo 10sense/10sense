@@ -20,7 +20,7 @@ import { useUnboundSettingsStore } from '../stores/settings'
 /** Access lists: the default action, then the lists that override it per network. */
 const { list } = useUnboundAclsStore()
 const { defaultAcl: form } = useUnboundSettingsStore()
-const { apply, control: serviceControl } = useUnboundServiceStore()
+const { apply } = useUnboundServiceStore()
 const { t } = useTranslation()
 
 onMounted(() => {
@@ -36,7 +36,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
 <template>
   <ServicePage
     page="unbound"
-    :control="serviceControl"
     :error="error"
     :retry="retry"
     :apply="apply"

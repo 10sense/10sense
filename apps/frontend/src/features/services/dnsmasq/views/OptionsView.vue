@@ -18,7 +18,7 @@ import { useDnsmasqOptionsStore } from '../stores/options'
 
 /** The DHCP options, filtered by tag or interface. */
 const { list } = useDnsmasqOptionsStore()
-const { apply, control } = useDnsmasqServiceStore()
+const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 
 const tags = ref<string[]>([])
@@ -36,7 +36,6 @@ useNetworkInterfaceColors(
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

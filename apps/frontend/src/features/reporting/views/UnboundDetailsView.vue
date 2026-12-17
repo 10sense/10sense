@@ -143,7 +143,6 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
 
 <template>
   <ReportingPage
-    page="unbound"
     :error="overview.enabled.error ?? store.list.error"
     :retry="retry"
   >

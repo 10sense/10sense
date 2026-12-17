@@ -31,7 +31,6 @@ const notice = computed(() =>
     :error="store.list.error"
     :retry="store.list.load"
   >
-
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="notice" />
     <!-- Keyed by name: upstream gives snapshots created in the same second the same uuid. -->

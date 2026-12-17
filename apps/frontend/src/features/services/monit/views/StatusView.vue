@@ -19,7 +19,6 @@ import { useMonitStatusStore } from '../stores/status'
 const store = useMonitStatusStore()
 const { report } = store
 const service = useMonitServiceStore()
-const { control } = service
 /** While Monit is off, the gate says so: no second notice. */
 const settings = useMonitSettingsStore()
 onMounted(() => {
@@ -39,7 +38,6 @@ usePolling(() => (starting.value ? report.load() : Promise.resolve()), 10_000)
 <template>
   <ServicePage
     page="monit"
-    :control="control"
     :error="report.error"
     :retry="report.load"
   >

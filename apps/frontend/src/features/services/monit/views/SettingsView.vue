@@ -19,7 +19,7 @@ import { useMonitSettingsStore } from '../stores/settings'
  * applies them, with whatever else of Monit was pending, as upstream's Apply.
  */
 const { form } = useMonitSettingsStore()
-const { apply, control } = useMonitServiceStore()
+const { apply } = useMonitServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -45,7 +45,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
 <template>
   <ServicePage
     page="monit"
-    :control="control"
     :error="form.loadError"
     :retry="form.load"
     :apply="apply"

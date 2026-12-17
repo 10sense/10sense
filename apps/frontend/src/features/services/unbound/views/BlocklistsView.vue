@@ -17,7 +17,7 @@ import { useUnboundServiceStore } from '../stores/service'
  * lists (`service/dnsbl`), which is also what "Update now" does.
  */
 const { list } = useUnboundBlocklistsStore()
-const { blocklists: apply, control: serviceControl } = useUnboundServiceStore()
+const { blocklists: apply } = useUnboundServiceStore()
 /** The list has loaded on this visit. */
 const loaded = ref(false)
 /**
@@ -49,7 +49,6 @@ onMounted(async () => {
 <template>
   <ServicePage
     page="unbound"
-    :control="serviceControl"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

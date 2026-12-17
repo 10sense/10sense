@@ -100,7 +100,6 @@ const bars = (counts: DomainCount[] = []) =>
 
 <template>
   <ReportingPage
-    page="unbound"
     :error="store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error"
     :retry="retry"
   >

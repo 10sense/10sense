@@ -15,7 +15,7 @@ import { useKeaSubnets6Store } from '../stores/subnets'
 
 /** The subnets Kea hands out addresses and prefixes in; a dynamic one follows its interface's prefix. */
 const { list } = useKeaSubnets6Store()
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
 </script>
@@ -23,7 +23,6 @@ useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
 <template>
   <ServicePage
     page="keaDhcpv6"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

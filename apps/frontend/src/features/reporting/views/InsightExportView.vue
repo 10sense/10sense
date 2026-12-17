@@ -45,7 +45,6 @@ function download() {
 
 <template>
   <ReportingPage
-    page="insight"
     :error="insight.source.error"
     :retry="insight.source.load"
   >

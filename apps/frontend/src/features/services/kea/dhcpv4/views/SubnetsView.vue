@@ -13,14 +13,13 @@ import { useKeaSubnets4Store } from '../stores/subnets'
 
 /** The subnets Kea hands out addresses in. */
 const { list } = useKeaSubnets4Store()
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="keaDhcpv4"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

@@ -30,7 +30,7 @@ import { useFirewallVersionStore } from '@/store/firewallVersion'
  */
 const store = useUnboundOverridesStore()
 const { list } = store
-const { apply, control: serviceControl } = useUnboundServiceStore()
+const { apply } = useUnboundServiceStore()
 const { t } = useTranslation()
 const version = useFirewallVersionStore()
 onMounted(() => {
@@ -145,7 +145,6 @@ const value = (row: HostOverride) =>
 <template>
   <ServicePage
     page="unbound"
-    :control="serviceControl"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

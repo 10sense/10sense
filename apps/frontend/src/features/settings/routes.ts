@@ -65,7 +65,8 @@ function tabRoutes({
 /**
  * A page of tabs whose frame (`SettingsFrame`) stays mounted from tab to tab:
  * the frame is the route, the tabs (`tabRoutes` with `child`, at their own
- * paths) its children. `first` is where the page itself goes.
+ * paths) its children. `first` is where the page itself goes: the page
+ * itself, on a page of one tab.
  */
 function pageRoutes(
   path: string,
@@ -79,7 +80,7 @@ function pageRoutes(
       section,
       default: framePerPage(() => import('./components/SettingsFrame.vue'), { page }),
     },
-    redirect: first,
+    ...(first !== path && { redirect: first }),
     children,
   }
 }
@@ -344,12 +345,15 @@ export const settingsRoutes: RouteRecordRaw[] = [
     ),
   ]),
   // Scheduled tasks
-  ...tabRoutes({
-    path: settingsPaths.scheduledTasks,
-    titleKey: 'settings.scheduled_tasks.title',
-    view: () => import('./scheduled-tasks/views/ScheduledTasksView.vue'),
-    detail: () => import('./scheduled-tasks/components/JobDetail.vue'),
-  }),
+  pageRoutes(settingsPaths.scheduledTasks, 'scheduled-tasks', settingsPaths.scheduledTasks, [
+    ...tabRoutes({
+      child: true,
+      path: settingsPaths.scheduledTasks,
+      titleKey: 'settings.scheduled_tasks.title',
+      view: () => import('./scheduled-tasks/views/ScheduledTasksView.vue'),
+      detail: () => import('./scheduled-tasks/components/JobDetail.vue'),
+    }),
+  ]),
   // Activity
   pageRoutes(settingsPaths.activity, 'activity', settingsPaths.activityProcesses, [
     ...withActions(
@@ -374,9 +378,12 @@ export const settingsRoutes: RouteRecordRaw[] = [
     ),
   ]),
   // Crash reports
-  ...tabRoutes({
-    path: settingsPaths.crashReports,
-    titleKey: 'settings.crash_reports.title',
-    view: () => import('./views/crash-reports/CrashReportsView.vue'),
-  }),
+  pageRoutes(settingsPaths.crashReports, 'crash-reports', settingsPaths.crashReports, [
+    ...tabRoutes({
+      child: true,
+      path: settingsPaths.crashReports,
+      titleKey: 'settings.crash_reports.title',
+      view: () => import('./views/crash-reports/CrashReportsView.vue'),
+    }),
+  ]),
 ]

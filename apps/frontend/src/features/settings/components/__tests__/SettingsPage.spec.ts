@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, reactive, type Component } from 'vue'
+import { defineComponent, h, reactive, shallowRef, type Component } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
@@ -8,6 +8,7 @@ import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/st
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsPage from '../SettingsPage.vue'
+import SettingsFrame from '../SettingsFrame.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -17,13 +18,15 @@ import { handlePendingNotices } from '@/lib/pendingNotice'
 enableAutoUnmount(afterEach)
 
 let router: Router
+/** The tab the frame shows: the route's component. */
+const tab = shallowRef<Component>()
 const toasts: unknown[] = []
 const onNotify = (notification: unknown) => void toasts.push(notification)
 
 beforeEach(async () => {
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+    routes: [{ path: '/:p(.*)*', component: { setup: () => () => tab.value && h(tab.value) } }],
   })
   await router.push('/settings/logging/local')
   toasts.length = 0
@@ -97,8 +100,11 @@ const components = {
   ConfirmingButton,
 }
 
+/** The tab, in its page's frame, as the router shows it. */
 function mountTemplate(template: string, bindings: Record<string, unknown> = {}) {
-  return mount(defineComponent({ components, setup: () => bindings, template }), {
+  tab.value = defineComponent({ components, setup: () => bindings, template })
+  return mount(SettingsFrame, {
+    props: { page: 'logging' },
     attachTo: document.body,
     // The alerts open in their transitions.
     global: { plugins: [router], stubs: { transition: false } },
@@ -215,6 +221,7 @@ describe('SettingsPage list and apply', () => {
     const apply = newApply(() => running.promise)
     apply.mark()
     mountTemplate(template, { apply })
+    await flushPromises() // The frame's button shows what the tab offers.
     button('Apply changes')!.focus()
     button('Apply changes')!.click()
     await flushPromises()
@@ -230,6 +237,7 @@ describe('SettingsPage list and apply', () => {
     const apply = newApply(() => Promise.resolve({ status: 'failed' }))
     apply.mark()
     mountTemplate(template, { apply })
+    await flushPromises() // The frame's button shows what the tab offers.
     button('Apply changes')!.click()
     await flushPromises()
     stop()
@@ -241,16 +249,17 @@ describe('SettingsPage list and apply', () => {
 })
 
 describe('SettingsPage focus', () => {
-  function mountPending() {
+  async function mountPending() {
     const running = deferred<unknown>()
     const apply = applySlice({ applied: 'common.apply', id: 'test', run: () => running.promise })
     apply.mark()
     mountTemplate(`<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`, { apply })
+    await flushPromises() // The frame's button shows what the tab offers.
     return running
   }
 
   it('is not taken back when the user clicks elsewhere meanwhile', async () => {
-    const running = mountPending()
+    const running = await mountPending()
     button('Apply changes')!.focus()
     button('Apply changes')!.click()
     await flushPromises()
@@ -262,7 +271,7 @@ describe('SettingsPage focus', () => {
   })
 
   it('is not moved when nothing had it', async () => {
-    const running = mountPending()
+    const running = await mountPending()
     button('Apply changes')!.click()
     running.resolve({ status: 'ok' })
     await flushPromises()

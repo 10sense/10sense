@@ -69,7 +69,8 @@ function tabRoutes(
 /**
  * A page of tabs whose frame (`ServiceFrame`) stays mounted from tab to tab:
  * the frame is the route, the tabs (`tabRoutes`, at their own paths) its
- * children. `first` is where the page itself goes.
+ * children. `first` is where the page itself goes: the page itself, on a page
+ * of one tab.
  */
 function pageRoutes(
   path: string,
@@ -83,7 +84,7 @@ function pageRoutes(
     path,
     components: { section: nav.component, default: frame },
     props: { section: nav.props, default: false },
-    redirect: first,
+    ...(first !== path && { redirect: first }),
     children: [
       ...tabs.flatMap(([tabPath, titleKey, view, drawers = {}, nested = {}]) =>
         tabRoutes(tabPath, titleKey, view, drawers, nested, { child: true })
@@ -162,11 +163,13 @@ const monit = {
 }
 
 export const servicesRoutes: RouteRecordRaw[] = [
-  ...tabRoutes(
-    servicesPaths.status,
-    'services.status.document_title',
-    () => import('./status/views/StatusView.vue')
-  ),
+  pageRoutes(servicesPaths.status, 'status', servicesPaths.status, [
+    [
+      servicesPaths.status,
+      'services.status.document_title',
+      () => import('./status/views/StatusView.vue'),
+    ],
+  ]),
   pageRoutes(servicesPaths.unbound, 'unbound', servicesPaths.unboundOverrides, [
     [
       servicesPaths.unboundOverrides,

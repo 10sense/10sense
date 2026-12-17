@@ -11,7 +11,6 @@ onMounted(() => void store.list.load())
 
 <template>
   <ReportingPage
-    page="netflow"
     :error="store.list.error"
     :retry="store.list.load"
   >

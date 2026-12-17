@@ -12,14 +12,12 @@ import ServicePage from '../../components/ServicePage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import CaptivePortalGate from '../components/CaptivePortalGate.vue'
 import ZoneFilter from '../components/ZoneFilter.vue'
-import { useCaptivePortalServiceStore } from '../stores/service'
 import { useCaptivePortalSessionsStore, type Session } from '../stores/sessions'
 import { useCaptivePortalZonesStore } from '../stores/zones'
 
 /** The clients logged in: unbounded, so sorted, paged, searched and filtered by zone. */
 const { list } = useCaptivePortalSessionsStore()
 const zones = useCaptivePortalZonesStore()
-const { control } = useCaptivePortalServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -89,7 +87,6 @@ const table = useColumns(columns)
 <template>
   <ServicePage
     page="captivePortal"
-    :control="control"
     :error="list.error"
     :retry="list.load"
   >

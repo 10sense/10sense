@@ -12,14 +12,13 @@ import { useMonitTestsStore } from '../stores/tests'
 
 /** The tests services run: a condition, and what to do when it holds. */
 const { list } = useMonitTestsStore()
-const { apply, control } = useMonitServiceStore()
+const { apply } = useMonitServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="monit"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

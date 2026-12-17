@@ -15,7 +15,7 @@ import { useRadvdServiceStore } from '../stores/service'
 
 /** The interfaces that send router advertisements, and how. */
 const { list, toggle } = useRadvdEntriesStore()
-const { apply, control } = useRadvdServiceStore()
+const { apply } = useRadvdServiceStore()
 onMounted(() => void list.load())
 
 const interfaces = computed(() => [...new Set(list.rows.map((row) => row.interfaceName))].sort())
@@ -25,7 +25,6 @@ useNetworkInterfaceColors(interfaces)
 <template>
   <ServicePage
     page="routerAdvertisements"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

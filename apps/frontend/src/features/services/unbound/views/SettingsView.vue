@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useUnboundServiceStore } from '../stores/service'
 import { onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
@@ -48,13 +47,11 @@ const subheading = (id: Exclude<SettingsGroup['id'], 'main'>) =>
     ipv6: t('services.unbound.settings.groups.ipv6'),
   })[id]
 const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', field, 'label'))
-const serviceControl = useUnboundServiceStore().control
 </script>
 
 <template>
   <ServicePage
     page="unbound"
-    :control="serviceControl"
     :error="form.loadError"
     :retry="form.load"
   >

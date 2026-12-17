@@ -13,14 +13,13 @@ import { useIdsServiceStore } from '../stores/service'
 
 /** The policies, in the order they apply: the first that matches a rule sets its action. */
 const { list, toggle } = useIdsPoliciesStore()
-const { apply, control } = useIdsServiceStore()
+const { apply } = useIdsServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

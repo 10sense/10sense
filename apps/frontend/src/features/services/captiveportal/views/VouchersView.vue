@@ -20,7 +20,6 @@ import { settingsPaths } from '@/features/settings/paths'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import VoucherStateText from '../components/VoucherStateText.vue'
-import { useCaptivePortalServiceStore } from '../stores/service'
 import { useCaptivePortalVouchersStore, type Voucher } from '../stores/vouchers'
 import { stateStatus } from '../voucherState'
 
@@ -30,7 +29,6 @@ import { stateStatus } from '../voucherState'
  * vouchers, or be removed.
  */
 const store = useCaptivePortalVouchersStore()
-const { control } = useCaptivePortalServiceStore()
 const { t } = useTranslation()
 onMounted(() => void store.list.load())
 
@@ -130,7 +128,6 @@ async function dropExpired() {
 <template>
   <ServicePage
     page="captivePortal"
-    :control="control"
     :error="store.list.error ?? store.providers.error"
     :retry="store.list.load"
   >

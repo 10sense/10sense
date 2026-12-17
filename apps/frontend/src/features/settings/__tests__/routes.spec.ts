@@ -279,9 +279,15 @@ async function open(path: string) {
 
 /**
  * The lazy component of each shell region, by route path. Taken before any
- * navigation, because the router replaces them with what they load.
+ * navigation, because the router replaces them with what they load. A page of
+ * one tab is its tab's parent at the same path: the tab's record wins.
  */
-const regionsByPath = new Map(router.getRoutes().map((r) => [r.path, { ...r.components }]))
+const regionsByPath = new Map(
+  router
+    .getRoutes()
+    .sort((a, b) => b.children.length - a.children.length)
+    .map((r) => [r.path, { ...r.components }])
+)
 const regions = (path: string) => regionsByPath.get(path) ?? {}
 
 const files = import.meta.glob<{ default: unknown }>([
@@ -316,10 +322,9 @@ const drawer = () => document.querySelector('.detail-drawer')
 
 describe('settings routes', () => {
   it('covers exactly the URLs of the mock', () => {
-    const actual = router
-      .getRoutes()
-      .map((r) => r.path)
-      .filter((path) => path.startsWith('/settings'))
+    const actual = [...new Set(router.getRoutes().map((r) => r.path))].filter((path) =>
+      path.startsWith('/settings')
+    )
     const expected = [
       '/settings',
       ...pages.map((p) => p.path),

@@ -13,6 +13,7 @@ import DestinationDetail from '../../components/DestinationDetail.vue'
 import { settingsPaths } from '../../../paths'
 import LocalView from '../LocalView.vue'
 import RemoteView from '../RemoteView.vue'
+import SettingsFrame from '../../../components/SettingsFrame.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -57,16 +58,23 @@ async function open(path: string) {
   router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: loggingLocal, component: LocalView },
-      { path: loggingRemote, component: RemoteView },
-      { path: `${loggingRemote}/create`, components: remote },
-      { path: `${loggingRemote}/edit/:id`, components: remote, props: { detail: true } },
+      {
+        // The page's frame: the title, the pending-changes button, the tabs.
+        path: '/settings/logging',
+        component: { render: () => h(SettingsFrame, { page: 'logging' }) },
+        children: [
+          { path: loggingLocal, component: LocalView },
+          { path: loggingRemote, component: RemoteView },
+          { path: `${loggingRemote}/create`, components: remote },
+          { path: `${loggingRemote}/edit/:id`, components: remote, props: { detail: true } },
+        ],
+      },
       { path: '/:rest(.*)*', component: { template: '<div />' } },
     ],
   })
   await router.push(path)
   const Root = defineComponent({
-    render: () => [h('main', { tabindex: -1 }, h(RouterView)), h(RouterView, { name: 'detail' })],
+    render: () => h('main', { tabindex: -1 }, h(RouterView)),
   })
   mount(Root, { attachTo: document.body, global: { plugins: [router] } })
   await flushPromises()

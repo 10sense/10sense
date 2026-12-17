@@ -6,6 +6,7 @@ import { postJson, postSearch } from '@/lib/api'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
 import { useTunablesStore } from '../../stores/tunables'
 import TunablesView from '../TunablesView.vue'
+import SettingsFrame from '../../../components/SettingsFrame.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -31,7 +32,9 @@ async function mountView(path = list) {
   await router.push(path)
   const pinia = createPinia()
   setActivePinia(pinia)
-  const wrapper = mount(TunablesView, {
+  // The view in its page's frame, which has the pending-changes button.
+  const wrapper = mount(SettingsFrame, {
+    props: { page: 'hardware' },
     attachTo: document.body,
     global: { plugins: [pinia, router] },
   })

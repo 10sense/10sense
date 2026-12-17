@@ -15,7 +15,7 @@ import { useCaptivePortalZonesStore } from '../stores/zones'
 
 /** The zones: which interfaces the portal guards, and how clients log in. */
 const { list, toggle } = useCaptivePortalZonesStore()
-const { apply, control } = useCaptivePortalServiceStore()
+const { apply } = useCaptivePortalServiceStore()
 onMounted(() => void list.load())
 
 const interfaces = computed(() => [...new Set(list.rows.flatMap((row) => row.interfaces))].sort())
@@ -25,7 +25,6 @@ useNetworkInterfaceColors(interfaces)
 <template>
   <ServicePage
     page="captivePortal"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"
