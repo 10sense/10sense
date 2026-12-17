@@ -107,8 +107,8 @@
       "show": "Show {panel}"
     },
     "pending": {
-      "apply": "Apply changes",
       "applied": "Changes successfully applied.",
+      "apply": "Apply changes",
       "done": "Applied",
       "title": "Pending changes"
     },
