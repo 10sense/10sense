@@ -4,7 +4,10 @@ import { dataSlice } from '../data'
 
 describe('dataSlice', () => {
   it('clears back to before the first load', async () => {
-    const slice = dataSlice({ loadFailed: msg('app.errors.load'), fetch: async () => 'loaded' })
+    const slice = dataSlice({
+      loadFailed: msg('app.interfaces.load_failed'),
+      fetch: async () => 'loaded',
+    })
     await slice.load()
     expect(slice.data).toBe('loaded')
     slice.clear()
@@ -16,7 +19,7 @@ describe('dataSlice', () => {
   it('drops a load still running when cleared', async () => {
     let finish!: (value: string) => void
     const slice = dataSlice({
-      loadFailed: msg('app.errors.load'),
+      loadFailed: msg('app.interfaces.load_failed'),
       fetch: () => new Promise<string>((resolve) => (finish = resolve)),
     })
     const loading = slice.load()
