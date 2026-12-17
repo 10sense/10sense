@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toastState } from './toast'
+import { actionOf, toastState } from './toast'
 </script>
 
 <template>
@@ -13,5 +13,19 @@ import { toastState } from './toast'
     :total-visible="5"
     closable
     :close-text="$t('app.toast.dismiss')"
-  />
+  >
+    <template #actions="{ item, props }">
+      <v-btn
+        v-if="actionOf(item)"
+        :text="actionOf(item)?.text"
+        @click="
+          () => {
+            void actionOf(item)?.run()
+            props.onClick()
+          }
+        "
+      />
+      <v-btn v-bind="props" />
+    </template>
+  </v-snackbar-queue>
 </template>

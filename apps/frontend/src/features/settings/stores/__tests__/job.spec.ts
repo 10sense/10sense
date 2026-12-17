@@ -121,7 +121,7 @@ describe('update and upgrade', () => {
     const { job } = followed()
     firewall.job = () => begin(request)
     expect(await job.start(action)).toBe(true)
-    expect(postJson).toHaveBeenCalledExactlyOnceWith(path, {}, undefined)
+    expect(postJson).toHaveBeenCalledExactlyOnceWith(path, {}, undefined, { retry: false })
     await wait()
     expect(job.status).toBe('running')
     expect(job.title).toEqual(rendersAs(title))
@@ -201,7 +201,9 @@ describe('firmware job: starting', () => {
     expect(job.status).toBe('starting')
     expect(job.busy).toBe(true)
     expect(await started).toBe(true)
-    expect(vi.mocked(postJson).mock.calls).toEqual([[path, {}, name && { pkg_name: name }]])
+    expect(vi.mocked(postJson).mock.calls).toEqual([
+      [path, {}, name && { pkg_name: name }, { retry: false }],
+    ])
     expect(job.title).toEqual(rendersAs(title))
     write('working')
     await wait()

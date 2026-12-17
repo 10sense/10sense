@@ -1,6 +1,6 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { text } from '@shared/i18n/message'
+import { msg, text } from '@shared/i18n/message'
 import { nextTick } from 'vue'
 import { bus } from '../bus'
 import { registerToast, toastState } from '../toast'
@@ -18,6 +18,12 @@ beforeAll(() => {
 afterEach(() => {
   toastState.queued.length = 0
 })
+
+/** The buttons of the snackbar that shows `message`. */
+const buttonsOf = (message: string) =>
+  [...document.body.querySelectorAll<HTMLElement>('.v-snackbar')]
+    .filter((snackbar) => snackbar.textContent?.includes(message))
+    .flatMap((snackbar) => [...snackbar.querySelectorAll<HTMLButtonElement>('button')])
 
 describe('toast queue', () => {
   it.each([
@@ -53,6 +59,36 @@ describe('toast queue', () => {
     bus.emit('notify', { severity: 'info', message: text('Hello there.') })
     await settle()
     expect(document.body.textContent).toContain('Hello there.')
+    wrapper.unmount()
+  })
+
+  it('shows an action beside Dismiss, which runs it and dismisses the message', async () => {
+    const wrapper = mount(ToastQueue, { attachTo: document.body })
+    const run = vi.fn()
+    bus.emit('notify', {
+      severity: 'danger',
+      message: text('Could not load the routes.'),
+      action: { label: msg('common.retry'), run },
+    })
+    await settle()
+    const buttons = () => buttonsOf('Could not load the routes.')
+    expect(buttons().map((button) => button.textContent?.trim())).toEqual([
+      'Retry',
+      'Dismiss notification',
+    ])
+    buttons()[0]!.click()
+    await settle()
+    expect(run).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(buttonsOf('Could not load the routes.')).toEqual([]))
+    wrapper.unmount()
+  })
+
+  it('shows only Dismiss on a message without an action', async () => {
+    const wrapper = mount(ToastQueue, { attachTo: document.body })
+    bus.emit('notify', { severity: 'info', message: text('Hello there.') })
+    await settle()
+    const labels = buttonsOf('Hello there.').map((button) => button.textContent?.trim())
+    expect(labels).toEqual(['Dismiss notification'])
     wrapper.unmount()
   })
 })

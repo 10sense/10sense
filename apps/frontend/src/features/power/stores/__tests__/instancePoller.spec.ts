@@ -23,6 +23,7 @@ describe('instance poller', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(getJson).toHaveBeenCalledWith('/diagnostics/system/system_time', undefined, undefined, {
       timeout: 2500,
+      retry: false,
     })
     expect(back).toHaveBeenCalled()
   })

@@ -26,13 +26,15 @@ afterEach(() => {
 })
 
 describe('useLoadFailure', () => {
-  it('reports a failed load as an error toast, once per failure', async () => {
-    const { error, scope } = setup()
+  it('reports a failed load as an error toast with Retry, once per failure', async () => {
+    const { error, retry, scope } = setup()
     error.value = failed
     await nextTick()
     error.value = [...failed]
     await nextTick()
-    expect(toasts).toEqual([{ severity: 'danger', message: failed }])
+    expect(toasts).toEqual([
+      { severity: 'danger', message: failed, action: { label: msg('common.retry'), run: retry } },
+    ])
 
     error.value = null
     await nextTick()
@@ -44,6 +46,16 @@ describe('useLoadFailure', () => {
 
   it('reports a failure that is there already', () => {
     const { scope } = setup(failed)
+    expect(toasts).toMatchObject([{ severity: 'danger', message: failed }])
+    scope.stop()
+  })
+
+  it('offers no Retry without a way to load again', async () => {
+    const error = ref<Message[] | null>(null)
+    const scope = effectScope()
+    scope.run(() => useLoadFailure(error))
+    error.value = failed
+    await nextTick()
     expect(toasts).toEqual([{ severity: 'danger', message: failed }])
     scope.stop()
   })

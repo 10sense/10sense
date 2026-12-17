@@ -57,9 +57,12 @@ export interface RequestOptions {
   /** Overrides the default request timeout (ms) for slow actions. */
   timeout?: number
   /**
-   * Whether the request may be sent again when it fails on the way to the
-   * firewall (see ./apiRetry). Reads may by default; set it on a POST that only
-   * reads or checks, never on one that changes something.
+   * When the request fails on the way to the firewall (see ./apiRetry): true
+   * waits through the outage and sends it again, which reads do by default; set
+   * it on a POST that only reads or checks, never on one that changes
+   * something. false is for a caller that handles no answer itself, such as a
+   * poll that waits for a reboot: the request is always sent and its failure
+   * passed on.
    */
   retry?: boolean
 }

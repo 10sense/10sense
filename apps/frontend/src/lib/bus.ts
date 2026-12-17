@@ -7,6 +7,8 @@ export interface Notification {
   message: Message | Message[]
   /** A later notification with the same id replaces the earlier one. */
   id?: string
+  /** A button beside Dismiss, such as Retry; pressing it also dismisses the toast. */
+  action?: { label: Message; run: () => unknown }
 }
 
 /** A notification about changes to apply (see `notifyPending`). */

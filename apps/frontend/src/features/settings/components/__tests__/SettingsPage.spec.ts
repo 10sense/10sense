@@ -188,7 +188,7 @@ describe('SettingsPage list and apply', () => {
     const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
     await list.load()
     mountTemplate(listTemplate, { list })
-    expect(toasts).toEqual([{ severity: 'danger', message: list.error }])
+    expect(toasts).toMatchObject([{ severity: 'danger', message: list.error }])
     expect(list.error).toContainEqual(text('Could not load the rows.'))
     expect(button('Retry')).toBeUndefined()
 
@@ -337,7 +337,7 @@ describe('SettingsPage form tab', () => {
     const slice = newSlice()
     await slice.load()
     await mountForm(slice)
-    expect(toasts).toEqual([{ severity: 'danger', message: slice.loadError }])
+    expect(toasts).toMatchObject([{ severity: 'danger', message: slice.loadError }])
     expect(slice.loadError).toContainEqual(text('Could not load the settings.'))
     expect(save().matches(':disabled')).toBe(true)
 
@@ -499,7 +499,9 @@ describe('SettingsPage error summary', () => {
     loading.reject(new Error('boom'))
     await flushPromises()
     // The failed load is a toast, not an alert of the form.
-    expect(toasts).toContainEqual({ severity: 'danger', message: slice.loadError })
+    expect(toasts).toContainEqual(
+      expect.objectContaining({ severity: 'danger', message: slice.loadError })
+    )
     expectNoErrors()
     expect(scrolledTo).toEqual([])
 

@@ -98,10 +98,12 @@ describe('GatewayGroupsListView', () => {
     onTestFinished(() => bus.off('notify', notify))
     mock.groups.list.error = [text('Could not load gateway groups')]
     const { wrapper } = await mountList()
-    expect(notify).toHaveBeenCalledWith({
-      severity: 'danger',
-      message: [text('Could not load gateway groups')],
-    })
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'danger',
+        message: [text('Could not load gateway groups')],
+      })
+    )
     expect(document.body.textContent).not.toContain('No gateway groups configured.')
 
     bus.emit('api:restored')

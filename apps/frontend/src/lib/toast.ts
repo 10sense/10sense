@@ -13,6 +13,10 @@ export interface ToastMessage {
   color: 'success' | 'info' | 'warning' | 'error'
   /** Milliseconds, or -1 to stay until dismissed. */
   timeout: number
+  /** Which action the message has (see `actionOf`), as an attribute of its snackbar. */
+  'data-toast'?: number
+  /** Called by the queue when the message goes. */
+  onDismiss?: () => void
 }
 
 /** The messages waiting to be shown; a message leaves this list when it is shown. */
@@ -29,18 +33,43 @@ const severities = {
 /** The key of each queued message: a notification id, or its text. */
 const keys = new WeakMap<ToastMessage, string>()
 
+export interface ToastAction {
+  text: string
+  run: () => unknown
+}
+/**
+ * The action buttons of the messages, by their `data-toast`. Kept beside the
+ * messages, not in them: the queue passes a copy of each message's fields to
+ * its snackbar, where anything but a prop or an attribute would not fit.
+ */
+const actions = new Map<number, ToastAction>()
+let lastAction = 0
+
+/** The action of a message that `ToastQueue` shows, if it has one. */
+export function actionOf(item: unknown): ToastAction | undefined {
+  if (!item || typeof item !== 'object' || !('data-toast' in item)) return undefined
+  return actions.get(Number(item['data-toast']))
+}
+
 /** Subscribes to `notify`. Call once, at start-up. */
 export function registerToast() {
-  bus.on('notify', ({ severity, message, id }: Notification) => {
+  bus.on('notify', ({ severity, message, id, action }: Notification) => {
     const { color, timeout } = severities[severity]
-    const text = renderMessage(message, looseT(i18next.t.bind(i18next)))
+    const t = looseT(i18next.t.bind(i18next))
+    const text = renderMessage(message, t)
     const key = id ? `id:${id}` : `text:${text}`
     const item: ToastMessage = { text, color, timeout }
     keys.set(item, key)
+    if (action) {
+      const ref = ++lastAction
+      actions.set(ref, { text: renderMessage(action.label, t), run: action.run })
+      item['data-toast'] = ref
+      item.onDismiss = () => actions.delete(ref)
+    }
     // A message still waiting with the same key is replaced, not doubled. One
     // already on screen cannot be reached from here, so it stays until it goes.
     const index = toastState.queued.findIndex((queued) => keys.get(toRaw(queued)) === key)
-    if (index >= 0) toastState.queued.splice(index, 1, item)
+    if (index >= 0) toastState.queued.splice(index, 1, item)[0]?.onDismiss?.()
     else toastState.queued.push(item)
   })
 }
