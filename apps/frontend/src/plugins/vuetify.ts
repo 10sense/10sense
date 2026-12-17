@@ -85,6 +85,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
+    // Status messages: inset items, each tinted with its level's colour.
+    SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
     // Tier 0 at every width: the rail, wide enough for the labels under the icons.
     NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88 } },
     // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
