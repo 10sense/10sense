@@ -7,7 +7,7 @@ import axios, {
 import type { paths } from '@shared/api/generated/opnsense'
 import { useInstanceStore } from '@/store/instanceStore'
 import { useSessionStore } from '@/store/sessionStore'
-import { retryOutages } from './apiRetry'
+import { isRead, retryOutages } from './apiRetry'
 import { bus } from './bus'
 import { multiMode, pluginMode } from './mode'
 
@@ -89,11 +89,9 @@ http.interceptors.request.use((config) => {
 
 // Plugin mode: the firewall refuses a POST, PUT or DELETE without the session's
 // CSRF token in this header (ApiControllerBase::beforeExecuteRoute).
-const readOnly = (method?: string) => ['get', 'head', 'options'].includes(method ?? 'get')
-
 if (pluginMode) {
   http.interceptors.request.use(async (config) => {
-    if (!readOnly(config.method)) {
+    if (!isRead(config.method)) {
       const session = useSessionStore()
       await session.ensure()
       if (session.csrf) config.headers.set('X-CSRFToken', session.csrf)
@@ -171,7 +169,7 @@ if (pluginMode) {
       error.response?.status !== 403 ||
       isHtml(error.response) ||
       !config ||
-      readOnly(config.method) ||
+      isRead(config.method) ||
       config.csrfRetried
     ) {
       return Promise.reject(error)

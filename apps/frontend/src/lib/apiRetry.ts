@@ -26,18 +26,9 @@ declare module 'axios' {
   }
 }
 
-export interface RetryOptions {
-  /** A cheap GET that tells whether the firewall answers. */
-  probe: string
-  /** The first wait (ms). It doubles with each failed check, up to `maxDelay`. */
-  baseDelay?: number
-  maxDelay?: number
-}
-
-export interface OutageControl {
-  /** Checks now, and starts the waits from the beginning again. */
-  retryNow(): void
-}
+/** The first wait between checks (ms). It doubles with each failed check, up to `MAX_DELAY`. */
+const BASE_DELAY = 1000
+const MAX_DELAY = 5000
 
 type Config = InternalAxiosRequestConfig
 
@@ -59,13 +50,13 @@ interface Parked {
   timedOut?: unknown
 }
 
-const isRead = (config: Config) => ['get', 'head', 'options'].includes(config.method ?? 'get')
+/** A request that changes nothing on the firewall. */
+export const isRead = (method?: string) => ['get', 'head', 'options'].includes(method ?? 'get')
 
-let unique = 0
 /** Requests with the same key get the same answer. A body that isn't text is never merged. */
-function keyOf(config: Config): string {
+function keyOf(config: Config): string | symbol {
   const { data } = config
-  if (data !== undefined && typeof data !== 'string') return `unique:${++unique}`
+  if (data !== undefined && typeof data !== 'string') return Symbol()
   return JSON.stringify([
     config.method,
     config.url,
@@ -76,15 +67,15 @@ function keyOf(config: Config): string {
 }
 
 /** The answer as the waiter's own: transforms and interceptors change it per request. */
-const responseFor = (response: AxiosResponse, { config }: Waiter): AxiosResponse => ({
-  ...response,
-  config,
-})
-
-function errorFor(error: unknown, { config }: Waiter): unknown {
-  if (!(error instanceof AxiosError)) return error
-  const response = error.response && { ...error.response, config }
-  return new AxiosError(error.message, error.code, config, error.request, response)
+function settle(answer: Promise<AxiosResponse>, { config, resolve, reject }: Waiter) {
+  answer.then(
+    (response) => resolve({ ...response, config }),
+    (error: unknown) => {
+      if (!(error instanceof AxiosError)) return reject(error)
+      const response = error.response && { ...error.response, config }
+      reject(new AxiosError(error.message, error.code, config, error.request, response))
+    }
+  )
 }
 
 /** What a request that is not sent during an outage fails with. */
@@ -113,14 +104,12 @@ const notSent = (config: Config) =>
  * Works as the client's adapter, where a request goes out: what waits is sent
  * again as it was, without running the interceptors (session, CSRF) twice.
  */
-export function retryOutages(http: AxiosInstance, options: RetryOptions): OutageControl {
+export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) {
   const send = axios.getAdapter(http.defaults.adapter)
-  const baseDelay = options.baseDelay ?? 1000
-  const maxDelay = options.maxDelay ?? 5000
 
-  const parked = new Map<string, Parked>()
+  const parked = new Map<string | symbol, Parked>()
   /** `shown`: the cause last reported; null while no check has failed yet. */
-  let outage: { cause: OutageCause; shown: OutageCause | null } | null = null
+  let outage: { shown: OutageCause | null } | null = null
   /** The request that began the outage: the probe goes out like it (base URL, instance). */
   let template: Config | null = null
   let attempt = 0
@@ -135,7 +124,7 @@ export function retryOutages(http: AxiosInstance, options: RetryOptions): Outage
     const timeout = config.timeout ?? usual
     return timeout === 0 ? usual !== 0 : timeout > usual
   }
-  const retryable = (config: Config) => config.retry ?? isRead(config)
+  const retryable = (config: Config) => config.retry ?? isRead(config.method)
 
   function park(config: Config, timedOut?: unknown): Promise<AxiosResponse> {
     return new Promise((resolve, reject) => {
@@ -147,46 +136,41 @@ export function retryOutages(http: AxiosInstance, options: RetryOptions): Outage
     })
   }
 
-  function begin(cause: OutageCause, config: Config) {
+  function begin(config: Config) {
     template = config
     if (outage) return
-    outage = { cause, shown: null }
+    outage = { shown: null }
     attempt = 0
     schedule()
   }
 
   function schedule() {
     clearTimeout(timer)
-    const delay = Math.min(maxDelay, baseDelay * 2 ** attempt) * (0.8 + Math.random() * 0.4)
+    const delay = Math.min(MAX_DELAY, BASE_DELAY * 2 ** attempt) * (0.8 + Math.random() * 0.4)
     timer = setTimeout(() => void check(), delay)
     if (outage?.shown) bus.emit('api:retrying', { attempt, nextAt: Date.now() + delay })
   }
 
-  function probe(): Config {
-    const headers = new AxiosHeaders(template?.headers)
-    headers.delete('Content-Type')
-    return {
-      ...template,
-      headers,
-      method: 'get',
-      url: options.probe,
-      data: undefined,
-      params: undefined,
-      signal: undefined,
-      timeout: http.defaults.timeout,
-    }
-  }
-
-  /** Sends the probe: any answer, also an error, shows that the firewall is back. */
+  /** Sends the probe like the request that began the outage: any answer, also an error, shows that the firewall is back. */
   async function check() {
     if (!outage || checking) return
     clearTimeout(timer)
     checking = true
     if (outage.shown) bus.emit('api:retrying', { attempt, nextAt: null })
-    const config = probe()
+    const headers = new AxiosHeaders(template?.headers)
+    headers.delete('Content-Type')
     let cause: OutageCause | null = null
     try {
-      await send(config)
+      await send({
+        ...template,
+        headers,
+        method: 'get',
+        url: probe,
+        data: undefined,
+        params: undefined,
+        signal: undefined,
+        timeout: http.defaults.timeout,
+      })
     } catch (error) {
       cause = transportFailure(error)
     } finally {
@@ -194,7 +178,6 @@ export function retryOutages(http: AxiosInstance, options: RetryOptions): Outage
     }
     if (!cause) return restore()
     attempt++
-    outage.cause = cause
     if (outage.shown !== cause) {
       outage.shown = cause
       bus.emit('api:unreachable', { cause })
@@ -211,14 +194,8 @@ export function retryOutages(http: AxiosInstance, options: RetryOptions): Outage
     const waiting = [...parked.values()]
     parked.clear()
     for (const { config, waiters, timedOut } of waiting) {
-      if (timedOut !== undefined && !wasDown) {
-        waiters.forEach((waiter) => waiter.reject(errorFor(timedOut, waiter)))
-        continue
-      }
-      adapter(config).then(
-        (response) => waiters.forEach((waiter) => waiter.resolve(responseFor(response, waiter))),
-        (error: unknown) => waiters.forEach((waiter) => waiter.reject(errorFor(error, waiter)))
-      )
+      const answer = timedOut !== undefined && !wasDown ? Promise.reject(timedOut) : adapter(config)
+      waiters.forEach((waiter) => settle(answer, waiter))
     }
     bus.emit('api:restored')
   }
@@ -234,7 +211,7 @@ export function retryOutages(http: AxiosInstance, options: RetryOptions): Outage
     } catch (error) {
       const cause = transportFailure(error)
       if (!cause) throw error
-      begin(cause, config)
+      begin(config)
       if (retryable(config)) return park(config, cause === 'timeout' ? error : undefined)
       throw error
     }
@@ -242,6 +219,7 @@ export function retryOutages(http: AxiosInstance, options: RetryOptions): Outage
 
   http.defaults.adapter = adapter
 
+  /** Checks now, and starts the waits from the beginning again. */
   function retryNow() {
     if (!outage || checking) return
     attempt = 0
