@@ -4,6 +4,7 @@ import type { ParseKeys } from 'i18next'
 import { msg, type Message, text } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
+import { notifyPending } from '@/lib/pendingNotice'
 import { StatusResultSchema } from '@shared/zod/common.dto'
 
 export interface ApplySlice {
@@ -11,6 +12,8 @@ export interface ApplySlice {
   pending: boolean
   applying: boolean
   error: Message[] | null
+  /** Counts the calls of `mark`: tells which slice a save just marked. */
+  marks: number
   mark(): void
   /** Applies what was marked before; what is marked meanwhile stays pending. */
   apply(): Promise<void>
@@ -47,18 +50,17 @@ export function applySlice(options: ApplyOptions): ApplySlice {
   const { id } = options
   // useLocalStorage falls back to the plain default when there is no window.
   const pending = options.storageKey ? useLocalStorage(options.storageKey, false) : ref(false)
-  /** Counts the calls of `mark`. */
-  let marks = 0
   function fail(message: Message[]) {
     state.error = message
-    bus.emit('notify', { severity: 'danger', message, id })
+    notifyPending({ severity: 'danger', message, id }, 'outcome')
   }
   const state = reactive({
     pending,
     applying: false,
     error: null as Message[] | null,
+    marks: 0,
     mark() {
-      marks++
+      state.marks++
       state.pending = true
     },
     settle() {
@@ -66,9 +68,9 @@ export function applySlice(options: ApplyOptions): ApplySlice {
       state.error = null
     },
     checkpoint() {
-      const before = marks
+      const before = state.marks
       return () => {
-        if (marks === before) state.settle()
+        if (state.marks === before) state.settle()
         else state.error = null
       }
     },
@@ -90,7 +92,7 @@ export function applySlice(options: ApplyOptions): ApplySlice {
           return
         }
         settle()
-        bus.emit('notify', { severity: 'success', message: msg(options.applied), id })
+        notifyPending({ severity: 'success', message: msg(options.applied), id }, 'outcome')
         bus.emit('system:changed')
         await options.afterApply?.()
       } catch (error) {

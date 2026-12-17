@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
@@ -36,7 +36,9 @@ async function mountView(path = list) {
     global: { plugins: [pinia, router] },
   })
   await flushPromises()
-  const button = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)
+  // From the body: the pending-changes sheet is teleported there.
+  const button = (label: string) =>
+    new DOMWrapper(document.body).findAll('button').find((b) => b.text() === label)
   return { wrapper, router, button, store: useTunablesStore() }
 }
 

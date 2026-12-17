@@ -141,8 +141,9 @@ const tableRows = () => wrapper.findAll('main tbody tr')
 
 /** A button anywhere in the document (the drawer and popovers live outside the wrapper). */
 function button(text: string, root: ParentNode = document): HTMLButtonElement {
+  // A count badge after the label, as Apply's, aside.
   const found = [...root.querySelectorAll<HTMLButtonElement>('button')].find(
-    (b) => b.textContent?.trim() === text
+    (b) => b.textContent?.replace(/\d+$/, '').trim() === text
   )
   if (!found) throw new Error(`No button "${text}"`)
   return found
@@ -239,11 +240,11 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
       { uuid: '2' }
     )
     expect(tableRows()[1]!.text()).toContain('edited')
-    expect(wrapper.text()).toContain('Saved, not applied.')
+    expect(button('Apply changes')).toBeTruthy()
 
     await click(button('Apply changes'))
     expect(postJson).toHaveBeenLastCalledWith('/routes/routes/reconfigure')
-    expect(wrapper.text()).not.toContain('Saved, not applied.')
+    expect(document.body.textContent).not.toContain('Apply changes')
   })
 
   it('keeps the drawer open and shows errors for an invalid new record', async () => {
@@ -388,11 +389,11 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(sets[1]![1]).toMatchObject({
       gateway_item: { priority: '10', defaultgw: '1', monitor_disable: '1', disabled: '1' },
     })
-    expect(wrapper.text()).toContain('Saved, not applied.')
+    expect(button('Apply changes')).toBeTruthy()
 
     await click(button('Apply changes'))
     expect(postJson).toHaveBeenLastCalledWith('/routing/settings/reconfigure')
-    expect(wrapper.text()).not.toContain('Saved, not applied.')
+    expect(document.body.textContent).not.toContain('Apply changes')
   })
 
   it('hides and shows the section navigation with the menu button in the top bar', async () => {
@@ -409,5 +410,68 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
     await toggle.trigger('click')
     expect(nav().attributes('data-open')).toBe('true')
+  })
+})
+
+// A page of tabs is the parent route of its tabs: its frame (heading, Apply,
+// service controls, tabs) stays mounted while the tab below it changes.
+describe('pages of tabs as nested routes', { timeout: 20_000 }, () => {
+  const heading = () => wrapper.find('main h1').element
+
+  it.each([
+    [
+      '/services/unbound',
+      '/services/unbound/overrides',
+      '/services/unbound/logs',
+      '/services/unbound/overrides/create',
+    ],
+    [
+      '/vpn/wireguard',
+      '/vpn/wireguard/instances',
+      '/vpn/wireguard/logs',
+      '/vpn/wireguard/instances/create',
+    ],
+    [
+      '/services/kea-dhcpv4',
+      '/services/kea-dhcpv4/leases',
+      '/services/kea-dhcpv4/logs',
+      '/services/kea-dhcpv4/subnets/create',
+    ],
+    [
+      '/routing/routes',
+      '/routing/routes/static',
+      '/routing/routes/table',
+      '/routing/routes/static/create',
+    ],
+    [
+      '/routing/gateways',
+      '/routing/gateways',
+      '/routing/gateways/logs',
+      '/routing/gateways/create',
+    ],
+  ])('keeps the frame of %s mounted from tab to tab', async (page, first, other, drawer) => {
+    await open(page)
+    expect(router.currentRoute.value.path).toBe(first)
+    const frame = heading()
+
+    await router.push(other)
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe(other)
+    expect(heading()).toBe(frame)
+
+    await router.push(drawer)
+    await flushPromises()
+    expect(heading()).toBe(frame)
+  })
+
+  it('gives the next page a frame of its own', async () => {
+    await open('/services/kea-dhcpv4')
+    const frame = heading()
+    const title = frame.textContent
+
+    await router.push('/services/kea-dhcpv6')
+    await flushPromises()
+    expect(heading()).not.toBe(frame)
+    expect(heading().textContent).not.toBe(title)
   })
 })

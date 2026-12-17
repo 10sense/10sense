@@ -11,6 +11,8 @@ import SettingsPage from '../SettingsPage.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
+import { pushPendingNotice } from '@/features/app/composables/pendingChanges'
+import { handlePendingNotices } from '@/lib/pendingNotice'
 
 enableAutoUnmount(afterEach)
 
@@ -213,7 +215,8 @@ describe('SettingsPage list and apply', () => {
 
   it.each([
     ['fails', 'failed', () => button('Apply changes')],
-    ['succeeds', 'ok', () => all('h1')[0]],
+    // The button stays, as "Applied", for the outcome.
+    ['succeeds', 'ok', () => button('Applied')],
   ])('does not lose the focus when applying %s', async (_, status, focused) => {
     const running = deferred<unknown>()
     const apply = newApply(() => running.promise)
@@ -228,14 +231,18 @@ describe('SettingsPage list and apply', () => {
     expect(document.activeElement).toBe(focused())
   })
 
-  it('shows why applying failed, and leaves announcing it to the toast', async () => {
+  it('shows why applying failed with the pending-changes button, not in a toast', async () => {
+    // What the app shell does: handles what is about the pending changes.
+    const stop = handlePendingNotices(pushPendingNotice)
     const apply = newApply(() => Promise.resolve({ status: 'failed' }))
     apply.mark()
-    const wrapper = mountTemplate(template, { apply })
+    mountTemplate(template, { apply })
     button('Apply changes')!.click()
     await flushPromises()
-    expect(toasts).toHaveLength(1)
-    expect(wrapper.text()).toContain('failed')
+    stop()
+    expect(toasts).toEqual([])
+    // Said by the pending-changes button.
+    expect(document.body.textContent).toContain('failed')
     expect(shownAlerts()).toEqual([])
   })
 })

@@ -1,9 +1,13 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteRecordMultipleViews, RouteRecordRaw } from 'vue-router'
 import { mockSectionNav } from '@/features/mock/routes'
+import { framePerPage } from '@/features/app/composables/pageFrame'
+import type { ServicePageId } from './pages'
 import { servicesPaths } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
+type Views = RouteRecordMultipleViews['components']
+type ViewProps = NonNullable<RouteRecordMultipleViews['props']>
 
 type Drawers = {
   edit?: LazyComponent
@@ -15,18 +19,20 @@ type Drawers = {
 /**
  * A tab and the drawers over it: `edit` for a row, `create` for a new one;
  * `nested` for records listed in the tab's rows, under `<path>/<segment>`.
+ * Under a page's route (`pageRoutes`), the page has the section's navigation.
  */
 function tabRoutes(
   path: string,
   titleKey: ParseKeys,
   view: LazyComponent,
   drawers: Drawers = {},
-  nested: Record<string, Drawers> = {}
+  nested: Record<string, Drawers> = {},
+  { child = false } = {}
 ): RouteRecordRaw[] {
   // Until the whole section is real, the mock draws its navigation.
   const nav = mockSectionNav('services')
-  const components = { section: nav.component, default: view }
-  const props = { section: nav.props, default: false }
+  const components: Views = child ? { default: view } : { section: nav.component, default: view }
+  const props: ViewProps = child ? { default: false } : { section: nav.props, default: false }
   const meta = { titleKey }
   const routes: RouteRecordRaw[] = [{ path, components, props, meta }]
   const drawerRoutes = (base: string, { create, edit, tools = {} }: Drawers) => {
@@ -58,6 +64,32 @@ function tabRoutes(
   drawerRoutes(path, drawers)
   for (const [segment, more] of Object.entries(nested)) drawerRoutes(`${path}/${segment}`, more)
   return routes
+}
+
+/**
+ * A page of tabs whose frame (`ServiceFrame`) stays mounted from tab to tab:
+ * the frame is the route, the tabs (`tabRoutes`, at their own paths) its
+ * children. `first` is where the page itself goes.
+ */
+function pageRoutes(
+  path: string,
+  page: ServicePageId,
+  first: string,
+  tabs: Parameters<typeof tabRoutes>[]
+): RouteRecordRaw {
+  const nav = mockSectionNav('services')
+  const frame = framePerPage(() => import('./components/ServiceFrame.vue'), { page })
+  return {
+    path,
+    components: { section: nav.component, default: frame },
+    props: { section: nav.props, default: false },
+    children: [
+      { path: '', redirect: first },
+      ...tabs.flatMap(([tabPath, titleKey, view, drawers = {}, nested = {}]) =>
+        tabRoutes(tabPath, titleKey, view, drawers, nested, { child: true })
+      ),
+    ],
+  }
 }
 
 const unbound = {
@@ -135,342 +167,358 @@ export const servicesRoutes: RouteRecordRaw[] = [
     'services.status.document_title',
     () => import('./status/views/StatusView.vue')
   ),
-  { path: servicesPaths.unbound, redirect: servicesPaths.unboundOverrides },
-  ...tabRoutes(
-    servicesPaths.unboundOverrides,
-    'services.unbound.document_titles.overrides',
-    () => import('./unbound/views/OverridesView.vue'),
-    { edit: unbound.override, create: unbound.override },
-    { aliases: { edit: unbound.alias, create: unbound.alias } }
-  ),
-  ...tabRoutes(
-    servicesPaths.unboundForwarding,
-    'services.unbound.document_titles.forwarding',
-    () => import('./unbound/views/ForwardingView.vue'),
-    { edit: unbound.server, create: unbound.server }
-  ),
-  ...tabRoutes(
-    servicesPaths.unboundBlocklists,
-    'services.unbound.document_titles.blocklists',
-    () => import('./unbound/views/BlocklistsView.vue'),
-    { edit: unbound.blocklist, create: unbound.blocklist, tools: { test: unbound.blocklistTest } }
-  ),
-  ...tabRoutes(
-    servicesPaths.unboundAcls,
-    'services.unbound.document_titles.acls',
-    () => import('./unbound/views/AclsView.vue'),
-    { edit: unbound.acl, create: unbound.acl }
-  ),
-  ...tabRoutes(
-    servicesPaths.unboundStatistics,
-    'services.unbound.document_titles.statistics',
-    () => import('./unbound/views/StatisticsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.unboundSettings,
-    'services.unbound.document_titles.settings',
-    () => import('./unbound/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.unboundLogs,
-    'services.unbound.document_titles.logs',
-    () => import('./unbound/views/LogsView.vue')
-  ),
-  { path: servicesPaths.keaDhcpv4, redirect: servicesPaths.keaDhcpv4Leases },
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Leases,
-    'services.kea.dhcpv4.document_titles.leases',
-    () => import('./kea/dhcpv4/views/LeasesView.vue'),
-    { edit: kea4.lease }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Subnets,
-    'services.kea.dhcpv4.document_titles.subnets',
-    () => import('./kea/dhcpv4/views/SubnetsView.vue'),
-    { edit: kea4.subnet, create: kea4.subnet }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Reservations,
-    'services.kea.dhcpv4.document_titles.reservations',
-    () => import('./kea/dhcpv4/views/ReservationsView.vue'),
-    { edit: kea4.reservation, create: kea4.reservation }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Options,
-    'services.kea.dhcpv4.document_titles.options',
-    () => import('./kea/dhcpv4/views/OptionsView.vue'),
-    { edit: kea4.option, create: kea4.option }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Peers,
-    'services.kea.dhcpv4.document_titles.peers',
-    () => import('./kea/dhcpv4/views/PeersView.vue'),
-    { edit: kea4.peer, create: kea4.peer }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Settings,
-    'services.kea.dhcpv4.document_titles.settings',
-    () => import('./kea/dhcpv4/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv4Logs,
-    'services.kea.dhcpv4.document_titles.logs',
-    () => import('./kea/dhcpv4/views/LogsView.vue')
-  ),
-  { path: servicesPaths.keaDhcpv6, redirect: servicesPaths.keaDhcpv6Leases },
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Leases,
-    'services.kea.dhcpv6.document_titles.leases',
-    () => import('./kea/dhcpv6/views/LeasesView.vue'),
-    { edit: kea6.lease }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Subnets,
-    'services.kea.dhcpv6.document_titles.subnets',
-    () => import('./kea/dhcpv6/views/SubnetsView.vue'),
-    { edit: kea6.subnet, create: kea6.subnet }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6PdPools,
-    'services.kea.dhcpv6.document_titles.pd_pools',
-    () => import('./kea/dhcpv6/views/PdPoolsView.vue'),
-    { edit: kea6.pdPool, create: kea6.pdPool }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Reservations,
-    'services.kea.dhcpv6.document_titles.reservations',
-    () => import('./kea/dhcpv6/views/ReservationsView.vue'),
-    { edit: kea6.reservation, create: kea6.reservation }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Options,
-    'services.kea.dhcpv6.document_titles.options',
-    () => import('./kea/dhcpv6/views/OptionsView.vue'),
-    { edit: kea6.option, create: kea6.option }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Peers,
-    'services.kea.dhcpv6.document_titles.peers',
-    () => import('./kea/dhcpv6/views/PeersView.vue'),
-    { edit: kea6.peer, create: kea6.peer }
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Settings,
-    'services.kea.dhcpv6.document_titles.settings',
-    () => import('./kea/dhcpv6/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDhcpv6Logs,
-    'services.kea.dhcpv6.document_titles.logs',
-    () => import('./kea/dhcpv6/views/LogsView.vue')
-  ),
-  { path: servicesPaths.keaDdns, redirect: servicesPaths.keaDdnsSettings },
-  ...tabRoutes(
-    servicesPaths.keaDdnsSettings,
-    'services.kea.ddns.document_titles.settings',
-    () => import('./kea/ddns/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.keaDdnsLogs,
-    'services.kea.ddns.document_titles.logs',
-    () => import('./kea/ddns/views/LogsView.vue')
-  ),
-  { path: servicesPaths.captivePortal, redirect: servicesPaths.captivePortalSessions },
-  ...tabRoutes(
-    servicesPaths.captivePortalSessions,
-    'services.captive_portal.document_titles.sessions',
-    () => import('./captiveportal/views/SessionsView.vue'),
-    { edit: captivePortal.session }
-  ),
-  ...tabRoutes(
-    servicesPaths.captivePortalZones,
-    'services.captive_portal.document_titles.zones',
-    () => import('./captiveportal/views/ZonesView.vue'),
-    { edit: captivePortal.zone, create: captivePortal.zone }
-  ),
-  ...tabRoutes(
-    servicesPaths.captivePortalVouchers,
-    'services.captive_portal.document_titles.vouchers',
-    () => import('./captiveportal/views/VouchersView.vue'),
-    { edit: captivePortal.voucher, create: captivePortal.generate }
-  ),
-  ...tabRoutes(
-    servicesPaths.captivePortalTemplates,
-    'services.captive_portal.document_titles.templates',
-    () => import('./captiveportal/views/TemplatesView.vue'),
-    { edit: captivePortal.template, create: captivePortal.template }
-  ),
-  ...tabRoutes(
-    servicesPaths.captivePortalLogs,
-    'services.captive_portal.document_titles.logs',
-    () => import('./captiveportal/views/LogsView.vue')
-  ),
-  { path: servicesPaths.dnsmasq, redirect: servicesPaths.dnsmasqLeases },
-  ...tabRoutes(
-    servicesPaths.dnsmasqLeases,
-    'services.dnsmasq.document_titles.leases',
-    () => import('./dnsmasq/views/LeasesView.vue'),
-    { edit: dnsmasq.lease }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqHosts,
-    'services.dnsmasq.document_titles.hosts',
-    () => import('./dnsmasq/views/HostsView.vue'),
-    { edit: dnsmasq.host, create: dnsmasq.host }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqDomains,
-    'services.dnsmasq.document_titles.domains',
-    () => import('./dnsmasq/views/DomainsView.vue'),
-    { edit: dnsmasq.domain, create: dnsmasq.domain }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqRanges,
-    'services.dnsmasq.document_titles.ranges',
-    () => import('./dnsmasq/views/RangesView.vue'),
-    { edit: dnsmasq.range, create: dnsmasq.range }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqOptions,
-    'services.dnsmasq.document_titles.options',
-    () => import('./dnsmasq/views/OptionsView.vue'),
-    { edit: dnsmasq.option, create: dnsmasq.option }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqBoot,
-    'services.dnsmasq.document_titles.boot',
-    () => import('./dnsmasq/views/BootView.vue'),
-    { edit: dnsmasq.boot, create: dnsmasq.boot }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqTags,
-    'services.dnsmasq.document_titles.tags',
-    () => import('./dnsmasq/views/TagsView.vue'),
-    { edit: dnsmasq.tag, create: dnsmasq.tag }
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqSettings,
-    'services.dnsmasq.document_titles.settings',
-    () => import('./dnsmasq/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.dnsmasqLogs,
-    'services.dnsmasq.document_titles.logs',
-    () => import('./dnsmasq/views/LogsView.vue')
-  ),
-  { path: servicesPaths.ids, redirect: servicesPaths.idsAlerts },
-  ...tabRoutes(
-    servicesPaths.idsAlerts,
-    'services.intrusion_detection.document_titles.alerts',
-    () => import('./ids/views/AlertsView.vue'),
-    { edit: ids.alert }
-  ),
-  ...tabRoutes(
-    servicesPaths.idsRules,
-    'services.intrusion_detection.document_titles.rules',
-    () => import('./ids/views/RulesView.vue'),
-    { edit: ids.rule }
-  ),
-  ...tabRoutes(
-    servicesPaths.idsRulesets,
-    'services.intrusion_detection.document_titles.rulesets',
-    () => import('./ids/views/RulesetsView.vue'),
-    { edit: ids.ruleset }
-  ),
-  ...tabRoutes(
-    servicesPaths.idsUserRules,
-    'services.intrusion_detection.document_titles.user_rules',
-    () => import('./ids/views/UserRulesView.vue'),
-    { edit: ids.userRule, create: ids.userRule }
-  ),
-  ...tabRoutes(
-    servicesPaths.idsPolicies,
-    'services.intrusion_detection.document_titles.policies',
-    () => import('./ids/views/PoliciesView.vue'),
-    { edit: ids.policy, create: ids.policy }
-  ),
-  ...tabRoutes(
-    servicesPaths.idsAdjustments,
-    'services.intrusion_detection.document_titles.adjustments',
-    () => import('./ids/views/AdjustmentsView.vue'),
-    { edit: ids.adjustment, create: ids.adjustment }
-  ),
-  ...tabRoutes(
-    servicesPaths.idsSettings,
-    'services.intrusion_detection.document_titles.settings',
-    () => import('./ids/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.idsLogs,
-    'services.intrusion_detection.document_titles.logs',
-    () => import('./ids/views/LogsView.vue')
-  ),
-  { path: servicesPaths.dhcpRelay, redirect: servicesPaths.dhcpRelayDestinations },
-  ...tabRoutes(
-    servicesPaths.dhcpRelayRelays,
-    'services.dhcp_relay.document_titles.relays',
-    () => import('./dhcrelay/views/RelaysView.vue'),
-    { edit: dhcrelay.relay, create: dhcrelay.relay }
-  ),
-  ...tabRoutes(
-    servicesPaths.dhcpRelayDestinations,
-    'services.dhcp_relay.document_titles.destinations',
-    () => import('./dhcrelay/views/DestinationsView.vue'),
-    { edit: dhcrelay.destination, create: dhcrelay.destination }
-  ),
-  ...tabRoutes(
-    servicesPaths.dhcpRelayLogs,
-    'services.dhcp_relay.document_titles.logs',
-    () => import('./dhcrelay/views/LogsView.vue')
-  ),
-  {
-    path: servicesPaths.routerAdvertisements,
-    redirect: servicesPaths.routerAdvertisementsInterfaces,
-  },
-  ...tabRoutes(
+  pageRoutes(servicesPaths.unbound, 'unbound', servicesPaths.unboundOverrides, [
+    [
+      servicesPaths.unboundOverrides,
+      'services.unbound.document_titles.overrides',
+      () => import('./unbound/views/OverridesView.vue'),
+      { edit: unbound.override, create: unbound.override },
+      { aliases: { edit: unbound.alias, create: unbound.alias } },
+    ],
+    [
+      servicesPaths.unboundForwarding,
+      'services.unbound.document_titles.forwarding',
+      () => import('./unbound/views/ForwardingView.vue'),
+      { edit: unbound.server, create: unbound.server },
+    ],
+    [
+      servicesPaths.unboundBlocklists,
+      'services.unbound.document_titles.blocklists',
+      () => import('./unbound/views/BlocklistsView.vue'),
+      {
+        edit: unbound.blocklist,
+        create: unbound.blocklist,
+        tools: { test: unbound.blocklistTest },
+      },
+    ],
+    [
+      servicesPaths.unboundAcls,
+      'services.unbound.document_titles.acls',
+      () => import('./unbound/views/AclsView.vue'),
+      { edit: unbound.acl, create: unbound.acl },
+    ],
+    [
+      servicesPaths.unboundStatistics,
+      'services.unbound.document_titles.statistics',
+      () => import('./unbound/views/StatisticsView.vue'),
+    ],
+    [
+      servicesPaths.unboundSettings,
+      'services.unbound.document_titles.settings',
+      () => import('./unbound/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.unboundLogs,
+      'services.unbound.document_titles.logs',
+      () => import('./unbound/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.keaDhcpv4, 'keaDhcpv4', servicesPaths.keaDhcpv4Leases, [
+    [
+      servicesPaths.keaDhcpv4Leases,
+      'services.kea.dhcpv4.document_titles.leases',
+      () => import('./kea/dhcpv4/views/LeasesView.vue'),
+      { edit: kea4.lease },
+    ],
+    [
+      servicesPaths.keaDhcpv4Subnets,
+      'services.kea.dhcpv4.document_titles.subnets',
+      () => import('./kea/dhcpv4/views/SubnetsView.vue'),
+      { edit: kea4.subnet, create: kea4.subnet },
+    ],
+    [
+      servicesPaths.keaDhcpv4Reservations,
+      'services.kea.dhcpv4.document_titles.reservations',
+      () => import('./kea/dhcpv4/views/ReservationsView.vue'),
+      { edit: kea4.reservation, create: kea4.reservation },
+    ],
+    [
+      servicesPaths.keaDhcpv4Options,
+      'services.kea.dhcpv4.document_titles.options',
+      () => import('./kea/dhcpv4/views/OptionsView.vue'),
+      { edit: kea4.option, create: kea4.option },
+    ],
+    [
+      servicesPaths.keaDhcpv4Peers,
+      'services.kea.dhcpv4.document_titles.peers',
+      () => import('./kea/dhcpv4/views/PeersView.vue'),
+      { edit: kea4.peer, create: kea4.peer },
+    ],
+    [
+      servicesPaths.keaDhcpv4Settings,
+      'services.kea.dhcpv4.document_titles.settings',
+      () => import('./kea/dhcpv4/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.keaDhcpv4Logs,
+      'services.kea.dhcpv4.document_titles.logs',
+      () => import('./kea/dhcpv4/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.keaDhcpv6, 'keaDhcpv6', servicesPaths.keaDhcpv6Leases, [
+    [
+      servicesPaths.keaDhcpv6Leases,
+      'services.kea.dhcpv6.document_titles.leases',
+      () => import('./kea/dhcpv6/views/LeasesView.vue'),
+      { edit: kea6.lease },
+    ],
+    [
+      servicesPaths.keaDhcpv6Subnets,
+      'services.kea.dhcpv6.document_titles.subnets',
+      () => import('./kea/dhcpv6/views/SubnetsView.vue'),
+      { edit: kea6.subnet, create: kea6.subnet },
+    ],
+    [
+      servicesPaths.keaDhcpv6PdPools,
+      'services.kea.dhcpv6.document_titles.pd_pools',
+      () => import('./kea/dhcpv6/views/PdPoolsView.vue'),
+      { edit: kea6.pdPool, create: kea6.pdPool },
+    ],
+    [
+      servicesPaths.keaDhcpv6Reservations,
+      'services.kea.dhcpv6.document_titles.reservations',
+      () => import('./kea/dhcpv6/views/ReservationsView.vue'),
+      { edit: kea6.reservation, create: kea6.reservation },
+    ],
+    [
+      servicesPaths.keaDhcpv6Options,
+      'services.kea.dhcpv6.document_titles.options',
+      () => import('./kea/dhcpv6/views/OptionsView.vue'),
+      { edit: kea6.option, create: kea6.option },
+    ],
+    [
+      servicesPaths.keaDhcpv6Peers,
+      'services.kea.dhcpv6.document_titles.peers',
+      () => import('./kea/dhcpv6/views/PeersView.vue'),
+      { edit: kea6.peer, create: kea6.peer },
+    ],
+    [
+      servicesPaths.keaDhcpv6Settings,
+      'services.kea.dhcpv6.document_titles.settings',
+      () => import('./kea/dhcpv6/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.keaDhcpv6Logs,
+      'services.kea.dhcpv6.document_titles.logs',
+      () => import('./kea/dhcpv6/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.keaDdns, 'keaDdns', servicesPaths.keaDdnsSettings, [
+    [
+      servicesPaths.keaDdnsSettings,
+      'services.kea.ddns.document_titles.settings',
+      () => import('./kea/ddns/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.keaDdnsLogs,
+      'services.kea.ddns.document_titles.logs',
+      () => import('./kea/ddns/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.captivePortal, 'captivePortal', servicesPaths.captivePortalSessions, [
+    [
+      servicesPaths.captivePortalSessions,
+      'services.captive_portal.document_titles.sessions',
+      () => import('./captiveportal/views/SessionsView.vue'),
+      { edit: captivePortal.session },
+    ],
+    [
+      servicesPaths.captivePortalZones,
+      'services.captive_portal.document_titles.zones',
+      () => import('./captiveportal/views/ZonesView.vue'),
+      { edit: captivePortal.zone, create: captivePortal.zone },
+    ],
+    [
+      servicesPaths.captivePortalVouchers,
+      'services.captive_portal.document_titles.vouchers',
+      () => import('./captiveportal/views/VouchersView.vue'),
+      { edit: captivePortal.voucher, create: captivePortal.generate },
+    ],
+    [
+      servicesPaths.captivePortalTemplates,
+      'services.captive_portal.document_titles.templates',
+      () => import('./captiveportal/views/TemplatesView.vue'),
+      { edit: captivePortal.template, create: captivePortal.template },
+    ],
+    [
+      servicesPaths.captivePortalLogs,
+      'services.captive_portal.document_titles.logs',
+      () => import('./captiveportal/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.dnsmasq, 'dnsmasq', servicesPaths.dnsmasqLeases, [
+    [
+      servicesPaths.dnsmasqLeases,
+      'services.dnsmasq.document_titles.leases',
+      () => import('./dnsmasq/views/LeasesView.vue'),
+      { edit: dnsmasq.lease },
+    ],
+    [
+      servicesPaths.dnsmasqHosts,
+      'services.dnsmasq.document_titles.hosts',
+      () => import('./dnsmasq/views/HostsView.vue'),
+      { edit: dnsmasq.host, create: dnsmasq.host },
+    ],
+    [
+      servicesPaths.dnsmasqDomains,
+      'services.dnsmasq.document_titles.domains',
+      () => import('./dnsmasq/views/DomainsView.vue'),
+      { edit: dnsmasq.domain, create: dnsmasq.domain },
+    ],
+    [
+      servicesPaths.dnsmasqRanges,
+      'services.dnsmasq.document_titles.ranges',
+      () => import('./dnsmasq/views/RangesView.vue'),
+      { edit: dnsmasq.range, create: dnsmasq.range },
+    ],
+    [
+      servicesPaths.dnsmasqOptions,
+      'services.dnsmasq.document_titles.options',
+      () => import('./dnsmasq/views/OptionsView.vue'),
+      { edit: dnsmasq.option, create: dnsmasq.option },
+    ],
+    [
+      servicesPaths.dnsmasqBoot,
+      'services.dnsmasq.document_titles.boot',
+      () => import('./dnsmasq/views/BootView.vue'),
+      { edit: dnsmasq.boot, create: dnsmasq.boot },
+    ],
+    [
+      servicesPaths.dnsmasqTags,
+      'services.dnsmasq.document_titles.tags',
+      () => import('./dnsmasq/views/TagsView.vue'),
+      { edit: dnsmasq.tag, create: dnsmasq.tag },
+    ],
+    [
+      servicesPaths.dnsmasqSettings,
+      'services.dnsmasq.document_titles.settings',
+      () => import('./dnsmasq/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.dnsmasqLogs,
+      'services.dnsmasq.document_titles.logs',
+      () => import('./dnsmasq/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.ids, 'ids', servicesPaths.idsAlerts, [
+    [
+      servicesPaths.idsAlerts,
+      'services.intrusion_detection.document_titles.alerts',
+      () => import('./ids/views/AlertsView.vue'),
+      { edit: ids.alert },
+    ],
+    [
+      servicesPaths.idsRules,
+      'services.intrusion_detection.document_titles.rules',
+      () => import('./ids/views/RulesView.vue'),
+      { edit: ids.rule },
+    ],
+    [
+      servicesPaths.idsRulesets,
+      'services.intrusion_detection.document_titles.rulesets',
+      () => import('./ids/views/RulesetsView.vue'),
+      { edit: ids.ruleset },
+    ],
+    [
+      servicesPaths.idsUserRules,
+      'services.intrusion_detection.document_titles.user_rules',
+      () => import('./ids/views/UserRulesView.vue'),
+      { edit: ids.userRule, create: ids.userRule },
+    ],
+    [
+      servicesPaths.idsPolicies,
+      'services.intrusion_detection.document_titles.policies',
+      () => import('./ids/views/PoliciesView.vue'),
+      { edit: ids.policy, create: ids.policy },
+    ],
+    [
+      servicesPaths.idsAdjustments,
+      'services.intrusion_detection.document_titles.adjustments',
+      () => import('./ids/views/AdjustmentsView.vue'),
+      { edit: ids.adjustment, create: ids.adjustment },
+    ],
+    [
+      servicesPaths.idsSettings,
+      'services.intrusion_detection.document_titles.settings',
+      () => import('./ids/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.idsLogs,
+      'services.intrusion_detection.document_titles.logs',
+      () => import('./ids/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(servicesPaths.dhcpRelay, 'dhcpRelay', servicesPaths.dhcpRelayDestinations, [
+    [
+      servicesPaths.dhcpRelayRelays,
+      'services.dhcp_relay.document_titles.relays',
+      () => import('./dhcrelay/views/RelaysView.vue'),
+      { edit: dhcrelay.relay, create: dhcrelay.relay },
+    ],
+    [
+      servicesPaths.dhcpRelayDestinations,
+      'services.dhcp_relay.document_titles.destinations',
+      () => import('./dhcrelay/views/DestinationsView.vue'),
+      { edit: dhcrelay.destination, create: dhcrelay.destination },
+    ],
+    [
+      servicesPaths.dhcpRelayLogs,
+      'services.dhcp_relay.document_titles.logs',
+      () => import('./dhcrelay/views/LogsView.vue'),
+    ],
+  ]),
+  pageRoutes(
+    servicesPaths.routerAdvertisements,
+    'routerAdvertisements',
     servicesPaths.routerAdvertisementsInterfaces,
-    'services.router_advertisements.document_titles.interfaces',
-    () => import('./radvd/views/EntriesView.vue'),
-    { edit: radvd.entry, create: radvd.entry }
+    [
+      [
+        servicesPaths.routerAdvertisementsInterfaces,
+        'services.router_advertisements.document_titles.interfaces',
+        () => import('./radvd/views/EntriesView.vue'),
+        { edit: radvd.entry, create: radvd.entry },
+      ],
+      [
+        servicesPaths.routerAdvertisementsLogs,
+        'services.router_advertisements.document_titles.logs',
+        () => import('./radvd/views/LogsView.vue'),
+      ],
+    ]
   ),
-  ...tabRoutes(
-    servicesPaths.routerAdvertisementsLogs,
-    'services.router_advertisements.document_titles.logs',
-    () => import('./radvd/views/LogsView.vue')
-  ),
-  { path: servicesPaths.monit, redirect: servicesPaths.monitStatus },
-  ...tabRoutes(
-    servicesPaths.monitStatus,
-    'services.monit.document_titles.status',
-    () => import('./monit/views/StatusView.vue'),
-    { edit: monit.status }
-  ),
-  ...tabRoutes(
-    servicesPaths.monitServices,
-    'services.monit.document_titles.services',
-    () => import('./monit/views/ServicesView.vue'),
-    { edit: monit.service, create: monit.service }
-  ),
-  ...tabRoutes(
-    servicesPaths.monitTests,
-    'services.monit.document_titles.tests',
-    () => import('./monit/views/TestsView.vue'),
-    { edit: monit.test, create: monit.test }
-  ),
-  ...tabRoutes(
-    servicesPaths.monitAlerts,
-    'services.monit.document_titles.alerts',
-    () => import('./monit/views/AlertsView.vue'),
-    { edit: monit.alert, create: monit.alert }
-  ),
-  ...tabRoutes(
-    servicesPaths.monitSettings,
-    'services.monit.document_titles.settings',
-    () => import('./monit/views/SettingsView.vue')
-  ),
-  ...tabRoutes(
-    servicesPaths.monitLogs,
-    'services.monit.document_titles.logs',
-    () => import('./monit/views/LogsView.vue')
-  ),
+  pageRoutes(servicesPaths.monit, 'monit', servicesPaths.monitStatus, [
+    [
+      servicesPaths.monitStatus,
+      'services.monit.document_titles.status',
+      () => import('./monit/views/StatusView.vue'),
+      { edit: monit.status },
+    ],
+    [
+      servicesPaths.monitServices,
+      'services.monit.document_titles.services',
+      () => import('./monit/views/ServicesView.vue'),
+      { edit: monit.service, create: monit.service },
+    ],
+    [
+      servicesPaths.monitTests,
+      'services.monit.document_titles.tests',
+      () => import('./monit/views/TestsView.vue'),
+      { edit: monit.test, create: monit.test },
+    ],
+    [
+      servicesPaths.monitAlerts,
+      'services.monit.document_titles.alerts',
+      () => import('./monit/views/AlertsView.vue'),
+      { edit: monit.alert, create: monit.alert },
+    ],
+    [
+      servicesPaths.monitSettings,
+      'services.monit.document_titles.settings',
+      () => import('./monit/views/SettingsView.vue'),
+    ],
+    [
+      servicesPaths.monitLogs,
+      'services.monit.document_titles.logs',
+      () => import('./monit/views/LogsView.vue'),
+    ],
+  ]),
 ]

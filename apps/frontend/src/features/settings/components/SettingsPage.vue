@@ -4,10 +4,10 @@ import ApiNotice from '@/features/app/components/ApiNotice.vue'
 import { tabNoticeKey } from '@/features/app/components/apiNotice'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import PageActions from '@/features/app/components/PageActions.vue'
-import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
+import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
+import { offerPendingChanges, type PendingApply } from '@/features/app/composables/pendingChanges'
 import { useMessage } from '@/lib/useMessage'
-import type { ApplySlice } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
 import { settingsPages, type SettingsPageId } from '../pages'
 import SettingsTabs from './SettingsTabs.vue'
@@ -27,7 +27,7 @@ const props = defineProps<{
   /** Loads again what failed. */
   retry?: () => Promise<unknown>
   /** Shows the pending-changes bar of what the tab edits. */
-  apply?: Pick<ApplySlice, 'pending' | 'applying' | 'error' | 'apply'>
+  apply?: PendingApply
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
   /** Shows a disabled Save, on a static tab. */
@@ -57,24 +57,22 @@ function onRetry() {
   )
 }
 
-function onApply() {
-  // PendingChangesBar disables its button while applying, and goes when that succeeds.
-  void keepFocus(
-    async () => props.apply?.apply(),
-    () => heading.value
-  )
-}
+// The pending-changes sheet is the app shell's: it stays open from tab to tab.
+offerPendingChanges(`settings:${props.page}`, () => props.apply)
 </script>
 
 <template>
   <div>
-    <h1
-      ref="heading"
-      class="text-title-large mb-3"
-      tabindex="-1"
-    >
-      {{ $t(settingsPages[page].titleKey) }}
-    </h1>
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
+      <h1
+        ref="heading"
+        class="text-title-large mb-0"
+        tabindex="-1"
+      >
+        {{ $t(settingsPages[page].titleKey) }}
+      </h1>
+      <PendingChangesButton />
+    </div>
     <div class="d-flex align-start ga-3">
       <SettingsTabs :page="page" />
       <PageActions v-if="$slots.actions">
@@ -87,13 +85,6 @@ function onApply() {
       :id="noticeId"
       level="tab"
       class="settings-width"
-    />
-    <PendingChangesBar
-      v-if="apply"
-      :pending="apply.pending"
-      :applying="apply.applying"
-      :error="apply.error ? render(apply.error) : undefined"
-      @apply="onApply"
     />
     <div role="alert">
       <LoadErrorAlert

@@ -3,11 +3,12 @@ import { computed, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
-import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import ServiceControls from '@/features/app/components/ServiceControls.vue'
+import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
+import { offerPendingChanges, type PendingApply } from '@/features/app/composables/pendingChanges'
 import { useMessage } from '@/lib/useMessage'
-import type { ApplySlice, ServiceControlSlice } from '@/store/slices'
+import type { ServiceControlSlice } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
 import { tabbedPages, type TabbedPageId } from '../pages'
 
@@ -22,7 +23,7 @@ const props = defineProps<{
   error?: Message[] | null
   /** Loads again what failed. */
   retry?: () => Promise<unknown>
-  apply?: Pick<ApplySlice, 'pending' | 'applying' | 'error' | 'apply'>
+  apply?: PendingApply
   /** Start, stop and restart of the page's service, next to the title. */
   control?: ServiceControlSlice
 }>()
@@ -47,12 +48,9 @@ function onRetry() {
     () => heading.value
   )
 }
-function onApply() {
-  void keepFocus(
-    async () => void (await props.apply?.apply()),
-    () => heading.value
-  )
-}
+
+// The pending-changes sheet is the app shell's: it stays open from tab to tab.
+offerPendingChanges(`interfaces:${props.page}`, () => props.apply)
 </script>
 
 <template>
@@ -65,10 +63,13 @@ function onApply() {
       >
         {{ $t(tabbedPages[page].titleKey) }}
       </h1>
-      <ServiceControls
-        v-if="control"
-        :control="control"
-      />
+      <div class="d-flex flex-wrap align-center ga-2">
+        <PendingChangesButton />
+        <ServiceControls
+          v-if="control"
+          :control="control"
+        />
+      </div>
     </div>
     <div class="d-flex flex-wrap align-start gc-3">
       <PanelTabs
@@ -77,13 +78,6 @@ function onApply() {
         :tabs="tabs"
       />
     </div>
-    <PendingChangesBar
-      v-if="apply"
-      :pending="apply.pending"
-      :applying="apply.applying"
-      :error="apply.error ? render(apply.error) : undefined"
-      @apply="onApply"
-    />
     <div role="alert">
       <LoadErrorAlert
         v-if="error"

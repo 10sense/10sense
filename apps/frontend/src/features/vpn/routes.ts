@@ -1,6 +1,13 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
+import type {
+  RouteComponent,
+  RouteLocationNormalized,
+  RouteRecordMultipleViews,
+  RouteRecordRaw,
+} from 'vue-router'
+import { framePerPage } from '@/features/app/composables/pageFrame'
 import { mockSectionNav } from '@/features/mock/routes'
+import type { VpnPageId } from './pages'
 import { vpnPaths, type ConnectionPart } from './paths'
 
 const param = (route: RouteLocationNormalized, name: string) => {
@@ -12,6 +19,22 @@ const param = (route: RouteLocationNormalized, name: string) => {
 const frame = () => mockSectionNav('vpn')
 
 type LazyComponent = () => Promise<RouteComponent>
+type Views = NonNullable<RouteRecordMultipleViews['components']>
+type ViewProps = Exclude<RouteRecordMultipleViews['props'], boolean | undefined>
+
+/**
+ * The views of a tab's routes: under a page's route (`pageRoutes`), the page
+ * has the section's navigation.
+ */
+function tabViews(view: LazyComponent, child: boolean): { components: Views; props: ViewProps } {
+  const nav = frame()
+  return child
+    ? { components: { default: view }, props: { default: false } }
+    : {
+        components: { section: nav.component, default: view },
+        props: { section: nav.props, default: false },
+      }
+}
 
 type Drawers = { edit?: LazyComponent; create?: LazyComponent; props?: object }
 
@@ -25,11 +48,10 @@ function tabRoutes(
   titleKey: ParseKeys,
   view: LazyComponent,
   drawers: Drawers = {},
-  nested: Record<string, { edit: LazyComponent; props?: object }> = {}
+  nested: Record<string, { edit: LazyComponent; props?: object }> = {},
+  { child = false } = {}
 ): RouteRecordRaw[] {
-  const nav = frame()
-  const components = { section: nav.component, default: view }
-  const props = { section: nav.props, default: false }
+  const { components, props } = tabViews(view, child)
   const meta = { titleKey }
   const routes: RouteRecordRaw[] = [{ path, components, props, meta }]
   const extra = drawers.props ?? {}
@@ -102,10 +124,8 @@ const ipsec = {
  * `<connection>/<part>/create` and `<connection>/<part>/edit/<id>`, each given
  * the connection as the prop `connection`.
  */
-function connectionPartRoutes(view: LazyComponent): RouteRecordRaw[] {
-  const nav = frame()
-  const components = { section: nav.component, default: view }
-  const props = { section: nav.props, default: false }
+function connectionPartRoutes(view: LazyComponent, { child = false } = {}): RouteRecordRaw[] {
+  const { components, props } = tabViews(view, child)
   const meta = { titleKey: 'vpn.ipsec.document_titles.connections' as ParseKeys }
   const base = `${vpnPaths.ipsecConnections}/edit/:connection`
   const parts: [ConnectionPart, LazyComponent][] = [
@@ -138,117 +158,185 @@ function connectionPartRoutes(view: LazyComponent): RouteRecordRaw[] {
   ])
 }
 
+/**
+ * A page of tabs whose frame stays mounted from tab to tab: the frame is the
+ * route, the tabs (`tabRoutes`, at their own paths) its children.
+ */
+function pageRoutes(
+  path: string,
+  page: VpnPageId,
+  first: string,
+  children: RouteRecordRaw[]
+): RouteRecordRaw {
+  const nav = frame()
+  return {
+    path,
+    components: {
+      section: nav.component,
+      default: framePerPage(() => import('./components/VpnFrame.vue'), { page }),
+    },
+    props: { section: nav.props, default: false },
+    children: [{ path: '', redirect: first }, ...children],
+  }
+}
+
+const child = { child: true }
+
 export const vpnRoutes: RouteRecordRaw[] = [
-  { path: '/vpn/status', redirect: vpnPaths.statusWireguard },
-  ...tabRoutes(
-    vpnPaths.statusWireguard,
-    'vpn.status.document_titles.wireguard',
-    () => import('./status/views/WireguardView.vue'),
-    { edit: status.wireguard }
-  ),
-  ...tabRoutes(
-    vpnPaths.statusOpenvpn,
-    'vpn.status.document_titles.openvpn',
-    () => import('./status/views/OpenvpnSessionsView.vue'),
-    { edit: status.openvpnSession }
-  ),
-  ...tabRoutes(
-    vpnPaths.statusOpenvpnRoutes,
-    'vpn.status.document_titles.openvpn_routes',
-    () => import('./status/views/OpenvpnRoutesView.vue')
-  ),
-  ...tabRoutes(
-    vpnPaths.statusIpsec,
-    'vpn.status.document_titles.ipsec',
-    () => import('./status/views/IpsecSessionsView.vue'),
-    { edit: status.ipsecSession }
-  ),
-  ...tabRoutes(
-    vpnPaths.statusIpsecLeases,
-    'vpn.status.document_titles.ipsec_leases',
-    () => import('./status/views/IpsecLeasesView.vue')
-  ),
+  pageRoutes('/vpn/status', 'status', vpnPaths.statusWireguard, [
+    ...tabRoutes(
+      vpnPaths.statusWireguard,
+      'vpn.status.document_titles.wireguard',
+      () => import('./status/views/WireguardView.vue'),
+      { edit: status.wireguard },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.statusOpenvpn,
+      'vpn.status.document_titles.openvpn',
+      () => import('./status/views/OpenvpnSessionsView.vue'),
+      { edit: status.openvpnSession },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.statusOpenvpnRoutes,
+      'vpn.status.document_titles.openvpn_routes',
+      () => import('./status/views/OpenvpnRoutesView.vue'),
+      {},
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.statusIpsec,
+      'vpn.status.document_titles.ipsec',
+      () => import('./status/views/IpsecSessionsView.vue'),
+      { edit: status.ipsecSession },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.statusIpsecLeases,
+      'vpn.status.document_titles.ipsec_leases',
+      () => import('./status/views/IpsecLeasesView.vue'),
+      {},
+      {},
+      child
+    ),
+  ]),
 
-  { path: vpnPaths.wireguard, redirect: vpnPaths.wireguardInstances },
-  ...tabRoutes(
-    vpnPaths.wireguardInstances,
-    'vpn.wireguard.document_titles.instances',
-    () => import('./wireguard/views/InstancesView.vue'),
-    { edit: wireguard.instance, create: wireguard.instance },
-    { peers: { edit: wireguard.peer, props: { closeTo: vpnPaths.wireguardInstances } } }
-  ),
-  ...tabRoutes(
-    vpnPaths.wireguardPeers,
-    'vpn.wireguard.document_titles.peers',
-    () => import('./wireguard/views/PeersView.vue'),
-    { edit: wireguard.peer, create: wireguard.peer, props: { closeTo: vpnPaths.wireguardPeers } }
-  ),
-  ...tabRoutes(
-    vpnPaths.wireguardLogs,
-    'vpn.wireguard.document_titles.logs',
-    () => import('./wireguard/views/LogsView.vue')
-  ),
+  pageRoutes(vpnPaths.wireguard, 'wireguard', vpnPaths.wireguardInstances, [
+    ...tabRoutes(
+      vpnPaths.wireguardInstances,
+      'vpn.wireguard.document_titles.instances',
+      () => import('./wireguard/views/InstancesView.vue'),
+      { edit: wireguard.instance, create: wireguard.instance },
+      { peers: { edit: wireguard.peer, props: { closeTo: vpnPaths.wireguardInstances } } },
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.wireguardPeers,
+      'vpn.wireguard.document_titles.peers',
+      () => import('./wireguard/views/PeersView.vue'),
+      { edit: wireguard.peer, create: wireguard.peer, props: { closeTo: vpnPaths.wireguardPeers } },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.wireguardLogs,
+      'vpn.wireguard.document_titles.logs',
+      () => import('./wireguard/views/LogsView.vue'),
+      {},
+      {},
+      child
+    ),
+  ]),
 
-  { path: vpnPaths.openvpn, redirect: vpnPaths.openvpnInstances },
-  ...tabRoutes(
-    vpnPaths.openvpnInstances,
-    'vpn.openvpn.document_titles.instances',
-    () => import('./openvpn/views/InstancesView.vue'),
-    { edit: openvpn.instance, create: openvpn.instance }
-  ),
-  ...tabRoutes(
-    vpnPaths.openvpnOverrides,
-    'vpn.openvpn.document_titles.overrides',
-    () => import('./openvpn/views/OverridesView.vue'),
-    { edit: openvpn.override, create: openvpn.override }
-  ),
-  ...tabRoutes(
-    vpnPaths.openvpnStaticKeys,
-    'vpn.openvpn.document_titles.static_keys',
-    () => import('./openvpn/views/StaticKeysView.vue'),
-    { edit: openvpn.staticKey, create: openvpn.staticKey }
-  ),
-  ...tabRoutes(
-    vpnPaths.openvpnLogs,
-    'vpn.openvpn.document_titles.logs',
-    () => import('./openvpn/views/LogsView.vue')
-  ),
+  pageRoutes(vpnPaths.openvpn, 'openvpn', vpnPaths.openvpnInstances, [
+    ...tabRoutes(
+      vpnPaths.openvpnInstances,
+      'vpn.openvpn.document_titles.instances',
+      () => import('./openvpn/views/InstancesView.vue'),
+      { edit: openvpn.instance, create: openvpn.instance },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.openvpnOverrides,
+      'vpn.openvpn.document_titles.overrides',
+      () => import('./openvpn/views/OverridesView.vue'),
+      { edit: openvpn.override, create: openvpn.override },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.openvpnStaticKeys,
+      'vpn.openvpn.document_titles.static_keys',
+      () => import('./openvpn/views/StaticKeysView.vue'),
+      { edit: openvpn.staticKey, create: openvpn.staticKey },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.openvpnLogs,
+      'vpn.openvpn.document_titles.logs',
+      () => import('./openvpn/views/LogsView.vue'),
+      {},
+      {},
+      child
+    ),
+  ]),
 
-  { path: vpnPaths.ipsec, redirect: vpnPaths.ipsecConnections },
-  ...tabRoutes(
-    vpnPaths.ipsecConnections,
-    'vpn.ipsec.document_titles.connections',
-    () => import('./ipsec/views/ConnectionsView.vue'),
-    { edit: ipsec.connection, create: ipsec.connection }
-  ),
-  ...connectionPartRoutes(() => import('./ipsec/views/ConnectionsView.vue')),
-  ...tabRoutes(
-    vpnPaths.ipsecPools,
-    'vpn.ipsec.document_titles.pools',
-    () => import('./ipsec/views/PoolsView.vue'),
-    { edit: ipsec.pool, create: ipsec.pool }
-  ),
-  ...tabRoutes(
-    vpnPaths.ipsecPsks,
-    'vpn.ipsec.document_titles.psks',
-    () => import('./ipsec/views/PreSharedKeysView.vue'),
-    { edit: ipsec.preSharedKey, create: ipsec.preSharedKey }
-  ),
-  ...tabRoutes(
-    vpnPaths.ipsecKeyPairs,
-    'vpn.ipsec.document_titles.key_pairs',
-    () => import('./ipsec/views/KeyPairsView.vue'),
-    { edit: ipsec.keyPair, create: ipsec.keyPair }
-  ),
-  ...tabRoutes(
-    vpnPaths.ipsecVtis,
-    'vpn.ipsec.document_titles.vtis',
-    () => import('./ipsec/views/VtisView.vue'),
-    { edit: ipsec.vti, create: ipsec.vti }
-  ),
-  ...tabRoutes(
-    vpnPaths.ipsecLogs,
-    'vpn.ipsec.document_titles.logs',
-    () => import('./ipsec/views/LogsView.vue')
-  ),
+  pageRoutes(vpnPaths.ipsec, 'ipsec', vpnPaths.ipsecConnections, [
+    ...tabRoutes(
+      vpnPaths.ipsecConnections,
+      'vpn.ipsec.document_titles.connections',
+      () => import('./ipsec/views/ConnectionsView.vue'),
+      { edit: ipsec.connection, create: ipsec.connection },
+      {},
+      child
+    ),
+    ...connectionPartRoutes(() => import('./ipsec/views/ConnectionsView.vue'), child),
+    ...tabRoutes(
+      vpnPaths.ipsecPools,
+      'vpn.ipsec.document_titles.pools',
+      () => import('./ipsec/views/PoolsView.vue'),
+      { edit: ipsec.pool, create: ipsec.pool },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.ipsecPsks,
+      'vpn.ipsec.document_titles.psks',
+      () => import('./ipsec/views/PreSharedKeysView.vue'),
+      { edit: ipsec.preSharedKey, create: ipsec.preSharedKey },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.ipsecKeyPairs,
+      'vpn.ipsec.document_titles.key_pairs',
+      () => import('./ipsec/views/KeyPairsView.vue'),
+      { edit: ipsec.keyPair, create: ipsec.keyPair },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.ipsecVtis,
+      'vpn.ipsec.document_titles.vtis',
+      () => import('./ipsec/views/VtisView.vue'),
+      { edit: ipsec.vti, create: ipsec.vti },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.ipsecLogs,
+      'vpn.ipsec.document_titles.logs',
+      () => import('./ipsec/views/LogsView.vue'),
+      {},
+      {},
+      child
+    ),
+  ]),
 ]

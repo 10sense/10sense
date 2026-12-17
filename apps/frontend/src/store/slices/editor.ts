@@ -5,6 +5,7 @@ import type { ParseKeys } from 'i18next'
 import { msg, type Message, type MessageParams } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
+import { notifyPending } from '@/lib/pendingNotice'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import { splitRejection } from './rejection'
 
@@ -188,7 +189,8 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         const name = options.describe(form, detail)
         const key = detail.id === null ? options.notify.created : options.notify.saved
         const override = await options.onSaved(detail, form)
-        bus.emit('notify', {
+        // Each says to apply the changes: the pending-changes sheet shows it.
+        notifyPending({
           severity: 'success',
           message: override ? msg(override.key, { name, ...override.params }) : msg(key, { name }),
         })

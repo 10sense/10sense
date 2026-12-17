@@ -2,12 +2,13 @@
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
+import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
+import { offerPendingChanges } from '@/features/app/composables/pendingChanges'
 import { useMessage } from '@/lib/useMessage'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../paths'
@@ -52,29 +53,23 @@ function retry() {
     () => heading.value
   )
 }
-function onApply() {
-  void keepFocus(
-    () => apply.apply(),
-    () => heading.value
-  )
-}
+
+// The pending-changes sheet is the app shell's.
+offerPendingChanges('interfaces:overview', () => apply)
 </script>
 
 <template>
   <div>
-    <h1
-      ref="heading"
-      class="text-title-large mb-3"
-      tabindex="-1"
-    >
-      {{ $t('interfaces.overview.title') }}
-    </h1>
-    <PendingChangesBar
-      :pending="apply.pending"
-      :applying="apply.applying"
-      :error="apply.error ? render(apply.error) : undefined"
-      @apply="onApply"
-    />
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
+      <h1
+        ref="heading"
+        class="text-title-large mb-0"
+        tabindex="-1"
+      >
+        {{ $t('interfaces.overview.title') }}
+      </h1>
+      <PendingChangesButton />
+    </div>
     <div role="alert">
       <LoadErrorAlert
         v-if="error"

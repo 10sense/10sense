@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import { UseOnline } from '@vueuse/components'
 import { instancesPath } from '@/features/multiadmin/paths'
+import { handlePendingNotices } from '@/lib/pendingNotice'
 import AppTopBar from '../components/AppTopBar.vue'
 import NavRail from '../components/NavRail.vue'
 import SectionDrawer from '../components/SectionDrawer.vue'
 import SystemStatusBanner from '../components/SystemStatusBanner.vue'
+import { pushPendingNotice } from '../composables/pendingChanges'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
 import { useShellStore } from '../stores/shellStore'
@@ -22,6 +24,8 @@ import { useShellStore } from '../stores/shellStore'
 const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
 const shell = useShellStore()
+// The parent of every tab: what a tab saves goes to the pending-changes store.
+onBeforeUnmount(handlePendingNotices(pushPendingNotice))
 const { t } = useTranslation()
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(
