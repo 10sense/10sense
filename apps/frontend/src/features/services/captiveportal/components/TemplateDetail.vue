@@ -162,15 +162,9 @@ async function remove() {
           </v-btn>
         </div>
 
-        <DangerZoneSection aria-labelledby="captive-portal-template-danger">
-          <h2
-            id="captive-portal-template-danger"
-            class="text-body-large font-weight-semibold mb-3"
-          >
-            {{ $t('services.common.danger_zone') }}
-          </h2>
+        <DangerZoneSection :title="$t('services.common.danger_zone')">
           <ActionError :action="store.removal" />
-          <div>
+          <template #actions>
             <ConfirmingButton
               color="error"
               variant="flat"
@@ -183,7 +177,7 @@ async function remove() {
             >
               {{ $t('services.captive_portal.templates.remove.label') }}
             </ConfirmingButton>
-          </div>
+          </template>
         </DangerZoneSection>
       </template>
     </template>

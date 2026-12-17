@@ -218,7 +218,7 @@ describe('package drawer', () => {
     )
     expect(drawer().querySelector('pre')?.textContent).toBe('MIT license')
     expect(drawer().textContent).toContain('Lock a package to keep updates from changing it.')
-    expect(drawer().querySelector('.border-t')?.textContent?.trim()).toBe('Close')
+    expect(drawer().querySelector('.detail-drawer-footer')?.textContent?.trim()).toBe('Close')
   })
 
   it('waits for the list when opened by its URL', async () => {

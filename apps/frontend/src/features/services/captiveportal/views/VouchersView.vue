@@ -267,16 +267,10 @@ async function dropExpired() {
     <DangerZoneSection
       v-if="group"
       class="mt-3"
-      aria-labelledby="captive-portal-vouchers-danger"
+      :title="$t('services.common.danger_zone')"
     >
-      <h2
-        id="captive-portal-vouchers-danger"
-        class="text-body-large font-weight-semibold mb-3"
-      >
-        {{ $t('services.common.danger_zone') }}
-      </h2>
       <ActionError :action="store.dropGroup" />
-      <div>
+      <template #actions>
         <ConfirmingButton
           color="error"
           variant="flat"
@@ -289,7 +283,7 @@ async function dropExpired() {
         >
           {{ $t('services.captive_portal.vouchers.drop_group.label') }}
         </ConfirmingButton>
-      </div>
+      </template>
     </DangerZoneSection>
   </ServicePage>
 </template>

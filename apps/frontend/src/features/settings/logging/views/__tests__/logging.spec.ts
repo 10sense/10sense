@@ -82,9 +82,9 @@ function field<E extends HTMLElement = HTMLInputElement>(label: string): E {
   const found = all<HTMLLabelElement>('label').find((l) => textOf(l) === label)
   return found?.control as unknown as E
 }
-/** The fieldset with this legend. */
+/** The card or group with this heading. */
 const group = (legend: string) =>
-  all<HTMLLegendElement>('legend').find((l) => textOf(l) === legend)?.parentElement
+  all('legend, .settings-card > h2').find((l) => textOf(l) === legend)?.parentElement
 const checkbox = (legend: string, label: string) =>
   [...group(legend)!.querySelectorAll('label')].find((l) => textOf(l) === label)!
     .control as HTMLInputElement
@@ -124,7 +124,7 @@ const answer = (label: string) =>
 describe('Logging / Local', () => {
   it('shows the settings, with their help', async () => {
     await open(loggingLocal)
-    expect(textOf(group('Local logging')?.querySelector('legend'))).toBe('Local logging')
+    expect(textOf(group('Local logging')?.querySelector(':scope > h2'))).toBe('Local logging')
     expect(field('Enable local logging').checked).toBe(true)
     expect(field('Maximum preserved files').value).toBe('31')
     expect(field('Maximum file size (MB)').value).toBe('')
@@ -312,11 +312,9 @@ describe('destination drawer', () => {
   it('shows the destination', async () => {
     await open(editUrl)
     expect(title()).toBe('Central syslog')
-    expect(all('.detail-drawer section > h2').map(textOf)).toEqual([
-      'Destination',
-      'What to send',
-      'Danger zone',
-    ])
+    expect(
+      all('.detail-drawer :is(.settings-card > h2, .form-card > h3, .danger-zone > h2)').map(textOf)
+    ).toEqual(['Destination', 'What to send', 'Danger zone'])
     expect(all('.detail-drawer fieldset > legend').map(textOf)).toEqual([
       'Applications',
       'Levels',

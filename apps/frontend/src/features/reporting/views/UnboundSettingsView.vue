@@ -14,6 +14,8 @@ onMounted(() => void store.settings.load())
 </script>
 
 <template>
+  <!-- FIXME - why reportingPage?
+    -->
   <ReportingPage
     page="unbound"
     :error="store.settings.loadError"

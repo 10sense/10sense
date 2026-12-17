@@ -38,21 +38,24 @@ const described = (el: Element) =>
 const field = '<TextField id="f" label="Files" model-value="31" />'
 
 describe('SettingsCard', () => {
-  it('is a fieldset named by its legend when it has fields', () => {
+  it('is a fieldset named by its heading, the box under it', () => {
     const wrapper = mountCard(`<SettingsCard title="Local logging">${field}</SettingsCard>`)
     const card = wrapper.element as HTMLElement
     expect(card.tagName).toBe('FIELDSET')
-    expect(card.firstElementChild?.tagName).toBe('LEGEND')
-    expect(card.firstElementChild?.textContent?.trim()).toBe('Local logging')
-    expect(wrapper.find('h2').exists()).toBe(false)
-    expect(wrapper.find('fieldset').attributes('disabled')).toBeUndefined()
+    const heading = wrapper.get('h2')
+    expect(card.firstElementChild).toBe(heading.element)
+    expect(heading.text()).toBe('Local logging')
+    expect(wrapper.attributes('aria-labelledby')).toBe(heading.attributes('id'))
+    expect(wrapper.find('legend').exists()).toBe(false)
+    expect(wrapper.get('.v-card').text()).toContain('Files')
+    expect(wrapper.attributes('disabled')).toBeUndefined()
   })
 
-  it('is a section named by its heading when it has none', () => {
+  it('is the same fieldset without fields', () => {
     const wrapper = mountCard(
       `<SettingsCard title="Versions"><template #info>26.1</template></SettingsCard>`
     )
-    expect(wrapper.element.tagName).toBe('SECTION')
+    expect(wrapper.element.tagName).toBe('FIELDSET')
     const heading = wrapper.get('h2')
     expect(heading.text()).toBe('Versions')
     expect(wrapper.attributes('aria-labelledby')).toBe(heading.attributes('id'))

@@ -237,15 +237,9 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
       >
       <DangerZoneSection
         v-else
-        aria-labelledby="vpn-status-ipsec-danger"
+        :title="$t('vpn.status.danger_zone')"
       >
-        <h2
-          id="vpn-status-ipsec-danger"
-          class="text-body-large font-weight-semibold mb-3"
-        >
-          {{ $t('vpn.status.danger_zone') }}
-        </h2>
-        <div>
+        <template #actions>
           <ConfirmingButton
             color="error"
             variant="flat"
@@ -258,7 +252,7 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
             @confirm="run(session, 'disconnect')"
             >{{ $t('vpn.status.actions.disconnect') }}</ConfirmingButton
           >
-        </div>
+        </template>
       </DangerZoneSection>
     </template>
     <StateNotice

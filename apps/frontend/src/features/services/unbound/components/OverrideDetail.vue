@@ -5,13 +5,13 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
+import EnabledSwitch from '@/features/app/components/record/EnabledSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import AddButton from '@/features/app/components/table/AddButton.vue'
 import { useRecordForm } from '@/features/app/composables/useRecordForm'
-import { createPath, servicesPaths } from '../../paths'
+import { servicesPaths } from '../../paths'
 import { hostModel, type HostForm } from '../models'
 import { fqdn, useUnboundOverridesStore } from '../stores/overrides'
 
@@ -50,12 +50,6 @@ const name = computed(() =>
   form.saved ? fqdn({ hostname: form.saved.hostname, domain: form.saved.domain }) : ''
 )
 
-/** A new alias of this override: its own description, unlike the Aliases field. */
-const addAlias = (host: string) => ({
-  path: createPath(servicesPaths.unboundAliases),
-  query: { host },
-})
-
 function remove(id: string) {
   void form.closeAfter(() => removal.run(id, name.value))
 }
@@ -66,12 +60,12 @@ function remove(id: string) {
     :form="form"
     :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')"
   >
+    <RecordHeading :name="name">
+      <template #headerControl>
+        <EnabledSwitch v-bind="form.check('enabled')" />
+      </template>
+    </RecordHeading>
     <FormCard>
-      <RecordHeading
-        v-if="id && name"
-        :name="name"
-      />
-      <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('domain')" />
@@ -103,14 +97,6 @@ function remove(id: string) {
       />
       <TagSelectField v-bind="form.tags('aliases')" />
     </FormCard>
-
-    <AddButton
-      v-if="id"
-      class="mb-3"
-      :to="addAlias(id)"
-    >
-      {{ t('services.unbound.aliases.add') }}
-    </AddButton>
 
     <RecordRemoval
       v-if="id"

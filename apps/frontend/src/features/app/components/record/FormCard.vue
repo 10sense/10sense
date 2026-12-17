@@ -5,13 +5,17 @@ defineSlots<{ default(): unknown }>()
 </script>
 
 <template>
-  <section class="form-card border rounded pa-4 mb-3">
-    <h2
+  <div class="form-card">
+    <h3
       v-if="title"
-      class="text-body-large font-weight-semibold mb-3"
+      class="text-title-small mb-2"
     >
       {{ title }}
-    </h2>
-    <slot />
-  </section>
+    </h3>
+    <v-card>
+      <v-card-item>
+        <slot />
+      </v-card-item>
+    </v-card>
+  </div>
 </template>

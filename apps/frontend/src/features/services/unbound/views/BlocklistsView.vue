@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { mdiTestTube, mdiUpdate } from '@mdi/js'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -7,7 +8,6 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import BlocklistTester from '../components/BlocklistTester.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundBlocklistsStore } from '../stores/blocklists'
 import { useUnboundServiceStore } from '../stores/service'
@@ -22,7 +22,7 @@ const { blocklists: apply, control: serviceControl } = useUnboundServiceStore()
 const loaded = ref(false)
 /**
  * The firewall refuses to test until an enabled blocklist has been applied
- * (it tests against the data applying writes), so the tester waits for that.
+ * (it tests against the data applying writes), so Test waits for that.
  */
 const canTest = computed(
   () => loaded.value && list.rows.some((row) => row.enabled) && !apply.pending
@@ -75,30 +75,41 @@ onMounted(async () => {
           </td>
         </template>
       </ListTable>
-      <template #actions>
-        <v-btn
-          color="primary"
-          variant="outlined"
-          :disabled="apply.applying || list.rows.length === 0"
-          @click="apply.apply()"
-        >
-          <v-spinner
-            v-if="apply.applying"
-            class="me-2"
-          />
-          {{ $t('services.unbound.blocklists.update') }}
-        </v-btn>
-      </template>
+      <!-- Add first, then the actions on the whole list; those only once there is a list. -->
       <template #add>
         <AddButton :to="createPath(servicesPaths.unboundBlocklists)">
           {{ $t('services.unbound.blocklists.add') }}
         </AddButton>
+        <template v-if="list.empty === false">
+          <v-btn
+            color="primary"
+            variant="outlined"
+            :disabled="apply.applying"
+            @click="apply.apply()"
+          >
+            <v-spinner
+              v-if="apply.applying"
+              class="me-2"
+            />
+            <v-icon
+              v-else
+              :icon="mdiUpdate"
+              start
+            />
+            {{ $t('services.unbound.blocklists.update') }}
+          </v-btn>
+          <!-- The firewall tests against what applying wrote: not before an enabled blocklist is applied. -->
+          <v-btn
+            color="primary"
+            variant="outlined"
+            :prepend-icon="mdiTestTube"
+            :to="servicesPaths.unboundBlocklistTest"
+            :disabled="!canTest"
+          >
+            {{ $t('services.unbound.blocklists.test') }}
+          </v-btn>
+        </template>
       </template>
     </TableContainer>
-    <BlocklistTester
-      v-if="canTest"
-      class="mt-4"
-      :empty="false"
-    />
   </ServicePage>
 </template>

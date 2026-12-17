@@ -52,7 +52,7 @@ describe('Updates / Settings', () => {
   it('shows one card with its fields in order', async () => {
     const wrapper = await mountView()
     const cards = wrapper.findAll('fieldset.settings-card')
-    expect(cards.map((card) => card.get('legend').text())).toEqual(['Firmware settings'])
+    expect(cards.map((card) => card.get(':scope > h2').text())).toEqual(['Firmware settings'])
     expect(cards[0]?.findAll('label').map((el) => el.text())).toEqual([
       'Mirror',
       'Flavour',

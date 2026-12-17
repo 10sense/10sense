@@ -9,6 +9,8 @@ export interface DataSlice<Data, Args extends unknown[]> {
   error: Message[] | null
   /** Only the newest call may write state. */
   load(...args: Args): Promise<void>
+  /** Back to before the first load; a load still running is dropped. */
+  clear(): void
 }
 
 export interface DataOptions<Data, Args extends unknown[]> {
@@ -40,6 +42,12 @@ export function dataSlice<Data, Args extends unknown[] = []>(
       } finally {
         if (call === latest) state.loading = false
       }
+    },
+    clear() {
+      latest++
+      state.data = null
+      state.loading = false
+      state.error = null
     },
   }) as unknown as DataSlice<Data, Args>
   return state

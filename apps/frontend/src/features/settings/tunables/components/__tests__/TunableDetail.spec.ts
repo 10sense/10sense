@@ -57,8 +57,8 @@ const button = (label: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
 const title = () => query('.detail-drawer h2')?.textContent
 const cards = () =>
-  [...document.querySelectorAll('legend, section > h2')].map((el) =>
-    el.textContent?.replace(/\s+/g, ' ').trim()
+  [...document.querySelectorAll('.settings-card > h2, .form-card > h3, .danger-zone > h2')].map(
+    (el) => el.textContent?.replace(/\s+/g, ' ').trim()
   )
 
 /** Label and value of each field, found by the label. */
@@ -183,7 +183,7 @@ describe('TunableDetail of a configured tunable', () => {
     await askToRemove()
     popoverButton('Remove tunable').click()
     await flushPromises()
-    expect(query('section [role=alert]')?.textContent).toContain(
+    expect(query('.danger-zone [role=alert]')?.textContent).toContain(
       'Could not remove the tunable "net.inet.tcp.tso".'
     )
     expect(path()).toBe(configured)

@@ -22,15 +22,19 @@ defineSlots<{ default?(): unknown }>()
 </script>
 
 <template>
-  <DangerZoneSection :aria-labelledby="id">
-    <h2
-      :id="id"
-      class="text-body-large font-weight-semibold mb-3"
+  <DangerZoneSection
+    :id="id"
+    class="mt-5"
+    :title="$t('services.common.danger_zone')"
+  >
+    <template
+      v-if="$slots.default"
+      #description
     >
-      {{ $t('services.common.danger_zone') }}
-    </h2>
+      <slot />
+    </template>
     <ActionError :action="action" />
-    <div>
+    <template #actions>
       <ConfirmingButton
         color="error"
         variant="flat"
@@ -44,12 +48,6 @@ defineSlots<{ default?(): unknown }>()
       >
         {{ label }}
       </ConfirmingButton>
-    </div>
-    <p
-      v-if="$slots.default"
-      class="text-body-small text-medium-emphasis mt-2 mb-0"
-    >
-      <slot />
-    </p>
+    </template>
   </DangerZoneSection>
 </template>

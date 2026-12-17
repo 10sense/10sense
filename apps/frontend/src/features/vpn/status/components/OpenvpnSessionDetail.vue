@@ -148,15 +148,9 @@ async function run(session: OpenvpnSession, action: SessionAction) {
 
       <DangerZoneSection
         v-if="offers('stop') || offers('kill')"
-        aria-labelledby="vpn-status-openvpn-danger"
+        :title="$t('vpn.status.danger_zone')"
       >
-        <h2
-          id="vpn-status-openvpn-danger"
-          class="text-body-large font-weight-semibold mb-3"
-        >
-          {{ $t('vpn.status.danger_zone') }}
-        </h2>
-        <div>
+        <template #actions>
           <ConfirmingButton
             v-if="offers('stop')"
             color="error"
@@ -185,7 +179,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
             @confirm="run(session, 'kill')"
             >{{ $t('vpn.status.actions.kill') }}</ConfirmingButton
           >
-        </div>
+        </template>
       </DangerZoneSection>
     </template>
     <StateNotice

@@ -37,11 +37,11 @@ async function mountView() {
 }
 type View = Awaited<ReturnType<typeof mountView>>
 
-/** The card with this legend. */
+/** The card with this heading. */
 function card(wrapper: View, title: string) {
   const found = wrapper
     .findAll('fieldset.settings-card')
-    .find((fieldset) => fieldset.get('legend').text() === title)
+    .find((fieldset) => fieldset.get(':scope > h2').text() === title)
   if (!found) throw new Error(`no card "${title}"`)
   return found
 }

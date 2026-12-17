@@ -108,15 +108,9 @@ const readOnly = computed(() => {
     </template>
     <DangerZoneSection
       v-if="view.remove && row && !create"
-      aria-labelledby="mock-drawer-danger"
+      title="Danger zone"
     >
-      <h2
-        id="mock-drawer-danger"
-        class="text-body-large font-weight-semibold mb-3"
-      >
-        Danger zone
-      </h2>
-      <div>
+      <template #actions>
         <ConfirmingButton
           color="error"
           variant="flat"
@@ -127,7 +121,7 @@ const readOnly = computed(() => {
         >
           {{ view.remove.label }}
         </ConfirmingButton>
-      </div>
+      </template>
     </DangerZoneSection>
     <template #footer="{ close }">
       <v-btn

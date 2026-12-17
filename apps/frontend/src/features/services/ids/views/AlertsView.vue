@@ -207,16 +207,10 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
     <DangerZoneSection
       v-if="chosenLog && (filtered || list.empty === false)"
       class="mt-3"
-      aria-labelledby="ids-alerts-danger"
+      :title="$t('services.common.danger_zone')"
     >
-      <h2
-        id="ids-alerts-danger"
-        class="text-body-large font-weight-semibold mb-3"
-      >
-        {{ $t('services.common.danger_zone') }}
-      </h2>
       <ActionError :action="dropLog" />
-      <div>
+      <template #actions>
         <ConfirmingButton
           color="error"
           variant="flat"
@@ -229,7 +223,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         >
           {{ $t('services.intrusion_detection.alerts.drop_log.label') }}
         </ConfirmingButton>
-      </div>
+      </template>
     </DangerZoneSection>
   </ServicePage>
 </template>

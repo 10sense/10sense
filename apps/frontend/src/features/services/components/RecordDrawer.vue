@@ -235,16 +235,10 @@ function remove(id: string) {
 
       <DangerZoneSection
         v-if="id"
-        :aria-labelledby="`${idPrefix}-danger`"
+        :title="$t('services.common.danger_zone')"
       >
-        <h2
-          :id="`${idPrefix}-danger`"
-          class="text-body-large font-weight-semibold mb-3"
-        >
-          {{ $t('services.common.danger_zone') }}
-        </h2>
         <ActionError :action="removal" />
-        <div>
+        <template #actions>
           <ConfirmingButton
             color="error"
             variant="flat"
@@ -257,7 +251,7 @@ function remove(id: string) {
           >
             {{ removeLabel }}
           </ConfirmingButton>
-        </div>
+        </template>
       </DangerZoneSection>
     </template>
   </DetailForm>

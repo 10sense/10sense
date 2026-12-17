@@ -7,6 +7,7 @@ export const servicesPaths = {
   unboundAliases: '/services/unbound/overrides/aliases',
   unboundForwarding: '/services/unbound/forwarding',
   unboundBlocklists: '/services/unbound/blocklists',
+  unboundBlocklistTest: '/services/unbound/blocklists/test',
   unboundAcls: '/services/unbound/access-lists',
   unboundStatistics: '/services/unbound/statistics',
   unboundSettings: '/services/unbound/settings',

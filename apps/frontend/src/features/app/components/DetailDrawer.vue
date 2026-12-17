@@ -112,10 +112,10 @@ defineExpose({ close })
     @update:model-value="!$event && close()"
   >
     <template #prepend>
-      <div class="d-flex align-center ga-2 pa-3 border-b">
+      <div class="d-flex align-center ga-2 pa-3">
         <h2
           :id="`${id}-title`"
-          class="text-h6 flex-grow-1"
+          class="flex-grow-1 text-title-large"
           tabindex="-1"
         >
           {{ title }}
@@ -134,7 +134,7 @@ defineExpose({ close })
       <slot v-else />
     </div>
     <template #append>
-      <div class="d-flex justify-end ga-2 pa-3 border-t">
+      <div class="detail-drawer-footer d-flex justify-end ga-2 pa-3">
         <slot
           name="footer"
           :close="close"

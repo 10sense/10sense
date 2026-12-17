@@ -50,22 +50,24 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
       :field-label="fieldLabel"
     >
       <template #default="{ form: values, options, errors, required, valid }">
-        <section
-          class="border rounded pa-4 pb-0 mb-3"
+        <v-card
           :aria-label="$t('services.unbound.acls.default.title')"
+          class="mb-5"
         >
-          <ModelFields
-            :fields="defaultAclFields"
-            :values="values"
-            :options="options"
-            :errors="errors"
-            :required="required"
-            :valid="valid"
-            id-prefix="unbound-acl"
-            text-base="services.unbound.acls.default"
-            @update="(key, value) => (values[key] = value)"
-          />
-        </section>
+          <v-card-item>
+            <ModelFields
+              :fields="defaultAclFields"
+              :values="values"
+              :options="options"
+              :errors="errors"
+              :required="required"
+              :valid="valid"
+              id-prefix="unbound-acl"
+              text-base="services.unbound.acls.default"
+              @update="(key, value) => (values[key] = value)"
+            />
+          </v-card-item>
+        </v-card>
       </template>
     </SettingsForm>
     <TableContainer :empty="list.empty">

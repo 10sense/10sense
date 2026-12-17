@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
-import Notice from '@/features/app/components/Notice.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
@@ -30,9 +29,8 @@ onMounted(() => {
   void list.load()
 })
 
-/** The system nameservers are listed while the switch is on, also while it saves. */
-const usesSystem = computed(() => form.form?.['forwarding.enabled'] === true)
-watch(usesSystem, (on) => on && void settings.nameservers.load(), { immediate: true })
+/** The system nameservers are listed whether or not the switch forwards to them. */
+onMounted(() => void settings.nameservers.load())
 const nameservers = computed(() => settings.nameservers.data)
 
 const error = computed(() => form.loadError ?? list.error)
@@ -57,45 +55,61 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
       :field-label="fieldLabel"
     >
       <template #default="{ form: values, options, errors, required, valid }">
+        <h2
+          id="unbound-forwarding-title"
+          class="text-title-medium"
+        >
+          {{ $t('services.unbound.forwarding.sections.forwarding') }}
+        </h2>
+
         <section
           class="border rounded pa-4 mb-3"
           aria-labelledby="unbound-forwarding-title"
         >
-          <h2
-            id="unbound-forwarding-title"
-            class="text-body-large font-weight-semibold mb-3"
-          >
-            {{ $t('services.unbound.forwarding.sections.forwarding') }}
-          </h2>
-          <ModelFields
-            :fields="forwardingFields"
-            :values="values"
-            :options="options"
-            :errors="errors"
-            :required="required"
-            :valid="valid"
-            id-prefix="unbound-forwarding"
-            text-base="services.unbound.forwarding"
-            @update="(key, value) => (values[key] = value)"
-          />
-          <template v-if="usesSystem && nameservers">
-            <Notice
-              v-if="nameservers.length > 0"
-              variant="secondary"
+          <v-row>
+            <v-col
+              cols="2"
+              sm="6"
             >
-              {{ $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) }) }}
-            </Notice>
-            <Notice
-              v-else
-              variant="warning"
+              <ModelFields
+                :fields="forwardingFields"
+                :values="values"
+                :options="options"
+                :errors="errors"
+                :required="required"
+                :valid="valid"
+                id-prefix="unbound-forwarding"
+                text-base="services.unbound.forwarding"
+                @update="(key, value) => (values[key] = value)"
+              />
+            </v-col>
+            <v-col
+              cols="2"
+              sm="6"
+              class="text-right"
+              v-if="nameservers"
             >
-              {{ $t('services.unbound.forwarding.no_nameservers') }}
-            </Notice>
-          </template>
+              <span
+                v-if="nameservers.length > 0"
+                variant="secondary"
+                class="text-medium-emphasis text-body-medium"
+              >
+                {{
+                  $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) })
+                }}
+              </span>
+              <span
+                v-else
+                variant="warning"
+              >
+                {{ $t('services.unbound.forwarding.no_nameservers') }}
+              </span>
+            </v-col>
+          </v-row>
         </section>
       </template>
     </SettingsForm>
-    <h2 class="text-title-large font-weight-semibold mt-4 mb-2">
+    <h2 class="text-title-large mt-4 mb-2">
       {{ $t('services.unbound.forwarding.sections.servers') }}
     </h2>
     <ServerTable

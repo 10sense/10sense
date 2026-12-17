@@ -116,7 +116,8 @@ function submit() {
 
     <template #footer="{ close }">
       <v-btn
-        variant="outlined"
+        color="secondary"
+        variant="tonal"
         @click="close"
       >
         {{ readOnly ? $t('common.close') : $t('common.cancel') }}
