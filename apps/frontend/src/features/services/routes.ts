@@ -83,8 +83,8 @@ function pageRoutes(
     path,
     components: { section: nav.component, default: frame },
     props: { section: nav.props, default: false },
+    redirect: first,
     children: [
-      { path: '', redirect: first },
       ...tabs.flatMap(([tabPath, titleKey, view, drawers = {}, nested = {}]) =>
         tabRoutes(tabPath, titleKey, view, drawers, nested, { child: true })
       ),

@@ -176,7 +176,8 @@ function pageRoutes(
       default: framePerPage(() => import('./components/VpnFrame.vue'), { page }),
     },
     props: { section: nav.props, default: false },
-    children: [{ path: '', redirect: first }, ...children],
+    redirect: first,
+    children,
   }
 }
 

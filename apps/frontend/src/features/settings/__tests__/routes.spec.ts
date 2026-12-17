@@ -397,12 +397,16 @@ describe('settings routes', () => {
   )
 
   it('names a file for every tab and drawer, and no file twice', () => {
+    // A page of tabs routes its frame, not a view of its own.
+    const framed = new Set(pages.filter((p) => p.tabs.length).map((p) => p.path))
     const routed = (region: string) =>
       [...regionsByPath]
         .filter(([path, record]) => path.startsWith('/settings') && region in record)
         .map(([path]) => path)
         .sort()
-    expect(Object.keys(viewFiles).sort()).toEqual(routed('default').filter(isTab))
+    expect(Object.keys(viewFiles).sort()).toEqual(
+      routed('default').filter((path) => isTab(path) && !framed.has(path))
+    )
     expect(Object.keys(drawerFiles).sort()).toEqual(routed('detail'))
 
     expect(new Set(Object.values(viewFiles)).size).toBe(Object.keys(viewFiles).length)

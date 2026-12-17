@@ -24,13 +24,19 @@ const frame = (page: RoutingPageId) =>
  * and stays mounted from tab to tab; the tabs are its children, each naming
  * the shell's other regions (detail = the drawer, rendered by the frame). A
  * tab and its drawers share the tab's component, so opening the drawer
- * doesn't remount the list. The empty child is the page's own path: its first
- * tab, or where that is.
+ * doesn't remount the list. A page either redirects to its first tab or shows
+ * that tab as its empty child.
  */
-function pageRoutes(path: string, page: RoutingPageId, children: RouteRecordRaw[]): RouteRecordRaw {
+function pageRoutes(
+  path: string,
+  page: RoutingPageId,
+  children: RouteRecordRaw[],
+  redirect?: string
+): RouteRecordRaw {
   return {
     path,
     components: { section, default: frame(page) },
+    ...(redirect && { redirect }),
     children,
   }
 }
@@ -38,7 +44,6 @@ function pageRoutes(path: string, page: RoutingPageId, children: RouteRecordRaw[
 export const routingRoutes: RouteRecordRaw[] = [
   { path: 'routing', redirect: routingPaths.staticRoutes },
   pageRoutes(routingPaths.routes, 'routes', [
-    { path: '', redirect: routingPaths.staticRoutes },
     { path: 'static', name: 'RoutingStaticRoutes', component: routesList },
     {
       path: 'static/create',
@@ -53,7 +58,7 @@ export const routingRoutes: RouteRecordRaw[] = [
     },
     { path: 'table', name: 'RoutingTable', component: routingTable },
     { path: 'logs', name: 'RoutingLogs', component: routingLogs },
-  ]),
+  ], routingPaths.staticRoutes),
   pageRoutes(routingPaths.gateways, 'gateways', [
     { path: '', name: 'RoutingGateways', component: gatewaysList },
     { path: 'logs', name: 'RoutingGatewayLogs', component: gatewayLogs },
