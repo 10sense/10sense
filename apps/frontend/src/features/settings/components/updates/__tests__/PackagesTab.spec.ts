@@ -10,6 +10,7 @@ import PackagesView from '../../../views/updates/PackagesView.vue'
 import { useFirmwareInfoStore } from '../../../stores/updates/firmwareInfo'
 import { useFirmwareJobStore } from '../../../stores/updates/job'
 import PackageDetail from '../PackageDetail.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -166,16 +167,15 @@ describe('packages tab', () => {
     expect(wrapper.get('main').text()).toContain('No packages were found on the system.')
   })
 
-  it('shows why the list could not be loaded, and loads it again', async () => {
+  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     failListOnce(403)
     const { wrapper } = await open(LIST)
     await vi.waitFor(() =>
-      expect(wrapper.get('main [role=alert]').text()).toContain(
-        'Could not load the package information.'
-      )
+      expect(errors().join(' ')).toContain('Could not load the package information.')
     )
     expect(wrapper.text()).not.toContain('No packages were found')
-    await wrapper.get('main [role=alert] button').trigger('click')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
   })

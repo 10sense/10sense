@@ -7,6 +7,7 @@ import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.h
 import { useJobsStore } from '../../stores/jobs'
 import ScheduledTasksView from '../ScheduledTasksView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -103,13 +104,14 @@ describe('ScheduledTasksView', () => {
     expect(wrapper.text()).toContain('There are no jobs.')
   })
 
-  it('shows a failed load, not an empty list', async () => {
+  it('reports a failed load, not an empty list, and loads again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(wrapper.get('[role="alert"]').text()).toContain('Could not load the jobs.')
+    expect(errors().join(' ')).toContain('Could not load the jobs.')
     expect(wrapper.text()).not.toContain('There are no jobs.')
 
-    await wrapper.get('[role="alert"] button').trigger('click')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.text()).toContain('Nightly update')
   })

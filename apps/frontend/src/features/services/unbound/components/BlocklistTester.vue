@@ -4,7 +4,6 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import Notice from '@/features/app/components/Notice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { useMessage } from '@/lib/useMessage'
 import BlocklistTesterResults from './BlocklistTesterResults.vue'
 import { useUnboundTesterStore } from '../stores/tester'
@@ -79,11 +78,14 @@ async function test() {
       </SettingsCard>
     </v-form>
     <template v-if="tested && !empty">
-      <LoadErrorAlert
+      <!-- Test again with the button above. -->
+      <v-alert
         v-if="failed"
-        :message="results.error ? render(results.error) : $t('services.unbound.tester.errors.test')"
-        @retry="test"
-      />
+        color="error"
+        role="alert"
+      >
+        {{ results.error ? render(results.error) : $t('services.unbound.tester.errors.test') }}
+      </v-alert>
       <BlocklistTesterResults
         v-else
         :rows="rows"

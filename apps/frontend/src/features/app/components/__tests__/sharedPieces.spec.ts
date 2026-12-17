@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { text } from '@shared/i18n/message'
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import LoadErrorAlert from '../LoadErrorAlert.vue'
 import CreateLink from '../CreateLink.vue'
 import DetailList from '../DetailList.vue'
 import ToolForm from '../ToolForm.vue'
@@ -15,17 +14,6 @@ async function plugins() {
   await router.push('/')
   return [router]
 }
-
-describe('LoadErrorAlert', () => {
-  it('shows the message and emits retry', async () => {
-    const wrapper = mount(LoadErrorAlert, {
-      props: { message: 'Failed to load' },
-    })
-    expect(wrapper.text()).toContain('Failed to load')
-    await wrapper.find('button').trigger('click')
-    expect(wrapper.emitted('retry')).toHaveLength(1)
-  })
-})
 
 describe('CreateLink', () => {
   it('links to the target with the slot as label', async () => {

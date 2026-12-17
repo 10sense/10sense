@@ -8,6 +8,7 @@ import values from '@/tests/fixtures/settings/core-firmware-get.json'
 import choices from '@/tests/fixtures/settings/core-firmware-get_options.json'
 import rejected from '@/tests/fixtures/settings/core-firmware-set.handmade.json'
 import SettingsView from '../SettingsView.vue'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -157,8 +158,9 @@ describe('Updates / Settings', () => {
   })
 
   it('says why the settings could not be loaded', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('offline'))
-    const wrapper = await mountView()
-    expect(wrapper.get('[role="alert"]').text()).toContain('Could not load the firmware settings.')
+    await mountView()
+    expect(errors().join(' ')).toContain('Could not load the firmware settings.')
   })
 })

@@ -1,6 +1,7 @@
-import { isAxiosError } from 'axios'
+import { AxiosError, isAxiosError } from 'axios'
 import { ZodError } from 'zod'
 import { msg, text, type Message } from '@shared/i18n/message'
+import type { OutageCause } from './bus'
 
 /**
  * Why a call failed, as a complete sentence: the 403 privilege problem, an
@@ -26,6 +27,27 @@ export function isProxyNoAnswer(error: unknown): boolean {
   return (
     !!data && typeof data === 'object' && 'code' in data && data.code === 'firewall_unreachable'
   )
+}
+
+/** Statuses with which a proxy or the web server answers for the firewall's API. */
+const GATEWAY_STATUSES = [502, 503, 504]
+
+/**
+ * Why a request failed on the way to the firewall, or null when the firewall
+ * answered (with any status) or the request was cancelled. A timeout counts:
+ * callers that expect a slow answer leave it to their own handling (see
+ * ./apiRetry).
+ */
+export function transportFailure(error: unknown): OutageCause | null {
+  if (!isAxiosError<unknown>(error) || error.code === AxiosError.ERR_CANCELED) return null
+  const { response } = error
+  if (response) {
+    return GATEWAY_STATUSES.includes(response.status) || isProxyNoAnswer(error) ? 'gateway' : null
+  }
+  if (error.code === AxiosError.ECONNABORTED || error.code === AxiosError.ETIMEDOUT)
+    return 'timeout'
+  if (error.code !== AxiosError.ERR_NETWORK) return null
+  return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'unreachable'
 }
 
 /** Logs where the answer is not as expected, but no values: they can be secret. */

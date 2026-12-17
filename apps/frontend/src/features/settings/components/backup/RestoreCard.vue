@@ -4,13 +4,12 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import { useMessage } from '@/lib/useMessage'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StaticAction from '../common/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useRestoreStore } from '../../stores/backup/restore'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The "Restore" card, with the fields of the legacy diag_backup.php. It is
@@ -19,9 +18,13 @@ import { useRestoreStore } from '../../stores/backup/restore'
  * Unlike upstream it asks before it restores, and warns about partial restores
  * on the page instead of in a dialog.
  */
-const { render } = useMessage()
 const store = useRestoreStore()
 onMounted(() => void store.load())
+
+useLoadFailure(
+  () => store.loadError,
+  () => store.load()
+)
 </script>
 
 <template>
@@ -40,14 +43,6 @@ onMounted(() => void store.load())
     :title="$t('settings.backup.backups.sections.restore')"
     :description="$t('settings.backup.backups.restore.description')"
   >
-    <template #notice>
-      <LoadErrorAlert
-        v-if="store.loadError"
-        :message="render(store.loadError)"
-        @retry="store.load"
-      />
-    </template>
-
     <MultiSelectField
       id="restore-areas"
       v-model="store.areas"

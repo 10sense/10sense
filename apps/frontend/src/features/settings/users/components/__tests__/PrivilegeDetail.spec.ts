@@ -8,6 +8,7 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import PrivilegesView from '../../views/PrivilegesView.vue'
 import PrivilegeDetail from '../PrivilegeDetail.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -158,12 +159,13 @@ describe('privileges tab', () => {
     expect(wrapper.get('main').text()).not.toContain('No privileges match the search.')
   })
 
-  it('shows why the list could not be loaded, and loads it again', async () => {
+  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
     const wrapper = await open(LIST)
-    expect(wrapper.get('main [role=alert]').text()).toContain('Could not load the privileges.')
+    expect(errors().join(' ')).toContain('Could not load the privileges.')
     expect(wrapper.text()).not.toContain('There are no privileges.')
-    await wrapper.get('main [role=alert] button').trigger('click')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.findAll('main tbody tr')).toHaveLength(2)
   })

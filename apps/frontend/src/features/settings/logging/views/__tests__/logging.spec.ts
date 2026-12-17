@@ -14,6 +14,7 @@ import { settingsPaths } from '../../../paths'
 import LocalView from '../LocalView.vue'
 import RemoteView from '../RemoteView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -291,12 +292,14 @@ describe('Logging / Remote', () => {
     expect(document.body.textContent).toContain('There are no remote destinations.')
   })
 
-  it('offers to retry a failed load, and does not claim that the list is empty', async () => {
+  it('reports a failed load, loads again when the firewall answers, and does not claim that the list is empty', async () => {
+    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
     await open(loggingRemote)
-    expect(document.body.textContent).toContain('Could not load the destinations.')
+    expect(errors().join(' ')).toContain('Could not load the destinations.')
     expect(document.body.textContent).not.toContain('There are no remote destinations.')
-    await click(button('Retry'))
+    restoreConnection()
+    await flushPromises()
     expect(all('tbody tr')).toHaveLength(1)
   })
 

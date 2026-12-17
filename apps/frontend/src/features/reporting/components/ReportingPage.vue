@@ -1,46 +1,29 @@
 <script setup lang="ts">
-import { inject } from 'vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import { keepFocus } from '@/features/app/composables/keepFocus'
-import { pageFrameKey } from '@/features/app/composables/pageFrame'
-import { useMessage } from '@/lib/useMessage'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import type { Message } from '@shared/i18n/message'
 
 /**
  * A Reporting tab, under its page's `PageFrame` (the parent route), which has
  * the title and tabs; the buttons are a view of the route (`withActions`).
- * Shows why the tab could not load.
+ * Reports why the tab could not load.
  */
 const props = defineProps<{
   error?: Message[] | null
-  /** Loads again what failed. */
+  /** Loads again what failed, once the firewall answers after an outage. */
   retry?: () => Promise<unknown>
 }>()
 defineSlots<{
   default(): unknown
 }>()
 
-const { render } = useMessage()
-
-const frame = inject(pageFrameKey, null)
-function onRetry() {
-  // The Retry button goes with the error.
-  void keepFocus(
-    async () => void (await props.retry?.()),
-    () => frame?.heading()
-  )
-}
+useLoadFailure(
+  () => props.error,
+  () => props.retry?.()
+)
 </script>
 
 <template>
   <div>
-    <div role="alert">
-      <LoadErrorAlert
-        v-if="error"
-        :message="render(error)"
-        @retry="onRetry"
-      />
-    </div>
     <slot />
   </div>
 </template>

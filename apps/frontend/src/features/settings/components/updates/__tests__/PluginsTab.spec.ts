@@ -12,6 +12,7 @@ import PluginsView from '../../../views/updates/PluginsView.vue'
 import { useFirmwareInfoStore } from '../../../stores/updates/firmwareInfo'
 import { useFirmwareJobStore } from '../../../stores/updates/job'
 import PluginDetail from '../PluginDetail.vue'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -155,7 +156,8 @@ describe('plugins tab', () => {
     )
   })
 
-  it('shows why the list could not be loaded, and loads it again', async () => {
+  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
       if (path !== '/core/firmware/info') return Promise.resolve(nothingRuns)
@@ -165,12 +167,10 @@ describe('plugins tab', () => {
     })
     const { wrapper } = await open(LIST)
     await vi.waitFor(() =>
-      expect(wrapper.get('main [role=alert]').text()).toContain(
-        'Could not load the package information.'
-      )
+      expect(errors().join(' ')).toContain('Could not load the package information.')
     )
     expect(wrapper.text()).not.toContain('No plugins were found.')
-    await wrapper.get('main [role=alert] button').trigger('click')
+    restoreConnection()
     await flushPromises()
     expect(wrapper.findAll('main tbody tr')).toHaveLength(8)
   })

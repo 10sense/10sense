@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, useTemplateRef } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import { keepFocus } from '@/features/app/composables/keepFocus'
 import { offerPendingChanges } from '@/features/app/composables/pendingChanges'
-import { useMessage } from '@/lib/useMessage'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
@@ -20,7 +18,6 @@ import { mdiPowerPlug, mdiPowerPlugOff } from '@mdi/js'
 const { list } = useInterfacesOverviewStore()
 const assignment = useInterfacesAssignmentStore()
 const { apply, devices, checkPending } = assignment
-const { render } = useMessage()
 const { t } = useTranslation()
 
 onMounted(() => {
@@ -29,7 +26,10 @@ onMounted(() => {
   void checkPending()
 })
 
-const error = computed(() => list.error ?? devices.error)
+useLoadFailure(
+  () => list.error ?? devices.error,
+  () => Promise.all([list.load(), devices.load()])
+)
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
   list.empty === null || devices.empty === null ? null : assignment.unassigned.length === 0
@@ -45,15 +45,6 @@ function stateOf(row: InterfaceRow): string {
   }
   return row.enabled ? t('interfaces.overview.enabled') : t('interfaces.overview.disabled')
 }
-const heading = useTemplateRef<HTMLElement>('heading')
-function retry() {
-  // The Retry button goes with the error.
-  void keepFocus(
-    async () => void (await Promise.all([list.load(), devices.load()])),
-    () => heading.value
-  )
-}
-
 // The pending-changes sheet is the app shell's.
 offerPendingChanges('interfaces:overview', () => apply)
 </script>
@@ -62,20 +53,12 @@ offerPendingChanges('interfaces:overview', () => apply)
   <div>
     <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
       <h1
-        ref="heading"
         class="text-title-large mb-0"
         tabindex="-1"
       >
         {{ $t('interfaces.overview.title') }}
       </h1>
       <PendingChangesButton />
-    </div>
-    <div role="alert">
-      <LoadErrorAlert
-        v-if="error"
-        :message="render(error)"
-        @retry="retry"
-      />
     </div>
 
     <TableContainer :empty="list.empty">

@@ -16,8 +16,24 @@ export interface PendingNotice {
   notification: Notification
 }
 
+/**
+ * Why the firewall's API cannot be reached: the browser has no network, the
+ * firewall did not answer (or not in time), or a proxy on the way answered
+ * for it (a 502, 503 or 504, or the multi-admin backend's `firewall_unreachable`).
+ */
+export type OutageCause = 'offline' | 'unreachable' | 'timeout' | 'gateway'
+
 type AppEvents = {
   'api:unauthorized': void
+  /**
+   * The firewall's API stopped answering (see ./apiRetry). Reads wait and are
+   * sent again; the app shell covers the page until `api:restored`.
+   */
+  'api:unreachable': { cause: OutageCause }
+  /** The next check of an outage: `nextAt` (epoch ms), or null while one runs. */
+  'api:retrying': { attempt: number; nextAt: number | null }
+  /** The firewall answers again, and what waited has been sent. */
+  'api:restored': void
   /** Plugin mode: the login session is gone, so the user must log in again. */
   'session:lost': void
   /** Multi-admin: the selected instance is gone or disabled. */

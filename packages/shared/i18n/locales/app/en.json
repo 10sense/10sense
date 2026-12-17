@@ -18,6 +18,19 @@
       "failed_short": "Not copied",
       "unavailable": "The browser allows copying only over HTTPS. Select the text and copy it yourself."
     },
+    "connection": {
+      "cause": {
+        "gateway": "The connection to the firewall broke on the way: the server in between could not reach it.",
+        "offline": "This device has no network connection.",
+        "timeout": "The firewall took too long to answer.",
+        "unreachable": "The firewall does not answer. Check that it is running and that this device can reach it."
+      },
+      "checking": "Checking whether the firewall answers…",
+      "next_check": "Checking again in {seconds, plural, one {# second} other {# seconds}}.",
+      "retry_now": "Retry now",
+      "title": "Firewall not reachable",
+      "waiting": "This page waits for the firewall and continues when it answers again."
+    },
     "csv": {
       "export": "Export as CSV",
       "import": "Import CSV"
@@ -331,7 +344,6 @@
       "unreachable": "Check the connection to the firewall."
     },
     "field": "{field}: {message}",
-    "offline": "You are offline.",
     "unauthorized": "The firewall rejected the request. Log in, or check the API key and its privileges."
   },
   "interfaces": {

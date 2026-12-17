@@ -7,10 +7,9 @@ import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
-import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import { formatDateTime } from '@/lib/format'
-import { useMessage } from '@/lib/useMessage'
 import { useLogStore, type LogEntry } from '../../stores/logStore'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The log file of a service, newest first: searched, filtered by severity,
@@ -25,7 +24,6 @@ const props = withDefaults(
 )
 
 const { t } = useTranslation()
-const { render } = useMessage()
 // The log is fixed for the life of the component.
 const log = useLogStore().log(props.service, props.module)
 const { list } = log
@@ -110,17 +108,15 @@ const columns = computed((): DataColumn<LogEntry>[] => [
 const table = useColumns(columns)
 
 const idPrefix = `log-${props.module}-${props.service}`
+
+useLoadFailure(
+  () => list.error,
+  () => list.load()
+)
 </script>
 
 <template>
   <div>
-    <div role="alert">
-      <LoadErrorAlert
-        v-if="list.error"
-        :message="render(list.error)"
-        @retry="list.load()"
-      />
-    </div>
     <TableContainer :empty="empty">
       <template #empty>{{ $t('app.log.empty') }}</template>
       <template #toolbar>

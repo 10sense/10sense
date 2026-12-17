@@ -7,6 +7,7 @@ import activityFixture from '@/tests/fixtures/settings/diagnostics-activity-get_
 import { getJson } from '@/lib/api'
 import ProcessesView from '../ProcessesView.vue'
 import ProcessesActions from '../../../components/activity/ProcessesActions.vue'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -101,10 +102,11 @@ describe('ProcessesView', () => {
   })
 
   it('does not say there are none when they could not be read', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('The firewall reported no processes.')
-    expect(wrapper.text()).toContain('Could not load the processes.')
+    expect(errors().join(' ')).toContain('Could not load the processes.')
   })
 
   it('shows the text of the firewall as text', async () => {

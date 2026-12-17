@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.json'
 import { getJson } from '@/lib/api'
 import HistoryView from '../HistoryView.vue'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -56,9 +57,10 @@ describe('HistoryView', () => {
   })
 
   it('does not say there are none when the list could not be read', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('No backups are available.')
-    expect(wrapper.text()).toContain('Could not load the backups.')
+    expect(errors().join(' ')).toContain('Could not load the backups.')
   })
 })
