@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, useId, watch } from 'vue'
+import { useId } from 'vue'
 import { useDefaults } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 
@@ -23,6 +23,8 @@ const props = defineProps<{
   initialFocus?: string
 }>()
 defineSlots<{
+  /** The trigger, rendered in place; bind `props` to it with `v-bind`. */
+  activator?(slot: { isActive: boolean; props: Record<string, unknown> }): unknown
   default(): unknown
   /** The buttons; `cancel` closes the dialog. */
   footer?(props: { cancel: () => void }): unknown
@@ -33,25 +35,6 @@ useDefaults()
 
 const id = useId()
 const titleId = `${id}-title`
-
-/** What had the focus when the dialog opened. */
-let trigger: Element | null = null
-
-watch(
-  open,
-  async (isOpen) => {
-    if (isOpen) {
-      trigger = document.activeElement
-      return
-    }
-    await nextTick()
-    const focused = document.activeElement
-    const lost = !focused || focused === document.body || !!focused.closest('.v-overlay')
-    if (lost && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus()
-    trigger = null
-  },
-  { immediate: true }
-)
 
 /** Before VDialog's own focus, which leaves the focus where it is when it is in the dialog. */
 function focusInitial() {
@@ -74,6 +57,15 @@ const cancel = () => (open.value = false)
     :max-width="wide ? 800 : undefined"
     @after-enter="focusInitial"
   >
+    <template
+      v-if="$slots.activator"
+      #activator="slot"
+    >
+      <slot
+        name="activator"
+        v-bind="slot"
+      />
+    </template>
     <v-card>
       <v-card-item>
         <v-card-title
