@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { retryNow as retryApi } from '@/lib/api'
 import { bus, type OutageCause } from '@/lib/bus'
 import { isFirewallReachable } from '@/lib/connection'
 
@@ -39,10 +38,5 @@ export const useConnectionStore = defineStore('connection', () => {
     probed.value = (await isFirewallReachable()) ? 'online' : 'offline'
   }
 
-  /** Checks at once whether the API answers again, during an outage. */
-  function retryNow() {
-    retryApi()
-  }
-
-  return { state, outage, check, retryNow }
+  return { state, outage, check }
 })

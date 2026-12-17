@@ -1,19 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { retryNow } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useConnectionStore } from '../../stores/connectionStore'
 import ConnectionLostOverlay from '../ConnectionLostOverlay.vue'
 
-vi.mock('@/lib/api', () => ({ retryNow: vi.fn() }))
 vi.mock('@/lib/connection', () => ({ isFirewallReachable: vi.fn().mockResolvedValue(true) }))
 
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   vi.useFakeTimers({ now: 1_000_000 })
-  vi.mocked(retryNow).mockReset()
   setActivePinia(createPinia())
   bus.all.clear()
 })
@@ -36,64 +33,80 @@ describe('connectionStore', () => {
     expect(connection.outage).toBeNull()
     expect(connection.state).toBe('online')
   })
-
-  it('asks the API client to check now', () => {
-    useConnectionStore().retryNow()
-    expect(retryNow).toHaveBeenCalledOnce()
-  })
 })
 
 describe('ConnectionLostOverlay', () => {
   function render() {
     useConnectionStore()
-    return mount(
-      {
-        components: { ConnectionLostOverlay },
-        template: '<div id="main-content"><ConnectionLostOverlay /></div>',
-      },
-      { attachTo: document.body, global: { stubs: { transition: false } } }
-    )
+    mount(ConnectionLostOverlay, {
+      attachTo: document.body,
+      global: { stubs: { transition: false } },
+    })
+    // The dialog renders in Vuetify's overlay container, outside the component.
+    return {
+      alert: () => document.body.querySelector<HTMLElement>('[role="alert"]'),
+      dialog: () => document.body.querySelector<HTMLElement>('[role="dialog"]'),
+      spinner: () => document.body.querySelector<HTMLElement>('.v-card-text .v-progress-linear'),
+    }
   }
+  /** The progress bar is lit (and named) while a check runs. */
+  const lit = (spinner: HTMLElement | null) =>
+    !!spinner?.querySelector('.bg-primary') && !spinner.hasAttribute('aria-hidden')
 
   it('shows nothing while the firewall answers', () => {
-    const wrapper = render()
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    const shown = render()
+    expect(shown.alert()).toBeNull()
   })
 
-  it('says why, counts down to the next check, and checks on Retry now', async () => {
-    const wrapper = render()
+  it('says why, with a progress bar that is lit only while a check runs', async () => {
+    const shown = render()
     bus.emit('api:unreachable', { cause: 'unreachable' })
     bus.emit('api:retrying', { attempt: 1, nextAt: 1_004_000 })
     await flushPromises()
 
-    const alert = wrapper.get('[role="alert"]')
-    expect(alert.text()).toContain('Firewall not reachable')
-    expect(alert.text()).toContain('The firewall does not answer.')
-    expect(wrapper.text()).toContain('Checking again in 4 seconds.')
+    expect(shown.dialog()?.getAttribute('aria-modal')).toBe('true')
+    expect(shown.alert()?.textContent).toContain('Firewall not reachable')
+    expect(shown.alert()?.textContent).toContain('The firewall does not answer.')
+    expect(shown.dialog()?.querySelector('button')).toBeNull()
+    expect(lit(shown.spinner())).toBe(false)
 
-    await vi.advanceTimersByTimeAsync(3000)
-    expect(wrapper.text()).toContain('Checking again in 1 second.')
-
-    await wrapper.get('button').trigger('click')
-    expect(retryNow).toHaveBeenCalledOnce()
+    bus.emit('api:retrying', { attempt: 2, nextAt: null })
+    await flushPromises()
+    expect(lit(shown.spinner())).toBe(true)
+    expect(shown.spinner()?.getAttribute('aria-label')).toBe('Testing connection…')
   })
 
-  it('says that it checks while a check runs', async () => {
-    const wrapper = render()
+  it('keeps the progress bar lit for at least a second', async () => {
+    const shown = render()
     bus.emit('api:unreachable', { cause: 'gateway' })
     bus.emit('api:retrying', { attempt: 1, nextAt: null })
     await flushPromises()
-    expect(wrapper.text()).toContain('Checking whether the firewall answers')
+    bus.emit('api:retrying', { attempt: 2, nextAt: 1_004_000 })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(lit(shown.spinner())).toBe(true)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(lit(shown.spinner())).toBe(false)
   })
 
-  it('goes when the firewall answers again', async () => {
-    const wrapper = render()
+  it('says it is reconnected for 3 seconds once the firewall answers, then goes', async () => {
+    const shown = render()
     bus.emit('api:unreachable', { cause: 'offline' })
     await flushPromises()
-    expect(wrapper.text()).toContain('This device has no network connection.')
+    expect(shown.alert()?.textContent).toContain('This device cannot reach the firewall right now.')
+
     bus.emit('api:restored')
     await flushPromises()
+    expect(shown.alert()?.textContent).toContain('Reconnected')
+    expect(shown.spinner()).toBeNull()
+
+    await vi.advanceTimersByTimeAsync(2900)
+    expect(shown.alert()).not.toBeNull()
     await vi.advanceTimersByTimeAsync(1000)
-    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(shown.alert()).toBeNull()
+
+    // The next outage starts from "Firewall not reachable" again.
+    bus.emit('api:unreachable', { cause: 'timeout' })
+    await flushPromises()
+    expect(shown.alert()?.textContent).toContain('Firewall not reachable')
   })
 })

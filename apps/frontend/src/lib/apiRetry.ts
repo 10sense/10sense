@@ -102,7 +102,7 @@ const notSent = (config: Config) =>
  *   without being sent: one held back could otherwise apply long after the
  *   user gave up on it.
  * - The firewall is checked with the cheap `probe` after 1s, 2s, 4s… (at most
- *   30s, ±20%). When it answers, what waits is sent.
+ *   5s, ±20%). When it answers, what waits is sent.
  * - A request with `retry: false` or its own longer timeout is left alone
  *   (see `AxiosRequestConfig.retry`).
  *
@@ -116,7 +116,7 @@ const notSent = (config: Config) =>
 export function retryOutages(http: AxiosInstance, options: RetryOptions): OutageControl {
   const send = axios.getAdapter(http.defaults.adapter)
   const baseDelay = options.baseDelay ?? 1000
-  const maxDelay = options.maxDelay ?? 30_000
+  const maxDelay = options.maxDelay ?? 5000
 
   const parked = new Map<string, Parked>()
   /** `shown`: the cause last reported; null while no check has failed yet. */

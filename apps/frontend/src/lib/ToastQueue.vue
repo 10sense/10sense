@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { actionOf, toastState } from './toast'
+import { mdiClose } from '@mdi/js'
+import { toastState } from './toast'
 </script>
 
 <template>
@@ -14,18 +15,14 @@ import { actionOf, toastState } from './toast'
     closable
     :close-text="$t('app.toast.dismiss')"
   >
-    <template #actions="{ item, props }">
+    <template #actions="{ props }">
       <v-btn
-        v-if="actionOf(item)"
-        :text="actionOf(item)?.text"
-        @click="
-          () => {
-            void actionOf(item)?.run()
-            props.onClick()
-          }
-        "
+        v-bind="props"
+        :text="undefined"
+        :icon="mdiClose"
+        :aria-label="$t('app.toast.dismiss')"
+        variant="text"
       />
-      <v-btn v-bind="props" />
     </template>
   </v-snackbar-queue>
 </template>

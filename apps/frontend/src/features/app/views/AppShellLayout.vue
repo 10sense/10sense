@@ -14,7 +14,6 @@ import SystemStatusBanner from '../components/SystemStatusBanner.vue'
 import { pushPendingNotice } from '../composables/pendingChanges'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
-import { useConnectionStore } from '../stores/connectionStore'
 import { useShellStore } from '../stores/shellStore'
 
 /**
@@ -25,9 +24,6 @@ import { useShellStore } from '../stores/shellStore'
 const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
 const shell = useShellStore()
-// While the firewall does not answer, the page waits under an overlay, out of reach.
-const connection = useConnectionStore()
-const outage = computed(() => connection.outage !== null)
 // The parent of every tab: what a tab saves goes to the pending-changes store.
 onBeforeUnmount(handlePendingNotices(pushPendingNotice))
 const { t } = useTranslation()
@@ -104,25 +100,22 @@ const sectionToggleLabel = computed(() =>
   <v-main
     id="main-content"
     tabindex="-1"
-    class="shell-main d-flex flex-column"
+    class="shell-main"
   >
-    <!-- Fills the room down to the window's bottom: the connection overlay covers it. -->
-    <div class="shell-content position-relative flex-grow-1">
-      <div :inert="outage || undefined">
-        <v-alert
-          v-if="unauthorized"
-          type="error"
-          class="mb-3"
-        >
-          {{ $t('errors.unauthorized') }}
-        </v-alert>
-        <SystemStatusBanner />
-        <RouterView />
-      </div>
-      <ConnectionLostOverlay />
+    <div class="shell-content">
+      <v-alert
+        v-if="unauthorized"
+        type="error"
+        class="mb-3"
+      >
+        {{ $t('errors.unauthorized') }}
+      </v-alert>
+      <SystemStatusBanner />
+      <RouterView />
     </div>
   </v-main>
   <RouterView name="detail" />
+  <ConnectionLostOverlay />
 </template>
 
 <style scoped>

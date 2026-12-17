@@ -21,13 +21,14 @@
     "connection": {
       "cause": {
         "gateway": "The connection to the firewall broke on the way: the server in between could not reach it.",
-        "offline": "This device has no network connection.",
+        "offline": "This device cannot reach the firewall right now.",
         "timeout": "The firewall took too long to answer.",
         "unreachable": "The firewall does not answer. Check that it is running and that this device can reach it."
       },
-      "checking": "Checking whether the firewall answers…",
-      "next_check": "Checking again in {seconds, plural, one {# second} other {# seconds}}.",
-      "retry_now": "Retry now",
+      "checking": "Testing connection…",
+      "restored": {
+        "title": "Reconnected"
+      },
       "title": "Firewall not reachable",
       "waiting": "This page waits for the firewall and continues when it answers again."
     },
