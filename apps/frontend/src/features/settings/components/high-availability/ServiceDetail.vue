@@ -32,16 +32,16 @@ const isPending = computed(
 const state = computed(() => {
   if (service.value) return undefined
   if (isPending.value) return 'loading' as const
+  // The page behind says that the status did not load.
+  if (store.loadError) return undefined
   return 'error' as const
 })
 // A peer that does not answer has no services to find.
 const stateMessage = computed(() =>
   render(
-    store.loadError ?? [
-      store.connection === 'unreachable'
-        ? msg('settings.high_availability.status.unreachable')
-        : msg('settings.common.drawer.not_found'),
-    ]
+    store.connection === 'unreachable'
+      ? msg('settings.high_availability.status.unreachable')
+      : msg('settings.common.drawer.not_found')
   )
 )
 

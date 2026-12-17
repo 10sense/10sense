@@ -8,6 +8,7 @@ import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.j
 import diffFixture from '@/tests/fixtures/settings/core-backup-diff-this.json'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFile } from '@/lib/download'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 import { useBackupHistoryStore } from '../../../stores/backup/history'
 import BackupDetail from '../BackupDetail.vue'
 
@@ -160,15 +161,17 @@ describe('BackupDetail: a backup that is not the newest', () => {
     expect(diffBlock()).toBeNull()
   })
 
-  it('says when the changes could not be loaded, and tries again', async () => {
+  it('says in a toast when the changes could not be loaded, and tries again when the firewall answers', async () => {
+    const { errors } = recordToasts()
     diffAnswer = async () => {
       throw new Error('down')
     }
     await openDrawer(second.id)
-    expect(drawer().textContent).toContain('Could not load the changes.')
+    expect(errors().join()).toContain('Could not load the changes.')
+    expect(drawer().textContent).not.toContain('Could not load the changes.')
     expect(diffBlock()).toBeNull()
     diffAnswer = async () => diffFixture
-    button('Retry').click()
+    restoreConnection()
     await flushPromises()
     expect(diffBlock()).not.toBeNull()
   })

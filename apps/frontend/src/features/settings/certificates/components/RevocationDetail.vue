@@ -7,7 +7,6 @@ import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
-import { useMessage } from '@/lib/useMessage'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import DownloadButton from '@/features/app/components/DownloadButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -39,7 +38,6 @@ const props = defineProps<{ id: string }>()
 
 const textBase = 'settings.certificates.revocation'
 const { t } = useTranslation()
-const { render } = useMessage()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
 const { draft, save, closeAfter } = useRecordDrawer({
@@ -59,7 +57,8 @@ type DrawerState = { state?: 'loading' } | { state: 'error' | 'empty'; message: 
 const notice = computed((): DrawerState => {
   if (isKnown.value) return {}
   if (list.loading) return { state: 'loading' }
-  if (list.error) return { state: 'error', message: render(list.error) }
+  // The page behind says that the list did not load.
+  if (list.error) return {}
   if (row.value) {
     return { state: 'error', message: t('settings.certificates.revocation.errors.key_unknown') }
   }

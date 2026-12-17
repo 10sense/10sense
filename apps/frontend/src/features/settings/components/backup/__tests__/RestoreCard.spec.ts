@@ -2,13 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { AxiosError } from 'axios'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { recordToasts } from '@/tests/toasts'
+import { useConnectionStore } from '@/features/app/stores/connectionStore'
+import { useInstancePollerStore } from '@/features/power/stores/instancePoller'
 import { useRestoreStore } from '../../../stores/backup/restore'
 import RestoreCard from '../RestoreCard.vue'
 
 // Nothing here may reach a firewall: a restore replaces its configuration.
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), recheck: vi.fn() }))
 
 enableAutoUnmount(afterEach)
 
@@ -22,6 +25,8 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ areas: { 'cert,ca,crl': { value: 'Certificates', selected: 0 } } })
   vi.mocked(postJson).mockReset().mockResolvedValue(saved)
+  // The firewall does not come back, unless a test says so.
+  vi.spyOn(useInstancePollerStore(), 'waitForInstance').mockReturnValue(new Promise(() => {}))
 })
 
 async function mountCard() {
@@ -120,6 +125,37 @@ describe('RestoreCard', () => {
     expect(wrapper.text()).toContain('The system is rebooting now.')
   })
 
+  it('expects the firewall down while it reboots, until it answers again', async () => {
+    let comeBack!: () => void
+    vi.mocked(useInstancePollerStore().waitForInstance).mockReturnValue(
+      new Promise<void>((resolve) => (comeBack = resolve))
+    )
+    const connection = useConnectionStore()
+    const wrapper = await mountCard()
+    await choose(wrapper)
+    expect(connection.downtimeExpected).toBe(false)
+
+    await restore(wrapper)
+    await vi.waitFor(() => expect(wrapper.text()).toContain('The system is rebooting now.'))
+    // The card tells of the reboot, not the connection-lost dialog.
+    expect(connection.downtimeExpected).toBe(true)
+
+    comeBack()
+    await flushPromises()
+    expect(connection.downtimeExpected).toBe(false)
+  })
+
+  it('expects no downtime when missing interfaces held the reboot back', async () => {
+    vi.mocked(postJson).mockResolvedValue({ ...saved, interface_mismatch: '1', rebooting: '0' })
+    const connection = useConnectionStore()
+    const wrapper = await mountCard()
+    await choose(wrapper)
+    await restore(wrapper)
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Postponing reboot.'))
+    expect(connection.downtimeExpected).toBe(false)
+    expect(useInstancePollerStore().waitForInstance).not.toHaveBeenCalled()
+  })
+
   it('says that missing interfaces held the reboot back', async () => {
     vi.mocked(postJson).mockResolvedValue({ ...saved, interface_mismatch: '1', rebooting: '0' })
     const wrapper = await mountCard()
@@ -143,6 +179,30 @@ describe('RestoreCard', () => {
         'You must supply the password for decryption.'
       )
     )
+  })
+
+  const answered = (status: number) =>
+    new AxiosError(String(status), undefined, undefined, undefined, {
+      status,
+      statusText: '',
+      headers: {},
+      data: { errorMessage: 'Endpoint not found' },
+      config: { headers: new AxiosHeaders() },
+    })
+
+  it('says itself that the plugin is missing, without a toast', async () => {
+    vi.mocked(getJson).mockRejectedValue(answered(404))
+    const { errors } = recordToasts()
+    const wrapper = await mountCard()
+    expect(wrapper.text()).toContain('OPNsense has no API for this yet')
+    expect(errors()).toEqual([])
+  })
+
+  it('reports any other failure to load with a toast', async () => {
+    vi.mocked(getJson).mockRejectedValue(answered(500))
+    const { errors } = recordToasts()
+    await mountCard()
+    expect(errors()).toHaveLength(1)
   })
 
   it('does not say that it failed when no answer came', async () => {

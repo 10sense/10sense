@@ -15,6 +15,7 @@ import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../common/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../common/OutputBlock.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { settingsPaths } from '../../paths'
@@ -39,10 +40,9 @@ const isPending = computed(() => list.loading || (!store.isLoaded && !list.error
 const state = computed(() => {
   if (backup.value) return undefined
   if (isPending.value) return { state: 'loading' as const }
-  return {
-    state: 'error' as const,
-    message: render(list.error ?? [msg('settings.common.drawer.not_found')]),
-  }
+  // The page behind says that the list did not load.
+  if (list.error) return undefined
+  return { state: 'empty' as const, message: render(msg('settings.common.drawer.not_found')) }
 })
 
 /**
@@ -80,6 +80,10 @@ const pair = computed(() => {
 const diff = useBackupDiff(
   () => pair.value.newer,
   () => pair.value.older
+)
+useLoadFailure(
+  () => diff.state.error,
+  () => diff.retry()
 )
 
 const diffLineClass = (line: string) =>
@@ -126,10 +130,7 @@ const title = computed(() =>
     :title="title"
     :close-to="settingsPaths.backupHistory"
   >
-    <StateNotice
-      v-bind="state"
-      @retry="list.load()"
-    />
+    <StateNotice v-bind="state" />
     <template v-if="backup">
       <SettingsCard :title="$t('settings.backup.history.sections.backup')">
         <template #info>
@@ -162,13 +163,10 @@ const title = computed(() =>
             v-bind="
               diff.state.loading
                 ? { state: 'loading' }
-                : diff.state.error
-                  ? { state: 'error', message: render(diff.state.error) }
-                  : diff.state.lines?.length === 0
-                    ? { state: 'empty', message: $t('settings.backup.history.changes.empty') }
-                    : {}
+                : diff.state.lines?.length === 0
+                  ? { state: 'empty', message: $t('settings.backup.history.changes.empty') }
+                  : {}
             "
-            @retry="diff.retry()"
           />
           <template v-if="diff.state.lines?.length">
             <p class="text-body-small text-medium-emphasis mb-2">

@@ -2,7 +2,6 @@
 import { computed, onMounted, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import { useMessage } from '@/lib/useMessage'
 import { settingsPaths } from '../../paths'
 import { releaseDay, releaseUrl, useFirmwareInfoStore } from '../../stores/updates/firmwareInfo'
 import { useReleaseNotesStore } from '../../stores/updates/releaseNotes'
@@ -21,7 +20,6 @@ import { mdiOpenInNew } from '@mdi/js'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const info = useFirmwareInfoStore()
 const notes = useReleaseNotesStore()
 
@@ -29,7 +27,8 @@ const release = computed(() => info.changelog.find(({ version }) => version === 
 
 const loadState = computed(() => {
   if (release.value) return undefined
-  if (info.error) return 'error'
+  // The page behind says that the list did not load.
+  if (info.error) return undefined
   if (!info.isLoaded) return 'loading'
   return 'empty'
 })
@@ -66,13 +65,7 @@ watch(
     :close-to="settingsPaths.updatesStatus"
   >
     <StateNotice
-      v-if="loadState === 'error'"
-      state="error"
-      :message="info.error ? render(info.error) : ''"
-      @retry="info.load()"
-    />
-    <StateNotice
-      v-else-if="loadState === 'empty'"
+      v-if="loadState === 'empty'"
       state="empty"
       :message="$t('settings.common.drawer.not_found')"
     />

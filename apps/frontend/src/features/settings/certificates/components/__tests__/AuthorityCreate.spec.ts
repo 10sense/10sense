@@ -1,3 +1,4 @@
+import { recordToasts } from '@/tests/toasts'
 import { optionLabels } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
@@ -267,11 +268,11 @@ describe('AuthorityCreate', () => {
   })
 
   it('says why the options could not be loaded, and has nothing to save', async () => {
+    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(query('.detail-drawer [role=alert]')?.textContent).toContain(
-      'Could not load the options for a new authority.'
-    )
+    expect(errors().join()).toContain('Could not load the options for a new authority.')
+    expect(query('.detail-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
   })
 })

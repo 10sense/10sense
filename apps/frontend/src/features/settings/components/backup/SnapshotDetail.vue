@@ -28,20 +28,24 @@ const { draft, save, closeAfter } = useRecordDrawer({
   closeTo: settingsPaths.backupSnapshots,
 })
 
-/** For the form: a record without anything to edit is one that did not load. */
-const formEditor = computed(() => {
+/** Why there is nothing to edit: snapshots are not supported, or this one is gone. */
+const unavailable = computed(() => {
   const reason = editor.detail?.unavailable
-  return reason
+  return reason ? render(reason) : undefined
+})
+/** For the form: a record without anything to edit has no form. */
+const formEditor = computed(() =>
+  unavailable.value
     ? {
         detail: null,
         loading: false,
-        loadError: [reason],
+        loadError: null,
         validations: {},
         saving: false,
         saveError: null,
       }
     : editor
-})
+)
 
 /** null for a new one. The list's is newer: it is loaded again after an activation. */
 const snapshot = computed(() => {
@@ -86,6 +90,7 @@ function activate(id: string) {
     :close-to="settingsPaths.backupSnapshots"
     form-id="snapshot-form"
     :editor="formEditor"
+    :unavailable="unavailable"
     @submit="save"
   >
     <!-- draft is null for a moment after the record has loaded. -->

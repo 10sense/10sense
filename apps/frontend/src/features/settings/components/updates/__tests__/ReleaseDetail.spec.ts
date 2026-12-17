@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
+import { recordToasts, restoreConnection } from '@/tests/toasts'
 import StatusView from '../../../views/updates/StatusView.vue'
 import ReleaseDetail from '../ReleaseDetail.vue'
 
@@ -100,6 +101,30 @@ describe('Updates / Status / release drawer', () => {
   it('says when the release is the installed one', async () => {
     await open('26.1.2')
     expect(text()).toContain('This release is installed.')
+  })
+
+  it('says in a toast when the notes could not be read, and reads them when the firewall answers', async () => {
+    const { errors } = recordToasts()
+    vi.mocked(postJson).mockRejectedValueOnce(new Error('down'))
+    await open('25.7.11')
+    expect(errors().join()).toContain('Could not load the release notes.')
+    expect(text()).not.toContain('Could not load the release notes.')
+    expect(text()).not.toContain('Loading')
+    restoreConnection()
+    await flushPromises()
+    expect(drawer().querySelector('.release-notes')?.textContent).toContain('Fixes')
+  })
+
+  it('leaves a list that failed to load to the page: one toast, nothing in the drawer', async () => {
+    const { errors } = recordToasts()
+    vi.mocked(getJson).mockImplementation(async (path) => {
+      if ((path as string) === '/core/firmware/info') throw new Error('down')
+      return (path as string) === '/core/firmware/status' ? none : { status: 'ready', log: '' }
+    })
+    await open('25.7.11')
+    expect(errors()).toHaveLength(1)
+    expect(text()).not.toContain('This entry was not found.')
+    expect(drawer().querySelector('[role=alert]')).toBeNull()
   })
 
   it('says so when the release is not in the list', async () => {

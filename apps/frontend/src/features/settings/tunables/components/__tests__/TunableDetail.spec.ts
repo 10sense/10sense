@@ -1,3 +1,4 @@
+import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
@@ -294,8 +295,10 @@ describe('TunableDetail of a new tunable', () => {
 })
 
 it('says why a tunable could not be loaded, and has nothing to save', async () => {
+  const { errors } = recordToasts()
   vi.mocked(getJson).mockRejectedValue(new Error('down'))
   await open(configured)
-  expect(query('.detail-drawer [role=alert]')?.textContent).toContain('Could not load the tunable.')
+  expect(errors().join()).toContain('Could not load the tunable.')
+  expect(query('.detail-drawer [role=alert]')).toBeNull()
   expect(button('Save')).toBeUndefined()
 })

@@ -75,6 +75,8 @@ export const useInstanceEditor = defineStore('instanceEditor', () => {
     detail: null as InstanceDetail | null,
     loading: false,
     loadError: null as Message[] | null,
+    /** Why there is nothing to edit: the instance is gone. Not a failure. */
+    unavailable: null as Message[] | null,
     /** Field name to error code. */
     validations: {} as Record<string, ErrorCode>,
     saving: false,
@@ -94,6 +96,7 @@ export const useInstanceEditor = defineStore('instanceEditor', () => {
     state.detail = null
     state.loading = false
     state.loadError = null
+    state.unavailable = null
     state.validations = {}
     state.saving = false
     state.saveError = null
@@ -120,7 +123,8 @@ export const useInstanceEditor = defineStore('instanceEditor', () => {
     state.loading = false
     const found = instances.list.rows.find((r) => r.id === id)
     if (!found) {
-      state.loadError = instances.list.error ?? [codeMessage('instance_not_found')]
+      // A list that did not load says so on the page behind.
+      if (!instances.list.error) state.unavailable = [codeMessage('instance_not_found')]
       return
     }
     const { name, url, enabled } = found

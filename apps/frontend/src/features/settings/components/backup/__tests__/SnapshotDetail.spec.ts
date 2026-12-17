@@ -329,7 +329,7 @@ describe('SnapshotDetail: nothing to edit', () => {
     supported = false
     await openDrawer(`${list}/create`)
     expect(title()).toBe('Add snapshot')
-    expect(drawer().querySelector('[role=alert]')?.textContent).toContain('need a ZFS file system')
+    expect(drawer().textContent).toContain('need a ZFS file system')
     expect(drawer().querySelector('form')).toBeNull()
     expect(findButton('Save')).toBeUndefined()
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/core/snapshots/is_supported')
@@ -337,9 +337,7 @@ describe('SnapshotDetail: nothing to edit', () => {
 
   it('says that a snapshot does not exist', async () => {
     await openDrawer(`${list}/edit/gone`)
-    expect(drawer().querySelector('[role=alert]')?.textContent).toContain(
-      'This entry was not found.'
-    )
+    expect(drawer().textContent).toContain('This entry was not found.')
     expect(findButton('Save')).toBeUndefined()
   })
 })

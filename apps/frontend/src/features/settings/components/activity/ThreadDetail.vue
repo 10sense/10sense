@@ -28,10 +28,9 @@ const thread = computed(() => list.rows.find(({ id }) => id === props.id))
 const state = computed(() => {
   if (thread.value) return undefined
   if (list.loading || (!store.isLoaded && !list.error)) return { state: 'loading' as const }
-  return {
-    state: 'error' as const,
-    message: render(list.error ?? [msg('settings.common.drawer.not_found')]),
-  }
+  // The page behind says that the list did not load.
+  if (list.error) return undefined
+  return { state: 'empty' as const, message: render(msg('settings.common.drawer.not_found')) }
 })
 
 const title = computed(() => {
@@ -68,10 +67,7 @@ const info = computed((): [label: string, value: string][] =>
     :title="title"
     :close-to="settingsPaths.activityProcesses"
   >
-    <StateNotice
-      v-bind="state"
-      @retry="list.load()"
-    />
+    <StateNotice v-bind="state" />
     <SettingsCard
       v-if="thread"
       :title="$t('settings.activity.processes.sections.thread')"
