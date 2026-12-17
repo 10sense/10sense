@@ -493,4 +493,20 @@ describe('pages of tabs as nested routes', { timeout: 20_000 }, () => {
     await flushPromises()
     expect(enable()).toBeNull()
   })
+
+  it('reads the enable switch again on each tab, not on its drawers', async () => {
+    const reads = () =>
+      vi.mocked(getJson).mock.calls.filter(([path]) => path === '/wireguard/general/get').length
+    await open('/vpn/wireguard/instances')
+    const first = reads()
+    expect(first).toBeGreaterThan(0)
+
+    await router.push('/vpn/wireguard/instances/create')
+    await flushPromises()
+    expect(reads()).toBe(first)
+
+    await router.push('/vpn/wireguard/peers')
+    await flushPromises()
+    expect(reads()).toBe(first + 1)
+  })
 })
