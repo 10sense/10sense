@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { recheck } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useConnectionStore } from '../../stores/connectionStore'
 import ConnectionLostOverlay from '../ConnectionLostOverlay.vue'
 
+vi.mock('@/lib/api', () => ({ recheck: vi.fn() }))
 vi.mock('@/lib/connection', () => ({ isFirewallReachable: vi.fn().mockResolvedValue(true) }))
 
 enableAutoUnmount(afterEach)
@@ -13,6 +15,7 @@ beforeEach(() => {
   vi.useFakeTimers({ now: 1_000_000 })
   setActivePinia(createPinia())
   bus.all.clear()
+  vi.mocked(recheck).mockClear()
 })
 afterEach(() => vi.useRealTimers())
 
@@ -32,6 +35,30 @@ describe('connectionStore', () => {
     bus.emit('api:restored')
     expect(connection.outage).toBeNull()
     expect(connection.state).toBe('online')
+  })
+
+  it('expects downtime while anyone holds it, and checks at once when the last lets go', () => {
+    const connection = useConnectionStore()
+    const first = connection.expectDowntime()
+    const second = connection.expectDowntime()
+    expect(connection.downtimeExpected).toBe(true)
+
+    bus.emit('api:unreachable', { cause: 'offline' })
+    first()
+    first()
+    expect(connection.downtimeExpected).toBe(true)
+    expect(recheck).not.toHaveBeenCalled()
+
+    second()
+    expect(connection.downtimeExpected).toBe(false)
+    expect(recheck).toHaveBeenCalledOnce()
+  })
+
+  it('does not check when the firewall already answers', () => {
+    const connection = useConnectionStore()
+    connection.expectDowntime()()
+    expect(connection.downtimeExpected).toBe(false)
+    expect(recheck).not.toHaveBeenCalled()
   })
 })
 

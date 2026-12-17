@@ -7,13 +7,19 @@ import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import { msg } from '@shared/i18n/message'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
 import updates from '@/tests/fixtures/settings/core-firmware-status.handmade.json'
+import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { useFirmwareStatusStore } from '../../../stores/updates/firmwareStatus'
 import { useFirmwareJobStore } from '../../../stores/updates/job'
 import FirmwareJobPanel from '../../../components/updates/FirmwareJobPanel.vue'
 import { recordToasts, restoreConnection } from '@/tests/toasts'
 import StatusView from '../StatusView.vue'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  recheck: vi.fn(),
+}))
 enableAutoUnmount(afterEach)
 
 const nothingRuns = { status: 'ready', log: '' }
@@ -422,8 +428,12 @@ describe('Updates / Status', () => {
       job.status = 'rebooting'
       await flushPromises()
       expect(start).not.toHaveBeenCalled()
+      // The reboot modal tells of it, not the connection-lost dialog.
+      const connection = useConnectionStore()
+      expect(connection.downtimeExpected).toBe(true)
       job.status = 'rebooted'
       await flushPromises()
+      expect(connection.downtimeExpected).toBe(false)
       expect(start).toHaveBeenCalledExactlyOnceWith('check')
       expect(wrapper.vm.$router.currentRoute.value.path).toBe('/settings/updates/status')
     })

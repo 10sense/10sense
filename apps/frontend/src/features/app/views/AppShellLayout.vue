@@ -14,6 +14,7 @@ import SystemStatusBanner from '../components/SystemStatusBanner.vue'
 import { pushPendingNotice } from '../composables/pendingChanges'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
+import { useConnectionStore } from '../stores/connectionStore'
 import { useShellStore } from '../stores/shellStore'
 
 /**
@@ -23,6 +24,7 @@ import { useShellStore } from '../stores/shellStore'
  */
 const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
+const { downtimeExpected } = storeToRefs(useConnectionStore())
 const shell = useShellStore()
 // The parent of every tab: what a tab saves goes to the pending-changes store.
 onBeforeUnmount(handlePendingNotices(pushPendingNotice))
@@ -115,7 +117,8 @@ const sectionToggleLabel = computed(() =>
     </div>
   </v-main>
   <RouterView name="detail" />
-  <ConnectionLostOverlay />
+  <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
+  <ConnectionLostOverlay v-if="!downtimeExpected" />
 </template>
 
 <style scoped>

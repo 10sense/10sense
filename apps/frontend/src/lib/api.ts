@@ -73,7 +73,10 @@ export interface RequestOptions {
 const http = axios.create({ baseURL: '/api', timeout: 15000 })
 
 // Reads wait through an outage of the firewall's API, which the app shell shows.
-retryOutages(http, { probe: '/diagnostics/system/system_time' })
+const outages = retryOutages(http, { probe: '/diagnostics/system/system_time' })
+
+/** During an outage: checks now whether the firewall answers again. */
+export const recheck = () => outages.retryNow()
 
 // Multi-admin: every request names the firewall it is for.
 http.interceptors.request.use((config) => {

@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import AppDialog from '@/features/app/components/AppDialog.vue'
+import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { postJson } from '@/lib/api'
 import PowerView from '../PowerView.vue'
 
-vi.mock('@/lib/api', () => ({ postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ postJson: vi.fn(), recheck: vi.fn() }))
 
 enableAutoUnmount(afterEach)
 
@@ -36,10 +37,14 @@ describe('PowerView', () => {
     const wrapper = mountView()
     await ask(wrapper, label)
     expect(postJson).not.toHaveBeenCalled()
+    const connection = useConnectionStore()
+    expect(connection.downtimeExpected).toBe(false)
 
     dialogButton(label)!.click()
     await flushPromises()
     expect(postJson).toHaveBeenCalledWith(path)
+    // The modal tells of it, not the connection-lost dialog.
+    expect(connection.downtimeExpected).toBe(true)
     expect(dialog()!.textContent).toContain(progress)
     expect(dialog()!.querySelector('.v-progress-linear')).not.toBeNull()
     expect(dialog()!.querySelectorAll('button')).toHaveLength(0)

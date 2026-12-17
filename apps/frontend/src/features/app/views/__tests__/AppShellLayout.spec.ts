@@ -4,10 +4,12 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { routes } from '@/router'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, recheck } from '@/lib/api'
+import { bus } from '@/lib/bus'
+import { useConnectionStore } from '../../stores/connectionStore'
 import { chooseAt, optionLabels } from '@/tests/select'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), recheck: vi.fn() }))
 
 const GW = '6b0f4b5e-5a0e-4a8e-9a43-0f1f3d6c2a11'
 const gatewayRow = (uuid: string, name: string, status: string, labelClass: string) => ({
@@ -336,6 +338,24 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     await click(button('Done'))
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
     expect(tableRows()).toHaveLength(2)
+  })
+
+  it('shows a lost connection, but not while a reboot is expected', async () => {
+    await open('/routing')
+    const connection = useConnectionStore()
+    const lost = () => document.querySelector('.connection-dialog')
+
+    const release = connection.expectDowntime()
+    bus.emit('api:unreachable', { cause: 'offline' })
+    await flushPromises()
+    expect(lost()).toBeNull()
+
+    release()
+    await flushPromises()
+    expect(recheck).toHaveBeenCalled()
+    await vi.waitFor(() => expect(lost()).not.toBeNull())
+
+    bus.emit('api:restored')
   })
 
   it('renders no side panel at all for power', async () => {
