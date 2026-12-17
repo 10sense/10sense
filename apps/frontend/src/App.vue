@@ -5,6 +5,7 @@ import { useTitle } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { useTheme } from 'vuetify'
 import { useShellStore } from '@/features/app/stores/shellStore'
+import ToastQueue from '@/lib/ToastQueue.vue'
 
 const route = useRoute()
 const { t } = useTranslation()
@@ -25,5 +26,6 @@ useTitle(
 <template>
   <v-app>
     <RouterView />
+    <ToastQueue />
   </v-app>
 </template>

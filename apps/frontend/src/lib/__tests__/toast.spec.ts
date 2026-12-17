@@ -1,91 +1,58 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
 import { text } from '@shared/i18n/message'
-import { createApp, nextTick } from 'vue'
-import { useToast } from 'vue-toastification'
+import { nextTick } from 'vue'
 import { bus } from '../bus'
-import { registerToast } from '../toast'
-
-// Runs the real plugin, which mounts its container on document.body.
+import { registerToast, toastState } from '../toast'
+import ToastQueue from '../ToastQueue.vue'
 
 const settle = async () => {
   await nextTick()
   await new Promise((resolve) => setTimeout(resolve))
 }
-const allToasts = () => [...document.querySelectorAll('.tensense-toast')]
-/** Without those on their way out: jsdom never ends the leave transition. */
-const toasts = () => allToasts().filter((el) => !el.matches('[class*="leave-active"]'))
 
-beforeAll(async () => {
-  registerToast(createApp({}))
-  await settle()
+beforeAll(() => {
+  registerToast()
 })
 
-afterEach(async () => {
-  useToast().clear()
-  await settle()
-  allToasts().forEach((el) => el.remove())
+afterEach(() => {
+  toastState.queued.length = 0
 })
 
-describe('toast bridge', () => {
+describe('toast queue', () => {
   it.each([
-    ['success', 'success', 'status', true],
-    ['info', 'info', 'status', true],
-    ['warning', 'warning', 'status', false],
-    ['danger', 'error', 'alert', false],
-  ] as const)('shows %s as a %s toast', async (severity, type, role, times_out) => {
+    ['success', 'success', 5000],
+    ['info', 'info', 5000],
+    ['warning', 'warning', -1],
+    ['danger', 'error', -1],
+  ] as const)('queues %s as a %s snackbar, timing out after %i ms', (severity, color, timeout) => {
     bus.emit('notify', { severity, message: text(`A ${severity} message`) })
-    await settle()
-    const [toast] = toasts()
-    expect(toast?.classList).toContain(`Vue-Toastification__toast--${type}`)
-    expect(toast?.querySelector(`[role="${role}"]`)?.textContent).toBe(`A ${severity} message`)
-    expect(toast?.querySelector('button[aria-label="Dismiss notification"]')).not.toBeNull()
-    // Only a toast with a timeout has the (hidden) progress bar that ends it.
-    expect(toast?.querySelector('.Vue-Toastification__progress-bar') !== null).toBe(times_out)
+    expect(toastState.queued).toEqual([{ text: `A ${severity} message`, color, timeout }])
   })
 
-  it('replaces the toast with the same id', async () => {
+  it('replaces the waiting message with the same id', () => {
     bus.emit('notify', { severity: 'danger', message: text('Apply failed.'), id: 'apply' })
-    await settle()
     bus.emit('notify', { severity: 'success', message: text('Applied.'), id: 'apply' })
-    await settle()
-    expect(toasts()).toHaveLength(1)
-    expect(toasts()[0]?.textContent).toContain('Applied.')
-    expect(toasts()[0]?.querySelector('[role="status"]')).not.toBeNull()
+    expect(toastState.queued).toEqual([{ text: 'Applied.', color: 'success', timeout: 5000 }])
   })
 
-  // A live region is announced when an element or its text is new.
-  it.each([
-    ['with an id', 'apply'],
-    ['without an id', undefined],
-  ])('announces a repeated message %s again, in one toast', async (_, id) => {
-    const failed = { severity: 'danger', message: text('Apply failed.'), id } as const
-    bus.emit('notify', failed)
-    await settle()
-    const first = document.querySelector('[role="alert"]')
-    bus.emit('notify', failed)
-    await settle()
-    expect(toasts()).toHaveLength(1)
-    const second = toasts()[0]?.querySelector('[role="alert"]')
-    expect(second?.textContent).toBe('Apply failed.')
-    expect(second).not.toBe(first)
+  it('keeps messages with different ids apart', () => {
+    bus.emit('notify', { severity: 'success', message: text('Saved.'), id: 'a' })
+    bus.emit('notify', { severity: 'success', message: text('Saved.'), id: 'b' })
+    expect(toastState.queued).toHaveLength(2)
   })
 
-  it('shows a message again that was dismissed', async () => {
-    const failed = { severity: 'danger', message: text('Apply failed.'), id: 'apply' } as const
-    bus.emit('notify', failed)
-    await settle()
-    toasts()[0]?.querySelector('button')?.click()
-    await settle()
-    expect(toasts()).toHaveLength(0)
-    bus.emit('notify', failed)
-    await settle()
-    expect(toasts()).toHaveLength(1)
-  })
-
-  it('shows one toast for the same message sent twice at once', async () => {
+  it('shows one message for the same text sent twice at once', () => {
     bus.emit('notify', { severity: 'success', message: text('Saved.') })
     bus.emit('notify', { severity: 'success', message: text('Saved.') })
+    expect(toastState.queued).toHaveLength(1)
+  })
+
+  it('renders the queued text at the top of the page', async () => {
+    const wrapper = mount(ToastQueue, { attachTo: document.body })
+    bus.emit('notify', { severity: 'info', message: text('Hello there.') })
     await settle()
-    expect(toasts()).toHaveLength(1)
+    expect(document.body.textContent).toContain('Hello there.')
+    wrapper.unmount()
   })
 })

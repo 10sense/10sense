@@ -27,7 +27,6 @@
     "qrcode": "1.5.4",
     "vue": "catalog:",
     "vue-router": "5.0.6",
-    "vue-toastification": "2.0.0-rc.5",
     "vuetify": "4.4.0",
     "zod": "catalog:"
   },

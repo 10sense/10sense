@@ -1,5 +1,4 @@
 import 'vuetify/styles'
-import 'vue-toastification/dist/index.css'
 import '@/css/data-colors.css'
 import '@/css/main.css'
 
@@ -16,7 +15,7 @@ const app = createApp(App)
 app.use(createPinia())
 app.use(router)
 app.use(createVuetify())
-registerToast(app)
+registerToast()
 appUseI18n(app)
 void setLanguage('en')
 app.mount('#app')
