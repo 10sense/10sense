@@ -179,6 +179,12 @@
     "system_status": {
       "dismiss": "Dismiss",
       "dismiss_failed": "Could not dismiss the message.",
+      "levels": {
+        "error": "Error",
+        "notice": "Notice",
+        "ok": "OK",
+        "warning": "Warning"
+      },
       "load_failed": "Could not load the system status.",
       "loading": "Loading…",
       "show": "Show system status",
