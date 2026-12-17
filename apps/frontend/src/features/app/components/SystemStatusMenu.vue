@@ -67,7 +67,7 @@ const level = computed(() => {
       <v-card-title
         :id="titleId"
         tag="h2"
-        class="text-title-small"
+        class="text-title-small mb-0"
       >
         {{ $t('app.system_status.title') }}
       </v-card-title>
