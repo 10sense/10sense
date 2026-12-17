@@ -2,7 +2,6 @@
 import { computed, onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import OutputBlock from '../../components/common/OutputBlock.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
@@ -27,12 +26,6 @@ const summary = computed(() => store.summary.join('\n'))
     :error="list.error"
     :retry="list.load"
   >
-    <template #actions>
-      <RefreshButton
-        :loading="list.loading"
-        @click="list.load()"
-      />
-    </template>
     <SettingsCard
       v-if="store.isLoaded"
       :title="$t('settings.activity.processes.sections.summary')"

@@ -4,9 +4,10 @@
  * pending-changes button and the page's controls, the tabs, and the tab
  * inside, with its drawers. It stays mounted from tab to tab; only the tab
  * changes. The tab's frame component (e.g. `ServicePage`) sees it and leaves
- * the title and tabs to it, sending its buttons here.
+ * the title and tabs to it. The tab's buttons are a view of the tab's route,
+ * `actions` (see `withActions`).
  */
-import { provide, useId, useTemplateRef } from 'vue'
+import { provide, useTemplateRef } from 'vue'
 import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
 import PageActions from '@/features/app/components/PageActions.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
@@ -27,8 +28,7 @@ defineSlots<{
 }>()
 
 const heading = useTemplateRef<HTMLElement>('heading')
-const actionsId = useId()
-provide(pageFrameKey, { actions: `#${actionsId}`, heading: () => heading.value })
+provide(pageFrameKey, { heading: () => heading.value })
 
 // The section stays on screen through a tab that offers nothing to apply.
 offerPendingChanges(props.scope, () => undefined)
@@ -55,8 +55,9 @@ offerPendingChanges(props.scope, () => undefined)
         :label="views"
         :tabs="tabs"
       />
-      <!-- The tab's buttons come here (Teleport). -->
-      <PageActions :id="actionsId" />
+      <PageActions>
+        <RouterView name="actions" />
+      </PageActions>
     </div>
     <RouterView />
     <RouterView name="detail" />

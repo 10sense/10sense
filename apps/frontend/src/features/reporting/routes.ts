@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next'
 import type { RouteComponent, RouteRecordRaw } from 'vue-router'
-import { framePerPage } from '@/features/app/composables/pageFrame'
+import { framePerPage, withActions } from '@/features/app/composables/pageFrame'
 import type { ReportingPageId } from './pages'
 import { reportingPaths } from './paths'
 
@@ -73,10 +73,13 @@ export const reportingRoutes: RouteRecordRaw[] = [
   ]),
 
   pageRoutes(reportingPaths.health, 'health', reportingPaths.healthGraphs, [
-    ...tabRoutes(
-      reportingPaths.healthGraphs,
-      'reporting.health.document_titles.graphs',
-      () => import('./views/HealthGraphsView.vue')
+    ...withActions(
+      () => import('./components/HealthGraphsActions.vue'),
+      tabRoutes(
+        reportingPaths.healthGraphs,
+        'reporting.health.document_titles.graphs',
+        () => import('./views/HealthGraphsView.vue')
+      )
     ),
     ...tabRoutes(
       reportingPaths.healthReports,
@@ -111,10 +114,13 @@ export const reportingRoutes: RouteRecordRaw[] = [
   ]),
 
   pageRoutes(reportingPaths.unbound, 'unbound', reportingPaths.unboundOverview, [
-    ...tabRoutes(
-      reportingPaths.unboundOverview,
-      'reporting.unbound.document_titles.overview',
-      () => import('./views/UnboundOverviewView.vue')
+    ...withActions(
+      () => import('./components/UnboundOverviewActions.vue'),
+      tabRoutes(
+        reportingPaths.unboundOverview,
+        'reporting.unbound.document_titles.overview',
+        () => import('./views/UnboundOverviewView.vue')
+      )
     ),
     ...tabRoutes(
       reportingPaths.unboundDetails,
@@ -135,10 +141,13 @@ export const reportingRoutes: RouteRecordRaw[] = [
       'reporting.netflow.document_titles.capture',
       () => import('./views/NetflowCaptureView.vue')
     ),
-    ...tabRoutes(
-      reportingPaths.netflowCache,
-      'reporting.netflow.document_titles.cache',
-      () => import('./views/NetflowCacheView.vue')
+    ...withActions(
+      () => import('./components/NetflowCacheActions.vue'),
+      tabRoutes(
+        reportingPaths.netflowCache,
+        'reporting.netflow.document_titles.cache',
+        () => import('./views/NetflowCacheView.vue')
+      )
     ),
   ]),
 ]

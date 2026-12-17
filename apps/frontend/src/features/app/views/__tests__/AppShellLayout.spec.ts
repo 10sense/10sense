@@ -474,4 +474,23 @@ describe('pages of tabs as nested routes', { timeout: 20_000 }, () => {
     expect(heading()).not.toBe(frame)
     expect(heading().textContent).not.toBe(title)
   })
+
+  it("shows a tab's buttons next to the tabs, on its drawers and the tabs that share them", async () => {
+    const enable = () => document.querySelector('#wireguard-enabled')
+    await open('/vpn/wireguard/instances')
+    const button = enable()
+    expect(button?.closest('div:has(> nav)')).not.toBeNull()
+
+    await router.push('/vpn/wireguard/instances/create')
+    await flushPromises()
+    expect(enable()).toBe(button)
+
+    await router.push('/vpn/wireguard/peers')
+    await flushPromises()
+    expect(enable()).toBe(button)
+
+    await router.push('/vpn/wireguard/logs')
+    await flushPromises()
+    expect(enable()).toBeNull()
+  })
 })

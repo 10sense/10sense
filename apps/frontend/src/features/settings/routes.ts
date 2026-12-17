@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next'
 import type { RouteComponent, RouteRecordRaw } from 'vue-router'
-import { framePerPage } from '@/features/app/composables/pageFrame'
+import { framePerPage, withActions } from '@/features/app/composables/pageFrame'
 import type { SettingsPageId } from './pages'
 import { settingsPaths } from './paths'
 
@@ -179,13 +179,16 @@ export const settingsRoutes: RouteRecordRaw[] = [
     'high-availability',
     settingsPaths.highAvailabilityStatus,
     [
-      ...tabRoutes({
-        child: true,
-        path: settingsPaths.highAvailabilityStatus,
-        titleKey: 'settings.high_availability.document_titles.status',
-        view: () => import('./views/high-availability/StatusView.vue'),
-        edit: () => import('./components/high-availability/ServiceDetail.vue'),
-      }),
+      ...withActions(
+        () => import('./components/high-availability/StatusActions.vue'),
+        tabRoutes({
+          child: true,
+          path: settingsPaths.highAvailabilityStatus,
+          titleKey: 'settings.high_availability.document_titles.status',
+          view: () => import('./views/high-availability/StatusView.vue'),
+          edit: () => import('./components/high-availability/ServiceDetail.vue'),
+        })
+      ),
       ...tabRoutes({
         child: true,
         path: settingsPaths.highAvailabilityConfiguration,
@@ -220,13 +223,16 @@ export const settingsRoutes: RouteRecordRaw[] = [
   ]),
   // Authentication
   pageRoutes(settingsPaths.authentication, 'authentication', settingsPaths.authenticationServers, [
-    ...tabRoutes({
-      child: true,
-      path: settingsPaths.authenticationServers,
-      titleKey: 'settings.authentication.document_titles.servers',
-      view: () => import('./views/authentication/ServersView.vue'),
-      create: () => import('./components/authentication/ServerCreate.vue'),
-    }),
+    ...withActions(
+      () => import('./components/authentication/ServersActions.vue'),
+      tabRoutes({
+        child: true,
+        path: settingsPaths.authenticationServers,
+        titleKey: 'settings.authentication.document_titles.servers',
+        view: () => import('./views/authentication/ServersView.vue'),
+        create: () => import('./components/authentication/ServerCreate.vue'),
+      })
+    ),
     ...tabRoutes({
       child: true,
       path: settingsPaths.authenticationPolicy,
@@ -326,13 +332,16 @@ export const settingsRoutes: RouteRecordRaw[] = [
       view: () => import('./views/backup/HistoryView.vue'),
       edit: () => import('./components/backup/BackupDetail.vue'),
     }),
-    ...tabRoutes({
-      child: true,
-      path: settingsPaths.backupSnapshots,
-      titleKey: 'settings.backup.document_titles.snapshots',
-      view: () => import('./views/backup/SnapshotsView.vue'),
-      detail: () => import('./components/backup/SnapshotDetail.vue'),
-    }),
+    ...withActions(
+      () => import('./components/backup/SnapshotsActions.vue'),
+      tabRoutes({
+        child: true,
+        path: settingsPaths.backupSnapshots,
+        titleKey: 'settings.backup.document_titles.snapshots',
+        view: () => import('./views/backup/SnapshotsView.vue'),
+        detail: () => import('./components/backup/SnapshotDetail.vue'),
+      })
+    ),
   ]),
   // Scheduled tasks
   ...tabRoutes({
@@ -343,20 +352,26 @@ export const settingsRoutes: RouteRecordRaw[] = [
   }),
   // Activity
   pageRoutes(settingsPaths.activity, 'activity', settingsPaths.activityProcesses, [
-    ...tabRoutes({
-      child: true,
-      path: settingsPaths.activityProcesses,
-      titleKey: 'settings.activity.document_titles.processes',
-      view: () => import('./views/activity/ProcessesView.vue'),
-      edit: () => import('./components/activity/ThreadDetail.vue'),
-    }),
-    ...tabRoutes({
-      child: true,
-      path: settingsPaths.activityStatistics,
-      titleKey: 'settings.activity.document_titles.statistics',
-      view: () => import('./views/activity/StatisticsView.vue'),
-      edit: () => import('./components/activity/MemoryTypeDetail.vue'),
-    }),
+    ...withActions(
+      () => import('./components/activity/ProcessesActions.vue'),
+      tabRoutes({
+        child: true,
+        path: settingsPaths.activityProcesses,
+        titleKey: 'settings.activity.document_titles.processes',
+        view: () => import('./views/activity/ProcessesView.vue'),
+        edit: () => import('./components/activity/ThreadDetail.vue'),
+      })
+    ),
+    ...withActions(
+      () => import('./components/activity/StatisticsActions.vue'),
+      tabRoutes({
+        child: true,
+        path: settingsPaths.activityStatistics,
+        titleKey: 'settings.activity.document_titles.statistics',
+        view: () => import('./views/activity/StatisticsView.vue'),
+        edit: () => import('./components/activity/MemoryTypeDetail.vue'),
+      })
+    ),
   ]),
   // Crash reports
   ...tabRoutes({

@@ -4,7 +4,6 @@ import { useTranslation } from 'i18next-vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
 import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
 import ServiceControls from '@/features/app/components/ServiceControls.vue'
-import PageActions from '@/features/app/components/PageActions.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
 import { pageFrameKey } from '@/features/app/composables/pageFrame'
@@ -16,9 +15,10 @@ import { servicePages, type ServicePageId } from '../pages'
 
 /**
  * The frame of every tab of a service: the page's title with the service's
- * controls, its tabs and actions, the pending-changes bar, and why the tab
- * could not load. Under a `PageFrame` (the page's parent route), only the
- * tab's own: its actions, sent to the frame, and why it could not load.
+ * controls, its tabs, the pending-changes bar, and why the tab could not
+ * load. Under a `PageFrame` (the page's parent route), only why the tab could
+ * not load: the title and tabs are the frame's, the buttons a view of the
+ * route (`withActions`).
  */
 const props = defineProps<{
   page: ServicePageId
@@ -32,8 +32,6 @@ const props = defineProps<{
 }>()
 defineSlots<{
   default(): unknown
-  /** Buttons, next to the tabs. */
-  actions?(): unknown
 }>()
 
 const { t } = useTranslation()
@@ -59,14 +57,6 @@ offerPendingChanges(`services:${props.page}`, () => props.apply)
 
 <template>
   <div>
-    <!-- In the frame: the title and tabs are its; the buttons go next to its tabs. -->
-    <Teleport
-      v-if="frame && $slots.actions"
-      defer
-      :to="frame.actions"
-    >
-      <slot name="actions" />
-    </Teleport>
     <template v-if="!frame">
       <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
         <h1
@@ -90,9 +80,6 @@ offerPendingChanges(`services:${props.page}`, () => props.apply)
           :label="$t(servicePages[page].viewsKey)"
           :tabs="tabs"
         />
-        <PageActions v-if="$slots.actions">
-          <slot name="actions" />
-        </PageActions>
       </div>
     </template>
     <div role="alert">

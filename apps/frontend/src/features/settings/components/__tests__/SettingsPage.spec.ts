@@ -169,13 +169,6 @@ describe('SettingsPage frame', () => {
     const wrapper = mountTemplate(`<SettingsPage page="logging">Rows</SettingsPage>`)
     expect(wrapper.find('form, button, .v-alert').exists()).toBe(false)
   })
-
-  it('shows the page actions next to the tabs', () => {
-    mountTemplate(
-      `<SettingsPage page="logging"><template #actions><ConfirmingButton>Refresh</ConfirmingButton></template></SettingsPage>`
-    )
-    expect(button('Refresh')!.closest('div:has(> nav)')).not.toBeNull()
-  })
 })
 
 describe('SettingsPage list and apply', () => {

@@ -1,14 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import activityFixture from '@/tests/fixtures/settings/diagnostics-activity-get_activity.json'
 import { getJson } from '@/lib/api'
 import ProcessesView from '../ProcessesView.vue'
+import ProcessesActions from '../../../components/activity/ProcessesActions.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
 enableAutoUnmount(afterEach)
+
+/** The tab with its buttons, which its page's frame shows next to the tabs. */
+const Tab = defineComponent({ render: () => [h(ProcessesActions), h(ProcessesView)] })
 
 async function mountView() {
   const router = createRouter({
@@ -16,7 +21,7 @@ async function mountView() {
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
   })
   await router.push('/settings/activity/processes')
-  const wrapper = mount(ProcessesView, {
+  const wrapper = mount(Tab, {
     attachTo: document.body,
     global: { plugins: [router] },
   })

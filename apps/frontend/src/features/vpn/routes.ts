@@ -5,7 +5,7 @@ import type {
   RouteRecordMultipleViews,
   RouteRecordRaw,
 } from 'vue-router'
-import { framePerPage } from '@/features/app/composables/pageFrame'
+import { framePerPage, withActions } from '@/features/app/composables/pageFrame'
 import { mockSectionNav } from '@/features/mock/routes'
 import type { VpnPageId } from './pages'
 import { vpnPaths, type ConnectionPart } from './paths'
@@ -94,6 +94,7 @@ function tabRoutes(
 const wireguard = {
   instance: () => import('./wireguard/components/InstanceDetail.vue'),
   peer: () => import('./wireguard/components/PeerDetail.vue'),
+  actions: () => import('./wireguard/components/WireguardActions.vue'),
 }
 
 const openvpn = {
@@ -117,6 +118,7 @@ const ipsec = {
   preSharedKey: () => import('./ipsec/components/PreSharedKeyDetail.vue'),
   keyPair: () => import('./ipsec/components/KeyPairDetail.vue'),
   vti: () => import('./ipsec/components/VtiDetail.vue'),
+  actions: () => import('./ipsec/components/IpsecActions.vue'),
 }
 
 /**
@@ -228,21 +230,31 @@ export const vpnRoutes: RouteRecordRaw[] = [
   ]),
 
   pageRoutes(vpnPaths.wireguard, 'wireguard', vpnPaths.wireguardInstances, [
-    ...tabRoutes(
-      vpnPaths.wireguardInstances,
-      'vpn.wireguard.document_titles.instances',
-      () => import('./wireguard/views/InstancesView.vue'),
-      { edit: wireguard.instance, create: wireguard.instance },
-      { peers: { edit: wireguard.peer, props: { closeTo: vpnPaths.wireguardInstances } } },
-      child
+    ...withActions(
+      wireguard.actions,
+      tabRoutes(
+        vpnPaths.wireguardInstances,
+        'vpn.wireguard.document_titles.instances',
+        () => import('./wireguard/views/InstancesView.vue'),
+        { edit: wireguard.instance, create: wireguard.instance },
+        { peers: { edit: wireguard.peer, props: { closeTo: vpnPaths.wireguardInstances } } },
+        child
+      )
     ),
-    ...tabRoutes(
-      vpnPaths.wireguardPeers,
-      'vpn.wireguard.document_titles.peers',
-      () => import('./wireguard/views/PeersView.vue'),
-      { edit: wireguard.peer, create: wireguard.peer, props: { closeTo: vpnPaths.wireguardPeers } },
-      {},
-      child
+    ...withActions(
+      wireguard.actions,
+      tabRoutes(
+        vpnPaths.wireguardPeers,
+        'vpn.wireguard.document_titles.peers',
+        () => import('./wireguard/views/PeersView.vue'),
+        {
+          edit: wireguard.peer,
+          create: wireguard.peer,
+          props: { closeTo: vpnPaths.wireguardPeers },
+        },
+        {},
+        child
+      )
     ),
     ...tabRoutes(
       vpnPaths.wireguardLogs,
@@ -290,46 +302,64 @@ export const vpnRoutes: RouteRecordRaw[] = [
   ]),
 
   pageRoutes(vpnPaths.ipsec, 'ipsec', vpnPaths.ipsecConnections, [
-    ...tabRoutes(
-      vpnPaths.ipsecConnections,
-      'vpn.ipsec.document_titles.connections',
-      () => import('./ipsec/views/ConnectionsView.vue'),
-      { edit: ipsec.connection, create: ipsec.connection },
-      {},
-      child
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecConnections,
+        'vpn.ipsec.document_titles.connections',
+        () => import('./ipsec/views/ConnectionsView.vue'),
+        { edit: ipsec.connection, create: ipsec.connection },
+        {},
+        child
+      )
     ),
-    ...connectionPartRoutes(() => import('./ipsec/views/ConnectionsView.vue'), child),
-    ...tabRoutes(
-      vpnPaths.ipsecPools,
-      'vpn.ipsec.document_titles.pools',
-      () => import('./ipsec/views/PoolsView.vue'),
-      { edit: ipsec.pool, create: ipsec.pool },
-      {},
-      child
+    ...withActions(
+      ipsec.actions,
+      connectionPartRoutes(() => import('./ipsec/views/ConnectionsView.vue'), child)
     ),
-    ...tabRoutes(
-      vpnPaths.ipsecPsks,
-      'vpn.ipsec.document_titles.psks',
-      () => import('./ipsec/views/PreSharedKeysView.vue'),
-      { edit: ipsec.preSharedKey, create: ipsec.preSharedKey },
-      {},
-      child
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecPools,
+        'vpn.ipsec.document_titles.pools',
+        () => import('./ipsec/views/PoolsView.vue'),
+        { edit: ipsec.pool, create: ipsec.pool },
+        {},
+        child
+      )
     ),
-    ...tabRoutes(
-      vpnPaths.ipsecKeyPairs,
-      'vpn.ipsec.document_titles.key_pairs',
-      () => import('./ipsec/views/KeyPairsView.vue'),
-      { edit: ipsec.keyPair, create: ipsec.keyPair },
-      {},
-      child
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecPsks,
+        'vpn.ipsec.document_titles.psks',
+        () => import('./ipsec/views/PreSharedKeysView.vue'),
+        { edit: ipsec.preSharedKey, create: ipsec.preSharedKey },
+        {},
+        child
+      )
     ),
-    ...tabRoutes(
-      vpnPaths.ipsecVtis,
-      'vpn.ipsec.document_titles.vtis',
-      () => import('./ipsec/views/VtisView.vue'),
-      { edit: ipsec.vti, create: ipsec.vti },
-      {},
-      child
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecKeyPairs,
+        'vpn.ipsec.document_titles.key_pairs',
+        () => import('./ipsec/views/KeyPairsView.vue'),
+        { edit: ipsec.keyPair, create: ipsec.keyPair },
+        {},
+        child
+      )
+    ),
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecVtis,
+        'vpn.ipsec.document_titles.vtis',
+        () => import('./ipsec/views/VtisView.vue'),
+        { edit: ipsec.vti, create: ipsec.vti },
+        {},
+        child
+      )
     ),
     ...tabRoutes(
       vpnPaths.ipsecLogs,

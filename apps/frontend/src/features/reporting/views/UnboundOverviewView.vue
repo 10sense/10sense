@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
-import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import BarChart from '@/features/app/components/charts/BarChart.vue'
 import TimeChart from '@/features/app/components/charts/TimeChart.vue'
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format'
@@ -11,44 +11,24 @@ import ShowCount from '../components/ShowCount.vue'
 import StatCards from '../components/StatCards.vue'
 import UnboundChartControls from '../components/UnboundChartControls.vue'
 import UnboundGate from '../components/UnboundGate.vue'
-import {
-  useUnboundOverviewStore,
-  type DomainCount,
-  type UnboundSpan,
-} from '../stores/unboundOverview'
+import { useUnboundOverviewStore, type DomainCount } from '../stores/unboundOverview'
 
 const store = useUnboundOverviewStore()
 const { t } = useTranslation()
 
-const querySpan = ref<string>('24')
+const { querySpan, clientSpan, domains, isOn } = storeToRefs(store)
 const queryLog = ref(false)
-const clientSpan = ref<string>('24')
 const clientLog = ref(false)
-const domains = ref('10')
 
-const isOn = computed(() => store.enabled.data === true)
 /** Unknown yet whether there is anything: the cards show placeholders. */
 const isPending = computed(() => store.enabled.data == null && !store.enabled.error)
-const loadQueries = async () => {
-  if (isOn.value) await store.queries.load(querySpan.value as UnboundSpan)
-}
-const loadClients = async () => {
-  if (isOn.value) await store.clients.load(clientSpan.value as UnboundSpan)
-}
-const loadTotals = async () => {
-  if (isOn.value) await store.totals.load(domains.value)
-}
-watch([isOn, querySpan], loadQueries, { immediate: true })
-watch([isOn, clientSpan], loadClients, { immediate: true })
-watch([isOn, domains], loadTotals, { immediate: true })
-const load = () => Promise.all([loadQueries(), loadClients(), loadTotals()])
+watch([isOn, querySpan], store.loadQueries, { immediate: true })
+watch([isOn, clientSpan], store.loadClients, { immediate: true })
+watch([isOn, domains], store.loadTotals, { immediate: true })
 const retry = async () => {
   await store.enabled.load()
-  await load()
+  await store.loadOverview()
 }
-const isLoading = computed(
-  () => store.queries.loading || store.clients.loading || store.totals.loading
-)
 
 const stats = computed(() => {
   const totals = store.totals.data
@@ -124,15 +104,6 @@ const bars = (counts: DomainCount[] = []) =>
     :error="store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error"
     :retry="retry"
   >
-    <template
-      v-if="isOn"
-      #actions
-    >
-      <RefreshButton
-        :loading="isLoading"
-        @click="load"
-      />
-    </template>
     <UnboundGate>
       <StatCards
         :stats="stats"

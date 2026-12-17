@@ -7,7 +7,6 @@ import RowCard from '@/features/app/components/table/RowCard.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
-import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
@@ -47,13 +46,6 @@ const card = useRowCard(
     :retry="list.load"
     :apply="service.apply"
   >
-    <template #actions>
-      <EnableSwitch
-        id="wireguard-enabled"
-        :slice="service.enabled"
-        :label="$t('vpn.service.enable_wireguard')"
-      />
-    </template>
 
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.wireguard_peer.empty') }}</template>

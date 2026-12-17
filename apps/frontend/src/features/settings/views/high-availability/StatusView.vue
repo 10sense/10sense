@@ -3,7 +3,6 @@ import { computed, onMounted } from 'vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import InfoList from '../../components/common/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -28,8 +27,6 @@ const detailPath = ({ key }: Service) =>
 
 const isConnected = computed(() => store.connection === 'connected')
 const hasServices = computed(() => store.services.rows.length > 0)
-/** The restart of nothing would, upstream, restart a service without a name. */
-const canRestartAll = computed(() => isConnected.value && hasServices.value && !store.act.busy)
 /** Only an answer says so: the versions came, and the services request did not fail. */
 const isEmpty = computed(
   () =>
@@ -40,10 +37,6 @@ const isEmpty = computed(
     store.loadError === null &&
     !hasServices.value
 )
-
-function restartAll() {
-  void store.act.run({ action: 'restart_all' })
-}
 </script>
 
 <template>
@@ -52,21 +45,6 @@ function restartAll() {
     :error="loadState.error"
     :retry="loadState.load"
   >
-    <template #actions>
-      <ConfirmingButton
-        color="primary"
-        variant="outlined"
-        size="small"
-        :title="$t('settings.high_availability.status.actions.restart_all.title')"
-        :message="$t('settings.high_availability.status.actions.restart_all.message')"
-        :confirm-label="$t('settings.high_availability.status.actions.restart_all.proceed')"
-        :loading="store.act.running === 'restart_all'"
-        :disabled="!canRestartAll"
-        @confirm="restartAll"
-      >
-        {{ $t('settings.high_availability.status.actions.restart_all.label') }}
-      </ConfirmingButton>
-    </template>
 
     <!-- Always mounted, for its live region. -->
     <StateNotice
