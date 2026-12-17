@@ -27,6 +27,19 @@ const loaded = ref(false)
 const canTest = computed(
   () => loaded.value && list.rows.some((row) => row.enabled) && !apply.pending
 )
+/**
+ * "Update now" runs the apply, as the pending-changes button does: it shows
+ * its own progress only, and waits while that button's apply runs.
+ */
+const updating = ref(false)
+async function update() {
+  updating.value = true
+  try {
+    await apply.apply()
+  } finally {
+    updating.value = false
+  }
+}
 onMounted(async () => {
   await list.load()
   loaded.value = list.error === null
@@ -85,10 +98,10 @@ onMounted(async () => {
             color="primary"
             variant="outlined"
             :disabled="apply.applying"
-            @click="apply.apply()"
+            @click="update"
           >
             <v-spinner
-              v-if="apply.applying"
+              v-if="updating"
               class="me-2"
             />
             <v-icon
