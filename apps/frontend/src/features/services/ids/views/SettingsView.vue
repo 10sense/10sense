@@ -19,7 +19,7 @@ import { useIdsSettingsStore } from '../stores/settings'
  * applies them, with whatever rule changes were pending, as upstream's Apply.
  */
 const { form } = useIdsSettingsStore()
-const { apply, control } = useIdsServiceStore()
+const { apply } = useIdsServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -47,7 +47,6 @@ const fieldLabel = (field: string) =>
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="form.loadError"
     :retry="form.load"
     :apply="apply"

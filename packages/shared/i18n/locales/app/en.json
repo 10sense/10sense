@@ -107,9 +107,10 @@
       "show": "Show {panel}"
     },
     "pending": {
+      "applied": "Changes successfully applied.",
       "apply": "Apply changes",
-      "hint": "Saved, not applied.",
-      "title": "Pending changes."
+      "done": "Applied",
+      "title": "Pending changes"
     },
     "placeholder": {
       "unavailable": "Not available yet."
@@ -562,9 +563,9 @@
         }
       },
       "notify": {
-        "created": "Assigned {name}. Apply the changes to use it.",
-        "removed": "Removed the interface {name}. Apply the changes to take it down.",
-        "saved": "Saved the interface {name}. Apply the changes to use them."
+        "created": "Assigned {name}.",
+        "removed": "Removed the interface {name}.",
+        "saved": "Saved the interface {name}."
       },
       "remove": {
         "label": "Remove interface",
@@ -675,9 +676,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove bridge",
@@ -750,9 +751,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove LAGG",
@@ -787,9 +788,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove loopback",
@@ -831,9 +832,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove TAP device",
@@ -890,9 +891,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove VLAN",
@@ -1009,9 +1010,9 @@
         }
       },
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to remove it from the ARP or NDP table.",
-        "saved": "Saved {name}. Apply the changes to use them."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove neighbor",
@@ -1175,9 +1176,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove GIF tunnel",
@@ -1234,9 +1235,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove GRE tunnel",
@@ -1306,9 +1307,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to create the device.",
-          "removed": "Removed {name}. Apply the changes to remove the device.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove VXLAN",
@@ -1410,9 +1411,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to configure it.",
-          "removed": "Removed {name}. Apply the changes to remove the address.",
-          "saved": "Saved {name}. Apply the changes to use them."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove virtual IP",
@@ -2573,7 +2574,7 @@
         "hint": "Enter a name and choose a zip file.",
         "notify": {
           "removed": "Removed {name}.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove template",
@@ -2813,9 +2814,9 @@
         },
         "no_auth": "None",
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove zone",
@@ -2863,9 +2864,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove destination",
@@ -2929,9 +2930,9 @@
           }
         },
         "notify": {
-          "created": "Added the relay on {name}. Apply the changes to use it.",
-          "removed": "Removed the relay on {name}. Apply the changes to stop using it.",
-          "saved": "Saved the relay on {name}. Apply the changes to use it."
+          "created": "Added the relay on {name}.",
+          "removed": "Removed the relay on {name}.",
+          "saved": "Saved the relay on {name}."
         },
         "remove": {
           "label": "Remove relay",
@@ -3003,9 +3004,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove boot option",
@@ -3074,9 +3075,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove domain",
@@ -3179,10 +3180,10 @@
           "row_error": "Row {row}: {message}"
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "imported": "{inserted, plural, one {Added # host} other {Added # hosts}} and updated {updated, number}. Apply the changes to use them.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "imported": "{inserted, plural, one {Added # host} other {Added # hosts}} and updated {updated, number}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove host",
@@ -3280,9 +3281,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove option",
@@ -3394,9 +3395,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove range",
@@ -3604,9 +3605,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove tag",
@@ -4281,9 +4282,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove option",
@@ -4327,9 +4328,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove peer",
@@ -4446,10 +4447,10 @@
             "row_error": "Row {row}: {message}"
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "imported": "{inserted, plural, one {Added # reservation} other {Added # reservations}} and updated {updated, number}. Apply the changes to use them.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "imported": "{inserted, plural, one {Added # reservation} other {Added # reservations}} and updated {updated, number}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove reservation",
@@ -4747,9 +4748,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove subnet",
@@ -4898,9 +4899,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove option",
@@ -4952,9 +4953,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove PD pool",
@@ -4994,9 +4995,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove peer",
@@ -5070,10 +5071,10 @@
             "row_error": "Row {row}: {message}"
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "imported": "{inserted, plural, one {Added # reservation} other {Added # reservations}} and updated {updated, number}. Apply the changes to use them.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "imported": "{inserted, plural, one {Added # reservation} other {Added # reservations}} and updated {updated, number}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove reservation",
@@ -5305,9 +5306,9 @@
             }
           },
           "notify": {
-            "created": "Added {name}. Apply the changes to use it.",
-            "removed": "Removed {name}. Apply the changes to stop using it.",
-            "saved": "Saved {name}. Apply the changes to use it."
+            "created": "Added {name}.",
+            "removed": "Removed {name}.",
+            "saved": "Saved {name}."
           },
           "remove": {
             "label": "Remove subnet",
@@ -5389,9 +5390,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove alert",
@@ -5507,9 +5508,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove service",
@@ -5680,9 +5681,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove test",
@@ -5823,9 +5824,9 @@
           }
         },
         "notify": {
-          "created": "Added router advertisements on {name}. Apply the changes to send them.",
-          "removed": "Removed router advertisements on {name}. Apply the changes to stop sending them.",
-          "saved": "Saved router advertisements on {name}. Apply the changes to use them."
+          "created": "Added router advertisements on {name}.",
+          "removed": "Removed router advertisements on {name}.",
+          "saved": "Saved router advertisements on {name}."
         },
         "remove": {
           "label": "Remove interface",
@@ -5891,7 +5892,7 @@
               "label": "Default Action"
             }
           },
-          "saved": "Saved the default action. Apply the changes to use it.",
+          "saved": "Saved the default action.",
           "title": "Default action"
         },
         "empty": "There are no access lists yet.",
@@ -5925,9 +5926,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove access list",
@@ -5967,9 +5968,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove alias",
@@ -6044,9 +6045,9 @@
           }
         },
         "notify": {
-          "created": "Added {name}. Apply the changes to update the blocklists.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to update the blocklists."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove blocklist",
@@ -6092,7 +6093,7 @@
             "rejected": "The firewall did not save the forwarding settings.",
             "save": "Could not save the forwarding settings."
           },
-          "saved": "Saved the forwarding settings. Apply the changes to use them."
+          "saved": "Saved the forwarding settings."
         }
       },
       "gate": {
@@ -6176,10 +6177,10 @@
         "mx_value": "{host} (priority {priority})",
         "notice": "Entries in this section override individual results from the forwarders. Use these for changing DNS results or for adding custom DNS records. Keep in mind that all resource record types (i.e. A, AAAA, MX, etc. records) of a specified host below are being overwritten.",
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "imported": "{inserted, plural, one {Added # host override} other {Added # host overrides}} and updated {updated, number}. Apply the changes to use them.",
-          "removed": "Removed {name} and its aliases. Apply the changes to stop using them.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "imported": "{inserted, plural, one {Added # host override} other {Added # host overrides}} and updated {updated, number}.",
+          "removed": "Removed {name} and its aliases.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove host override",
@@ -6246,9 +6247,9 @@
         },
         "notice": "When a DNS over TLS and a plain forwarder both cover all domains, the DNS over TLS one is used.",
         "notify": {
-          "created": "Added {name}. Apply the changes to use it.",
-          "removed": "Removed {name}. Apply the changes to stop using it.",
-          "saved": "Saved {name}. Apply the changes to use it."
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
         },
         "remove": {
           "label": "Remove forwarder",
@@ -9502,9 +9503,9 @@
       },
       "new": "New child",
       "notify": {
-        "created": "Added the child. Apply the changes to use it.",
-        "removed": "Removed the child. Apply the changes to stop using it.",
-        "saved": "Saved the child. Apply the changes to use it."
+        "created": "Added the child.",
+        "removed": "Removed the child.",
+        "saved": "Saved the child."
       },
       "part_title": "Children",
       "remove": {
@@ -9617,9 +9618,9 @@
       },
       "new": "New connection",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "parts": {
         "save_first": "Save the connection to add authentication and children."
@@ -9668,9 +9669,9 @@
       },
       "new": "New key pair",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove key pair",
@@ -9732,9 +9733,9 @@
       },
       "new": "New local authentication",
       "notify": {
-        "created": "Added the local authentication. Apply the changes to use it.",
-        "removed": "Removed the local authentication. Apply the changes to stop using it.",
-        "saved": "Saved the local authentication. Apply the changes to use it."
+        "created": "Added the local authentication.",
+        "removed": "Removed the local authentication.",
+        "saved": "Saved the local authentication."
       },
       "part_title": "Local Authentication",
       "remove": {
@@ -9778,9 +9779,9 @@
       },
       "new": "New pool",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove pool",
@@ -9827,9 +9828,9 @@
       },
       "new": "New pre-shared key",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove pre-shared key",
@@ -9899,9 +9900,9 @@
       },
       "new": "New remote authentication",
       "notify": {
-        "created": "Added the remote authentication. Apply the changes to use it.",
-        "removed": "Removed the remote authentication. Apply the changes to stop using it.",
-        "saved": "Saved the remote authentication. Apply the changes to use it."
+        "created": "Added the remote authentication.",
+        "removed": "Removed the remote authentication.",
+        "saved": "Saved the remote authentication."
       },
       "part_title": "Remote Authentication",
       "remove": {
@@ -9970,9 +9971,9 @@
       },
       "new": "New virtual interface",
       "notify": {
-        "created": "Added the virtual interface. Apply the changes to use it.",
-        "removed": "Removed the virtual interface. Apply the changes to stop using it.",
-        "saved": "Saved the virtual interface. Apply the changes to use it."
+        "created": "Added the virtual interface.",
+        "removed": "Removed the virtual interface.",
+        "saved": "Saved the virtual interface."
       },
       "remove": {
         "label": "Remove virtual interface",
@@ -10267,9 +10268,9 @@
       },
       "new": "New instance",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove instance",
@@ -10375,9 +10376,9 @@
       },
       "new": "New client override",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove client override",
@@ -10421,9 +10422,9 @@
       },
       "new": "New static key",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove static key",
@@ -10757,9 +10758,9 @@
       "new": "New instance",
       "no_peers": "No peers",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove instance",
@@ -10824,9 +10825,9 @@
       },
       "new": "New peer",
       "notify": {
-        "created": "Added {name}. Apply the changes to use it.",
-        "removed": "Removed {name}. Apply the changes to stop using it.",
-        "saved": "Saved {name}. Apply the changes to use it."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
         "label": "Remove peer",

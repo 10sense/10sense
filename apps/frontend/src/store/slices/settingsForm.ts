@@ -4,7 +4,7 @@ import type { ParseKeys } from 'i18next'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
-import { bus } from '@/lib/bus'
+import { notifyPending } from '@/lib/pendingNotice'
 import { applySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { FieldMessages } from './editor'
@@ -123,7 +123,8 @@ export function settingsFormSlice<Form extends object, Options = null>(
 
   async function applySaved() {
     if (!applier) {
-      bus.emit('notify', { severity: 'success', message: msg(options.saved), id })
+      // In the pending-changes sheet when the save left changes to apply.
+      notifyPending({ severity: 'success', message: msg(options.saved), id })
       return
     }
     await applier.apply()

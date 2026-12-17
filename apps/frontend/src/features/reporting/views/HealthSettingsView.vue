@@ -17,7 +17,6 @@ onMounted(() => void store.settings.load())
 
 <template>
   <ReportingPage
-    page="health"
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >

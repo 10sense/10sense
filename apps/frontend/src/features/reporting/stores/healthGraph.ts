@@ -1,9 +1,11 @@
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
 import { actionSlice, dataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { HealthReportSchema } from '@shared/zod/reporting/health.dto'
+import { useHealthReportsStore } from './healthReports'
 
 export interface HealthSeries {
   name: string
@@ -79,8 +81,49 @@ export function healthCharts(response: unknown): HealthChart[] {
     })
 }
 
-/** What a report holds (SystemhealthController, `get_system_health`). */
+/** The most asked for categories first; the others follow. */
+const categoryOrder = ['system', 'traffic', 'packets', 'quality']
+const rank = (category: string) =>
+  categoryOrder.includes(category) ? categoryOrder.indexOf(category) : 99
+
+/**
+ * What a report holds (SystemhealthController, `get_system_health`), and the
+ * report shown: the graphs tab picks it, its Export button exports it.
+ */
 export const useHealthGraphStore = defineStore('reporting/health/graph', () => {
+  const reports = useHealthReportsStore()
+
+  /** The categories with a report. */
+  const categories = computed(() =>
+    reports.categories
+      .filter((id) => reports.subjects[id]?.length)
+      .sort((a, b) => rank(a) - rank(b))
+  )
+  const pickedCategory = ref('')
+  /** The category picked, or else the first; '' while there is none. */
+  const category = computed({
+    get: () =>
+      categories.value.includes(pickedCategory.value)
+        ? pickedCategory.value
+        : (categories.value[0] ?? ''),
+    set: (value: string) => (pickedCategory.value = value),
+  })
+
+  /** The reports of the category. */
+  const subjects = computed(() => reports.subjects[category.value] ?? [])
+  const pickedSubject = ref('')
+  /** The subject picked, or else the first; '' while there is none. */
+  const subject = computed({
+    get: () =>
+      subjects.value.some(({ id }) => id === pickedSubject.value)
+        ? pickedSubject.value
+        : (subjects.value[0]?.id ?? ''),
+    set: (value: string) => (pickedSubject.value = value),
+  })
+
+  /** The level of detail: '0' (a minute) to '3' (a day). */
+  const detail = ref('0')
+
   const graph = dataSlice<HealthGraph, [category: string, subject: string, detail: string]>({
     loadFailed: msg('reporting.health.errors.load_graph'),
     async fetch(category, subject, detail) {
@@ -128,5 +171,5 @@ export const useHealthGraphStore = defineStore('reporting/health/graph', () => {
     },
   })
 
-  return { graph, updated, exportCsv }
+  return { categories, category, subjects, subject, detail, graph, updated, exportCsv }
 })

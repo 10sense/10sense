@@ -24,7 +24,7 @@ import { useDnsmasqServiceStore } from '../stores/service'
  */
 const store = useDnsmasqHostsStore()
 const { list } = store
-const { apply, control } = useDnsmasqServiceStore()
+const { apply } = useDnsmasqServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -65,7 +65,6 @@ const table = useColumns(columns)
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

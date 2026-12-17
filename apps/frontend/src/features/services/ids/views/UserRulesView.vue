@@ -13,14 +13,13 @@ import { useIdsUserRulesStore } from '../stores/userRules'
 
 /** Rules of one's own, by SSL fingerprint and addresses. */
 const { list, toggle } = useIdsUserRulesStore()
-const { apply, control } = useIdsServiceStore()
+const { apply } = useIdsServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

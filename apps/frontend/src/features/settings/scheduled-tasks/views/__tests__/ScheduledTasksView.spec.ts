@@ -6,6 +6,7 @@ import { postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import { useJobsStore } from '../../stores/jobs'
 import ScheduledTasksView from '../ScheduledTasksView.vue'
+import SettingsFrame from '../../../components/SettingsFrame.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -23,10 +24,12 @@ async function mountView() {
   setActivePinia(pinia)
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+    routes: [{ path: '/:p(.*)*', component: ScheduledTasksView }],
   })
   await router.push(path)
-  const wrapper = mount(ScheduledTasksView, {
+  // The view in its page's frame, which has the pending-changes button.
+  const wrapper = mount(SettingsFrame, {
+    props: { page: 'scheduled-tasks' },
     attachTo: document.body,
     global: { plugins: [pinia, router] },
   })
@@ -72,23 +75,26 @@ describe('ScheduledTasksView', () => {
   })
 
   it('offers to apply pending changes, until they are applied', async () => {
-    const { wrapper, apply } = await mountView()
-    const button = () => wrapper.findAll('button').find((b) => b.text() === 'Apply changes')
+    const { apply } = await mountView()
+    const buttonOf = (label: string) =>
+      [...document.body.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
+    const button = () => buttonOf('Apply changes')
     expect(button()).toBeUndefined()
     apply.mark()
     await flushPromises()
 
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
-    await button()!.trigger('click')
+    button()!.click()
     await flushPromises()
-    expect(wrapper.get('.v-alert.text-error').text()).not.toBe('')
-    expect(button()).toBeDefined()
+    // Red, with the reason for screen readers; the menu shows it too.
+    expect(button()!.classList).toContain('bg-error')
+    expect(document.body.querySelector('[role=status]')!.textContent).not.toBe('')
 
-    await button()!.trigger('click')
+    button()!.click()
     await flushPromises()
     expect(vi.mocked(postJson).mock.calls).toEqual(Array(2).fill(['/cron/service/reconfigure']))
     expect(button()).toBeUndefined()
-    expect(wrapper.find('.v-alert.text-error').exists()).toBe(false)
+    expect(buttonOf('Applied')!.classList).toContain('bg-success')
   })
 
   it('says that there are no jobs', async () => {

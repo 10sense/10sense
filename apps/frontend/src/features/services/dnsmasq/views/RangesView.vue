@@ -17,7 +17,7 @@ import { useDnsmasqRangesStore } from '../stores/ranges'
 
 /** The DHCP ranges, filtered by tag or interface. */
 const { list } = useDnsmasqRangesStore()
-const { apply, control } = useDnsmasqServiceStore()
+const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 
 const tags = ref<string[]>([])
@@ -35,7 +35,6 @@ useNetworkInterfaceColors(
 <template>
   <ServicePage
     page="dnsmasq"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
 import type { EnableSwitchSlice } from '../serviceSlices'
@@ -12,7 +13,13 @@ const props = defineProps<{
 }>()
 
 const { render } = useMessage()
-onMounted(() => void props.slice.state.load())
+
+// Read on every tab it is shown on: it stays mounted from tab to tab (the page's
+// actions), and the switch may have changed elsewhere. A tab's drawers share
+// its view, so opening one reads nothing.
+const route = useRoute()
+const tab = computed(() => route.matched.at(-1)?.components?.default)
+watch(tab, () => void props.slice.state.load(), { immediate: true })
 </script>
 
 <template>

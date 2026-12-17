@@ -24,7 +24,7 @@ import { useIdsServiceStore } from '../stores/service'
  */
 const rules = useIdsRulesStore()
 const { list, metadata, toggle, setMany } = rules
-const { apply, control } = useIdsServiceStore()
+const { apply } = useIdsServiceStore()
 const { t } = useTranslation()
 onMounted(() => void metadata.load())
 
@@ -102,7 +102,6 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="list.error"
     :retry="list.reload"
     :apply="apply"

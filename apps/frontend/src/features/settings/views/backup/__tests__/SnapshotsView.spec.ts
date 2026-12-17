@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -6,6 +7,7 @@ import searchFixture from '@/tests/fixtures/settings/core-snapshots-search.json'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { useSnapshotsStore } from '../../../stores/backup/snapshots'
 import SnapshotsView from '../SnapshotsView.vue'
+import SnapshotsActions from '../../../components/backup/SnapshotsActions.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -14,6 +16,9 @@ enableAutoUnmount(afterEach)
 const active = searchFixture.rows[0]!
 const other = { ...active, uuid: 'u2', name: 'before-upgrade', active: '-', size: '310M' }
 const notice = 'Snapshots need a ZFS file system. This firewall does not use one.'
+
+/** The tab with its buttons, which its page's frame shows next to the tabs. */
+const Tab = defineComponent({ render: () => [h(SnapshotsActions), h(SnapshotsView)] })
 
 async function mountView(path = '/settings/backup/snapshots') {
   const router = createRouter({
@@ -24,7 +29,7 @@ async function mountView(path = '/settings/backup/snapshots') {
     ],
   })
   await router.push(path)
-  const wrapper = mount(SnapshotsView, {
+  const wrapper = mount(Tab, {
     attachTo: document.body,
     global: { plugins: [router] },
   })

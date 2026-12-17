@@ -1,82 +1,47 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
-import { useTranslation } from 'i18next-vue'
+import { inject } from 'vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
-import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
-import PageActions from '@/features/app/components/PageActions.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
+import { pageFrameKey } from '@/features/app/composables/pageFrame'
+import { offerPendingChanges, type PendingApply } from '@/features/app/composables/pendingChanges'
 import { useMessage } from '@/lib/useMessage'
-import type { ApplySlice } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
-import { vpnPages, type VpnPageId } from '../pages'
+import type { VpnPageId } from '../pages'
 
 /**
- * The frame of every VPN tab: the page's title, its tabs and actions, the
- * protocol's pending-changes bar, and why the tab could not load.
+ * A VPN tab, under its page's `PageFrame` (the parent route), which has the
+ * title and tabs; the buttons are a view of the route (`withActions`). Shows why
+ * the tab could not load, and offers the protocol's pending changes.
  */
 const props = defineProps<{
   page: VpnPageId
   error?: Message[] | null
   /** Loads again what failed. */
   retry?: () => Promise<unknown>
-  /** Shows the protocol's pending-changes bar. */
-  apply?: Pick<ApplySlice, 'pending' | 'applying' | 'error' | 'apply'>
+  /** The protocol's pending changes. */
+  apply?: PendingApply
 }>()
 defineSlots<{
   default(): unknown
-  /** Page-wide controls, next to the tabs. */
-  actions?(): unknown
 }>()
 
-const { t } = useTranslation()
 const { render } = useMessage()
 
-const tabs = computed(() =>
-  vpnPages[props.page].tabs.map(({ labelKey, to }) => ({ label: t(labelKey), to }))
-)
-const heading = useTemplateRef<HTMLElement>('heading')
+const frame = inject(pageFrameKey, null)
 function onRetry() {
   // The Retry button goes with the error.
   void keepFocus(
     async () => void (await props.retry?.()),
-    () => heading.value
+    () => frame?.heading()
   )
 }
-function onApply() {
-  // The bar disables its button while applying, and goes when that succeeds.
-  void keepFocus(
-    async () => props.apply?.apply(),
-    () => heading.value
-  )
-}
+
+// The pending-changes sheet is the app shell's: it stays open from tab to tab.
+offerPendingChanges(`vpn:${props.page}`, () => props.apply)
 </script>
 
 <template>
   <div>
-    <h1
-      ref="heading"
-      class="text-title-large mb-3"
-      tabindex="-1"
-    >
-      {{ $t(vpnPages[page].titleKey) }}
-    </h1>
-    <div class="d-flex flex-wrap align-start gc-3">
-      <PanelTabs
-        :label="$t(vpnPages[page].viewsKey)"
-        :tabs="tabs"
-      />
-      <PageActions v-if="$slots.actions">
-        <slot name="actions" />
-      </PageActions>
-    </div>
-    <PendingChangesBar
-      v-if="apply"
-      :pending="apply.pending"
-      :applying="apply.applying"
-      :error="apply.error ? render(apply.error) : undefined"
-      @apply="onApply"
-    />
     <div role="alert">
       <LoadErrorAlert
         v-if="error"

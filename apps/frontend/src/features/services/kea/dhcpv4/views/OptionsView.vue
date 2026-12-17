@@ -12,14 +12,13 @@ import { useKeaOptions4Store } from '../stores/options'
 
 /** Custom DHCP options, which subnets and reservations choose to send. */
 const { list } = useKeaOptions4Store()
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="keaDhcpv4"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

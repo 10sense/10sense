@@ -4,7 +4,6 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import EnableSwitch from '../../components/EnableSwitch.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useIpsecServiceStore } from '../stores/service'
@@ -24,13 +23,6 @@ onMounted(() => void list.load())
     :retry="list.load"
     :apply="service.apply"
   >
-    <template #actions>
-      <EnableSwitch
-        id="ipsec-enabled"
-        :slice="service.enabled"
-        :label="$t('vpn.service.enable_ipsec')"
-      />
-    </template>
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.ipsec_psk.empty') }}</template>
       <ListTable

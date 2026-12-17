@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import { msg, type Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
+import { notifyPending } from '@/lib/pendingNotice'
 
 /** Outcome of one action run over several records. */
 export interface Batch {
@@ -44,7 +45,7 @@ const batchMessage = (
 export function notifyBatch({ keys, verb, changed, unchanged = [], failed }: Batch) {
   const succeeded = changed.length + unchanged.length
   if (succeeded === 0) return
-  const emit = (severity: 'success' | 'info' | 'warning', message: Message) =>
+  const emit = (severity: 'info' | 'warning', message: Message) =>
     bus.emit('notify', { severity, message })
   if (failed > 0) {
     emit(
@@ -60,6 +61,10 @@ export function notifyBatch({ keys, verb, changed, unchanged = [], failed }: Bat
     )
   }
   if (changed.length > 0) {
-    emit('success', batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }))
+    // The changes may be pending: then the pending-changes sheet shows it.
+    notifyPending({
+      severity: 'success',
+      message: batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }),
+    })
   }
 }

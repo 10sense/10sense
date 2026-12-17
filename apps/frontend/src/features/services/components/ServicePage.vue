@@ -1,94 +1,48 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
-import { useTranslation } from 'i18next-vue'
+import { inject } from 'vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
-import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
-import ServiceControls from '@/features/app/components/ServiceControls.vue'
-import PageActions from '@/features/app/components/PageActions.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
+import { pageFrameKey } from '@/features/app/composables/pageFrame'
+import { offerPendingChanges, type PendingApply } from '@/features/app/composables/pendingChanges'
 import { useMessage } from '@/lib/useMessage'
-import type { ApplySlice, ServiceControlSlice } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
-import { servicePages, type ServicePageId } from '../pages'
+import type { ServicePageId } from '../pages'
 
 /**
- * The frame of every tab of a service: the page's title with the service's
- * controls, its tabs and actions, the pending-changes bar, and why the tab
- * could not load.
+ * A tab of a service, under its page's `PageFrame` (the parent route), which
+ * has the title and tabs; the service's controls and the pending-changes button
+ * are a view of the route (`withActions`). Shows why the tab could not load, and
+ * offers the service's pending changes.
  */
 const props = defineProps<{
   page: ServicePageId
   error?: Message[] | null
   /** Loads again what failed. */
   retry?: () => Promise<unknown>
-  /** Shows the pending-changes bar of the service. */
-  apply?: Pick<ApplySlice, 'pending' | 'applying' | 'error' | 'apply'>
-  /** Start, stop and restart of the service, next to the title. */
-  control?: ServiceControlSlice
+  /** The service's pending changes. */
+  apply?: PendingApply
 }>()
 defineSlots<{
   default(): unknown
-  /** Buttons, next to the tabs. */
-  actions?(): unknown
 }>()
 
-const { t } = useTranslation()
 const { render } = useMessage()
 
-const tabs = computed(() =>
-  servicePages[props.page].tabs.map(({ labelKey, to }) => ({ label: t(labelKey), to }))
-)
-const heading = useTemplateRef<HTMLElement>('heading')
+const frame = inject(pageFrameKey, null)
 function onRetry() {
   // The Retry button goes with the error.
   void keepFocus(
     async () => void (await props.retry?.()),
-    () => heading.value
+    () => frame?.heading()
   )
 }
-function onApply() {
-  // The bar disables its button while applying, and goes when that succeeds.
-  void keepFocus(
-    async () => props.apply?.apply(),
-    () => heading.value
-  )
-}
+
+// The pending-changes sheet is the app shell's: it stays open from tab to tab.
+offerPendingChanges(`services:${props.page}`, () => props.apply)
 </script>
 
 <template>
   <div>
-    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-3">
-      <h1
-        ref="heading"
-        class="text-title-large mb-0"
-        tabindex="-1"
-      >
-        {{ $t(servicePages[page].titleKey) }}
-      </h1>
-      <ServiceControls
-        v-if="control"
-        :control="control"
-      />
-    </div>
-    <div class="d-flex flex-wrap align-start gc-3">
-      <PanelTabs
-        v-if="tabs.length > 0"
-        :label="$t(servicePages[page].viewsKey)"
-        :tabs="tabs"
-      />
-      <PageActions v-if="$slots.actions">
-        <slot name="actions" />
-      </PageActions>
-    </div>
-    <template v-if="apply">
-      <PendingChangesBar
-        :pending="apply.pending"
-        :applying="apply.applying"
-        :error="apply.error ? render(apply.error) : undefined"
-        @apply="onApply"
-      />
-    </template>
     <div role="alert">
       <LoadErrorAlert
         v-if="error"

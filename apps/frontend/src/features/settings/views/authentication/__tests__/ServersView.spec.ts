@@ -1,12 +1,17 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import ServersView from '../ServersView.vue'
+import ServersActions from '../../../components/authentication/ServersActions.vue'
 
 enableAutoUnmount(afterEach)
 
 const path = '/settings/authentication/servers'
+
+/** The tab with its buttons, which its page's frame shows next to the tabs. */
+const Tab = defineComponent({ render: () => [h(ServersActions), h(ServersView)] })
 
 async function mountView() {
   const router = createRouter({
@@ -14,7 +19,7 @@ async function mountView() {
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
   })
   await router.push(path)
-  const wrapper = mount(ServersView, {
+  const wrapper = mount(Tab, {
     global: { plugins: [createPinia(), router] },
   })
   await flushPromises()

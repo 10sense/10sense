@@ -65,54 +65,9 @@
   max-width: 24rem;
 }
 
-/* Toasts (lib/toast.ts): below the top bar, in the theme's colours. */
-.Vue-Toastification__container.tensense-toast-container.top-right {
-  top: calc(var(--shell-top-h) + 0.5rem);
-}
-.Vue-Toastification__toast.tensense-toast {
-  border: 1px solid var(--toast-border);
-  background-color: var(--toast-bg);
-  color: var(--toast-color);
-  font-family: inherit;
-}
-.Vue-Toastification__toast--success.tensense-toast {
-  --toast-bg: rgba(var(--v-theme-success), 0.12);
-  --toast-border: rgba(var(--v-theme-success), 0.4);
-  --toast-color: rgb(var(--v-theme-success));
-}
-.Vue-Toastification__toast--info.tensense-toast {
-  --toast-bg: rgba(var(--v-theme-info), 0.12);
-  --toast-border: rgba(var(--v-theme-info), 0.4);
-  --toast-color: rgb(var(--v-theme-info));
-}
-.Vue-Toastification__toast--warning.tensense-toast {
-  --toast-bg: rgba(var(--v-theme-warning), 0.12);
-  --toast-border: rgba(var(--v-theme-warning), 0.4);
-  --toast-color: rgb(var(--v-theme-warning));
-}
-.Vue-Toastification__toast--error.tensense-toast {
-  --toast-bg: rgba(var(--v-theme-error), 0.12);
-  --toast-border: rgba(var(--v-theme-error), 0.4);
-  --toast-color: rgb(var(--v-theme-error));
-}
-.tensense-toast .Vue-Toastification__close-button {
-  color: inherit;
-  opacity: 0.8;
-}
-.tensense-toast .Vue-Toastification__close-button:hover,
-.tensense-toast .Vue-Toastification__close-button:focus-visible {
-  opacity: 1;
-}
-.tensense-toast .Vue-Toastification__close-button:focus-visible {
-  outline: 2px solid currentcolor;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tensense-toast-container .Vue-Toastification__fade-enter-active,
-  .tensense-toast-container .Vue-Toastification__fade-leave-active,
-  .tensense-toast-container .Vue-Toastification__fade-move {
-    animation: none;
-    transition: none;
-  }
+/* Toasts (lib/ToastQueue.vue): top centre, below the top bar. */
+.toast-queue {
+  margin-top: calc(var(--shell-top-h) + 0.5rem);
 }
 
 /*

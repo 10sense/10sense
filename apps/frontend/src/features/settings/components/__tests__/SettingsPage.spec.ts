@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, reactive, type Component } from 'vue'
+import { defineComponent, h, reactive, shallowRef, type Component } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
@@ -8,20 +8,25 @@ import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/st
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsPage from '../SettingsPage.vue'
+import SettingsFrame from '../SettingsFrame.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
+import { pushPendingNotice } from '@/features/app/composables/pendingChanges'
+import { handlePendingNotices } from '@/lib/pendingNotice'
 
 enableAutoUnmount(afterEach)
 
 let router: Router
+/** The tab the frame shows: the route's component. */
+const tab = shallowRef<Component>()
 const toasts: unknown[] = []
 const onNotify = (notification: unknown) => void toasts.push(notification)
 
 beforeEach(async () => {
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+    routes: [{ path: '/:p(.*)*', component: { setup: () => () => tab.value && h(tab.value) } }],
   })
   await router.push('/settings/logging/local')
   toasts.length = 0
@@ -95,8 +100,11 @@ const components = {
   ConfirmingButton,
 }
 
+/** The tab, in its page's frame, as the router shows it. */
 function mountTemplate(template: string, bindings: Record<string, unknown> = {}) {
-  return mount(defineComponent({ components, setup: () => bindings, template }), {
+  tab.value = defineComponent({ components, setup: () => bindings, template })
+  return mount(SettingsFrame, {
+    props: { page: 'logging' },
     attachTo: document.body,
     // The alerts open in their transitions.
     global: { plugins: [router], stubs: { transition: false } },
@@ -167,13 +175,6 @@ describe('SettingsPage frame', () => {
     const wrapper = mountTemplate(`<SettingsPage page="logging">Rows</SettingsPage>`)
     expect(wrapper.find('form, button, .v-alert').exists()).toBe(false)
   })
-
-  it('shows the page actions next to the tabs', () => {
-    mountTemplate(
-      `<SettingsPage page="logging"><template #actions><ConfirmingButton>Refresh</ConfirmingButton></template></SettingsPage>`
-    )
-    expect(button('Refresh')!.closest('div:has(> nav)')).not.toBeNull()
-  })
 })
 
 describe('SettingsPage list and apply', () => {
@@ -213,12 +214,14 @@ describe('SettingsPage list and apply', () => {
 
   it.each([
     ['fails', 'failed', () => button('Apply changes')],
-    ['succeeds', 'ok', () => all('h1')[0]],
+    // The button stays, as "Applied", for the outcome.
+    ['succeeds', 'ok', () => button('Applied')],
   ])('does not lose the focus when applying %s', async (_, status, focused) => {
     const running = deferred<unknown>()
     const apply = newApply(() => running.promise)
     apply.mark()
     mountTemplate(template, { apply })
+    await flushPromises() // The frame's button shows what the tab offers.
     button('Apply changes')!.focus()
     button('Apply changes')!.click()
     await flushPromises()
@@ -228,29 +231,35 @@ describe('SettingsPage list and apply', () => {
     expect(document.activeElement).toBe(focused())
   })
 
-  it('shows why applying failed, and leaves announcing it to the toast', async () => {
+  it('shows why applying failed with the pending-changes button, not in a toast', async () => {
+    // What the app shell does: handles what is about the pending changes.
+    const stop = handlePendingNotices(pushPendingNotice)
     const apply = newApply(() => Promise.resolve({ status: 'failed' }))
     apply.mark()
-    const wrapper = mountTemplate(template, { apply })
+    mountTemplate(template, { apply })
+    await flushPromises() // The frame's button shows what the tab offers.
     button('Apply changes')!.click()
     await flushPromises()
-    expect(toasts).toHaveLength(1)
-    expect(wrapper.text()).toContain('failed')
+    stop()
+    expect(toasts).toEqual([])
+    // Said by the pending-changes button.
+    expect(document.body.textContent).toContain('failed')
     expect(shownAlerts()).toEqual([])
   })
 })
 
 describe('SettingsPage focus', () => {
-  function mountPending() {
+  async function mountPending() {
     const running = deferred<unknown>()
     const apply = applySlice({ applied: 'common.apply', id: 'test', run: () => running.promise })
     apply.mark()
     mountTemplate(`<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`, { apply })
+    await flushPromises() // The frame's button shows what the tab offers.
     return running
   }
 
   it('is not taken back when the user clicks elsewhere meanwhile', async () => {
-    const running = mountPending()
+    const running = await mountPending()
     button('Apply changes')!.focus()
     button('Apply changes')!.click()
     await flushPromises()
@@ -262,7 +271,7 @@ describe('SettingsPage focus', () => {
   })
 
   it('is not moved when nothing had it', async () => {
-    const running = mountPending()
+    const running = await mountPending()
     button('Apply changes')!.click()
     running.resolve({ status: 'ok' })
     await flushPromises()

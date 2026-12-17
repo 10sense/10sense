@@ -22,7 +22,6 @@ import { editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import { alertStatus } from '../alertStatus'
 import { useIdsAlertsStore, type Alert } from '../stores/alerts'
-import { useIdsServiceStore } from '../stores/service'
 
 /**
  * Suricata's alerts, newest first, a page at a time: the firewall reads its
@@ -30,7 +29,6 @@ import { useIdsServiceStore } from '../stores/service'
  */
 const alerts = useIdsAlertsStore()
 const { list, logs, dropLog } = alerts
-const { control } = useIdsServiceStore()
 const interfaces = useInterfacesStore()
 const { t } = useTranslation()
 
@@ -133,7 +131,6 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
 <template>
   <ServicePage
     page="ids"
-    :control="control"
     :error="list.error"
     :retry="list.reload"
   >

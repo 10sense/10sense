@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
 import TimeChart from '@/features/app/components/charts/TimeChart.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -18,36 +19,13 @@ const reports = useHealthReportsStore()
 const store = useHealthGraphStore()
 const { t } = useTranslation()
 const categoryName = useHealthCategory()
+/** The report shown: the store's, for the Export button. */
+const { category, subject, detail } = storeToRefs(store)
 
-/** The most asked for first; the others follow. */
-const order = ['system', 'traffic', 'packets', 'quality']
-const rank = (category: string) => (order.includes(category) ? order.indexOf(category) : 99)
 const categories = computed(() =>
-  reports.categories
-    .filter((id) => reports.subjects[id]?.length)
-    .sort((a, b) => rank(a) - rank(b))
-    .map((id) => ({ value: id, label: categoryName(id) }))
+  store.categories.map((id) => ({ value: id, label: categoryName(id) }))
 )
-const pickedCategory = ref('')
-const category = computed({
-  get: () =>
-    (categories.value.find(({ value }) => value === pickedCategory.value) ?? categories.value[0])
-      ?.value ?? '',
-  set: (value) => (pickedCategory.value = value),
-})
-
-const subjects = computed(() =>
-  (reports.subjects[category.value] ?? []).map(({ id, name }) => ({ value: id, label: name }))
-)
-const pickedSubject = ref('')
-const subject = computed({
-  get: () =>
-    (subjects.value.find(({ value }) => value === pickedSubject.value) ?? subjects.value[0])
-      ?.value ?? '',
-  set: (value) => (pickedSubject.value = value),
-})
-
-const detail = ref('0')
+const subjects = computed(() => store.subjects.map(({ id, name }) => ({ value: id, label: name })))
 const details = computed(() => [
   { value: '0', label: t('reporting.health.graphs.granularity.minute') },
   { value: '1', label: t('reporting.health.graphs.granularity.five_minutes') },
@@ -99,22 +77,9 @@ const isEmpty = computed(
 
 <template>
   <ReportingPage
-    page="health"
     :error="reports.list.error ?? store.graph.error"
     :retry="retry"
   >
-    <template #actions>
-      <v-btn
-        color="primary"
-        variant="outlined"
-        size="small"
-        :disabled="!subject || store.exportCsv.busy"
-        :loading="store.exportCsv.busy"
-        @click="store.exportCsv.run(category, subject, detail)"
-      >
-        {{ $t('reporting.health.export.label') }}
-      </v-btn>
-    </template>
     <ActionError :action="store.exportCsv" />
     <FilterBar v-if="categories.length || !reports.isLoaded">
       <FilterField

@@ -1,25 +1,68 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteRecordMultipleViews, RouteRecordRaw } from 'vue-router'
+import { framePerPage } from '@/features/app/composables/pageFrame'
 import { mockSectionNav } from '@/features/mock/routes'
+import type { TabbedPageId } from './pages'
 import { interfacesPaths } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
+type Views = NonNullable<RouteRecordMultipleViews['components']>
+type ViewProps = Exclude<RouteRecordMultipleViews['props'], boolean | undefined>
+
+/**
+ * The views of a tab's routes. Until the whole section is real, the mock
+ * draws its navigation; under a page's route (`pageRoutes`), the page has it.
+ */
+function tabViews(view: LazyComponent, child: boolean): { components: Views; props: ViewProps } {
+  const nav = mockSectionNav('interfaces')
+  return child
+    ? { components: { default: view }, props: { default: false } }
+    : {
+        components: { section: nav.component, default: view },
+        props: { section: nav.props, default: false },
+      }
+}
+
+/**
+ * A page of tabs whose frame (`InterfacesFrame`) stays mounted from tab to
+ * tab: the frame is the route, the tabs (at their own paths) its children.
+ * `first` is where the page itself goes: the page itself, on a page of one
+ * tab.
+ */
+function pageRoutes(
+  path: string,
+  page: TabbedPageId,
+  first: string,
+  children: RouteRecordRaw[]
+): RouteRecordRaw {
+  const nav = mockSectionNav('interfaces')
+  return {
+    path,
+    components: {
+      section: nav.component,
+      default: framePerPage(() => import('./components/InterfacesFrame.vue'), { page }),
+    },
+    props: { section: nav.props, default: false },
+    ...(first !== path && { redirect: first }),
+    children,
+  }
+}
+
+const child = { child: true }
 
 /**
  * A list and its drawer: `<path>/create` adds a record, `<path>/edit/:id`
  * edits one. The list and the drawer routes share components, so opening the
- * drawer doesn't remount the list. Until the whole section is real, the mock
- * draws its navigation.
+ * drawer doesn't remount the list.
  */
 function listRoutes(
   path: string,
   titleKey: ParseKeys,
   list: LazyComponent,
-  detail: LazyComponent
+  detail: LazyComponent,
+  { child = false } = {}
 ): RouteRecordRaw[] {
-  const nav = mockSectionNav('interfaces')
-  const components = { section: nav.component, default: list }
-  const props = { section: nav.props, default: false }
+  const { components, props } = tabViews(list, child)
   const meta = { titleKey }
   return [
     { path, components, props, meta },
@@ -39,14 +82,13 @@ function listRoutes(
 }
 
 /** A tab of records that only shows them, e.g. a status. */
-function viewRoute(path: string, titleKey: ParseKeys, view: LazyComponent): RouteRecordRaw {
-  const nav = mockSectionNav('interfaces')
-  return {
-    path,
-    components: { section: nav.component, default: view },
-    props: { section: nav.props, default: false },
-    meta: { titleKey },
-  }
+function viewRoute(
+  path: string,
+  titleKey: ParseKeys,
+  view: LazyComponent,
+  { child = false } = {}
+): RouteRecordRaw {
+  return { path, ...tabViews(view, child), meta: { titleKey } }
 }
 
 const vips = {
@@ -97,87 +139,123 @@ export const interfacesRoutes: RouteRecordRaw[] = [
     () => import('./views/OverviewView.vue'),
     () => import('./components/AssignmentDetail.vue')
   ),
-  { path: interfacesPaths.virtualDevices, redirect: interfacesPaths.vlan },
-  ...listRoutes(
-    interfacesPaths.vlan,
-    'interfaces.devices.vlan.document_title',
-    devices.vlan,
-    devices.vlanDetail
-  ),
-  ...listRoutes(
-    interfacesPaths.lagg,
-    'interfaces.devices.lagg.document_title',
-    devices.lagg,
-    devices.laggDetail
-  ),
-  ...listRoutes(
-    interfacesPaths.bridge,
-    'interfaces.devices.bridge.document_title',
-    devices.bridge,
-    devices.bridgeDetail
-  ),
-  ...listRoutes(
-    interfacesPaths.loopback,
-    'interfaces.devices.loopback.document_title',
-    devices.loopback,
-    devices.loopbackDetail
-  ),
-  ...listRoutes(
-    interfacesPaths.tap,
-    'interfaces.devices.tap.document_title',
-    devices.tap,
-    devices.tapDetail
-  ),
-  { path: interfacesPaths.tunnels, redirect: interfacesPaths.gif },
-  ...listRoutes(
-    interfacesPaths.gif,
-    'interfaces.tunnels.gif.document_title',
-    devices.gif,
-    devices.gifDetail
-  ),
-  ...listRoutes(
-    interfacesPaths.gre,
-    'interfaces.tunnels.gre.document_title',
-    devices.gre,
-    devices.greDetail
-  ),
-  ...listRoutes(
-    interfacesPaths.vxlan,
-    'interfaces.tunnels.vxlan.document_title',
-    devices.vxlan,
-    devices.vxlanDetail
-  ),
-  { path: interfacesPaths.vips, redirect: interfacesPaths.vipAddresses },
-  ...listRoutes(
-    interfacesPaths.vipAddresses,
-    'interfaces.vips.addresses.document_title',
-    vips.addresses,
-    vips.detail
-  ),
-  viewRoute(interfacesPaths.vipStatus, 'interfaces.vips.status.document_title', vips.status),
-  viewRoute(interfacesPaths.vipPfsync, 'interfaces.vips.pfsync.document_title', vips.pfsync),
-  { path: interfacesPaths.hostwatch, redirect: interfacesPaths.hostwatchHosts },
-  viewRoute(
-    interfacesPaths.hostwatchSettings,
-    'interfaces.hostwatch.settings.document_title',
-    hostwatch.settings
-  ),
-  viewRoute(
-    interfacesPaths.hostwatchHosts,
-    'interfaces.hostwatch.hosts.document_title',
-    hostwatch.hosts
-  ),
-  ...listRoutes(
-    interfacesPaths.neighbors,
-    'interfaces.neighbors.document_title',
-    neighbors.list,
-    neighbors.detail
-  ),
-  { path: interfacesPaths.settings, redirect: interfacesPaths.settingsGeneral },
-  viewRoute(
-    interfacesPaths.settingsGeneral,
-    'interfaces.settings.general.document_title',
-    settings.general
-  ),
-  viewRoute(interfacesPaths.settingsIpv6, 'interfaces.settings.ipv6.document_title', settings.ipv6),
+  pageRoutes(interfacesPaths.virtualDevices, 'virtual', interfacesPaths.vlan, [
+    ...listRoutes(
+      interfacesPaths.vlan,
+      'interfaces.devices.vlan.document_title',
+      devices.vlan,
+      devices.vlanDetail,
+      child
+    ),
+    ...listRoutes(
+      interfacesPaths.lagg,
+      'interfaces.devices.lagg.document_title',
+      devices.lagg,
+      devices.laggDetail,
+      child
+    ),
+    ...listRoutes(
+      interfacesPaths.bridge,
+      'interfaces.devices.bridge.document_title',
+      devices.bridge,
+      devices.bridgeDetail,
+      child
+    ),
+    ...listRoutes(
+      interfacesPaths.loopback,
+      'interfaces.devices.loopback.document_title',
+      devices.loopback,
+      devices.loopbackDetail,
+      child
+    ),
+    ...listRoutes(
+      interfacesPaths.tap,
+      'interfaces.devices.tap.document_title',
+      devices.tap,
+      devices.tapDetail,
+      child
+    ),
+  ]),
+  pageRoutes(interfacesPaths.tunnels, 'tunnels', interfacesPaths.gif, [
+    ...listRoutes(
+      interfacesPaths.gif,
+      'interfaces.tunnels.gif.document_title',
+      devices.gif,
+      devices.gifDetail,
+      child
+    ),
+    ...listRoutes(
+      interfacesPaths.gre,
+      'interfaces.tunnels.gre.document_title',
+      devices.gre,
+      devices.greDetail,
+      child
+    ),
+    ...listRoutes(
+      interfacesPaths.vxlan,
+      'interfaces.tunnels.vxlan.document_title',
+      devices.vxlan,
+      devices.vxlanDetail,
+      child
+    ),
+  ]),
+  pageRoutes(interfacesPaths.vips, 'vips', interfacesPaths.vipAddresses, [
+    ...listRoutes(
+      interfacesPaths.vipAddresses,
+      'interfaces.vips.addresses.document_title',
+      vips.addresses,
+      vips.detail,
+      child
+    ),
+    viewRoute(
+      interfacesPaths.vipStatus,
+      'interfaces.vips.status.document_title',
+      vips.status,
+      child
+    ),
+    viewRoute(
+      interfacesPaths.vipPfsync,
+      'interfaces.vips.pfsync.document_title',
+      vips.pfsync,
+      child
+    ),
+  ]),
+  pageRoutes(interfacesPaths.hostwatch, 'hostwatch', interfacesPaths.hostwatchHosts, [
+    viewRoute(
+      interfacesPaths.hostwatchSettings,
+      'interfaces.hostwatch.settings.document_title',
+      hostwatch.settings,
+      child
+    ),
+    viewRoute(
+      interfacesPaths.hostwatchHosts,
+      'interfaces.hostwatch.hosts.document_title',
+      hostwatch.hosts,
+      child
+    ),
+  ]),
+  // One view: the page is its only tab.
+  pageRoutes(interfacesPaths.neighbors, 'neighbors', interfacesPaths.neighbors, [
+    ...listRoutes(
+      interfacesPaths.neighbors,
+      'interfaces.neighbors.document_title',
+      neighbors.list,
+      neighbors.detail,
+      child
+    ),
+  ]),
+  pageRoutes(interfacesPaths.settings, 'settings', interfacesPaths.settingsGeneral, [
+    viewRoute(
+      interfacesPaths.settingsGeneral,
+      'interfaces.settings.general.document_title',
+      settings.general,
+      child
+    ),
+    viewRoute(
+      interfacesPaths.settingsIpv6,
+      'interfaces.settings.ipv6.document_title',
+      settings.ipv6,
+      child
+    ),
+  ]),
 ]

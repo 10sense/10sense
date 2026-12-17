@@ -12,14 +12,13 @@ import { useKeaPeers4Store } from '../stores/peers'
 
 /** The servers of a high-availability pair; one of them is this firewall. */
 const { list } = useKeaPeers4Store()
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="keaDhcpv4"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

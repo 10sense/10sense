@@ -1,61 +1,39 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
-import { useTranslation } from 'i18next-vue'
+import { inject } from 'vue'
 import LoadErrorAlert from '@/features/app/components/LoadErrorAlert.vue'
-import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
-import PageActions from '@/features/app/components/PageActions.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
+import { pageFrameKey } from '@/features/app/composables/pageFrame'
 import { useMessage } from '@/lib/useMessage'
 import type { Message } from '@shared/i18n/message'
-import { reportingPages, type ReportingPageId } from '../pages'
 
-/** The frame of every tab: the page's title and tabs, its actions, and why it could not load. */
+/**
+ * A Reporting tab, under its page's `PageFrame` (the parent route), which has
+ * the title and tabs; the buttons are a view of the route (`withActions`).
+ * Shows why the tab could not load.
+ */
 const props = defineProps<{
-  page: ReportingPageId
   error?: Message[] | null
   /** Loads again what failed. */
   retry?: () => Promise<unknown>
 }>()
 defineSlots<{
   default(): unknown
-  /** Buttons, next to the tabs. */
-  actions?(): unknown
 }>()
 
-const { t } = useTranslation()
 const { render } = useMessage()
 
-const tabs = computed(() =>
-  reportingPages[props.page].tabs.map(({ labelKey, to }) => ({ label: t(labelKey), to }))
-)
-const heading = useTemplateRef<HTMLElement>('heading')
+const frame = inject(pageFrameKey, null)
 function onRetry() {
   // The Retry button goes with the error.
   void keepFocus(
     async () => void (await props.retry?.()),
-    () => heading.value
+    () => frame?.heading()
   )
 }
 </script>
 
 <template>
   <div>
-    <h1
-      ref="heading"
-      class="text-title-large mb-3"
-      tabindex="-1"
-    >
-      {{ $t(reportingPages[page].titleKey) }}
-    </h1>
-    <div class="d-flex flex-wrap align-start gc-3">
-      <PanelTabs
-        :label="$t(reportingPages[page].viewsKey)"
-        :tabs="tabs"
-      />
-      <PageActions v-if="$slots.actions">
-        <slot name="actions" />
-      </PageActions>
-    </div>
     <div role="alert">
       <LoadErrorAlert
         v-if="error"

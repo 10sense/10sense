@@ -15,14 +15,13 @@ import { useKeaPdPoolsStore } from '../stores/pdPools'
  * prefix of its own delegates from its subnet's dynamic prefix.
  */
 const { list } = useKeaPdPoolsStore()
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="keaDhcpv6"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

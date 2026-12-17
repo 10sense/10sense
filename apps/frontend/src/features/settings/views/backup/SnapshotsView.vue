@@ -9,7 +9,6 @@ import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { settingsPaths } from '../../paths'
 import { useSnapshotsStore, type Snapshot } from '../../stores/backup/snapshots'
-import { mdiPlus } from '@mdi/js'
 
 const { t } = useTranslation()
 const { render } = useMessage()
@@ -32,25 +31,6 @@ const notice = computed(() =>
     :error="store.list.error"
     :retry="store.list.load"
   >
-    <template
-      v-if="store.supported"
-      #actions
-    >
-      <v-btn
-        :to="`${settingsPaths.backupSnapshots}/create`"
-        color="primary"
-        variant="outlined"
-        size="small"
-      >
-        <v-icon
-          :icon="mdiPlus"
-          class="me-2"
-          aria-hidden="true"
-        />
-        {{ $t('settings.backup.snapshots.add') }}
-      </v-btn>
-    </template>
-
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="notice" />
     <!-- Keyed by name: upstream gives snapshots created in the same second the same uuid. -->

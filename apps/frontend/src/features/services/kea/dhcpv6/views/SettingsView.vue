@@ -10,7 +10,6 @@ import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { ModelValues } from '@/lib/modelForm'
 import ServicePage from '../../../components/ServicePage.vue'
 import type { FieldGroup } from '../../../fieldGroups'
-import { useKeaServiceStore } from '../../stores/service'
 import { settingsGroups } from '../fields'
 import { useKeaDhcpv6SettingsStore } from '../stores/settings'
 
@@ -20,7 +19,6 @@ import { useKeaDhcpv6SettingsStore } from '../stores/settings'
  * applies.
  */
 const { form } = useKeaDhcpv6SettingsStore()
-const { control } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -53,7 +51,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.dhcpv6.settings',
 <template>
   <ServicePage
     page="keaDhcpv6"
-    :control="control"
     :error="form.loadError"
     :retry="form.load"
   >

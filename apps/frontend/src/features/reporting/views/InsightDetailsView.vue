@@ -92,7 +92,6 @@ const cells: Record<string, (row: Flow) => string> = {
 
 <template>
   <ReportingPage
-    page="insight"
     :error="insight.source.error ?? insight.active.error ?? store.list.error"
     :retry="retry"
   >

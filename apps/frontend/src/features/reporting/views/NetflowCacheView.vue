@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import { formatNumber } from '@/lib/format'
 import ReportingPage from '../components/ReportingPage.vue'
@@ -12,16 +11,9 @@ onMounted(() => void store.list.load())
 
 <template>
   <ReportingPage
-    page="netflow"
     :error="store.list.error"
     :retry="store.list.load"
   >
-    <template #actions>
-      <RefreshButton
-        :loading="store.list.loading"
-        @click="store.list.load()"
-      />
-    </template>
     <ListTable
       :caption="$t('reporting.netflow.cache.caption')"
       :rows="store.list.rows"

@@ -14,14 +14,12 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import { formatDateTime, formatNumber } from '@/lib/format'
 import ServicePage from '../../../components/ServicePage.vue'
 import { editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv4Gate from '../components/Dhcpv4Gate.vue'
 import { leaseStateKey, leaseStatus, leaseTypeKey } from '../leaseText'
 import { useKeaLeases4Store, type Lease4 } from '../stores/leases'
 
 /** The leases Kea holds: unbounded, so sorted, paged, searched and filtered by interface. */
 const { list } = useKeaLeases4Store()
-const { control } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -96,7 +94,6 @@ const table = useColumns(columns)
 <template>
   <ServicePage
     page="keaDhcpv4"
-    :control="control"
     :error="list.error"
     :retry="list.load"
   >

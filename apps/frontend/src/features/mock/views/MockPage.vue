@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTimeoutFn } from '@vueuse/core'
-import PendingChangesBar from '@/features/app/components/PendingChangesBar.vue'
+import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
+import { offerPendingChanges } from '@/features/app/composables/pendingChanges'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -115,11 +116,18 @@ const emptyText = computed(() =>
     ? 'No matches.'
     : (props.view.emptyText ?? 'Nothing here yet.')
 )
+
+/** Nothing to apply in a mock-up: a pending state to show, that Apply leaves as it is. */
+const mockPending = { pending: true, applying: false, error: null, marks: 1, apply: async () => {} }
+offerPendingChanges('mock', () => (props.view.pending ? mockPending : undefined))
 </script>
 
 <template>
   <div>
-    <h1 class="text-title-large mb-1">{{ title }}</h1>
+    <div class="d-flex flex-wrap align-center justify-space-between ga-2 mb-1">
+      <h1 class="text-title-large mb-0">{{ title }}</h1>
+      <PendingChangesButton />
+    </div>
     <p
       v-if="!view.component || hasSample"
       class="text-body-small text-medium-emphasis"
@@ -166,11 +174,6 @@ const emptyText = computed(() =>
       </div>
     </div>
 
-    <!-- Nothing to apply in a mock-up. -->
-    <PendingChangesBar
-      v-if="view.pending"
-      pending
-    />
     <MockNotice
       v-if="view.notice"
       :notice="view.notice"

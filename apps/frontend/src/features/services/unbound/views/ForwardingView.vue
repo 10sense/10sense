@@ -20,7 +20,7 @@ import { useUnboundSettingsStore } from '../stores/settings'
  */
 const { list } = useUnboundServersStore()
 const settings = useUnboundSettingsStore()
-const { apply, control: serviceControl } = useUnboundServiceStore()
+const { apply } = useUnboundServiceStore()
 const { t } = useTranslation()
 const form = settings.forwarding
 
@@ -41,7 +41,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
 <template>
   <ServicePage
     page="unbound"
-    :control="serviceControl"
     :error="error"
     :retry="retry"
     :apply="apply"

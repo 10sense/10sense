@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useUnboundServiceStore } from '../stores/service'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useIntervalFn } from '@vueuse/core'
@@ -111,13 +110,11 @@ const counters = computed(
     },
   ]
 )
-const serviceControl = useUnboundServiceStore().control
 </script>
 
 <template>
   <ServicePage
     page="unbound"
-    :control="serviceControl"
     :error="stats.error"
     :retry="stats.load"
   >

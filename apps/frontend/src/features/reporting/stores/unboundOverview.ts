@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
 import { dataSlice } from '@/store/slices'
@@ -149,5 +150,42 @@ export const useUnboundOverviewStore = defineStore('reporting/unbound/overview',
     },
   })
 
-  return { enabled, queries, clients, totals }
+  /**
+   * What the overview tab shows: the span of each chart in hours (an
+   * `UnboundSpan`), and how many domains each list has. Its Refresh button
+   * reads them again.
+   */
+  const querySpan = ref('24')
+  const clientSpan = ref('24')
+  const domains = ref('10')
+
+  const isOn = computed(() => enabled.data === true)
+  const loadQueries = async () => {
+    if (isOn.value) await queries.load(querySpan.value as UnboundSpan)
+  }
+  const loadClients = async () => {
+    if (isOn.value) await clients.load(clientSpan.value as UnboundSpan)
+  }
+  const loadTotals = async () => {
+    if (isOn.value) await totals.load(domains.value)
+  }
+  /** The charts and totals the overview shows; nothing while the firewall keeps none. */
+  const loadOverview = () => Promise.all([loadQueries(), loadClients(), loadTotals()])
+  const isOverviewLoading = computed(() => queries.loading || clients.loading || totals.loading)
+
+  return {
+    enabled,
+    queries,
+    clients,
+    totals,
+    querySpan,
+    clientSpan,
+    domains,
+    isOn,
+    loadQueries,
+    loadClients,
+    loadTotals,
+    loadOverview,
+    isOverviewLoading,
+  }
 })

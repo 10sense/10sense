@@ -23,7 +23,7 @@ import { useKeaReservations4Store, type Reservation4 } from '../stores/reservati
  */
 const store = useKeaReservations4Store()
 const { list } = store
-const { apply, control } = useKeaServiceStore()
+const { apply } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -83,7 +83,6 @@ const table = useColumns(columns)
 <template>
   <ServicePage
     page="keaDhcpv4"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"

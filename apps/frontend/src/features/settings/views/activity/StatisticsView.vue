@@ -2,7 +2,6 @@
 import { onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import MemoryValue from '../../components/activity/MemoryValue.vue'
 import MemoryZonesTable from '../../components/activity/MemoryZonesTable.vue'
 import { memoryText } from '../../components/activity/formatMemory'
@@ -30,12 +29,6 @@ onMounted(() => void list.load())
     :error="list.error"
     :retry="list.load"
   >
-    <template #actions>
-      <RefreshButton
-        :loading="list.loading"
-        @click="list.load()"
-      />
-    </template>
     <SettingsCard
       v-if="store.isLoaded"
       :title="$t('settings.activity.statistics.sections.totals')"

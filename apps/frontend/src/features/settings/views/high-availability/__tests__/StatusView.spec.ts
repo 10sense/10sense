@@ -10,6 +10,7 @@ import versionFixture from '@/tests/fixtures/settings/core-hasync_status-version
 import { getJson, postJson } from '@/lib/api'
 import ServiceDetail from '../../../components/high-availability/ServiceDetail.vue'
 import StatusView from '../StatusView.vue'
+import StatusActions from '../../../components/high-availability/StatusActions.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -34,19 +35,23 @@ beforeEach(() => {
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok', response: 'done' })
 })
 
-/** The page with its drawer, laid out as the routes do. */
+/** The page with its buttons and its drawer, laid out as the routes do. */
 const Layout = defineComponent({
-  render: () => [h(RouterView), h(RouterView, { name: 'detail' })],
+  render: () => [
+    h(RouterView, { name: 'actions' }),
+    h(RouterView),
+    h(RouterView, { name: 'detail' }),
+  ],
 })
 
 async function openPage(path = list) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: list, components: { default: StatusView } },
+      { path: list, components: { default: StatusView, actions: StatusActions } },
       {
         path: `${list}/edit/:id`,
-        components: { default: StatusView, detail: ServiceDetail },
+        components: { default: StatusView, actions: StatusActions, detail: ServiceDetail },
         props: { detail: true },
       },
       { path: '/:p(.*)*', component: { template: '<div />' } },
@@ -100,7 +105,6 @@ const isBlocked = (label: string) => button(label).disabled
 describe('StatusView', () => {
   it('shows the versions and the services, each a link to its drawer', async () => {
     await openPage()
-    expect(document.querySelector('h1')?.textContent).toBe('High availability')
     expect(page().textContent).toContain('Backup firewall versions')
     expect(
       [...document.querySelectorAll('dt')].map((dt) => [

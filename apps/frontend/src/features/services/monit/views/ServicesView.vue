@@ -13,14 +13,13 @@ import { useMonitServicesStore } from '../stores/services'
 
 /** The services Monit checks, and the tests each runs. */
 const { list, toggle } = useMonitServicesStore()
-const { apply, control } = useMonitServiceStore()
+const { apply } = useMonitServiceStore()
 onMounted(() => void list.load())
 </script>
 
 <template>
   <ServicePage
     page="monit"
-    :control="control"
     :error="list.error"
     :retry="list.load"
     :apply="apply"
