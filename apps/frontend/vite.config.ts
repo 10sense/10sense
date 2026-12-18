@@ -52,6 +52,11 @@ export default defineConfig(({ mode }) => {
       ...(multi ? { host: 'localhost' } : {}),
       port: 5173,
       strictPort: true,
+      // Transforms the views when the server starts, so the Vuetify components they
+      // use are pre-bundled before a page opens: no reload for a dependency found late.
+      warmup: {
+        clientFiles: ['./src/features/**/views/*.vue'],
+      },
       proxy: multi
         ? multiadminProxy()
         : {
