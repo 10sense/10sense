@@ -42,6 +42,22 @@ const test = async () => {
 }
 
 describe('TesterView', () => {
+  it('reads the attributes of a user that has none, which PHP sends as []', async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'ok',
+      authenticated: true,
+      groups: ['admins'],
+      locations: [{ uri: '*', networks: [] }],
+      attributes: [],
+    })
+    await mountView()
+    await fill('username', 'root')
+    await fill('password', 'secret')
+    await test()
+    expect(document.querySelector('[role=status]')!.textContent).toContain('admins')
+    expect(document.querySelector('[role=alert]')!.textContent).toBe('')
+  })
+
   it('starts afresh when it opens again', async () => {
     vi.mocked(postJson).mockResolvedValue({
       result: 'ok',

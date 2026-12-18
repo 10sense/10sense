@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SaveResultSchema } from '../../common.dto'
+import { SaveResultSchema, phpRecord } from '../../common.dto'
 
 // /tensense/auth_servers and /tensense/auth_tester of the os-10sense plugin,
 // which are not in the spec: the legacy system_authservers.php and
@@ -64,7 +64,7 @@ export const AuthTesterResultSchema = SaveResultSchema.extend({
   /** What the user may open, and from which networks (none: from anywhere). */
   locations: z.array(z.object({ uri: z.string(), networks: z.array(z.string()) })).default([]),
   /** What the server told about the user. */
-  attributes: z.record(z.string(), z.string()).default({}),
+  attributes: phpRecord(z.string()).default({}),
   /** Why it failed, from the server. */
   errors: z.array(z.string()).default([]),
 })
