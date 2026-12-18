@@ -55,7 +55,18 @@ check('and nothing is saved that would never be applied', file_get_contents('/co
 check('a reboot (the owner is wwwonly again) fixes it', ($result['result'] ?? null) === 'saved', $result);
 
 echo "configd actions\n";
-$actions = parse_ini_file('/usr/local/opnsense/service/conf/actions.d/actions_10sense.conf', true, INI_SCANNER_RAW);
+/* configd's own format: [section], then key:value lines, # comments */
+$actions = [];
+$section = null;
+foreach (file('/usr/local/opnsense/service/conf/actions.d/actions_10sense.conf', FILE_IGNORE_NEW_LINES) as $line) {
+    if (preg_match('/^\[(.+)\]$/', $line, $match)) {
+        $section = $match[1];
+        $actions[$section] = [];
+    } elseif ($section !== null && !str_starts_with($line, '#') && str_contains($line, ':')) {
+        [$key, $value] = explode(':', $line, 2);
+        $actions[$section][$key] = $value;
+    }
+}
 check('actions found', count($actions) > 0, $actions);
 foreach ($actions as $name => $action) {
     $groups = explode(',', $action['allowed_groups'] ?? '');
