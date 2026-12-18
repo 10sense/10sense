@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, useId, watch } from 'vue'
+import { nextTick, ref, shallowRef, useId, watch } from 'vue'
 import { mdiContentCopy, mdiDownload } from '@mdi/js'
 import type { Message } from '@shared/i18n/message'
 import AppDialog from '@/features/app/components/AppDialog.vue'
@@ -23,10 +23,22 @@ const { render } = useMessage()
 const id = useId()
 
 const copyResult = ref<Message | null>(null)
+/** The key on screen: it stays while the dialog fades out, and no longer. */
+const shown = shallowRef<NewApiKey | null>(null)
 watch(
   () => props.apiKey,
-  () => (copyResult.value = null)
+  (apiKey) => {
+    if (!apiKey) return
+    shown.value = apiKey
+    copyResult.value = null
+  },
+  { immediate: true }
 )
+function onClosed() {
+  shown.value = null
+  copyResult.value = null
+  emit('closed')
+}
 async function copy(value: string) {
   // Emptied first, so that the same result is announced again.
   copyResult.value = null
@@ -36,8 +48,8 @@ async function copy(value: string) {
 
 /** The same file as the firewall's own GUI. */
 function download() {
-  if (!props.apiKey) return
-  const { key, secret, hostname } = props.apiKey
+  if (!shown.value) return
+  const { key, secret, hostname } = shown.value
   saveText(`key=${key}\nsecret=${secret}\n`, `${hostname}_${props.username}_apikey.txt`)
 }
 </script>
@@ -49,7 +61,7 @@ function download() {
     :aria-describedby="`${id}-created`"
     locked
     wide
-    @after-leave="emit('closed')"
+    @after-leave="onClosed"
   >
     <p
       :id="`${id}-created`"
@@ -64,7 +76,7 @@ function download() {
     >
     <v-text-field
       :id="`${id}-key`"
-      :model-value="apiKey?.key"
+      :model-value="shown?.key"
       readonly
       autocomplete="off"
       class="text-mono mb-6"
@@ -75,7 +87,7 @@ function download() {
           variant="text"
           size="x-small"
           :aria-label="$t('settings.users.users.api_keys.copy_key')"
-          @click="apiKey && copy(apiKey.key)"
+          @click="shown && copy(shown.key)"
         />
       </template>
     </v-text-field>
@@ -86,7 +98,7 @@ function download() {
     >
     <v-text-field
       :id="`${id}-secret`"
-      :model-value="apiKey?.secret"
+      :model-value="shown?.secret"
       readonly
       autocomplete="off"
       class="text-mono mb-2"
@@ -97,7 +109,7 @@ function download() {
           variant="text"
           size="x-small"
           :aria-label="$t('settings.users.users.api_keys.copy_secret')"
-          @click="apiKey && copy(apiKey.secret)"
+          @click="shown && copy(shown.secret)"
         />
       </template>
     </v-text-field>

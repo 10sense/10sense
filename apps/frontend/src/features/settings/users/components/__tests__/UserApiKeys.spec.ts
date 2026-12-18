@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, reactive } from 'vue'
+import { defineComponent, nextTick, reactive } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -169,7 +169,10 @@ describe('UserApiKeys', () => {
       )
       await click(document.querySelector<HTMLElement>('.v-overlay__scrim')!)
       expect(isSecretShown()).toBe(true)
-      await click(button('Done'))
+      button('Done')!.click()
+      await nextTick()
+      // Still filled while the dialog fades out.
+      expect(input('Secret')!.value).toBe(created.secret)
       await vi.waitFor(() => expect(isSecretShown()).toBe(false))
       expect(document.body.innerHTML).not.toContain(created.secret)
       await vi.waitFor(() => expect(document.activeElement).toBe(button('Create API key')))
@@ -245,7 +248,7 @@ describe('UserApiKeys', () => {
       await create()
       Object.assign(props, { uuid: 'u2', username: 'bob' })
       await flushPromises()
-      expect(isSecretShown()).toBe(false)
+      await vi.waitFor(() => expect(isSecretShown()).toBe(false))
       // The keys of the last user fade out.
       await vi.waitFor(() => expect(listed()).toEqual([expect.stringContaining('BOBKEY')]))
       Object.assign(props, { uuid: 'u1', username: 'alice' })
