@@ -6834,11 +6834,7 @@
             "label": "Port"
           },
           "ldap_protver": {
-            "label": "Protocol version",
-            "options": {
-              "2": "2",
-              "3": "3"
-            }
+            "label": "Protocol version"
           },
           "ldap_read_properties": {
             "help": "Normally the authentication only tries to bind to the remote server, when this option is enabled also the objects properties are fetched, can be practical for debugging purposes.",

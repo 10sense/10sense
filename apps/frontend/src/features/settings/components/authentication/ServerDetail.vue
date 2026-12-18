@@ -67,7 +67,8 @@ const title = computed(() =>
 const choices = (key: string, values: readonly string[]) =>
   values.map((value) => ({ value, label: text.option(key, value) }))
 const transports = choices('ldap_urltype', Object.keys(ldapPorts))
-const protocols = choices('ldap_protver', ['3', '2'])
+// Numerals: the value is the label, nothing to translate.
+const protocols = ['3', '2'].map((value) => ({ value, label: value }))
 const scopes = choices('ldap_scope', ['one', 'subtree'])
 const services = choices('radius_srvcs', ['both', 'auth'])
 const templates = choices('ldap_tmpltype', Object.keys(ldapTemplates))
