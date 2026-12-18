@@ -197,5 +197,3 @@ function remove(index: number) {
     {{ message }}
   </div>
 </template>
-
-<style scoped src="@/features/app/components/form/field.css"></style>

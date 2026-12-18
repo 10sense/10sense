@@ -102,16 +102,14 @@ const describedBy = computed(
       :invalid="!!error"
     />
     <div
-      v-if="error"
       :id="`${id}-error`"
       class="field-message text-error"
     >
-      {{ error }}
+      {{ error || '\u00a0' }}
     </div>
   </fieldset>
 </template>
 
-<style scoped src="./field.css"></style>
 <style scoped>
 /* The legend floats, so that the help button goes beside it. */
 .multi-select-legend {

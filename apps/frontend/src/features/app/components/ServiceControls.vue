@@ -37,7 +37,7 @@ const busy = computed(() => props.control.busy !== null)
       v-if="!locked"
       size="small"
       :color="running ? 'success' : undefined"
-      :variant="running ? 'flat' : 'outlined'"
+      :variant="running ? 'flat' : 'flat'"
       :disabled="!running && (!stopped || busy)"
       :readonly="running"
       :aria-disabled="running ? 'true' : undefined"
@@ -58,7 +58,7 @@ const busy = computed(() => props.control.busy !== null)
     </v-btn>
     <v-btn
       size="small"
-      variant="outlined"
+      variant="flat"
       :disabled="!running || busy"
       :title="$t('app.service_control.restart')"
       :aria-label="$t('app.service_control.restart')"
@@ -74,7 +74,7 @@ const busy = computed(() => props.control.busy !== null)
       v-if="!locked"
       size="small"
       :color="stopped ? 'error' : undefined"
-      :variant="stopped ? 'flat' : 'outlined'"
+      :variant="stopped ? 'flat' : 'flat'"
       :disabled="!stopped && (!running || busy)"
       :readonly="stopped"
       :aria-disabled="stopped ? 'true' : undefined"

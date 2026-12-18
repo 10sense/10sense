@@ -80,13 +80,10 @@ const { error, required, valid, describedBy } = useFieldState(props)
       </template>
     </v-text-field>
     <div
-      v-if="error"
       :id="`${id}-error`"
       class="field-message text-error"
     >
-      {{ error }}
+      {{ error || '\u00a0' }}
     </div>
   </div>
 </template>
-
-<style scoped src="./field.css"></style>

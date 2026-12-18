@@ -71,6 +71,14 @@
 }
 
 /*
+ * Filled fields keep their tint but not the resting underline; the focus
+ * underline (`:after`) stays.
+ */
+.v-field--variant-filled .v-field__outline:before {
+  display: none;
+}
+
+/*
  * Content that is being loaded again: it stays, dimmed. The first load shows
  * placeholders instead (`v-skeleton-loader`).
  */

@@ -161,5 +161,3 @@ function remove(keyId: string) {
     @closed="focusCreate"
   />
 </template>
-
-<style scoped src="@/features/app/components/form/field.css"></style>
