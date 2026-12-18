@@ -5717,6 +5717,55 @@
       "title": "Monit",
       "views": "Monit views"
     },
+    "network_time": {
+      "document_titles": {
+        "gps_status": "GPS status · Network Time",
+        "status": "Status · Network Time"
+      },
+      "gps_status": {
+        "altitude": "Altitude",
+        "errors": {
+          "load": "Could not load the GPS information."
+        },
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "map": "View on Google Maps",
+        "no_fields": "No valid GPS fields available.",
+        "no_gps": "No GPS is connected, or it has no valid fix.",
+        "satellites": "Satellites",
+        "satellites_in_use": "in use {count}",
+        "satellites_in_view": "in view {count}",
+        "title": "GPS information"
+      },
+      "status": {
+        "caption": "Time servers",
+        "columns": {
+          "delay": "Delay",
+          "jitter": "Jitter",
+          "offset": "Offset",
+          "poll": "Poll",
+          "reach": "Reach",
+          "refid": "Ref ID",
+          "server": "Server",
+          "status": "Status",
+          "stratum": "Stratum",
+          "type": "Type",
+          "when": "When"
+        },
+        "details": "Details",
+        "empty": "ntpd has no time servers to report.",
+        "errors": {
+          "load": "Could not load the status of the time servers."
+        },
+        "title_one": "Time server"
+      },
+      "tabs": {
+        "gps_status": "GPS status",
+        "status": "Status"
+      },
+      "title": "Network Time",
+      "views": "Network Time views"
+    },
     "router_advertisements": {
       "applied": "Router advertisement changes applied.",
       "document_titles": {

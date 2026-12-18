@@ -157,6 +157,10 @@ const dhcrelay = {
   destination: () => import('./dhcrelay/components/DestinationDetail.vue'),
 }
 
+const ntpd = {
+  peer: () => import('./ntpd/components/PeerDetail.vue'),
+}
+
 const monit = {
   status: () => import('./monit/components/StatusDetail.vue'),
   service: () => import('./monit/components/ServiceDetail.vue'),
@@ -490,6 +494,19 @@ export const servicesRoutes: RouteRecordRaw[] = [
       ],
     ]
   ),
+  pageRoutes(servicesPaths.networkTime, 'networkTime', servicesPaths.networkTimeStatus, [
+    [
+      servicesPaths.networkTimeStatus,
+      'services.network_time.document_titles.status',
+      () => import('./ntpd/views/StatusView.vue'),
+      { edit: ntpd.peer },
+    ],
+    [
+      servicesPaths.networkTimeGpsStatus,
+      'services.network_time.document_titles.gps_status',
+      () => import('./ntpd/views/GpsStatusView.vue'),
+    ],
+  ]),
   pageRoutes(servicesPaths.monit, 'monit', servicesPaths.monitStatus, [
     [
       servicesPaths.monitStatus,
