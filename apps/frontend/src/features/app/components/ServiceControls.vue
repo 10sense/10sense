@@ -33,60 +33,81 @@ const busy = computed(() => props.control.busy !== null)
       name ? $t('app.service_control.label_named', { name }) : $t('app.service_control.label')
     "
   >
-    <v-btn
+    <v-tooltip
       v-if="!locked"
-      size="small"
-      :color="running ? 'success' : undefined"
-      :variant="running ? 'flat' : 'flat'"
-      :disabled="!running && (!stopped || busy)"
-      :readonly="running"
-      :aria-disabled="running ? 'true' : undefined"
-      :title="$t('app.service_control.start')"
-      :aria-label="$t('app.service_control.start')"
-      :loading="control.busy === 'start'"
-      @click="control.run('start')"
+      :text="$t('app.service_control.start')"
+      location="bottom"
     >
-      <v-icon
-        :icon="mdiPlay"
-        aria-hidden="true"
-      />
-      <span
-        v-if="running"
-        class="ms-1"
-        >{{ $t('app.service_control.running') }}</span
-      >
-    </v-btn>
-    <v-btn
-      size="small"
-      variant="flat"
-      :disabled="!running || busy"
-      :title="$t('app.service_control.restart')"
-      :aria-label="$t('app.service_control.restart')"
-      :loading="control.busy === 'restart'"
-      @click="control.run('restart')"
+      <template #activator="{ props: activator }">
+        <v-btn
+          v-bind="activator"
+          size="small"
+          variant="flat"
+          :color="running ? 'success' : undefined"
+          :disabled="!running && (!stopped || busy)"
+          :readonly="running"
+          :aria-disabled="running ? 'true' : undefined"
+          :aria-label="$t('app.service_control.start')"
+          :loading="control.busy === 'start'"
+          @click="control.run('start')"
+        >
+          <v-icon
+            :icon="mdiPlay"
+            aria-hidden="true"
+          />
+          <span
+            v-if="running"
+            class="ms-1"
+            >{{ $t('app.service_control.running') }}</span
+          >
+        </v-btn>
+      </template>
+    </v-tooltip>
+    <v-tooltip
+      :text="$t('app.service_control.restart')"
+      location="bottom"
     >
-      <v-icon
-        :icon="mdiRefresh"
-        aria-hidden="true"
-      />
-    </v-btn>
-    <v-btn
+      <template #activator="{ props: activator }">
+        <v-btn
+          v-bind="activator"
+          size="small"
+          variant="flat"
+          :disabled="!running || busy"
+          :aria-label="$t('app.service_control.restart')"
+          :loading="control.busy === 'restart'"
+          @click="control.run('restart')"
+        >
+          <v-icon
+            :icon="mdiRefresh"
+            aria-hidden="true"
+          />
+        </v-btn>
+      </template>
+    </v-tooltip>
+    <v-tooltip
       v-if="!locked"
-      size="small"
-      :color="stopped ? 'error' : undefined"
-      :variant="stopped ? 'flat' : 'flat'"
-      :disabled="!stopped && (!running || busy)"
-      :readonly="stopped"
-      :aria-disabled="stopped ? 'true' : undefined"
-      :title="$t('app.service_control.stop')"
-      :aria-label="$t('app.service_control.stop')"
-      :loading="control.busy === 'stop'"
-      @click="control.run('stop')"
+      :text="$t('app.service_control.stop')"
+      location="bottom"
     >
-      <v-icon
-        :icon="mdiStop"
-        aria-hidden="true"
-      />
-    </v-btn>
+      <template #activator="{ props: activator }">
+        <v-btn
+          v-bind="activator"
+          size="small"
+          variant="flat"
+          :color="stopped ? 'error' : undefined"
+          :disabled="!stopped && (!running || busy)"
+          :readonly="stopped"
+          :aria-disabled="stopped ? 'true' : undefined"
+          :aria-label="$t('app.service_control.stop')"
+          :loading="control.busy === 'stop'"
+          @click="control.run('stop')"
+        >
+          <v-icon
+            :icon="mdiStop"
+            aria-hidden="true"
+          />
+        </v-btn>
+      </template>
+    </v-tooltip>
   </div>
 </template>
