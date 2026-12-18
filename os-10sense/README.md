@@ -194,12 +194,29 @@ Removing it (`pkg delete os-10sense`, or the Plugins tab) switches the GUI back 
 rm -r /usr/local/etc/pkg/repos/10sense.conf /usr/local/etc/pkg/fingerprints/10sense /var/db/pkg/repos/10sense
 ```
 
+## Versioning
+
+The plugin version is managed with [Changesets](https://github.com/changesets/changesets); only `os-10sense` takes part. `os-10sense/package.json` holds the version. `tools/plugin-version.mjs` copies it to `PLUGIN_VERSION` in `Makefile`, which is also the `v<version>` tag and GitHub release. Do not edit either by hand.
+
+Add a changeset with each change that should ship:
+
+```sh
+pnpm changeset
+```
+
+Pick `os-10sense`, then `minor` for a feature or user-visible change, or `patch` for a fix. Below 1.0 do not pick `major`. pkg needs a plain dotted number, so there are no prerelease versions. Commit the generated `.changeset/*.md` file with the change.
+
+To ship, run these on `main`:
+
+1. **Version** (`.github/workflows/version.yml`, run by hand). It fails if there is no pending changeset. It runs `pnpm changeset:version`, which bumps `package.json`, updates `os-10sense/CHANGELOG.md`, removes the changesets and syncs the Makefile. Then it commits `os-10sense <version>` to `main`.
+2. **Release** (below), with `release` checked. The notes of the GitHub release are this version's section of `CHANGELOG.md`.
+
 ## Release
 
 The Release workflow (`.github/workflows/release.yml`, run by hand) does the following:
 
 1. It runs the frontend and plugin checks.
-2. It builds the frontend and the package on FreeBSD (`package.yml`). The version is `PLUGIN_VERSION`. The `version` input only relabels a test build; with `release` checked it must match `PLUGIN_VERSION`. A release from a branch other than `main`, or for a tag already on another commit, fails before the checks run.
+2. It builds the frontend and the package on FreeBSD (`package.yml`). The version is `PLUGIN_VERSION` (set by Version). The `version` input only relabels a test build; with `release` checked it must match `PLUGIN_VERSION`. A release from a branch other than `main`, or for a tag already on another commit, fails before the checks run.
 3. It installs and removes the package on that FreeBSD machine as a test.
 4. With `release` checked, it attests the package's build provenance, then creates the immutable release `v<version>` with the package and `SHA256SUMS`. Then it starts Publish on the publisher repository (`PUBLISHER_REPO`, 10sense/pkg) with a token from a GitHub App that can only start workflows there.
 
@@ -207,7 +224,7 @@ A release can only be made from `main`; the workflow fails early on any other br
 
 The publisher, 10sense/pkg, stores no packages. Each run builds the catalog from the five newest releases here, by version: it downloads each package and `SHA256SUMS`, checks one against the other, and requires the package's build provenance attestation from `release.yml` on `main` (`gh attestation verify os-10sense-<version>.pkg --repo 10sense/10sense` shows it), because anyone with write access here can upload a release asset by hand. Packages released before attestations (0.8, 0.9, 0.11, 0.12) are accepted by their exact SHA-256 instead. Deleting a release withdraws that version on the next publish; the highest remaining version is the current one. It signs the catalog with `pkg repo` and the key in its `PKG_SIGNING_KEY` secret, then deploys it to GitHub Pages. pkg verifies the catalog's signature and the package checksums the catalog lists. A package file installed with `pkg add` is not verified.
 
-CI builds and install-tests the package on pull requests that touch it. Raise `PLUGIN_VERSION` for each release: pkg only upgrades to a higher version, and the workflow refuses to reuse a tag on another commit. Release assets are never replaced: after a failed release, use **Re-run failed jobs**. **Re-run all jobs** rebuilds the package, which is not byte-identical to the one already released, so the release job stops.
+CI builds and install-tests the package on pull requests that touch it. The Version workflow raises `PLUGIN_VERSION` for each release (Release refuses a Makefile that differs from `package.json`): pkg only upgrades to a higher version, and the workflow refuses to reuse a tag on another commit. Release assets are never replaced: after a failed release, use **Re-run failed jobs**. **Re-run all jobs** rebuilds the package, which is not byte-identical to the one already released, so the release job stops.
 
 ## The GUI
 

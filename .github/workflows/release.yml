@@ -59,6 +59,13 @@ jobs:
           # only relabels a test build: a release must match the Makefile, so
           # the tagged source always says the version it was released as.
           makefile_version=$(sed -n 's/^PLUGIN_VERSION=[[:space:]]*//p' os-10sense/Makefile)
+          # Changesets owns the version in os-10sense/package.json; the
+          # Makefile copy must not have drifted from it.
+          package_version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' os-10sense/package.json)
+          if [ "$package_version" != "$makefile_version" ]; then
+            echo "::error::PLUGIN_VERSION $makefile_version in os-10sense/Makefile differs from os-10sense/package.json $package_version. Run the Version workflow, or node tools/plugin-version.mjs."
+            exit 1
+          fi
           version=${INPUT_VERSION#v}
           if [ -z "$version" ]; then
             version=$makefile_version
@@ -106,6 +113,12 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: v${{ needs.version.outputs.version }}
     steps:
+      # Only for the changelog, which the release notes come from.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: os-10sense/CHANGELOG.md
+          sparse-checkout-cone-mode: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: package
@@ -147,7 +160,15 @@ jobs:
             exit 1
           fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
+            # Notes come from this version's section of the changelog;
+            # without one, GitHub generates them.
+            version=${TAG#v}
+            awk -v v="$version" '$0 == "## " v {f=1; next} /^## /{f=0} f' os-10sense/CHANGELOG.md > "$RUNNER_TEMP/notes.md" 2>/dev/null || : > "$RUNNER_TEMP/notes.md"
+            if grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+              gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" dist/*
+            else
+              gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
+            fi
             exit 0
           fi
           draft=$(gh release view "$TAG" --json isDraft --jq .isDraft)
