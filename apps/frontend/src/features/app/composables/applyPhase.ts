@@ -66,7 +66,7 @@ export function useApplyPhase() {
   })
 
   /** The changes the slice shown has pending, oldest first. */
-  const changes = computed(() => (slice.value && store.notices.get(slice.value)) || [])
+  const changes = computed(() => slice.value?.changes ?? [])
 
   /** Why the last apply failed, or how it went, while that is on show. */
   const outcomeMessage = computed(() => {

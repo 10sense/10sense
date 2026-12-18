@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { AxiosError, type AxiosResponse } from 'axios'
-import { msg } from '@shared/i18n/message'
+import { msg, text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered, rendersAs } from '@/tests/messages'
 import {
@@ -526,7 +526,56 @@ describe('applySlice storageKey', () => {
     await apply.apply()
     await nextTick()
     expect(apply.pending).toBe(false)
-    expect(localStorage.getItem('test.pending')).toBe('false')
+    expect(localStorage.getItem('test.pending')).toBeNull()
+  })
+
+  const saved = { severity: 'success' as const, message: text('Saved lan.') }
+  const keyed = (run: () => Promise<unknown> = async () => ({ status: 'ok' })) =>
+    applySlice({ ...labels, run, storageKey: 'test.pending' })
+
+  it('restores the changes of an earlier session, and removes both keys once applied', async () => {
+    const before = keyed()
+    before.mark()
+    before.changes = [saved]
+    await nextTick()
+
+    const apply = keyed()
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([saved])
+    await apply.apply()
+    await nextTick()
+    expect(apply.changes).toEqual([])
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('keeps the changes when applying fails', async () => {
+    const apply = keyed(async () => ({ status: 'failed' }))
+    apply.mark()
+    apply.changes = [saved]
+    await apply.apply()
+    await nextTick()
+    expect(keyed().changes).toEqual([saved])
+  })
+
+  it('keeps what is saved while it applies, also the same change again', async () => {
+    const run = deferred<unknown>()
+    const apply = keyed(() => run.promise)
+    apply.mark()
+    apply.changes = [saved, { ...saved, message: text('Saved wan.') }]
+    const applying = apply.apply()
+    apply.mark()
+    apply.changes = [apply.changes[1]!, { ...saved }]
+    run.resolve({ status: 'ok' })
+    await applying
+    await nextTick()
+    expect(keyed().changes).toEqual([saved])
+  })
+
+  it('removes a flag an earlier version stored as false', async () => {
+    localStorage.setItem('test.pending', 'false')
+    keyed()
+    await nextTick()
+    expect(localStorage.length).toBe(0)
   })
 
   it('stays in memory without a key', () => {

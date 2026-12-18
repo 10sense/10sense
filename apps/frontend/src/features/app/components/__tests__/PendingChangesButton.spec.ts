@@ -4,6 +4,7 @@ import { defineComponent, h, nextTick, reactive, shallowRef } from 'vue'
 import type { PropType, SetupContext } from 'vue'
 import { text } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
+import { applySlice } from '@/store/slices'
 import { handlePendingNotices, notifyPending } from '@/lib/pendingNotice'
 import {
   useOfferPending,
@@ -22,6 +23,7 @@ const newSlice = () =>
     applying: false,
     error: null,
     markedAt: 0,
+    changes: [],
     apply: vi.fn(),
   })
 
@@ -93,6 +95,8 @@ const status = () => document.body.querySelector('.d-sr-only[role=status]')?.tex
 async function apply(slice: PendingApply, after: Partial<PendingApply>) {
   slice.applying = true
   await nextTick()
+  // As the slice does once applied.
+  if (after.pending === false) slice.changes = []
   Object.assign(slice, after, { applying: false })
   await flushPromises()
 }
@@ -271,38 +275,24 @@ describe('PendingChangesButton', () => {
     expect(buttonOf('Applied')).toBeUndefined()
   })
 
-  it('no longer lists what an apply that ended on another page applied', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    const page = mountPage(slice)
+  it('lists the changes again after a reload', async () => {
+    const slice = () =>
+      applySlice({
+        applied: 'common.apply',
+        id: 'test',
+        run: async () => ({ status: 'ok' }),
+        storageKey: 'test.pending',
+      })
+    const saved = slice()
+    saved.mark()
+    const before = mountPage(saved)
     notifyPending({ severity: 'success', message: text('Saved lan.') })
     await flushPromises()
-    slice.applying = true
-    page.unmount()
-    Object.assign(slice, { pending: false, applying: false })
-    slice.pending = true
-    mountPage(slice)
-    await flushPromises()
-    expect(status()).toBe('')
-  })
+    before.unmount()
 
-  it('keeps what is saved while an apply runs, also the same change again', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    mountPage(slice)
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    notifyPending({ severity: 'success', message: text('Saved wan.') })
+    mountPage(slice())
     await flushPromises()
-    slice.applying = true
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    await flushPromises()
-    slice.applying = false
-    await nextTick()
-    vi.advanceTimersByTime(5000)
-    await nextTick()
-    chevron().click()
-    await flushPromises()
-    expect(items()).toEqual(['Saved lan.'])
+    expect(status()).toBe('Saved lan.')
   })
 
   it('shows the success of one slice before asking for another, which keeps its list', async () => {
