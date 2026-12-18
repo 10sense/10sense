@@ -51,13 +51,7 @@ export const useJobsStore = defineStore('settings/jobs', () => {
     applied: 'settings.scheduled_tasks.apply.applied',
     id: 'apply:jobs',
     run: () => postJson('/cron/service/reconfigure'),
-    storageKey: '10sense.settings.jobs.pending',
   })
-
-  async function changed() {
-    apply.mark()
-    await list.load()
-  }
 
   /** The commands that the firewall no longer has, by job: what `readJob` found. */
   const missing = new Map<string, string>()
@@ -127,16 +121,18 @@ export const useJobsStore = defineStore('settings/jobs', () => {
       save: msg('settings.scheduled_tasks.errors.save'),
       rejected: msg('settings.scheduled_tasks.errors.rejected'),
     },
+    apply: apply,
     notify: {
       created: 'settings.scheduled_tasks.notify.created',
       saved: 'settings.scheduled_tasks.notify.saved',
     },
     describe: (form) => String(form.description ?? ''),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   /** `name` is for the messages. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: apply,
     failed: (_, name) => msg('settings.scheduled_tasks.errors.remove', { name }),
     done: (_, name) => msg('settings.scheduled_tasks.notify.removed', { name }),
     async run(uuid) {
@@ -145,7 +141,7 @@ export const useJobsStore = defineStore('settings/jobs', () => {
       )
       // Refused, and the answer gives no reason.
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

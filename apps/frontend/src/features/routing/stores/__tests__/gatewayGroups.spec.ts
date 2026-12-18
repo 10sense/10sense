@@ -86,7 +86,7 @@ describe('routing store: gateway groups', () => {
       gateway_group: { item: 'LTE', item2: '', item3: '', item4: '', item5: '' },
     })
     expect(store.gatewayApply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
+    expect(store.gatewayApply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs(
         'Gateway group "failover" saved without OLD, which are disabled or no longer exist. Apply to activate.'
@@ -139,7 +139,7 @@ describe('routing store: gateway groups', () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
     expect(await store.groups.removal.run('g1', 'failover')).toBe(true)
     expect(store.gatewayApply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
+    expect(store.gatewayApply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Gateway group failover removed.'),
     })

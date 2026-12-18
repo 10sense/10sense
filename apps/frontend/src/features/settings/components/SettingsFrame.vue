@@ -20,6 +20,5 @@ const tabs = computed(() => def.value.tabs.map(({ labelKey, to }) => ({ label: t
     :title="t(def.titleKey)"
     :views="def.viewsKey ? t(def.viewsKey) : ''"
     :tabs="tabs"
-    :scope="`settings:${page}`"
   />
 </template>

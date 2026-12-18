@@ -13,7 +13,7 @@ import { useNeighborStore } from '../stores/neighbor'
  * The static ARP (IPv4) and NDP (IPv6) entries. Those that plugins add show
  * their origin and open no drawer, as upstream offers no commands for them.
  */
-const { list, apply } = useNeighborStore()
+const { list } = useNeighborStore()
 onMounted(() => void list.load())
 </script>
 
@@ -22,7 +22,6 @@ onMounted(() => void list.load())
     page="neighbors"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.neighbors.empty') }}</template>

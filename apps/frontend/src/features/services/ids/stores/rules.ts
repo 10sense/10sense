@@ -149,13 +149,14 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
     },
   })
 
-  async function changed() {
-    service.apply.mark()
+  /** After a change, which marks the source: the list again, once it is loaded. */
+  async function reload() {
     if (list.empty !== null) await list.reload()
   }
 
   /** Sets a rule's state and action (upstream's rule dialog, and an alert's). */
   const save = actionSlice<[sid: string, enabled: boolean, action: string]>({
+    apply: service.apply,
     failed: (sid) => msg('services.intrusion_detection.rules.errors.save', { sid }),
     done: (sid) => msg('services.intrusion_detection.rules.notify.saved', { sid }),
     async run(sid, enabled, action) {
@@ -165,12 +166,13 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
         { sid }
       )
       if (SaveResultSchema.parse(response).result !== 'saved') return []
-      await Promise.all([changed(), info.load(sid)])
+      await Promise.all([reload(), info.load(sid)])
     },
   })
 
   /** Turns a rule on or off from the list. */
   const toggle = actionSlice<[sid: string, enabled: boolean]>({
+    apply: service.apply,
     failed: (sid, enabled) =>
       enabled
         ? msg('services.intrusion_detection.rules.errors.enable', { sid })
@@ -182,7 +184,7 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
         { sids: sid, enabled: enabled ? '1' : '0' }
       )
       if (SaveResultSchema.safeParse(response).data?.result !== 'saved') return []
-      await changed()
+      await reload()
     },
   })
 
@@ -191,6 +193,7 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
    * selected" and "Drop selected"; a hundred at a time, as upstream's grid.
    */
   const setMany = actionSlice<[sids: string[], action: 'alert' | 'drop']>({
+    apply: service.apply,
     failed: (_, action) =>
       action === 'drop'
         ? msg('services.intrusion_detection.rules.errors.drop_many')
@@ -213,7 +216,10 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
         }
       } finally {
         // What was saved before a failure waits for an apply too.
-        if (saved) await changed()
+        if (saved) {
+          service.apply.mark()
+          await reload()
+        }
       }
     },
   })

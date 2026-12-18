@@ -100,11 +100,6 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
     },
   })
 
-  async function changed() {
-    apply.mark()
-    await list.load()
-  }
-
   // Dynamic and virtual gateways can't be toggled or removed: they are never selectable.
   const selectable = computed(() => list.rows.filter((gw) => !gw.virtual))
   const selection = selectionSlice(selectable, (gw: GatewayRow) => gw.id)
@@ -138,7 +133,6 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
         failed++
       }
     }
-    if (changedNames.length > 0) apply.mark()
     await list.load()
     notifyBatch({
       keys: 'routing.gateways.batch',
@@ -146,6 +140,7 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
       changed: changedNames,
       unchanged: unchangedNames,
       failed,
+      apply,
     })
     if (thrown) throw thrown
     if (failed > 0) return []
@@ -187,6 +182,7 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
 
   /** Removes the gateway of the drawer; the firewall refuses one in use, and says where. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply,
     failed: msg('routing.gateways.errors.remove_one'),
     done: (_, name) => msg('routing.gateways.batch.removed', { count: 1, name }),
     async run(uuid) {
@@ -194,7 +190,7 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
         await postJson('/routing/settings/del_gateway/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 
@@ -218,9 +214,10 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
       save: msg('routing.gateways.errors.save'),
       rejected: msg('routing.gateways.errors.rejected'),
     },
+    apply,
     notify: { created: 'routing.gateways.notify.created', saved: 'routing.gateways.notify.saved' },
     describe: (form) => String(form.name ?? ''),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   return { list, editor, selection, selectable, toggle, removeMany, removal }

@@ -37,7 +37,6 @@ export const useIdsServiceStore = defineStore('services/ids/service', () => {
   const apply = applySlice({
     applied: 'services.intrusion_detection.applied',
     id: 'apply:ids',
-    storageKey: '10sense.services.ids.pending',
     run: async () => normalized(await postJson('/ids/service/reload_rules', {}, undefined, LONG)),
     afterApply: () => status.load(),
   })

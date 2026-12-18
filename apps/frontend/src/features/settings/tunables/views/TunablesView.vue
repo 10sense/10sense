@@ -18,7 +18,6 @@ onMounted(() => void store.list.load())
     page="hardware"
     :error="store.list.error"
     :retry="store.list.load"
-    :apply="store.apply"
   >
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('settings.hardware.tunables.empty') }}</template>

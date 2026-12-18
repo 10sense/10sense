@@ -12,13 +12,11 @@ import { createPath, editPath, vpnPaths } from '../../paths'
 import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
 import { usePeersStore, type Peer } from '../stores/peers'
-import { useWireguardServiceStore } from '../stores/service'
 import { mdiKey } from '@mdi/js'
 
 /** Every peer, with the instances it belongs to. */
 const { t } = useTranslation()
 const { list } = usePeersStore()
-const service = useWireguardServiceStore()
 const generator = usePeerGeneratorStore()
 
 onMounted(() => void list.load())
@@ -44,7 +42,6 @@ const card = useRowCard(
     page="wireguard"
     :error="list.error"
     :retry="list.load"
-    :apply="service.apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.wireguard_peer.empty') }}</template>

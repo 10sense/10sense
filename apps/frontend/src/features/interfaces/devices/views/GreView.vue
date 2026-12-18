@@ -10,7 +10,7 @@ import TabbedPage from '../../components/TabbedPage.vue'
 import { useGreStore } from '../stores/gre'
 
 /** The GRE tunnels. */
-const { list, apply, addresses } = useGreStore()
+const { list, addresses } = useGreStore()
 onMounted(() => {
   void list.load()
   void addresses.load()
@@ -26,7 +26,6 @@ const addressName = (value: string) =>
     page="tunnels"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.tunnels.gre.empty') }}</template>

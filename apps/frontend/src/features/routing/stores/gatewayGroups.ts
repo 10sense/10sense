@@ -153,7 +153,7 @@ function toWire(form: GatewayGroupForm): Record<string, string> {
 const check = modelCheck({ module: 'routing', controller: 'group_settings', path: 'gateway_group' })
 
 export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () => {
-  // Marked after a change that still needs to be applied.
+  // Left pending by a saved or removed group.
   const { apply } = useGatewayApplyStore()
   async function search() {
     return GatewayGroupSearchSchema.parse(await getJson('/routing/group_settings/search')).rows
@@ -167,6 +167,7 @@ export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () =>
   })
 
   const editor = editorSlice<GatewayGroupForm, GatewayGroupDetail>({
+    apply,
     errors: {
       load: msg('routing.gateway_groups.errors.load_one'),
       save: msg('routing.gateway_groups.errors.save'),
@@ -242,7 +243,6 @@ export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () =>
     },
     describe: (form) => form.name,
     async onSaved({ dropped }) {
-      apply.mark()
       await list.load()
       if (dropped.length > 0) {
         return {
@@ -255,6 +255,7 @@ export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () =>
 
   /** Removes the group of the drawer; the firewall refuses one in use, and says where. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply,
     failed: msg('routing.gateway_groups.errors.remove'),
     done: (_, name) => msg('routing.gateway_groups.batch.removed', { count: 1, name }),
     async run(uuids) {
@@ -262,7 +263,6 @@ export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () =>
         await postJson('/routing/group_settings/del/{uuids}', {}, { uuids })
       )
       if (result !== 'deleted') return []
-      apply.mark()
       await list.load()
     },
   })

@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 import { framePerPage, withActions } from '@/features/app/composables/pageFrame'
+import { pageKey } from '@/features/app/reconfigure/registry'
 import type { SettingsPageId } from './pages'
 import { settingsPaths } from './paths'
 
@@ -80,6 +81,7 @@ function pageRoutes(
       section,
       default: framePerPage(() => import('./components/SettingsFrame.vue'), { page }),
     },
+    meta: { page: pageKey('settings', page) },
     ...(first !== path && { redirect: first }),
     children,
   }

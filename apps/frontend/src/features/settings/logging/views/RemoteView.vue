@@ -7,11 +7,9 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import SettingsPage from '../../components/SettingsPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { destinationLabel, useSyslogDestinationsStore } from '../stores/destinations'
-import { useSyslogServiceStore } from '../stores/service'
 
 /** The remote destinations of the logs. */
 const { list } = useSyslogDestinationsStore()
-const { apply } = useSyslogServiceStore()
 
 onMounted(() => void list.load())
 </script>
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="logging"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('settings.logging.remote.empty') }}</template>

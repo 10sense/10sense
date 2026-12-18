@@ -32,7 +32,6 @@ const tabs = computed(() => def.value.tabs.map(({ labelKey, to }) => ({ label: t
     :title="t(def.titleKey)"
     :views="views"
     :tabs="tabs"
-    :scope="`interfaces:${page}`"
   >
     <template
       v-if="control"

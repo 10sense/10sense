@@ -23,7 +23,6 @@ export const useCaptivePortalServiceStore = defineStore('services/captive-portal
   const apply = applySlice({
     applied: 'services.captive_portal.applied',
     id: 'apply:captive-portal',
-    storageKey: '10sense.services.captive-portal.pending',
     run: () => postJson('/captiveportal/service/reconfigure', {}, undefined, LONG),
     afterApply: () => status.load(),
   })

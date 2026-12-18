@@ -11,7 +11,6 @@ import type { ModelValues } from '@/lib/modelForm'
 import ServicePage from '../../components/ServicePage.vue'
 import type { FieldGroup } from '../../fieldGroups'
 import { settingsGroups, settingsHidden } from '../fields'
-import { useIdsServiceStore } from '../stores/service'
 import { useIdsSettingsStore } from '../stores/settings'
 
 /**
@@ -19,7 +18,6 @@ import { useIdsSettingsStore } from '../stores/settings'
  * applies them, with whatever rule changes were pending, as upstream's Apply.
  */
 const { form } = useIdsSettingsStore()
-const { apply } = useIdsServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -49,7 +47,6 @@ const fieldLabel = (field: string) =>
     page="ids"
     :error="form.loadError"
     :retry="form.load"
-    :apply="apply"
   >
     <div class="form-width">
       <div class="d-flex justify-end">

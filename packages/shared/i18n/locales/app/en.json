@@ -121,9 +121,12 @@
       "show": "Show {panel}"
     },
     "pending": {
+      "all_pages": "Pending changes",
       "applied": "Changes successfully applied.",
       "apply": "Apply changes",
       "done": "Applied",
+      "indicator": "{count, plural, one {# area has changes to apply} other {# areas have changes to apply}}",
+      "several": "{count} to apply",
       "title": "Pending changes"
     },
     "placeholder": {
@@ -6207,6 +6210,10 @@
           "title": "Remove this host override?"
         },
         "title_one": "Host override"
+      },
+      "pending": {
+        "blocklists": "Blocklists",
+        "records": "Records"
       },
       "servers": {
         "add": "Add forwarder",

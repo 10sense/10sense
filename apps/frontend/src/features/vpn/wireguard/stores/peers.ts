@@ -48,7 +48,7 @@ function toPeer(row: PeerSearchRow): Peer {
 
 /** WireGuard peers (ClientController, `*_client`); each belongs to instances. */
 export const usePeersStore = defineStore('vpn/wireguard/peers', () => {
-  const { list, editor, removal, changed } = recordSlices<Peer>({
+  const { list, editor, removal } = recordSlices<Peer>({
     apply: () => useWireguardServiceStore().apply,
     list: {
       loadFailed: msg('vpn.wireguard_peer.errors.load'),
@@ -94,5 +94,5 @@ export const usePeersStore = defineStore('vpn/wireguard/peers', () => {
   /** The peers of an instance. */
   const peersOf = (instance: string) => list.rows.filter((p) => p.instances.includes(instance))
 
-  return { list, editor, removal, psk, peersOf, changed }
+  return { list, editor, removal, psk, peersOf }
 })

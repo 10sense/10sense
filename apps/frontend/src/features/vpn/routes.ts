@@ -7,6 +7,7 @@ import type {
 } from 'vue-router'
 import { framePerPage, withActions } from '@/features/app/composables/pageFrame'
 import { mockSectionNav } from '@/features/mock/routes'
+import { pageKey } from '@/features/app/reconfigure/registry'
 import type { VpnPageId } from './pages'
 import { vpnPaths, type ConnectionPart } from './paths'
 
@@ -178,6 +179,7 @@ function pageRoutes(
       default: framePerPage(() => import('./components/VpnFrame.vue'), { page }),
     },
     props: { section: nav.props, default: false },
+    meta: { page: pageKey('vpn', page) },
     redirect: first,
     children,
   }

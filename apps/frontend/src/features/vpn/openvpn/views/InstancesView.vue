@@ -7,11 +7,9 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useInstancesStore } from '../stores/instances'
-import { useOpenvpnServiceStore } from '../stores/service'
 
 /** OpenVPN servers and clients. */
 const { list } = useInstancesStore()
-const service = useOpenvpnServiceStore()
 
 onMounted(() => void list.load())
 </script>
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="openvpn"
     :error="list.error"
     :retry="list.load"
-    :apply="service.apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.openvpn_instance.empty') }}</template>

@@ -1,5 +1,5 @@
 import { actionSlice, listSlice, modelEditorSlice } from '@/store/slices'
-import type { ListOptions, ModelEditorOptions } from '@/store/slices'
+import type { ApplySlice, ListOptions, ModelEditorOptions } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { ToggleResultSchema } from '@shared/zod/services/monit.dto'
@@ -19,7 +19,7 @@ export interface RecordOptions<Row> {
 
 /**
  * A list of records of SettingsController (`search_*`, `get_*`, `set_*`,
- * `add_*`, `del_*`), each change marked pending until Monit applies it. Call
+ * `add_*`, `del_*`), each change left pending until Monit applies it. Call
  * it inside a store's setup.
  */
 export function recordSlices<Row>(options: RecordOptions<Row>) {
@@ -27,24 +27,23 @@ export function recordSlices<Row>(options: RecordOptions<Row>) {
 
   const list = listSlice<Row>(options.list)
 
-  async function changed() {
-    service.apply.mark()
-    await Promise.all([list.load(), options.afterChange?.()])
-  }
+  /** After a change, which marks the source: the lists again. */
+  const reload = () => Promise.all([list.load(), options.afterChange?.()]).then(() => undefined)
 
-  const editor = modelEditorSlice({ ...options.editor, onSaved: changed })
+  const editor = modelEditorSlice({ ...options.editor, apply: service.apply, onSaved: reload })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => options.removeFailed(name),
     done: (_, name) => options.removed(name),
     async run(uuid) {
       const { result } = SaveResultSchema.parse(await options.remove(uuid))
       if (result !== 'deleted') return []
-      await changed()
+      await reload()
     },
   })
 
-  return { list, editor, removal, changed }
+  return { list, editor, removal, apply: service.apply, reload }
 }
 
 /**
@@ -56,14 +55,16 @@ export function toggleSlice(
     | '/monit/settings/toggle_service/{uuid}/{enabled}'
     | '/monit/settings/toggle_alert/{uuid}/{enabled}',
   messages: { enable(name: string): Message; disable(name: string): Message },
-  changed: () => Promise<void>
+  apply: ApplySlice,
+  reload: () => Promise<unknown>
 ) {
   return actionSlice<[id: string, enabled: boolean, name: string]>({
+    apply,
     failed: (_, enabled, name) => (enabled ? messages.enable(name) : messages.disable(name)),
     async run(uuid, enabled) {
       const response = await postJson(endpoint, {}, { uuid, enabled: enabled ? '1' : '0' })
       if (ToggleResultSchema.parse(response).result === 'failed') return []
-      await changed()
+      await reload()
     },
   })
 }

@@ -8,12 +8,10 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
-import { useIdsServiceStore } from '../stores/service'
 import { useIdsUserRulesStore } from '../stores/userRules'
 
 /** Rules of one's own, by SSL fingerprint and addresses. */
 const { list, toggle } = useIdsUserRulesStore()
-const { apply } = useIdsServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -22,7 +20,6 @@ onMounted(() => void list.load())
     page="ids"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <IdsGate />
     <TableContainer :empty="list.empty">

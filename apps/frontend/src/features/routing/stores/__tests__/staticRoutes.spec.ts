@@ -158,14 +158,14 @@ describe('routing store: static routes', () => {
       ...store.routes.editor.detail!.form,
       network: '10.1.0.0/16',
     })
-    expect(emit).toHaveBeenLastCalledWith('notify', {
+    expect(store.routes.apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Route "10.1.0.0/16" created. Apply to activate.'),
     })
 
     await store.routes.editor.open('r1')
     await store.routes.editor.save({ ...store.routes.editor.detail!.form, descr: 'lab' })
-    expect(emit).toHaveBeenLastCalledWith('notify', {
+    expect(store.routes.apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Route "lab" saved. Apply to activate.'),
     })
@@ -179,7 +179,7 @@ describe('routing store: static routes', () => {
 
     expect(await store.routes.removeMany.run(['r1'])).toBe(true)
 
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
+    expect(store.routes.apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Route 10.0.0.0/8 removed.'),
     })
@@ -250,7 +250,7 @@ describe('routing store: static routes', () => {
       { uuid: 'r1', enabled: '0' }
     )
     expect(store.routes.apply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
+    expect(store.routes.apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Route 10.0.0.0/8 disabled. Apply to activate.'),
     })
@@ -264,21 +264,11 @@ describe('routing store: static routes', () => {
     expect(postJson).toHaveBeenCalledWith('/routes/routes/reconfigure')
     expect(store.routes.apply.pending).toBe(true)
     expect(store.routes.apply.error).not.toBeNull()
-    expect(emit).toHaveBeenLastCalledWith('notify', {
-      severity: 'danger',
-      message: store.routes.apply.error,
-      id: 'apply:routes',
-    })
 
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'ok' })
     await store.routes.apply.apply()
     expect(store.routes.apply.pending).toBe(false)
     expect(store.routes.apply.error).toBeNull()
-    expect(emit).toHaveBeenCalledWith('notify', {
-      severity: 'success',
-      message: rendersAs('Route changes applied.'),
-      id: 'apply:routes',
-    })
     expect(emit).toHaveBeenLastCalledWith('system:changed')
   })
 
@@ -309,7 +299,7 @@ describe('routing store: static routes', () => {
 
     expect(postJson).toHaveBeenCalledWith('/routes/routes/delroute/{uuid}', {}, { uuid: 'r1' })
     expect(store.routes.apply.pending).toBe(true)
-    expect(emit).toHaveBeenLastCalledWith('notify', {
+    expect(store.routes.apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Route lab removed.'),
     })

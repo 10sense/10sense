@@ -9,6 +9,7 @@ import { multiMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
 import { sectionForPath, sectionKey } from '../sections'
 import { useShellStore } from '../stores/shellStore'
+import PendingIndicator from '../reconfigure/PendingIndicator.vue'
 import AppLogo from './AppLogo.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
@@ -57,6 +58,7 @@ async function logout() {
       <TopBarIdentity v-else />
     </div>
     <div class="d-flex align-center ga-2 px-3">
+      <PendingIndicator />
       <SystemStatusMenu />
       <v-btn
         class="border-0"

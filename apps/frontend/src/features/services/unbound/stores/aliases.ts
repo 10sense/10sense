@@ -8,6 +8,7 @@ import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
 import { aliasModel } from '../models'
 import { useUnboundOverridesStore } from './overrides'
+import { useUnboundServiceStore } from './service'
 
 const name = (form: ModelValues) =>
   [form.hostname, form.domain].filter((part) => typeof part === 'string' && part).join('.')
@@ -18,6 +19,7 @@ const name = (form: ModelValues) =>
  */
 export const useUnboundAliasesStore = defineStore('services/unbound/aliases', () => {
   const overrides = useUnboundOverridesStore()
+  const service = useUnboundServiceStore()
 
   /** The override a new alias starts on, as upstream's "Add alias" on an override's row. */
   const newFor = ref<string | null>(null)
@@ -44,15 +46,17 @@ export const useUnboundAliasesStore = defineStore('services/unbound/aliases', ()
       save: msg('services.unbound.aliases.errors.save'),
       rejected: msg('services.unbound.aliases.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.unbound.aliases.notify.created',
       saved: 'services.unbound.aliases.notify.saved',
     },
     describe: name,
-    onSaved: () => overrides.changed(),
+    onSaved: () => overrides.list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.unbound.aliases.errors.remove', { name }),
     done: (_, name) => msg('services.unbound.aliases.notify.removed', { name }),
     async run(uuid) {
@@ -60,7 +64,7 @@ export const useUnboundAliasesStore = defineStore('services/unbound/aliases', ()
         await postJson('/unbound/settings/del_host_alias/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await overrides.changed()
+      await overrides.list.load()
     },
   })
 

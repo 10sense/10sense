@@ -53,11 +53,6 @@ export const useCaptivePortalZonesStore = defineStore('services/captive-portal/z
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await zones.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(zoneModel),
     verify: modelCheck({ module: 'captiveportal', controller: 'settings', path: 'zones.zone' }),
@@ -75,26 +70,29 @@ export const useCaptivePortalZonesStore = defineStore('services/captive-portal/z
       save: msg('services.captive_portal.zones.errors.save'),
       rejected: msg('services.captive_portal.zones.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.captive_portal.zones.notify.created',
       saved: 'services.captive_portal.zones.notify.saved',
     },
     describe: zoneName,
-    onSaved: changed,
+    onSaved: () => zones.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.captive_portal.zones.errors.remove', { name }),
     done: (_, name) => msg('services.captive_portal.zones.notify.removed', { name }),
     async run(uuid) {
       const response = await postJson('/captiveportal/settings/del_zone/{uuid}', {}, { uuid })
       if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await changed()
+      await zones.load()
     },
   })
 
   /** Turns a zone on or off from the list, as upstream's row toggle; waits for an apply. */
   const toggle = actionSlice<[id: string, enabled: boolean, name: string]>({
+    apply: service.apply,
     failed: (_, enabled, name) =>
       enabled
         ? msg('services.captive_portal.zones.errors.enable', { name })
@@ -106,7 +104,7 @@ export const useCaptivePortalZonesStore = defineStore('services/captive-portal/z
         { uuid, enabled: enabled ? '1' : '0' }
       )
       if (ToggleResultSchema.parse(response).result === 'failed') return []
-      await changed()
+      await zones.load()
     },
   })
 

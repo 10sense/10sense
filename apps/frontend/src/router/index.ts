@@ -17,11 +17,14 @@ import { installInstanceGuard } from '@/features/multiadmin/guard'
 import { multiadminRoutes } from '@/features/multiadmin/routes'
 import { installSessionGuard } from '@/features/login/guard'
 import { multiMode, pluginMode } from '@/lib/mode'
+import type { PageKey } from '@/features/app/reconfigure/registry'
 import { settingsRoutes } from '@/features/settings/routes'
 
 declare module 'vue-router' {
   interface RouteMeta {
     titleKey?: ParseKeys
+    /** The page on screen, for what it has to apply (see `features/app/reconfigure`). */
+    page?: PageKey
   }
 }
 

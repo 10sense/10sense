@@ -14,7 +14,6 @@ export const useDhcRelayServiceStore = defineStore('services/dhcrelay/service', 
   const apply = applySlice({
     applied: 'services.dhcp_relay.applied',
     id: 'apply:dhcrelay',
-    storageKey: '10sense.services.dhcrelay.pending',
     run: () => postJson('/dhcrelay/service/reconfigure', {}, undefined, LONG),
     // The relays' daemons have started or stopped.
     afterApply: async () => {

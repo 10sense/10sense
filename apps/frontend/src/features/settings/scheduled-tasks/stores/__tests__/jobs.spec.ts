@@ -158,7 +158,7 @@ describe('jobs editor', () => {
     )
     expect(list.rows).toHaveLength(3)
     expect(apply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledWith('notify', {
+    expect(apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Job "Backup" saved. Apply changes to activate.'),
     })
@@ -188,7 +188,7 @@ describe('jobs editor', () => {
       },
     })
     expect(apply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledWith('notify', {
+    expect(apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Job "New" created. Apply changes to activate.'),
     })
@@ -354,7 +354,7 @@ describe('jobs removal', () => {
     )
     expect(postSearch).toHaveBeenCalledOnce()
     expect(apply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledWith('notify', {
+    expect(apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Job "Nightly" removed. Apply changes to activate.'),
     })
@@ -393,11 +393,6 @@ describe('applying job changes', () => {
     await apply.apply()
     expect(apply.pending).toBe(false)
     expect(vi.mocked(postJson).mock.calls).toEqual(Array(3).fill(['/cron/service/reconfigure']))
-    expect(emit).toHaveBeenCalledWith('notify', {
-      severity: 'success',
-      message: rendersAs('Job changes applied.'),
-      id: 'apply:jobs',
-    })
     expect(emit).toHaveBeenLastCalledWith('system:changed')
   })
 

@@ -40,7 +40,6 @@ export const useSyslogServiceStore = defineStore('settings/logging/service', () 
     applied: 'settings.logging.remote.notify.applied',
     id: 'apply:syslog',
     run: reconfigure,
-    storageKey: '10sense.settings.logging.remote.pending',
   })
 
   const reset = actionSlice<[]>({

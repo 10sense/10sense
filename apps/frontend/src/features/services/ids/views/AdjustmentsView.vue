@@ -10,11 +10,9 @@ import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import { useIdsAdjustmentsStore } from '../stores/adjustments'
-import { useIdsServiceStore } from '../stores/service'
 
 /** Changes to single rules, by SID. */
 const { list, toggle } = useIdsAdjustmentsStore()
-const { apply } = useIdsServiceStore()
 onMounted(() => void list.load())
 
 /** Upstream's check_policy_rule: past 100, policies keep the configuration small. */
@@ -26,7 +24,6 @@ const tooMany = computed(() => list.rows.length > 100)
     page="ids"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <IdsGate />
     <TableContainer :empty="list.empty">

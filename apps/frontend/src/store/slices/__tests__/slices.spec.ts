@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { AxiosError, type AxiosResponse } from 'axios'
-import { msg } from '@shared/i18n/message'
+import { createPinia, setActivePinia } from 'pinia'
+import { msg, text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered, rendersAs } from '@/tests/messages'
 import {
@@ -168,6 +169,26 @@ describe('editorSlice', () => {
         'Gateway group "old" saved without x, which are disabled or no longer exist. Apply to activate.'
       ),
     })
+  })
+
+  it('lists the save in its source instead of notifying, with `apply`', async () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    const { editor } = makeEditor(async () => ({ result: 'saved' }), { apply })
+    await editor.open()
+    await editor.save({ name: 'new' })
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([
+      { severity: 'success', message: rendersAs('Route "new" created. Apply to activate.') },
+    ])
+    expect(emit).not.toHaveBeenCalled()
+  })
+
+  it('does not mark its source for a rejected save', async () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    const { editor } = makeEditor(async () => ({ result: 'failed' }), { apply })
+    await editor.open()
+    await editor.save({ name: 'x' })
+    expect(apply.pending).toBe(false)
   })
 
   it('does not notify a rejected save', async () => {
@@ -412,14 +433,8 @@ describe('applySlice', () => {
     expect(apply.pending).toBe(false)
     expect(apply.error).toBeNull()
     expect(after).toBe(1)
-    expect(emit.mock.calls).toEqual([
-      [
-        'notify',
-        { severity: 'success', message: rendersAs('Route changes applied.'), id: 'apply:things' },
-      ],
-      // The system status messages may have changed.
-      ['system:changed'],
-    ])
+    // The system status messages may have changed.
+    expect(emit).toHaveBeenCalledExactlyOnceWith('system:changed')
   })
 
   it('keeps pending when the status is not ok', async () => {
@@ -428,11 +443,6 @@ describe('applySlice', () => {
     await apply.apply()
     expect(apply.pending).toBe(true)
     expect(rendered(apply.error)).toContain('"failed"')
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
-      severity: 'danger',
-      message: apply.error,
-      id: 'apply:things',
-    })
     expect(apply.applying).toBe(false)
   })
 
@@ -456,11 +466,6 @@ describe('applySlice', () => {
     await apply.apply()
     expect(apply.pending).toBe(true)
     expect(rendered(apply.error)).toContain('Could not apply the changes.')
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
-      severity: 'danger',
-      message: apply.error,
-      id: 'apply:things',
-    })
   })
 
   it('keeps pending what is marked while it applies', async () => {
@@ -500,39 +505,51 @@ describe('applySlice', () => {
   })
 })
 
-describe('applySlice storageKey', () => {
-  beforeEach(() => localStorage.clear())
+describe('applySlice changes', () => {
+  const saved = { severity: 'success' as const, message: text('Saved lan.') }
 
-  it('restores a pending flag saved by an earlier session', () => {
-    localStorage.setItem('test.pending', 'true')
-    const apply = applySlice({
-      ...labels,
-      run: async () => ({ status: 'ok' }),
-      storageKey: 'test.pending',
-    })
-    expect(apply.pending).toBe(true)
-  })
-
-  it('persists mark and clears the stored flag after a successful apply', async () => {
-    const apply = applySlice({
-      ...labels,
-      run: async () => ({ status: 'ok' }),
-      storageKey: 'test.pending',
-    })
-    expect(apply.pending).toBe(false)
-    apply.mark()
-    await nextTick()
-    expect(localStorage.getItem('test.pending')).toBe('true')
-    await apply.apply()
-    await nextTick()
-    expect(apply.pending).toBe(false)
-    expect(localStorage.getItem('test.pending')).toBe('false')
-  })
-
-  it('stays in memory without a key', () => {
+  it('lists what was saved, until it is applied', async () => {
     const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
-    apply.mark()
-    expect(localStorage.length).toBe(0)
+    apply.mark(saved)
+    expect(apply.changes).toEqual([saved])
+    await apply.apply()
+    expect(apply.changes).toEqual([])
+  })
+
+  it('keeps the changes when applying fails', async () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'failed' }) })
+    apply.mark(saved)
+    await apply.apply()
+    expect(apply.changes).toEqual([saved])
+  })
+
+  it('keeps what is saved while it applies, also the same change again', async () => {
+    const run = deferred<unknown>()
+    const apply = applySlice({ ...labels, run: () => run.promise })
+    apply.mark(saved)
+    apply.mark({ ...saved, message: text('Saved wan.') })
+    const applying = apply.apply()
+    apply.mark({ ...saved })
+    run.resolve({ status: 'ok' })
+    await applying
+    expect(apply.changes).toEqual([saved])
+  })
+
+  it('shares what is pending with the slice of the same id', () => {
+    const one = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    const other = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    one.mark(saved)
+    expect(other.pending).toBe(true)
+    expect(other.changes).toEqual([saved])
+  })
+
+  it('is remembered after a reload', async () => {
+    applySlice({ ...labels, run: async () => ({ status: 'ok' }) }).mark(saved)
+    await nextTick()
+    setActivePinia(createPinia())
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([saved])
   })
 })
 
@@ -586,6 +603,27 @@ describe('notifyBatch', () => {
     expect(messages()).toEqual([
       { severity: 'success', message: rendersAs('Gateway 10.0.0.0/24 removed.') },
       { severity: 'success', message: rendersAs('2 gateways disabled. Apply to activate.') },
+    ])
+  })
+
+  it('lists the change in its source instead of notifying, with `apply`', () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    notifyBatch({ ...batch, verb: 'removed', changed: ['a'], apply })
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([
+      { severity: 'success', message: rendersAs('Gateway a removed.') },
+    ])
+    expect(messages()).toEqual([])
+  })
+
+  it('still warns about a partial failure with `apply`', () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    notifyBatch({ ...batch, verb: 'removed', changed: ['a'], failed: 1, apply })
+    // What changed is pending all the same, without a message of its own.
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([])
+    expect(messages()).toEqual([
+      { severity: 'warning', message: rendersAs('1 of 2 gateways removed; 1 failed.') },
     ])
   })
 

@@ -7,11 +7,9 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import { useDhcRelayDestinationsStore } from '../stores/destinations'
-import { useDhcRelayServiceStore } from '../stores/service'
 
 /** The DHCP servers relays send requests to, in named groups. */
 const { list } = useDhcRelayDestinationsStore()
-const { apply } = useDhcRelayServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -20,7 +18,6 @@ onMounted(() => void list.load())
     page="dhcpRelay"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.dhcp_relay.destinations.empty') }}</template>

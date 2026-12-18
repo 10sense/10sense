@@ -65,11 +65,6 @@ export const useUnboundServersStore = defineStore('services/unbound/servers', ()
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(serverModel),
     node: 'dot',
@@ -96,21 +91,23 @@ export const useUnboundServersStore = defineStore('services/unbound/servers', ()
       save: msg('services.unbound.servers.errors.save'),
       rejected: msg('services.unbound.servers.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.unbound.servers.notify.created',
       saved: 'services.unbound.servers.notify.saved',
     },
     describe: serverFormName,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.unbound.servers.errors.remove', { name }),
     done: (_, name) => msg('services.unbound.servers.notify.removed', { name }),
     async run(uuid) {
       const response = await postJson('/unbound/settings/del_forward/{uuid}', {}, { uuid })
       if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

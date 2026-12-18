@@ -11,6 +11,7 @@ import {
 import type { ModelRules } from '@shared/api/modelRules'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { postJson } from '@/lib/api'
+import type { ApplySlice } from './apply'
 import { editorSlice, type EditorSlice } from './editor'
 
 /** A record of an upstream ArrayField, read and written field by field (see `lib/modelForm`). */
@@ -47,6 +48,8 @@ export interface ModelEditorOptions {
   verify?(id: string | null, body: Record<string, unknown>, saved?: ModelValues): Promise<unknown>
   errors: { load: Message; save: Message; rejected: Message }
   notify: { created: ParseKeys; saved: ParseKeys }
+  /** The source that a save leaves to apply (see `EditorOptions.apply`). */
+  apply?: ApplySlice
   /** The record's name in the notifications. */
   describe(form: ModelValues): string
   /**
@@ -91,6 +94,7 @@ export function modelEditorSlice(
   return editorSlice<ModelValues, ModelDetail>({
     errors: options.errors,
     notify: options.notify,
+    apply: options.apply,
     prefix: node,
     readonly: fields.filter((field) => field.readonly).map((field) => field.key),
     async read(id) {

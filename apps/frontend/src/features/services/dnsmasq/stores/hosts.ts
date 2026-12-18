@@ -1,7 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { bus } from '@/lib/bus'
 import { downloadFailure, downloadFile } from '@/lib/download'
 import { actionSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -137,15 +136,17 @@ export const useDnsmasqHostsStore = defineStore('services/dnsmasq/hosts', () => 
       const result = CsvImportResultSchema.parse(
         await postJson('/dnsmasq/settings/upload_hosts', { payload })
       )
-      if (result.inserted + result.updated > 0) {
-        service.apply.mark()
-        await list.load()
-      }
+      const changed = result.inserted + result.updated > 0
+      if (changed) await list.load()
       const rejected = result.validations.map(({ sequence, message }) =>
         msg('services.dnsmasq.hosts.import.row_error', { row: Number(sequence) + 1, message })
       )
-      if (rejected.length > 0) return rejected
-      bus.emit('notify', {
+      // What was imported is pending, also when some rows were refused.
+      if (rejected.length > 0) {
+        if (changed) service.apply.mark()
+        return rejected
+      }
+      service.apply.mark({
         severity: 'success',
         message: msg('services.dnsmasq.hosts.notify.imported', {
           inserted: result.inserted,

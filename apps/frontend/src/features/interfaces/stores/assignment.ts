@@ -73,11 +73,6 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
     return devices.rows.filter(({ device }) => !assigned.has(device))
   })
 
-  async function changed() {
-    apply.mark()
-    await overview.list.load()
-  }
-
   /** The device a new assignment starts with: the unassigned row it was opened from. */
   const device = ref('')
 
@@ -103,15 +98,17 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
       save: msg('interfaces.assignment.errors.save'),
       rejected: msg('interfaces.assignment.errors.rejected'),
     },
+    apply,
     notify: {
       created: 'interfaces.assignment.notify.created',
       saved: 'interfaces.assignment.notify.saved',
     },
     describe: assignmentName,
-    onSaved: changed,
+    onSaved: () => overview.list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply,
     failed: (_, name) => msg('interfaces.assignment.errors.remove', { name }),
     done: (_, name) => msg('interfaces.assignment.notify.removed', { name }),
     async run(ifname) {
@@ -121,7 +118,7 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
         { ifnames: ifname }
       )
       if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await changed()
+      await overview.list.load()
     },
   })
 

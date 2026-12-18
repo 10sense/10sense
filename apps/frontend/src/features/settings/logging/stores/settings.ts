@@ -54,7 +54,6 @@ export const useSyslogSettingsStore = defineStore('settings/logging/settings', (
     verify: (form) => check(null, { general: wire(form) }),
     prefix: 'general',
     reconfigure: service.reconfigure,
-    storageKey: '10sense.settings.logging.local.pending',
   })
 
   return { settings }

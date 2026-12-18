@@ -10,12 +10,10 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import CaptivePortalGate from '../components/CaptivePortalGate.vue'
-import { useCaptivePortalServiceStore } from '../stores/service'
 import { useCaptivePortalZonesStore } from '../stores/zones'
 
 /** The zones: which interfaces the portal guards, and how clients log in. */
 const { list, toggle } = useCaptivePortalZonesStore()
-const { apply } = useCaptivePortalServiceStore()
 onMounted(() => void list.load())
 
 const interfaces = computed(() => [...new Set(list.rows.flatMap((row) => row.interfaces))].sort())
@@ -27,7 +25,6 @@ useNetworkInterfaceColors(interfaces)
     page="captivePortal"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <CaptivePortalGate />
     <TableContainer :empty="list.empty">

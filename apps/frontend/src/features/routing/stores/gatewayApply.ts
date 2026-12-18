@@ -13,7 +13,6 @@ export const useGatewayApplyStore = defineStore('routing/gateway-apply', () => {
     applied: 'routing.gateways.apply.applied',
     id: 'apply:gateways',
     run: () => postJson('/routing/settings/reconfigure'),
-    storageKey: '10sense.routing.gateways.pending',
     async afterApply() {
       const groups = useGatewayGroupsStore()
       await useGatewaysStore().list.load()

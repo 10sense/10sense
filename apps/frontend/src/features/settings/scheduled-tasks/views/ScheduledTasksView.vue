@@ -8,7 +8,7 @@ import SettingsPage from '../../components/SettingsPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useJobsStore } from '../stores/jobs'
 
-const { list, apply } = useJobsStore()
+const { list } = useJobsStore()
 onMounted(() => void list.load())
 </script>
 
@@ -17,7 +17,6 @@ onMounted(() => void list.load())
     page="scheduled-tasks"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('settings.scheduled_tasks.empty') }}</template>

@@ -18,7 +18,6 @@ export function vpnApplySlice(
   return applySlice({
     applied,
     id: `apply:${protocol}`,
-    storageKey: `10sense.vpn.${protocol}.pending`,
     async run() {
       const answer = ApplyResultSchema.parse(await reconfigure())
       return { ...answer, status: answer.status ?? answer.result ?? '' }
@@ -43,11 +42,11 @@ export function enableSwitchSlice(options: EnableSwitchOptions) {
     fetch: options.read,
   })
   const change = actionSlice<[enabled: boolean]>({
+    apply: options.apply,
     failed: msg('vpn.errors.service_change'),
     async run(enabled) {
       if (!(await options.write(enabled))) return []
       state.data = enabled
-      options.apply.mark()
     },
   })
   return { state, change }

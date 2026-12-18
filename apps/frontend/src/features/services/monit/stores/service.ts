@@ -23,7 +23,6 @@ export const useMonitServiceStore = defineStore('services/monit/service', () => 
   const apply = applySlice({
     applied: 'services.monit.applied',
     id: 'apply:monit',
-    storageKey: '10sense.services.monit.pending',
     run: () => postJson('/monit/service/reconfigure', {}, undefined, LONG),
     afterApply: () => status.load(),
   })

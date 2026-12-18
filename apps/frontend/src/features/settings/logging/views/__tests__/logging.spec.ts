@@ -1,3 +1,4 @@
+import { inShell } from '@/tests/reconfigureShell'
 import { choose, chosenLabel } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
@@ -62,6 +63,7 @@ async function open(path: string) {
       {
         // The page's frame: the title, the pending-changes button, the tabs.
         path: '/settings/logging',
+        meta: { page: 'settings/logging' },
         component: { render: () => h(SettingsFrame, { page: 'logging' }) },
         children: [
           { path: loggingLocal, component: LocalView },
@@ -77,7 +79,10 @@ async function open(path: string) {
   const Root = defineComponent({
     render: () => h('main', { tabindex: -1 }, h(RouterView)),
   })
-  mount(Root, { attachTo: document.body, global: { plugins: [router] } })
+  mount(inShell(Root), {
+    attachTo: document.body,
+    global: { plugins: [router], stubs: { PendingChangesButton: false } },
+  })
   await flushPromises()
 }
 
@@ -307,8 +312,10 @@ describe('Logging / Remote', () => {
     await open(editUrl)
     await click(button('Save'))
     expect(router.currentRoute.value.path).toBe(loggingRemote)
-    expect(document.body.textContent).toContain('Apply changes')
-    await click(button('Apply changes'))
+    // With the count of what is saved: the destination.
+    const apply = all('button').find((b) => textOf(b) === 'Apply changes 1')
+    expect(apply).toBeDefined()
+    await click(apply)
     expect(posts().pop()).toBe('/syslog/service/reconfigure')
     expect(button('Apply changes')).toBeUndefined()
   })
@@ -491,7 +498,7 @@ describe('destination drawer', () => {
       await answer('Remove destination')
       expect(posts()).toEqual(['/syslog/settings/del_destination/{uuid}'])
       expect(router.currentRoute.value.path).toBe(loggingRemote)
-      expect(button('Apply changes')).toBeDefined()
+      expect(button('Apply changes 1')).toBeDefined()
     },
     POPOVER_TIMEOUT
   )

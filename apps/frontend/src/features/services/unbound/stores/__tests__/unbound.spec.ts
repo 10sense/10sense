@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { bus } from '@/lib/bus'
+import { rendersAs } from '@/tests/messages'
+import { useUnboundBlocklistsStore } from '../blocklists'
 import { useUnboundAliasesStore } from '../aliases'
 import { useUnboundOverridesStore } from '../overrides'
 import { useUnboundServiceStore } from '../service'
@@ -177,6 +180,50 @@ describe('aliases', () => {
     expect(await store.editor.save({ ...store.editor.detail!.form, hostname: 'files' })).toBe(true)
     expect(search).toHaveBeenCalledWith('/unbound/settings/search_host_override')
     expect(useUnboundServiceStore().apply.pending).toBe(true)
+  })
+})
+
+describe('pending changes', () => {
+  it('lists a removal with the saves, instead of a toast', async () => {
+    post.mockResolvedValueOnce({ result: 'deleted' })
+    search.mockResolvedValueOnce({ rows: [] })
+    const notify = vi.spyOn(bus, 'emit')
+    const { removal } = useUnboundOverridesStore()
+    expect(await removal.run('id-A', 'nas.lab.example')).toBe(true)
+    const { apply } = useUnboundServiceStore()
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([
+      { severity: 'success', message: rendersAs('Removed nas.lab.example and its aliases.') },
+    ])
+    expect(notify).not.toHaveBeenCalledWith('notify', expect.anything())
+  })
+
+  it('lists a blocklist change under the blocklists, not the records', async () => {
+    post.mockResolvedValueOnce({ result: 'deleted' })
+    search.mockResolvedValueOnce({ rows: [] })
+    await useUnboundBlocklistsStore().removal.run('b1', 'Ads')
+    const service = useUnboundServiceStore()
+    expect(service.blocklists.changes).toHaveLength(1)
+    expect(service.apply.pending).toBe(false)
+  })
+
+  it('lists an import with what was imported, and a partial one without', async () => {
+    const service = useUnboundServiceStore()
+    const { importCsv } = useUnboundOverridesStore()
+    search.mockResolvedValue({ rows: [] })
+    post.mockResolvedValueOnce({ inserted: 1, updated: 0, validations: [] })
+    await importCsv.run('csv')
+    expect(service.apply.changes).toHaveLength(1)
+
+    service.apply.settle()
+    post.mockResolvedValueOnce({
+      inserted: 1,
+      updated: 0,
+      validations: [{ sequence: '0', message: 'Bad' }],
+    })
+    expect(await importCsv.run('csv')).toBe(false)
+    expect(service.apply.pending).toBe(true)
+    expect(service.apply.changes).toEqual([])
   })
 })
 

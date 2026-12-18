@@ -51,11 +51,6 @@ export const useIdsPoliciesStore = defineStore('services/ids/policies', () => {
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(policyModel),
     verify: modelCheck({ module: 'ids', controller: 'settings', path: 'policies.policy' }),
@@ -73,21 +68,23 @@ export const useIdsPoliciesStore = defineStore('services/ids/policies', () => {
       save: msg('services.intrusion_detection.policies.errors.save'),
       rejected: msg('services.intrusion_detection.policies.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.intrusion_detection.policies.notify.created',
       saved: 'services.intrusion_detection.policies.notify.saved',
     },
     describe: policyName,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.intrusion_detection.policies.errors.remove', { name }),
     done: (_, name) => msg('services.intrusion_detection.policies.notify.removed', { name }),
     async run(uuid) {
       const response = await postJson('/ids/settings/del_policy/{uuid}', {}, { uuid })
       if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 
@@ -95,7 +92,8 @@ export const useIdsPoliciesStore = defineStore('services/ids/policies', () => {
     path: '/ids/settings/toggle_policy/{uuid}/{enabled}',
     enable: 'services.intrusion_detection.policies.errors.enable',
     disable: 'services.intrusion_detection.policies.errors.disable',
-    changed,
+    apply: service.apply,
+    reload: () => list.load(),
   })
 
   return { list, editor, removal, toggle }

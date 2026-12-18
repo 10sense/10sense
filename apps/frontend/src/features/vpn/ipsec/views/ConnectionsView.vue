@@ -6,12 +6,10 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
-import { useIpsecServiceStore } from '../stores/service'
 import { useConnectionsStore } from '../stores/connections'
 
 /** IPsec connections; their authentication and children open from the connection. */
 const { list } = useConnectionsStore()
-const service = useIpsecServiceStore()
 
 onMounted(() => void list.load())
 </script>
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="ipsec"
     :error="list.error"
     :retry="list.load"
-    :apply="service.apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.ipsec_connection.empty') }}</template>

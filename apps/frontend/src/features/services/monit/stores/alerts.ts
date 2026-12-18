@@ -23,7 +23,7 @@ export const alertName = (form: ModelValues) => String(form.recipient ?? '')
 
 /** Who gets mail about which events (`*Alert`). */
 export const useMonitAlertsStore = defineStore('services/monit/alerts', () => {
-  const { list, editor, removal, changed } = recordSlices<MonitAlert>({
+  const { list, editor, removal, apply, reload } = recordSlices<MonitAlert>({
     list: {
       loadFailed: msg('services.monit.alerts.errors.load'),
       async fetch() {
@@ -75,7 +75,8 @@ export const useMonitAlertsStore = defineStore('services/monit/alerts', () => {
       enable: (name) => msg('services.monit.alerts.errors.enable', { name }),
       disable: (name) => msg('services.monit.alerts.errors.disable', { name }),
     },
-    changed
+    apply,
+    reload
   )
 
   return { list, editor, removal, toggle }

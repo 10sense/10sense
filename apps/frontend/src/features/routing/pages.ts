@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next'
+import type { SourceDecl } from '@/features/app/reconfigure/registry'
 import { routingPaths } from './paths'
 
 interface RoutingPageDef {
@@ -6,6 +7,8 @@ interface RoutingPageDef {
   titleKey: ParseKeys
   /** Accessible name of the tab bar; a page without tabs has none. */
   viewsKey?: ParseKeys
+  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
+  sources?: SourceDecl[]
   tabs: { labelKey: ParseKeys; to: string }[]
 }
 
@@ -13,6 +16,7 @@ interface RoutingPageDef {
 export const routingPages = {
   routes: {
     titleKey: 'routing.routes.title',
+    sources: [{ id: 'apply:routes' }],
     viewsKey: 'routing.views.label',
     tabs: [
       { labelKey: 'routing.views.tabs.static', to: routingPaths.staticRoutes },
@@ -22,6 +26,7 @@ export const routingPages = {
   },
   gateways: {
     titleKey: 'routing.gateways.title',
+    sources: [{ id: 'apply:gateways' }],
     viewsKey: 'routing.gateways.views.label',
     tabs: [
       { labelKey: 'routing.gateways.views.tabs.list', to: routingPaths.gateways },
@@ -30,6 +35,7 @@ export const routingPages = {
   },
   gatewayGroups: {
     titleKey: 'routing.gateway_groups.title',
+    sources: [{ id: 'apply:gateways' }],
     viewsKey: 'routing.gateway_groups.views.label',
     tabs: [
       { labelKey: 'routing.gateway_groups.views.tabs.list', to: routingPaths.gatewayGroups },

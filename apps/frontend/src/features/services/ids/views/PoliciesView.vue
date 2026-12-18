@@ -9,11 +9,9 @@ import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import { useIdsPoliciesStore } from '../stores/policies'
-import { useIdsServiceStore } from '../stores/service'
 
 /** The policies, in the order they apply: the first that matches a rule sets its action. */
 const { list, toggle } = useIdsPoliciesStore()
-const { apply } = useIdsServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -22,7 +20,6 @@ onMounted(() => void list.load())
     page="ids"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <IdsGate />
     <TableContainer :empty="list.empty">

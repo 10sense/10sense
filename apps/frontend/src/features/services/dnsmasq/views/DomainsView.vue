@@ -7,12 +7,10 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
-import { useDnsmasqServiceStore } from '../stores/service'
 import { useDnsmasqDomainsStore } from '../stores/domains'
 
 /** Domain overrides: the servers that answer for a domain, in their sequence. */
 const { list } = useDnsmasqDomainsStore()
-const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="dnsmasq"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <DnsmasqGate />
     <TableContainer :empty="list.empty">

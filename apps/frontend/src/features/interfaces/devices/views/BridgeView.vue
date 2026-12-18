@@ -10,7 +10,7 @@ import TabbedPage from '../../components/TabbedPage.vue'
 import { useBridgeStore } from '../stores/bridge'
 
 /** The bridge devices. */
-const { list, apply } = useBridgeStore()
+const { list } = useBridgeStore()
 onMounted(() => void list.load())
 </script>
 
@@ -19,7 +19,6 @@ onMounted(() => void list.load())
     page="virtual"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.devices.bridge.empty') }}</template>

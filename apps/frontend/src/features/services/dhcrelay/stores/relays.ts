@@ -42,7 +42,7 @@ function toRelay(row: RelaySearchRow): Relay {
 
 /** Relays (`*Relay`): an interface whose DHCP requests go to a destination. */
 export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', () => {
-  const { list, editor, removal, changed } = recordSlices<Relay>({
+  const { list, editor, removal, apply, reload } = recordSlices<Relay>({
     list: {
       loadFailed: msg('services.dhcp_relay.relays.errors.load'),
       async fetch() {
@@ -88,6 +88,7 @@ export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', ()
 
   /** Turns a relay on or off from the list, as upstream's row toggle; waits for an apply. */
   const toggle = actionSlice<[id: string, enabled: boolean, name: string]>({
+    apply,
     failed: (_, enabled, name) =>
       enabled
         ? msg('services.dhcp_relay.relays.errors.enable', { name })
@@ -99,7 +100,7 @@ export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', ()
         { uuid, enabled: enabled ? '1' : '0' }
       )
       if (ToggleResultSchema.parse(response).result === 'failed') return []
-      await changed()
+      await reload()
     },
   })
 

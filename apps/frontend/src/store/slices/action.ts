@@ -2,6 +2,7 @@ import { reactive } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { failure as defaultFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
+import type { ApplySlice } from './apply'
 
 export interface ActionSlice<Args extends unknown[]> {
   /** One of its calls runs: disable its buttons. */
@@ -41,6 +42,12 @@ export interface ActionOptions<Args extends unknown[]> {
   key?(...args: Args): string
   /** The notification after a success. */
   done?: CallMessage<Args>
+  /**
+   * The source that the action leaves to apply, e.g. a removal: `done` is then
+   * listed in its changes, with the saves, instead of a toast. Actions that
+   * leave nothing to apply do not set it.
+   */
+  apply?: ApplySlice
   /** Turns what `run` throws into messages, e.g. `downloadFailure` for a download. */
   failure?(error: unknown, what: Message): Message[]
 }
@@ -94,8 +101,10 @@ export function actionSlice<Args extends unknown[]>(
         return false
       }
       if (options.done) {
-        bus.emit('notify', { severity: 'success', message: sentence(options.done, args) })
-      }
+        const done = { severity: 'success' as const, message: sentence(options.done, args) }
+        if (options.apply) options.apply.mark(done)
+        else bus.emit('notify', done)
+      } else options.apply?.mark()
       return true
     },
     clear() {

@@ -2,6 +2,7 @@ import type { ParseKeys } from 'i18next'
 import type { RouteComponent, RouteRecordMultipleViews, RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { mockSectionNav } from '@/features/mock/routes'
+import { pageKey } from '@/features/app/reconfigure/registry'
 import type { TabbedPageId } from './pages'
 import { interfacesPaths } from './paths'
 
@@ -43,6 +44,7 @@ function pageRoutes(
       default: framePerPage(() => import('./components/InterfacesFrame.vue'), { page }),
     },
     props: { section: nav.props, default: false },
+    meta: { page: pageKey('interfaces', page) },
     ...(first !== path && { redirect: first }),
     children,
   }
@@ -133,12 +135,16 @@ const devices = {
 }
 
 export const interfacesRoutes: RouteRecordRaw[] = [
+  // No frame: the overview offers the page on screen itself.
   ...listRoutes(
     interfacesPaths.interfaces,
     'interfaces.overview.document_title',
     () => import('./views/OverviewView.vue'),
     () => import('./components/AssignmentDetail.vue')
-  ),
+  ).map((route) => ({
+    ...route,
+    meta: { ...route.meta, page: pageKey('interfaces', 'overview') },
+  })),
   pageRoutes(interfacesPaths.virtualDevices, 'virtual', interfacesPaths.vlan, [
     ...listRoutes(
       interfacesPaths.vlan,

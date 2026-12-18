@@ -16,7 +16,6 @@ import { editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import RuleFilter from '../components/RuleFilter.vue'
 import { useIdsRulesStore, type InstalledRule } from '../stores/rules'
-import { useIdsServiceStore } from '../stores/service'
 
 /**
  * The installed rules: tens of thousands, so the firewall pages, sorts and
@@ -24,7 +23,6 @@ import { useIdsServiceStore } from '../stores/service'
  */
 const rules = useIdsRulesStore()
 const { list, metadata, toggle, setMany } = rules
-const { apply } = useIdsServiceStore()
 const { t } = useTranslation()
 onMounted(() => void metadata.load())
 
@@ -104,7 +102,6 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
     page="ids"
     :error="list.error"
     :retry="list.reload"
-    :apply="apply"
   >
     <IdsGate />
     <TableContainer :empty="empty">

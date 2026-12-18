@@ -10,12 +10,10 @@ import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
 import TagFilter from '../components/TagFilter.vue'
-import { useDnsmasqServiceStore } from '../stores/service'
 import { useDnsmasqTagsStore } from '../stores/tags'
 
 /** The DHCP tags that hosts, ranges and options set and match. */
 const { list } = useDnsmasqTagsStore()
-const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 
 const tags = ref<string[]>([])
@@ -31,7 +29,6 @@ const rows = computed(() =>
     page="dnsmasq"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <DnsmasqGate />
     <TableContainer :empty="list.empty">

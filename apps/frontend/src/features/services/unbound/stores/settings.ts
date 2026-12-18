@@ -48,10 +48,10 @@ export const useUnboundSettingsStore = defineStore('services/unbound/settings', 
           await postJson('/unbound/settings/set', { unbound: writeModel(values, fields) }),
           'unbound'
         )
-        if (outcome.saved && !general) service.apply.mark()
         return outcome
       },
       reconfigure: general ? () => service.reconfigure(true) : undefined,
+      apply: general ? undefined : service.apply,
       validator: modelValidator(fields, UnboundUnbound),
     })
   }

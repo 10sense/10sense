@@ -6,7 +6,6 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import { offerPendingChanges } from '@/features/app/composables/pendingChanges'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../paths'
@@ -17,7 +16,7 @@ import { mdiPowerPlug, mdiPowerPlugOff } from '@mdi/js'
 /** The assigned interfaces and their state; below, the devices not assigned yet. */
 const { list } = useInterfacesOverviewStore()
 const assignment = useInterfacesAssignmentStore()
-const { apply, devices, checkPending } = assignment
+const { devices, checkPending } = assignment
 const { t } = useTranslation()
 
 onMounted(() => {
@@ -45,8 +44,6 @@ function stateOf(row: InterfaceRow): string {
   }
   return row.enabled ? t('interfaces.overview.enabled') : t('interfaces.overview.disabled')
 }
-// The pending-changes sheet is the app shell's.
-offerPendingChanges('interfaces:overview', () => apply)
 </script>
 
 <template>

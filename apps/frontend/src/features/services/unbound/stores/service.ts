@@ -24,7 +24,6 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
   const apply = applySlice({
     applied: 'services.unbound.applied',
     id: 'apply:unbound',
-    storageKey: '10sense.services.unbound.pending',
     run: () => postJson('/unbound/service/reconfigure', {}, undefined, LONG),
     afterApply: () => status.load(),
   })
@@ -32,7 +31,6 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
   const blocklists = applySlice({
     applied: 'services.unbound.blocklists.applied',
     id: 'apply:unbound-dnsbl',
-    storageKey: '10sense.services.unbound.blocklists.pending',
     async run() {
       // The answer is configd's output, e.g. "OK"; upstream shows nothing but a failure.
       const { status: output } = StatusResultSchema.parse(

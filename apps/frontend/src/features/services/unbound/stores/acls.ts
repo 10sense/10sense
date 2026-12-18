@@ -45,11 +45,6 @@ export const useUnboundAclsStore = defineStore('services/unbound/acls', () => {
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(aclModel),
     node: 'acl',
@@ -67,15 +62,17 @@ export const useUnboundAclsStore = defineStore('services/unbound/acls', () => {
       save: msg('services.unbound.acls.errors.save'),
       rejected: msg('services.unbound.acls.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.unbound.acls.notify.created',
       saved: 'services.unbound.acls.notify.saved',
     },
     describe: name,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.unbound.acls.errors.remove', { name }),
     done: (_, name) => msg('services.unbound.acls.notify.removed', { name }),
     async run(uuid) {
@@ -83,7 +80,7 @@ export const useUnboundAclsStore = defineStore('services/unbound/acls', () => {
         await postJson('/unbound/settings/del_acl/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

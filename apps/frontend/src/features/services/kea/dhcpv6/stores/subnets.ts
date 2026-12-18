@@ -52,11 +52,6 @@ export const useKeaSubnets6Store = defineStore('services/kea/dhcpv6/subnets', ()
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(subnetModel),
     node: 'subnet6',
@@ -74,16 +69,18 @@ export const useKeaSubnets6Store = defineStore('services/kea/dhcpv6/subnets', ()
       save: msg('services.kea.dhcpv6.subnets.errors.save'),
       rejected: msg('services.kea.dhcpv6.subnets.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.kea.dhcpv6.subnets.notify.created',
       saved: 'services.kea.dhcpv6.subnets.notify.saved',
     },
     describe: subnetName,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   /** Upstream refuses to remove a subnet that reservations or PD pools use (safe delete). */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.kea.dhcpv6.subnets.errors.remove', { name }),
     done: (_, name) => msg('services.kea.dhcpv6.subnets.notify.removed', { name }),
     async run(uuid) {
@@ -91,7 +88,7 @@ export const useKeaSubnets6Store = defineStore('services/kea/dhcpv6/subnets', ()
         await postJson('/kea/dhcpv6/del_subnet/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

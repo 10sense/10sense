@@ -37,7 +37,7 @@ export const serviceName = (form: ModelValues) => String(form.name ?? '')
 
 /** The services Monit checks (`*Service`): a process, a file, a host, the system... */
 export const useMonitServicesStore = defineStore('services/monit/services', () => {
-  const { list, editor, removal, changed } = recordSlices<MonitService>({
+  const { list, editor, removal, apply, reload } = recordSlices<MonitService>({
     list: {
       loadFailed: msg('services.monit.services.errors.load'),
       async fetch() {
@@ -83,7 +83,8 @@ export const useMonitServicesStore = defineStore('services/monit/services', () =
       enable: (name) => msg('services.monit.services.errors.enable', { name }),
       disable: (name) => msg('services.monit.services.errors.disable', { name }),
     },
-    changed
+    apply,
+    reload
   )
 
   return { list, editor, removal, toggle }

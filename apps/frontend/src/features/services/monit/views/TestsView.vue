@@ -7,12 +7,10 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import MonitGate from '../components/MonitGate.vue'
-import { useMonitServiceStore } from '../stores/service'
 import { useMonitTestsStore } from '../stores/tests'
 
 /** The tests services run: a condition, and what to do when it holds. */
 const { list } = useMonitTestsStore()
-const { apply } = useMonitServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="monit"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <MonitGate />
     <TableContainer :empty="list.empty">

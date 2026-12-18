@@ -102,6 +102,7 @@ describe('trust settings store: save', () => {
     await settings.save()
     expect(posted()).toEqual(['/trust/settings/set', '/trust/settings/reconfigure'])
     expect(emit.mock.calls).toEqual([
+      ['system:changed'],
       [
         'notify',
         expect.objectContaining({
@@ -109,7 +110,6 @@ describe('trust settings store: save', () => {
           message: rendersAs('Trust settings saved and applied.'),
         }),
       ],
-      ['system:changed'],
     ])
   })
 

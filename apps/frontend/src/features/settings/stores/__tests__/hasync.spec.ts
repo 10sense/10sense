@@ -193,6 +193,7 @@ describe('hasync store: save', () => {
     await settings.save()
     expect(posted()).toEqual(['/core/hasync/set', '/core/hasync/reconfigure'])
     expect(emit.mock.calls).toEqual([
+      ['system:changed'],
       [
         'notify',
         expect.objectContaining({
@@ -200,7 +201,6 @@ describe('hasync store: save', () => {
           message: rendersAs('High availability settings saved and applied.'),
         }),
       ],
-      ['system:changed'],
     ])
   })
 

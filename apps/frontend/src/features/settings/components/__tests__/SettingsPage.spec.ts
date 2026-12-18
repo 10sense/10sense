@@ -12,8 +12,7 @@ import SettingsFrame from '../SettingsFrame.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import { pushPendingNotice } from '@/features/app/composables/pendingChanges'
-import { handlePendingNotices } from '@/lib/pendingNotice'
+import ReconfigureOrchestrator from '@/features/app/reconfigure/ReconfigureOrchestrator.vue'
 
 enableAutoUnmount(afterEach)
 
@@ -26,7 +25,13 @@ const onNotify = (notification: unknown) => void toasts.push(notification)
 beforeEach(async () => {
   router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: { setup: () => () => tab.value && h(tab.value) } }],
+    routes: [
+      {
+        path: '/:p(.*)*',
+        meta: { page: 'settings/logging' },
+        component: { setup: () => () => tab.value && h(tab.value) },
+      },
+    ],
   })
   await router.push('/settings/logging/local')
   toasts.length = 0
@@ -103,12 +108,18 @@ const components = {
 /** The tab, in its page's frame, as the router shows it. */
 function mountTemplate(template: string, bindings: Record<string, unknown> = {}) {
   tab.value = defineComponent({ components, setup: () => bindings, template })
-  return mount(SettingsFrame, {
-    props: { page: 'logging' },
-    attachTo: document.body,
-    // The alerts open in their transitions.
-    global: { plugins: [router], stubs: { transition: false } },
-  })
+  return mount(
+    defineComponent({
+      // The app shell's orchestrator, which the frame's button reads.
+      setup: () => () =>
+        h(ReconfigureOrchestrator, null, () => h(SettingsFrame, { page: 'logging' })),
+    }),
+    {
+      attachTo: document.body,
+      // The alerts open in their transitions.
+      global: { plugins: [router], stubs: { transition: false, PendingChangesButton: false } },
+    }
+  )
 }
 
 async function mountForm(slice = newSlice()) {
@@ -181,7 +192,7 @@ describe('SettingsPage list and apply', () => {
   const template = `<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`
   const listTemplate = `<SettingsPage page="logging" :error="list.error" :retry="list.load">Rows</SettingsPage>`
   const newApply = (run: () => Promise<unknown>) =>
-    applySlice({ applied: 'common.apply', id: 'test', run })
+    applySlice({ applied: 'common.apply', id: 'apply:syslog', run })
 
   it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([])
@@ -231,15 +242,12 @@ describe('SettingsPage list and apply', () => {
   })
 
   it('shows why applying failed with the pending-changes button, not in a toast', async () => {
-    // What the app shell does: handles what is about the pending changes.
-    const stop = handlePendingNotices(pushPendingNotice)
     const apply = newApply(() => Promise.resolve({ status: 'failed' }))
     apply.mark()
     mountTemplate(template, { apply })
     await flushPromises() // The frame's button shows what the tab offers.
     button('Apply changes')!.click()
     await flushPromises()
-    stop()
     expect(toasts).toEqual([])
     // Said by the pending-changes button.
     expect(document.body.textContent).toContain('failed')
@@ -250,7 +258,11 @@ describe('SettingsPage list and apply', () => {
 describe('SettingsPage focus', () => {
   async function mountPending() {
     const running = deferred<unknown>()
-    const apply = applySlice({ applied: 'common.apply', id: 'test', run: () => running.promise })
+    const apply = applySlice({
+      applied: 'common.apply',
+      id: 'apply:syslog',
+      run: () => running.promise,
+    })
     apply.mark()
     mountTemplate(`<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`, { apply })
     await flushPromises() // The frame's button shows what the tab offers.

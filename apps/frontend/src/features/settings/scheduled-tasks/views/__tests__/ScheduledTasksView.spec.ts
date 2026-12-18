@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
+import { inShell } from '@/tests/reconfigureShell'
 import { useJobsStore } from '../../stores/jobs'
 import ScheduledTasksView from '../ScheduledTasksView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
@@ -25,14 +26,19 @@ async function mountView() {
   setActivePinia(pinia)
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: ScheduledTasksView }],
+    routes: [
+      {
+        path: '/:p(.*)*',
+        meta: { page: 'settings/scheduled-tasks' },
+        component: ScheduledTasksView,
+      },
+    ],
   })
   await router.push(path)
   // The view in its page's frame, which has the pending-changes button.
-  const wrapper = mount(SettingsFrame, {
-    props: { page: 'scheduled-tasks' },
+  const wrapper = mount(inShell(SettingsFrame, { page: 'scheduled-tasks' }), {
     attachTo: document.body,
-    global: { plugins: [pinia, router] },
+    global: { plugins: [pinia, router], stubs: { PendingChangesButton: false } },
   })
   await flushPromises()
   return { wrapper, router, apply: useJobsStore().apply }

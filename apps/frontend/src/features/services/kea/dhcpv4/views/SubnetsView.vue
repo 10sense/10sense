@@ -7,13 +7,11 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv4Gate from '../components/Dhcpv4Gate.vue'
 import { useKeaSubnets4Store } from '../stores/subnets'
 
 /** The subnets Kea hands out addresses in. */
 const { list } = useKeaSubnets4Store()
-const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -22,7 +20,6 @@ onMounted(() => void list.load())
     page="keaDhcpv4"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <Dhcpv4Gate records />
     <TableContainer :empty="list.empty">

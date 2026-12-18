@@ -9,7 +9,6 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
-import { useCaptivePortalServiceStore } from '../stores/service'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
 import { useCaptivePortalZonesStore } from '../stores/zones'
 import { mdiDownload } from '@mdi/js'
@@ -17,7 +16,6 @@ import { mdiDownload } from '@mdi/js'
 /** Login page templates, and the default one to start a new one from. */
 const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
-const { apply } = useCaptivePortalServiceStore()
 onMounted(() => {
   void store.list.load()
   if (zones.list.empty === null && !zones.list.loading) void zones.list.load()
@@ -31,7 +29,6 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
     page="captivePortal"
     :error="store.list.error"
     :retry="store.list.load"
-    :apply="apply"
   >
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('services.captive_portal.templates.empty') }}</template>

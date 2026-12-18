@@ -23,7 +23,6 @@ export const useKeaServiceStore = defineStore('services/kea/service', () => {
   const apply = applySlice({
     applied: 'services.kea.applied',
     id: 'apply:kea',
-    storageKey: '10sense.services.kea.pending',
     run: () => postJson('/kea/service/reconfigure', {}, undefined, LONG),
     afterApply: () => status.load(),
   })

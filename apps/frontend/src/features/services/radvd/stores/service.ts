@@ -23,7 +23,6 @@ export const useRadvdServiceStore = defineStore('services/radvd/service', () => 
   const apply = applySlice({
     applied: 'services.router_advertisements.applied',
     id: 'apply:radvd',
-    storageKey: '10sense.services.radvd.pending',
     run: () => postJson('/radvd/service/reconfigure', {}, undefined, LONG),
     afterApply: () => status.load(),
   })

@@ -16,7 +16,6 @@ import { createPath, editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
 import TagFilter from '../components/TagFilter.vue'
 import { useDnsmasqHostsStore, type Host } from '../stores/hosts'
-import { useDnsmasqServiceStore } from '../stores/service'
 
 /**
  * Hosts: unbounded, so sorted, paged, searched and filtered by tag. `?search=`
@@ -24,7 +23,6 @@ import { useDnsmasqServiceStore } from '../stores/service'
  */
 const store = useDnsmasqHostsStore()
 const { list } = store
-const { apply } = useDnsmasqServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -67,7 +65,6 @@ const table = useColumns(columns)
     page="dnsmasq"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <DnsmasqGate />
     <TableContainer :empty="list.empty">

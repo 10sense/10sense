@@ -46,11 +46,6 @@ export const useKeaOptions6Store = defineStore('services/kea/dhcpv6/options', ()
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(optionModel),
     node: 'option',
@@ -68,16 +63,18 @@ export const useKeaOptions6Store = defineStore('services/kea/dhcpv6/options', ()
       save: msg('services.kea.dhcpv6.options.errors.save'),
       rejected: msg('services.kea.dhcpv6.options.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.kea.dhcpv6.options.notify.created',
       saved: 'services.kea.dhcpv6.options.notify.saved',
     },
     describe: name,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   /** Upstream refuses to remove an option that a subnet or reservation sends (safe delete). */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.kea.dhcpv6.options.errors.remove', { name }),
     done: (_, name) => msg('services.kea.dhcpv6.options.notify.removed', { name }),
     async run(uuid) {
@@ -85,7 +82,7 @@ export const useKeaOptions6Store = defineStore('services/kea/dhcpv6/options', ()
         await postJson('/kea/dhcpv6/del_option/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

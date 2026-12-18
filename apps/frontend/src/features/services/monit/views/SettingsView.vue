@@ -11,7 +11,6 @@ import type { ModelValues } from '@/lib/modelForm'
 import ServicePage from '../../components/ServicePage.vue'
 import type { FieldGroup } from '../../fieldGroups'
 import { settingsGroups, settingsHidden } from '../fields'
-import { useMonitServiceStore } from '../stores/service'
 import { useMonitSettingsStore } from '../stores/settings'
 
 /**
@@ -19,7 +18,6 @@ import { useMonitSettingsStore } from '../stores/settings'
  * applies them, with whatever else of Monit was pending, as upstream's Apply.
  */
 const { form } = useMonitSettingsStore()
-const { apply } = useMonitServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -47,7 +45,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
     page="monit"
     :error="form.loadError"
     :retry="form.load"
-    :apply="apply"
   >
     <div class="form-width">
       <div class="d-flex justify-end">

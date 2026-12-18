@@ -3,7 +3,6 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
 import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { bus } from '@/lib/bus'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import {
   HostOverrideImportSchema,
@@ -100,12 +99,6 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
     },
   })
 
-  /** After a change to an override or an alias: pending, and the list again. */
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(hostModel),
     node: 'host',
@@ -123,6 +116,7 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
       save: msg('services.unbound.overrides.errors.save'),
       rejected: msg('services.unbound.overrides.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.unbound.overrides.notify.created',
       saved: 'services.unbound.overrides.notify.saved',
@@ -131,11 +125,12 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
     // Upstream leaves the TTL empty (Unbound's default then applies); an hour
     // is what most records want, and the user sees it.
     initial: (form) => ({ ...form, ttl: form.ttl || '3600' }),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   /** Removes the override and its aliases; `name` is for the messages. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.unbound.overrides.errors.remove', { name }),
     done: (_, name) => msg('services.unbound.overrides.notify.removed', { name }),
     async run(uuid) {
@@ -143,7 +138,7 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
         await postJson('/unbound/settings/del_host_override/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 
@@ -168,12 +163,17 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
       const result = HostOverrideImportSchema.parse(
         await postJson('/unbound/settings/upload_host_overrides', { payload })
       )
-      if (result.inserted + result.updated > 0) await changed()
+      const changed = result.inserted + result.updated > 0
+      if (changed) await list.load()
       const rejected = result.validations.map(({ sequence, message }) =>
         msg('services.unbound.overrides.import.row_error', { row: Number(sequence) + 1, message })
       )
-      if (rejected.length > 0) return rejected
-      bus.emit('notify', {
+      // What was imported is pending, also when some rows were refused.
+      if (rejected.length > 0) {
+        if (changed) service.apply.mark()
+        return rejected
+      }
+      service.apply.mark({
         severity: 'success',
         message: msg('services.unbound.overrides.notify.imported', {
           inserted: result.inserted,
@@ -183,5 +183,5 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
     },
   })
 
-  return { list, changed, editor, removal, exportCsv, importCsv }
+  return { list, editor, removal, exportCsv, importCsv }
 })

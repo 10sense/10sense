@@ -85,7 +85,6 @@ async function removeSelected() {
     page="routes"
     :error="store.list.error"
     :retry="store.list.load"
-    :apply="store.apply"
   >
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('routing.routes.empty') }}</template>
