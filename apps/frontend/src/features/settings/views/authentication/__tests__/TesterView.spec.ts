@@ -67,7 +67,11 @@ describe('TesterView', () => {
   it('asks the plugin for the servers, the first chosen', async () => {
     await mountView()
     expect(getJson).toHaveBeenCalledWith('/tensense/auth_tester/servers')
-    expect(field('authmode').value).toBe('Local Database')
+    const buttons = [...document.querySelectorAll('#authentication-authmode .v-btn')]
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Local Database', 'Directory'])
+    expect(
+      document.querySelector('#authentication-authmode .v-btn[aria-pressed=true]')!.textContent
+    ).toContain('Local Database')
     expect(field('password').type).toBe('password')
   })
 

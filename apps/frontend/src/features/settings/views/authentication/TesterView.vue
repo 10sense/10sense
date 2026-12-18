@@ -2,7 +2,6 @@
 import { computed, onMounted } from 'vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
-import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import TesterFailure from '../../components/authentication/TesterFailure.vue'
 import TesterResult from '../../components/authentication/TesterResult.vue'
@@ -37,13 +36,52 @@ const result = computed(() => store.result)
       :errors="store.validations"
       @submit="store.test.run()"
     >
-      <SelectField
+      <!-- One server at a time, like a radio: all of them in view, whatever their number. -->
+      <h4
+        id="authentication-authmode-label"
+        class="mb-1 text-title-medium"
+      >
+        {{ $t('settings.authentication.tester.fields.authmode.label') }}
+      </h4>
+      <v-item-group
         id="authentication-authmode"
         v-model="store.server"
-        :options="servers"
-        :label="$t('settings.authentication.tester.fields.authmode.label')"
-        :error="store.validations.server"
-      />
+        mandatory
+        role="group"
+        aria-labelledby="authentication-authmode-label"
+      >
+        <v-row
+          dense
+          class="mb-3"
+        >
+          <v-col
+            v-for="server in servers"
+            :key="server.value"
+            cols="6"
+          >
+            <v-item
+              v-slot="{ isSelected, toggle }"
+              :value="server.value"
+            >
+              <v-btn
+                block
+                class="text-none"
+                :color="isSelected ? 'primary' : undefined"
+                :aria-pressed="isSelected"
+                @click="toggle"
+              >
+                {{ server.label }}
+              </v-btn>
+            </v-item>
+          </v-col>
+        </v-row>
+      </v-item-group>
+      <p
+        v-if="store.validations.server"
+        class="text-error mb-3"
+      >
+        {{ store.validations.server }}
+      </p>
       <TextField
         id="authentication-username"
         v-model="store.username"
@@ -62,12 +100,11 @@ const result = computed(() => store.result)
 
     <!-- The answer to the button, so it is announced. -->
     <div role="status">
-      <section v-if="result?.authenticated === true">
-        <TesterResult
-          :name="store.testedAs"
-          :result="result"
-        />
-      </section>
+      <TesterResult
+        v-if="result?.authenticated === true"
+        :name="store.testedAs"
+        :result="result"
+      />
       <TesterFailure
         v-else-if="result?.authenticated === false"
         :name="store.testedAs"
