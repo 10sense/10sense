@@ -17,14 +17,11 @@ import {
 } from '@/features/app/stores/reconfigureStore'
 import { pages, sources, type PageKey } from './registry'
 
-/** How long a success stays on show. */
-export const RESULT_MS = 5000
-
 /**
  * - idle: nothing pending; no button.
  * - pending: saved, not applied; the button asks to apply.
  * - applying: the apply runs.
- * - success: applied, on show for `RESULT_MS`.
+ * - success: applied; stays until a button that shows it dismisses it.
  * - error: the last apply failed; stays until the next apply.
  */
 export type Phase = 'idle' | 'pending' | 'applying' | 'success' | 'error'
@@ -41,7 +38,7 @@ export interface SourceView {
   changes: Notification[]
   /** Why the last apply failed. */
   error: Message[] | null
-  /** How the last apply went, for `RESULT_MS`. */
+  /** How the last apply went, until it is dismissed. */
   result: Message | null
 }
 
@@ -57,6 +54,8 @@ export interface ReconfigureContext {
   phase(id: SourceId): Phase
   /** Applies in order, and stops at the first failure. */
   apply(ids: SourceId | SourceId[]): Promise<ApplyResult[]>
+  /** The success of the last apply is no longer on show. */
+  dismiss(id: SourceId): void
   /** Calls `fn` when the source applied; stops with the caller's scope. */
   onApplied(id: SourceId, fn: (result: ApplyResult) => void): void
   /** Calls `fn` when the apply of the source failed; stops with the caller's scope. */
@@ -67,31 +66,11 @@ export const reconfigureKey: InjectionKey<ReconfigureContext> = Symbol('reconfig
 
 /**
  * The orchestrator's state, over the reconfigure store: for the pages on
- * screen, and how applying went. Needs the route and, to stop its timers, a
- * scope of its own.
+ * screen, and how applying went. Needs the route.
  */
 export function createReconfigure(): ReconfigureContext {
   const store = useReconfigureStore()
   const route = useRoute()
-  const timers = new Map<SourceId, ReturnType<typeof setTimeout>>()
-  onScopeDispose(() => timers.forEach(clearTimeout))
-
-  // A success is on show for `RESULT_MS`, wherever the apply was asked for.
-  store.$onAction(({ name, args, after }) => {
-    if (name !== 'apply') return
-    const id = args[0] as SourceId
-    after((result) => {
-      if (!result.ok) return
-      clearTimeout(timers.get(id))
-      timers.set(
-        id,
-        setTimeout(() => {
-          timers.delete(id)
-          store.dismiss(id)
-        }, RESULT_MS)
-      )
-    })
-  })
 
   function phase(id: SourceId): Phase {
     if (store.live[id]?.applying) return 'applying'
@@ -148,6 +127,7 @@ export function createReconfigure(): ReconfigureContext {
     count: computed(() => all.value.length),
     phase,
     apply,
+    dismiss: store.dismiss,
     onApplied: (id, fn) => onResult(id, true, fn),
     onFailed: (id, fn) => onResult(id, false, fn),
   }

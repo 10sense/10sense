@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
 import { applySlice } from '@/store/slices'
+import { useReconfigureStore } from '@/features/app/stores/reconfigureStore'
 import ReconfigureOrchestrator from '../../reconfigure/ReconfigureOrchestrator.vue'
 import type { PageKey } from '../../reconfigure/registry'
 import PendingChangesButton from '../PendingChangesButton.vue'
@@ -172,6 +173,38 @@ describe('PendingChangesButton', () => {
     await nextTick()
     expect(buttonOf('Applied')).toBeUndefined()
     expect(buttonOf('Apply changes')).toBeUndefined()
+  })
+
+  it('starts the 5s again with the next success', async () => {
+    const dnsmasq = slice('apply:dnsmasq')
+    dnsmasq.mark(saved('Saved lan.'))
+    await mountPage('services/dnsmasq')
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+    vi.advanceTimersByTime(4000)
+    dnsmasq.mark(saved('Saved wan.'))
+    await nextTick()
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+    vi.advanceTimersByTime(4000)
+    await nextTick()
+    expect(buttonOf('Applied')).toBeDefined()
+    vi.advanceTimersByTime(1000)
+    await nextTick()
+    expect(buttonOf('Applied')).toBeUndefined()
+  })
+
+  it('does not keep a success on show once the page is left', async () => {
+    const dnsmasq = slice('apply:dnsmasq')
+    dnsmasq.mark(saved('Saved lan.'))
+    const wrapper = await mountPage('services/dnsmasq')
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+    expect(dnsmasq.pending).toBe(false)
+    wrapper.unmount()
+    // Nothing is on show for the top bar to count.
+    const store = useReconfigureStore()
+    expect(store.live['apply:dnsmasq']?.result).toBeNull()
   })
 
   it('asks again, not "Applied", when something was saved after the apply started', async () => {

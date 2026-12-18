@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import type { Notification } from '@/lib/bus'
 import { applySlice } from '@/store/slices'
-import { RESULT_MS, useReconfigure, type ReconfigureContext } from '../context'
+import { useReconfigure, type ReconfigureContext } from '../context'
 import ReconfigureOrchestrator from '../ReconfigureOrchestrator.vue'
 
 enableAutoUnmount(afterEach)
@@ -130,7 +130,7 @@ describe('ReconfigureOrchestrator', () => {
   })
 
   describe('how applying goes', () => {
-    it('is pending, applying, success for RESULT_MS, then idle', async () => {
+    it('is pending, applying, success until dismissed, then idle', async () => {
       let finish!: () => void
       const unbound = slice(
         'apply:unbound',
@@ -148,7 +148,7 @@ describe('ReconfigureOrchestrator', () => {
       expect(ctx.phase('apply:unbound')).toBe('success')
       expect(ctx.page.value[0]!.result).not.toBeNull()
 
-      vi.advanceTimersByTime(RESULT_MS)
+      ctx.dismiss('apply:unbound')
       expect(ctx.phase('apply:unbound')).toBe('idle')
       expect(ctx.page.value).toEqual([])
     })
@@ -179,7 +179,6 @@ describe('ReconfigureOrchestrator', () => {
       expect(ctx.phase('apply:unbound')).toBe('error')
 
       await router.push('/other')
-      vi.advanceTimersByTime(10 * RESULT_MS)
       await router.push('/unbound')
       expect(ctx.page.value[0]).toMatchObject({ phase: 'error', changes: [saved('Saved lan.')] })
       expect(ctx.page.value[0]!.error).not.toBeNull()

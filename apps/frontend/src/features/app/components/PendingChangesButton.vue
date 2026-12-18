@@ -5,15 +5,18 @@
  * applies it; with several it says how many and opens the menu, which lists
  * each source with what is pending (each change saved since its last successful
  * apply), in the status colour, and its own Apply. A failed apply opens the menu,
- * with why; a success shows only on the button, for `RESULT_MS`. It stays
+ * with why; a success shows only on the button, for `RESULT_MS`, and not once the page is left. It stays
  * mounted with its page's frame, so what it shows carries over from tab to tab.
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { mdiCheck, mdiChevronDown } from '@mdi/js'
 import { keepFocus } from '@/features/app/composables/keepFocus'
 import { useReconfigure, type Phase, type SourceView } from '@/features/app/reconfigure/context'
 import { useMessage } from '@/lib/useMessage'
 import type { SourceId } from '@/features/app/stores/reconfigureStore'
+
+/** How long a success stays on show. */
+const RESULT_MS = 5000
 
 const { render } = useMessage()
 const reconfigure = useReconfigure()
@@ -61,6 +64,47 @@ watch(
   },
   { flush: 'pre' }
 )
+
+/** A success is on show for `RESULT_MS`, and not once its page is left. */
+const timers = new Map<SourceId, ReturnType<typeof setTimeout>>()
+const successes = computed(
+  () =>
+    new Map(
+      sources.value.filter((s) => s.phase === 'success').map((s) => [s.id, s.result] as const)
+    )
+)
+watch(
+  successes,
+  (now, before = new Map()) => {
+    for (const [id, result] of now) {
+      // Each apply has a result of its own: the next one starts the time again.
+      if (before.get(id) === result) continue
+      clearTimeout(timers.get(id))
+      timers.set(
+        id,
+        setTimeout(() => {
+          timers.delete(id)
+          reconfigure.dismiss(id)
+        }, RESULT_MS)
+      )
+    }
+    for (const id of before.keys()) {
+      if (now.has(id)) continue
+      clearTimeout(timers.get(id))
+      timers.delete(id)
+      reconfigure.dismiss(id)
+    }
+  },
+  { immediate: true }
+)
+onBeforeUnmount(() => {
+  // The ids with a timer are the successes on show.
+  for (const [id, timer] of timers) {
+    clearTimeout(timer)
+    reconfigure.dismiss(id)
+  }
+  timers.clear()
+})
 
 /** The menu; a failed apply opens it, with why. */
 const menu = ref(false)
