@@ -1,4 +1,11 @@
-import { computed, getCurrentScope, inject, onScopeDispose, type ComputedRef, type InjectionKey } from 'vue'
+import {
+  computed,
+  getCurrentScope,
+  inject,
+  onScopeDispose,
+  type ComputedRef,
+  type InjectionKey,
+} from 'vue'
 import { useRoute } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import type { Message } from '@shared/i18n/message'
