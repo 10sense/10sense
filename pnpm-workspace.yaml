@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - os-10sense
 
 catalog:
   # Used by apps/multiadmin. Pinned: npm's `latest` tag is an 8.0 release candidate.

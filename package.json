@@ -21,9 +21,14 @@
     "format:check": "prettier --check apps packages",
     "swagger": "node openapi/swagger.js",
     "openapi:validate": ".venv/bin/openapi-spec-validator openapi/opnsense-core.yaml",
-    "i18n:sort": "node tools/i18n/sort.mjs"
+    "i18n:sort": "node tools/i18n/sort.mjs",
+    "changeset": "changeset",
+    "changeset:status": "changeset status",
+    "changeset:version": "changeset version && node tools/plugin-version.mjs",
+    "plugin-version:test": "node --test tools/plugin-version.test.mjs"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.31.1",
     "concurrently": "10.1.0",
     "js-yaml": "^5.5.1",
     "prettier": "catalog:",
