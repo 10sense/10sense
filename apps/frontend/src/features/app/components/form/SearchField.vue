@@ -22,3 +22,9 @@ const model = defineModel<string>({ required: true })
     hide-details
   />
 </template>
+
+<style scoped>
+.search-field {
+  max-width: 24rem;
+}
+</style>

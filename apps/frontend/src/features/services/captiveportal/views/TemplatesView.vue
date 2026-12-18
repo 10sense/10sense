@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -84,10 +83,11 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
         <AddButton :to="createPath(servicesPaths.captivePortalTemplates)">
           {{ $t('services.captive_portal.templates.add') }}
         </AddButton>
-        <ConfirmingButton
-          variant="outlined"
+        <v-btn
+          variant="text"
           :loading="store.download.busy"
-          @confirm="store.download.run()"
+          @click="store.download.run()"
+          class="ml-4"
         >
           <v-icon
             :icon="mdiDownload"
@@ -95,7 +95,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
             aria-hidden="true"
           />
           {{ $t('services.captive_portal.templates.download_default') }}
-        </ConfirmingButton>
+        </v-btn>
       </template>
     </TableContainer>
   </ServicePage>

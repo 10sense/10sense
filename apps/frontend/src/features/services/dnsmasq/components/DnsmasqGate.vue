@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useDnsmasqSettingsStore } from '../stores/settings'
 
@@ -12,13 +11,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <Notice
-    v-if="settings.enabled === false"
-    variant="warning"
-  >
+  <v-service-gate v-if="settings.enabled === false">
     {{ $t('services.dnsmasq.gate.disabled') }}
     <router-link :to="servicesPaths.dnsmasqSettings">{{
       $t('services.dnsmasq.gate.settings')
     }}</router-link>
-  </Notice>
+  </v-service-gate>
 </template>

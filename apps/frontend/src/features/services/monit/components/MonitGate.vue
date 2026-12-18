@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useMonitSettingsStore } from '../stores/settings'
 
@@ -12,13 +11,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <Notice
-    v-if="settings.enabled === false"
-    variant="warning"
-  >
+  <v-service-gate v-if="settings.enabled === false">
     {{ $t('services.monit.gate.disabled') }}
     <router-link :to="servicesPaths.monitSettings">{{
       $t('services.monit.gate.settings')
     }}</router-link>
-  </Notice>
+  </v-service-gate>
 </template>

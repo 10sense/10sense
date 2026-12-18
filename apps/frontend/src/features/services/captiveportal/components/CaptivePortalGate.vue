@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalZonesStore } from '../stores/zones'
 
@@ -15,13 +14,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <Notice
-    v-if="zones.anyEnabled === false"
-    variant="warning"
-  >
+  <v-service-gate v-if="zones.anyEnabled === false">
     {{ $t('services.captive_portal.gate.disabled') }}
     <router-link :to="servicesPaths.captivePortalZones">{{
       $t('services.captive_portal.gate.zones')
     }}</router-link>
-  </Notice>
+  </v-service-gate>
 </template>

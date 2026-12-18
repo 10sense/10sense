@@ -7,14 +7,21 @@ const emit = defineEmits<{ click: [] }>()
 </script>
 
 <template>
-  <v-icon-button
-    :disabled="disabled || loading"
-    :aria-label="$t('common.refresh')"
-    :title="$t('common.refresh')"
-    @click="emit('click')"
-    :icon="mdiSync"
-    :class="{ spin: loading }"
-  />
+  <v-tooltip
+    :text="$t('common.refresh')"
+    location="top"
+  >
+    <template #activator="{ props: activator }">
+      <v-icon-button
+        v-bind="activator"
+        :disabled="disabled || loading"
+        :aria-label="$t('common.refresh')"
+        @click="emit('click')"
+        :icon="mdiSync"
+        :class="{ spin: loading }"
+      />
+    </template>
+  </v-tooltip>
 </template>
 
 <style scoped>

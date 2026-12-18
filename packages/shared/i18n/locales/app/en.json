@@ -176,7 +176,7 @@
     },
     "service_control": {
       "errors": {
-        "not_running": "The service is not running after the command. Check its log.",
+        "not_running": "The service did not stay up after the command. Check its log for the cause.",
         "restart": "Could not restart the service.",
         "start": "Could not start the service.",
         "still_running": "The service is still running.",

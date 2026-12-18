@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import Notice from '@/features/app/components/Notice.vue'
-
 /**
  * Shows its content unless the firewall is known not to collect the data, then
  * how to make it do so. Until that is known the content shows its placeholders.
@@ -17,12 +15,9 @@ defineSlots<{ default(): unknown }>()
 
 <template>
   <slot v-if="isOn !== false" />
-  <Notice
-    v-else-if="isOn === false"
-    variant="warning"
-  >
+  <v-service-gate v-else-if="isOn === false">
     {{ text }}
-    <template #actions>
+    <template #append>
       <v-btn
         color="primary"
         variant="flat"
@@ -32,5 +27,5 @@ defineSlots<{ default(): unknown }>()
         {{ actionLabel }}
       </v-btn>
     </template>
-  </Notice>
+  </v-service-gate>
 </template>
