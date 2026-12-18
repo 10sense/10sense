@@ -257,7 +257,7 @@ describe('adding', () => {
 
 describe('pasting a key file', () => {
   const field = () => $<HTMLTextAreaElement>('#instance-key-file')!
-  const error = () => $<HTMLElement>('#instance-key-file-error')?.textContent ?? ''
+  const error = () => $<HTMLElement>('#instance-key-file-error')?.textContent?.trim() ?? ''
 
   it('sends the key and secret from the file', async () => {
     await drawer()
