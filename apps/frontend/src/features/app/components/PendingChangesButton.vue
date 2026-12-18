@@ -3,35 +3,31 @@
  * Apply for the changes saved but not applied, next to the page's title: a
  * split button. Its menu lists what is pending (each change saved since the
  * last successful apply), in the status colour; a failed apply opens it, with
- * why, for `RESULT_MS`. A success shows only on the button. The state is shared (see `pendingChanges`), so it carries over
- * from tab to tab.
+ * why, for `RESULT_MS`. A success shows only on the button. It stays mounted with its
+ * page's frame, so what it shows carries over from tab to tab (see `useApplyPhase`).
  */
 import { computed, ref, watch } from 'vue'
 import { mdiCheck, mdiChevronDown } from '@mdi/js'
 import { keepFocus } from '@/features/app/composables/keepFocus'
-import {
-  pendingChanges,
-  pendingNotices,
-  pendingOutcome,
-} from '@/features/app/composables/pendingChanges'
+import { useApplyPhase } from '@/features/app/composables/applyPhase'
 import { useMessage } from '@/lib/useMessage'
 
 const { render } = useMessage()
 
-const phase = computed(() => pendingChanges.phase)
+const { slice, phase, changes, outcomeMessage } = useApplyPhase()
 const color = computed(() =>
   phase.value === 'success' || phase.value === 'error' ? phase.value : 'warning'
 )
 /** The failure, or how the apply went: in place of the list after a success. */
 const outcome = computed(() => {
-  const text = render(pendingOutcome())
+  const text = render(outcomeMessage.value)
   if (text) return text
   return phase.value === 'success' ? render({ key: 'app.pending.applied' }) : ''
 })
 /** What is pending, oldest first. */
-const changes = computed(() => pendingNotices().map((notice) => render(notice.message)))
+const listed = computed(() => changes.value.map((notice) => render(notice.message)))
 /** The menu is there only while open: the latest of what it says, for screen readers. */
-const announcement = computed(() => outcome.value || changes.value.at(-1) || '')
+const announcement = computed(() => outcome.value || listed.value.at(-1) || '')
 
 const root = ref<HTMLElement | null>(null)
 // Going while it has the focus: the focus goes to the page's heading.
@@ -46,17 +42,17 @@ watch(
 )
 
 /** The menu; a failed apply opens it, with why, until it goes. */
-const menu = ref(phase.value === 'error')
+const menu = ref(false)
 watch(phase, (now) => {
   menu.value = now === 'error'
 })
 
 function onApply() {
-  const slice = pendingChanges.active
-  if (!slice) return
+  const target = slice.value
+  if (!target) return
   // The button is disabled while applying: then the page's heading.
   void keepFocus(
-    () => slice.apply(),
+    () => target.apply(),
     () => document.querySelector<HTMLElement>('h1[tabindex]')
   )
 }
@@ -97,8 +93,8 @@ function onApply() {
           <template v-else>
             {{ $t('app.pending.apply') }}
             <v-badge
-              v-if="changes.length > 0"
-              :content="changes.length"
+              v-if="listed.length > 0"
+              :content="listed.length"
               color="surface"
               inline
             />
@@ -137,17 +133,16 @@ function onApply() {
                 {{ outcome }}
               </div>
               <v-list
-                v-if="changes.length > 0"
+                v-if="listed.length > 0"
                 density="compact"
                 bg-color="transparent"
                 class="pa-0"
               >
                 <v-list-subheader>{{ $t('app.pending.title') }}</v-list-subheader>
                 <v-list-item
-                  v-for="change in changes"
+                  v-for="change in listed"
                   :key="change"
                   :title="change"
-                  class=""
                 />
               </v-list>
             </template>

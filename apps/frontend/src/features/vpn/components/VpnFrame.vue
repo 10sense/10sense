@@ -22,6 +22,5 @@ const tabs = computed(() =>
     :title="t(def.titleKey)"
     :views="t(def.viewsKey)"
     :tabs="tabs"
-    :scope="`vpn:${page}`"
   />
 </template>

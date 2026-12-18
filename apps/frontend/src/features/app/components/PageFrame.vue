@@ -12,15 +12,13 @@ import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
 import PageActions from '@/features/app/components/PageActions.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
 import { pageFrameKey } from '@/features/app/composables/pageFrame'
-import { offerPendingChanges } from '@/features/app/composables/pendingChanges'
+import { usePendingSection } from '@/features/app/composables/pendingChanges'
 
-const props = defineProps<{
+defineProps<{
   title: string
   /** Accessible name of the tab bar. */
   views: string
   tabs: { label: string; to: string }[]
-  /** The section of the pending changes, e.g. `services:unbound`: the tabs offer theirs. */
-  scope: string
 }>()
 defineSlots<{
   /** Next to the pending-changes button, e.g. the service's controls. */
@@ -30,8 +28,8 @@ defineSlots<{
 const heading = useTemplateRef<HTMLElement>('heading')
 provide(pageFrameKey, { heading: () => heading.value })
 
-// The section stays on screen through a tab that offers nothing to apply.
-offerPendingChanges(props.scope, () => undefined)
+// The tabs offer their pending changes to it.
+usePendingSection()
 </script>
 
 <template>

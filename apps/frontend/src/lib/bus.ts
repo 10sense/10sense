@@ -42,7 +42,7 @@ type AppEvents = {
   'system:changed': void
   /**
    * Handled by the app shell, which pushes it into the pending-changes store
-   * (see `pendingChanges`), or makes it a toast while nothing is pending.
+   * (`usePendingChangesStore`), or makes it a toast while nothing is pending.
    */
   'pending:notice': PendingNotice
   /** Shown as a toast (see ./toast). */

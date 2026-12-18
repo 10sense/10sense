@@ -123,7 +123,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
 
   async function applySaved() {
     if (!applier) {
-      // In the pending-changes sheet when the save left changes to apply.
+      // In the pending-changes menu when the save left changes to apply.
       notifyPending({ severity: 'success', message: msg(options.saved), id })
       return
     }

@@ -11,10 +11,10 @@ import ConnectionLostOverlay from '../components/ConnectionLostOverlay.vue'
 import NavRail from '../components/NavRail.vue'
 import SectionDrawer from '../components/SectionDrawer.vue'
 import SystemStatusBanner from '../components/SystemStatusBanner.vue'
-import { pushPendingNotice } from '../composables/pendingChanges'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
+import { usePendingChangesStore } from '../stores/pendingChangesStore'
 import { useShellStore } from '../stores/shellStore'
 
 /**
@@ -27,7 +27,7 @@ const { unauthorized } = storeToRefs(useAppStore())
 const { downtimeExpected } = storeToRefs(useConnectionStore())
 const shell = useShellStore()
 // The parent of every tab: what a tab saves goes to the pending-changes store.
-onBeforeUnmount(handlePendingNotices(pushPendingNotice))
+onBeforeUnmount(handlePendingNotices(usePendingChangesStore().push))
 const { t } = useTranslation()
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(

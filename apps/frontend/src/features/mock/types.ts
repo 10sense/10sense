@@ -134,8 +134,6 @@ export interface MockView {
   filter?: { label: string; column: number } | { label: string; multiple: true; columns: number[] }
   /** A working text search over the table. */
   search?: boolean
-  /** Shows the bar for saved changes that are not applied yet. */
-  pending?: boolean
   /** Primary action(s), next to the tabs. */
   create?: string | string[]
   /** The tab's Save button below its cards (card forms: Save also applies). */

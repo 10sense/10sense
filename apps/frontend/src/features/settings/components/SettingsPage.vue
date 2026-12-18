@@ -3,7 +3,7 @@ import { computed, provide, useId } from 'vue'
 import ApiNotice from '@/features/app/components/ApiNotice.vue'
 import { tabNoticeKey } from '@/features/app/components/apiNotice'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
-import { offerPendingChanges, type PendingApply } from '@/features/app/composables/pendingChanges'
+import { useOfferPending, type PendingApply } from '@/features/app/composables/pendingChanges'
 import type { Message } from '@shared/i18n/message'
 import type { SettingsPageId } from '../pages'
 
@@ -45,8 +45,7 @@ useLoadFailure(
   () => props.retry?.()
 )
 
-// The pending-changes sheet is the app shell's: it stays open from tab to tab.
-offerPendingChanges(`settings:${props.page}`, () => props.apply)
+useOfferPending(() => props.apply)
 </script>
 
 <template>

@@ -61,7 +61,7 @@ export function notifyBatch({ keys, verb, changed, unchanged = [], failed }: Bat
     )
   }
   if (changed.length > 0) {
-    // The changes may be pending: then the pending-changes sheet shows it.
+    // The changes may be pending: then the pending-changes menu shows it.
     notifyPending({
       severity: 'success',
       message: batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }),

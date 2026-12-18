@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
-import { offerPendingChanges, type PendingApply } from '@/features/app/composables/pendingChanges'
+import { useOfferPending, type PendingApply } from '@/features/app/composables/pendingChanges'
 import type { Message } from '@shared/i18n/message'
 import type { ServicePageId } from '../pages'
 
@@ -27,8 +27,7 @@ useLoadFailure(
   () => props.retry?.()
 )
 
-// The pending-changes sheet is the app shell's: it stays open from tab to tab.
-offerPendingChanges(`services:${props.page}`, () => props.apply)
+useOfferPending(() => props.apply)
 </script>
 
 <template>

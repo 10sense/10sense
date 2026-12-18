@@ -2,10 +2,10 @@ import { beforeEach } from 'vitest'
 import { config } from '@vue/test-utils'
 import I18NextVue from 'i18next-vue'
 import { createVuetify } from 'vuetify'
+import { createPinia, setActivePinia } from 'pinia'
 import { i18nVueOptions } from '@shared/i18n'
 import { vuetifyOptions } from '@/plugins/vuetify'
 import { layoutStubs } from './layoutStubs'
-import { resetPendingChanges } from '@/features/app/composables/pendingChanges'
 
 // jsdom lacks what Vuetify's layout and overlays measure with.
 globalThis.ResizeObserver ??= class {
@@ -33,8 +33,8 @@ config.global.stubs = { ...layoutStubs }
 
 // Persisted state (e.g. apply-pending flags) must not leak between tests.
 beforeEach(() => {
-  // Shared by every page: nothing pending from a test before.
-  resetPendingChanges()
+  // Fresh stores for each test; a spec may set a Pinia of its own.
+  setActivePinia(createPinia())
   localStorage.clear()
   sessionStorage.clear()
 })

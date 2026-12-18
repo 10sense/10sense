@@ -12,8 +12,8 @@ export interface ApplySlice {
   pending: boolean
   applying: boolean
   error: Message[] | null
-  /** Counts the calls of `mark`: tells which slice a save just marked. */
-  marks: number
+  /** When it was last marked, counted over all slices: tells which was marked last. */
+  markedAt: number
   mark(): void
   /** Applies what was marked before; what is marked meanwhile stays pending. */
   apply(): Promise<void>
@@ -37,14 +37,17 @@ export interface ApplyOptions {
   /** Runs after a successful apply, e.g. reload the lists. */
   afterApply?(): void | Promise<void>
   /**
-   * Keeps the pending flag in localStorage under this key, so the pending bar
-   * survives a reload. The flag is per browser: it does not know about changes
-   * saved or applied from another browser or by someone else, so the bar can
+   * Keeps the pending flag in localStorage under this key, so the pending-changes
+   * button survives a reload. The flag is per browser: it does not know about changes
+   * saved or applied from another browser or by someone else, so the button can
    * show after the changes were already applied. Applying again is harmless.
    * Without a key the flag lives in memory only.
    */
   storageKey?: string
 }
+
+/** The calls of `mark`, of every slice. */
+let markCount = 0
 
 export function applySlice(options: ApplyOptions): ApplySlice {
   const { id } = options
@@ -58,9 +61,9 @@ export function applySlice(options: ApplyOptions): ApplySlice {
     pending,
     applying: false,
     error: null as Message[] | null,
-    marks: 0,
+    markedAt: 0,
     mark() {
-      state.marks++
+      state.markedAt = ++markCount
       state.pending = true
     },
     settle() {
@@ -68,9 +71,9 @@ export function applySlice(options: ApplyOptions): ApplySlice {
       state.error = null
     },
     checkpoint() {
-      const before = state.marks
+      const before = state.markedAt
       return () => {
-        if (state.marks === before) state.settle()
+        if (state.markedAt === before) state.settle()
         else state.error = null
       }
     },

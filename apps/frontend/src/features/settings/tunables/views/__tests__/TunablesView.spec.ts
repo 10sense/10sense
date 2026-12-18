@@ -40,7 +40,7 @@ async function mountView(path = list) {
     global: { plugins: [pinia, router] },
   })
   await flushPromises()
-  // From the body: the pending-changes sheet is teleported there.
+  // From the body: the pending-changes menu is teleported there.
   const button = (label: string) =>
     new DOMWrapper(document.body).findAll('button').find((b) => b.text() === label)
   return { wrapper, router, button, store: useTunablesStore() }

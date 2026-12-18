@@ -1,14 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, h, nextTick, reactive } from 'vue'
+import { defineComponent, h, nextTick, reactive, shallowRef } from 'vue'
+import type { PropType, SetupContext } from 'vue'
 import { text } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
 import { handlePendingNotices, notifyPending } from '@/lib/pendingNotice'
 import {
-  offerPendingChanges,
-  pushPendingNotice,
+  useOfferPending,
+  usePendingSection,
   type PendingApply,
 } from '../../composables/pendingChanges'
+import { usePendingChangesStore } from '../../stores/pendingChangesStore'
 import PendingChangesButton from '../PendingChangesButton.vue'
 
 enableAutoUnmount(afterEach)
@@ -19,34 +21,61 @@ const newSlice = () =>
     pending: false,
     applying: false,
     error: null,
-    marks: 0,
+    markedAt: 0,
     apply: vi.fn(),
   })
 
-/** A page frame of `scope`: offers the slice and shows the button. */
-const mountFrame = (scope: string, slice?: PendingApply) =>
+// jsdom never ends the leave transition: without it the buttons stay after they go.
+const stubs = {
+  'expand-x-transition': {
+    setup:
+      (_p: unknown, { slots }: SetupContext) =>
+      () =>
+        slots.default?.(),
+  },
+}
+const header = () => [h('h1', { tabindex: -1 }, 'Title'), h(PendingChangesButton)]
+
+/** A page without tabs: offers the slice, if any, and shows the button. */
+const mountPage = (slice?: PendingApply) =>
   mount(
     defineComponent({
       setup() {
-        offerPendingChanges(scope, () => slice)
-        return () => h('div', [h('h1', { tabindex: -1 }, 'Title'), h(PendingChangesButton)])
+        useOfferPending(() => slice)
+        return () => h('div', header())
       },
     }),
-    {
-      attachTo: document.body,
-      // jsdom never ends the leave transition: without it the buttons stay after they go.
-      global: {
-        stubs: {
-          'expand-x-transition': {
-            setup:
-              (_p, { slots }) =>
-              () =>
-                slots.default?.(),
-          },
-        },
-      },
-    }
+    { attachTo: document.body, global: { stubs } }
   )
+
+const Tab = defineComponent({
+  props: { slice: { type: Object as PropType<PendingApply>, default: undefined } },
+  setup(props) {
+    useOfferPending(() => props.slice)
+    return () => null
+  },
+})
+
+/** A page frame with the button, and the tab inside it that `show` switches to. */
+function mountFrame(slice?: PendingApply) {
+  const tab = shallowRef({ key: 0, slice })
+  const wrapper = mount(
+    defineComponent({
+      setup() {
+        usePendingSection()
+        return () => h('div', [...header(), h(Tab, tab.value)])
+      },
+    }),
+    { attachTo: document.body, global: { stubs } }
+  )
+  return {
+    unmount: () => wrapper.unmount(),
+    async show(next?: PendingApply) {
+      tab.value = { key: tab.value.key + 1, slice: next }
+      await nextTick()
+    },
+  }
+}
 
 /** By its label; the count badge after it aside. */
 const buttonOf = (label: string) =>
@@ -76,7 +105,7 @@ describe('PendingChangesButton', () => {
   beforeEach(() => {
     toasts = []
     bus.on('notify', onNotify)
-    stopHandling = handlePendingNotices(pushPendingNotice)
+    stopHandling = handlePendingNotices(usePendingChangesStore().push)
     vi.useFakeTimers()
   })
   afterEach(() => {
@@ -87,14 +116,14 @@ describe('PendingChangesButton', () => {
   })
 
   it('shows nothing while nothing is pending', () => {
-    mountFrame('a', newSlice())
+    mountPage(newSlice())
     expect(buttonOf('Apply changes')).toBeUndefined()
   })
 
   it('offers to apply what is pending, in the warning colour', async () => {
     const slice = newSlice()
     slice.pending = true
-    mountFrame('a', slice)
+    mountPage(slice)
     await nextTick()
     const button = buttonOf('Apply changes')!
     expect(button.classList).toContain('bg-warning')
@@ -105,7 +134,7 @@ describe('PendingChangesButton', () => {
   it('lists every change saved until an apply succeeds, instead of toasts', async () => {
     const slice = newSlice()
     slice.pending = true
-    mountFrame('a', slice)
+    mountPage(slice)
     notifyPending({ severity: 'success', message: text('Saved lan.') })
     notifyPending({ severity: 'success', message: text('Saved wan.') })
     await flushPromises()
@@ -138,17 +167,15 @@ describe('PendingChangesButton', () => {
     // Unbound: records (overrides, forwarding, ...) and blocklists apply apart.
     const records = newSlice()
     const blocklists = newSlice()
-    const recordsTab = mountFrame('a', records)
-    records.marks++
+    const frame = mountFrame(records)
+    records.markedAt = 1
     records.pending = true
     notifyPending({ severity: 'success', message: text('Saved lan.') })
     await flushPromises()
 
     // The blocklists tab comes in, and a blocklist is saved there.
-    mountFrame('a', blocklists)
-    recordsTab.unmount()
-    await nextTick()
-    blocklists.marks++
+    await frame.show(blocklists)
+    blocklists.markedAt = 2
     blocklists.pending = true
     notifyPending({ severity: 'success', message: text('Saved testblocklists.') })
     await flushPromises()
@@ -165,10 +192,8 @@ describe('PendingChangesButton', () => {
     const records = newSlice()
     const blocklists = newSlice()
     records.pending = true
-    const recordsTab = mountFrame('a', records)
-    mountFrame('a', blocklists)
-    recordsTab.unmount()
-    await nextTick()
+    const frame = mountFrame(records)
+    await frame.show(blocklists)
     // Nothing of the blocklists pending: the records' changes stay on offer.
     buttonOf('Apply changes')!.click()
     expect(records.apply).toHaveBeenCalledOnce()
@@ -177,7 +202,7 @@ describe('PendingChangesButton', () => {
   it('announces the last change, instead of a toast', async () => {
     const slice = newSlice()
     slice.pending = true
-    mountFrame('a', slice)
+    mountPage(slice)
     notifyPending({ severity: 'success', message: text('Saved lan.') })
     await flushPromises()
     expect(toasts).toEqual([])
@@ -187,7 +212,7 @@ describe('PendingChangesButton', () => {
   it('turns green with how applying went, once it has ended, then goes after 5s', async () => {
     const slice = newSlice()
     slice.pending = true
-    mountFrame('a', slice)
+    mountPage(slice)
     slice.applying = true
     await nextTick()
     notifyPending({ severity: 'success', message: text('Unbound changes applied.') }, 'outcome')
@@ -208,7 +233,7 @@ describe('PendingChangesButton', () => {
   it('turns red with the reason when applying failed, then asks again after 5s', async () => {
     const slice = newSlice()
     slice.pending = true
-    mountFrame('a', slice)
+    mountPage(slice)
     await apply(slice, { error: [text('Service "unbound" failed to start.')] })
     expect(buttonOf('Apply changes')!.classList).toContain('bg-error')
     expect(menu()!.textContent).toContain('Service "unbound" failed to start.')
@@ -218,30 +243,90 @@ describe('PendingChangesButton', () => {
     expect(buttonOf('Apply changes')!.classList).toContain('bg-warning')
   })
 
-  it('keeps its state from tab to tab of a section, also through a tab without a slice', async () => {
+  it('keeps its state from tab to tab of a page, also through a tab without a slice', async () => {
     const slice = newSlice()
     slice.pending = true
-    const first = mountFrame('a', slice)
+    const frame = mountFrame(slice)
     notifyPending({ severity: 'success', message: text('Saved lan.') })
     await flushPromises()
-    first.unmount()
-    mountFrame('a')
-    await nextTick()
+    await frame.show()
     expect(buttonOf('Apply changes')).toBeDefined()
     expect(status()).toBe('Saved lan.')
   })
 
-  it('leaves the changes of another section to it', async () => {
+  it.each([
+    ['while it applies', { applying: true }],
+    ['just after it succeeded', { pending: false }],
+    ['just after it failed', { error: [text('boom')] }],
+  ])('shows nothing of a page left %s on another page', async (_, after) => {
     const slice = newSlice()
     slice.pending = true
-    mountFrame('a', slice).unmount()
-    mountFrame('b')
+    const page = mountPage(slice)
+    if ('applying' in after) slice.applying = true
+    else await apply(slice, after)
+    page.unmount()
+    mountPage()
     await flushPromises()
     expect(buttonOf('Apply changes')).toBeUndefined()
+    expect(buttonOf('Applied')).toBeUndefined()
+  })
+
+  it('no longer lists what an apply that ended on another page applied', async () => {
+    const slice = newSlice()
+    slice.pending = true
+    const page = mountPage(slice)
+    notifyPending({ severity: 'success', message: text('Saved lan.') })
+    await flushPromises()
+    slice.applying = true
+    page.unmount()
+    Object.assign(slice, { pending: false, applying: false })
+    slice.pending = true
+    mountPage(slice)
+    await flushPromises()
+    expect(status()).toBe('')
+  })
+
+  it('keeps what is saved while an apply runs, also the same change again', async () => {
+    const slice = newSlice()
+    slice.pending = true
+    mountPage(slice)
+    notifyPending({ severity: 'success', message: text('Saved lan.') })
+    notifyPending({ severity: 'success', message: text('Saved wan.') })
+    await flushPromises()
+    slice.applying = true
+    notifyPending({ severity: 'success', message: text('Saved lan.') })
+    await flushPromises()
+    slice.applying = false
+    await nextTick()
+    vi.advanceTimersByTime(5000)
+    await nextTick()
+    chevron().click()
+    await flushPromises()
+    expect(items()).toEqual(['Saved lan.'])
+  })
+
+  it('shows the success of one slice before asking for another, which keeps its list', async () => {
+    const records = newSlice()
+    const blocklists = newSlice()
+    records.pending = true
+    const frame = mountFrame(records)
+    await frame.show(blocklists)
+    blocklists.markedAt = 1
+    blocklists.pending = true
+    notifyPending({ severity: 'success', message: text('Saved testblocklists.') })
+    await flushPromises()
+    await frame.show(records)
+    await apply(records, { pending: false })
+    expect(buttonOf('Applied')).toBeDefined()
+
+    vi.advanceTimersByTime(5000)
+    await nextTick()
+    expect(buttonOf('Apply changes')).toBeDefined()
+    expect(status()).toBe('Saved testblocklists.')
   })
 
   it('leaves a notification to a toast while nothing is pending', async () => {
-    mountFrame('a', newSlice())
+    mountPage(newSlice())
     notifyPending({ severity: 'success', message: text('Saved.') })
     await flushPromises()
     expect(toasts).toHaveLength(1)

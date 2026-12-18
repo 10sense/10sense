@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import { offerPendingChanges } from '@/features/app/composables/pendingChanges'
+import { useOfferPending } from '@/features/app/composables/pendingChanges'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../paths'
@@ -45,8 +45,7 @@ function stateOf(row: InterfaceRow): string {
   }
   return row.enabled ? t('interfaces.overview.enabled') : t('interfaces.overview.disabled')
 }
-// The pending-changes sheet is the app shell's.
-offerPendingChanges('interfaces:overview', () => apply)
+useOfferPending(() => apply)
 </script>
 
 <template>

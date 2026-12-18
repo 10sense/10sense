@@ -12,7 +12,7 @@ import SettingsFrame from '../SettingsFrame.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import { pushPendingNotice } from '@/features/app/composables/pendingChanges'
+import { usePendingChangesStore } from '@/features/app/stores/pendingChangesStore'
 import { handlePendingNotices } from '@/lib/pendingNotice'
 
 enableAutoUnmount(afterEach)
@@ -232,7 +232,7 @@ describe('SettingsPage list and apply', () => {
 
   it('shows why applying failed with the pending-changes button, not in a toast', async () => {
     // What the app shell does: handles what is about the pending changes.
-    const stop = handlePendingNotices(pushPendingNotice)
+    const stop = handlePendingNotices(usePendingChangesStore().push)
     const apply = newApply(() => Promise.resolve({ status: 'failed' }))
     apply.mark()
     mountTemplate(template, { apply })

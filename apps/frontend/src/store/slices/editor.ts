@@ -189,7 +189,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         const name = options.describe(form, detail)
         const key = detail.id === null ? options.notify.created : options.notify.saved
         const override = await options.onSaved(detail, form)
-        // Each says to apply the changes: the pending-changes sheet shows it.
+        // Each says to apply the changes: the pending-changes menu shows it.
         notifyPending({
           severity: 'success',
           message: override ? msg(override.key, { name, ...override.params }) : msg(key, { name }),
