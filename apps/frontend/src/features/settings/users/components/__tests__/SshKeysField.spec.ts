@@ -53,7 +53,7 @@ describe('SshKeysField', () => {
 
   it('copies a name or fingerprint on a click', () => {
     const copyable = open(alice).findAll('button.copyable')
-    expect(copyable.map((button) => button.find('span').text())).toEqual([
+    expect(copyable.map((button) => button.find('.text').text())).toEqual([
       'alice@laptop',
       '98:f8:6b:aa:f1:79:7e:9e:4c:d3:df:36:67:62:3c:dc',
     ])
