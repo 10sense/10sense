@@ -10,7 +10,6 @@ import { servicesPaths } from '../../paths'
 import ServerTable from '../components/ServerTable.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { forwardingFields } from '../fields'
-import { useUnboundServiceStore } from '../stores/service'
 import { useUnboundServersStore } from '../stores/servers'
 import { useUnboundSettingsStore } from '../stores/settings'
 
@@ -20,7 +19,6 @@ import { useUnboundSettingsStore } from '../stores/settings'
  */
 const { list } = useUnboundServersStore()
 const settings = useUnboundSettingsStore()
-const { apply } = useUnboundServiceStore()
 const { t } = useTranslation()
 const form = settings.forwarding
 
@@ -43,7 +41,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
     page="unbound"
     :error="error"
     :retry="retry"
-    :apply="apply"
   >
     <UnboundGate />
     <SettingsForm

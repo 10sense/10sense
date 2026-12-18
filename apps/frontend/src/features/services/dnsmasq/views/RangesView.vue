@@ -12,12 +12,10 @@ import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
 import TagFilter from '../components/TagFilter.vue'
-import { useDnsmasqServiceStore } from '../stores/service'
 import { useDnsmasqRangesStore } from '../stores/ranges'
 
 /** The DHCP ranges, filtered by tag or interface. */
 const { list } = useDnsmasqRangesStore()
-const { apply } = useDnsmasqServiceStore()
 onMounted(() => void list.load())
 
 const tags = ref<string[]>([])
@@ -37,7 +35,6 @@ useNetworkInterfaceColors(
     page="dnsmasq"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <DnsmasqGate />
     <TableContainer :empty="list.empty">

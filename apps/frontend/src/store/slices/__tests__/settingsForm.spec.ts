@@ -6,7 +6,7 @@ import { ZodError } from 'zod'
 import { msg } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered, rendersAs } from '@/tests/messages'
-import { saveOutcome, settingsFormSlice, type SettingsFormOptions } from '..'
+import { applySlice, saveOutcome, settingsFormSlice, type SettingsFormOptions } from '..'
 
 // The messages borrow the routing keys: the slice does not care which they are.
 const LOAD_FAILED = 'Could not load the routes.'
@@ -526,5 +526,22 @@ describe('settingsFormSlice verify', () => {
     })
     expect(await settings.verify!({ host: 'x', enabled: true })).toBeNull()
     expect(settings.verify).toBeUndefined()
+  })
+})
+
+describe('settingsFormSlice with a source to apply', () => {
+  it('lists the save in the source when the form does not apply itself', async () => {
+    const apply = applySlice({
+      applied: 'routing.routes.apply.applied',
+      id: 'apply:test',
+      run: async () => ({ status: 'ok' }),
+    })
+    const settings = await loadedSettings({ apply })
+    expect(await settings.save()).toBe(true)
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([
+      { severity: 'success', message: rendersAs(SAVED), id: 'settings:test' },
+    ])
+    expect(emit).not.toHaveBeenCalled()
   })
 })

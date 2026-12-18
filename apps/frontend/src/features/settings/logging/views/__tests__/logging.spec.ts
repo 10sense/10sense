@@ -498,7 +498,7 @@ describe('destination drawer', () => {
       await answer('Remove destination')
       expect(posts()).toEqual(['/syslog/settings/del_destination/{uuid}'])
       expect(router.currentRoute.value.path).toBe(loggingRemote)
-      expect(button('Apply changes')).toBeDefined()
+      expect(button('Apply changes 1')).toBeDefined()
     },
     POPOVER_TIMEOUT
   )

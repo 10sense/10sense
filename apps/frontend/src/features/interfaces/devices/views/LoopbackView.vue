@@ -10,7 +10,7 @@ import TabbedPage from '../../components/TabbedPage.vue'
 import { useLoopbackStore } from '../stores/loopback'
 
 /** The loopback devices. */
-const { list, apply } = useLoopbackStore()
+const { list } = useLoopbackStore()
 onMounted(() => void list.load())
 </script>
 
@@ -19,7 +19,6 @@ onMounted(() => void list.load())
     page="virtual"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.devices.loopback.empty') }}</template>

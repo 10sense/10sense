@@ -42,7 +42,7 @@ function toInstance(row: InstanceSearchRow): Instance {
 
 /** WireGuard instances (ServerController, `*_server`): one wgX device each. */
 export const useInstancesStore = defineStore('vpn/wireguard/instances', () => {
-  const { list, editor, removal, changed } = recordSlices<Instance>({
+  const { list, editor, removal } = recordSlices<Instance>({
     apply: () => useWireguardServiceStore().apply,
     list: {
       loadFailed: msg('vpn.wireguard_instance.errors.load'),
@@ -89,5 +89,5 @@ export const useInstancesStore = defineStore('vpn/wireguard/instances', () => {
     WireguardKeyPairSchema.parse(await getJson('/wireguard/server/key_pair'))
   )
 
-  return { list, editor, removal, keyPair, changed }
+  return { list, editor, removal, keyPair }
 })

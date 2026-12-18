@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { mdiTestTube, mdiUpdate } from '@mdi/js'
 import AddButton from '@/features/app/components/table/AddButton.vue'
+import ApplyButton from '@/features/app/reconfigure/ApplyButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -27,19 +28,6 @@ const loaded = ref(false)
 const canTest = computed(
   () => loaded.value && list.rows.some((row) => row.enabled) && !apply.pending
 )
-/**
- * "Update now" runs the apply, as the pending-changes button does: it shows
- * its own progress only, and waits while that button's apply runs.
- */
-const updating = ref(false)
-async function update() {
-  updating.value = true
-  try {
-    await apply.apply()
-  } finally {
-    updating.value = false
-  }
-}
 onMounted(async () => {
   await list.load()
   loaded.value = list.error === null
@@ -51,7 +39,6 @@ onMounted(async () => {
     page="unbound"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <UnboundGate />
     <TableContainer :empty="list.empty">
@@ -93,23 +80,18 @@ onMounted(async () => {
           {{ $t('services.unbound.blocklists.add') }}
         </AddButton>
         <template v-if="list.empty === false">
-          <v-btn
+          <!-- "Update now" is the apply of the blocklists, which downloads them. -->
+          <ApplyButton
+            source="apply:unbound-dnsbl"
             color="primary"
             variant="outlined"
-            :disabled="apply.applying"
-            @click="update"
           >
-            <v-spinner
-              v-if="updating"
-              class="me-2"
-            />
             <v-icon
-              v-else
               :icon="mdiUpdate"
               start
             />
             {{ $t('services.unbound.blocklists.update') }}
-          </v-btn>
+          </ApplyButton>
           <!-- The firewall tests against what applying wrote: not before an enabled blocklist is applied. -->
           <v-btn
             color="primary"

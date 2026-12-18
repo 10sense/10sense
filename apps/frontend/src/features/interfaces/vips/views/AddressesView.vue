@@ -10,7 +10,7 @@ import { createPath, editPath, interfacesPaths } from '../../paths'
 import { useVipStore } from '../stores/vip'
 
 /** The virtual IPs: IP aliases, CARP and proxy ARP addresses. */
-const { list, apply } = useVipStore()
+const { list } = useVipStore()
 onMounted(() => void list.load())
 </script>
 
@@ -19,7 +19,6 @@ onMounted(() => void list.load())
     page="vips"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.vips.addresses.empty') }}</template>

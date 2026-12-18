@@ -14,13 +14,11 @@ import { createPath, editPath, servicesPaths } from '../../paths'
 import UnboundGate from '../components/UnboundGate.vue'
 import { defaultAclFields } from '../fields'
 import { useUnboundAclsStore } from '../stores/acls'
-import { useUnboundServiceStore } from '../stores/service'
 import { useUnboundSettingsStore } from '../stores/settings'
 
 /** Access lists: the default action, then the lists that override it per network. */
 const { list } = useUnboundAclsStore()
 const { defaultAcl: form } = useUnboundSettingsStore()
-const { apply } = useUnboundServiceStore()
 const { t } = useTranslation()
 
 onMounted(() => {
@@ -38,7 +36,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
     page="unbound"
     :error="error"
     :retry="retry"
-    :apply="apply"
   >
     <UnboundGate />
     <SettingsForm

@@ -8,12 +8,10 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import MonitGate from '../components/MonitGate.vue'
-import { useMonitServiceStore } from '../stores/service'
 import { useMonitServicesStore } from '../stores/services'
 
 /** The services Monit checks, and the tests each runs. */
 const { list, toggle } = useMonitServicesStore()
-const { apply } = useMonitServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -22,7 +20,6 @@ onMounted(() => void list.load())
     page="monit"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <MonitGate />
     <TableContainer :empty="list.empty">

@@ -9,7 +9,6 @@ import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RoutingPage from '../components/RoutingPage.vue'
 import { useGatewayGroupsStore, type GatewayGroup } from '../stores/gatewayGroups'
-import { useGatewayApplyStore } from '../stores/gatewayApply'
 import { routingPaths } from '../paths'
 import { memberStatus } from '../memberStatus'
 import { useMessage } from '@/lib/useMessage'
@@ -17,7 +16,6 @@ import { useMessage } from '@/lib/useMessage'
 const { render } = useMessage()
 
 const store = useGatewayGroupsStore()
-const { apply } = useGatewayApplyStore()
 
 const detailPath = (g: GatewayGroup) => `${routingPaths.gatewayGroups}/edit/${g.id}`
 const card = useRowCard(
@@ -35,7 +33,6 @@ onMounted(() => {
     page="gatewayGroups"
     :error="store.list.error"
     :retry="store.list.load"
-    :apply="apply"
   >
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('routing.gateway_groups.empty') }}</template>

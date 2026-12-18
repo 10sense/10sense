@@ -75,11 +75,6 @@ export const useSyslogDestinationsStore = defineStore('settings/logging/destinat
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(destinationModel),
     verify: modelCheck({
@@ -102,6 +97,7 @@ export const useSyslogDestinationsStore = defineStore('settings/logging/destinat
       save: msg('settings.logging.remote.errors.save'),
       rejected: msg('settings.logging.remote.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'settings.logging.remote.notify.created',
       saved: 'settings.logging.remote.notify.saved',
@@ -111,11 +107,12 @@ export const useSyslogDestinationsStore = defineStore('settings/logging/destinat
         description: String(form.description ?? ''),
         hostname: String(form.hostname ?? ''),
       }),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   /** `name` is for the messages. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('settings.logging.remote.errors.remove', { name }),
     done: (_, name) => msg('settings.logging.remote.notify.removed', { name }),
     async run(uuid) {
@@ -124,7 +121,7 @@ export const useSyslogDestinationsStore = defineStore('settings/logging/destinat
       )
       // Refused, and the answer gives no reason.
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

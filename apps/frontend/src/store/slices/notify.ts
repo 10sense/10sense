@@ -1,7 +1,8 @@
 import type { ParseKeys } from 'i18next'
 import { msg, type Message } from '@shared/i18n/message'
-import { bus } from '@/lib/bus'
+import { bus, type Notification } from '@/lib/bus'
 import { notifyPending } from '@/lib/pendingNotice'
+import type { ApplySlice } from './apply'
 
 /** Outcome of one action run over several records. */
 export interface Batch {
@@ -17,6 +18,8 @@ export interface Batch {
   /** Names of the records that already had the requested state. */
   unchanged?: string[]
   failed: number
+  /** The source that the change leaves to apply: it lists the message instead of a toast. */
+  apply?: ApplySlice
 }
 
 /**
@@ -39,15 +42,18 @@ const batchMessage = (
 
 /**
  * Notifies the outcome. When everything failed it stays silent: the list shows
- * the error inline. The messages choose singular or plural themselves (ICU
+ * the error inline. With `apply`, what changed is left pending in that source,
+ * and its message is listed there rather than shown. The messages choose singular or plural themselves (ICU
  * `plural` on `count`); `name` is only meaningful when `count` is 1.
  */
-export function notifyBatch({ keys, verb, changed, unchanged = [], failed }: Batch) {
+export function notifyBatch({ keys, verb, changed, unchanged = [], failed, apply }: Batch) {
   const succeeded = changed.length + unchanged.length
   if (succeeded === 0) return
   const emit = (severity: 'info' | 'warning', message: Message) =>
     bus.emit('notify', { severity, message })
   if (failed > 0) {
+    // What did change is pending all the same; only the warning says so.
+    if (changed.length > 0) apply?.mark()
     emit(
       'warning',
       batchMessage(keys, verb, 'partial', { succeeded, total: succeeded + failed, failed })
@@ -62,9 +68,11 @@ export function notifyBatch({ keys, verb, changed, unchanged = [], failed }: Bat
   }
   if (changed.length > 0) {
     // The changes may be pending: then the pending-changes menu shows it.
-    notifyPending({
+    const done: Notification = {
       severity: 'success',
       message: batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }),
-    })
+    }
+    if (apply) apply.mark(done)
+    else notifyPending(done)
   }
 }

@@ -21,7 +21,6 @@ import {
   type HostOverride,
 } from '../stores/overrides'
 import { mdiSubdirectoryArrowRight } from '@mdi/js'
-import { useUnboundServiceStore } from '../stores/service'
 import { useFirewallVersionStore } from '@/store/firewallVersion'
 
 /**
@@ -30,7 +29,6 @@ import { useFirewallVersionStore } from '@/store/firewallVersion'
  */
 const store = useUnboundOverridesStore()
 const { list } = store
-const { apply } = useUnboundServiceStore()
 const { t } = useTranslation()
 const version = useFirewallVersionStore()
 onMounted(() => {
@@ -147,7 +145,6 @@ const value = (row: HostOverride) =>
     page="unbound"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <UnboundGate />
     <TableContainer :empty="list.empty">

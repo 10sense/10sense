@@ -16,7 +16,6 @@ import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
 import { useInstancesStore, type Instance } from '../stores/instances'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
 import { usePeersStore, type Peer } from '../stores/peers'
-import { useWireguardServiceStore } from '../stores/service'
 import { mdiContentPaste, mdiKey } from '@mdi/js'
 
 /** The instances, each heading its peers. */
@@ -24,7 +23,6 @@ const { t } = useTranslation()
 const route = useRoute()
 const instances = useInstancesStore()
 const peers = usePeersStore()
-const service = useWireguardServiceStore()
 const generator = usePeerGeneratorStore()
 
 /** Both lists: the instances, and the peers listed under them. */
@@ -143,7 +141,6 @@ const card = useRowCard(
     page="wireguard"
     :error="instances.list.error ?? peers.list.error"
     :retry="load"
-    :apply="service.apply"
   >
     <TableContainer :empty="instances.list.empty">
       <template #empty>{{ $t('vpn.wireguard_instance.empty') }}</template>

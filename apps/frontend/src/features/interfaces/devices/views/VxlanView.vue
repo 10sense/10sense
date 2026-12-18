@@ -10,7 +10,7 @@ import TabbedPage from '../../components/TabbedPage.vue'
 import { useVxlanStore } from '../stores/vxlan'
 
 /** The VXLAN tunnels. */
-const { list, apply } = useVxlanStore()
+const { list } = useVxlanStore()
 onMounted(() => void list.load())
 </script>
 
@@ -19,7 +19,6 @@ onMounted(() => void list.load())
     page="tunnels"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.tunnels.vxlan.empty') }}</template>

@@ -349,7 +349,7 @@ describe('syslog service', () => {
     const { reset } = useSyslogServiceStore()
     expect(await reset.run()).toBe(true)
     expect(posts()).toEqual(['/syslog/service/reset'])
-    expect(toast).toHaveBeenCalledExactlyOnceWith('notify', {
+    expect(toast).toHaveBeenCalledWith('notify', {
       severity: 'success',
       message: rendersAs('The log files were reset.'),
     })
@@ -574,7 +574,7 @@ describe('syslog destinations', () => {
     expect(postJson).toHaveBeenCalledExactlyOnceWith('/syslog/settings/add_destination', {
       destination: { ...wire.destination, description: '' },
     })
-    expect(toast).toHaveBeenCalledWith('notify', {
+    expect(useSyslogServiceStore().apply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Destination "192.0.2.20" added. Apply changes to activate.'),
     })

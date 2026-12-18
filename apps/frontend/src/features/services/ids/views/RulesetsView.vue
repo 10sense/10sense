@@ -21,7 +21,7 @@ import { useIdsSettingsStore } from '../stores/settings'
 /** The rulesets to download, and downloading them. */
 const { list, toggle, toggleAll } = useIdsRulesetsStore()
 const rulesets = useIdsRulesetsStore()
-const { apply, updateRules } = useIdsServiceStore()
+const { updateRules } = useIdsServiceStore()
 const settings = useIdsSettingsStore()
 onMounted(() => {
   void list.load()
@@ -53,7 +53,6 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
     page="ids"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <IdsGate />
     <Notice

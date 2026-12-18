@@ -9,13 +9,11 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { formatList } from '@/lib/format'
 import ServicePage from '../../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv6Gate from '../components/Dhcpv6Gate.vue'
 import { useKeaSubnets6Store } from '../stores/subnets'
 
 /** The subnets Kea hands out addresses and prefixes in; a dynamic one follows its interface's prefix. */
 const { list } = useKeaSubnets6Store()
-const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
 </script>
@@ -25,7 +23,6 @@ useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
     page="keaDhcpv6"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <Dhcpv6Gate records />
     <TableContainer :empty="list.empty">

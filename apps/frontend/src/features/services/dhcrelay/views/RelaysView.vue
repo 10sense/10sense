@@ -13,11 +13,9 @@ import ServicePage from '../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import { relayStatus } from '../relayStatus'
 import { useDhcRelayRelaysStore } from '../stores/relays'
-import { useDhcRelayServiceStore } from '../stores/service'
 
 /** The relays: which interface's DHCP requests go where, and whether each runs. */
 const { list, toggle } = useDhcRelayRelaysStore()
-const { apply } = useDhcRelayServiceStore()
 onMounted(() => void list.load())
 
 const interfaces = computed(() => [...new Set(list.rows.map((row) => row.interfaceName))].sort())
@@ -29,7 +27,6 @@ useNetworkInterfaceColors(interfaces)
     page="dhcpRelay"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.dhcp_relay.relays.empty') }}</template>

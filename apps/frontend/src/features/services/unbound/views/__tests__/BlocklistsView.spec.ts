@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { inShell } from '@/tests/reconfigureShell'
 import { useUnboundServiceStore } from '../../stores/service'
 import BlocklistsView from '../BlocklistsView.vue'
 
@@ -18,7 +19,10 @@ async function mountView() {
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
   })
   await router.push('/services/unbound/blocklists')
-  const wrapper = mount(BlocklistsView, { attachTo: document.body, global: { plugins: [router] } })
+  const wrapper = mount(inShell(BlocklistsView), {
+    attachTo: document.body,
+    global: { plugins: [router] },
+  })
   await flushPromises()
   return wrapper
 }
@@ -37,7 +41,7 @@ beforeEach(() => {
 })
 
 describe('BlocklistsView', () => {
-  it('shows Update busy only while its own update runs', async () => {
+  it('shows Update busy while its update runs', async () => {
     let finish!: (value: unknown) => void
     vi.mocked(postJson).mockImplementation(() => new Promise((resolve) => (finish = resolve)))
     await mountView()
@@ -57,7 +61,7 @@ describe('BlocklistsView', () => {
     expect(spins()).toBe(false)
   })
 
-  it('waits, without spinning, while the pending-changes button applies', async () => {
+  it('shows the same busy state when the pending-changes button applies', async () => {
     let finish!: (value: unknown) => void
     vi.mocked(postJson).mockImplementation(() => new Promise((resolve) => (finish = resolve)))
     await mountView()
@@ -65,7 +69,7 @@ describe('BlocklistsView', () => {
     void useUnboundServiceStore().blocklists.apply()
     await flushPromises()
     expect(update().disabled).toBe(true)
-    expect(spins()).toBe(false)
+    expect(spins()).toBe(true)
     finish({ status: 'OK' })
     await flushPromises()
     expect(update().disabled).toBe(false)

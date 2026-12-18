@@ -13,7 +13,6 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ServicePage from '../../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv4Gate from '../components/Dhcpv4Gate.vue'
 import { useKeaReservations4Store, type Reservation4 } from '../stores/reservations'
 
@@ -23,7 +22,6 @@ import { useKeaReservations4Store, type Reservation4 } from '../stores/reservati
  */
 const store = useKeaReservations4Store()
 const { list } = store
-const { apply } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void list.load())
 
@@ -85,7 +83,6 @@ const table = useColumns(columns)
     page="keaDhcpv4"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <Dhcpv4Gate records />
     <TableContainer :empty="list.empty">

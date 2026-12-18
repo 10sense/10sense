@@ -7,11 +7,9 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useOverridesStore } from '../stores/overrides'
-import { useOpenvpnServiceStore } from '../stores/service'
 
 /** Client specific overrides, by common name. */
 const { list } = useOverridesStore()
-const service = useOpenvpnServiceStore()
 
 onMounted(() => void list.load())
 </script>
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="openvpn"
     :error="list.error"
     :retry="list.load"
-    :apply="service.apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.openvpn_override.empty') }}</template>

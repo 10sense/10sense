@@ -3,7 +3,7 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { msg, text, type Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered } from '@/tests/messages'
-import { actionSlice, type ActionOptions } from '..'
+import { actionSlice, applySlice, type ActionOptions } from '..'
 
 type Verb = 'start' | 'stop'
 type Args = [verb: Verb, name: string]
@@ -54,6 +54,40 @@ describe('actionSlice', () => {
     const action = makeAction({ done: (verb, name) => text(`Did ${verb} ${name}.`) })
     await action.run('start', 'dns')
     expect(notifications()).toEqual([{ severity: 'success', message: text('Did start dns.') }])
+  })
+
+  describe('with a source to apply', () => {
+    const make = (options: Partial<Options> = {}) => {
+      const apply = applySlice({
+        applied: 'routing.routes.apply.applied',
+        id: 'apply:routes',
+        run: async () => ({ status: 'ok' }),
+      })
+      return { apply, action: makeAction({ apply, ...options }) }
+    }
+
+    it('lists the success in the source instead of a toast', async () => {
+      const { apply, action } = make({ done: text('Removed x.') })
+      expect(await action.run('stop', 'x')).toBe(true)
+      expect(apply.pending).toBe(true)
+      expect(apply.changes).toEqual([{ severity: 'success', message: text('Removed x.') }])
+      expect(emit).not.toHaveBeenCalled()
+    })
+
+    it('marks the source without a change when there is no `done`', async () => {
+      const { apply, action } = make()
+      await action.run('stop', 'x')
+      expect(apply.pending).toBe(true)
+      expect(apply.changes).toEqual([])
+    })
+
+    it('leaves the source alone, and notifies, when it fails', async () => {
+      run.mockRejectedValueOnce(new Error('boom'))
+      const { apply, action } = make({ done: text('Removed x.') })
+      expect(await action.run('stop', 'x')).toBe(false)
+      expect(apply.pending).toBe(false)
+      expect(notifications()).toMatchObject([{ severity: 'danger' }])
+    })
   })
 
   it('runs one action at a time', async () => {

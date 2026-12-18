@@ -4,8 +4,9 @@ import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import type { ParseKeys } from 'i18next'
 import { msg, type Message, type MessageParams } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
-import { bus } from '@/lib/bus'
+import { bus, type Notification } from '@/lib/bus'
 import { notifyPending } from '@/lib/pendingNotice'
+import type { ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import { splitRejection } from './rejection'
 
@@ -60,6 +61,12 @@ export interface EditorOptions<Form, Detail> {
    * by telling the user to apply.
    */
   notify: { created: ParseKeys; saved: ParseKeys }
+  /**
+   * The source that the save leaves to apply: the notification goes to its
+   * list of changes (and marks it pending). Without it, the notification is a
+   * `notifyPending` one, as before.
+   */
+  apply?: ApplySlice
   /** Model path prefix of the validation keys. */
   prefix: string
   /**
@@ -190,10 +197,12 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         const key = detail.id === null ? options.notify.created : options.notify.saved
         const override = await options.onSaved(detail, form)
         // Each says to apply the changes: the pending-changes menu shows it.
-        notifyPending({
+        const saved: Notification = {
           severity: 'success',
           message: override ? msg(override.key, { name, ...override.params }) : msg(key, { name }),
-        })
+        }
+        if (options.apply) options.apply.mark(saved)
+        else notifyPending(saved)
         return true
       } catch (error) {
         const message = failure(error, options.errors.save)

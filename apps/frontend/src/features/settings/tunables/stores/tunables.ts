@@ -67,11 +67,6 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
     afterApply: () => list.load(),
   })
 
-  async function changed() {
-    apply.mark()
-    await list.load()
-  }
-
   const check = modelCheck({ module: 'core', controller: 'tunables', path: 'item' })
 
   const editor = modelEditorSlice({
@@ -93,16 +88,18 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
       save: msg('settings.hardware.tunables.errors.save'),
       rejected: msg('settings.hardware.tunables.errors.rejected'),
     },
+    apply: apply,
     notify: {
       created: 'settings.hardware.tunables.notify.created',
       saved: 'settings.hardware.tunables.notify.saved',
     },
     describe: (form) => String(form.tunable ?? ''),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   /** `name` is for the messages. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: apply,
     failed: (_, name) => msg('settings.hardware.tunables.errors.remove', { name }),
     done: (_, name) => msg('settings.hardware.tunables.notify.removed', { name }),
     async run(uuid) {
@@ -111,7 +108,7 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
       )
       // Refused, and the answer gives no reason.
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

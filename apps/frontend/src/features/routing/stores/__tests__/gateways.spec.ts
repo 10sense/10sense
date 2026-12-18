@@ -182,7 +182,7 @@ describe('routing store: gateways', () => {
     })
 
     expect(ok).toBe(true)
-    expect(bus.emit).toHaveBeenCalledWith('notify', {
+    expect(store.gatewayApply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Gateway "WAN_GW" saved. Apply to activate.'),
     })
@@ -222,7 +222,7 @@ describe('routing store: gateways', () => {
     })
 
     expect(ok).toBe(true)
-    expect(bus.emit).toHaveBeenCalledWith('notify', {
+    expect(store.gatewayApply.changes).toContainEqual({
       severity: 'success',
       message: rendersAs('Gateway "NEW_GW" created. Apply to activate.'),
     })
@@ -322,7 +322,7 @@ describe('routing store: gateways', () => {
 
       expect(await store.gateways.removeMany.run([UUID])).toBe(true)
 
-      expect(bus.emit).toHaveBeenCalledExactlyOnceWith('notify', {
+      expect(store.gatewayApply.changes).toContainEqual({
         severity: 'success',
         message: rendersAs('Gateway WAN_GW removed.'),
       })
@@ -411,7 +411,7 @@ describe('routing store: gateways', () => {
       )
       expect(store.gatewayApply.pending).toBe(true)
       // The list was never loaded, so the id stands in for the name.
-      expect(bus.emit).toHaveBeenCalledExactlyOnceWith('notify', {
+      expect(store.gatewayApply.changes).toContainEqual({
         severity: 'success',
         message: rendersAs(`Gateway ${UUID} disabled. Apply to activate.`),
       })
@@ -450,7 +450,7 @@ describe('routing store: gateways', () => {
       expect(await store.gateways.removal.run(UUID, 'WAN_GW')).toBe(true)
 
       expect(store.gatewayApply.pending).toBe(true)
-      expect(bus.emit).toHaveBeenLastCalledWith('notify', {
+      expect(store.gatewayApply.changes).toContainEqual({
         severity: 'success',
         message: rendersAs('Gateway WAN_GW removed.'),
       })

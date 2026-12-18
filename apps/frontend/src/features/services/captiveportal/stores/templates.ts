@@ -71,6 +71,7 @@ export const useCaptivePortalTemplatesStore = defineStore(
 
     /** Saves a template; the firewall names what it refused (`error`), verbatim. */
     const save = actionSlice<[upload: TemplateUpload]>({
+      apply: service.apply,
       failed: ({ name }) => msg('services.captive_portal.templates.errors.save', { name }),
       done: ({ name }) => msg('services.captive_portal.templates.notify.saved', { name }),
       async run({ id, name, file }) {
@@ -83,7 +84,6 @@ export const useCaptivePortalTemplatesStore = defineStore(
           })
         )
         if (result.error !== undefined) return [{ text: result.error }]
-        service.apply.mark()
         await list.load()
       },
     })

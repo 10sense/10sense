@@ -10,7 +10,7 @@ import TabbedPage from '../../components/TabbedPage.vue'
 import { useGifStore } from '../stores/gif'
 
 /** The GIF tunnels. */
-const { list, apply, addresses } = useGifStore()
+const { list, addresses } = useGifStore()
 onMounted(() => {
   void list.load()
   void addresses.load()
@@ -26,7 +26,6 @@ const addressName = (value: string) =>
     page="tunnels"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.tunnels.gif.empty') }}</template>

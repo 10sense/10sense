@@ -45,11 +45,6 @@ export const useUnboundBlocklistsStore = defineStore('services/unbound/blocklist
     },
   })
 
-  async function changed() {
-    service.blocklists.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(blocklistModel),
     node: 'blocklist',
@@ -67,15 +62,17 @@ export const useUnboundBlocklistsStore = defineStore('services/unbound/blocklist
       save: msg('services.unbound.blocklists.errors.save'),
       rejected: msg('services.unbound.blocklists.errors.rejected'),
     },
+    apply: service.blocklists,
     notify: {
       created: 'services.unbound.blocklists.notify.created',
       saved: 'services.unbound.blocklists.notify.saved',
     },
     describe: name,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.blocklists,
     failed: (_, name) => msg('services.unbound.blocklists.errors.remove', { name }),
     done: (_, name) => msg('services.unbound.blocklists.notify.removed', { name }),
     async run(uuid) {
@@ -83,7 +80,7 @@ export const useUnboundBlocklistsStore = defineStore('services/unbound/blocklist
         await postJson('/unbound/settings/del_dnsbl/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

@@ -1,7 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { bus } from '@/lib/bus'
 import { downloadFailure, downloadFile } from '@/lib/download'
 import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -70,11 +69,6 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   /** What the next new reservation starts with, as upstream's "Add reservation" on a lease. */
   const prefill = ref<ReservationPrefill | null>(null)
 
@@ -95,16 +89,18 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
       save: msg('services.kea.dhcpv6.reservations.errors.save'),
       rejected: msg('services.kea.dhcpv6.reservations.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.kea.dhcpv6.reservations.notify.created',
       saved: 'services.kea.dhcpv6.reservations.notify.saved',
     },
     describe: reservationName,
     initial: (form) => ({ ...form, ...prefill.value }),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.kea.dhcpv6.reservations.errors.remove', { name }),
     done: (_, name) => msg('services.kea.dhcpv6.reservations.notify.removed', { name }),
     async run(uuid) {
@@ -112,7 +108,7 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
         await postJson('/kea/dhcpv6/del_reservation/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 
@@ -138,15 +134,20 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
       const result = CsvImportResultSchema.parse(
         await postJson('/kea/dhcpv6/upload_reservations', { payload })
       )
-      if (result.inserted + result.updated > 0) await changed()
+      const changed = result.inserted + result.updated > 0
+      if (changed) await list.load()
       const rejected = result.validations.map(({ sequence, message }) =>
         msg('services.kea.dhcpv6.reservations.import.row_error', {
           row: Number(sequence) + 1,
           message,
         })
       )
-      if (rejected.length > 0) return rejected
-      bus.emit('notify', {
+      // What was imported is pending, also when some rows were refused.
+      if (rejected.length > 0) {
+        if (changed) service.apply.mark()
+        return rejected
+      }
+      service.apply.mark({
         severity: 'success',
         message: msg('services.kea.dhcpv6.reservations.notify.imported', {
           inserted: result.inserted,

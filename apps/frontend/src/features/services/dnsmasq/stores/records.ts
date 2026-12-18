@@ -17,7 +17,7 @@ export interface RecordOptions<Row> {
 
 /**
  * A list of records of SettingsController (`search_*`, `get_*`, `set_*`,
- * `add_*`, `del_*`), each change marked pending until Dnsmasq applies it. Call
+ * `add_*`, `del_*`), each change left pending until Dnsmasq applies it. Call
  * it inside a store's setup.
  */
 export function recordSlices<Row>(options: RecordOptions<Row>) {
@@ -25,21 +25,20 @@ export function recordSlices<Row>(options: RecordOptions<Row>) {
 
   const list = listSlice<Row>(options.list)
 
-  async function changed() {
-    service.apply.mark()
-    await Promise.all([list.load(), options.afterChange?.()])
-  }
+  /** After a change, which marks the source: the lists again. */
+  const reload = () => Promise.all([list.load(), options.afterChange?.()]).then(() => undefined)
 
-  const editor = modelEditorSlice({ ...options.editor, onSaved: changed })
+  const editor = modelEditorSlice({ ...options.editor, apply: service.apply, onSaved: reload })
 
   /** Upstream refuses to remove a record another one uses (safe delete). */
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => options.removeFailed(name),
     done: (_, name) => options.removed(name),
     async run(uuid) {
       const { result } = SaveResultSchema.parse(await options.remove(uuid))
       if (result !== 'deleted') return []
-      await changed()
+      await reload()
     },
   })
 

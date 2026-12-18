@@ -51,11 +51,6 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(pdPoolModel),
     node: 'pd_pool',
@@ -73,15 +68,17 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
       save: msg('services.kea.dhcpv6.pd_pools.errors.save'),
       rejected: msg('services.kea.dhcpv6.pd_pools.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.kea.dhcpv6.pd_pools.notify.created',
       saved: 'services.kea.dhcpv6.pd_pools.notify.saved',
     },
     describe: pdPoolName,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.kea.dhcpv6.pd_pools.errors.remove', { name }),
     done: (_, name) => msg('services.kea.dhcpv6.pd_pools.notify.removed', { name }),
     async run(uuid) {
@@ -89,7 +86,7 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
         await postJson('/kea/dhcpv6/del_pd_pool/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

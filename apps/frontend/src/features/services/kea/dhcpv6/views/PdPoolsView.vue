@@ -6,7 +6,6 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ServicePage from '../../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv6Gate from '../components/Dhcpv6Gate.vue'
 import { useKeaPdPoolsStore } from '../stores/pdPools'
 
@@ -15,7 +14,6 @@ import { useKeaPdPoolsStore } from '../stores/pdPools'
  * prefix of its own delegates from its subnet's dynamic prefix.
  */
 const { list } = useKeaPdPoolsStore()
-const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -24,7 +22,6 @@ onMounted(() => void list.load())
     page="keaDhcpv6"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <Dhcpv6Gate records />
     <TableContainer :empty="list.empty">

@@ -128,11 +128,6 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
     run: () => postJson('/routes/routes/reconfigure'),
   })
 
-  async function changed() {
-    apply.mark()
-    await list.load()
-  }
-
   /**
    * One request per route. Successes are notified (a partial failure as
    * "x of y"); the list reloads either way. Returns `[]` when the firewall
@@ -159,10 +154,9 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
         failed++
       }
     }
-    if (done.length > 0) apply.mark()
     await list.load()
     const changedNames = done.map((id) => names.get(id) ?? id)
-    notifyBatch({ keys: 'routing.routes.batch', verb, changed: changedNames, failed })
+    notifyBatch({ keys: 'routing.routes.batch', verb, changed: changedNames, failed, apply })
     if (thrown) throw thrown
     if (failed > 0) return []
   }
@@ -200,6 +194,7 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
 
   /** Removes the route of the drawer. */
   const removal = actionSlice<[id: string, name: string]>({
+    apply,
     failed: msg('routing.routes.errors.remove_one'),
     done: (_, name) => msg('routing.routes.batch.removed', { count: 1, name }),
     async run(uuid) {
@@ -207,7 +202,7 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
         await postJson('/routes/routes/delroute/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 
@@ -228,10 +223,11 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
       save: msg('routing.routes.errors.save'),
       rejected: msg('routing.routes.errors.rejected'),
     },
+    apply,
     notify: { created: 'routing.routes.notify.created', saved: 'routing.routes.notify.saved' },
     describe: (form) =>
       routeLabel({ description: String(form.descr ?? ''), network: String(form.network ?? '') }),
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   return {

@@ -83,7 +83,7 @@ export interface DeviceRecordsOptions<Row> {
     saved: ParseKeys
     applied: ParseKeys
   }
-  /** Notification id and localStorage key of the type's apply. */
+  /** The type's source: `apply:<applyId>`. */
   applyId: string
 }
 
@@ -106,11 +106,6 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
     fetch: async () => options.rows(await postSearch(api.search)),
   })
 
-  async function changed() {
-    apply.mark()
-    await list.load()
-  }
-
   const { check } = options
   const verify =
     typeof check === 'function'
@@ -127,12 +122,14 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
     get: (id) => (id ? getJson(api.getOne, { uuid: id }) : getJson(api.get)),
     set: (id, body) => (id ? postJson(api.set, body, { uuid: id }) : postJson(api.add, body)),
     errors: { load: messages.load, save: messages.save, rejected: messages.rejected },
+    apply,
     notify: { created: messages.created, saved: messages.saved },
     describe: options.describe,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply,
     failed: (_, name) => messages.remove(name),
     done: (_, name) => messages.removed(name),
     async run(uuid) {
@@ -141,7 +138,7 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
       const params: PathParams = api.del.includes('{uuids}') ? { uuids: uuid } : { uuid }
       const response = await postJson(api.del, {}, params)
       if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

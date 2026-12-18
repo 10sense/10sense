@@ -21,7 +21,6 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
 import RoutingPage from '../components/RoutingPage.vue'
 import { routingPaths } from '../paths'
-import { useGatewayApplyStore } from '../stores/gatewayApply'
 import { useGatewaysStore, type GatewayRow } from '../stores/gateways'
 
 /** The gateways with their monitoring; manage mode enables, disables or removes several. */
@@ -30,7 +29,6 @@ const { render } = useMessage()
 const route = useRoute()
 const router = useRouter()
 const store = useGatewaysStore()
-const { apply } = useGatewayApplyStore()
 
 onMounted(() => void store.list.load())
 
@@ -95,7 +93,6 @@ async function removeSelected() {
     page="gateways"
     :error="store.list.error"
     :retry="store.list.load"
-    :apply="apply"
   >
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('routing.gateways.empty') }}</template>

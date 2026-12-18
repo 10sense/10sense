@@ -171,6 +171,26 @@ describe('editorSlice', () => {
     })
   })
 
+  it('lists the save in its source instead of notifying, with `apply`', async () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    const { editor } = makeEditor(async () => ({ result: 'saved' }), { apply })
+    await editor.open()
+    await editor.save({ name: 'new' })
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([
+      { severity: 'success', message: rendersAs('Route "new" created. Apply to activate.') },
+    ])
+    expect(emit).not.toHaveBeenCalled()
+  })
+
+  it('does not mark its source for a rejected save', async () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    const { editor } = makeEditor(async () => ({ result: 'failed' }), { apply })
+    await editor.open()
+    await editor.save({ name: 'x' })
+    expect(apply.pending).toBe(false)
+  })
+
   it('does not notify a rejected save', async () => {
     const { editor } = makeEditor(async () => ({ result: 'failed' }))
     await editor.open()
@@ -583,6 +603,27 @@ describe('notifyBatch', () => {
     expect(messages()).toEqual([
       { severity: 'success', message: rendersAs('Gateway 10.0.0.0/24 removed.') },
       { severity: 'success', message: rendersAs('2 gateways disabled. Apply to activate.') },
+    ])
+  })
+
+  it('lists the change in its source instead of notifying, with `apply`', () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    notifyBatch({ ...batch, verb: 'removed', changed: ['a'], apply })
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([
+      { severity: 'success', message: rendersAs('Gateway a removed.') },
+    ])
+    expect(messages()).toEqual([])
+  })
+
+  it('still warns about a partial failure with `apply`', () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    notifyBatch({ ...batch, verb: 'removed', changed: ['a'], failed: 1, apply })
+    // What changed is pending all the same, without a message of its own.
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([])
+    expect(messages()).toEqual([
+      { severity: 'warning', message: rendersAs('1 of 2 gateways removed; 1 failed.') },
     ])
   })
 

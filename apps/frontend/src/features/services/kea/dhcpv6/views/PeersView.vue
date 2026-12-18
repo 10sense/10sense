@@ -6,13 +6,11 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ServicePage from '../../../components/ServicePage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
-import { useKeaServiceStore } from '../../stores/service'
 import Dhcpv6Gate from '../components/Dhcpv6Gate.vue'
 import { useKeaPeers6Store } from '../stores/peers'
 
 /** The servers of a high-availability pair; one of them is this firewall. */
 const { list } = useKeaPeers6Store()
-const { apply } = useKeaServiceStore()
 onMounted(() => void list.load())
 </script>
 
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="keaDhcpv6"
     :error="list.error"
     :retry="list.load"
-    :apply="apply"
   >
     <Dhcpv6Gate records />
     <TableContainer :empty="list.empty">

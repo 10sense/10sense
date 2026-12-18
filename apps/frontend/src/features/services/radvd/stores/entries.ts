@@ -53,11 +53,6 @@ export const useRadvdEntriesStore = defineStore('services/radvd/entries', () => 
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   /** An entry by its interface's name; the record holds only the interface's key. */
   function entryName(form: ModelValues): string {
     const key = String(form.interface ?? '')
@@ -81,26 +76,29 @@ export const useRadvdEntriesStore = defineStore('services/radvd/entries', () => 
       save: msg('services.router_advertisements.entries.errors.save'),
       rejected: msg('services.router_advertisements.entries.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.router_advertisements.entries.notify.created',
       saved: 'services.router_advertisements.entries.notify.saved',
     },
     describe: entryName,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.router_advertisements.entries.errors.remove', { name }),
     done: (_, name) => msg('services.router_advertisements.entries.notify.removed', { name }),
     async run(uuid) {
       const response = await postJson('/radvd/settings/del_entry/{uuid}', {}, { uuid })
       if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 
   /** Turns an interface's advertisements on or off from the list, as upstream's row toggle. */
   const toggle = actionSlice<[id: string, enabled: boolean, name: string]>({
+    apply: service.apply,
     failed: (_, enabled, name) =>
       enabled
         ? msg('services.router_advertisements.entries.errors.enable', { name })
@@ -112,7 +110,7 @@ export const useRadvdEntriesStore = defineStore('services/radvd/entries', () => 
         { uuid, enabled: enabled ? '1' : '0' }
       )
       if (ToggleResultSchema.parse(response).result === 'failed') return []
-      await changed()
+      await list.load()
     },
   })
 

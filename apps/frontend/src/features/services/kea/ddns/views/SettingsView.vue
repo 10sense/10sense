@@ -10,7 +10,6 @@ import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { ModelValues } from '@/lib/modelForm'
 import ServicePage from '../../../components/ServicePage.vue'
 import type { FieldGroup } from '../../../fieldGroups'
-import { useKeaServiceStore } from '../../stores/service'
 import { settingsGroups } from '../fields'
 import { useKeaDdnsSettingsStore } from '../stores/settings'
 
@@ -20,7 +19,6 @@ import { useKeaDdnsSettingsStore } from '../stores/settings'
  * rest. Apply saves and applies them, with whatever else of Kea was pending.
  */
 const { form } = useKeaDdnsSettingsStore()
-const { apply } = useKeaServiceStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
@@ -53,7 +51,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
     page="keaDdns"
     :error="form.loadError"
     :retry="form.load"
-    :apply="apply"
   >
     <div class="form-width">
       <div class="d-flex justify-end">

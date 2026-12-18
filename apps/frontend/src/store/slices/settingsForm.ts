@@ -73,6 +73,12 @@ export interface SettingsFormOptions<Form, Options = null> {
   }
   /** The notification after a complete save, and after a retried apply. */
   saved: ParseKeys
+  /**
+   * For a form that saves without applying it (no `reconfigure`): the source
+   * that its save leaves to apply, which lists `saved`. Without both, the
+   * notification is a `notifyPending` one.
+   */
+  apply?: ApplySlice
   /** Notification id, so each save replaces the toast of the one before. */
   id: string
   /**
@@ -133,8 +139,10 @@ export function settingsFormSlice<Form extends object, Options = null>(
 
   async function applySaved() {
     if (!applier) {
+      const saved = { severity: 'success' as const, message: msg(options.saved), id }
       // In the pending-changes menu when the save left changes to apply.
-      notifyPending({ severity: 'success', message: msg(options.saved), id })
+      if (options.apply) options.apply.mark(saved)
+      else notifyPending(saved)
       return
     }
     // Only now: "saved but not applied" must not show while the save runs.

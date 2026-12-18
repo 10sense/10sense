@@ -36,11 +36,6 @@ export const useKeaPeers6Store = defineStore('services/kea/dhcpv6/peers', () => 
     },
   })
 
-  async function changed() {
-    service.apply.mark()
-    await list.load()
-  }
-
   const editor = modelEditorSlice({
     fields: schemaFields(peerModel),
     node: 'peer',
@@ -56,15 +51,17 @@ export const useKeaPeers6Store = defineStore('services/kea/dhcpv6/peers', () => 
       save: msg('services.kea.dhcpv6.peers.errors.save'),
       rejected: msg('services.kea.dhcpv6.peers.errors.rejected'),
     },
+    apply: service.apply,
     notify: {
       created: 'services.kea.dhcpv6.peers.notify.created',
       saved: 'services.kea.dhcpv6.peers.notify.saved',
     },
     describe: name,
-    onSaved: changed,
+    onSaved: () => list.load(),
   })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply: service.apply,
     failed: (_, name) => msg('services.kea.dhcpv6.peers.errors.remove', { name }),
     done: (_, name) => msg('services.kea.dhcpv6.peers.notify.removed', { name }),
     async run(uuid) {
@@ -72,7 +69,7 @@ export const useKeaPeers6Store = defineStore('services/kea/dhcpv6/peers', () => 
         await postJson('/kea/dhcpv6/del_peer/{uuid}', {}, { uuid })
       )
       if (result !== 'deleted') return []
-      await changed()
+      await list.load()
     },
   })
 

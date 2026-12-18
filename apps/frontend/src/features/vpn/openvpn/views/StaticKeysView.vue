@@ -6,12 +6,10 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import VpnPage from '../../components/VpnPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
-import { useOpenvpnServiceStore } from '../stores/service'
 import { useStaticKeysStore } from '../stores/staticKeys'
 
 /** Static keys for tls-auth and tls-crypt; the keys themselves stay in the drawer. */
 const { list } = useStaticKeysStore()
-const service = useOpenvpnServiceStore()
 
 onMounted(() => void list.load())
 </script>
@@ -21,7 +19,6 @@ onMounted(() => void list.load())
     page="openvpn"
     :error="list.error"
     :retry="list.load"
-    :apply="service.apply"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.openvpn_static_key.empty') }}</template>

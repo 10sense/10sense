@@ -26,24 +26,23 @@ export function recordSlices<Row>(options: RecordOptions<Row>) {
 
   const list = listSlice<Row>(options.list)
 
-  async function changed() {
-    apply.mark()
-    await Promise.all([list.load(), options.afterChange?.()])
-  }
+  /** After a change, which marks the source: the lists again. */
+  const reload = () => Promise.all([list.load(), options.afterChange?.()]).then(() => undefined)
 
-  const editor = modelEditorSlice({ ...options.editor, onSaved: changed })
+  const editor = modelEditorSlice({ ...options.editor, apply, onSaved: reload })
 
   const removal = actionSlice<[id: string, name: string]>({
+    apply,
     failed: options.removeFailed,
     done: (_, name) => options.removed(name),
     async run(uuid) {
       const { result } = SaveResultSchema.parse(await options.remove(uuid))
       if (result !== 'deleted') return []
-      await changed()
+      await reload()
     },
   })
 
-  return { list, editor, removal, changed }
+  return { list, editor, removal }
 }
 
 /** New key material, handed to `use` (e.g. to set it in the form); `args` choose the kind. */
