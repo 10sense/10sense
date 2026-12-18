@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests the lighttpd overlay and webgui.sh against core's web GUI configuration in a
+# Tests the lighttpd include file and webgui.sh against core's web GUI configuration in a
 # lighttpd container. Uses the frontend staged by `pnpm build:plugin` when present.
 # Usage: os-10sense/tests/run-webgui.sh [path to an opnsense/core checkout]
 set -eu

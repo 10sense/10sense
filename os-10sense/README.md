@@ -108,7 +108,7 @@ The URL needs the plugin's privilege, *System: Settings API (10sense)*. Each fie
 
 ## Serving the GUI
 
-The package installs the frontend to `/usr/local/www/10sense/` and a lighttpd overlay, `scripts/OPNsense/Tensense/webgui.conf`, where lighttpd does not read it. Switching it on copies the overlay to `/usr/local/etc/lighttpd_webgui/conf.d/10sense.conf`, which core's web GUI configuration includes. Then, on the web GUI's own address and port:
+The package installs the frontend to `/usr/local/www/10sense/` and a lighttpd include file, `scripts/OPNsense/Tensense/webgui.conf`, where lighttpd does not read it. Switching it on copies the include file to `/usr/local/etc/lighttpd_webgui/conf.d/10sense.conf`, which core's web GUI configuration includes. Then, on the web GUI's own address and port:
 
 | URL | Served by |
 | --- | --- |
@@ -118,7 +118,7 @@ The package installs the frontend to `/usr/local/www/10sense/` and a lighttpd ov
 | `/xmlrpc.php` | core's HA configuration sync |
 | everything else (`/`, `/dashboard`, `/ui/*`, `/*.php`, …) | the frontend's `index.html` |
 
-The frontend's files get a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`, as legacy pages do; the overlay's comments say what the policy allows and why.
+The frontend's files get a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`, as legacy pages do; the include file's comments say what the policy allows and why.
 
 Build the frontend into the plugin before building the package:
 
@@ -134,10 +134,10 @@ configctl 10sense gui enable    # refused without the frontend; checks the confi
 configctl 10sense gui disable   # back to the legacy GUI
 ```
 
-- `enable` checks the complete web GUI configuration with `lighttpd -tt`. If lighttpd rejects it, the overlay is removed again and lighttpd's error is shown; the web GUI is not restarted. Running it again changes nothing.
+- `enable` checks the complete web GUI configuration with `lighttpd -tt`. If lighttpd rejects it, the include file is removed again and lighttpd's error is shown; the web GUI is not restarted. Running it again changes nothing.
 - `disable` is also the way back when the web GUI is unusable: from the console (option 8, shell) or SSH. It always restarts the web GUI. If configd is down as well: `rm /usr/local/etc/lighttpd_webgui/conf.d/10sense.conf` and `/usr/local/etc/rc.restart_webgui`.
-- Removing the package switches it off first (`+PRE_DEINSTALL.post`). A new install switches it on. An upgrade of the package keeps it on or off: pkg sets `PKG_UPGRADE` for the old package's script, and `+POST_INSTALL.post` puts the new overlay in place and checks it, or switches it off when that fails.
-- At the end of boot, after the web GUI has started, `rc.syshook.d/start/50-10sense` checks the configuration and switches the overlay off when lighttpd rejects it, for instance after a core or lighttpd update. An update that restarts the web GUI without a reboot is not covered: core writes the configuration and starts lighttpd in one function (`webgui_configure_do()`), with no hook in between, and `configctl webgui restart` calls it directly. Should the web GUI not come back after such an update, run `disable` from the console.
+- Removing the package switches it off first (`+PRE_DEINSTALL.post`). A new install switches it on. An upgrade of the package keeps it on or off: pkg sets `PKG_UPGRADE` for the old package's script, and `+POST_INSTALL.post` puts the new include file in place and checks it, or switches it off when that fails.
+- At the end of boot, after the web GUI has started, `rc.syshook.d/start/50-10sense` checks the configuration and switches the include file off when lighttpd rejects it, for instance after a core or lighttpd update. An update that restarts the web GUI without a reboot is not covered: core writes the configuration and starts lighttpd in one function (`webgui_configure_do()`), with no hook in between, and `configctl webgui restart` calls it directly. Should the web GUI not come back after such an update, run `disable` from the console.
 
 ### Known gaps
 
@@ -153,12 +153,12 @@ Needs Docker and a checkout of [opnsense/core](https://github.com/opnsense/core)
 
 ```sh
 os-10sense/tests/run.sh [path/to/opnsense-core]          # the API; default: upstream/opnsense-core
-os-10sense/tests/run-webgui.sh [path/to/opnsense-core]   # the overlay and webgui.sh
+os-10sense/tests/run-webgui.sh [path/to/opnsense-core]   # the include file and webgui.sh
 ```
 
 `run.sh` runs core's real router, API authentication, ACL and config code in a PHP container, with a fixture `config.xml` and a stand-in for configd. Session requests use real PHP sessions; Phalcon, which core still uses to pick the language on that path, is stubbed. On a firewall, saving and `reconfigure` have been tried for the backup count and the startup beep only: whether the configd commands do their job there is untested. Restore and the crash reporter have not been run on a firewall at all, `finish_restore.php` has only been syntax checked, and a successful crash upload is untested.
 
-`run-webgui.sh` writes the web GUI's `lighttpd.conf` with core's own `webgui_generate_config()` (HTTPS with the redirect from HTTP and HSTS), runs lighttpd (Alpine's, 1.4.85) with stand-ins for core's pages, and switches the overlay on and off with `webgui.sh` and a stand-in for configctl. It checks the routing table above, the headers, caching and content types, compression, and that an overlay lighttpd rejects is removed again. It uses the frontend from `pnpm build:plugin` when that is there, a small stand-in otherwise.
+`run-webgui.sh` writes the web GUI's `lighttpd.conf` with core's own `webgui_generate_config()` (HTTPS with the redirect from HTTP and HSTS), runs lighttpd (Alpine's, 1.4.85) with stand-ins for core's pages, and switches the include file on and off with `webgui.sh` and a stand-in for configctl. It checks the routing table above, the headers, caching and content types, compression, and that an include file lighttpd rejects is removed again. It uses the frontend from `pnpm build:plugin` when that is there, a small stand-in otherwise.
 
 None of this has run on a firewall: FreeBSD's lighttpd version, the package hooks (`+PRE_DEINSTALL.post`, `+POST_INSTALL.post`, as `Mk/plugins.mk` of opnsense/plugins collects them), the boot hook, configctl calling configctl, and the session endpoint behind a real login are untested.
 
