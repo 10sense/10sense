@@ -76,7 +76,9 @@ const opened = ref(['groups', 'locations', 'attributes'])
           v-for="location in result.locations"
           :key="location.uri + location.networks.join()"
         >
-          <v-list-item-title class="text-wrap text-break text-medium-emphasis">{{ location.uri }}</v-list-item-title>
+          <v-list-item-title class="text-wrap text-break text-medium-emphasis">{{
+            location.uri
+          }}</v-list-item-title>
           <v-list-item-subtitle class="text-break text-disabled opacity-100">
             {{ $t('settings.authentication.tester.result.networks') }}:
             {{ location.networks.join(', ') || '–' }}
@@ -98,9 +100,11 @@ const opened = ref(['groups', 'locations', 'attributes'])
           v-for="[attribute, value] in attributes"
           :key="attribute"
         >
-          <v-list-item-subtitle class="text-disabled opacity-100">{{ attribute }}</v-list-item-subtitle>
+          <v-list-item-subtitle class="text-disabled opacity-100">{{
+            attribute
+          }}</v-list-item-subtitle>
           <v-list-item-title class="text-wrap text-break text-medium-emphasis">
-            <CopyableLabel >{{ value || '–' }}</CopyableLabel>
+            <CopyableLabel>{{ value || '–' }}</CopyableLabel>
           </v-list-item-title>
         </v-list-item>
       </v-list-group>
