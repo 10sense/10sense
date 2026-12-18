@@ -48,7 +48,7 @@ describe('PendingIndicator', () => {
     slice('apply:routes').mark()
     await mountBar()
     expect(indicator()!.getAttribute('aria-label')).toBe('3 areas have changes to apply')
-    expect(indicator()!.querySelector('.v-badge__badge')!.textContent).toBe('3')
+    expect(indicator()!.textContent?.trim()).toBe('3')
   })
 
   it('says one area in the singular', async () => {

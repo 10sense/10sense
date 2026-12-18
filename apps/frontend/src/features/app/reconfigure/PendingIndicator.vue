@@ -39,21 +39,14 @@ const groups = computed<Group[]>(() => {
     <template #activator="{ props: activator }">
       <v-btn
         v-bind="activator"
-        variant="text"
+        variant="flat"
         size="small"
-        icon
+        color="warning"
+        :prepend-icon="mdiClockAlertOutline"
         :aria-label="$t('app.pending.indicator', { count })"
         :title="$t('app.pending.indicator', { count })"
       >
-        <v-badge
-          :content="count"
-          color="warning"
-        >
-          <v-icon
-            :icon="mdiClockAlertOutline"
-            aria-hidden="true"
-          />
-        </v-badge>
+        {{ count }} Pending changes
       </v-btn>
     </template>
     <v-list
