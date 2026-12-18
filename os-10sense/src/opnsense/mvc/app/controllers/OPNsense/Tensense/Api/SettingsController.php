@@ -45,11 +45,15 @@ class SettingsController extends ApiControllerBase
             $config->unlock();
             return ['result' => 'failed', 'validations' => $validations];
         }
-        if ($changed) {
-            $config->save();
-            Pending::add($settings->changedGroups, $settings->staleRoutes);
+        try {
+            if ($changed) {
+                /* first: when the pending file is unusable nothing is saved that would never be applied */
+                Pending::add($settings->changedGroups, $settings->staleRoutes);
+                $config->save();
+            }
+        } finally {
+            $config->unlock();
         }
-        $config->unlock();
         return ['result' => 'saved'];
     }
 

@@ -96,7 +96,12 @@ class Pending
 
     private static function update(callable $change): void
     {
-        $handle = fopen((new AppConfig())->application->tempDir . '/10sense_pending.json', 'c+');
+        $file = (new AppConfig())->application->tempDir . '/10sense_pending.json';
+        $handle = @fopen($file, 'c+');
+        if ($handle === false) {
+            /* e.g. created by root after boot while the web GUI runs as wwwonly: a reboot fixes the owner */
+            throw new \RuntimeException("cannot open {$file}, check its owner");
+        }
         flock($handle, LOCK_EX);
         $pending = json_decode(stream_get_contents($handle), true) ?: ['groups' => [], 'routes' => []];
         $pending = $change($pending);
