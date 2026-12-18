@@ -161,4 +161,3 @@ function remove(keyId: string) {
     @closed="focusCreate"
   />
 </template>
-

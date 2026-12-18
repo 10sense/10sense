@@ -197,4 +197,3 @@ function remove(index: number) {
     {{ message }}
   </div>
 </template>
-

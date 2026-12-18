@@ -102,7 +102,7 @@ const describedBy = computed(
       :invalid="!!error"
     />
     <div
-            :id="`${id}-error`"
+      :id="`${id}-error`"
       class="field-message text-error"
     >
       {{ error || '\u00a0' }}

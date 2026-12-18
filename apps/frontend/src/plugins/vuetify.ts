@@ -7,7 +7,15 @@ import { createI18nextAdapter } from './vuetifyLocale'
 const table = { hover: true, itemsPerPage: 25, itemsPerPageOptions: [25, 50, 100] }
 
 /** Text-entry fields: filled, without the resting underline (`solo-filled`). */
-const textFields = ['VTextField', 'VTextarea', 'VSelect', 'VAutocomplete', 'VCombobox', 'VFileInput', 'VDateInput']
+const textFields = [
+  'VTextField',
+  'VTextarea',
+  'VSelect',
+  'VAutocomplete',
+  'VCombobox',
+  'VFileInput',
+  'VDateInput',
+]
 
 const fields = Object.fromEntries(
   [

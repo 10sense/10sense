@@ -73,11 +73,10 @@ const chosen = computed(() =>
       />
     </div>
     <div
-            :id="`${id}-error`"
+      :id="`${id}-error`"
       class="field-message text-error"
     >
       {{ error || '\u00a0' }}
     </div>
   </div>
 </template>
-

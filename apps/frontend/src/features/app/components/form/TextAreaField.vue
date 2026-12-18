@@ -71,7 +71,7 @@ const { error, required, valid, describedBy } = useFieldState(props)
       hide-details
     />
     <div
-            :id="`${id}-error`"
+      :id="`${id}-error`"
       class="field-message text-error"
     >
       {{ error || '\u00a0' }}
