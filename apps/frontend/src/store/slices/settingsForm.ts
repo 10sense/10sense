@@ -145,7 +145,9 @@ export function settingsFormSlice<Form extends object, Options = null>(
       return
     }
     // Only now: "saved but not applied" must not show while the save runs.
-    if (!(await applyAndTell(applier))) applier.mark()
+    if (!(await applyAndTell(applier))) {
+      applier.mark({ severity: 'success', message: msg(options.saved), id })
+    }
   }
 
   const state = reactive({

@@ -1,4 +1,4 @@
-import { computed, inject, onScopeDispose, type ComputedRef, type InjectionKey } from 'vue'
+import { computed, getCurrentScope, inject, onScopeDispose, type ComputedRef, type InjectionKey } from 'vue'
 import { useRoute } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import type { Message } from '@shared/i18n/message'
@@ -66,6 +66,8 @@ export const reconfigureKey: InjectionKey<ReconfigureContext> = Symbol('reconfig
 export function createReconfigure(): ReconfigureContext {
   const store = useReconfigureStore()
   const route = useRoute()
+  // What is stored for a source that no page declares (renamed, removed) can't be shown or cleared.
+  for (const id of store.pendingIds) if (!(id in sources)) store.settle(id)
   const timers = new Map<SourceId, ReturnType<typeof setTimeout>>()
   onScopeDispose(() => timers.forEach(clearTimeout))
 
@@ -125,13 +127,14 @@ export function createReconfigure(): ReconfigureContext {
 
   function onResult(id: SourceId, wanted: boolean, fn: (result: ApplyResult) => void) {
     // Removed with the scope of the caller, e.g. the view that asked.
-    store.$onAction(({ name, args, after }) => {
+    const stop = store.$onAction(({ name, args, after }) => {
       if (name === 'apply' && args[0] === id) {
         after((result) => {
           if (result.ok === wanted) fn(result)
         })
       }
-    })
+    }, true)
+    if (getCurrentScope()) onScopeDispose(stop)
   }
 
   return {

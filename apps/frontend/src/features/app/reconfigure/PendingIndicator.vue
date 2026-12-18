@@ -43,10 +43,9 @@ const groups = computed<Group[]>(() => {
         size="small"
         color="warning"
         :prepend-icon="mdiClockAlertOutline"
-        :aria-label="$t('app.pending.indicator', { count })"
         :title="$t('app.pending.indicator', { count })"
       >
-        {{ count }} Pending changes
+        {{ count }} {{ $t('app.pending.title') }}
       </v-btn>
     </template>
     <v-list

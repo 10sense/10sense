@@ -66,6 +66,8 @@ watch(
 const menu = ref(false)
 watch(phase, (now) => {
   if (now === 'error') menu.value = true
+  // Nothing left to list: don't leave the empty menu open.
+  else if (now === 'success' || now === 'idle') menu.value = false
 })
 
 function apply(id: SourceId) {

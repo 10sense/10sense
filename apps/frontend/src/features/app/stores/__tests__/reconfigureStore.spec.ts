@@ -28,7 +28,6 @@ describe('what is pending', () => {
     expect(store.saved['apply:a']).toEqual({ pending: true, changes: [saved('Saved a.')] })
     expect(store.saved['apply:b']).toEqual({ pending: true, changes: [] })
     expect(store.pendingIds).toEqual(['apply:a', 'apply:b'])
-    expect(store.count).toBe(2)
 
     store.settle('apply:a')
     expect(store.saved['apply:a']).toBeUndefined()
@@ -195,8 +194,25 @@ describe('apply', () => {
   })
 
   it('fails for a source nothing has registered', async () => {
-    const result = await useReconfigureStore().apply('apply:unknown')
+    const store = useReconfigureStore()
+    const result = await store.apply('apply:unknown')
     expect(result.ok).toBe(false)
+    expect(store.live['apply:unknown']?.error).not.toBeNull()
+  })
+
+  it('is applied when only the refresh after it fails', async () => {
+    const store = useReconfigureStore()
+    store.register(
+      'apply:a',
+      runner(ok, () => Promise.reject(new Error('reload failed')))
+    )
+    store.mark('apply:a', saved('Saved a.'))
+
+    const result = await store.apply('apply:a')
+
+    expect(result.ok).toBe(true)
+    expect(store.live['apply:a']?.error).toBeNull()
+    expect(store.saved['apply:a']).toBeUndefined()
   })
 
   it('tells a subscriber how it went, in a setup store', async () => {

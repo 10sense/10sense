@@ -85,7 +85,6 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
       (id) => of(id).pending || applying(id) || error(id)
     )
   )
-  const count = computed(() => pendingIds.value.length)
 
   /** Adds a change to what a source has pending; the same change again moves to the end. */
   function note(id: SourceId, change: Notification) {
@@ -161,7 +160,12 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
       }
       settled()
       bus.emit('system:changed')
-      await runner.afterApply?.()
+      // The apply worked: a failing refresh of what the page shows is not a failed apply.
+      try {
+        await runner.afterApply?.()
+      } catch {
+        // Nothing to do: the lists show what they had until they are loaded again.
+      }
       // Before `applying` ends: no moment when nothing says how it went.
       const message = msg(runner.applied)
       mine.result = message
@@ -183,7 +187,12 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
     if (running) return running
     const runner = runners.get(id)
     // Its store has not been created: nothing knows how to apply it.
-    if (!runner) return Promise.resolve({ ok: false, error: [msg('errors.apply')] })
+    if (!runner) {
+      const error = [msg('errors.apply')]
+      live[id] ??= { applying: false, error: null, result: null }
+      live[id].error = error
+      return Promise.resolve({ ok: false, error })
+    }
     const started = run(id, runner).finally(() => inflight.delete(id))
     inflight.set(id, started)
     return started
@@ -193,7 +202,6 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
     saved,
     live,
     pendingIds,
-    count,
     note,
     mark,
     settle,

@@ -47,14 +47,14 @@ describe('PendingIndicator', () => {
     slice('apply:kea').mark()
     slice('apply:routes').mark()
     await mountBar()
-    expect(indicator()!.getAttribute('aria-label')).toBe('3 areas have changes to apply')
-    expect(indicator()!.textContent?.trim()).toBe('3')
+    expect(indicator()!.getAttribute('title')).toBe('3 areas have changes to apply')
+    expect(indicator()!.textContent?.trim()).toBe('3 Pending changes')
   })
 
   it('says one area in the singular', async () => {
     slice('apply:kea').mark()
     await mountBar()
-    expect(indicator()!.getAttribute('aria-label')).toBe('1 area has changes to apply')
+    expect(indicator()!.getAttribute('title')).toBe('1 area has changes to apply')
   })
 
   it('lists the pages, each a link; a page of several sources has a subheading per source', async () => {
