@@ -2,6 +2,7 @@
 
 /* A config.xml with one user per access level. Every user's API secret is "secret". */
 $hash = crypt('secret', '$6$10sensetest$');
+$password = password_hash('secret', PASSWORD_BCRYPT);
 $users = [
     'admin' => 'page-all',
     'general' => 'page-10sense-settings,page-system-generalsetup',
@@ -15,7 +16,7 @@ $uid = 2000;
 foreach ($users as $name => $priv) {
     $uid++;
     $userXml .= "<user uuid=\"00000000-0000-4000-8000-00000000{$uid}\"><uid>{$uid}</uid><name>{$name}</name>" .
-        "<scope>user</scope><priv>{$priv}</priv><apikeys>{$name}-key|{$hash}</apikeys></user>\n";
+        "<scope>user</scope><password>{$password}</password><priv>{$priv}</priv><apikeys>{$name}-key|{$hash}</apikeys></user>\n";
 }
 echo <<<XML
 <?xml version="1.0"?>

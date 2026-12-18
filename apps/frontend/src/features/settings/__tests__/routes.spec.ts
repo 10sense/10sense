@@ -149,6 +149,7 @@ const edits = [
   '/settings/users/users',
   '/settings/users/groups',
   '/settings/users/privileges',
+  '/settings/authentication/servers',
   '/settings/certificates/authorities',
   '/settings/certificates/certificates',
   '/settings/certificates/revocation',
@@ -218,7 +219,8 @@ const drawerFiles = {
   '/settings/users/groups/create': 'users/components/GroupDetail.vue',
   '/settings/users/groups/edit/:id': 'users/components/GroupDetail.vue',
   '/settings/users/privileges/edit/:id': 'users/components/PrivilegeDetail.vue',
-  '/settings/authentication/servers/create': 'components/authentication/ServerCreate.vue',
+  '/settings/authentication/servers/create': 'components/authentication/ServerDetail.vue',
+  '/settings/authentication/servers/edit/:id': 'components/authentication/ServerDetail.vue',
   '/settings/certificates/authorities/create': 'certificates/components/AuthorityCreate.vue',
   '/settings/certificates/authorities/edit/:id': 'certificates/components/AuthorityDetail.vue',
   '/settings/certificates/certificates/create': 'certificates/components/CertificateCreate.vue',
@@ -385,11 +387,6 @@ describe('settings routes', () => {
 
     document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
-  })
-
-  it('has no edit drawer for authentication servers', () => {
-    const target = router.resolve('/settings/authentication/servers/edit/1').matched[0]
-    expect(target?.path).toBe('/:pathMatch(.*)*')
   })
 
   // Compares what the routes load, not the loaders: two loaders of one file

@@ -233,7 +233,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
         path: settingsPaths.authenticationServers,
         titleKey: 'settings.authentication.document_titles.servers',
         view: () => import('./views/authentication/ServersView.vue'),
-        create: () => import('./components/authentication/ServerCreate.vue'),
+        detail: () => import('./components/authentication/ServerDetail.vue'),
       })
     ),
     ...tabRoutes({

@@ -27,11 +27,11 @@ const copyShown = () => copy(props.content ?? text.value?.textContent?.trim() ??
 </script>
 
 <template>
-  <button
-    type="button"
-    class="copyable"
+  <v-btn
+    variant="plain"
+    :ripple="false"
+    class="copyable text-none"
     :class="{ block }"
-    :title="$t('app.clipboard.copy')"
     @click="copyShown"
   >
     <span
@@ -56,7 +56,7 @@ const copyShown = () => copy(props.content ?? text.value?.textContent?.trim() ??
         :key="copies"
         :result="result"
     /></span>
-  </button>
+  </v-btn>
   <span
     class="d-sr-only"
     role="status"
@@ -65,16 +65,23 @@ const copyShown = () => copy(props.content ?? text.value?.textContent?.trim() ??
 </template>
 
 <style scoped>
+/* A v-btn dressed as the text around it: no button size, padding, type or fade. */
 .copyable {
-  position: relative;
   display: inline-block;
+  min-width: 0;
+  height: auto;
   padding: 0;
-  border: 0;
-  color: inherit;
   font: inherit;
+  letter-spacing: inherit;
   text-align: start;
-  background: none;
-  cursor: pointer;
+  white-space: inherit;
+  /* v-btn clips its content, and the icon hangs outside the text. */
+  overflow: visible;
+  opacity: 1;
+}
+.copyable :deep(.v-btn__content) {
+  display: inline;
+  white-space: inherit;
 }
 .slot {
   position: absolute;
@@ -97,6 +104,11 @@ const copyShown = () => copy(props.content ?? text.value?.textContent?.trim() ??
   opacity: 0;
 }
 .block {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.block :deep(.v-btn__content) {
   display: flex;
   align-items: center;
   width: 100%;

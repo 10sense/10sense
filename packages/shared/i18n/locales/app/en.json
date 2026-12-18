@@ -6790,8 +6790,24 @@
           "name": "Server name",
           "type": "Type"
         },
-        "empty": "The authentication servers of this firewall cannot be listed.",
+        "empty": "There are no authentication servers.",
+        "errors": {
+          "load": "Could not load the authentication servers.",
+          "load_one": "Could not load the authentication server.",
+          "rejected": "The authentication server was not saved.",
+          "remove": "Could not remove the authentication server \"{name}\".",
+          "save": "Could not save the authentication server."
+        },
         "fields": {
+          "host": {
+            "help": "NOTE: When using SSL, this hostname MUST match the Common Name (CN) of the server's SSL Certificate.",
+            "label": "Hostname or IP address"
+          },
+          "ldap_attr_memberof": {
+            "help": "Attribute name to query for group membership",
+            "label": "Group member attribute",
+            "placeholder": "memberOf"
+          },
           "ldap_attr_user": {
             "help": "Typically \"cn\" (OpenLDAP, Novell eDirectory), \"sAMAccountName\" (Microsoft AD)",
             "label": "User naming attribute"
@@ -6814,10 +6830,6 @@
             "help": "Example: &(objectClass=inetOrgPerson)(mail=*@example.com)",
             "label": "Extended query"
           },
-          "ldap_host": {
-            "help": "NOTE: When using SSL, this hostname MUST match the Common Name (CN) of the LDAP server's SSL Certificate.",
-            "label": "Hostname or IP address"
-          },
           "ldap_port": {
             "label": "Port"
           },
@@ -6829,37 +6841,99 @@
             "label": "Read properties"
           },
           "ldap_scope": {
-            "label": "Search scope"
+            "label": "Search scope",
+            "options": {
+              "one": "One level",
+              "subtree": "Entire subtree"
+            }
           },
           "ldap_tmpltype": {
-            "label": "Initial template"
+            "label": "Initial template",
+            "options": {
+              "edir": "Novell eDirectory",
+              "msad": "Microsoft AD",
+              "open": "OpenLDAP"
+            }
           },
           "ldap_urltype": {
             "help": "When choosing StartTLS or SSL, please configure the required private CAs on the Authorities tab of Certificates.",
-            "label": "Transport"
+            "label": "Transport",
+            "options": {
+              "ssl_encrypted": "SSL - Encrypted",
+              "start_tls": "StartTLS",
+              "tcp_standard": "TCP - Standard"
+            }
           },
           "name": {
             "label": "Descriptive name"
+          },
+          "radius_acct_port": {
+            "label": "Accounting port"
+          },
+          "radius_auth_port": {
+            "label": "Authentication port"
+          },
+          "radius_secret": {
+            "label": "Shared secret"
+          },
+          "radius_srvcs": {
+            "label": "Services offered",
+            "options": {
+              "auth": "Authentication",
+              "both": "Authentication and accounting"
+            }
+          },
+          "radius_stationid": {
+            "help": "A unique identifier for this NAS. This value typically contains a MAC address, optionally appended with a known SSID or FQDN, separated by a \":\". The MAC address can be any uniquely associated with this machine, but typically the MAC address facing the RADIUS server is used.\nFor example: 00:1A:2B:3C:4F:5E:opnsense.localdomain",
+            "label": "Called station ID"
+          },
+          "radius_timeout": {
+            "help": "How long, in seconds, the RADIUS server may take to respond to an authentication request. If left blank, the default value is 5 seconds.\nNOTE: If you are using an interactive two-factor authentication system, increase this timeout to account for how long it will take the user to receive and enter a token.",
+            "label": "Authentication timeout"
           },
           "sync_create_local_users": {
             "help": "To be used in combination with synchronize groups, allow the authenticator to create new local users after successful login with group memberships returned for the user.",
             "label": "Automatic user creation"
           },
+          "sync_default_groups": {
+            "help": "Groups to add by default when creating users.",
+            "label": "Default groups"
+          },
           "sync_memberof": {
             "help": "Synchronize groups specified by memberOf or class attribute after login, this option requires to enable read properties. Groups will be extracted from the first CN= section and will only be considered when already existing in OPNsense. Group memberships will be persisted in OPNsense. Use the server test tool to check if memberOf is returned by your LDAP server before enabling.",
             "label": "Synchronize groups"
+          },
+          "sync_memberof_constraint": {
+            "help": "Constrain allowed groups to those selected in the container section. This may offer additional security in cases where users are able to inject memberOf attributes in different trees.",
+            "label": "Constraint groups"
+          },
+          "sync_memberof_groups": {
+            "help": "Limit the groups which may be used by this authenticator. Keep empty to consider all local groups in OPNsense.",
+            "label": "Limit groups (scope)"
           },
           "type": {
             "label": "Type"
           }
         },
-        "read_only": "OPNsense has no API for authentication servers yet, so this drawer is read-only.",
+        "keep_secret": "Leave empty to keep the current one",
+        "notify": {
+          "created": "Authentication server \"{name}\" created.",
+          "removed": "Authentication server \"{name}\" removed.",
+          "saved": "Authentication server \"{name}\" saved."
+        },
+        "remove": {
+          "label": "Remove server",
+          "message": "Users who sign in through this server can no longer do so.",
+          "title": "Remove \"{name}\"?"
+        },
         "sections": {
           "bind": "Bind credentials",
+          "options": "Options",
           "search": "Search",
           "server": "Server",
           "users": "Users and groups"
-        }
+        },
+        "title_one": "Authentication server"
       },
       "tabs": {
         "policy": "Policy",
@@ -6867,6 +6941,12 @@
         "tester": "Tester"
       },
       "tester": {
+        "authenticated": "User {name} authenticated successfully.",
+        "errors": {
+          "load": "Could not load the authentication servers.",
+          "test": "Could not test the login."
+        },
+        "failed": "Authentication of user {name} failed.",
         "fields": {
           "authmode": {
             "label": "Authentication server"
@@ -6878,10 +6958,17 @@
             "label": "Username"
           }
         },
-        "sections": {
-          "test_login": "Test a login"
+        "result": {
+          "attributes": "Attributes",
+          "groups": "Member of these groups",
+          "locations": "May access the following locations, depending on source address",
+          "networks": "Networks",
+          "no_groups": "No groups",
+          "title": "Result for {name}",
+          "uri": "URI"
         },
-        "test": "Test"
+        "test": "Test",
+        "testing": "Testing…"
       },
       "title": "Authentication",
       "views": "Authentication views"
