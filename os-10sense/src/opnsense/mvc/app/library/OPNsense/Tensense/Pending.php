@@ -85,7 +85,11 @@ class Pending
                 }
                 $output = $backend->configdRun($command, in_array($command, self::DETACHED));
                 if ($output === '' && !in_array($command, self::SILENT)) {
-                    self::add($taken['groups'], $taken['routes']);
+                    try {
+                        self::add($taken['groups'], $taken['routes']);
+                    } catch (\RuntimeException) {
+                        /* the file went away since it was taken: still report which command failed */
+                    }
                     return $command;
                 }
                 $done[$command] = true;
@@ -96,13 +100,24 @@ class Pending
 
     private static function update(callable $change): void
     {
-        $handle = fopen((new AppConfig())->application->tempDir . '/10sense_pending.json', 'c+');
-        flock($handle, LOCK_EX);
+        $file = (new AppConfig())->application->tempDir . '/10sense_pending.json';
+        $handle = @fopen($file, 'c+');
+        if ($handle === false) {
+            /* e.g. created by root after boot while the web GUI runs as wwwonly: a reboot fixes the owner */
+            throw new \RuntimeException("cannot open {$file}, check its owner");
+        }
+        if (!flock($handle, LOCK_EX)) {
+            fclose($handle);
+            throw new \RuntimeException("cannot lock {$file}");
+        }
         $pending = json_decode(stream_get_contents($handle), true) ?: ['groups' => [], 'routes' => []];
         $pending = $change($pending);
         ftruncate($handle, 0);
         rewind($handle);
-        fwrite($handle, json_encode($pending));
+        $written = fwrite($handle, json_encode($pending));
         fclose($handle);
+        if ($written === false) {
+            throw new \RuntimeException("cannot write {$file}");
+        }
     }
 }

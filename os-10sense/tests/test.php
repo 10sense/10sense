@@ -17,7 +17,7 @@ function check(string $name, bool $ok, $got = null): void
 }
 
 /** @return array{0: int, 1: mixed} status code and decoded body */
-function call(string $method, string $action, string $user = 'admin', $body = null, string $secret = 'secret'): array
+function call(string $method, string $action, string $user = 'admin', $body = null, string $secret = 'secret', int $port = 8000): array
 {
     $headers = ['Authorization: Basic ' . base64_encode("{$user}-key:{$secret}")];
     if ($method == 'POST') {
@@ -31,7 +31,7 @@ function call(string $method, string $action, string $user = 'admin', $body = nu
     ]]);
     /* "controller/action", or an action of the settings controller */
     $path = str_contains($action, '/') ? $action : "settings/{$action}";
-    $response = @file_get_contents("http://127.0.0.1:8000/api/tensense/{$path}", false, $context);
+    $response = @file_get_contents("http://127.0.0.1:{$port}/api/tensense/{$path}", false, $context);
     preg_match('# (\d{3})#', $http_response_header[0], $match);
     return [(int)$match[1], json_decode((string)$response, true)];
 }
@@ -249,6 +249,7 @@ require __DIR__ . '/test-crash-report.php';
 require __DIR__ . '/test-download.php';
 require __DIR__ . '/test-restore.php';
 require __DIR__ . '/test-auth-servers.php';
+require __DIR__ . '/test-noroot.php';
 
 echo $failures == 0 ? "\nall passed\n" : "\n{$failures} failed\n";
 exit($failures == 0 ? 0 : 1);

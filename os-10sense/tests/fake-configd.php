@@ -5,6 +5,8 @@
  * and reports success. While /tmp/configd.fail exists, actions fail.
  */
 $server = stream_socket_server('unix:///var/run/configd.socket');
+/* as configd's: any local user may connect, actions limit themselves with allowed_groups */
+chmod('/var/run/configd.socket', 0666);
 $answers = [
     /* asked by core's user model while authenticating */
     'system list shells' => [],
