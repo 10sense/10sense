@@ -73,8 +73,6 @@ export const reconfigureKey: InjectionKey<ReconfigureContext> = Symbol('reconfig
 export function createReconfigure(): ReconfigureContext {
   const store = useReconfigureStore()
   const route = useRoute()
-  // What is stored for a source that no page declares (renamed, removed) can't be shown or cleared.
-  for (const id of store.pendingIds) if (!(id in sources)) store.settle(id)
   const timers = new Map<SourceId, ReturnType<typeof setTimeout>>()
   onScopeDispose(() => timers.forEach(clearTimeout))
 
