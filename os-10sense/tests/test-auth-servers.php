@@ -116,6 +116,7 @@ check('a DN needs a password', !empty($result['validations']['server.ldap_bindpw
 ]]);
 check('a RADIUS server is saved', ($result['result'] ?? null) === 'saved', $result);
 check('with the default timeout', xml('system/authserver[name="Radius 1"]/radius_timeout') === '5');
+check('and the default protocol', xml('system/authserver[name="Radius 1"]/radius_protocol') === 'PAP');
 $radius = idOf('Radius 1');
 [, $body] = servers("get/{$radius}");
 check('both services read back', ($body['server']['radius_srvcs'] ?? null) === 'both' &&

@@ -155,6 +155,7 @@ class AuthServers
         }
         $type = $node === null ? $this->text($input, 'type') : (string)$node->type;
         $name = $node === null ? $this->text($input, 'name') : (string)$node->name;
+        $input = $this->withDefaults($type, $input);
 
         $errors = $this->validate($node, $type, $name, $input);
         if (!empty($errors)) {
@@ -170,6 +171,23 @@ class AuthServers
         }
         $this->apply($node, $type, $input);
         return [];
+    }
+
+    /**
+     * The form with the connector's default for each choice that was left out, as the legacy page
+     * posts the one it preselects (e.g. the RADIUS protocol, PAP).
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    private function withDefaults(string $type, array $input): array
+    {
+        foreach (($this->connectors()[$type]['additionalFields'] ?? []) as $field => $spec) {
+            if (($spec['type'] ?? '') === 'dropdown' && ($spec['default'] ?? '') !== '' && $this->text($input, $field) === '') {
+                $input[$field] = (string)$spec['default'];
+            }
+        }
+        return $input;
     }
 
     /** @return bool whether there was a server by that id. The caller saves the configuration. */
