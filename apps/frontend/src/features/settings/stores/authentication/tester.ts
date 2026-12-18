@@ -65,6 +65,17 @@ export const useAuthTesterStore = defineStore('settings/authentication/tester', 
     },
   })
 
+  /** Forgets the last test and what was typed: the page starts afresh each time it opens. */
+  function reset() {
+    server.value = ''
+    username.value = ''
+    password.value = ''
+    validations.value = {}
+    result.value = null
+    testedAs.value = ''
+    test.clear()
+  }
+
   return {
     servers,
     loading,
@@ -77,5 +88,6 @@ export const useAuthTesterStore = defineStore('settings/authentication/tester', 
     testedAs,
     load,
     test,
+    reset,
   }
 })

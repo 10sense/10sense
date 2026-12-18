@@ -16,7 +16,7 @@ beforeEach(() => {
   vi.mocked(postJson).mockReset()
 })
 
-async function mountView() {
+async function mountView(pinia = createPinia()) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
@@ -24,7 +24,7 @@ async function mountView() {
   await router.push('/settings/authentication/tester')
   const wrapper = mount(TesterView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router] },
+    global: { plugins: [pinia, router] },
   })
   await flushPromises()
   return wrapper
@@ -42,6 +42,28 @@ const test = async () => {
 }
 
 describe('TesterView', () => {
+  it('starts afresh when it opens again', async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'ok',
+      authenticated: true,
+      groups: [],
+      locations: [],
+      attributes: {},
+      errors: [],
+    })
+    const pinia = createPinia()
+    const first = await mountView(pinia)
+    await fill('username', 'alice')
+    await fill('password', 'secret')
+    await test()
+    expect(document.querySelector('[role=status]')!.textContent).toContain('alice')
+    first.unmount()
+
+    await mountView(pinia)
+    expect(field('username').value).toBe('')
+    expect(document.querySelector('[role=status]')!.textContent).toBe('')
+  })
+
   it('asks the plugin for the servers, the first chosen', async () => {
     await mountView()
     expect(getJson).toHaveBeenCalledWith('/tensense/auth_tester/servers')

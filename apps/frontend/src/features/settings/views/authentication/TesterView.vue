@@ -12,7 +12,11 @@ import { useAuthTesterStore } from '../../stores/authentication/tester'
 // Authentication / Tester (legacy diag_authentication.php): signs a user in on a server, without
 // opening a session, and says who they are for the firewall.
 const store = useAuthTesterStore()
-onMounted(() => void store.load())
+// The store outlives the page: what was tested before is not shown again.
+onMounted(() => {
+  store.reset()
+  void store.load()
+})
 
 const servers = computed(() => store.servers.map((value) => ({ value, label: value })))
 const result = computed(() => store.result)
