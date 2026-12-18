@@ -1,8 +1,8 @@
 # os-10sense: lighttpd would keep sending every page to the removed frontend.
 # An upgrade (PKG_UPGRADE set by pkg) replaces the files and keeps the setting;
-# +POST_INSTALL then refreshes the overlay. On a real removal always disable,
-# even when the overlay file is already gone: a failed re-enable can delete it
-# while the running lighttpd still serves the overlay from memory, and disable
+# +POST_INSTALL then refreshes the include file. On a real removal always disable,
+# even when the include file is already gone: a failed re-enable can delete it
+# while the running lighttpd still serves the include file from memory, and disable
 # restarts the web GUI so it stops routing to the frontend before it is deleted.
 # The pkg repository and its fingerprint are left on purpose (see +POST_INSTALL.post),
 # so the Plugins tab can install os-10sense again.

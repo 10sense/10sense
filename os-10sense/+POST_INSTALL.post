@@ -38,8 +38,8 @@ do
 done
 
 # A new install switches the GUI on. An upgrade (PKG_UPGRADE set by pkg) keeps
-# the setting: when on, put the new overlay in place, check it and restart the
-# web GUI. When that fails (a package without the frontend, an overlay lighttpd
+# the setting: when on, put the new include file in place, check it and restart the
+# web GUI. When that fails (a package without the frontend, an include file lighttpd
 # rejects), go back to the legacy GUI.
 if [ "${PKG_UPGRADE}" != "true" ] ||
     [ -f /usr/local/etc/lighttpd_webgui/conf.d/10sense.conf ]; then

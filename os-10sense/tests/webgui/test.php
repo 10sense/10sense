@@ -1,9 +1,9 @@
 <?php
 
-/* The lighttpd overlay and webgui.sh, against core's web GUI configuration. Run through tests/run-webgui.sh. */
+/* The lighttpd include file and webgui.sh, against core's web GUI configuration. Run through tests/run-webgui.sh. */
 
 const SCRIPT = '/usr/local/opnsense/scripts/OPNsense/Tensense/webgui.sh';
-const OVERLAY = '/usr/local/opnsense/scripts/OPNsense/Tensense/webgui.conf';
+const INCLUDE_FILE = '/usr/local/opnsense/scripts/OPNsense/Tensense/webgui.conf';
 const TARGET = '/usr/local/etc/lighttpd_webgui/conf.d/10sense.conf';
 const CONF = '/usr/local/etc/lighttpd_webgui/lighttpd.conf';
 const INDEX = '/usr/local/www/10sense/index.html';
@@ -83,8 +83,8 @@ function waitForServer(): bool
 }
 
 echo "configuration\n";
-check('core\'s configuration passes the check without the overlay', configOk());
-check('the overlay is not active as installed', !file_exists(TARGET));
+check('core\'s configuration passes the check without the include file', configOk());
+check('the include file is not active as installed', !file_exists(TARGET));
 [, $out] = script('status');
 check('status: disabled', json_decode($out, true) === ['enabled' => '0', 'installed' => '1', 'current' => '0'], $out);
 
@@ -94,21 +94,21 @@ rename(INDEX, INDEX . '.away');
 check('without the frontend: refused', $code === 1 && !file_exists(TARGET) && str_contains($out, 'not installed'), $out);
 rename(INDEX . '.away', INDEX);
 
-$overlay = file_get_contents(OVERLAY);
-file_put_contents(OVERLAY, $overlay . "\nserver.document-root = \"/tmp/\"\n");
+$includeFile = file_get_contents(INCLUDE_FILE);
+file_put_contents(INCLUDE_FILE, $includeFile . "\nserver.document-root = \"/tmp/\"\n");
 [$code, $out] = script('enable');
-check('an overlay lighttpd rejects: refused', $code === 1 && str_contains($out, 'rejects'), $out);
+check('an include file lighttpd rejects: refused', $code === 1 && str_contains($out, 'rejects'), $out);
 check('with lighttpd\'s error', str_contains($out, 'Duplicate config variable'), $out);
 check('and removed again', !file_exists(TARGET) && !file_exists(TARGET . '.new'));
 check('without a restart', restarts() === 0);
 check('the configuration still passes', configOk());
-file_put_contents(OVERLAY, $overlay);
+file_put_contents(INCLUDE_FILE, $includeFile);
 
 echo "enable\n";
 [$code, $out] = script('enable');
-check('enabled', $code === 0 && file_get_contents(TARGET) === $overlay, $out);
+check('enabled', $code === 0 && file_get_contents(TARGET) === $includeFile, $out);
 check('the web GUI restarted', restarts() === 1);
-check('the configuration with the overlay passes the check', configOk());
+check('the configuration with the include file passes the check', configOk());
 check('lighttpd runs', waitForServer());
 [$code, $out] = script('enable');
 check('again: nothing to do, no restart', $code === 0 && str_contains($out, 'Already') && restarts() === 1, $out);
@@ -188,7 +188,7 @@ check('every file of the build has a content type', $untyped === [], $untyped);
 
 echo "check (boot)\n";
 [$code] = script('check');
-check('a good overlay stays', $code === 0 && file_exists(TARGET) && restarts() === 1);
+check('a good include file stays', $code === 0 && file_exists(TARGET) && restarts() === 1);
 file_put_contents(TARGET, "url.rewrite-once = (\n");
 [$code, $out] = script('check');
 check('one lighttpd rejects is removed', $code === 1 && !file_exists(TARGET), $out);
@@ -216,9 +216,9 @@ touch('/tmp/webgui.fail');
 $before = restarts();
 [$code, $out] = script('enable');
 check('a failed restart is detected: refused', $code === 1 && str_contains($out, 'did not restart'), $out);
-check('the overlay is rolled back', !file_exists(TARGET));
+check('the include file is rolled back', !file_exists(TARGET));
 check('the restart was attempted', restarts() === $before + 1, restarts());
-/* the overlay is gone, so a retry runs the restart again rather than "Already enabled" */
+/* the include file is gone, so a retry runs the restart again rather than "Already enabled" */
 [$code, $out] = script('enable');
 check(
     'a retry attempts the restart again, not short-circuited as "Already enabled"',
