@@ -33,12 +33,12 @@ defineProps<{
           v-for="change in changes"
           :key="change.name"
         >
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="font-weight-regular text-break"
           >
             <PackageNameDetails :name="change.name" />
-          </th>
+          </td>
           <td class="text-break">
             {{ change.current || $t('settings.updates.status.detail.changes.none') }}
           </td>

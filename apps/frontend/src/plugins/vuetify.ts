@@ -1,6 +1,7 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
 import { VAlert, VBtn, VChip, VEmptyState, VProgressCircular, VTooltip } from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { dataColorsDark, dataColorsLight } from '@/features/app/dataColors'
 import { createI18nextAdapter } from './vuetifyLocale'
 
 /** Paging that every data table shares. */
@@ -36,6 +37,9 @@ const fields = Object.fromEntries(
   ])
 )
 
+/** A temporary drawer's scrim: darker than Vuetify's 20%, which on the dark plane hardly shows. */
+const scrimVariables = { 'navigation-drawer-scrim-opacity': 0.5 }
+
 /**
  * The app's appearance, set once. Call sites pass data and behaviour; a prop
  * written in a template overrides what is here, so appearance props don't go
@@ -55,14 +59,23 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // for text, and it puts white (by APCA) on the dark theme's light colours.
     themes: {
       light: {
-        colors: { background: '#EEEEEE', warning: '#A35200', success: '#1B5E20', info: '#0565A8' },
+        colors: {
+          background: '#EEEEEE',
+          warning: '#A35200',
+          success: '#1B5E20',
+          info: '#0565A8',
+          ...dataColorsLight,
+        },
+        variables: scrimVariables,
       },
       dark: {
+        variables: scrimVariables,
         colors: {
           // A page slightly darker than the cards (`surface`), as in the light theme.
           background: '#171717',
           // Neutral, not Vuetify's lavender (an off switch's thumb).
           'surface-bright': '#bdbdbd',
+          ...dataColorsDark,
           ...Object.fromEntries(
             ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
           ),
@@ -90,6 +103,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VAlert: { variant: 'tonal' },
     // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.
     VCard: { variant: 'flat', border: true, elevation: 1, class: 'mb-4' },
+    // A dialog's scrim: darker than Vuetify's 32% for the same reason.
+    VDialog: { opacity: 0.5 },
     VMenu: { VCard: { variant: 'elevated', border: false } },
     // Tools beside fields (refresh, columns, CSV): tinted like a field and as tall as
     // a compact one (40px); no density or size of an icon button comes to that.
@@ -103,7 +118,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       maxWidth: '75%',
       class: 'mb-3 mx-auto',
     },
-    // A state or a count beside text (Bootstrap's badge): small and tinted.
+    // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
     // Work going on, inline in text or a button: as tall as the text.
     VSpinner: { indeterminate: true, size: 16, width: 2 },

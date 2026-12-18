@@ -27,12 +27,12 @@ const { interfaces: data, interfacesError: error } = storeToRefs(useDashboardSto
           v-for="item in data"
           :key="item.id"
         >
-          <th scope="row">
+          <td role="rowheader">
             {{ item.name }}
             <small class="d-block font-weight-regular text-medium-emphasis">{{
               item.device
             }}</small>
-          </th>
+          </td>
           <td>
             <v-status-chip :color="severityColor(item.up ? 'success' : 'danger')">{{
               item.status ?? $t('dashboard.interfaces.status_unknown')

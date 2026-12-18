@@ -43,8 +43,15 @@ function lookUp(flow: Flow) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           {{ flow.service || $t('reporting.common.other') }}
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.source') }}
             </dt>
@@ -63,8 +70,11 @@ function lookUp(flow: Flow) {
                 >
               </div>
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.destination') }}
             </dt>
@@ -83,14 +93,20 @@ function lookUp(flow: Flow) {
                 >
               </div>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.bytes') }}
             </dt>
             <dd class="mb-0">{{ formatBytes(flow.bytes) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.insight.details.columns.last_seen') }}
             </dt>
@@ -100,8 +116,8 @@ function lookUp(flow: Flow) {
                 :time="flow.lastSeen"
               />
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
       <v-btn
         v-if="flow.source || flow.destination"
@@ -127,14 +143,3 @@ function lookUp(flow: Flow) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

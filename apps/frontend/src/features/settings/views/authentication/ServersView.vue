@@ -35,14 +35,14 @@ onMounted(() => void list.load())
         <th scope="col">{{ $t('settings.authentication.servers.columns.host') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <RowLink
             v-if="to"
             :to="to"
             >{{ row.name }}</RowLink
           >
           <template v-else>{{ row.name }}</template>
-        </th>
+        </td>
         <td>{{ row.description }}</td>
         <td>{{ row.host || '–' }}</td>
       </template>

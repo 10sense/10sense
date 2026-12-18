@@ -61,7 +61,7 @@ describe('ProcessesView', () => {
     const wrapper = await mountView()
     const hrefs = wrapper
       .findAll('tbody tr')
-      .filter((tr) => tr.get('th').text() === '12')
+      .filter((tr) => tr.get('[role=rowheader]').text() === '12')
       .map((tr) => tr.get('a').attributes('href'))
     expect(hrefs.length).toBeGreaterThan(1)
     expect(new Set(hrefs).size).toBe(hrefs.length)
@@ -117,7 +117,7 @@ describe('ProcessesView', () => {
     const wrapper = await mountView()
     expect(wrapper.find('img').exists()).toBe(false)
     expect(wrapper.find('pre b').exists()).toBe(false)
-    expect(wrapper.get('tbody th').text()).toBe('–')
+    expect(wrapper.get('tbody [role=rowheader]').text()).toBe('–')
     expect(wrapper.get('tbody').text()).toContain('<img src=x>')
   })
 })

@@ -34,7 +34,9 @@ function mountTable(props: Record<string, unknown> = {}) {
         {
           header: () => h('th', { scope: 'col' }, 'Name'),
           row: ({ row, to }: { row: Row; to: unknown }) => [
-            h('th', { scope: 'row' }, [h('a', { href: '#', 'data-to': String(to) }, row.name)]),
+            h('td', { role: 'rowheader' }, [
+              h('a', { href: '#', 'data-to': String(to) }, row.name),
+            ]),
             h('td', [h('button', { type: 'button' }, 'go')]),
           ],
         }
@@ -55,14 +57,14 @@ describe('ListTable', () => {
     expect(wrapper.find('thead th[scope="col"]').text()).toBe('Name')
     const body = wrapper.findAll('tbody tr')
     expect(body).toHaveLength(2)
-    expect(body[1]!.find('th[scope="row"]').text()).toBe('Beta')
+    expect(body[1]!.find('[role="rowheader"]').text()).toBe('Beta')
   })
 
   it('opens the row on a click on the row, not on a control in it', async () => {
     const wrapper = mountTable()
     const [first, second] = wrapper.findAll('tbody tr')
-    expect(first!.classes()).toContain('clickable')
-    await second!.find('th').trigger('click')
+    expect(first!.classes()).toContain('cursor-pointer')
+    await second!.find('[role=rowheader]').trigger('click')
     expect(push).toHaveBeenCalledExactlyOnceWith('/things/b')
     push.mockClear()
     await first!.find('a').trigger('click')
@@ -73,17 +75,17 @@ describe('ListTable', () => {
   it('is not clickable without a detail view', async () => {
     const wrapper = mountTable({ to: undefined })
     const row = wrapper.find('tbody tr')
-    expect(row.classes()).not.toContain('clickable')
-    await row.find('th').trigger('click')
+    expect(row.classes()).not.toContain('cursor-pointer')
+    await row.find('[role=rowheader]').trigger('click')
     expect(push).not.toHaveBeenCalled()
   })
 
   it('is not clickable for a row without a location', async () => {
     const wrapper = mountTable({ to: (r: Row) => (r.id === 'a' ? undefined : `/things/${r.id}`) })
     const [first, second] = wrapper.findAll('tbody tr')
-    expect(first!.classes()).not.toContain('clickable')
-    expect(second!.classes()).toContain('clickable')
-    await first!.find('th').trigger('click')
+    expect(first!.classes()).not.toContain('cursor-pointer')
+    expect(second!.classes()).toContain('cursor-pointer')
+    await first!.find('[role=rowheader]').trigger('click')
     expect(push).not.toHaveBeenCalled()
   })
 
@@ -96,8 +98,8 @@ describe('ListTable', () => {
     const onRowClick = vi.fn()
     const wrapper = mountTable({ onRowClick })
     const [first] = wrapper.findAll('tbody tr')
-    expect(first!.classes()).toContain('clickable')
-    await first!.find('th').trigger('click')
+    expect(first!.classes()).toContain('cursor-pointer')
+    await first!.find('[role=rowheader]').trigger('click')
     expect(onRowClick).toHaveBeenCalledExactlyOnceWith(rows[0])
     expect(push).not.toHaveBeenCalled()
     await first!.find('button').trigger('click')
@@ -107,24 +109,23 @@ describe('ListTable', () => {
   it('applies the row class and attributes, and runs both click handlers', async () => {
     const attrClick = vi.fn()
     const wrapper = mountTable({
-      rowClass: (r: Row) => ({ 'is-faded': r.id === 'a' }),
+      rowClass: (r: Row) => ({ 'text-medium-emphasis': r.id === 'a' }),
       rowAttrs: (r: Row) => ({ 'data-row': r.id, onClick: attrClick }),
     })
     const [first, second] = wrapper.findAll('tbody tr')
-    expect(first!.classes()).toContain('is-faded')
-    expect(first!.classes()).toContain('clickable')
-    expect(second!.classes()).not.toContain('is-faded')
+    expect(first!.classes()).toContain('text-medium-emphasis')
+    expect(first!.classes()).toContain('cursor-pointer')
+    expect(second!.classes()).not.toContain('text-medium-emphasis')
     expect(second!.attributes('data-row')).toBe('b')
-    await second!.find('th').trigger('click')
+    await second!.find('[role=rowheader]').trigger('click')
     expect(attrClick).toHaveBeenCalledOnce()
     expect(push).toHaveBeenCalledExactlyOnceWith('/things/b')
   })
 
-  it('marks the open row as current', () => {
+  it('marks the open row as current for assistive technology', () => {
     params.value = { id: 'b' }
     const [first, second] = mountTable().findAll('tbody tr')
     expect(second!.attributes('aria-current')).toBe('true')
-    expect(second!.classes()).toContain('row-current')
     expect(first!.attributes('aria-current')).toBeUndefined()
   })
 
@@ -156,7 +157,7 @@ describe('ListTable', () => {
     expect(first.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
 
     const again = mountTable({ loading: true })
-    expect(again.find('tbody').classes()).toContain('reloading')
+    expect(again.find('tbody').classes()).toContain('opacity-50')
     expect(again.find('tbody .v-skeleton-loader').exists()).toBe(false)
   })
 })

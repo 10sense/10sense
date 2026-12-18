@@ -36,9 +36,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('services.kea.dhcpv6.peers.columns.url') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.role }}</td>
           <td class="text-break">{{ row.url }}</td>
         </template>

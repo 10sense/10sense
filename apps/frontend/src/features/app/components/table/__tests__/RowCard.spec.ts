@@ -26,7 +26,7 @@ function mountTable() {
     template: `
       <table><tbody>
         <tr v-for="row in rows" :key="row.id" v-bind="card.rowAttrs(row)">
-          <th scope="row"><a href="#" :aria-describedby="card.describedBy(row)">{{ row.name }}</a></th>
+          <td role="rowheader"><a href="#" :aria-describedby="card.describedBy(row)">{{ row.name }}</a></td>
         </tr>
       </tbody></table>
       <RowCard v-slot="{ row }" :card="card"><p>details of {{ row.name }}</p></RowCard>`,

@@ -38,7 +38,7 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('interfaces.vips.pfsync.columns.this_node') }}</th>
         </template>
         <template #row="{ row }">
-          <th scope="row">{{ row.hostId }}</th>
+          <td role="rowheader">{{ row.hostId }}</td>
           <td>
             <v-icon
               v-if="row.self"

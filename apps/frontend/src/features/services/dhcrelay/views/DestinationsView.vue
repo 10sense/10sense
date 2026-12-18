@@ -33,9 +33,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('services.dhcp_relay.destinations.columns.server') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.servers.join(', ') }}</td>
         </template>
       </ListTable>

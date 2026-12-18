@@ -23,7 +23,10 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings'
     :error="form.loadError"
     :retry="form.load"
   >
-    <div class="form-width">
+    <v-sheet
+      max-width="40rem"
+      color="transparent"
+    >
       <SettingsForm
         skeleton
         :form="form"
@@ -47,12 +50,6 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings'
           </SettingsCard>
         </template>
       </SettingsForm>
-    </div>
+    </v-sheet>
   </TabbedPage>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>

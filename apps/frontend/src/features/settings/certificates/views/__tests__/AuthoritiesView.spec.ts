@@ -46,7 +46,7 @@ describe('AuthoritiesView', () => {
       // Its issuer is not in the list, and the firewall gave no date.
       ['Partner CA', 'Not in this list', '–'],
     ])
-    expect(wrapper.get('tbody th').attributes('scope')).toBe('row')
+    expect(wrapper.get('tbody [role=rowheader]').attributes('role')).toBe('rowheader')
   })
 
   it('opens an authority from its row and its link', async () => {

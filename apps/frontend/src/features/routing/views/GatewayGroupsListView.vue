@@ -51,8 +51,8 @@ onMounted(() => {
           <th scope="col">{{ $t('routing.gateway_groups.columns.trigger') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -61,7 +61,7 @@ onMounted(() => {
             >
               {{ row.name }}
             </RowLink>
-          </th>
+          </td>
           <td>
             <ul class="list-none mb-0">
               <li
@@ -99,18 +99,37 @@ onMounted(() => {
           {{ row.description }}
         </p>
         <hr class="my-2" />
-        <dl class="dl-grid">
-          <dt class="font-weight-regular text-medium-emphasis">
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="dt"
+            cols="5"
+            class="font-weight-regular text-medium-emphasis"
+          >
             {{ $t('routing.gateway_groups.fields.trigger.label') }}
-          </dt>
-          <dd>{{ row.triggerLabel }}</dd>
-          <dt class="font-weight-regular text-medium-emphasis">
+          </v-col>
+          <v-col
+            tag="dd"
+            cols="7"
+            >{{ row.triggerLabel }}</v-col
+          >
+          <v-col
+            tag="dt"
+            cols="5"
+            class="font-weight-regular text-medium-emphasis"
+          >
             {{ $t('routing.gateway_groups.fields.poolopts.label') }}
-          </dt>
-          <dd>
+          </v-col>
+          <v-col
+            tag="dd"
+            cols="7"
+          >
             {{ row.poolLabel ?? $t('routing.gateway_groups.pool_default') }}
-          </dd>
-        </dl>
+          </v-col>
+        </v-row>
         <template
           v-for="tier in row.tiers"
           :key="tier.tier"

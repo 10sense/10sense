@@ -48,9 +48,9 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
           </th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>
             <template v-if="usedBy(row.id).length">{{ formatList(usedBy(row.id)) }}</template>
             <span

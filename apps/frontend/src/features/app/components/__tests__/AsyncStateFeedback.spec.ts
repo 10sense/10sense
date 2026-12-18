@@ -26,18 +26,18 @@ describe('AsyncStateFeedback', () => {
     const content = wrapper.get('.content').element
     // No element of its own: the content is faded.
     const region = () => wrapper.get('.content').element
-    expect(region().classList.contains('reloading')).toBe(false)
+    expect(region().classList.contains('opacity-50')).toBe(false)
 
     await wrapper.setProps({ loading: true })
-    expect(region().classList.contains('reloading')).toBe(true)
+    expect(region().classList.contains('opacity-50')).toBe(true)
     expect(region().hasAttribute('inert')).toBe(true)
     expect(region().getAttribute('aria-busy')).toBe('true')
 
     await wrapper.setProps({ loading: false, busy: true })
-    expect(region().classList.contains('reloading')).toBe(true)
+    expect(region().classList.contains('opacity-50')).toBe(true)
 
     await wrapper.setProps({ busy: false })
-    expect(region().classList.contains('reloading')).toBe(false)
+    expect(region().classList.contains('opacity-50')).toBe(false)
     expect(region().hasAttribute('inert')).toBe(false)
     expect(region().hasAttribute('aria-busy')).toBe(false)
     expect(wrapper.get('.content').element).toBe(content)
@@ -48,7 +48,7 @@ describe('AsyncStateFeedback', () => {
       props: { loading: true, hasData: true },
       slots: { default: () => [h(Fragment, [h('p', { class: 'a' }), h('p', { class: 'b' })])] },
     })
-    expect(wrapper.findAll('.reloading').map((p) => p.classes()[0])).toEqual(['a', 'b'])
+    expect(wrapper.findAll('.opacity-50').map((p) => p.classes()[0])).toEqual(['a', 'b'])
   })
 
   it('shows the empty slot when loaded without data, else the content', () => {

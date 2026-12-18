@@ -40,7 +40,7 @@ defineSlots<{
         <th scope="col">{{ $t('services.unbound.servers.columns.description') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <RowLink
             :enabled="row.enabled"
             :to="to"
@@ -53,7 +53,7 @@ defineSlots<{
             :title="$t('services.unbound.servers.tls')"
             >{{ $t('services.unbound.servers.dot') }}</v-status-chip
           >
-        </th>
+        </td>
         <td>{{ row.port || '–' }}</td>
         <td>{{ row.domain || $t('services.unbound.servers.all_domains') }}</td>
         <td>{{ row.description }}</td>

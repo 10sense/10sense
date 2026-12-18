@@ -63,10 +63,10 @@ onMounted(() => void list.load())
         <th scope="col">{{ $t('settings.activity.statistics.columns.requests') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <!-- A type without a name still needs a text for its link. -->
           <RowLink :to="to">{{ row.name || '–' }}</RowLink>
-        </th>
+        </td>
         <td><MemoryValue :value="row.inUse" /></td>
         <td><MemoryValue :value="row.requests" /></td>
       </template>

@@ -65,6 +65,7 @@ onUpdated(() => {
 </template>
 
 <style scoped>
+/* CSS kept: a scrolling `<pre>` whose element the component scrolls (a `v-sheet` would hide it), and FirmwareJobPanel styles `.output-block`. */
 .output-block {
   max-height: 16rem;
   overflow: auto;

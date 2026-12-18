@@ -60,8 +60,8 @@ describe('ScheduledTasksView', () => {
       ['Update and reload intrusion detection rules', '0', '0', 'ids rule updates'],
       ['acmeclient cron-auto-renew', '*/15', '*', 'Renew certificates'],
     ])
-    const rowHeader = wrapper.get('tbody th')
-    expect(rowHeader.attributes('scope')).toBe('row')
+    const rowHeader = wrapper.get('tbody [role=rowheader]')
+    expect(rowHeader.attributes('role')).toBe('rowheader')
     expect(rowHeader.get('a').attributes('href')).toBe(
       `${path}/edit/${searchFixture.rows[0]!.uuid}`
     )

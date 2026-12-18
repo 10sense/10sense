@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { mdiSync } from '@mdi/js'
 
-/** Reloads what the page shows. An icon only, which spins while loading. */
+/** Reloads what the page shows. An icon only; while loading, Vuetify's button loader. */
 defineProps<{ loading?: boolean; disabled?: boolean }>()
 const emit = defineEmits<{ click: [] }>()
 </script>
@@ -18,27 +18,8 @@ const emit = defineEmits<{ click: [] }>()
         :aria-label="$t('common.refresh')"
         @click="emit('click')"
         :icon="mdiSync"
-        :class="{ spin: loading }"
+        :loading="loading"
       />
     </template>
   </v-tooltip>
 </template>
-
-<style scoped>
-/* v-icon has no spin of its own. */
-.spin :deep(.v-icon) {
-  animation: spin 1s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spin :deep(.v-icon) {
-    animation: none;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-</style>

@@ -52,10 +52,10 @@ const summary = computed(() => store.summary.join('\n'))
         <th scope="col">{{ $t('settings.activity.processes.columns.command') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <!-- A thread that started after procstat ran has no PID; the link needs a text. -->
           <RowLink :to="to">{{ row.pid || '–' }}</RowLink>
-        </th>
+        </td>
         <td>{{ row.user }}</td>
         <td>{{ row.cpu }}</td>
         <td class="text-break">{{ row.command }}</td>

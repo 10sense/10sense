@@ -12,17 +12,35 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
     :error="error"
     :loaded="data !== null"
   >
-    <dl
+    <v-row
       v-if="data"
-      class="dl-grid gr-2 gc-6"
+      tag="dl"
+      dense
+      class="mb-0"
     >
-      <dt class="font-weight-bold">{{ $t('dashboard.system_information.fields.name.label') }}</dt>
-      <dd>{{ data.information.name }}</dd>
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-bold"
+        >{{ $t('dashboard.system_information.fields.name.label') }}</v-col
+      >
+      <v-col
+        tag="dd"
+        cols="7"
+        >{{ data.information.name }}</v-col
+      >
 
-      <dt class="font-weight-bold">
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-bold"
+      >
         {{ $t('dashboard.system_information.fields.versions.label') }}
-      </dt>
-      <dd>
+      </v-col>
+      <v-col
+        tag="dd"
+        cols="7"
+      >
         <ul class="list-none mb-0">
           <li
             v-for="version in data.information.versions"
@@ -31,25 +49,58 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
             {{ version }}
           </li>
         </ul>
-      </dd>
+      </v-col>
 
-      <dt class="font-weight-bold">{{ $t('dashboard.system_information.fields.uptime.label') }}</dt>
-      <dd>{{ data.time.uptime }}</dd>
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-bold"
+        >{{ $t('dashboard.system_information.fields.uptime.label') }}</v-col
+      >
+      <v-col
+        tag="dd"
+        cols="7"
+        >{{ data.time.uptime }}</v-col
+      >
 
-      <dt class="font-weight-bold">
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-bold"
+      >
         {{ $t('dashboard.system_information.fields.load_average.label') }}
-      </dt>
-      <dd>{{ data.time.loadavg }}</dd>
+      </v-col>
+      <v-col
+        tag="dd"
+        cols="7"
+        >{{ data.time.loadavg }}</v-col
+      >
 
-      <dt class="font-weight-bold">
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-bold"
+      >
         {{ $t('dashboard.system_information.fields.current_time.label') }}
-      </dt>
-      <dd>{{ data.time.datetime }}</dd>
+      </v-col>
+      <v-col
+        tag="dd"
+        cols="7"
+        >{{ data.time.datetime }}</v-col
+      >
 
-      <dt class="font-weight-bold">
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-bold"
+      >
         {{ $t('dashboard.system_information.fields.last_config_change.label') }}
-      </dt>
-      <dd>{{ data.time.config }}</dd>
-    </dl>
+      </v-col>
+      <v-col
+        tag="dd"
+        cols="7"
+        >{{ data.time.config }}</v-col
+      >
+    </v-row>
   </DashboardCard>
 </template>

@@ -83,13 +83,13 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
           <th scope="col">{{ $t('services.unbound.acls.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink
               :enabled="row.enabled"
               :to="to"
               >{{ row.name }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.action }}</td>
           <td>{{ formatList(row.networks) || '–' }}</td>
           <td>{{ row.description }}</td>

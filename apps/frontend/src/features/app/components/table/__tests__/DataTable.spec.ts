@@ -152,9 +152,9 @@ describe('DataTable, grouped', () => {
   it('draws each head as its group’s row, with the cells of any row, and hides its own row', async () => {
     const { wrapper } = await mountGrouped()
     const heads = wrapper.findAll('tr.group-head')
-    expect(heads.map((tr) => tr.get('th[scope="row"]').text())).toEqual(['alpha', 'beta'])
+    expect(heads.map((tr) => tr.get('[role="rowheader"]').text())).toEqual(['alpha', 'beta'])
     // The caller's cell slot, and the column's value.
-    expect(heads[0]!.get('th b').text()).toBe('alpha')
+    expect(heads[0]!.get('[role=rowheader] b').text()).toBe('alpha')
     expect(heads[0]!.findAll('td').at(-1)!.text()).toBe(':1')
     // Not the group rows, nor the virtual table's spacers.
     const rows = visible(wrapper).filter((tr) => !tr.classes('group-head') && tr.text() !== '')

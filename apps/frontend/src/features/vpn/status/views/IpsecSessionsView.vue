@@ -47,13 +47,13 @@ const to = (session: IpsecSession) => editPath(vpnPaths.statusIpsec, encodeURICo
           <th scope="col">{{ $t('vpn.status.ipsec.fields.time') }}</th>
         </template>
         <template #row="{ row, to: link }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <StatusDot :status="row.status" />
             <RowLink :to="link">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td class="text-mono">{{ row.localAddress || '–' }}</td>
           <td class="text-mono">{{ row.remoteAddress || '–' }}</td>
           <td :class="{ 'text-warning': row.deprecated }">

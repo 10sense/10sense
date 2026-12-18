@@ -274,7 +274,7 @@ describe('Logging / Remote', () => {
       '192.0.2.20',
       '514',
     ])
-    expect(table.querySelector('tbody th[scope=row] a')?.getAttribute('href')).toBe(editUrl)
+    expect(table.querySelector('tbody [role=rowheader] a')?.getAttribute('href')).toBe(editUrl)
     expect(
       all('a')
         .find((a) => textOf(a) === 'Add destination')
@@ -288,7 +288,7 @@ describe('Logging / Remote', () => {
     const row = { ...searchFixture.rows[0], description: '' }
     vi.mocked(postSearch).mockResolvedValue({ rows: [row] })
     await open(loggingRemote)
-    expect(textOf(all('tbody th a')[0])).toBe('192.0.2.20')
+    expect(textOf(all('tbody [role=rowheader] a')[0])).toBe('192.0.2.20')
   })
 
   it('says that there are no destinations', async () => {

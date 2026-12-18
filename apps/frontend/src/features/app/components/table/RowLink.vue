@@ -18,7 +18,7 @@ defineSlots<{ default(): unknown }>()
   <RouterLink
     v-if="to"
     :to="to"
-    class="row-link"
+    class="text-decoration-none text-high-emphasis"
     :class="{ 'font-weight-bold': enabled === true }"
   >
     <slot />

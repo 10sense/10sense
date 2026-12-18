@@ -153,6 +153,7 @@ function submit() {
 </template>
 
 <style scoped>
+/* CSS kept: Vuetify has no scroll-margin utility. */
 .detail-form {
   /* The drawer's padding, so that it scrolls all the way up. */
   scroll-margin-top: 1rem;

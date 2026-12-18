@@ -78,16 +78,26 @@ async function remove(lease: Lease6) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.ip') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel>{{ lease.ip }}</CopyableLabel>
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.interface') }}
             </dt>
@@ -102,8 +112,11 @@ async function remove(lease: Lease6) {
                 >–</span
               >
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.mac') }}
             </dt>
@@ -123,8 +136,11 @@ async function remove(lease: Lease6) {
                 >–</span
               >
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.duid') }}
             </dt>
@@ -136,8 +152,11 @@ async function remove(lease: Lease6) {
                 >–</span
               >
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.iaid') }}
             </dt>
@@ -149,20 +168,29 @@ async function remove(lease: Lease6) {
               >
               <template v-else>{{ lease.iaid }}</template>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.kind') }}
             </dt>
             <dd class="mb-0">{{ lease.type || '–' }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.length') }}
             </dt>
             <dd class="mb-0">{{ lease.prefixLength }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.start') }}
             </dt>
@@ -172,8 +200,11 @@ async function remove(lease: Lease6) {
                 ><RelativeTime :time="lease.start"
               /></CopyableLabel>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.expires') }}
             </dt>
@@ -182,8 +213,11 @@ async function remove(lease: Lease6) {
                 ><RelativeTime :time="lease.expires"
               /></CopyableLabel>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.state') }}
             </dt>
@@ -192,22 +226,28 @@ async function remove(lease: Lease6) {
                 $t(leaseStateKey(lease.state))
               }}</v-status-chip>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.type') }}
             </dt>
             <dd class="mb-0">{{ $t(leaseTypeKey(lease.reserved)) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.kea.dhcpv6.leases.columns.lifetime') }}
             </dt>
             <dd class="mb-0">
               {{ $t('services.kea.dhcpv6.leases.seconds', { value: lease.lifetime }) }}
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
 
       <div class="d-flex justify-end mb-3">
@@ -287,15 +327,3 @@ async function remove(lease: Lease6) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

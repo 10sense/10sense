@@ -43,7 +43,7 @@ const key = (r: DnsRecord) => `${r.type}/${r.name}/${r.data}`
         <th scope="col">{{ $t('tools.dns.columns.query_time') }}</th>
       </template>
       <template #row="{ row }">
-        <th scope="row">{{ row.type }}</th>
+        <td role="rowheader">{{ row.type }}</td>
         <td class="text-break">{{ row.name }}</td>
         <td>{{ row.ttl }}</td>
         <td class="text-mono text-break">{{ row.data }}</td>

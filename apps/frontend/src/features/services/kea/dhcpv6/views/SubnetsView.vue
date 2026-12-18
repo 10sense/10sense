@@ -41,11 +41,11 @@ useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
           <th scope="col">{{ $t('services.kea.dhcpv6.subnets.columns.pools') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{
               row.subnet || $t('services.kea.dhcpv6.subnets.dynamic')
             }}</RowLink>
-          </th>
+          </td>
           <td>
             <InterfaceBadge
               v-if="row.interface"

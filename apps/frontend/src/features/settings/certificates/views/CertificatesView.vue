@@ -34,9 +34,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('settings.certificates.certificates.columns.valid_to') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>
             <template v-if="row.issuer.kind === 'self_signed'">
               {{ $t('settings.certificates.certificates.issuer.self_signed') }}

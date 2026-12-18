@@ -33,9 +33,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('settings.users.groups.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.members }}</td>
           <td>{{ row.description || '–' }}</td>
         </template>

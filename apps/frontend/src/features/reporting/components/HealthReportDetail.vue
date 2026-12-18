@@ -48,14 +48,24 @@ async function remove() {
     <template v-if="report">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ report.id }}</h2>
-        <dl class="facts mb-0">
-          <div>
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.health.reports.columns.category') }}
             </dt>
             <dd class="mb-0">{{ categoryName(report.category) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.health.reports.report.last_updated') }}
             </dt>
@@ -70,8 +80,8 @@ async function remove() {
                 >{{ $t('reporting.health.reports.report.never') }}</span
               >
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
       <ResetSection
         :action="reports.removal"
@@ -91,11 +101,3 @@ async function remove() {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-</style>

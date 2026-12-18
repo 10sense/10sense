@@ -11,7 +11,10 @@ defineSlots<{ default?(): unknown }>()
 </script>
 
 <template>
-  <div :class="{ wide }">
+  <v-col
+    tag="div"
+    :cols="wide ? 12 : 6"
+  >
     <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
     <dd class="mb-0 text-break">
       <span
@@ -21,11 +24,5 @@ defineSlots<{ default?(): unknown }>()
       >
       <slot v-else />
     </dd>
-  </div>
+  </v-col>
 </template>
-
-<style scoped>
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

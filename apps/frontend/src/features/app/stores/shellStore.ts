@@ -8,7 +8,7 @@ export const useShellStore = defineStore('shell', () => {
   const sectionNavHidden = useLocalStorage('10sense.shell.section-nav-hidden', false)
 
   // App.vue switches Vuetify's theme with it. `data-theme` on <html> is for the app's own
-  // CSS variables (main.css, data-colors.css), which also reach what is teleported out of v-app.
+  // CSS (main.css), which also reaches what is teleported out of v-app.
   const dark = useDark({ attribute: 'data-theme', valueDark: 'dark', valueLight: 'light' })
 
   function toggleTheme() {

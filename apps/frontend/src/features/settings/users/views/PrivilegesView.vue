@@ -57,9 +57,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('settings.users.privileges.columns.groups') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.users.length }}</td>
           <td>{{ row.groups.length }}</td>
         </template>

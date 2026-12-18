@@ -82,8 +82,8 @@ watch(
           v-bind="trigger"
           color="error"
           variant="flat"
-          size="large"
-          class="power-button"
+          size="x-large"
+          width="16rem"
           :prepend-icon="icon"
         >
           {{ texts[action].button }}
@@ -126,13 +126,9 @@ watch(
 </template>
 
 <style scoped>
-/* The height of the view: below the top bar, less the content's padding (2rem). */
+/* CSS kept: Vuetify has no viewport-height utility that discounts the layout's top offset.
+   The height of the view: below the top bar, less the content's padding (2rem). */
 .power-page {
   min-height: calc(100vh - var(--v-layout-top, 0px) - 2rem);
-}
-.power-button {
-  width: 16rem;
-  padding-block: 1rem;
-  font-size: 1.5rem;
 }
 </style>

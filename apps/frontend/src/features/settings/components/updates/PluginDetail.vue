@@ -214,7 +214,7 @@ const installConfirm = computed(() => {
             <!-- Shown as text, nothing else; its own line breaks kept. -->
             <p
               v-else-if="details.text !== null"
-              class="plugin-details text-break mb-0"
+              class="text-pre-line text-break mb-0"
             >
               {{ details.text.trim() }}
             </p>
@@ -222,7 +222,7 @@ const installConfirm = computed(() => {
           <InfoList
             :items="sizeItems"
             columns
-            class="info-part"
+            :spacing="0"
           />
           <InfoList :items="infoItems" />
         </template>
@@ -273,14 +273,3 @@ const installConfirm = computed(() => {
     </template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.plugin-details {
-  white-space: pre-line;
-}
-
-/* The parts of one list: the gap between them is that between its items. */
-.info-part {
-  margin-bottom: 0 !important;
-}
-</style>

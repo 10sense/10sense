@@ -9,8 +9,12 @@ export const severityColor = (
 ): string | undefined =>
   severity === 'danger' ? 'error' : severity === 'secondary' || !severity ? undefined : severity
 
-/** Background of a whole list row (`row-<colour>` in main.css); `error` is the strongest. */
+/** Colour of a whole list row (see `rowColorClass`); `error` is the strongest. */
 export type RowColor = 'success' | 'info' | 'warning' | 'danger' | 'error'
+
+/** A row colour as Vuetify classes: the text in the theme colour, `error` a solid background. */
+export const rowColorClass = (color: RowColor): string =>
+  color === 'error' ? 'bg-error' : `text-${color === 'danger' ? 'error' : color}`
 
 export interface RowStatus {
   severity: Severity

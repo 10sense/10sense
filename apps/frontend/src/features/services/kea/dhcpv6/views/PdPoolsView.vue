@@ -41,11 +41,11 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('services.kea.dhcpv6.pd_pools.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{
               row.prefix || $t('services.kea.dhcpv6.pd_pools.dynamic')
             }}</RowLink>
-          </th>
+          </td>
           <td class="text-break">{{ row.subnet }}</td>
           <td>{{ row.prefixLength || '–' }}</td>
           <td>{{ row.delegatedLength }}</td>

@@ -31,15 +31,6 @@ export default defineConfig(({ mode }) => {
       vueDevTools(),
       mkcert({ hosts: [hostname, mdnsName] }),
     ],
-    css: {
-      preprocessorOptions: {
-        scss: {
-          // Bootstrap 5.3's own Sass still uses these, and so does importing it.
-          silenceDeprecations: ['import', 'color-functions', 'global-builtin', 'if-function'],
-          quietDeps: true,
-        },
-      },
-    },
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

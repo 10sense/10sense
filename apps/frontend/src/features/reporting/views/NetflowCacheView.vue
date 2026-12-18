@@ -29,12 +29,12 @@ onMounted(() => void store.list.load())
         <th scope="col">{{ $t('reporting.netflow.cache.columns.packets') }}</th>
       </template>
       <template #row="{ row }">
-        <th
-          scope="row"
+        <td
+          role="rowheader"
           class="font-weight-regular"
         >
           {{ row.flow }}
-        </th>
+        </td>
         <td>{{ row.interface }}</td>
         <td>{{ formatNumber(row.destinations) }}</td>
         <td>{{ formatNumber(row.sources) }}</td>

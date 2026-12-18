@@ -136,9 +136,9 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
               @update:model-value="toggle.run(row.id, $event === true, row.description)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-          </th>
+          </td>
           <td>
             <template v-if="row.updated">{{ formatDateTime(row.updated) }}</template>
             <span

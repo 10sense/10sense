@@ -370,7 +370,10 @@ async function copy() {
           <legend class="text-body-large font-weight-semibold border-b pb-1 mb-3">
             {{ $t('vpn.generator.sections.keys') }}
           </legend>
-          <div class="key-width">
+          <v-sheet
+            max-width="31rem"
+            color="transparent"
+          >
             <template v-if="generator.mode === 'device'">
               <TextField
                 id="peer-privkey"
@@ -435,7 +438,7 @@ async function copy() {
                 </v-btn>
               </template>
             </TextField>
-          </div>
+          </v-sheet>
           <div class="number-width">
             <TextField
               id="peer-keepalive"
@@ -541,10 +544,6 @@ async function copy() {
 </template>
 
 <style scoped>
-/* A WireGuard key is 44 characters. */
-.key-width {
-  max-width: 31rem;
-}
 .number-width {
   max-width: 9rem;
 }

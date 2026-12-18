@@ -46,12 +46,12 @@ defineProps<{ peers: RecentPeer[] }>()
             :class="{ gone: peer.goneSince !== undefined }"
             :style="{ animationDuration: `${PEER_TTL}ms` }"
           >
-            <th
-              scope="row"
+            <td
+              role="rowheader"
               class="font-weight-regular text-break"
             >
               <CopyableLabel>{{ peer.address }}</CopyableLabel>
-            </th>
+            </td>
             <td class="text-end text-no-wrap">{{ formatBitrate(peer.rate) }}</td>
             <td class="text-end text-no-wrap">{{ formatBytes(peer.total) }}</td>
           </tr>
@@ -62,7 +62,8 @@ defineProps<{ peers: RecentPeer[] }>()
 </template>
 
 <style scoped>
-/* The columns stay in place as connections come and go. */
+/* CSS kept: Vuetify's `v-table` has no fixed layout; the columns stay in place as
+   connections come and go. */
 .connections :deep(table),
 table.connections {
   table-layout: fixed;

@@ -80,7 +80,7 @@ onMounted(() => void info.load())
         </th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <RowLink :to="to">{{ row.name }}</RowLink>
           <span
             v-if="row.locked"
@@ -93,7 +93,7 @@ onMounted(() => void info.load())
               aria-hidden="true"
             />
           </span>
-        </th>
+        </td>
         <td class="text-medium-emphasis">{{ row.comment }}</td>
         <td>{{ row.version }}</td>
       </template>

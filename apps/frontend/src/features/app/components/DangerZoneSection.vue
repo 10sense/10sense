@@ -55,6 +55,7 @@ const id = useId()
 </template>
 
 <style scoped>
+/* CSS kept: a 6% tint of the error colour; Vuetify's tonal variant would also colour the text and is stronger (12%). */
 .danger-zone {
   background: rgba(var(--v-theme-error), 0.06);
 }

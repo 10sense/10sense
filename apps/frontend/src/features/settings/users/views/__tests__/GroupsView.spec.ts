@@ -38,8 +38,8 @@ describe('GroupsView', () => {
     ])
     const cells = wrapper.findAll('tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
     expect(cells).toEqual([['admins', '1', 'System Administrators']])
-    const rowHeader = wrapper.get('tbody th')
-    expect(rowHeader.attributes('scope')).toBe('row')
+    const rowHeader = wrapper.get('tbody [role=rowheader]')
+    expect(rowHeader.attributes('role')).toBe('rowheader')
     expect(rowHeader.get('a').attributes('href')).toBe(
       `/settings/users/groups/edit/${searchFixture.rows[0]!.uuid}`
     )

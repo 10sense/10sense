@@ -161,7 +161,7 @@ const reinstallConfirm = computed(() => {
           <!-- The lock state is an icon after the name, its hint a tooltip and its name. -->
           <InfoList
             :items="[]"
-            class="info-part"
+            :spacing="0"
           >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('settings.updates.packages.fields.name.label') }}
@@ -169,7 +169,7 @@ const reinstallConfirm = computed(() => {
             <dd class="mb-2 text-break">
               {{ pkg.name }}
               <span
-                class="lock-state ms-1"
+                class="cursor-help ms-1"
                 :class="{ 'text-medium-emphasis': !pkg.locked }"
                 role="img"
                 tabindex="0"
@@ -193,7 +193,7 @@ const reinstallConfirm = computed(() => {
           <InfoList
             :items="sizeItems"
             columns
-            class="info-part"
+            :spacing="0"
           />
           <InfoList :items="otherItems" />
 
@@ -274,14 +274,3 @@ const reinstallConfirm = computed(() => {
     </template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.lock-state {
-  cursor: help;
-}
-
-/* The parts of one list: the gap between them is that between its items. */
-.info-part {
-  margin-bottom: 0 !important;
-}
-</style>

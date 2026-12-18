@@ -34,7 +34,7 @@ function health(job: PingJob): RowStatus {
   return { severity: 'success', label: msg('tools.ping.status.replying') }
 }
 
-const rowClass = (job: PingJob) => (job.running ? '' : 'is-faded')
+const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
 </script>
 
 <template>
@@ -59,8 +59,8 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'is-faded')
       <th scope="col">{{ $t('tools.ping.jobs.columns.actions') }}</th>
     </template>
     <template #row="{ row }">
-      <th
-        scope="row"
+      <td
+        role="rowheader"
         class="text-no-wrap"
       >
         <StatusDot :status="health(row)" />{{ row.hostname }}
@@ -78,7 +78,7 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'is-faded')
         >
           {{ row.lastError || $t('tools.ping.jobs.no_reply') }}
         </div>
-      </th>
+      </td>
       <td>{{ row.source }}</td>
       <td>{{ row.sent }}</td>
       <td>{{ row.received }}</td>

@@ -60,7 +60,7 @@ describe('StatisticsView', () => {
   it('shows a counter that the object lacks as missing, not as 0', async () => {
     const wrapper = await mountView()
     const host = wrapper.findAll('tbody tr').find((tr) => tr.text().includes('s_all#0'))!
-    const [, processed, dropped] = host.findAll('td')
+    const [, processed, dropped] = host.findAll('td:not([role=rowheader])')
     expect(processed!.text()).toBe('280')
     expect(dropped!.text()).toContain('Not available')
     expect(dropped!.text()).not.toMatch(/\b0\b/)

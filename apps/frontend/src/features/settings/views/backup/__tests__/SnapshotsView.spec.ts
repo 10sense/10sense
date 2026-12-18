@@ -65,7 +65,7 @@ describe('SnapshotsView', () => {
       ['before-upgrade', 'Not active', '310M'],
     ])
     expect(rows[0]![3]).toMatch(/Mar 25, 2026.*\d:50/)
-    expect(wrapper.get('tbody th[scope=row] a').attributes('href')).toBe(
+    expect(wrapper.get('tbody [role=rowheader] a').attributes('href')).toBe(
       `/settings/backup/snapshots/edit/${active.uuid}`
     )
     expect(addLink(wrapper).text()).toBe('Add snapshot')
@@ -117,7 +117,7 @@ describe('SnapshotsView', () => {
     await useSnapshotsStore().list.load()
     await flushPromises()
 
-    const links = wrapper.findAll('tbody th a')
+    const links = wrapper.findAll('tbody [role=rowheader] a')
     expect(links.map((a) => a.text())).toEqual(['two', 'one', 'default'])
     expect(new Set(links.slice(0, 2).map((a) => a.attributes('href'))).size).toBe(1)
     expect(wrapper.findAll('tr[aria-current=true]')).toHaveLength(2)

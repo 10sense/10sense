@@ -38,7 +38,7 @@ const { render } = useMessage()
 </script>
 
 <template>
-  <v-card class="tool-form">
+  <v-card max-width="32rem">
     <v-card-item>
       <v-alert
         v-if="error"
@@ -75,9 +75,3 @@ const { render } = useMessage()
     </v-card-item>
   </v-card>
 </template>
-
-<style scoped>
-.tool-form {
-  max-width: 32rem;
-}
-</style>

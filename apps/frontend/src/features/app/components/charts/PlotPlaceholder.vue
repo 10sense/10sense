@@ -23,6 +23,7 @@ defineProps<{ height: number; dots?: boolean }>()
 </template>
 
 <style scoped>
+/* CSS kept: the pulse animation of the image, and padding that matches the charts' margins. */
 .plot-placeholder {
   /* The margins of `LiveChart` and `TimeChart`, without the one for the labels. */
   padding: 8px 12px 24px 0;

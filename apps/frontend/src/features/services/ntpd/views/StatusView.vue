@@ -67,10 +67,10 @@ usePolling(() => report.load(), 30_000)
           </th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <StatusDot :status="peerStatus(row, store.statusName(row))" />
             <RowLink :to="to">{{ row.server }}</RowLink>
-          </th>
+          </td>
           <td>{{ store.statusName(row) || row.status }}</td>
           <td>{{ row.refid }}</td>
           <td>{{ row.stratum }}</td>

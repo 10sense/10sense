@@ -33,7 +33,7 @@ const entry = computed(() => details.get(props.name))
           v-bind="activator"
           aria-haspopup="false"
           type="button"
-          class="bg-transparent pa-0 border-0 text-high-emphasis text-start text-break package-name"
+          class="bg-transparent pa-0 border-0 text-high-emphasis text-start text-break text-decoration-underline"
         >
           {{ name }}
         </button>
@@ -42,52 +42,44 @@ const entry = computed(() => details.get(props.name))
         :title="name"
         max-width="400"
       >
-        <v-card-text class="package-details">
-          <p
-            v-if="entry?.error"
-            class="mb-0 text-error"
+        <v-card-text>
+          <v-sheet
+            max-height="16rem"
+            color="transparent"
+            class="overflow-y-auto"
           >
-            {{ render(entry.error) }}
-          </p>
-          <p
-            v-else-if="entry?.hasNone"
-            class="mb-0"
-          >
-            {{ $t('settings.updates.status.detail.details.none') }}
-          </p>
-          <!-- The repository's text: shown as text, nothing else. -->
-          <p
-            v-else-if="entry?.text"
-            class="mb-0 details-text"
-          >
-            {{ entry.text }}
-          </p>
-          <p
-            v-else
-            class="mb-0"
-          >
-            <v-spinner
-              class="me-2"
-              aria-hidden="true"
-            />{{ $t('common.loading') }}
-          </p>
+            <p
+              v-if="entry?.error"
+              class="mb-0 text-error"
+            >
+              {{ render(entry.error) }}
+            </p>
+            <p
+              v-else-if="entry?.hasNone"
+              class="mb-0"
+            >
+              {{ $t('settings.updates.status.detail.details.none') }}
+            </p>
+            <!-- The repository's text: shown as text, nothing else. -->
+            <p
+              v-else-if="entry?.text"
+              class="mb-0 text-pre-line"
+            >
+              {{ entry.text }}
+            </p>
+            <p
+              v-else
+              class="mb-0"
+            >
+              <v-spinner
+                class="me-2"
+                aria-hidden="true"
+              />{{ $t('common.loading') }}
+            </p>
+          </v-sheet>
         </v-card-text>
       </v-card>
     </v-menu>
   </template>
   <template v-else>{{ name }}</template>
 </template>
-
-<style scoped>
-.package-name {
-  text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
-}
-.details-text {
-  white-space: pre-line;
-}
-.package-details {
-  max-height: 16rem;
-  overflow-y: auto;
-}
-</style>

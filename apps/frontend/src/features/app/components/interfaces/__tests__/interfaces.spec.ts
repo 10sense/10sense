@@ -14,8 +14,8 @@ describe('the interface colours', () => {
   })
 
   it('start over after the last colour', () => {
-    expect(dataColor(14).color).toBe('var(--data-14)')
-    expect(dataColor(15).color).toBe('var(--data-1)')
+    expect(dataColor(14).color).toBe('rgb(var(--v-theme-data-14))')
+    expect(dataColor(15).color).toBe('rgb(var(--v-theme-data-1))')
   })
 
   it('reach the badges below, which follow the list', async () => {
@@ -26,10 +26,10 @@ describe('the interface colours', () => {
         return () => h(InterfaceBadge, { name: 'WAN' })
       })
     )
-    expect(wrapper.get('.interface-badge').attributes('style')).toContain('--data-2')
+    expect(wrapper.get('.interface-badge').attributes('style')).toContain('--v-theme-data-2')
     names.value = ['WAN']
     await nextTick()
-    expect(wrapper.get('.interface-badge').attributes('style')).toContain('--data-1')
+    expect(wrapper.get('.interface-badge').attributes('style')).toContain('--v-theme-data-1')
   })
 
   it('leave a badge grey when there are none', () => {

@@ -56,8 +56,15 @@ async function disconnect(session: Session) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ nameOf(session) }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.ip') }}
             </dt>
@@ -69,8 +76,11 @@ async function disconnect(session: Session) {
                 <CopyableLabel>{{ address }}</CopyableLabel>
               </div>
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.mac') }}
             </dt>
@@ -82,14 +92,20 @@ async function disconnect(session: Session) {
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.zone') }}
             </dt>
             <dd class="mb-0">{{ zoneOf(session) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.via') }}
             </dt>
@@ -101,20 +117,29 @@ async function disconnect(session: Session) {
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.bytes_in') }}
             </dt>
             <dd class="mb-0">{{ formatBytes(session.bytesIn) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.bytes_out') }}
             </dt>
             <dd class="mb-0">{{ formatBytes(session.bytesOut) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.since') }}
             </dt>
@@ -124,8 +149,11 @@ async function disconnect(session: Session) {
                 ><RelativeTime :time="session.since"
               /></CopyableLabel>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.last_accessed') }}
             </dt>
@@ -134,16 +162,19 @@ async function disconnect(session: Session) {
                 ><RelativeTime :time="session.lastAccessed"
               /></CopyableLabel>
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.sessions.columns.session') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel>{{ session.id }}</CopyableLabel>
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
 
       <DangerZoneSection :title="$t('services.common.danger_zone')">
@@ -177,15 +208,3 @@ async function disconnect(session: Session) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

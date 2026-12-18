@@ -51,8 +51,8 @@ useLoadFailure(
           <th scope="col">{{ $t('vpn.ipsec_local.columns.auth') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -60,7 +60,7 @@ useLoadFailure(
               :to="to"
               >{{ row.description || row.auth }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.round }}</td>
           <td>{{ row.auth }}</td>
         </template>
@@ -94,8 +94,8 @@ useLoadFailure(
           <th scope="col">{{ $t('vpn.ipsec_remote.columns.auth') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -103,7 +103,7 @@ useLoadFailure(
               :to="to"
               >{{ row.description || row.auth }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.round }}</td>
           <td>{{ row.auth }}</td>
         </template>
@@ -137,8 +137,8 @@ useLoadFailure(
           <th scope="col">{{ $t('vpn.ipsec_child.columns.remote_ts') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -146,7 +146,7 @@ useLoadFailure(
               :to="to"
               >{{ row.description || row.id }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.localTs }}</td>
           <td>{{ row.remoteTs }}</td>
         </template>

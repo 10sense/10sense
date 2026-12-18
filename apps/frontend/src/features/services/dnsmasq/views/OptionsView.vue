@@ -69,9 +69,9 @@ useNetworkInterfaceColors(
           <th scope="col">{{ $t('services.dnsmasq.options.columns.value') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-          </th>
+          </td>
           <td>
             {{
               row.type === 'match'

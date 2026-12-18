@@ -111,7 +111,7 @@ describe('DnsResult', () => {
     const result = mount(DnsResult, {
       props: { running: false, result: { records: [record], error: '' } },
     })
-    expect(result.find('tbody th[scope=row]').text()).toBe('A')
+    expect(result.find('tbody [role=rowheader]').text()).toBe('A')
     expect(result.text()).toContain('192.0.2.1')
     await result.setProps({ result: { records: [], error: '' } })
     expect(result.text()).toContain('No records found.')

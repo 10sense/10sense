@@ -4,13 +4,27 @@ defineProps<{ items: [label: string, value: string][] }>()
 </script>
 
 <template>
-  <dl class="dl-grid">
+  <v-row
+    tag="dl"
+    dense
+    class="mb-0"
+  >
     <template
       v-for="[label, value] in items"
       :key="label"
     >
-      <dt class="font-weight-regular text-medium-emphasis">{{ label }}</dt>
-      <dd class="text-break">{{ value }}</dd>
+      <v-col
+        tag="dt"
+        cols="5"
+        class="font-weight-regular text-medium-emphasis"
+        >{{ label }}</v-col
+      >
+      <v-col
+        tag="dd"
+        cols="7"
+        class="text-break"
+        >{{ value }}</v-col
+      >
     </template>
-  </dl>
+  </v-row>
 </template>

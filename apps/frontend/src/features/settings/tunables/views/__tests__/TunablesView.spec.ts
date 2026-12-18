@@ -65,7 +65,7 @@ describe('TunablesView', () => {
       ['net.inet.tcp.tso', '0', 'TCP Offload Engine'],
       ['vfs.read_max System default', '32', 'Cluster read-ahead max block count'],
     ])
-    expect(table.findAll('tbody th').every((th) => th.attributes('scope') === 'row')).toBe(true)
+    expect(table.findAll('tbody [role=rowheader]')).toHaveLength(3)
   })
 
   it('links configured tunables and system defaults to their drawers', async () => {
@@ -80,8 +80,8 @@ describe('TunablesView', () => {
   it('fades the system defaults, and marks them with an icon and a text', async () => {
     const { wrapper } = await mountView()
     const trs = wrapper.findAll('tbody tr')
-    expect(trs.map((tr) => tr.classes('is-faded'))).toEqual([false, false, true])
-    expect(trs.map((tr) => tr.find('th svg[aria-hidden=true]').exists())).toEqual([
+    expect(trs.map((tr) => tr.classes('text-medium-emphasis'))).toEqual([false, false, true])
+    expect(trs.map((tr) => tr.find('[role=rowheader] svg[aria-hidden=true]').exists())).toEqual([
       false,
       false,
       true,

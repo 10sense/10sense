@@ -43,9 +43,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('interfaces.vips.addresses.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.address }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.type }}</td>
           <td class="text-break">{{ row.interfaceName }}</td>
           <td class="text-break">{{ row.description }}</td>

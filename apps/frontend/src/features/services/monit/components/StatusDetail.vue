@@ -29,28 +29,44 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ service.name }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div>
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.columns.type') }}
             </dt>
             <dd class="mb-0">{{ service.type }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.columns.status') }}
             </dt>
             <dd class="mb-0">
               <v-status-chip :color="severityColor(variant)">{{ service.status }}</v-status-chip>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.monitoring_status') }}
             </dt>
             <dd class="mb-0">{{ service.monitoring }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.monit.status.collected') }}
             </dt>
@@ -67,8 +83,8 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
                 >–</span
               >
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
       <section
         v-if="service.details.length > 0"
@@ -81,32 +97,25 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
         >
           {{ $t('services.monit.status.details') }}
         </h2>
-        <dl class="facts mb-0">
-          <div
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="12"
             v-for="(row, index) in service.details"
             :key="index"
-            class="wide"
           >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ row.label }}
             </dt>
             <dd class="mb-0 text-break">{{ row.value }}</dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
     </template>
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

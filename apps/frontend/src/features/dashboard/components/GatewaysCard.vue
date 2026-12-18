@@ -37,13 +37,13 @@ const { gateways: data, gatewaysError: error } = storeToRefs(useDashboardStore()
           v-for="gateway in data"
           :key="gateway.id"
         >
-          <th scope="row">
+          <td role="rowheader">
             {{ gateway.name }}
             <span v-if="gateway.active">{{ $t('dashboard.gateways.active') }}</span>
             <small class="d-block font-weight-regular text-medium-emphasis">
               {{ gateway.interfaceName }} {{ gateway.address }}
             </small>
-          </th>
+          </td>
           <td>
             <v-status-chip :color="severityColor(gateway.severity)">{{
               gateway.status

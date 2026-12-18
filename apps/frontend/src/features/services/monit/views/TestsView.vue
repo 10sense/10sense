@@ -36,9 +36,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('services.monit.tests.columns.action') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.condition }}</td>
           <td>{{ row.action }}</td>
         </template>

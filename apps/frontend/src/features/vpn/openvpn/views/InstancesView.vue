@@ -37,8 +37,8 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('vpn.openvpn_instance.columns.port') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -46,7 +46,7 @@ onMounted(() => void list.load())
               :to="to"
               >{{ row.description || row.id }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.roleLabel }}</td>
           <td>{{ row.proto }}</td>
           <td>{{ row.port }}</td>

@@ -112,9 +112,9 @@ const isEmpty = computed(
         <th scope="col">{{ $t('settings.high_availability.status.columns.status') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-        </th>
+        </td>
         <td>
           {{
             row.running

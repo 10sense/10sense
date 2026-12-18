@@ -50,9 +50,9 @@ const addressName = (value: string) =>
           <th scope="col">{{ $t('interfaces.tunnels.gre.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </th>
+          </td>
           <td class="text-break">{{ addressName(row.localAddress) }}</td>
           <td class="text-break">{{ row.remoteAddress }}</td>
           <td class="text-break">{{ row.description }}</td>

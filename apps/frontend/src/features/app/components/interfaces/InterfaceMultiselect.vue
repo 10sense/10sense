@@ -34,8 +34,9 @@ const minWidth = computed(() =>
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
-  <div
-    :style="{ minWidth }"
+  <v-sheet
+    :min-width="minWidth"
+    color="transparent"
     @keydown.esc.stop
   >
     <v-autocomplete
@@ -86,7 +87,7 @@ const minWidth = computed(() =>
         </v-list-item>
       </template>
     </v-autocomplete>
-  </div>
+  </v-sheet>
 </template>
 
 <style scoped>

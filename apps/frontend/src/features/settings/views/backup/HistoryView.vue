@@ -33,12 +33,12 @@ const detailPath = ({ id }: Backup) => `${settingsPaths.backupHistory}/edit/${id
         <th scope="col">{{ $t('settings.backup.history.columns.change') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th
-          scope="row"
+        <td
+          role="rowheader"
           class="text-no-wrap"
         >
           <RowLink :to="to">{{ $t('settings.backup.history.date', { time: row.time }) }}</RowLink>
-        </th>
+        </td>
         <td>{{ row.user }}</td>
         <td>{{ row.change }}</td>
       </template>

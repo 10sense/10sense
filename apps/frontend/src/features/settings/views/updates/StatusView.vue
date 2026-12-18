@@ -181,7 +181,7 @@ const releaseLabel = (release: FirmwareRelease) =>
 const releaseClass = (release: FirmwareRelease) => {
   if (isInstalled(release)) return 'font-weight-bold'
   return installedAt.value >= 0 && info.changelog.indexOf(release) > installedAt.value
-    ? 'is-faded'
+    ? 'text-medium-emphasis'
     : ''
 }
 
@@ -212,8 +212,9 @@ onMounted(() => {
         title-hidden
       >
         <template #info>
+          <!-- The check belongs to the version above it: no more space than between two items. -->
           <InfoList
-            class="installed"
+            :spacing="2"
             :items="infoItems"
           >
             <template v-if="firstRead">
@@ -321,12 +322,12 @@ onMounted(() => {
         <th scope="col">{{ $t('settings.updates.status.releases.columns.date') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th
-          scope="row"
+        <td
+          role="rowheader"
           :class="{ 'font-weight-regular': !isInstalled(row) }"
         >
           <RowLink :to="to">{{ releaseLabel(row) }}</RowLink>
-        </th>
+        </td>
         <td>{{ releaseDate(row) }}</td>
       </template>
     </ListTable>
@@ -334,10 +335,6 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* The check belongs to the version above it: no more space than between two items. */
-.installed {
-  margin-bottom: 0.5rem !important;
-}
 .job-column {
   max-width: 40rem;
   min-width: 0;

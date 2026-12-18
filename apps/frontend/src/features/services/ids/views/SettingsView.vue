@@ -48,7 +48,10 @@ const fieldLabel = (field: string) =>
     :error="form.loadError"
     :retry="form.load"
   >
-    <div class="form-width">
+    <v-sheet
+      max-width="40rem"
+      color="transparent"
+    >
       <div class="d-flex justify-end">
         <CheckField
           id="ids-settings-advanced"
@@ -90,12 +93,6 @@ const fieldLabel = (field: string) =>
           </template>
         </template>
       </SettingsForm>
-    </div>
+    </v-sheet>
   </ServicePage>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>

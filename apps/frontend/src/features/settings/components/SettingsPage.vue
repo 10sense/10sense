@@ -48,13 +48,15 @@ useLoadFailure(
       v-if="noApi"
       :id="noticeId"
       level="tab"
-      class="settings-width"
+      max-width="40rem"
     />
 
     <slot />
-    <div
+    <v-sheet
       v-if="save"
-      class="settings-width d-flex justify-end mb-3"
+      max-width="40rem"
+      color="transparent"
+      class="d-flex justify-end mb-3"
     >
       <v-btn
         color="primary"
@@ -64,12 +66,6 @@ useLoadFailure(
       >
         {{ $t('common.save') }}
       </v-btn>
-    </div>
+    </v-sheet>
   </div>
 </template>
-
-<style scoped>
-.settings-width {
-  max-width: 40rem;
-}
-</style>

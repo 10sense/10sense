@@ -59,13 +59,13 @@ const rows = computed(() => {
           </th>
         </template>
         <template #row="{ row }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <StatusDot :status="serviceStatus(row)" />
             {{ row.name }}
-          </th>
+          </td>
           <td>{{ row.description }}</td>
           <td class="text-end">
             <ServiceControls

@@ -81,7 +81,7 @@ function stateOf(row: InterfaceRow): string {
           <th scope="col">{{ $t('interfaces.overview.columns.ipv6') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <span
               class="me-2"
               :title="stateOf(row)"
@@ -96,7 +96,7 @@ function stateOf(row: InterfaceRow): string {
             <RowLink :to="to"
               ><v-status-chip color="info">{{ row.name }}</v-status-chip></RowLink
             >
-          </th>
+          </td>
           <td>{{ row.device }}</td>
           <td class="text-break">{{ row.ipv4 }}</td>
           <td class="text-break">{{ row.ipv6 }}</td>
@@ -120,9 +120,9 @@ function stateOf(row: InterfaceRow): string {
           <th scope="col">{{ $t('interfaces.unassigned.columns.details') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </th>
+          </td>
           <td class="text-break">{{ row.details }}</td>
         </template>
       </ListTable>

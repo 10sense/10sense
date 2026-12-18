@@ -125,21 +125,21 @@ describe('Updates / Status', () => {
       // A date the firewall could not read is shown as it came.
       ['25.7.x', '0000-00-00'],
     ])
-    expect(wrapper.get('tbody th').attributes('scope')).toBe('row')
+    expect(wrapper.get('tbody [role=rowheader]').attributes('role')).toBe('rowheader')
   })
 
   it('marks the installed release in bold, and fades the ones before it', async () => {
     const { wrapper } = await mountView()
     const rows = wrapper.findAll('tbody tr')
-    expect(rows.map((tr) => tr.get('th').text())).toEqual([
+    expect(rows.map((tr) => tr.get('[role=rowheader]').text())).toEqual([
       '26.1.2 (installed)',
       '25.7.11',
       '25.7.x',
     ])
     expect(rows[0]!.classes()).toContain('font-weight-bold')
-    expect(rows[0]!.get('th').classes()).not.toContain('font-weight-regular')
-    expect(rows.slice(1).map((tr) => tr.classes('is-faded'))).toEqual([true, true])
-    expect(rows[1]!.get('th').classes()).toContain('font-weight-regular')
+    expect(rows[0]!.get('[role=rowheader]').classes()).not.toContain('font-weight-regular')
+    expect(rows.slice(1).map((tr) => tr.classes('text-medium-emphasis'))).toEqual([true, true])
+    expect(rows[1]!.get('[role=rowheader]').classes()).toContain('font-weight-regular')
   })
 
   it('leaves newer releases as they are, and finds the release of a patch', async () => {
@@ -147,29 +147,31 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     const rows = wrapper.findAll('tbody tr')
     expect(rows.map((tr) => tr.classes())).toEqual([
-      expect.not.arrayContaining(['font-weight-bold', 'is-faded']),
+      expect.not.arrayContaining(['font-weight-bold', 'text-medium-emphasis']),
       expect.arrayContaining(['font-weight-bold']),
-      expect.arrayContaining(['is-faded']),
+      expect.arrayContaining(['text-medium-emphasis']),
     ])
-    expect(rows[0]!.get('th').classes()).toContain('font-weight-regular')
-    expect(rows[1]!.get('th').text()).toBe('25.7.11 (installed)')
+    expect(rows[0]!.get('[role=rowheader]').classes()).toContain('font-weight-regular')
+    expect(rows[1]!.get('[role=rowheader]').text()).toBe('25.7.11 (installed)')
   })
 
   it('opens the drawer of a release from its row', async () => {
     const { wrapper } = await mountView()
-    const links = wrapper.findAll('tbody th a')
+    const links = wrapper.findAll('tbody [role=rowheader] a')
     expect(links.map((a) => [a.text(), a.attributes('href')])).toEqual([
       ['26.1.2 (installed)', '/settings/updates/status/edit/26.1.2'],
       ['25.7.11', '/settings/updates/status/edit/25.7.11'],
       ['25.7.x', '/settings/updates/status/edit/25.7.x'],
     ])
-    expect(wrapper.findAll('tbody tr.clickable')).toHaveLength(3)
+    expect(wrapper.findAll('tbody tr.cursor-pointer')).toHaveLength(3)
   })
 
   it('marks and fades nothing when the installed release is not listed', async () => {
     answers['/core/firmware/info'] = { ...info, product_version: '24.1', changelog: releases }
     const { wrapper } = await mountView()
-    expect(wrapper.findAll('tbody tr.font-weight-bold, tbody tr.is-faded')).toHaveLength(0)
+    expect(
+      wrapper.findAll('tbody tr.font-weight-bold, tbody tr.text-medium-emphasis')
+    ).toHaveLength(0)
     expect(wrapper.text()).not.toContain('(installed)')
   })
 
@@ -308,7 +310,7 @@ describe('Updates / Status', () => {
       const dd = wrapper.findAll('.settings-card dd')[1]!
       expect(dd.text()).toContain('OPNsense (HTTPS, Amsterdam, NL)')
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
-      expect(dd.get('.status-dot').classes()).toContain('status-success')
+      expect(dd.get('.status-dot').classes()).toContain('bg-success')
       expect(dd.get('.d-sr-only').text()).toContain('Reachable')
     })
 
@@ -319,7 +321,7 @@ describe('Updates / Status', () => {
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
       // Without a name the URL is the only line.
       expect(dd.find('.d-block').exists()).toBe(false)
-      expect(dd.get('.status-dot').classes()).toContain('status-danger')
+      expect(dd.get('.status-dot').classes()).toContain('bg-error')
       expect(dd.text()).toContain('Not reachable')
     })
 
@@ -328,7 +330,7 @@ describe('Updates / Status', () => {
       const { wrapper, job } = await mountView()
       job.status = 'running'
       await flushPromises()
-      expect(wrapper.get('.settings-card .status-dot').classes()).toContain('status-secondary')
+      expect(wrapper.get('.settings-card .status-dot').classes()).toContain('bg-grey')
     })
 
     it('shows an error of the check as an error', async () => {

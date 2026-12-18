@@ -46,7 +46,7 @@ describe('UsersView', () => {
       ['root', 'System Administrator', 'admins'],
       ['api', 'Automation', '–'],
     ])
-    expect(wrapper.get('tbody th').attributes('scope')).toBe('row')
+    expect(wrapper.get('tbody [role=rowheader]').attributes('role')).toBe('rowheader')
   })
 
   it('opens a user from its row and its link', async () => {

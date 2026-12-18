@@ -47,14 +47,24 @@ async function expire(id: string) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ voucher.id }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div>
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.group') }}
             </dt>
             <dd class="mb-0 text-break">{{ voucher.group }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.state') }}
             </dt>
@@ -63,8 +73,11 @@ async function expire(id: string) {
                 ><VoucherStateText :state="voucher.state"
               /></v-status-chip>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.valid_from') }}
             </dt>
@@ -80,8 +93,11 @@ async function expire(id: string) {
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.valid_to') }}
             </dt>
@@ -97,14 +113,20 @@ async function expire(id: string) {
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.validity') }}
             </dt>
             <dd class="mb-0">{{ formatDuration(voucher.validity) }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.captive_portal.vouchers.columns.expires') }}
             </dt>
@@ -116,8 +138,8 @@ async function expire(id: string) {
               /></CopyableLabel>
               <template v-else>{{ $t('services.captive_portal.vouchers.never') }}</template>
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
 
       <DangerZoneSection
@@ -154,11 +176,3 @@ async function expire(id: string) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-</style>

@@ -42,7 +42,7 @@ useLoadFailure(
       :rows="instances.list.rows"
       :row-key="(r) => r.id"
       :on-row-click="openRow"
-      :row-class="(r) => ({ 'is-faded': !r.enabled })"
+      :row-class="(r) => ({ 'text-medium-emphasis': !r.enabled })"
       :loading="instances.list.loading"
       :empty-text="instances.list.error ? undefined : $t('multiadmin.instances.empty')"
     >
@@ -55,13 +55,15 @@ useLoadFailure(
         </th>
       </template>
       <template #row="{ row }">
-        <th scope="row">
+        <td role="rowheader">
           <template v-if="row.enabled">
             <StatusDot :status="statusOf(row)" />
             <!-- The row's action for keyboard and screen-reader users. -->
             <v-btn
               variant="text"
-              class="row-name"
+              class="pa-0 text-none font-weight-regular"
+              height="auto"
+              min-width="0"
               :aria-label="$t('multiadmin.instances.connect_to', { name: row.name })"
               @click="instances.connect(row.id)"
             >
@@ -69,8 +71,15 @@ useLoadFailure(
             </v-btn>
           </template>
           <!-- The space keeps the names of disabled instances aligned. -->
-          <template v-else><span class="dot-space" />{{ row.name }}</template>
-        </th>
+          <template v-else
+            ><v-sheet
+              tag="span"
+              width="1.1rem"
+              color="transparent"
+              class="d-inline-block"
+            />{{ row.name }}</template
+          >
+        </td>
         <td>{{ row.url }}</td>
         <td>{{ row.enabled ? $t('common.yes') : $t('common.no') }}</td>
         <td class="text-end text-no-wrap">
@@ -90,23 +99,3 @@ useLoadFailure(
     </CreateLink>
   </div>
 </template>
-
-<style scoped>
-/* A button that reads as the row's name. */
-.row-name {
-  padding: 0;
-  border: 0;
-  color: inherit;
-  font-weight: inherit;
-  text-decoration: none;
-  vertical-align: baseline;
-}
-.row-name:hover {
-  text-decoration: underline;
-}
-/* The width of a StatusDot and its margin. */
-.dot-space {
-  display: inline-block;
-  width: 1.1rem;
-}
-</style>

@@ -46,9 +46,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('interfaces.neighbors.columns.origin') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.mac }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.ip }}</td>
           <td class="text-break">{{ row.description }}</td>
           <td>{{ row.origin }}</td>

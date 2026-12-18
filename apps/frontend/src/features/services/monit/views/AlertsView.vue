@@ -48,9 +48,9 @@ onMounted(() => void list.load())
               @update:model-value="toggle.run(row.id, $event === true, row.recipient)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.recipient }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.noton ? $t('common.yes') : $t('common.no') }}</td>
           <td>{{ row.events.join(', ') || '–' }}</td>
           <td>{{ row.description }}</td>

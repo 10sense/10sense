@@ -30,8 +30,8 @@ const WIDTHS = [80, 65, 72, 55, 68]
           width="25%"
         />
         <v-skeleton-loader
-          type="text"
-          class="field"
+          type="button"
+          width="100%"
         />
       </template>
       <v-skeleton-loader
@@ -42,9 +42,3 @@ const WIDTHS = [80, 65, 72, 55, 68]
     </div>
   </div>
 </template>
-
-<style scoped>
-.field :deep(.v-skeleton-loader__text) {
-  height: 2.25rem;
-}
-</style>

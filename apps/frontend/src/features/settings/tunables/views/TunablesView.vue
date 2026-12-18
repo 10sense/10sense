@@ -26,7 +26,7 @@ onMounted(() => void store.list.load())
         :rows="store.list.rows"
         :row-key="(row) => row.id"
         :to="(row) => editPath(settingsPaths.hardwareTunables, row.id)"
-        :row-class="(row) => ({ 'is-faded': row.isSystemDefault })"
+        :row-class="(row) => ({ 'text-medium-emphasis': row.isSystemDefault })"
         :loading="store.list.loading"
       >
         <template #header>
@@ -36,8 +36,8 @@ onMounted(() => void store.list.load())
         </template>
         <template #row="{ row, to }">
           <!-- A sysctl name has no spaces; keep the gear on its line. -->
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <!-- Upstream accepts a tunable without a name; its link needs a text. -->
@@ -56,7 +56,7 @@ onMounted(() => void store.list.load())
                 {{ $t('settings.hardware.tunables.system_default_label') }}
               </span>
             </span>
-          </th>
+          </td>
           <td>{{ row.value || '–' }}</td>
           <td>{{ row.description || '–' }}</td>
         </template>

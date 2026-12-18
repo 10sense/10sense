@@ -38,9 +38,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('services.dnsmasq.domains.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.domain }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.ip || '–' }}</td>
           <td>{{ row.port }}</td>
           <td>{{ row.alias }}</td>

@@ -153,7 +153,7 @@ describe('StatisticsView', () => {
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('NaN')
     const [types] = wrapper.findAll('table')
-    expect(types!.findAll('tbody td')[0]!.text()).toContain('Not reported')
+    expect(types!.findAll('tbody td:not([role=rowheader])')[0]!.text()).toContain('Not reported')
     const totals = wrapper.findAll('dd').map((dd) => dd.text())
     expect(totals).toEqual(['–', '–'])
   })

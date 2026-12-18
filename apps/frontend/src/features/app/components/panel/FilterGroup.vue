@@ -10,7 +10,7 @@ const bodyId = useId()
 
 <template>
   <section class="filter-group py-2 border-b">
-    <h2 class="filter-title">
+    <h2 class="text-body-small font-weight-semibold mb-0">
       <v-btn
         v-if="props.collapsible"
         variant="text"
@@ -36,11 +36,3 @@ const bodyId = useId()
     </div>
   </section>
 </template>
-
-<style scoped>
-.filter-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  margin: 0;
-}
-</style>

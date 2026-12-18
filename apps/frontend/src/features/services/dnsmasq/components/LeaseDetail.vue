@@ -54,16 +54,26 @@ const findReservation = (lease: Lease) => ({
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.ip') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel>{{ lease.ip }}</CopyableLabel>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.interface') }}
             </dt>
@@ -78,8 +88,11 @@ const findReservation = (lease: Lease) => ({
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.type') }}
             </dt>
@@ -90,8 +103,11 @@ const findReservation = (lease: Lease) => ({
                   : $t('services.dnsmasq.leases.types.dynamic')
               }}</v-status-chip>
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.mac') }}
             </dt>
@@ -111,8 +127,11 @@ const findReservation = (lease: Lease) => ({
                 >–</span
               >
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.iaid') }}
             </dt>
@@ -124,8 +143,11 @@ const findReservation = (lease: Lease) => ({
                 >–</span
               >
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.duid') }}
             </dt>
@@ -137,8 +159,11 @@ const findReservation = (lease: Lease) => ({
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.dnsmasq.leases.columns.expires') }}
             </dt>
@@ -151,8 +176,8 @@ const findReservation = (lease: Lease) => ({
               /></CopyableLabel>
               <template v-else>{{ $t('services.dnsmasq.leases.never') }}</template>
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
 
       <div class="d-flex flex-wrap ga-2">
@@ -180,15 +205,3 @@ const findReservation = (lease: Lease) => ({
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

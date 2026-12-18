@@ -7,49 +7,49 @@ defineProps<{
 </script>
 
 <template>
-  <dl
-    class="stats mb-3"
+  <v-row
+    tag="dl"
+    class="mb-3"
     :aria-busy="loading || undefined"
   >
-    <div
+    <v-col
       v-for="stat in stats"
       :key="stat.label"
-      class="border rounded pa-4"
+      tag="div"
+      cols="6"
+      sm
     >
-      <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
-      <dd
-        v-if="stat.value === undefined && loading"
-        class="text-headline-small mb-0"
-        aria-hidden="true"
+      <v-sheet
+        class="border rounded pa-4 h-100"
+        color="transparent"
       >
-        <v-skeleton-loader
-          :width="60"
-          type="text"
-        />
-      </dd>
-      <template v-else>
+        <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
         <dd
-          class="text-headline-small font-weight-semibold mb-0"
-          :class="{ reloading: loading }"
+          v-if="stat.value === undefined && loading"
+          class="text-headline-small mb-0"
+          aria-hidden="true"
         >
-          {{ stat.value ?? '–' }}
+          <v-skeleton-loader
+            :width="60"
+            type="text"
+          />
         </dd>
-        <dd
-          v-if="stat.note"
-          class="text-body-small text-medium-emphasis mb-0"
-          :class="{ reloading: loading }"
-        >
-          {{ stat.note }}
-        </dd>
-      </template>
-    </div>
-  </dl>
+        <template v-else>
+          <dd
+            class="text-headline-small font-weight-semibold mb-0"
+            :class="{ 'opacity-50': loading }"
+          >
+            {{ stat.value ?? '–' }}
+          </dd>
+          <dd
+            v-if="stat.note"
+            class="text-body-small text-medium-emphasis mb-0"
+            :class="{ 'opacity-50': loading }"
+          >
+            {{ stat.note }}
+          </dd>
+        </template>
+      </v-sheet>
+    </v-col>
+  </v-row>
 </template>
-
-<style scoped>
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1rem;
-}
-</style>

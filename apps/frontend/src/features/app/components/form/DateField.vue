@@ -39,7 +39,10 @@ const date = computed({
 </script>
 
 <template>
-  <div class="date-field">
+  <v-sheet
+    width="11rem"
+    color="transparent"
+  >
     <v-date-input
       :id="id"
       v-model="date"
@@ -53,11 +56,5 @@ const date = computed({
       prepend-icon=""
       hide-details
     />
-  </div>
+  </v-sheet>
 </template>
-
-<style scoped>
-.date-field {
-  width: 11rem;
-}
-</style>

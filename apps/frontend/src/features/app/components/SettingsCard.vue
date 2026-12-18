@@ -51,7 +51,10 @@ const describedBy = computed(
 </script>
 
 <template>
-  <fieldset
+  <v-sheet
+    tag="fieldset"
+    color="transparent"
+    max-width="40rem"
     class="settings-card mb-4"
     :disabled="isDisabled"
     :aria-labelledby="`${id}-title`"
@@ -99,18 +102,5 @@ const describedBy = computed(
         </div>
       </v-card-item>
     </v-card>
-  </fieldset>
+  </v-sheet>
 </template>
-
-<style scoped>
-.settings-card {
-  max-width: 40rem;
-}
-
-/* A fieldset draws no frame of its own: the box under the legend does. */
-fieldset {
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-</style>

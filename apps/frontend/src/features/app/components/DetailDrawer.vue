@@ -145,6 +145,7 @@ defineExpose({ close })
 </template>
 
 <style scoped>
+/* CSS kept: Vuetify has no outline utility; the heading is only a target for the focus. */
 .detail-drawer h2:focus {
   outline: none;
 }

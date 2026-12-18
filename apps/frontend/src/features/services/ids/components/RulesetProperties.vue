@@ -39,37 +39,35 @@ const changed = computed(() =>
     <p class="text-body-small text-medium-emphasis">
       {{ $t('services.intrusion_detection.rulesets.properties.description') }}
     </p>
-    <form
-      class="form-width"
-      novalidate
-      @submit.prevent="store.saveProperties.run({ ...values })"
+    <v-sheet
+      max-width="40rem"
+      color="transparent"
     >
-      <TextField
-        v-for="name in names"
-        :id="`ids-ruleset-property-${name.replace(/[^A-Za-z0-9_-]/g, '-')}`"
-        :key="name"
-        v-model="values[name]!"
-        :label="name"
-      />
-      <ActionError :action="store.saveProperties" />
-      <v-btn
-        type="submit"
-        color="primary"
-        variant="flat"
-        :disabled="!changed || store.saveProperties.busy"
+      <form
+        novalidate
+        @submit.prevent="store.saveProperties.run({ ...values })"
       >
-        <v-spinner
-          v-if="store.saveProperties.busy"
-          class="me-2"
+        <TextField
+          v-for="name in names"
+          :id="`ids-ruleset-property-${name.replace(/[^A-Za-z0-9_-]/g, '-')}`"
+          :key="name"
+          v-model="values[name]!"
+          :label="name"
         />
-        {{ $t('common.save') }}
-      </v-btn>
-    </form>
+        <ActionError :action="store.saveProperties" />
+        <v-btn
+          type="submit"
+          color="primary"
+          variant="flat"
+          :disabled="!changed || store.saveProperties.busy"
+        >
+          <v-spinner
+            v-if="store.saveProperties.busy"
+            class="me-2"
+          />
+          {{ $t('common.save') }}
+        </v-btn>
+      </form>
+    </v-sheet>
   </section>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>

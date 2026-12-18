@@ -36,9 +36,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('vpn.ipsec_psk.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.ident }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.remoteIdent }}</td>
           <td>{{ row.keyType }}</td>
           <td>{{ row.description }}</td>

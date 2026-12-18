@@ -24,7 +24,8 @@ defineSlots<{ default(props: { row: T }): unknown }>()
     <v-card
       :id="card.id"
       role="tooltip"
-      class="row-card pa-3"
+      class="pa-3"
+      max-width="24rem"
       @pointerenter="card.keep"
       @pointerleave="card.leave"
     >

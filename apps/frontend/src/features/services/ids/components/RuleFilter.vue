@@ -82,8 +82,9 @@ function update(keys: string[]) {
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
-  <div
-    class="filter"
+  <v-sheet
+    min-width="16rem"
+    color="transparent"
     @keydown.esc.stop
   >
     <v-autocomplete
@@ -107,11 +108,5 @@ function update(keys: string[]) {
         />
       </template>
     </v-autocomplete>
-  </div>
+  </v-sheet>
 </template>
-
-<style scoped>
-.filter {
-  min-width: 16rem;
-}
-</style>

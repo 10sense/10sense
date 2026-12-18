@@ -12,16 +12,26 @@ defineProps<{ rule: RuleInfo }>()
 <template>
   <section class="border rounded pa-4 mb-3">
     <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ rule.message }}</h2>
-    <dl class="facts mb-0">
-      <div>
+    <v-row
+      tag="dl"
+      dense
+      class="mb-0"
+    >
+      <v-col
+        tag="div"
+        cols="6"
+      >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.fields.sid.label') }}
         </dt>
         <dd>
           <CopyableLabel>{{ rule.sid }}</CopyableLabel>
         </dd>
-      </div>
-      <div>
+      </v-col>
+      <v-col
+        tag="div"
+        cols="6"
+      >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.fields.rev.label') }}
         </dt>
@@ -33,18 +43,20 @@ defineProps<{ rule: RuleInfo }>()
             >–</span
           >
         </dd>
-      </div>
-      <div
+      </v-col>
+      <v-col
+        tag="div"
+        cols="12"
         v-for="[name, value] in rule.metadata"
         :key="name"
-        class="wide"
       >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ name }}</dt>
-        <dd class="text-break pre-line">{{ value }}</dd>
-      </div>
-      <div
+        <dd class="text-break text-pre-line">{{ value }}</dd>
+      </v-col>
+      <v-col
+        tag="div"
+        cols="12"
         v-if="rule.references.length > 0"
-        class="wide"
       >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('services.intrusion_detection.rules.references') }}
@@ -65,23 +77,7 @@ defineProps<{ rule: RuleInfo }>()
             </li>
           </ul>
         </dd>
-      </div>
-    </dl>
+      </v-col>
+    </v-row>
   </section>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.facts .wide {
-  grid-column: 1 / -1;
-}
-
-.pre-line {
-  white-space: pre-line;
-}
-</style>

@@ -22,7 +22,8 @@ defineSlots<{
 
 <template>
   <DangerZoneSection
-    class="reset-section mt-4"
+    class="mt-4"
+    max-width="40rem"
     :title="$t('reporting.common.danger_zone')"
   >
     <ActionError :action="action" />
@@ -43,9 +44,3 @@ defineSlots<{
     </template>
   </DangerZoneSection>
 </template>
-
-<style scoped>
-.reset-section {
-  max-width: 40rem;
-}
-</style>

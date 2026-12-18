@@ -249,6 +249,7 @@ function onMain() {
 </template>
 
 <style scoped>
+/* CSS kept: the tint changes with the phase and fades over a second, which no variant or prop does. */
 /* A tint of the status colour, over the surface so the page does not show through. */
 .pending-menu {
   --tint: var(--v-theme-warning);

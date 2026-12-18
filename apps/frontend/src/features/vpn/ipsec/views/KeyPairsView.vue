@@ -36,9 +36,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('vpn.ipsec_key_pair.columns.key_fingerprint') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.keyType }}</td>
           <td>{{ row.keySize }}</td>
           <td>{{ row.keyFingerprint }}</td>

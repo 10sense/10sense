@@ -37,9 +37,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('services.kea.dhcpv4.subnets.columns.pools') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.subnet }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.description }}</td>
           <td>{{ formatList(row.pools) || '–' }}</td>
         </template>

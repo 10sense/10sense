@@ -26,7 +26,7 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
         </v-alert>
         <p
           v-if="result.notice"
-          class="text-medium-emphasis text-body-small notice"
+          class="text-medium-emphasis text-body-small text-pre-line"
         >
           {{ result.notice }}
         </p>
@@ -48,7 +48,7 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
         <th scope="col">{{ $t('tools.trace.columns.probes') }}</th>
       </template>
       <template #row="{ row }">
-        <th scope="row">{{ row.ttl }}</th>
+        <td role="rowheader">{{ row.ttl }}</td>
         <td>{{ row.AS }}</td>
         <td class="text-break">{{ row.host }}</td>
         <td class="text-mono text-break">{{ row.address }}</td>
@@ -57,9 +57,3 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
     </ListTable>
   </div>
 </template>
-
-<style scoped>
-.notice {
-  white-space: pre-line;
-}
-</style>

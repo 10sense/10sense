@@ -52,16 +52,25 @@ function save() {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           {{ ruleset.description }}
         </h2>
-        <dl class="facts">
-          <div class="wide">
+        <v-row
+          tag="dl"
+          dense
+        >
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.rulesets.fields.filename.label') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel>{{ ruleset.id }}</CopyableLabel>
             </dd>
-          </div>
-          <div class="wide">
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.rulesets.fields.documentation_url.label') }}
             </dt>
@@ -79,8 +88,11 @@ function save() {
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.rulesets.columns.updated') }}
             </dt>
@@ -94,8 +106,8 @@ function save() {
                 $t('services.intrusion_detection.rulesets.not_installed')
               }}</template>
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
         <CheckField
           id="ids-ruleset-enabled"
           v-model="enabled"
@@ -119,15 +131,3 @@ function save() {
     </template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.facts .wide {
-  grid-column: 1 / -1;
-}
-</style>

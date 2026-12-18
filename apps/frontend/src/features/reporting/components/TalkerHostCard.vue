@@ -39,54 +39,54 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
     >
       {{ $t('reporting.traffic.top_talkers.host.unresolved') }}
     </p>
-    <dl class="facts mb-3">
-      <div>
+    <v-row
+      tag="dl"
+      dense
+      class="mb-3"
+    >
+      <v-col
+        tag="div"
+        cols="4"
+      >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('reporting.traffic.top_talkers.columns.interface') }}
         </dt>
         <dd class="mb-0"><InterfaceBadge :name="host.interfaceName" /></dd>
-      </div>
-      <div>
+      </v-col>
+      <v-col
+        tag="div"
+        cols="8"
+      >
         <dt class="text-body-small font-weight-regular text-medium-emphasis">
           {{ $t('reporting.traffic.top_talkers.columns.last_seen') }}
         </dt>
         <dd class="mb-0"><RelativeTime :time="host.lastSeen" /></dd>
-      </div>
-    </dl>
-    <div class="tiles">
-      <TrafficTile
-        :label="$t('reporting.traffic.top_talkers.host.in')"
-        :icon="mdiArrowDown"
-        :rate="host.in"
-        :max="host.maxIn"
-        :total="host.totalIn"
-        :points="pointsIn"
-        :color-slot="colorSlot"
-      />
-      <TrafficTile
-        :label="$t('reporting.traffic.top_talkers.host.out')"
-        :icon="mdiArrowUp"
-        :rate="host.out"
-        :max="host.maxOut"
-        :total="host.totalOut"
-        :points="pointsOut"
-        :color-slot="colorSlot"
-      />
-    </div>
+      </v-col>
+    </v-row>
+    <!-- Equal tiles, so that nothing moves when the numbers change. -->
+    <v-row dense>
+      <v-col cols="6">
+        <TrafficTile
+          :label="$t('reporting.traffic.top_talkers.host.in')"
+          :icon="mdiArrowDown"
+          :rate="host.in"
+          :max="host.maxIn"
+          :total="host.totalIn"
+          :points="pointsIn"
+          :color-slot="colorSlot"
+        />
+      </v-col>
+      <v-col cols="6">
+        <TrafficTile
+          :label="$t('reporting.traffic.top_talkers.host.out')"
+          :icon="mdiArrowUp"
+          :rate="host.out"
+          :max="host.maxOut"
+          :total="host.totalOut"
+          :points="pointsOut"
+          :color-slot="colorSlot"
+        />
+      </v-col>
+    </v-row>
   </section>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 0.75rem 1rem;
-}
-/* Equal tiles, so that nothing moves when the numbers change. */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-</style>

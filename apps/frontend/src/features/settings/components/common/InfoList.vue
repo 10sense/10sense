@@ -6,14 +6,19 @@
  * An item with a `time` (ms) shows how long ago that was instead of its value.
  * A `faded` one may be out of date. A `null` value is still loading: a
  * placeholder, read out as loading. `columns` sets the items side by side,
- * one column each, for a few short values.
+ * one column each, for a few short values. `spacing` is the space under it, in
+ * Vuetify's steps (3 by default; 0 for the parts of one list).
  */
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 
-defineProps<{
-  items: [label: string, value: string | null, time?: number, faded?: boolean][]
-  columns?: boolean
-}>()
+withDefaults(
+  defineProps<{
+    items: [label: string, value: string | null, time?: number, faded?: boolean][]
+    columns?: boolean
+    spacing?: number
+  }>(),
+  { spacing: 3 }
+)
 defineSlots<{
   /** More items after these, as `<dt>` and `<dd>` pairs styled like them, for a value with markup. */
   default?(): unknown
@@ -21,10 +26,7 @@ defineSlots<{
 </script>
 
 <template>
-  <dl
-    class="mb-3"
-    :class="{ 'info-columns': columns }"
-  >
+  <dl :class="[`mb-${spacing}`, { 'info-columns': columns }]">
     <template
       v-for="[label, value, time, faded] in items"
       :key="label"

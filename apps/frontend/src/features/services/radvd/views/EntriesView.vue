@@ -65,9 +65,9 @@ useNetworkInterfaceColors(interfaces)
               @update:model-value="toggle.run(row.id, $event === true, row.interfaceName)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to"><InterfaceBadge :name="row.interfaceName" /></RowLink>
-          </th>
+          </td>
           <td>{{ row.mode }}</td>
           <td>{{ row.minInterval }}</td>
           <td>{{ row.maxInterval }}</td>

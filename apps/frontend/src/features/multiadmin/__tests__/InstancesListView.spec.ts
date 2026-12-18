@@ -46,7 +46,7 @@ describe('InstancesListView', () => {
   it('shows the status as a dot before the name, with no column of its own', async () => {
     const wrapper = await list()
     const rows = wrapper.findAll('tbody tr')
-    const name = rows[0]!.get('th[scope="row"]')
+    const name = rows[0]!.get('[role="rowheader"]')
     expect(name.get('.status-dot').attributes('title')).toBe('Online')
     // Said to screen readers only.
     expect(name.get('.d-sr-only').text()).toContain('Online')

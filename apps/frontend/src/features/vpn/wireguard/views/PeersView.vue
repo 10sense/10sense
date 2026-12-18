@@ -60,8 +60,8 @@ const card = useRowCard(
           <th scope="col">{{ $t('vpn.wireguard_peer.columns.tunneladdress') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -82,7 +82,7 @@ const card = useRowCard(
               />
               <span class="d-sr-only">{{ $t('vpn.record_list.key_stored_hidden') }}</span>
             </span>
-          </th>
+          </td>
           <td>{{ row.instanceNames }}</td>
           <td>
             <div
@@ -106,22 +106,35 @@ const card = useRowCard(
     >
       <p class="font-weight-semibold mb-0">{{ row.name }}</p>
       <hr class="my-2" />
-      <dl class="dl-grid">
+      <v-row
+        tag="dl"
+        dense
+        class="mb-0"
+      >
         <template
           v-for="[label, values] in details(row)"
           :key="label"
         >
-          <dt class="font-weight-regular text-medium-emphasis">{{ label }}</dt>
-          <dd class="text-break">
+          <v-col
+            tag="dt"
+            cols="5"
+            class="font-weight-regular text-medium-emphasis"
+            >{{ label }}</v-col
+          >
+          <v-col
+            tag="dd"
+            cols="7"
+            class="text-break"
+          >
             <div
               v-for="(value, i) in values.length > 0 ? values : ['–']"
               :key="i"
             >
               {{ value || '–' }}
             </div>
-          </dd>
+          </v-col>
         </template>
-      </dl>
+      </v-row>
     </RowCard>
 
     <PeerGeneratorModal />

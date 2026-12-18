@@ -274,12 +274,15 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
         </template>
         <template #row="{ row, to }">
           <!-- Installed plugins: bold, after a check mark that says so. -->
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             :class="{ 'font-weight-regular': !row.installed }"
           >
-            <span
-              class="installed-mark me-2"
+            <v-sheet
+              tag="span"
+              width="1em"
+              color="transparent"
+              class="d-inline-block me-2"
               :role="row.installed ? 'img' : undefined"
               :aria-label="
                 row.installed ? $t('settings.updates.plugins.states.installed') : undefined
@@ -291,9 +294,9 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
                 class="text-success"
                 aria-hidden="true"
               />
-            </span>
+            </v-sheet>
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td class="text-medium-emphasis">{{ row.comment }}</td>
           <td>{{ row.version }}</td>
         </template>
@@ -303,13 +306,7 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
 </template>
 
 <style scoped>
-/* Keeps the names in line whether or not a mark is in front of them. */
-.installed-mark {
-  display: inline-block;
-  width: 1em;
-}
-
-/* Only a place for the focus to go to; it is not a control. */
+/* CSS kept: Vuetify has no outline utility. Only a place for the focus to go to; it is not a control. */
 .results:focus {
   outline: none;
 }

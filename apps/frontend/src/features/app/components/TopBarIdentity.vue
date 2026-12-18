@@ -17,9 +17,12 @@ const colour = computed(
 
 <template>
   <div class="d-flex align-center ga-2 px-3">
-    <span
-      class="status-dot"
-      :class="`bg-${colour}`"
+    <v-sheet
+      tag="span"
+      class="status-dot rounded-circle"
+      :color="colour"
+      width="0.5rem"
+      height="0.5rem"
       aria-hidden="true"
     />
     <span class="text-body-small">{{ hostname }}</span>
@@ -35,11 +38,3 @@ const colour = computed(
     </span>
   </div>
 </template>
-
-<style scoped>
-.status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-}
-</style>

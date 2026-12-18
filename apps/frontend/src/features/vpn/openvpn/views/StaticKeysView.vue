@@ -34,9 +34,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('vpn.openvpn_static_key.columns.mode') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.mode }}</td>
         </template>
       </ListTable>

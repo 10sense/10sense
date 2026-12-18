@@ -54,9 +54,9 @@ onMounted(() => void list.load())
               @update:model-value="toggle.run(row.id, $event === true, row.description)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.action }}</td>
           <td>{{ row.source || $t('services.intrusion_detection.user_rules.any') }}</td>
           <td>{{ row.destination || $t('services.intrusion_detection.user_rules.any') }}</td>

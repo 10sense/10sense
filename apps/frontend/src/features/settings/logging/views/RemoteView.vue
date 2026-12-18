@@ -36,10 +36,10 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('settings.logging.remote.columns.port') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <!-- Never empty: it is the link to the drawer. -->
             <RowLink :to="to">{{ destinationLabel(row) }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.transport }}</td>
           <td>{{ row.hostname }}</td>
           <td>{{ row.port }}</td>

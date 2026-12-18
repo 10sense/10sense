@@ -43,12 +43,12 @@ onMounted(() => void store.list.load())
         <th scope="col">{{ $t('reporting.health.reports.columns.category') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th
-          scope="row"
+        <td
+          role="rowheader"
           class="font-weight-regular"
         >
           <RowLink :to="to">{{ row.id }}</RowLink>
-        </th>
+        </td>
         <td>{{ categoryName(row.category) }}</td>
       </template>
     </ListTable>

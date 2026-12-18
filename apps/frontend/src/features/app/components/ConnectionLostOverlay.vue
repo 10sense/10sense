@@ -170,6 +170,7 @@ function onHidden() {
 </template>
 
 <style scoped>
+/* CSS kept: a tint of the state's colour over the card's surface; Vuetify's tonal variant would also colour the text. */
 /* A tint of the state's colour over the card's own surface. */
 .connection-card--error {
   background: color-mix(in srgb, rgb(var(--v-theme-error)) 12%, rgb(var(--v-theme-surface)));

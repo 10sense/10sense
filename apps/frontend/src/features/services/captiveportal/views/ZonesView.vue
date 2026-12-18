@@ -54,9 +54,9 @@ useNetworkInterfaceColors(interfaces)
               @update:model-value="toggle.run(row.id, $event === true, row.description)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.zoneid }}</td>
           <td>
             <span class="d-inline-flex flex-wrap ga-1">

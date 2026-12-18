@@ -102,7 +102,7 @@ const columns = computed((): DataColumn<LogEntry>[] => [
   {
     key: 'message',
     title: t('app.log.columns.message'),
-    cellProps: { class: 'log-message text-break text-body-small' },
+    cellProps: { class: 'text-mono text-break text-body-small' },
   },
 ])
 const table = useColumns(columns)
@@ -163,9 +163,3 @@ useLoadFailure(
     </TableContainer>
   </div>
 </template>
-
-<style scoped>
-.log-message {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-</style>

@@ -43,9 +43,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('interfaces.devices.vlan.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.device }}</RowLink>
-          </th>
+          </td>
           <td class="text-break">{{ row.parent }}</td>
           <td class="text-break">{{ row.tag }}</td>
           <td class="text-break">{{ row.description }}</td>

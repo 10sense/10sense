@@ -48,13 +48,14 @@ onMounted(() => store.check())
 </script>
 
 <template>
-  <main class="login d-flex flex-column justify-center pa-4">
-    <div
-      class="border rounded pa-4 login-card w-100 mx-auto"
-      :class="{ 'login-card--loading': loading }"
+  <main class="h-screen d-flex flex-column justify-center pa-4">
+    <v-sheet
+      color="transparent"
+      max-width="24rem"
+      class="border rounded pa-4 w-100 mx-auto"
+      :class="{ 'opacity-60': loading }"
       :aria-busy="loading"
       :inert="redirecting"
-      style="max-width: 24rem"
     >
       <h1 class="text-headline-small mb-3">{{ $t('login.title') }}</h1>
 
@@ -109,26 +110,6 @@ onMounted(() => store.check())
         </v-btn>
         <LoginForm />
       </template>
-    </div>
+    </v-sheet>
   </main>
 </template>
-
-<style scoped>
-.login {
-  min-height: 100vh;
-}
-
-.login-card {
-  transition: opacity 0.2s ease-in-out;
-}
-
-.login-card--loading {
-  opacity: 0.6;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-card {
-    transition: none;
-  }
-}
-</style>

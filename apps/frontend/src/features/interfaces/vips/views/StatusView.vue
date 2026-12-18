@@ -57,7 +57,7 @@ function iconOf(row: VipStatus) {
           <th scope="col">{{ $t('interfaces.vips.status.columns.status') }}</th>
         </template>
         <template #row="{ row }">
-          <th scope="row">{{ row.interfaceName }}</th>
+          <td role="rowheader">{{ row.interfaceName }}</td>
           <td>{{ row.vhid }}</td>
           <td class="text-break">{{ row.address }}</td>
           <td>

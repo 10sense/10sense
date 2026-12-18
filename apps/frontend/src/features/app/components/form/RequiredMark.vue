@@ -10,23 +10,9 @@ defineProps<{ filled?: boolean }>()
 
 <template>
   <span
-    class="required-mark ms-1"
-    :class="{ 'required-mark-filled': filled }"
+    class="ms-1"
+    :class="filled ? 'text-medium-emphasis font-weight-regular' : 'text-error font-weight-bold'"
     aria-hidden="true"
     >*</span
   ><span class="d-sr-only">{{ $t('app.form.required') }}</span>
 </template>
-
-<style scoped>
-.required-mark {
-  color: rgb(var(--v-theme-error));
-  font-weight: 700;
-  font-size: 1.15em;
-  line-height: 1;
-}
-
-.required-mark-filled {
-  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
-  font-weight: 400;
-}
-</style>

@@ -68,7 +68,7 @@ const buttonIn = (root: ParentNode, name: string) =>
 const button = (name: string) => buttonIn(drawer(), name)
 const mainButton = (name: string) => buttonIn(document.querySelector('main')!, name)
 /** The plugin's details, under its name. */
-const details = () => drawer().querySelector('.plugin-details')
+const details = () => drawer().querySelector('p.text-pre-line')
 const cards = () =>
   [...drawer().querySelectorAll('.settings-card')].map((c) =>
     c.querySelector('h2, legend')?.textContent?.trim()
@@ -116,7 +116,7 @@ describe('plugins tab', () => {
     expect(rows(wrapper)[5]![1]).toBe('WireGuard VPN')
     // Installed: a check mark that says so, and the name in bold.
     const marked = wrapper
-      .findAll('main tbody th')
+      .findAll('main tbody [role=rowheader]')
       .map((th) => [
         th.find('[role=img]').exists() ? th.get('[role=img]').attributes('aria-label') : null,
         th.classes('font-weight-regular'),

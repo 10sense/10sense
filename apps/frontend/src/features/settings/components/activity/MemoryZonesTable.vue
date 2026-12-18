@@ -39,7 +39,7 @@ const titleId = useId()
         <th scope="col">{{ $t('settings.activity.statistics.zones.columns.failures') }}</th>
       </template>
       <template #row="{ row }">
-        <th scope="row">{{ row.name || '–' }}</th>
+        <td role="rowheader">{{ row.name || '–' }}</td>
         <td><MemoryValue :value="row.itemSize" /></td>
         <td><MemoryValue :value="row.limit" /></td>
         <td><MemoryValue :value="row.used" /></td>

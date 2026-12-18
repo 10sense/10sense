@@ -60,7 +60,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
     <ol
       v-else
       class="list-none mb-0"
-      :class="{ reloading: state === 'reloading' }"
+      :class="{ 'opacity-50': state === 'reloading' }"
     >
       <li
         v-for="({ label, value, note }, i) in bars"
@@ -81,10 +81,11 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
 </template>
 
 <style scoped>
+/* CSS kept: a bar drawn by size; there is no Vuetify component for it. */
 .bar {
   height: 8px;
   min-width: 2px;
   border-radius: 0 4px 4px 0;
-  background: var(--data-1);
+  background: rgb(var(--v-theme-data-1));
 }
 </style>

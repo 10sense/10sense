@@ -53,16 +53,26 @@ const facts = computed((): [string, string][] => {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ query.domain }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div>
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.unbound.details.columns.client') }}
             </dt>
             <dd class="mb-0 text-break">
               <CopyableLabel>{{ query.client }}</CopyableLabel>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('reporting.unbound.details.columns.time') }}
             </dt>
@@ -72,8 +82,10 @@ const facts = computed((): [string, string][] => {
                 ><RelativeTime :time="query.time"
               /></CopyableLabel>
             </dd>
-          </div>
-          <div
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
             v-for="[label, value] in facts"
             :key="label"
           >
@@ -84,8 +96,8 @@ const facts = computed((): [string, string][] => {
             >
               {{ value || '–' }}
             </dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
       <QueryQuickAction :query="query" />
     </template>
@@ -97,11 +109,3 @@ const facts = computed((): [string, string][] => {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-</style>

@@ -124,7 +124,7 @@ describe('Updates / Status / update drawer', () => {
       ['Current version', 'col'],
       ['New version', 'col'],
     ])
-    expect(drawer().querySelector('tbody th')?.getAttribute('scope')).toBe('row')
+    expect(drawer().querySelector('tbody [role=rowheader]')?.getAttribute('role')).toBe('rowheader')
   })
 
   it('closes every group at first, and opens one from its heading', async () => {
@@ -147,13 +147,13 @@ describe('Updates / Status / update drawer', () => {
     vi.mocked(postJson).mockResolvedValue({ details: 'Command line tool and library' })
     await open()
     expect(postJson).not.toHaveBeenCalled()
-    const name = [...drawer().querySelectorAll<HTMLButtonElement>('tbody th button')].find(
-      (b) => b.textContent?.trim() === 'curl'
-    )!
+    const name = [
+      ...drawer().querySelectorAll<HTMLButtonElement>('tbody [role=rowheader] button'),
+    ].find((b) => b.textContent?.trim() === 'curl')!
     name.focus()
     await flushPromises()
     await vi.waitFor(() =>
-      expect(document.querySelector('.package-details')?.textContent).toContain(
+      expect(document.querySelector('.v-card-text .overflow-y-auto')?.textContent).toContain(
         'Command line tool and library'
       )
     )

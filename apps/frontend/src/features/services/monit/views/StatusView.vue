@@ -81,10 +81,10 @@ usePolling(() => (starting.value ? report.load() : Promise.resolve()), 10_000)
           <th scope="col">{{ $t('services.monit.status.columns.monitoring') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <StatusDot :status="monitStatus(row)" />
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.type }}</td>
           <td>{{ row.monitoring }}</td>
         </template>

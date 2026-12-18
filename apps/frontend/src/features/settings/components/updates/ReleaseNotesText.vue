@@ -16,7 +16,7 @@ useLoadFailure(
 </script>
 
 <template>
-  <div class="release-notes">
+  <div class="release-notes text-break">
     <!-- A failure to load is a toast. -->
     <template v-if="held?.error" />
     <p
@@ -44,9 +44,7 @@ useLoadFailure(
 </template>
 
 <style scoped>
-.release-notes {
-  overflow-wrap: anywhere;
-}
+/* CSS kept: the list is in sanitized HTML from the store (`v-html`), so it cannot take a class. */
 .release-notes :deep(ul) {
   padding-left: 1.25rem;
 }

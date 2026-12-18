@@ -9,14 +9,14 @@ defineProps<{ view: MockView; row: string[]; column: number; to?: RouteLocationR
 </script>
 
 <template>
-  <th
+  <td
     v-if="column === 0"
-    scope="row"
+    role="rowheader"
   >
     <StatusDot
       v-if="view.rowStatus"
       :status="view.rowStatus(row)"
     /><RowLink :to="to">{{ row[0] }}</RowLink>
-  </th>
+  </td>
   <td v-else>{{ row[column] ?? '' }}</td>
 </template>

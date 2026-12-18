@@ -43,10 +43,22 @@ const carp = computed(() => store.carp)
         class="mb-3"
       />
       <!-- Read only: a value shown, not a field. -->
-      <dl class="dl-grid">
-        <dt>{{ $t('interfaces.vips.status.carp.demotion') }}</dt>
-        <dd>{{ carp.demotion }}</dd>
-      </dl>
+      <v-row
+        tag="dl"
+        dense
+        class="mb-0"
+      >
+        <v-col
+          tag="dt"
+          cols="5"
+          >{{ $t('interfaces.vips.status.carp.demotion') }}</v-col
+        >
+        <v-col
+          tag="dd"
+          cols="7"
+          >{{ carp.demotion }}</v-col
+        >
+      </v-row>
     </v-form>
   </section>
 </template>

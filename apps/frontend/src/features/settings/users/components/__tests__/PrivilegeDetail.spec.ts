@@ -147,7 +147,9 @@ describe('privileges tab', () => {
     const wrapper = await open(LIST)
     const input = wrapper.get('input[type=search]')
     await input.setValue('dash')
-    expect(wrapper.findAll('main tbody th').map((th) => th.text())).toEqual(['Dashboard'])
+    expect(wrapper.findAll('main tbody [role=rowheader]').map((th) => th.text())).toEqual([
+      'Dashboard',
+    ])
     await input.setValue('nothing like it')
     expect(wrapper.get('main').text()).toContain('No privileges match the search.')
   })
@@ -306,7 +308,7 @@ describe('privilege drawer', () => {
     expect(
       wrapper
         .findAll('main tbody tr')[0]!
-        .findAll('td')
+        .findAll('td:not([role=rowheader])')
         .map((td) => td.text())
     ).toEqual(['0', '1'])
   })

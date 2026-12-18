@@ -36,8 +36,8 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('vpn.openvpn_override.columns.tunnel_network') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -45,7 +45,7 @@ onMounted(() => void list.load())
               :to="to"
               >{{ row.commonName }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.description }}</td>
           <td>{{ row.tunnelNetwork }}</td>
         </template>

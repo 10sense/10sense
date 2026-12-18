@@ -60,10 +60,10 @@ useNetworkInterfaceColors(interfaces)
               @update:model-value="toggle.run(row.id, $event === true, row.interfaceName)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <StatusDot :status="relayStatus(row.state)" />
             <RowLink :to="to"><InterfaceBadge :name="row.interfaceName" /></RowLink>
-          </th>
+          </td>
           <td>{{ row.destination }}</td>
           <td>{{ row.agentInfo ? $t('common.yes') : $t('common.no') }}</td>
         </template>

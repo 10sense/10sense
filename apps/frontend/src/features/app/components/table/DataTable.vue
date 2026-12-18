@@ -138,9 +138,8 @@ const rowAttrsOf = (item: T) =>
     {
       class: [
         {
-          clickable: clickable(item),
-          'row-current': current(item),
-          'is-faded': props.rowEnabled?.(item) === false,
+          'cursor-pointer': clickable(item),
+          'text-medium-emphasis': props.rowEnabled?.(item) === false,
         },
         props.rowClass?.(item),
       ],
@@ -273,9 +272,9 @@ const cellSlots = (slots: Record<string, unknown>) =>
               />
             </td>
             <template v-else-if="header(column.key)">
-              <th
+              <td
                 v-if="header(column.key)!.rowHeader"
-                scope="row"
+                role="rowheader"
                 v-bind="headOf(group) ? cellPropsOf(headOf(group)!, header(column.key)!) : {}"
               >
                 <slot
@@ -290,7 +289,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
                   valueOf(headOf(group)!, header(column.key)!)
                 }}</template>
                 <template v-else>{{ group.value }}</template>
-              </th>
+              </td>
               <td
                 v-else
                 v-bind="headOf(group) ? cellPropsOf(headOf(group)!, header(column.key)!) : {}"

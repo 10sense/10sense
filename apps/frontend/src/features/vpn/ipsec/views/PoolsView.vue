@@ -36,8 +36,8 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('vpn.ipsec_pool.columns.dns') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th
-            scope="row"
+          <td
+            role="rowheader"
             class="text-no-wrap"
           >
             <RowLink
@@ -45,7 +45,7 @@ onMounted(() => void list.load())
               :to="to"
               >{{ row.name }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.addrs }}</td>
           <td>{{ row.dns }}</td>
         </template>

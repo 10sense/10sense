@@ -58,9 +58,9 @@ const rows = computed(() =>
           <th scope="col">{{ $t('services.dnsmasq.tags.columns.tag') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.tag }}</RowLink>
-          </th>
+          </td>
         </template>
         <template #empty>
           <EmptyState :text="$t('services.common.no_matches')" />

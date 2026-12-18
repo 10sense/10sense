@@ -57,13 +57,13 @@ onMounted(async () => {
           <th scope="col">{{ $t('services.unbound.blocklists.columns.source_nets') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink
               :enabled="row.enabled"
               :to="to"
               >{{ row.description || $t('services.unbound.blocklists.untitled') }}</RowLink
             >
-          </th>
+          </td>
           <td>{{ row.types || '–' }}</td>
           <td>
             {{

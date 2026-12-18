@@ -83,8 +83,8 @@ onMounted(() => void store.policies.load())
             v-for="policy in policies"
             :key="policy.id"
           >
-            <th
-              scope="row"
+            <td
+              role="rowheader"
               class="font-weight-regular"
             >
               {{
@@ -92,7 +92,7 @@ onMounted(() => void store.policies.load())
                   ? $t('reporting.unbound.quick_action.matched', { policy: policy.name })
                   : policy.name
               }}
-            </th>
+            </td>
             <td>{{ policy.sourceNets.length ? formatList(policy.sourceNets) : '–' }}</td>
           </tr>
         </tbody>

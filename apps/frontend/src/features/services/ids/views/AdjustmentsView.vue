@@ -51,9 +51,9 @@ const tooMany = computed(() => list.rows.length > 100)
               @update:model-value="toggle.run(row.id, $event === true, row.sid)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.sid }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.action }}</td>
           <td>
             <template v-if="row.message">{{ row.message }}</template>

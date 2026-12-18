@@ -50,9 +50,9 @@ onBeforeUnmount(() => store.counts.cancel())
           <th scope="col">{{ $t('settings.certificates.revocation.columns.revoked') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>
             <RevokedCount
               :name="row.name"

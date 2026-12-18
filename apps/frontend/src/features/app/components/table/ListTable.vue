@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 import type { RouteLocationRaw } from 'vue-router'
 import { useRouter } from 'vue-router'
+import { useDefaults } from 'vuetify'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
@@ -38,7 +39,7 @@ defineSlots<{
   /** The `<th scope="col">` cells. */
   header(): unknown
   /**
-   * One row's cells: a `<th scope="row">` and `<td>`s. `to` is the row's
+   * One row's cells: a `<td role="rowheader">` and `<td>`s (not a `<th>`: Vuetify's row hover only styles `<td>`). `to` is the row's
    * detail location, if it has one, for its `RowLink`.
    */
   row(props: { row: T; to: RouteLocationRaw | undefined }): unknown
@@ -53,6 +54,9 @@ const state = useLoadState(
   () => props.loading,
   () => props.rows.length > 0
 )
+
+// Applies the `ListTable` entry of the Vuetify defaults (`VTable: { hover: true }`).
+useDefaults()
 
 const router = useRouter()
 const currentId = useCurrentId()
@@ -112,7 +116,7 @@ function handleClick(row: T, event: Event) {
       </tbody>
       <tbody
         v-else
-        :class="{ reloading: state === 'reloading' }"
+        :class="{ 'opacity-50': state === 'reloading' }"
       >
         <tr
           v-for="row in rows"
@@ -120,9 +124,8 @@ function handleClick(row: T, event: Event) {
           v-bind="rowAttrs?.(row)"
           :class="[
             {
-              clickable: clickable(row),
-              'row-current': current(row),
-              'is-faded': rowEnabled?.(row) === false,
+              'cursor-pointer': clickable(row),
+              'text-medium-emphasis': rowEnabled?.(row) === false,
             },
             rowClass?.(row),
           ]"

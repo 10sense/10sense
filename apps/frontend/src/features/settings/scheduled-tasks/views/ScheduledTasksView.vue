@@ -34,9 +34,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('settings.scheduled_tasks.columns.description') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.command }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.minutes }}</td>
           <td>{{ row.hours }}</td>
           <td>{{ row.description || '–' }}</td>

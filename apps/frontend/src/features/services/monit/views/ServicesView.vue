@@ -48,9 +48,9 @@ onMounted(() => void list.load())
               @update:model-value="toggle.run(row.id, $event === true, row.name)"
             />
           </td>
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.type }}</td>
           <td>{{ row.tests.join(', ') || '–' }}</td>
           <td>{{ row.description }}</td>

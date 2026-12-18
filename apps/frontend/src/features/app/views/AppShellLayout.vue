@@ -59,7 +59,7 @@ const sectionToggleLabel = computed(() =>
 <template>
   <ReconfigureOrchestrator>
     <a
-      class="skip-link bg-primary rounded px-4 py-2"
+      class="skip-link d-sr-only-focusable position-fixed top-0 left-0 ma-2 bg-primary rounded px-4 py-2"
       href="#main-content"
       >{{ $t('app.skip_to_content') }}</a
     >
@@ -121,6 +121,7 @@ const sectionToggleLabel = computed(() =>
 </template>
 
 <style scoped>
+/* CSS kept: Vuetify has no outline utility (`.shell-main:focus`); `.shell-content` overrides v-main's own padding. */
 .shell-main:focus {
   outline: none;
 }

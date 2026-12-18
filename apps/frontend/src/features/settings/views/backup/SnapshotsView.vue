@@ -51,9 +51,9 @@ const notice = computed(() =>
         <th scope="col">{{ $t('settings.backup.snapshots.columns.created') }}</th>
       </template>
       <template #row="{ row, to }">
-        <th scope="row">
+        <td role="rowheader">
           <RowLink :to="to">{{ row.name }}</RowLink>
-        </th>
+        </td>
         <td>{{ render(row.active) }}</td>
         <td>{{ row.size }}</td>
         <td>{{ $t('settings.backup.snapshots.created_at', { time: row.created }) }}</td>

@@ -38,9 +38,9 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('settings.logging.statistics.columns.dropped') }}</th>
         </template>
         <template #row="{ row, to }">
-          <th scope="row">
+          <td role="rowheader">
             <RowLink :to="to">{{ row.source }}</RowLink>
-          </th>
+          </td>
           <td>{{ row.type }}</td>
           <td><CounterValue :value="row.processed" /></td>
           <td><CounterValue :value="row.dropped" /></td>

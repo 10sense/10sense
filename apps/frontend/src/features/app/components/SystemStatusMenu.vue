@@ -43,10 +43,13 @@ const level = computed(() => {
           :icon="mdiClipboardList"
           aria-hidden="true"
         />
-        <span
+        <v-sheet
           v-if="level"
-          class="level-badge"
-          :class="`bg-${STATUS_LEVELS[level].color}`"
+          tag="span"
+          :color="STATUS_LEVELS[level].color"
+          width="0.5rem"
+          height="0.5rem"
+          class="position-absolute top-0 right-0 ma-1 rounded-circle"
           data-testid="status-level"
           aria-hidden="true"
         />
@@ -62,7 +65,9 @@ const level = computed(() => {
     <v-card
       role="dialog"
       :aria-labelledby="titleId"
-      class="system-status-menu"
+      width="24rem"
+      max-height="70vh"
+      class="overflow-y-auto"
     >
       <v-card-title
         :id="titleId"
@@ -75,19 +80,3 @@ const level = computed(() => {
     </v-card>
   </v-menu>
 </template>
-
-<style scoped>
-.system-status-menu {
-  width: 24rem;
-  max-height: 70vh;
-  overflow-y: auto;
-}
-.level-badge {
-  position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-}
-</style>

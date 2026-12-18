@@ -98,8 +98,15 @@ useLoadFailure(
     <template v-if="alert && !alerts.detail.error">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>
-        <dl class="facts mb-0">
-          <div>
+        <v-row
+          tag="dl"
+          dense
+          class="mb-0"
+        >
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.timestamp') }}
             </dt>
@@ -115,8 +122,11 @@ useLoadFailure(
                 >–</span
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.action') }}
             </dt>
@@ -126,22 +136,31 @@ useLoadFailure(
                 >{{ actionLabel(alert.action) }}</v-status-chip
               >
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.alert_sid') }}
             </dt>
             <dd class="mb-0">
               <CopyableLabel>{{ alert.sid }}</CopyableLabel>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.proto') }}
             </dt>
             <dd class="mb-0">{{ alert.protocol || '–' }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.src_ip') }}
             </dt>
@@ -149,14 +168,20 @@ useLoadFailure(
               <CopyableLabel v-if="alert.source">{{ alert.source }}</CopyableLabel>
               <template v-else>–</template>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.src_port') }}
             </dt>
             <dd class="mb-0">{{ alert.sourcePort || '–' }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.dest_ip') }}
             </dt>
@@ -164,28 +189,35 @@ useLoadFailure(
               <CopyableLabel v-if="alert.destination">{{ alert.destination }}</CopyableLabel>
               <template v-else>–</template>
             </dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.dest_port') }}
             </dt>
             <dd class="mb-0">{{ alert.destinationPort || '–' }}</dd>
-          </div>
-          <div>
+          </v-col>
+          <v-col
+            tag="div"
+            cols="6"
+          >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">
               {{ $t('services.intrusion_detection.alerts.fields.in_iface') }}
             </dt>
             <dd class="mb-0">{{ interfaceName || '–' }}</dd>
-          </div>
-          <div
+          </v-col>
+          <v-col
+            tag="div"
+            cols="12"
             v-for="[label, value] in protocolFacts"
             :key="label"
-            class="wide"
           >
             <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
             <dd class="mb-0 text-break">{{ value }}</dd>
-          </div>
-        </dl>
+          </v-col>
+        </v-row>
       </section>
 
       <section
@@ -236,15 +268,3 @@ useLoadFailure(
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.facts .wide {
-  grid-column: 1 / -1;
-}
-</style>

@@ -72,7 +72,7 @@ const ownText = (e: Element) => {
   copy.querySelectorAll('[role="tooltip"]').forEach((t) => t.remove())
   return copy.textContent?.trim()
 }
-const lockState = () => drawer().querySelector('.lock-state')?.getAttribute('aria-label')
+const lockState = () => drawer().querySelector('.cursor-help')?.getAttribute('aria-label')
 /** Opens the license section, closed at first, and waits for the license. */
 async function openLicense() {
   button('License details')!.click()
@@ -128,7 +128,7 @@ describe('packages tab', () => {
         ([name]) => name!.element.querySelector('[role=img]')?.getAttribute('aria-label') ?? null
       )
     ).toEqual(['Locked', null, null, null])
-    expect(wrapper.get('main tbody th').attributes('scope')).toBe('row')
+    expect(wrapper.get('main tbody [role=rowheader]').attributes('role')).toBe('rowheader')
     expect(wrapper.findAll('main tbody a')[3]!.attributes('href')).toBe(`${LIST}/edit/libc%2B%2B`)
   })
 
@@ -153,7 +153,7 @@ describe('packages tab', () => {
     const input = wrapper.get('main input[type=search]')
     expect(input.attributes('placeholder')).toBe('Search')
     await input.setValue('transfer')
-    expect(wrapper.findAll('main tbody th').map((th) => th.text())).toEqual(['curl'])
+    expect(wrapper.findAll('main tbody [role=rowheader]').map((th) => th.text())).toEqual(['curl'])
     // Not installed: not listed even if it matches.
     await input.setValue('openssl')
     expect(wrapper.get('main').text()).toContain('No packages match the search.')
