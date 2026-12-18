@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import EmptyListCard from '../EmptyListCard.vue'
+
 /**
  * The frame of a list: a row at the right with the list's own actions and its
  * Add button, then its controls (`TableToolbar`), its table (`ListTable` or
@@ -44,12 +46,26 @@ defineSlots<{
       type="text"
       max-width="40%"
     />
-    <v-list-empty v-else-if="empty">
+    <v-list-empty
+      v-else-if="empty"
+      text-width="100%"
+      class="align-stretch"
+    >
       <template #text>
-        <slot name="empty" />
+        <EmptyListCard>
+          <div class="text-medium-emphasis">
+            <slot name="empty" />
+          </div>
+          <div
+            v-if="$slots.add"
+            class="mt-5"
+          >
+            <slot name="add" />
+          </div>
+        </EmptyListCard>
       </template>
       <template
-        v-if="$slots.add"
+        v-if="$slots.add && !empty"
         #actions
       >
         <slot name="add" />

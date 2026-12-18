@@ -64,7 +64,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VSpinner: VProgressCircular,
   },
   defaults: {
-    global: { density: 'compact' },
+    global: { density: 'compact', ripple: false },
     // First: the entries below add to these, not the other way round.
     ...fields,
     // Buttons keep Vuetify's own size; the top bar and the side panels keep theirs compact.
