@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../paths'
 import { useUnboundServiceStore } from '../stores/service'
 
@@ -13,14 +12,13 @@ onMounted(() => void status.load())
 </script>
 
 <template>
-  <Notice
+  <v-service-gate
     v-if="status.data === 'disabled'"
-    variant="warning"
     class="mb-4"
   >
     {{ $t('services.unbound.gate.disabled') }}
     <router-link :to="servicesPaths.unboundSettings">{{
       $t('services.unbound.gate.settings')
     }}</router-link>
-  </Notice>
+  </v-service-gate>
 </template>

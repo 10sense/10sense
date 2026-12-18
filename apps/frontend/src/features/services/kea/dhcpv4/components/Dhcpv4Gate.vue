@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import Notice from '@/features/app/components/Notice.vue'
 import { servicesPaths } from '../../../paths'
 import { useKeaDhcpv4SettingsStore } from '../stores/settings'
 
@@ -18,19 +17,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <Notice
-    v-if="settings.enabled === false"
-    variant="warning"
-  >
+  <v-service-gate v-if="settings.enabled === false">
     {{ $t('services.kea.dhcpv4.gate.disabled') }}
     <router-link :to="servicesPaths.keaDhcpv4Settings">{{
       $t('services.kea.dhcpv4.gate.settings')
     }}</router-link>
-  </Notice>
-  <Notice
-    v-if="records && settings.manual"
-    variant="warning"
-  >
+  </v-service-gate>
+  <v-service-gate v-if="records && settings.manual">
     {{ $t('services.kea.dhcpv4.gate.manual') }}
-  </Notice>
+  </v-service-gate>
 </template>
