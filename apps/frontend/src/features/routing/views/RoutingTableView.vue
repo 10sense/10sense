@@ -102,6 +102,7 @@ const routeName = (r: RoutingTableEntry) =>
             <v-switch
               id="table-resolve"
               v-model="resolve"
+              hide-details
               aria-describedby="table-resolve-help"
               :label="$t('routing.table.filter.resolve.label')"
             />
