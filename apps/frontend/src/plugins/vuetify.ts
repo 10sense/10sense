@@ -1,5 +1,5 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
-import { VAlert, VBtn, VChip, VEmptyState, VProgressCircular } from 'vuetify/components'
+import { VAlert, VBtn, VChip, VEmptyState, VProgressCircular, VTooltip } from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { createI18nextAdapter } from './vuetifyLocale'
 
@@ -77,6 +77,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VStatusChip: VChip,
     VServiceGate: VAlert,
     VSpinner: VProgressCircular,
+    VHelpHint: VTooltip,
   },
   defaults: {
     global: { density: 'compact', ripple: false },
@@ -140,6 +141,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Flush with the page's left edge, as the title and tables are.
     VListEmpty: { justify: 'start', size: 40, class: 'px-0' },
     VNoMatches: { justify: 'start', size: 32, class: 'px-0' },
+    VTooltip: { locationStrategy: 'connected' },
+    HelpHint: { locationStrategy: 'connected' },
   },
 })
 
