@@ -9,10 +9,14 @@ import { mdiContentCopy } from '@mdi/js'
  * Text that is copied to the clipboard when it is clicked or touched. A
  * clipboard icon shows on hover, and a "Copied" badge in its place afterwards.
  * What is copied is `content`, or else the text of the slot.
+ *
+ * With `block` it takes the width of its container, for a slot that fills it
+ * (`MiddleTruncate`): the icon and badge then stay inside.
  */
 const props = defineProps<{
   /** What to copy, when it is not the text shown (e.g. a timestamp shown as "5 minutes ago"). */
   content?: string
+  block?: boolean
 }>()
 defineSlots<{ default(): unknown }>()
 
@@ -37,10 +41,15 @@ async function copy() {
   <button
     type="button"
     class="copyable"
+    :class="{ block }"
     :title="$t('app.clipboard.copy')"
     @click="copy"
   >
-    <span ref="text"><slot /></span>
+    <span
+      ref="text"
+      class="text"
+      ><slot
+    /></span>
     <!--
       The icon hangs after the text, out of the flow, so it never makes the text
       wrap; the badge stands over it.
@@ -112,6 +121,25 @@ async function copy() {
 }
 .copyable .icon.hidden {
   opacity: 0;
+}
+.block {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.block .text {
+  flex: 1;
+  min-width: 0;
+}
+.block .slot {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+}
+.block .copied-badge {
+  left: auto;
+  right: 0;
 }
 /* Nothing hovers on a touch screen. */
 @media (hover: none) {

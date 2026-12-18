@@ -8946,13 +8946,13 @@
       "users": {
         "add": "Add user",
         "api_keys": {
-          "copy": "Copy",
           "copy_key": "Copy key",
           "copy_secret": "Copy secret",
           "create": "Create API key",
           "created": "A new API key was created. Copy the secret now: it is not shown again.",
           "description": "The secret is shown once, right after the key is created.",
           "download": "Download",
+          "empty": "No API keys.",
           "errors": {
             "create": "Could not create an API key.",
             "load": "Could not load the API keys.",
@@ -8966,12 +8966,13 @@
               "label": "Secret"
             }
           },
+          "new_title": "New API key",
           "notify": {
             "abandoned": "An API key was created for user \"{username}\", but its secret was not shown. You can remove the key on the API tab of that user.",
             "removed": "API key removed."
           },
           "remove": {
-            "button": "Remove API key",
+            "label": "Remove API key {key}",
             "message": "Scripts and tools that use it can no longer reach the firewall. This cannot be undone.",
             "title": "Remove this API key?"
           },

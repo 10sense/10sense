@@ -23,7 +23,6 @@ const warning = 'A new API key was created. Copy the secret now: it is not shown
 const bobKey = { username: 'bob', key: 'BOBKEY', id: btoa('BOBKEY') }
 const aliceKey = { username: 'alice', key: 'ALICEKEY', id: btoa('ALICEKEY') }
 const otherAliceKey = { username: 'alice', key: 'ALICEKEY2', id: btoa('ALICEKEY2') }
-const newKey = { username: 'alice', key: created.key, id: btoa(created.key) }
 
 /** The keys on the firewall. */
 let rows: object[]
@@ -69,6 +68,10 @@ async function open() {
 const buttons = (label: string) =>
   [...document.querySelectorAll('button')].filter((b) => b.textContent?.trim() === label)
 const button = (label: string) => buttons(label)[0]
+const removeButtons = () => [
+  ...document.querySelectorAll<HTMLButtonElement>('button[aria-label^="Remove API key "]'),
+]
+const listed = () => [...document.querySelectorAll('.v-list-item')].map((i) => i.textContent)
 async function click(element: HTMLElement | undefined) {
   element!.click()
   await flushPromises()
@@ -82,7 +85,8 @@ async function create() {
   button('Create API key')!.focus()
   await click(button('Create API key'))
 }
-const isSecretShown = () => input('Secret') !== null
+// The fields of a closed dialog stay, empty, while it fades out.
+const isSecretShown = () => !!input('Secret')?.value
 const state = () => JSON.stringify(pinia.state.value)
 
 /** One toast, about a key whose secret was not shown. */
@@ -98,20 +102,23 @@ function expectAbandoned() {
 describe('UserApiKeys', () => {
   it('shows the keys of the user only', async () => {
     await open()
-    const card = document.querySelector('.settings-card')!
-    expect(card.querySelector('h2')?.textContent?.trim()).toBe('API keys')
-    expect(card.textContent).toContain('The secret is shown once, right after the key is created.')
-    expect(card.textContent).toContain('ALICEKEY')
-    expect(card.textContent).not.toContain('BOBKEY')
-    expect(buttons('Remove API key')).toHaveLength(1)
+    const list = document.querySelector('.v-list')!
+    const label = document.getElementById(list.getAttribute('aria-labelledby')!)
+    expect(label?.textContent?.trim()).toBe('API keys')
+    expect(listed()).toEqual([expect.stringContaining('ALICEKEY')])
+    expect(removeButtons().map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Remove API key ALICEKEY',
+    ])
+    expect(document.body.textContent).not.toContain('No API keys.')
     expect(button('Create API key')).toBeDefined()
     expect(isSecretShown()).toBe(false)
   })
 
-  it('offers no removal without a key', async () => {
+  it('says that there is no key', async () => {
     rows = [bobKey]
     await open()
-    expect(button('Remove API key')).toBeUndefined()
+    expect(document.body.textContent).toContain('No API keys.')
+    expect(removeButtons()).toHaveLength(0)
     expect(button('Create API key')).toBeDefined()
   })
 
@@ -145,33 +152,35 @@ describe('UserApiKeys', () => {
         expect(input(label)!.readOnly).toBe(true)
         expect(input(label)!.autocomplete).toBe('off')
       }
-      expect(button('Create API key')).toBeUndefined()
       expect(state()).not.toContain(created.secret)
       expect(JSON.stringify(emit.mock.calls)).not.toContain(created.secret)
       expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain(created.secret)
     })
 
-    it('moves the focus from the button to what it says', async () => {
+    it('shows them in a dialog that only Done closes', async () => {
       await open()
       await create()
-      const focused = document.activeElement!
-      const label = document.getElementById(focused.getAttribute('aria-labelledby')!)
-      expect(label?.textContent?.trim()).toBe(warning)
+      const dialog = document.querySelector('[role=dialog]')!
+      const description = document.getElementById(dialog.getAttribute('aria-describedby')!)
+      expect(description?.textContent?.trim()).toBe(warning)
+      expect(dialog.querySelector('button[aria-label="Close"]')).toBeNull()
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+      )
+      await click(document.querySelector<HTMLElement>('.v-overlay__scrim')!)
+      expect(isSecretShown()).toBe(true)
+      await click(button('Done'))
+      await vi.waitFor(() => expect(isSecretShown()).toBe(false))
+      expect(document.body.innerHTML).not.toContain(created.secret)
+      await vi.waitFor(() => expect(document.activeElement).toBe(button('Create API key')))
     })
 
     it('never saves the user', async () => {
       await open()
       await create()
-      for (const label of ['Key', 'Secret']) {
-        // jsdom has no implicit submission: that Enter is prevented is what counts.
-        const enter = new KeyboardEvent('keydown', {
-          key: 'Enter',
-          bubbles: true,
-          cancelable: true,
-        })
-        expect(input(label)!.dispatchEvent(enter)).toBe(false)
-      }
-      for (const b of document.querySelectorAll('.settings-card button')) {
+      // The dialog is outside the form.
+      expect(input('Secret')!.closest('form')).toBeNull()
+      for (const b of document.querySelectorAll('button:not(form > button)')) {
         expect((b as HTMLButtonElement).type).toBe('button')
         await click(b as HTMLElement)
       }
@@ -237,8 +246,8 @@ describe('UserApiKeys', () => {
       Object.assign(props, { uuid: 'u2', username: 'bob' })
       await flushPromises()
       expect(isSecretShown()).toBe(false)
-      expect(document.body.textContent).toContain('BOBKEY')
-      expect(document.body.textContent).not.toContain('ALICEKEY')
+      // The keys of the last user fade out.
+      await vi.waitFor(() => expect(listed()).toEqual([expect.stringContaining('BOBKEY')]))
       Object.assign(props, { uuid: 'u1', username: 'alice' })
       await flushPromises()
       expect(isSecretShown()).toBe(false)
@@ -275,7 +284,7 @@ describe('UserApiKeys', () => {
   describe('removal', { timeout: 15_000 }, () => {
     /** Opens the confirmation of the `index`th key. */
     async function ask(index = 0) {
-      const trigger = buttons('Remove API key')[index]!
+      const trigger = removeButtons()[index]!
       trigger.click()
       await vi.waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('true'), {
         timeout: 4000,
@@ -299,18 +308,17 @@ describe('UserApiKeys', () => {
         {},
         { id: otherAliceKey.id }
       )
-      expect(document.body.textContent).toContain('ALICEKEY')
-      expect(document.body.textContent).not.toContain('ALICEKEY2')
+      await vi.waitFor(() => expect(listed()).toEqual([expect.not.stringContaining('ALICEKEY2')]))
     })
 
-    it('keeps the focus in the card when the button goes', async () => {
+    it('moves the focus on when the button goes', async () => {
       vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
       await open()
       await ask()
       rows = []
       await click(button('Proceed'))
-      expect(button('Remove API key')).toBeUndefined()
-      expect(document.querySelector('.settings-card')!.contains(document.activeElement)).toBe(true)
+      await vi.waitFor(() => expect(removeButtons()).toHaveLength(0))
+      await vi.waitFor(() => expect(document.activeElement).toBe(button('Create API key')))
     })
 
     it('removes nothing when cancelled', async () => {
@@ -327,7 +335,7 @@ describe('UserApiKeys', () => {
       rows = [otherAliceKey, aliceKey]
       await useApiKeysStore(pinia).list.load()
       await flushPromises()
-      expect(buttons('Remove API key')).toHaveLength(2)
+      expect(removeButtons()).toHaveLength(2)
       await click(button('Proceed'))
       expect(postJson).toHaveBeenCalledExactlyOnceWith(
         '/auth/user/del_api_key/{id}',
@@ -352,34 +360,9 @@ describe('UserApiKeys', () => {
       await open()
       await ask()
       await click(button('Proceed'))
-      expect(document.querySelector('.settings-card')!.textContent).toContain(
-        'Could not remove the API key.'
-      )
+      const alerts = [...document.querySelectorAll('[role=alert]')].map((a) => a.textContent)
+      expect(alerts.join()).toContain('Could not remove the API key.')
       expect(document.body.textContent).toContain('ALICEKEY')
-    })
-
-    it('takes the secret of a key along', async () => {
-      await open()
-      rows = [aliceKey, newKey]
-      await create()
-      expect(isSecretShown()).toBe(true)
-      vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
-      await ask(1)
-      rows = [aliceKey]
-      await click(button('Proceed'))
-      expect(isSecretShown()).toBe(false)
-      expect(button('Create API key')).toBeDefined()
-    })
-
-    it('leaves the secret of another key', async () => {
-      await open()
-      rows = [aliceKey, newKey]
-      await create()
-      vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
-      await ask(0)
-      rows = [newKey]
-      await click(button('Proceed'))
-      expect(input('Secret')!.value).toBe(created.secret)
     })
   })
 })
