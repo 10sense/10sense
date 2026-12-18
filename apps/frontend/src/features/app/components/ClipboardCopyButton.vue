@@ -21,7 +21,7 @@ const { result, copies, copy } = useCopy()
 </script>
 
 <template>
-  <span class="copy-to-clipboard position-relative d-inline-flex">
+  <span class="clipboard-copy-button position-relative d-inline-flex">
     <v-btn
       :icon="mdiContentCopy"
       variant="text"
@@ -44,7 +44,7 @@ const { result, copies, copy } = useCopy()
 
 <style scoped>
 /* Ends with the button, as it may be at the edge of a field. */
-.copy-to-clipboard .copied-badge {
+.clipboard-copy-button .copied-badge {
   left: auto;
   right: 0;
 }

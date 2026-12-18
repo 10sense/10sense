@@ -2,20 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { msg } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
-import CopyToClipboard from '../CopyToClipboard.vue'
+import ClipboardCopyButton from '../ClipboardCopyButton.vue'
 
 vi.mock('@/lib/clipboard', () => ({ copyText: vi.fn() }))
 
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => void vi.useRealTimers())
 
-describe('CopyToClipboard', () => {
+describe('ClipboardCopyButton', () => {
   it.each([
     [true, msg('app.clipboard.copied'), 'Copied to the clipboard.'],
     [false, msg('app.clipboard.failed'), 'Could not copy'],
   ])('shows and announces the result for a while (copied: %s)', async (copied, message, said) => {
     vi.mocked(copyText).mockResolvedValue({ copied, message })
-    const wrapper = mount(CopyToClipboard, { props: { content: 'abc', label: 'Copy key' } })
+    const wrapper = mount(ClipboardCopyButton, { props: { content: 'abc', label: 'Copy key' } })
     await wrapper.get('button[aria-label="Copy key"]').trigger('click')
     await flushPromises()
     expect(copyText).toHaveBeenLastCalledWith('abc')

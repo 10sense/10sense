@@ -2,7 +2,7 @@
 import { shallowRef, useId, watch } from 'vue'
 import { mdiDownload } from '@mdi/js'
 import AppDialog from '@/features/app/components/AppDialog.vue'
-import CopyToClipboard from '@/features/app/components/CopyToClipboard.vue'
+import ClipboardCopyButton from '@/features/app/components/ClipboardCopyButton.vue'
 import { saveText } from '@/lib/download'
 import type { NewApiKey } from '../stores/apiKeys'
 
@@ -68,7 +68,7 @@ function download() {
       class="text-mono mb-6"
     >
       <template #append-inner>
-        <CopyToClipboard
+        <ClipboardCopyButton
           :content="shown?.key ?? ''"
           :label="$t('settings.users.users.api_keys.copy_key')"
           size="x-small"
@@ -88,7 +88,7 @@ function download() {
       class="text-mono mb-2"
     >
       <template #append-inner>
-        <CopyToClipboard
+        <ClipboardCopyButton
           :content="shown?.secret ?? ''"
           :label="$t('settings.users.users.api_keys.copy_secret')"
           size="x-small"
