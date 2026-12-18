@@ -38,16 +38,18 @@ class SettingsController extends ApiControllerBase
         }
 
         $config = Config::getInstance()->lock();
-        $settings = $this->settings();
-        $changed = false;
-        $validations = $settings->write($input, $changed);
-        if (!empty($validations)) {
-            $config->unlock();
-            return ['result' => 'failed', 'validations' => $validations];
-        }
         try {
+            $settings = $this->settings();
+            $changed = false;
+            $validations = $settings->write($input, $changed);
+            if (!empty($validations)) {
+                return ['result' => 'failed', 'validations' => $validations];
+            }
             if ($changed) {
-                /* first: when the pending file is unusable nothing is saved that would never be applied */
+                /*
+                 * First: when the pending file is unusable nothing is saved that would never be applied.
+                 * A save that fails after it leaves a reload too many, which is harmless.
+                 */
                 Pending::add($settings->changedGroups, $settings->staleRoutes);
                 $config->save();
             }
