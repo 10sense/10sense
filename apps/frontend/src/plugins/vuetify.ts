@@ -6,7 +6,9 @@ import { createI18nextAdapter } from './vuetifyLocale'
 /** Paging that every data table shares. */
 const table = { hover: true, itemsPerPage: 25, itemsPerPageOptions: [25, 50, 100] }
 
-/** Only a field with a message reserves room under it. */
+/** Text-entry fields: filled, without the resting underline (`solo-filled`). */
+const textFields = ['VTextField', 'VTextarea', 'VSelect', 'VAutocomplete', 'VCombobox', 'VFileInput', 'VDateInput']
+
 const fields = Object.fromEntries(
   [
     'VInput',
@@ -20,7 +22,10 @@ const fields = Object.fromEntries(
     'VRadioGroup',
     'VFileInput',
     'VDateInput',
-  ].map((key) => [key, { hideDetails: 'auto' }])
+  ].map((key) => [
+    key,
+    { hideDetails: false, ...(textFields.includes(key) ? { variant: 'solo-filled' } : {}) },
+  ])
 )
 
 /**
@@ -110,8 +115,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Modal dialogs: a confirmation's width; the content scrolls, the title and buttons stay.
     AppDialog: { VDialog: { maxWidth: 500, scrollable: true } },
     // On is the primary colour (Vuetify leaves on and off told apart by position only).
-    VSwitch: { color: 'primary', hideDetails: 'auto' },
-    VCheckbox: { color: 'primary', hideDetails: 'auto' },
+    VSwitch: { color: 'primary', hideDetails: false },
+    VCheckbox: { color: 'primary', hideDetails: false },
     VRadio: { color: 'primary' },
     // Flush with the page's left edge, as the title and tables are.
     VListEmpty: { justify: 'start', size: 40, class: 'px-0' },

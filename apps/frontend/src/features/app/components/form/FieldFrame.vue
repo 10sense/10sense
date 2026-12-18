@@ -44,13 +44,11 @@ const { error, required, describedBy } = useFieldState(props)
     </div>
     <slot :described-by="describedBy" />
     <div
-      v-if="error"
-      :id="`${id}-error`"
+            :id="`${id}-error`"
       class="field-message text-error"
     >
-      {{ error }}
+      {{ error || '\u00a0' }}
     </div>
   </div>
 </template>
 
-<style scoped src="./field.css"></style>

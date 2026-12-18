@@ -162,4 +162,3 @@ function remove(keyId: string) {
   />
 </template>
 
-<style scoped src="@/features/app/components/form/field.css"></style>
