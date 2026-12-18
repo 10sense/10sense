@@ -3,23 +3,27 @@ import {
   computed,
   onBeforeUnmount,
   shallowRef,
+  useId,
   useTemplateRef,
   watch,
   type ComponentPublicInstance,
 } from 'vue'
+import { mdiClose, mdiPlus } from '@mdi/js'
 import { useMessage } from '@/lib/useMessage'
-import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import InfoList from '../../components/common/InfoList.vue'
-import { keepFocus } from '@/features/app/composables/keepFocus'
+import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
+import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
+import MiddleTruncate from '@/features/app/components/MiddleTruncate.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import { useApiKeysStore, type ApiKey, type NewApiKey as NewKey } from '../stores/apiKeys'
+import { keepFocus } from '@/features/app/composables/keepFocus'
+import { useApiKeysStore, type NewApiKey as NewKey } from '../stores/apiKeys'
 import NewApiKey from './NewApiKey.vue'
 
 /**
- * The API tab of the user drawer. It is inside the drawer's form, so nothing in
- * here may submit.
+ * The API tab of the user drawer: the user's keys, each removable, and a button
+ * that creates one. Both take effect at once. It is inside the drawer's form, so
+ * nothing in here may submit.
  */
 const props = defineProps<{
   uuid: string
@@ -28,6 +32,7 @@ const props = defineProps<{
 }>()
 
 const { render } = useMessage()
+const id = useId()
 const { list, creation, removal } = useApiKeysStore()
 // Right away: the tabs of the drawer are all rendered when it opens.
 void list.load()
@@ -50,7 +55,11 @@ function forget() {
 watch(() => props.uuid, forget)
 onBeforeUnmount(forget)
 
-const newKey = useTemplateRef<ComponentPublicInstance>('newKey')
+const createButton = useTemplateRef<ComponentPublicInstance>('createButton')
+const createElement = () => createButton.value?.$el as HTMLElement | undefined
+/** The dialog cannot give the focus back: the button was disabled when it opened. */
+const focusCreate = () => createElement()?.focus()
+
 function create() {
   const current = visit
   void keepFocus(
@@ -60,76 +69,97 @@ function create() {
         created.value = key
         return true
       }),
-    () => newKey.value?.$el as HTMLElement | undefined
+    createElement
   )
 }
 
-const keyList = useTemplateRef<HTMLElement>('keyList')
-function remove({ id, key }: ApiKey) {
-  void keepFocus(
-    async () => {
-      // Its secret is of no use any more.
-      if ((await removal.run(id)) && created.value?.key === key) created.value = null
-    },
-    () => keyList.value
-  )
+function remove(keyId: string) {
+  const trigger = document.activeElement
+  void keepFocus(async () => {
+    if (!(await removal.run(keyId))) return
+    // The button that asked goes with its key, but only once it has faded out.
+    if (document.activeElement === trigger || document.activeElement === document.body)
+      focusCreate()
+  }, createElement)
 }
 </script>
 
 <template>
-  <SettingsCard
-    :title="$t('settings.users.users.api_keys.title')"
-    :description="$t('settings.users.users.api_keys.description')"
+  <div
+    :id="`${id}-label`"
+    class="field-label mb-1"
   >
-    <template #notice>
-      <ActionError :action="creation" />
-      <ActionError :action="removal" />
-    </template>
-    <template #info>
-      <StateNotice
-        v-bind="notice"
-        @retry="list.load()"
-      />
-      <div
-        ref="keyList"
-        role="group"
-        tabindex="-1"
-        :aria-label="$t('settings.users.users.api_keys.title')"
+    {{ $t('settings.users.users.api_keys.title') }}
+  </div>
+
+  <ActionError :action="creation" />
+  <ActionError :action="removal" />
+  <StateNotice
+    v-bind="notice"
+    @retry="list.load()"
+  />
+
+  <v-list
+    :aria-labelledby="`${id}-label`"
+    select-strategy="leaf"
+  >
+    <v-fade-transition group>
+      <v-list-item
+        v-for="apiKey in keys"
+        :key="apiKey.id"
+        class="py-3 mb-4"
+        color="primary"
+        variant="tonal"
       >
-        <!-- Named, as each has a button with the same label. -->
-        <div
-          v-for="apiKey in keys"
-          :key="apiKey.id"
-          class="mb-4"
-          role="group"
-          :aria-label="apiKey.key"
-        >
-          <InfoList :items="[[$t('settings.users.users.api_keys.fields.key.label'), apiKey.key]]" />
-          <RemoveButton
+        <div class="font-monospace text-body-small">
+          <CopyableLabel block>
+            <MiddleTruncate :text="apiKey.key" />
+          </CopyableLabel>
+        </div>
+        <template #append>
+          <ConfirmingButton
+            icon
+            variant="text"
+            size="small"
+            :aria-label="$t('settings.users.users.api_keys.remove.label', { key: apiKey.key })"
             :title="$t('settings.users.users.api_keys.remove.title')"
             :message="$t('settings.users.users.api_keys.remove.message')"
-            :label="$t('settings.users.users.api_keys.remove.button')"
             :disabled="removal.busy"
-            @confirm="remove(apiKey)"
-          />
-        </div>
-      </div>
-      <NewApiKey
-        v-if="created"
-        ref="newKey"
-        :username="username"
-        :api-key="created"
-      />
-      <v-btn
-        v-else
-        variant="outlined"
-        size="small"
-        :loading="creation.busy"
-        :disabled="creation.busy"
-        @click="create"
-      >
-        {{ $t('settings.users.users.api_keys.create') }}
-      </v-btn>
-    </template>
-  </SettingsCard>
+            @confirm="remove(apiKey.id)"
+          >
+            <v-icon :icon="mdiClose" />
+          </ConfirmingButton>
+        </template>
+      </v-list-item>
+    </v-fade-transition>
+  </v-list>
+  <EmptyListCard
+    v-if="!keys.length && !list.loading && !list.error"
+    class="mb-4"
+  >
+    <p class="text-body-medium text-medium-emphasis mb-2">
+      {{ $t('settings.users.users.api_keys.empty') }}
+    </p>
+  </EmptyListCard>
+
+  <v-btn
+    ref="createButton"
+    variant="flat"
+    color="primary"
+    :prepend-icon="mdiPlus"
+    :loading="creation.busy"
+    :disabled="creation.busy"
+    @click="create"
+  >
+    {{ $t('settings.users.users.api_keys.create') }}
+  </v-btn>
+
+  <NewApiKey
+    :username="username"
+    :api-key="created"
+    @done="created = null"
+    @closed="focusCreate"
+  />
 </template>
+
+<style scoped src="@/features/app/components/form/field.css"></style>
