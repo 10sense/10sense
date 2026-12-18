@@ -1,0 +1,28 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { msg } from '@shared/i18n/message'
+import { copyText } from '@/lib/clipboard'
+import CopyToClipboard from '../CopyToClipboard.vue'
+
+vi.mock('@/lib/clipboard', () => ({ copyText: vi.fn() }))
+
+beforeEach(() => void vi.useFakeTimers())
+afterEach(() => void vi.useRealTimers())
+
+describe('CopyToClipboard', () => {
+  it.each([
+    [true, msg('app.clipboard.copied'), 'Copied to the clipboard.'],
+    [false, msg('app.clipboard.failed'), 'Could not copy'],
+  ])('shows and announces the result for a while (copied: %s)', async (copied, message, said) => {
+    vi.mocked(copyText).mockResolvedValue({ copied, message })
+    const wrapper = mount(CopyToClipboard, { props: { content: 'abc', label: 'Copy key' } })
+    await wrapper.get('button[aria-label="Copy key"]').trigger('click')
+    await flushPromises()
+    expect(copyText).toHaveBeenLastCalledWith('abc')
+    expect(wrapper.find('.copied-badge').classes()).toContain(copied ? 'bg-success' : 'bg-error')
+    expect(wrapper.get('[role=status]').text()).toContain(said)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(wrapper.find('.copied-badge').exists()).toBe(false)
+    expect(wrapper.get('[role=status]').text()).toBe('')
+  })
+})

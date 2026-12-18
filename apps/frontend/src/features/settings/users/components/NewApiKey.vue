@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { nextTick, ref, shallowRef, useId, watch } from 'vue'
-import { mdiContentCopy, mdiDownload } from '@mdi/js'
-import type { Message } from '@shared/i18n/message'
+import { shallowRef, useId, watch } from 'vue'
+import { mdiDownload } from '@mdi/js'
 import AppDialog from '@/features/app/components/AppDialog.vue'
-import { copyText } from '@/lib/clipboard'
+import CopyToClipboard from '@/features/app/components/CopyToClipboard.vue'
 import { saveText } from '@/lib/download'
-import { useMessage } from '@/lib/useMessage'
 import type { NewApiKey } from '../stores/apiKeys'
 
 /**
@@ -19,33 +17,21 @@ const emit = defineEmits<{
   closed: []
 }>()
 
-const { render } = useMessage()
 const id = useId()
 
-const copyResult = ref<Message | null>(null)
 /** The key on screen: it stays while the dialog fades out, and no longer. */
 const shown = shallowRef<NewApiKey | null>(null)
 watch(
   () => props.apiKey,
   (apiKey) => {
-    if (!apiKey) return
-    shown.value = apiKey
-    copyResult.value = null
+    if (apiKey) shown.value = apiKey
   },
   { immediate: true }
 )
 function onClosed() {
   shown.value = null
-  copyResult.value = null
   emit('closed')
 }
-async function copy(value: string) {
-  // Emptied first, so that the same result is announced again.
-  copyResult.value = null
-  await nextTick()
-  copyResult.value = (await copyText(value)).message
-}
-
 /** The same file as the firewall's own GUI. */
 function download() {
   if (!shown.value) return
@@ -82,12 +68,10 @@ function download() {
       class="text-mono mb-6"
     >
       <template #append-inner>
-        <v-btn
-          :icon="mdiContentCopy"
-          variant="text"
+        <CopyToClipboard
+          :content="shown?.key ?? ''"
+          :label="$t('settings.users.users.api_keys.copy_key')"
           size="x-small"
-          :aria-label="$t('settings.users.users.api_keys.copy_key')"
-          @click="shown && copy(shown.key)"
         />
       </template>
     </v-text-field>
@@ -104,21 +88,13 @@ function download() {
       class="text-mono mb-2"
     >
       <template #append-inner>
-        <v-btn
-          :icon="mdiContentCopy"
-          variant="text"
+        <CopyToClipboard
+          :content="shown?.secret ?? ''"
+          :label="$t('settings.users.users.api_keys.copy_secret')"
           size="x-small"
-          :aria-label="$t('settings.users.users.api_keys.copy_secret')"
-          @click="shown && copy(shown.secret)"
         />
       </template>
     </v-text-field>
-    <p
-      class="text-body-small text-medium-emphasis mb-0"
-      role="status"
-    >
-      {{ render(copyResult) }}
-    </p>
     <template #footer>
       <v-btn
         variant="plain"
