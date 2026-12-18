@@ -102,7 +102,7 @@ const sectionToggleLabel = computed(() =>
       tabindex="-1"
       class="shell-main"
     >
-      <div class="shell-content">
+      <div class="shell-content" >
         <v-alert
           v-if="unauthorized"
           type="error"
@@ -127,5 +127,6 @@ const sectionToggleLabel = computed(() =>
 /* v-main's own padding is the room the bar and drawers take. */
 .shell-content {
   padding: 1rem 1.5rem;
+
 }
 </style>

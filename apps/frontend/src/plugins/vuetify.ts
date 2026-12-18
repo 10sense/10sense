@@ -1,5 +1,5 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
-import { VBtn, VChip, VEmptyState, VProgressCircular } from 'vuetify/components'
+import { VAlert, VBtn, VChip, VEmptyState, VProgressCircular } from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { createI18nextAdapter } from './vuetifyLocale'
 
@@ -54,12 +54,13 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // for the text on them. Vuetify's light warning, success and info are too pale
     // for text, and it puts white (by APCA) on the dark theme's light colours.
     themes: {
-      light: { colors: { warning: '#A35200', success: '#1B5E20', info: '#0565A8' } },
+      light: {
+        colors: { background: '#EEEEEE', warning: '#A35200', success: '#1B5E20', info: '#0565A8' },
+      },
       dark: {
         colors: {
-          // One plane, as in the light theme (both white there): tables and cards
-          // are bordered, not lighter boxes on a darker page.
-          background: '#212121',
+          // A page slightly darker than the cards (`surface`), as in the light theme.
+          background: '#171717',
           // Neutral, not Vuetify's lavender (an off switch's thumb).
           'surface-bright': '#bdbdbd',
           ...Object.fromEntries(
@@ -74,6 +75,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VNoMatches: VEmptyState,
     VIconButton: VBtn,
     VStatusChip: VChip,
+    VServiceGate: VAlert,
     VSpinner: VProgressCircular,
   },
   defaults: {
@@ -91,6 +93,15 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Tools beside fields (refresh, columns, CSV): tinted like a field and as tall as
     // a compact one (40px); no density or size of an icon button comes to that.
     VIconButton: { variant: 'tonal', rounded: true, height: 40, width: 40 },
+    // A service's gate: says the page's service is off, with a link to turn it on. A note
+    // beside the content, not a banner across it.
+    VServiceGate: {
+      type: 'warning',
+      variant: 'tonal',
+      role: 'note',
+      maxWidth: '75%',
+      class: 'mb-3 mx-auto',
+    },
     // A state or a count beside text (Bootstrap's badge): small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
     // Work going on, inline in text or a button: as tall as the text.
