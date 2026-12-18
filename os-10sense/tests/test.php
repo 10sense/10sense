@@ -248,6 +248,7 @@ require __DIR__ . '/test-session.php';
 require __DIR__ . '/test-crash-report.php';
 require __DIR__ . '/test-download.php';
 require __DIR__ . '/test-restore.php';
+require __DIR__ . '/test-auth-servers.php';
 
 echo $failures == 0 ? "\nall passed\n" : "\n{$failures} failed\n";
 exit($failures == 0 ? 0 : 1);

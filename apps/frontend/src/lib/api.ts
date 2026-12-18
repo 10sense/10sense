@@ -17,6 +17,10 @@ type PluginGetPath =
   | '/tensense/settings/get'
   | '/tensense/crash_reporter/get'
   | '/tensense/backup/areas'
+  | '/tensense/auth_servers/search'
+  | '/tensense/auth_servers/options'
+  | '/tensense/auth_servers/get/{id}'
+  | '/tensense/auth_tester/servers'
 type PluginPostPath =
   | '/tensense/settings/set'
   | '/tensense/settings/validate'
@@ -25,6 +29,12 @@ type PluginPostPath =
   | '/tensense/crash_reporter/dismiss'
   | '/tensense/backup/restore'
   | '/tensense/backup/download'
+  | '/tensense/auth_servers/add'
+  | '/tensense/auth_servers/set/{id}'
+  | '/tensense/auth_servers/del/{id}'
+  | '/tensense/auth_servers/validate'
+  | '/tensense/auth_servers/validate/{id}'
+  | '/tensense/auth_tester/test'
   // Checks a record as set_*/add_* of the target controller would, saving nothing.
   | '/tensense/model/validate/{module}/{controller}/{path}'
   | '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
@@ -234,6 +244,8 @@ const CHECKS = new Set<PostPath>([
   '/tensense/settings/validate',
   '/tensense/model/validate/{module}/{controller}/{path}',
   '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+  '/tensense/auth_servers/validate',
+  '/tensense/auth_servers/validate/{id}',
 ])
 
 /**

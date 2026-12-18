@@ -6,6 +6,8 @@
             <pattern>api/tensense/settings/*</pattern>
             <pattern>api/tensense/backup/*</pattern>
             <pattern>api/tensense/crash_reporter/*</pattern>
+            <pattern>api/tensense/auth_servers/*</pattern>
+            <pattern>api/tensense/auth_tester/*</pattern>
         </patterns>
     </page-10sense-settings>
     <page-10sense-model>

@@ -14,7 +14,6 @@ import ConsoleView from '../management/ConsoleView.vue'
 import PerformanceView from '../hardware/PerformanceView.vue'
 import StorageView from '../hardware/StorageView.vue'
 import PolicyView from '../authentication/PolicyView.vue'
-import TesterView from '../authentication/TesterView.vue'
 import CrashReportsView from '../crash-reports/CrashReportsView.vue'
 
 // The tabs of the os-10sense plugin look like the static ones on a firewall without it.
@@ -224,23 +223,6 @@ const tabs: Tab[] = [
           ['multi', 'Allow users to generate their own OTP seed'],
           ['check', 'Strict security'],
         ],
-      },
-    ],
-  },
-  {
-    name: 'Authentication / Tester',
-    view: TesterView,
-    noSave: true,
-    noHelp: true,
-    cards: [
-      {
-        title: 'Test a login',
-        fields: [
-          ['select', 'Authentication server'],
-          ['text', 'Username'],
-          ['password', 'Password'],
-        ],
-        actions: ['Test'],
       },
     ],
   },

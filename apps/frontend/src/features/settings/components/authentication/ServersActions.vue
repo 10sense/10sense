@@ -8,8 +8,7 @@ import { mdiPlus } from '@mdi/js'
   <v-btn
     :to="`${settingsPaths.authenticationServers}/create`"
     color="primary"
-    variant="outlined"
-    size="small"
+    variant="flat"
   >
     <v-icon
       :icon="mdiPlus"
