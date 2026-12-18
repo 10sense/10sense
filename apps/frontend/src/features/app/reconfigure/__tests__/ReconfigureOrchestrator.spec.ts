@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { defineComponent, h, nextTick, shallowRef } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
-import { bus, type Notification } from '@/lib/bus'
-import { notifyPending } from '@/lib/pendingNotice'
+import type { Notification } from '@/lib/bus'
 import { applySlice } from '@/store/slices'
 import { RESULT_MS, useReconfigure, type ReconfigureContext } from '../context'
 import ReconfigureOrchestrator from '../ReconfigureOrchestrator.vue'
@@ -245,34 +244,6 @@ describe('ReconfigureOrchestrator', () => {
       mountShell({ id: 'apply:unbound', onDone: done })
       await unbound.apply()
       expect(done).toHaveBeenCalledOnce()
-    })
-  })
-
-  describe('what is saved, until editors say for which source', () => {
-    let toasts: Notification[]
-    const onNotify = (n: Notification) => void toasts.push(n)
-    beforeEach(() => {
-      toasts = []
-      bus.on('notify', onNotify)
-    })
-    afterEach(() => bus.off('notify', onNotify))
-
-    it('lists it under the source of the page marked last', async () => {
-      slice('apply:unbound').mark()
-      slice('apply:unbound-dnsbl').mark()
-      mountShell()
-      notifyPending(saved('Saved testblocklists.'))
-      await flushPromises()
-      expect(ctx.page.value.map((s) => s.changes.length)).toEqual([0, 1])
-      expect(toasts).toEqual([])
-    })
-
-    it('is a toast when the source marked last is not on the page', async () => {
-      slice('apply:kea').mark()
-      mountShell()
-      notifyPending(saved('Saved lan.'))
-      await flushPromises()
-      expect(toasts).toHaveLength(1)
     })
   })
 })

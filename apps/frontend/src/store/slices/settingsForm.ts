@@ -5,7 +5,6 @@ import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
-import { notifyPending } from '@/lib/pendingNotice'
 import { applySlice, type ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { FieldMessages } from './editor'
@@ -76,7 +75,7 @@ export interface SettingsFormOptions<Form, Options = null> {
   /**
    * For a form that saves without applying it (no `reconfigure`): the source
    * that its save leaves to apply, which lists `saved`. Without both, the
-   * notification is a `notifyPending` one.
+   * notification is a plain toast.
    */
   apply?: ApplySlice
   /** Notification id, so each save replaces the toast of the one before. */
@@ -142,7 +141,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
       const saved = { severity: 'success' as const, message: msg(options.saved), id }
       // In the pending-changes menu when the save left changes to apply.
       if (options.apply) options.apply.mark(saved)
-      else notifyPending(saved)
+      else bus.emit('notify', saved)
       return
     }
     // Only now: "saved but not applied" must not show while the save runs.

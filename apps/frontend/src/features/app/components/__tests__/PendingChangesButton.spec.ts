@@ -5,7 +5,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
-import { notifyPending } from '@/lib/pendingNotice'
 import { applySlice } from '@/store/slices'
 import ReconfigureOrchestrator from '../../reconfigure/ReconfigureOrchestrator.vue'
 import type { PageKey } from '../../reconfigure/registry'
@@ -191,24 +190,6 @@ describe('PendingChangesButton', () => {
     expect(buttonOf('Apply changes')).toBeDefined()
     await openMenu()
     expect(items()).toEqual(['Saved wan.'])
-  })
-
-  it('announces the last change, instead of a toast', async () => {
-    const dnsmasq = slice('apply:dnsmasq')
-    dnsmasq.mark()
-    await mountPage('services/dnsmasq')
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    await flushPromises()
-    expect(toasts).toEqual([])
-    expect(status()).toBe('Saved lan.')
-  })
-
-  it('leaves a notification to a toast while nothing on the page is pending', async () => {
-    slice('apply:dnsmasq')
-    await mountPage('services/dnsmasq')
-    notifyPending({ severity: 'success', message: text('Saved.') })
-    await flushPromises()
-    expect(toasts).toHaveLength(1)
   })
 
   it('lists the changes again after a reload', async () => {

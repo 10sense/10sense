@@ -1,4 +1,4 @@
-import { computed, reactive, ref, type Ref } from 'vue'
+import { computed, reactive, type Ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 import type { ParseKeys } from 'i18next'
@@ -69,8 +69,6 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
   const marks = new Map<SourceId, number>()
   const runners = new Map<SourceId, Runner>()
   const inflight = new Map<SourceId, Promise<ApplyResult>>()
-  /** The source marked last, for the notices that don't say which (see `pendingNotice`). */
-  const lastMarked = ref<SourceId | null>(null)
 
   const of = (id: SourceId): Saved => saved.value[id] ?? NOTHING
   const applying = (id: SourceId) => live[id]?.applying ?? false
@@ -99,7 +97,6 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
   /** Something was saved, and `change` says what. */
   function mark(id: SourceId, change?: Notification) {
     marks.set(id, (marks.get(id) ?? 0) + 1)
-    lastMarked.value = id
     if (change) note(id, change)
     else keep(id, { pending: true, changes: of(id).changes })
   }
@@ -195,7 +192,6 @@ export const useReconfigureStore = defineStore('app/reconfigure', () => {
   return {
     saved,
     live,
-    lastMarked,
     pendingIds,
     count,
     note,

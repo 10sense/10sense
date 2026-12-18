@@ -29,7 +29,6 @@ describe('what is pending', () => {
     expect(store.saved['apply:b']).toEqual({ pending: true, changes: [] })
     expect(store.pendingIds).toEqual(['apply:a', 'apply:b'])
     expect(store.count).toBe(2)
-    expect(store.lastMarked).toBe('apply:b')
 
     store.settle('apply:a')
     expect(store.saved['apply:a']).toBeUndefined()

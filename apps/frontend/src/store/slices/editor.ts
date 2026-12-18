@@ -5,7 +5,6 @@ import type { ParseKeys } from 'i18next'
 import { msg, type Message, type MessageParams } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
-import { notifyPending } from '@/lib/pendingNotice'
 import type { ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import { splitRejection } from './rejection'
@@ -64,7 +63,7 @@ export interface EditorOptions<Form, Detail> {
   /**
    * The source that the save leaves to apply: the notification goes to its
    * list of changes (and marks it pending). Without it, the notification is a
-   * `notifyPending` one, as before.
+   * plain toast.
    */
   apply?: ApplySlice
   /** Model path prefix of the validation keys. */
@@ -202,7 +201,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
           message: override ? msg(override.key, { name, ...override.params }) : msg(key, { name }),
         }
         if (options.apply) options.apply.mark(saved)
-        else notifyPending(saved)
+        else bus.emit('notify', saved)
         return true
       } catch (error) {
         const message = failure(error, options.errors.save)

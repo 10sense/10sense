@@ -1,7 +1,6 @@
 import type { ParseKeys } from 'i18next'
 import { msg, type Message } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
-import { notifyPending } from '@/lib/pendingNotice'
 import type { ApplySlice } from './apply'
 
 /** Outcome of one action run over several records. */
@@ -73,6 +72,6 @@ export function notifyBatch({ keys, verb, changed, unchanged = [], failed, apply
       message: batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }),
     }
     if (apply) apply.mark(done)
-    else notifyPending(done)
+    else bus.emit('notify', done)
   }
 }
