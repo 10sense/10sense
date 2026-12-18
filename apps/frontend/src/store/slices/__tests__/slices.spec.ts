@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { AxiosError, type AxiosResponse } from 'axios'
+import { createPinia, setActivePinia } from 'pinia'
 import { msg, text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered, rendersAs } from '@/tests/messages'
@@ -412,14 +413,8 @@ describe('applySlice', () => {
     expect(apply.pending).toBe(false)
     expect(apply.error).toBeNull()
     expect(after).toBe(1)
-    expect(emit.mock.calls).toEqual([
-      [
-        'notify',
-        { severity: 'success', message: rendersAs('Route changes applied.'), id: 'apply:things' },
-      ],
-      // The system status messages may have changed.
-      ['system:changed'],
-    ])
+    // The system status messages may have changed.
+    expect(emit).toHaveBeenCalledExactlyOnceWith('system:changed')
   })
 
   it('keeps pending when the status is not ok', async () => {
@@ -428,11 +423,6 @@ describe('applySlice', () => {
     await apply.apply()
     expect(apply.pending).toBe(true)
     expect(rendered(apply.error)).toContain('"failed"')
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
-      severity: 'danger',
-      message: apply.error,
-      id: 'apply:things',
-    })
     expect(apply.applying).toBe(false)
   })
 
@@ -456,11 +446,6 @@ describe('applySlice', () => {
     await apply.apply()
     expect(apply.pending).toBe(true)
     expect(rendered(apply.error)).toContain('Could not apply the changes.')
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
-      severity: 'danger',
-      message: apply.error,
-      id: 'apply:things',
-    })
   })
 
   it('keeps pending what is marked while it applies', async () => {
@@ -500,88 +485,51 @@ describe('applySlice', () => {
   })
 })
 
-describe('applySlice storageKey', () => {
-  beforeEach(() => localStorage.clear())
-
-  it('restores a pending flag saved by an earlier session', () => {
-    localStorage.setItem('test.pending', 'true')
-    const apply = applySlice({
-      ...labels,
-      run: async () => ({ status: 'ok' }),
-      storageKey: 'test.pending',
-    })
-    expect(apply.pending).toBe(true)
-  })
-
-  it('persists mark and clears the stored flag after a successful apply', async () => {
-    const apply = applySlice({
-      ...labels,
-      run: async () => ({ status: 'ok' }),
-      storageKey: 'test.pending',
-    })
-    expect(apply.pending).toBe(false)
-    apply.mark()
-    await nextTick()
-    expect(localStorage.getItem('test.pending')).toBe('true')
-    await apply.apply()
-    await nextTick()
-    expect(apply.pending).toBe(false)
-    expect(localStorage.getItem('test.pending')).toBeNull()
-  })
-
+describe('applySlice changes', () => {
   const saved = { severity: 'success' as const, message: text('Saved lan.') }
-  const keyed = (run: () => Promise<unknown> = async () => ({ status: 'ok' })) =>
-    applySlice({ ...labels, run, storageKey: 'test.pending' })
 
-  it('restores the changes of an earlier session, and removes both keys once applied', async () => {
-    const before = keyed()
-    before.mark()
-    before.changes = [saved]
-    await nextTick()
-
-    const apply = keyed()
-    expect(apply.pending).toBe(true)
+  it('lists what was saved, until it is applied', async () => {
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    apply.mark(saved)
     expect(apply.changes).toEqual([saved])
     await apply.apply()
-    await nextTick()
     expect(apply.changes).toEqual([])
-    expect(localStorage.length).toBe(0)
   })
 
   it('keeps the changes when applying fails', async () => {
-    const apply = keyed(async () => ({ status: 'failed' }))
-    apply.mark()
-    apply.changes = [saved]
+    const apply = applySlice({ ...labels, run: async () => ({ status: 'failed' }) })
+    apply.mark(saved)
     await apply.apply()
-    await nextTick()
-    expect(keyed().changes).toEqual([saved])
+    expect(apply.changes).toEqual([saved])
   })
 
   it('keeps what is saved while it applies, also the same change again', async () => {
     const run = deferred<unknown>()
-    const apply = keyed(() => run.promise)
-    apply.mark()
-    apply.changes = [saved, { ...saved, message: text('Saved wan.') }]
+    const apply = applySlice({ ...labels, run: () => run.promise })
+    apply.mark(saved)
+    apply.mark({ ...saved, message: text('Saved wan.') })
     const applying = apply.apply()
-    apply.mark()
-    apply.changes = [apply.changes[1]!, { ...saved }]
+    apply.mark({ ...saved })
     run.resolve({ status: 'ok' })
     await applying
-    await nextTick()
-    expect(keyed().changes).toEqual([saved])
+    expect(apply.changes).toEqual([saved])
   })
 
-  it('removes a flag an earlier version stored as false', async () => {
-    localStorage.setItem('test.pending', 'false')
-    keyed()
-    await nextTick()
-    expect(localStorage.length).toBe(0)
+  it('shares what is pending with the slice of the same id', () => {
+    const one = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    const other = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
+    one.mark(saved)
+    expect(other.pending).toBe(true)
+    expect(other.changes).toEqual([saved])
   })
 
-  it('stays in memory without a key', () => {
+  it('is remembered after a reload', async () => {
+    applySlice({ ...labels, run: async () => ({ status: 'ok' }) }).mark(saved)
+    await nextTick()
+    setActivePinia(createPinia())
     const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
-    apply.mark()
-    expect(localStorage.length).toBe(0)
+    expect(apply.pending).toBe(true)
+    expect(apply.changes).toEqual([saved])
   })
 })
 

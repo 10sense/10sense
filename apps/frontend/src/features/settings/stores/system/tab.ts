@@ -108,7 +108,6 @@ export function systemTab<const F extends Fields>(
       },
       saved: 'settings.system.notify.saved',
       id: `settings:system:${page}:${tab}`,
-      storageKey: `10sense.settings.${page}.${tab}.pending`,
       async read() {
         let answer: unknown
         try {

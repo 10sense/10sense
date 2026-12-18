@@ -51,7 +51,6 @@ export const useJobsStore = defineStore('settings/jobs', () => {
     applied: 'settings.scheduled_tasks.apply.applied',
     id: 'apply:jobs',
     run: () => postJson('/cron/service/reconfigure'),
-    storageKey: '10sense.settings.jobs.pending',
   })
 
   async function changed() {

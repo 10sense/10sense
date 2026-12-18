@@ -1,6 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { toolRoutes } from '@/features/tools/routes'
+import { pageKey } from '@/features/app/reconfigure/registry'
 import type { RoutingPageId } from './pages'
 import { routingPaths } from './paths'
 
@@ -36,6 +37,7 @@ function pageRoutes(
   return {
     path,
     components: { section, default: frame(page) },
+    meta: { page: pageKey('routing', page) },
     ...(redirect && { redirect }),
     children,
   }

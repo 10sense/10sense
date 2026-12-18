@@ -22,7 +22,6 @@ export const useDnsmasqServiceStore = defineStore('services/dnsmasq/service', ()
   const apply = applySlice({
     applied: 'services.dnsmasq.applied',
     id: 'apply:dnsmasq',
-    storageKey: '10sense.services.dnsmasq.pending',
     run: () => postJson('/dnsmasq/service/reconfigure', {}, undefined, LONG),
     afterApply: () => status.load(),
   })

@@ -4,8 +4,9 @@ import type { ParseKeys } from 'i18next'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
+import { bus } from '@/lib/bus'
 import { notifyPending } from '@/lib/pendingNotice'
-import { applySlice } from './apply'
+import { applySlice, type ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { FieldMessages } from './editor'
 import { splitRejection } from './rejection'
@@ -90,8 +91,6 @@ export interface SettingsFormOptions<Form, Options = null> {
    * write applies itself.
    */
   reconfigure?(): Promise<unknown>
-  /** Keeps `pending` in localStorage, as in `ApplyOptions`. */
-  storageKey?: string
   /**
    * Posts the form as `write` would, to a request that checks it and saves
    * nothing, and returns the raw `{ result, validations }`. Never reconfigures.
@@ -116,10 +115,21 @@ export function settingsFormSlice<Form extends object, Options = null>(
   options: SettingsFormOptions<Form, Options>
 ): SettingsFormSlice<Form, Options> {
   let latest = 0
-  const { id, reconfigure, storageKey } = options
+  const { id, reconfigure } = options
   const applier = reconfigure
-    ? applySlice({ applied: options.saved, id, run: () => reconfigure(), storageKey })
+    ? applySlice({ applied: options.saved, id, run: () => reconfigure() })
     : null
+
+  /** Applies, and tells how it went in a toast: there is no button for it. */
+  async function applyAndTell(slice: ApplySlice): Promise<boolean> {
+    const result = await slice.apply()
+    bus.emit('notify', {
+      severity: result.ok ? 'success' : 'danger',
+      message: result.ok ? result.message : result.error,
+      id,
+    })
+    return result.ok
+  }
 
   async function applySaved() {
     if (!applier) {
@@ -127,9 +137,8 @@ export function settingsFormSlice<Form extends object, Options = null>(
       notifyPending({ severity: 'success', message: msg(options.saved), id })
       return
     }
-    await applier.apply()
     // Only now: "saved but not applied" must not show while the save runs.
-    if (applier.error) applier.mark()
+    if (!(await applyAndTell(applier))) applier.mark()
   }
 
   const state = reactive({
@@ -207,7 +216,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
       }
     },
     async apply() {
-      if (!state.saving) await applier?.apply()
+      if (!state.saving && applier) await applyAndTell(applier)
     },
     settle() {
       applier?.settle()

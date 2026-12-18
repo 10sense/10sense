@@ -2,6 +2,7 @@ import type { ParseKeys } from 'i18next'
 import type { RouteComponent, RouteRecordMultipleViews, RouteRecordRaw } from 'vue-router'
 import { mockSectionNav } from '@/features/mock/routes'
 import { framePerPage } from '@/features/app/composables/pageFrame'
+import { pageKey } from '@/features/app/reconfigure/registry'
 import type { ServicePageId } from './pages'
 import { servicesPaths } from './paths'
 
@@ -84,6 +85,7 @@ function pageRoutes(
     path,
     components: { section: nav.component, default: frame },
     props: { section: nav.props, default: false },
+    meta: { page: pageKey('services', page) },
     ...(first !== path && { redirect: first }),
     children: [
       ...tabs.flatMap(([tabPath, titleKey, view, drawers = {}, nested = {}]) =>

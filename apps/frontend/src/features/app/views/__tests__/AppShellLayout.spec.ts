@@ -127,7 +127,7 @@ async function open(path: string) {
   await router.isReady()
   wrapper = mount(Root, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router] },
+    global: { plugins: [createPinia(), router], stubs: { PendingChangesButton: false } },
   })
   await flushPromises()
 }

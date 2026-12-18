@@ -37,7 +37,9 @@ async function topBar() {
   await router.push('/dashboard')
   const pinia = createPinia()
   setActivePinia(pinia)
-  const wrapper = mount(AppTopBar, { global: { plugins: [pinia, router] } })
+  const wrapper = mount(AppTopBar, {
+    global: { plugins: [pinia, router], stubs: { PendingIndicator: true } },
+  })
   await flushPromises()
   return wrapper
 }

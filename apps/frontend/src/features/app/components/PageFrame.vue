@@ -12,7 +12,6 @@ import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
 import PageActions from '@/features/app/components/PageActions.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
 import { pageFrameKey } from '@/features/app/composables/pageFrame'
-import { usePendingSection } from '@/features/app/composables/pendingChanges'
 
 defineProps<{
   title: string
@@ -27,9 +26,6 @@ defineSlots<{
 
 const heading = useTemplateRef<HTMLElement>('heading')
 provide(pageFrameKey, { heading: () => heading.value })
-
-// The tabs offer their pending changes to it.
-usePendingSection()
 </script>
 
 <template>

@@ -29,7 +29,9 @@ if (!window.visualViewport) {
 
 // The app's Vuetify, defaults included, in every mounted component.
 config.global.plugins = [[I18NextVue, i18nVueOptions], createVuetify(vuetifyOptions())]
-config.global.stubs = { ...layoutStubs }
+// The pending-changes button reads the app shell's orchestrator, which a page
+// under test doesn't have; the specs of what it shows mount it for real.
+config.global.stubs = { ...layoutStubs, PendingChangesButton: true }
 
 // Persisted state (e.g. apply-pending flags) must not leak between tests.
 beforeEach(() => {

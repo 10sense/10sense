@@ -18,7 +18,6 @@ export function vpnApplySlice(
   return applySlice({
     applied,
     id: `apply:${protocol}`,
-    storageKey: `10sense.vpn.${protocol}.pending`,
     async run() {
       const answer = ApplyResultSchema.parse(await reconfigure())
       return { ...answer, status: answer.status ?? answer.result ?? '' }

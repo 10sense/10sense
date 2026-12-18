@@ -126,7 +126,6 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
     applied: 'routing.routes.apply.applied',
     id: 'apply:routes',
     run: () => postJson('/routes/routes/reconfigure'),
-    storageKey: '10sense.routing.routes.pending',
   })
 
   async function changed() {

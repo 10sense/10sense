@@ -1,5 +1,24 @@
 import type { ParseKeys } from 'i18next'
+import type { SourceDecl } from '@/features/app/reconfigure/registry'
 import { interfacesPaths } from './paths'
+
+interface InterfacesPageDef {
+  titleKey: ParseKeys
+  viewsKey?: ParseKeys
+  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
+  sources?: SourceDecl[]
+  tabs: { labelKey: ParseKeys; to: string }[]
+  /** Where a page without tabs is. */
+  to?: string
+}
+
+/** The overview: the list of the interfaces, a page of its own without a frame. */
+export const overviewPage = {
+  titleKey: 'interfaces.overview.title',
+  sources: [{ id: 'apply:interfaces' }],
+  tabs: [],
+  to: interfacesPaths.interfaces,
+} satisfies InterfacesPageDef
 
 /**
  * The Interfaces pages of tabs: a tab per device type, or per view of the same
@@ -8,6 +27,13 @@ import { interfacesPaths } from './paths'
 export const tabbedPages = {
   virtual: {
     titleKey: 'interfaces.devices.title',
+    sources: [
+      { id: 'apply:vlan', labelKey: 'interfaces.devices.tabs.vlan' },
+      { id: 'apply:lagg', labelKey: 'interfaces.devices.tabs.lagg' },
+      { id: 'apply:bridge', labelKey: 'interfaces.devices.tabs.bridge' },
+      { id: 'apply:loopback', labelKey: 'interfaces.devices.tabs.loopback' },
+      { id: 'apply:tap', labelKey: 'interfaces.devices.tabs.tap' },
+    ],
     viewsKey: 'interfaces.devices.views',
     tabs: [
       { labelKey: 'interfaces.devices.tabs.vlan', to: interfacesPaths.vlan },
@@ -19,6 +45,7 @@ export const tabbedPages = {
   },
   vips: {
     titleKey: 'interfaces.vips.title',
+    sources: [{ id: 'apply:vip' }],
     viewsKey: 'interfaces.vips.views',
     tabs: [
       { labelKey: 'interfaces.vips.tabs.addresses', to: interfacesPaths.vipAddresses },
@@ -28,6 +55,11 @@ export const tabbedPages = {
   },
   tunnels: {
     titleKey: 'interfaces.tunnels.title',
+    sources: [
+      { id: 'apply:gif', labelKey: 'interfaces.tunnels.tabs.gif' },
+      { id: 'apply:gre', labelKey: 'interfaces.tunnels.tabs.gre' },
+      { id: 'apply:vxlan', labelKey: 'interfaces.tunnels.tabs.vxlan' },
+    ],
     viewsKey: 'interfaces.tunnels.views',
     tabs: [
       { labelKey: 'interfaces.tunnels.tabs.gif', to: interfacesPaths.gif },
@@ -45,7 +77,9 @@ export const tabbedPages = {
   },
   neighbors: {
     titleKey: 'interfaces.neighbors.title',
+    sources: [{ id: 'apply:neighbor' }],
     tabs: [],
+    to: interfacesPaths.neighbors,
   },
   settings: {
     titleKey: 'interfaces.settings.title',
@@ -55,9 +89,6 @@ export const tabbedPages = {
       { labelKey: 'interfaces.settings.tabs.ipv6', to: interfacesPaths.settingsIpv6 },
     ],
   },
-} satisfies Record<
-  string,
-  { titleKey: ParseKeys; viewsKey?: ParseKeys; tabs: { labelKey: ParseKeys; to: string }[] }
->
+} satisfies Record<string, InterfacesPageDef>
 
 export type TabbedPageId = keyof typeof tabbedPages

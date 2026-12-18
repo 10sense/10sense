@@ -1,34 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, h, nextTick, reactive, shallowRef } from 'vue'
-import type { PropType, SetupContext } from 'vue'
+import { defineComponent, h, nextTick, type SetupContext } from 'vue'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
+import { notifyPending } from '@/lib/pendingNotice'
 import { applySlice } from '@/store/slices'
-import { handlePendingNotices, notifyPending } from '@/lib/pendingNotice'
-import {
-  useOfferPending,
-  usePendingSection,
-  type PendingApply,
-} from '../../composables/pendingChanges'
-import { usePendingChangesStore } from '../../stores/pendingChangesStore'
+import ReconfigureOrchestrator from '../../reconfigure/ReconfigureOrchestrator.vue'
+import type { PageKey } from '../../reconfigure/registry'
 import PendingChangesButton from '../PendingChangesButton.vue'
 
 enableAutoUnmount(afterEach)
 
-/** An apply slice that the test drives. */
-const newSlice = () =>
-  reactive<PendingApply>({
-    pending: false,
-    applying: false,
-    error: null,
-    markedAt: 0,
-    changes: [],
-    apply: vi.fn(),
-  })
-
 // jsdom never ends the leave transition: without it the buttons stay after they go.
 const stubs = {
+  PendingChangesButton: false,
   'expand-x-transition': {
     setup:
       (_p: unknown, { slots }: SetupContext) =>
@@ -36,47 +23,30 @@ const stubs = {
         slots.default?.(),
   },
 }
-const header = () => [h('h1', { tabindex: -1 }, 'Title'), h(PendingChangesButton)]
 
-/** A page without tabs: offers the slice, if any, and shows the button. */
-const mountPage = (slice?: PendingApply) =>
-  mount(
+const saved = (what: string): Notification => ({ severity: 'success', message: text(what) })
+
+/** The apply slice of a source, as a store makes it; `run` is what the test drives. */
+const slice = (id: string, run: () => Promise<unknown> = async () => ({ status: 'ok' })) =>
+  applySlice({ applied: 'routing.routes.apply.applied', id, run })
+
+/** The page on screen as the app shell has it: the button under the orchestrator. */
+async function mountPage(page: PageKey | undefined) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', meta: { page }, component: { render: () => null } }],
+  })
+  await router.push('/somewhere')
+  return mount(
     defineComponent({
-      setup() {
-        useOfferPending(() => slice)
-        return () => h('div', header())
-      },
+      setup: () => () =>
+        h(ReconfigureOrchestrator, null, () => [
+          h('h1', { tabindex: -1 }, 'Title'),
+          h(PendingChangesButton),
+        ]),
     }),
-    { attachTo: document.body, global: { stubs } }
+    { attachTo: document.body, global: { plugins: [router], stubs } }
   )
-
-const Tab = defineComponent({
-  props: { slice: { type: Object as PropType<PendingApply>, default: undefined } },
-  setup(props) {
-    useOfferPending(() => props.slice)
-    return () => null
-  },
-})
-
-/** A page frame with the button, and the tab inside it that `show` switches to. */
-function mountFrame(slice?: PendingApply) {
-  const tab = shallowRef({ key: 0, slice })
-  const wrapper = mount(
-    defineComponent({
-      setup() {
-        usePendingSection()
-        return () => h('div', [...header(), h(Tab, tab.value)])
-      },
-    }),
-    { attachTo: document.body, global: { stubs } }
-  )
-  return {
-    unmount: () => wrapper.unmount(),
-    async show(next?: PendingApply) {
-      tab.value = { key: tab.value.key + 1, slice: next }
-      await nextTick()
-    },
-  }
 }
 
 /** By its label; the count badge after it aside. */
@@ -89,236 +59,228 @@ const chevron = () => document.body.querySelector<HTMLButtonElement>('[aria-hasp
 const menu = () => document.body.querySelector<HTMLElement>('.pending-menu')
 const items = () =>
   [...menu()!.querySelectorAll('.v-list-item')].map((item) => item.textContent?.trim())
+const headings = () =>
+  [...menu()!.querySelectorAll('.v-list-subheader')].map((item) => item.textContent?.trim())
 const status = () => document.body.querySelector('.d-sr-only[role=status]')?.textContent
 
-/** Runs an apply of `slice` that ends with `after`. */
-async function apply(slice: PendingApply, after: Partial<PendingApply>) {
-  slice.applying = true
-  await nextTick()
-  // As the slice does once applied.
-  if (after.pending === false) slice.changes = []
-  Object.assign(slice, after, { applying: false })
+async function openMenu() {
+  chevron().click()
   await flushPromises()
 }
+
+type Run = Mock<() => Promise<unknown>>
 
 describe('PendingChangesButton', () => {
   let toasts: Notification[]
   const onNotify = (n: Notification) => void toasts.push(n)
-  /** What the app shell does: handles what the tabs save. */
-  let stopHandling: () => void
   beforeEach(() => {
+    setActivePinia(createPinia())
     toasts = []
     bus.on('notify', onNotify)
-    stopHandling = handlePendingNotices(usePendingChangesStore().push)
     vi.useFakeTimers()
   })
   afterEach(() => {
-    stopHandling()
     bus.off('notify', onNotify)
     vi.useRealTimers()
     document.body.innerHTML = ''
   })
 
-  it('shows nothing while nothing is pending', () => {
-    mountPage(newSlice())
+  it('shows nothing while nothing is pending', async () => {
+    slice('apply:dnsmasq')
+    await mountPage('services/dnsmasq')
     expect(buttonOf('Apply changes')).toBeUndefined()
   })
 
   it('offers to apply what is pending, in the warning colour', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    mountPage(slice)
-    await nextTick()
+    const run = vi.fn(async () => ({ status: 'ok' }))
+    slice('apply:dnsmasq', run).mark()
+    await mountPage('services/dnsmasq')
     const button = buttonOf('Apply changes')!
     expect(button.classList).toContain('bg-warning')
     button.click()
-    expect(slice.apply).toHaveBeenCalledOnce()
+    await flushPromises()
+    expect(run).toHaveBeenCalledOnce()
+  })
+
+  it('shows nothing of what is pending on another page, or on a page without sources', async () => {
+    slice('apply:kea').mark()
+    await mountPage('services/dnsmasq')
+    expect(buttonOf('Apply changes')).toBeUndefined()
+    document.body.innerHTML = ''
+    await mountPage(undefined)
+    expect(buttonOf('Apply changes')).toBeUndefined()
   })
 
   it('lists every change saved until an apply succeeds, instead of toasts', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    mountPage(slice)
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    notifyPending({ severity: 'success', message: text('Saved wan.') })
-    await flushPromises()
-    expect(toasts).toEqual([])
-    chevron().click()
-    await flushPromises()
+    const dnsmasq = slice('apply:dnsmasq')
+    dnsmasq.mark(saved('Saved lan.'))
+    dnsmasq.mark(saved('Saved wan.'))
+    await mountPage('services/dnsmasq')
+    await openMenu()
     expect(items()).toEqual(['Saved lan.', 'Saved wan.'])
     // Unique: saved again, it moves to the end.
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
+    dnsmasq.mark(saved('Saved lan.'))
     await flushPromises()
     expect(items()).toEqual(['Saved wan.', 'Saved lan.'])
     // The count, in the button.
     expect(document.body.querySelector('.v-badge')!.textContent).toBe('2')
-
-    // A failure keeps them: they are still pending.
-    await apply(slice, { error: [text('failed')] })
-    expect(menu()!.querySelectorAll('.v-list-item')).toHaveLength(2)
-    vi.advanceTimersByTime(5000)
-    await apply(slice, { pending: false, error: null })
-    vi.advanceTimersByTime(5000)
-    await nextTick()
-    slice.pending = true
-    await nextTick()
-    chevron().click()
-    await flushPromises()
-    expect(menu()!.querySelectorAll('.v-list-item')).toHaveLength(0)
+    expect(toasts).toEqual([])
   })
 
-  it('shows the changes of the tab on screen, each save listed under the slice it marked', async () => {
-    // Unbound: records (overrides, forwarding, ...) and blocklists apply apart.
-    const records = newSlice()
-    const blocklists = newSlice()
-    const frame = mountFrame(records)
-    records.markedAt = 1
-    records.pending = true
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    await flushPromises()
-
-    // The blocklists tab comes in, and a blocklist is saved there.
-    await frame.show(blocklists)
-    blocklists.markedAt = 2
-    blocklists.pending = true
-    notifyPending({ severity: 'success', message: text('Saved testblocklists.') })
-    await flushPromises()
-    expect(status()).toBe('Saved testblocklists.')
-    chevron().click()
-    await flushPromises()
-    expect(items()).toEqual(['Saved testblocklists.'])
-    buttonOf('Apply changes')!.click()
-    expect(blocklists.apply).toHaveBeenCalledOnce()
-    expect(records.apply).not.toHaveBeenCalled()
+  it('lists the changes under the title of the source, the page title for one without a label', async () => {
+    slice('apply:dnsmasq').mark(saved('Saved lan.'))
+    await mountPage('services/dnsmasq')
+    await openMenu()
+    expect(headings()).toEqual(['Dnsmasq DNS & DHCP'])
   })
 
-  it('shows what else of the section is pending on a tab whose own changes are not', async () => {
-    const records = newSlice()
-    const blocklists = newSlice()
-    records.pending = true
-    const frame = mountFrame(records)
-    await frame.show(blocklists)
-    // Nothing of the blocklists pending: the records' changes stay on offer.
+  it('keeps the changes when applying fails, and says why until the next apply', async () => {
+    const ids = { fails: true }
+    const dnsmasq = slice('apply:dnsmasq', async () => {
+      if (ids.fails) throw new Error('down')
+      return { status: 'ok' }
+    })
+    dnsmasq.mark(saved('Saved lan.'))
+    await mountPage('services/dnsmasq')
     buttonOf('Apply changes')!.click()
-    expect(records.apply).toHaveBeenCalledOnce()
+    await flushPromises()
+    expect(buttonOf('Apply changes')!.classList).toContain('bg-error')
+    expect(menu()!.textContent).toContain('Could not apply the changes.')
+    expect(items()).toEqual(['Saved lan.'])
+
+    // Not a matter of time: it stays until the next apply.
+    vi.advanceTimersByTime(60_000)
+    await nextTick()
+    expect(buttonOf('Apply changes')!.classList).toContain('bg-error')
+
+    ids.fails = false
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+    expect(buttonOf('Applied')).toBeDefined()
+  })
+
+  it('turns green with how applying went, then goes after 5s', async () => {
+    slice('apply:dnsmasq').mark(saved('Saved lan.'))
+    await mountPage('services/dnsmasq')
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+    expect(buttonOf('Applied')!.classList).toContain('bg-success')
+    // Only the button says it: the menu stays shut, for screen readers the status.
+    expect(menu()).toBeNull()
+    expect(status()).toBe('Route changes applied.')
+
+    vi.advanceTimersByTime(5000)
+    await nextTick()
+    expect(buttonOf('Applied')).toBeUndefined()
+    expect(buttonOf('Apply changes')).toBeUndefined()
+  })
+
+  it('asks again, not "Applied", when something was saved after the apply started', async () => {
+    let finish!: () => void
+    const dnsmasq = slice(
+      'apply:dnsmasq',
+      () => new Promise((r) => (finish = () => r({ status: 'ok' })))
+    )
+    dnsmasq.mark(saved('Saved lan.'))
+    await mountPage('services/dnsmasq')
+    buttonOf('Apply changes')!.click()
+    await flushPromises()
+    dnsmasq.mark(saved('Saved wan.'))
+    finish()
+    await flushPromises()
+    expect(buttonOf('Apply changes')).toBeDefined()
+    await openMenu()
+    expect(items()).toEqual(['Saved wan.'])
   })
 
   it('announces the last change, instead of a toast', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    mountPage(slice)
+    const dnsmasq = slice('apply:dnsmasq')
+    dnsmasq.mark()
+    await mountPage('services/dnsmasq')
     notifyPending({ severity: 'success', message: text('Saved lan.') })
     await flushPromises()
     expect(toasts).toEqual([])
     expect(status()).toBe('Saved lan.')
   })
 
-  it('turns green with how applying went, once it has ended, then goes after 5s', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    mountPage(slice)
-    slice.applying = true
-    await nextTick()
-    notifyPending({ severity: 'success', message: text('Unbound changes applied.') }, 'outcome')
-    await flushPromises()
-    expect(status()).not.toContain('Unbound changes applied.')
-
-    await apply(slice, { pending: false })
-    expect(buttonOf('Applied')!.classList).toContain('bg-success')
-    // Only the button says it: the menu stays shut, for screen readers the status.
-    expect(menu()).toBeNull()
-    expect(status()).toBe('Unbound changes applied.')
-
-    vi.advanceTimersByTime(5000)
-    await nextTick()
-    expect(buttonOf('Applied')).toBeUndefined()
-  })
-
-  it('turns red with the reason when applying failed, then asks again after 5s', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    mountPage(slice)
-    await apply(slice, { error: [text('Service "unbound" failed to start.')] })
-    expect(buttonOf('Apply changes')!.classList).toContain('bg-error')
-    expect(menu()!.textContent).toContain('Service "unbound" failed to start.')
-
-    vi.advanceTimersByTime(5000)
-    await nextTick()
-    expect(buttonOf('Apply changes')!.classList).toContain('bg-warning')
-  })
-
-  it('keeps its state from tab to tab of a page, also through a tab without a slice', async () => {
-    const slice = newSlice()
-    slice.pending = true
-    const frame = mountFrame(slice)
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    await flushPromises()
-    await frame.show()
-    expect(buttonOf('Apply changes')).toBeDefined()
-    expect(status()).toBe('Saved lan.')
-  })
-
-  it.each([
-    ['while it applies', { applying: true }],
-    ['just after it succeeded', { pending: false }],
-    ['just after it failed', { error: [text('boom')] }],
-  ])('shows nothing of a page left %s on another page', async (_, after) => {
-    const slice = newSlice()
-    slice.pending = true
-    const page = mountPage(slice)
-    if ('applying' in after) slice.applying = true
-    else await apply(slice, after)
-    page.unmount()
-    mountPage()
-    await flushPromises()
-    expect(buttonOf('Apply changes')).toBeUndefined()
-    expect(buttonOf('Applied')).toBeUndefined()
-  })
-
-  it('lists the changes again after a reload', async () => {
-    const slice = () =>
-      applySlice({
-        applied: 'common.apply',
-        id: 'test',
-        run: async () => ({ status: 'ok' }),
-        storageKey: 'test.pending',
-      })
-    const saved = slice()
-    saved.mark()
-    const before = mountPage(saved)
-    notifyPending({ severity: 'success', message: text('Saved lan.') })
-    await flushPromises()
-    before.unmount()
-
-    mountPage(slice())
-    await flushPromises()
-    expect(status()).toBe('Saved lan.')
-  })
-
-  it('shows the success of one slice before asking for another, which keeps its list', async () => {
-    const records = newSlice()
-    const blocklists = newSlice()
-    records.pending = true
-    const frame = mountFrame(records)
-    await frame.show(blocklists)
-    blocklists.markedAt = 1
-    blocklists.pending = true
-    notifyPending({ severity: 'success', message: text('Saved testblocklists.') })
-    await flushPromises()
-    await frame.show(records)
-    await apply(records, { pending: false })
-    expect(buttonOf('Applied')).toBeDefined()
-
-    vi.advanceTimersByTime(5000)
-    await nextTick()
-    expect(buttonOf('Apply changes')).toBeDefined()
-    expect(status()).toBe('Saved testblocklists.')
-  })
-
-  it('leaves a notification to a toast while nothing is pending', async () => {
-    mountPage(newSlice())
+  it('leaves a notification to a toast while nothing on the page is pending', async () => {
+    slice('apply:dnsmasq')
+    await mountPage('services/dnsmasq')
     notifyPending({ severity: 'success', message: text('Saved.') })
     await flushPromises()
     expect(toasts).toHaveLength(1)
+  })
+
+  it('lists the changes again after a reload', async () => {
+    slice('apply:dnsmasq').mark(saved('Saved lan.'))
+    await nextTick()
+    setActivePinia(createPinia())
+    slice('apply:dnsmasq')
+    await mountPage('services/dnsmasq')
+    expect(status()).toBe('Saved lan.')
+  })
+
+  describe('a page with two sources', () => {
+    let run: { records: Run; blocklists: Run }
+    beforeEach(() => {
+      run = {
+        records: vi.fn(async () => ({ status: 'ok' })),
+        blocklists: vi.fn(async () => ({ status: 'ok' })),
+      }
+    })
+    function slices() {
+      return {
+        records: slice('apply:unbound', run.records),
+        blocklists: slice('apply:unbound-dnsbl', run.blocklists),
+      }
+    }
+
+    it('is the split button of the one that is pending, under its own title', async () => {
+      const { blocklists } = slices()
+      blocklists.mark(saved('Saved testblocklists.'))
+      await mountPage('services/unbound')
+      await openMenu()
+      expect(headings()).toEqual(['Blocklists'])
+      expect(items()).toEqual(['Saved testblocklists.'])
+      buttonOf('Apply changes')!.click()
+      await flushPromises()
+      expect(run.blocklists).toHaveBeenCalledOnce()
+      expect(run.records).not.toHaveBeenCalled()
+    })
+
+    it('counts the sources when both are pending, and lists each with its own Apply', async () => {
+      const { records, blocklists } = slices()
+      records.mark(saved('Saved lan.'))
+      blocklists.mark(saved('Saved testblocklists.'))
+      await mountPage('services/unbound')
+      expect(buttonOf('2 to apply')).toBeDefined()
+      // The main part opens the menu.
+      buttonOf('2 to apply')!.click()
+      await flushPromises()
+      expect(headings()).toEqual(['Records', 'Blocklists'])
+      expect(items()).toEqual(['Saved lan.', 'Saved testblocklists.'])
+
+      const applies = [...menu()!.querySelectorAll('button')].filter(
+        (b) => b.textContent?.trim() === 'Apply changes'
+      )
+      expect(applies).toHaveLength(2)
+      applies[1]!.click()
+      await flushPromises()
+      expect(run.blocklists).toHaveBeenCalledOnce()
+      expect(run.records).not.toHaveBeenCalled()
+      // One left: the button is its split button again.
+      expect(buttonOf('Apply changes')).toBeDefined()
+    })
+
+    it('keeps its list of one source while the other is applied', async () => {
+      const { records, blocklists } = slices()
+      records.mark(saved('Saved lan.'))
+      blocklists.mark(saved('Saved testblocklists.'))
+      await mountPage('services/unbound')
+      await blocklists.apply()
+      await flushPromises()
+      await openMenu()
+      expect(items()).toEqual(['Saved lan.'])
+    })
   })
 })

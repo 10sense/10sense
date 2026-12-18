@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next'
+import type { SourceDecl } from '@/features/app/reconfigure/registry'
 import { servicesPaths } from './paths'
 
 interface ServicePageDef {
@@ -6,6 +7,8 @@ interface ServicePageDef {
   titleKey: ParseKeys
   /** Accessible name of the tab bar. */
   viewsKey: ParseKeys
+  /** What a page applies: see `SourceDecl`. A page without any applies on save. */
+  sources?: SourceDecl[]
   tabs: { labelKey: ParseKeys; to: string }[]
 }
 
@@ -19,6 +22,10 @@ export const servicePages = {
   },
   unbound: {
     titleKey: 'services.unbound.title',
+    sources: [
+      { id: 'apply:unbound', labelKey: 'services.unbound.pending.records' },
+      { id: 'apply:unbound-dnsbl', labelKey: 'services.unbound.pending.blocklists' },
+    ],
     viewsKey: 'services.unbound.views',
     tabs: [
       { labelKey: 'services.unbound.tabs.overrides', to: servicesPaths.unboundOverrides },
@@ -32,6 +39,7 @@ export const servicePages = {
   },
   keaDhcpv4: {
     titleKey: 'services.kea.dhcpv4.title',
+    sources: [{ id: 'apply:kea' }],
     viewsKey: 'services.kea.dhcpv4.views',
     tabs: [
       { labelKey: 'services.kea.dhcpv4.tabs.leases', to: servicesPaths.keaDhcpv4Leases },
@@ -48,6 +56,7 @@ export const servicePages = {
   },
   keaDhcpv6: {
     titleKey: 'services.kea.dhcpv6.title',
+    sources: [{ id: 'apply:kea' }],
     viewsKey: 'services.kea.dhcpv6.views',
     tabs: [
       { labelKey: 'services.kea.dhcpv6.tabs.leases', to: servicesPaths.keaDhcpv6Leases },
@@ -65,6 +74,7 @@ export const servicePages = {
   },
   keaDdns: {
     titleKey: 'services.kea.ddns.title',
+    sources: [{ id: 'apply:kea' }],
     viewsKey: 'services.kea.ddns.views',
     tabs: [
       { labelKey: 'services.kea.ddns.tabs.settings', to: servicesPaths.keaDdnsSettings },
@@ -73,6 +83,7 @@ export const servicePages = {
   },
   captivePortal: {
     titleKey: 'services.captive_portal.title',
+    sources: [{ id: 'apply:captive-portal' }],
     viewsKey: 'services.captive_portal.views',
     tabs: [
       {
@@ -93,6 +104,7 @@ export const servicePages = {
   },
   dnsmasq: {
     titleKey: 'services.dnsmasq.title',
+    sources: [{ id: 'apply:dnsmasq' }],
     viewsKey: 'services.dnsmasq.views',
     tabs: [
       { labelKey: 'services.dnsmasq.tabs.leases', to: servicesPaths.dnsmasqLeases },
@@ -108,6 +120,7 @@ export const servicePages = {
   },
   ids: {
     titleKey: 'services.intrusion_detection.title',
+    sources: [{ id: 'apply:ids' }],
     viewsKey: 'services.intrusion_detection.views',
     tabs: [
       { labelKey: 'services.intrusion_detection.tabs.alerts', to: servicesPaths.idsAlerts },
@@ -128,6 +141,7 @@ export const servicePages = {
   },
   dhcpRelay: {
     titleKey: 'services.dhcp_relay.title',
+    sources: [{ id: 'apply:dhcrelay' }],
     viewsKey: 'services.dhcp_relay.views',
     tabs: [
       {
@@ -140,6 +154,7 @@ export const servicePages = {
   },
   routerAdvertisements: {
     titleKey: 'services.router_advertisements.title',
+    sources: [{ id: 'apply:radvd' }],
     viewsKey: 'services.router_advertisements.views',
     tabs: [
       {
@@ -154,6 +169,7 @@ export const servicePages = {
   },
   monit: {
     titleKey: 'services.monit.title',
+    sources: [{ id: 'apply:monit' }],
     viewsKey: 'services.monit.views',
     tabs: [
       { labelKey: 'services.monit.tabs.status', to: servicesPaths.monitStatus },

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import { instancesPath } from '@/features/multiadmin/paths'
-import { handlePendingNotices } from '@/lib/pendingNotice'
+import ReconfigureOrchestrator from '../reconfigure/ReconfigureOrchestrator.vue'
 import AppTopBar from '../components/AppTopBar.vue'
 import ConnectionLostOverlay from '../components/ConnectionLostOverlay.vue'
 import NavRail from '../components/NavRail.vue'
@@ -14,7 +14,6 @@ import SystemStatusBanner from '../components/SystemStatusBanner.vue'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
-import { usePendingChangesStore } from '../stores/pendingChangesStore'
 import { useShellStore } from '../stores/shellStore'
 
 /**
@@ -26,8 +25,6 @@ const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
 const { downtimeExpected } = storeToRefs(useConnectionStore())
 const shell = useShellStore()
-// The parent of every tab: what a tab saves goes to the pending-changes store.
-onBeforeUnmount(handlePendingNotices(usePendingChangesStore().push))
 const { t } = useTranslation()
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(
@@ -60,65 +57,67 @@ const sectionToggleLabel = computed(() =>
 </script>
 
 <template>
-  <a
-    class="skip-link bg-primary rounded px-4 py-2"
-    href="#main-content"
-    >{{ $t('app.skip_to_content') }}</a
-  >
-
-  <!-- A Vuetify layout: the top bar, then the drawers from the left, and the
-       main content in the room they leave. The document scrolls. -->
-  <v-app-bar
-    tag="div"
-    :height="48"
-    flat
-    border="b"
-  >
-    <!-- Vuetify's app bar anatomy: the drawer's button on the far left. -->
-    <template
-      v-if="hasSection && section"
-      #prepend
+  <ReconfigureOrchestrator>
+    <a
+      class="skip-link bg-primary rounded px-4 py-2"
+      href="#main-content"
+      >{{ $t('app.skip_to_content') }}</a
     >
-      <v-app-bar-nav-icon
-        :aria-label="sectionToggleLabel"
-        :title="sectionToggleLabel"
-        :aria-expanded="sectionOpen"
-        aria-controls="section-nav"
-        @click="sectionOpen = !sectionOpen"
-      />
-    </template>
-    <AppTopBar class="flex-grow-1" />
-  </v-app-bar>
-  <NavRail v-if="showRail" />
-  <SectionDrawer
-    v-if="hasSection && section"
-    id="section-nav"
-    v-model="sectionOpen"
-    :mobile="mobile"
-    :label="sectionLabel"
-  >
-    <RouterView name="section" />
-  </SectionDrawer>
-  <v-main
-    id="main-content"
-    tabindex="-1"
-    class="shell-main"
-  >
-    <div class="shell-content">
-      <v-alert
-        v-if="unauthorized"
-        type="error"
-        class="mb-3"
+
+    <!-- A Vuetify layout: the top bar, then the drawers from the left, and the
+       main content in the room they leave. The document scrolls. -->
+    <v-app-bar
+      tag="div"
+      :height="48"
+      flat
+      border="b"
+    >
+      <!-- Vuetify's app bar anatomy: the drawer's button on the far left. -->
+      <template
+        v-if="hasSection && section"
+        #prepend
       >
-        {{ $t('errors.unauthorized') }}
-      </v-alert>
-      <SystemStatusBanner />
-      <RouterView />
-    </div>
-  </v-main>
-  <RouterView name="detail" />
-  <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
-  <ConnectionLostOverlay v-if="!downtimeExpected" />
+        <v-app-bar-nav-icon
+          :aria-label="sectionToggleLabel"
+          :title="sectionToggleLabel"
+          :aria-expanded="sectionOpen"
+          aria-controls="section-nav"
+          @click="sectionOpen = !sectionOpen"
+        />
+      </template>
+      <AppTopBar class="flex-grow-1" />
+    </v-app-bar>
+    <NavRail v-if="showRail" />
+    <SectionDrawer
+      v-if="hasSection && section"
+      id="section-nav"
+      v-model="sectionOpen"
+      :mobile="mobile"
+      :label="sectionLabel"
+    >
+      <RouterView name="section" />
+    </SectionDrawer>
+    <v-main
+      id="main-content"
+      tabindex="-1"
+      class="shell-main"
+    >
+      <div class="shell-content">
+        <v-alert
+          v-if="unauthorized"
+          type="error"
+          class="mb-3"
+        >
+          {{ $t('errors.unauthorized') }}
+        </v-alert>
+        <SystemStatusBanner />
+        <RouterView />
+      </div>
+    </v-main>
+    <RouterView name="detail" />
+    <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
+    <ConnectionLostOverlay v-if="!downtimeExpected" />
+  </ReconfigureOrchestrator>
 </template>
 
 <style scoped>

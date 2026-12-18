@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
+import { inShell } from '@/tests/reconfigureShell'
 import { useTunablesStore } from '../../stores/tunables'
 import TunablesView from '../TunablesView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
@@ -27,17 +28,16 @@ async function mountView(path = list) {
     history: createMemoryHistory(),
     routes: [
       { path: `${list}/edit/:id`, component: TunablesView },
-      { path: '/:p(.*)*', component: TunablesView },
+      { path: '/:p(.*)*', meta: { page: 'settings/hardware' }, component: TunablesView },
     ],
   })
   await router.push(path)
   const pinia = createPinia()
   setActivePinia(pinia)
   // The view in its page's frame, which has the pending-changes button.
-  const wrapper = mount(SettingsFrame, {
-    props: { page: 'hardware' },
+  const wrapper = mount(inShell(SettingsFrame, { page: 'hardware' }), {
     attachTo: document.body,
-    global: { plugins: [pinia, router] },
+    global: { plugins: [pinia, router], stubs: { PendingChangesButton: false } },
   })
   await flushPromises()
   // From the body: the pending-changes menu is teleported there.

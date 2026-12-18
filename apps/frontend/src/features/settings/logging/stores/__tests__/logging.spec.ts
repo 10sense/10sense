@@ -119,6 +119,7 @@ describe('syslog settings', () => {
     expect(posts()).toEqual(['/syslog/settings/set', '/syslog/service/reconfigure'])
     expect(settings.pending).toBe(false)
     expect(toast.mock.calls).toEqual([
+      ['system:changed'],
       [
         'notify',
         expect.objectContaining({
@@ -126,7 +127,6 @@ describe('syslog settings', () => {
           message: rendersAs('Logging settings saved and applied.'),
         }),
       ],
-      ['system:changed'],
     ])
   })
 

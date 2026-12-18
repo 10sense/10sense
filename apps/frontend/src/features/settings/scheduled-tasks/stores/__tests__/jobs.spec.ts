@@ -393,11 +393,6 @@ describe('applying job changes', () => {
     await apply.apply()
     expect(apply.pending).toBe(false)
     expect(vi.mocked(postJson).mock.calls).toEqual(Array(3).fill(['/cron/service/reconfigure']))
-    expect(emit).toHaveBeenCalledWith('notify', {
-      severity: 'success',
-      message: rendersAs('Job changes applied.'),
-      id: 'apply:jobs',
-    })
     expect(emit).toHaveBeenLastCalledWith('system:changed')
   })
 

@@ -98,7 +98,6 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
   const apply = applySlice({
     applied: messages.applied,
     id: `apply:${options.applyId}`,
-    storageKey: `10sense.interfaces.${options.applyId}.pending`,
     run: () => postJson(api.reconfigure, {}, undefined, LONG),
   })
 

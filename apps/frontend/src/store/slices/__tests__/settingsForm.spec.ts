@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { AxiosError, type AxiosResponse } from 'axios'
+import { createPinia, setActivePinia } from 'pinia'
 import { ZodError } from 'zod'
 import { msg } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
@@ -135,6 +136,7 @@ describe('settingsFormSlice save', () => {
     expect(settings.pending).toBe(false)
     expect(settings.saving).toBe(false)
     expect(emit.mock.calls).toEqual([
+      ['system:changed'],
       [
         'notify',
         {
@@ -143,7 +145,6 @@ describe('settingsFormSlice save', () => {
           id: 'settings:test',
         },
       ],
-      ['system:changed'],
     ])
   })
 
@@ -362,14 +363,11 @@ describe('settingsFormSlice saved but not applied', () => {
     return { settings, write, reconfigure }
   }
 
-  it('is remembered after a reload of the page with a storageKey, and only then', async () => {
-    const storageKey = 'test.pending'
+  it('is remembered after a reload of the page', async () => {
     await unapplied()
-    expect(makeSettings({ reconfigure: vi.fn() }).pending).toBe(false)
-
-    await unapplied({ storageKey })
     await nextTick()
-    const reloaded = makeSettings({ storageKey, reconfigure: async () => ({ status: 'ok' }) })
+    setActivePinia(createPinia())
+    const reloaded = makeSettings({ reconfigure: async () => ({ status: 'ok' }) })
     expect(reloaded.pending).toBe(true)
     await reloaded.apply()
     expect(reloaded.pending).toBe(false)
@@ -502,7 +500,6 @@ describe('settingsFormSlice verify', () => {
       verify: async () => ({ result: 'ok' }),
       write,
       reconfigure,
-      storageKey: 'test.verify.pending',
     })
     await settings.verify!({ host: 'x', enabled: true })
     expect(write).not.toHaveBeenCalled()

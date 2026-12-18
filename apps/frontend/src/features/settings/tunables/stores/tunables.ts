@@ -65,7 +65,6 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
     run: () => postJson('/core/tunables/reconfigure'),
     // The rows of system defaults show the values in use.
     afterApply: () => list.load(),
-    storageKey: '10sense.settings.tunables.pending',
   })
 
   async function changed() {

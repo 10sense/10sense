@@ -257,7 +257,7 @@ describe('routing store: gateways', () => {
     vi.mocked(getJson).mockResolvedValue(searchResponse)
     vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
     const store = useRoutingStore()
-    store.gatewayApply.pending = true
+    store.gatewayApply.mark()
 
     await store.gatewayApply.apply()
 
@@ -269,7 +269,7 @@ describe('routing store: gateways', () => {
   it('keeps changes pending when reconfigure fails', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'failed' })
     const store = useRoutingStore()
-    store.gatewayApply.pending = true
+    store.gatewayApply.mark()
 
     await store.gatewayApply.apply()
 
