@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
@@ -41,6 +41,15 @@ const facts = computed<[string, string][]>(() => {
   }
   return rows
 })
+
+// Every group starts open: the fix is to be read, folding is the user's own choice.
+const folded = ref<string[]>([])
+const opened = computed({
+  get: () => facts.value.map(([label]) => label).filter((label) => !folded.value.includes(label)),
+  set: (open) => {
+    folded.value = facts.value.map(([label]) => label).filter((label) => !open.includes(label))
+  },
+})
 </script>
 
 <template>
@@ -49,27 +58,43 @@ const facts = computed<[string, string][]>(() => {
     :error="gps.error"
     :retry="gps.load"
   >
-    <v-card v-if="info">
-      <v-card-item>
-        <v-card-title tag="h2">{{ $t('services.network_time.gps_status.title') }}</v-card-title>
-      </v-card-item>
+    <v-card
+      v-if="info"
+      variant="flat"
+      elevation="1"
+      class="border-success border-opacity-100"
+    >
+      <v-card-title
+        tag="h2"
+        class="text-title-medium"
+        >{{ $t('services.network_time.gps_status.title') }}</v-card-title
+      >
       <v-divider />
       <v-list
+        v-model:opened="opened"
         bg-color="transparent"
         :lines="false"
       >
-        <v-list-item
+        <v-list-group
           v-for="[label, value] in facts"
           :key="label"
-          :title="label"
+          :value="label"
         >
-          <template #append>
-            <span class="text-body-medium">{{ value }}</span>
+          <template #activator="{ props: activator }">
+            <v-list-item
+              v-bind="activator"
+              class="text-medium-emphasis text-label-medium"
+              :title="label"
+            />
           </template>
-        </v-list-item>
+          <v-list-item
+            class="text-high-emphasis mx-0 p-0"
+          >{{ value }}</v-list-item>
+        </v-list-group>
         <v-list-item
           v-if="facts.length === 0"
-          :title="$t('services.network_time.gps_status.no_fields')"
+          class="text-disabled"
+          :subtitle="$t('services.network_time.gps_status.no_fields')"
         />
       </v-list>
       <template v-if="info.map">
