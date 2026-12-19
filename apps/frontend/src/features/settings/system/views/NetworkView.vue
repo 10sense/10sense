@@ -15,7 +15,6 @@ const text = useFieldText('settings.general.network')
 
 <template>
   <SystemSettingsTab
-    page="general"
     :tab="store.network"
     id-prefix="general"
     :field-label="text.label"

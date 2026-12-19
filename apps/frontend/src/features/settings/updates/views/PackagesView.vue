@@ -7,7 +7,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useFirmwareInfoStore, type FirmwarePackage } from '../stores/firmwareInfo'
 import { usePackageFilterStore } from '../stores/packageFilter'
@@ -34,8 +34,7 @@ onMounted(() => void info.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="updates"
+  <TabPage
     :error="page.error"
     :retry="page.load"
   >
@@ -98,5 +97,5 @@ onMounted(() => void info.load())
         <td>{{ row.version }}</td>
       </template>
     </ListTable>
-  </SettingsPage>
+  </TabPage>
 </template>

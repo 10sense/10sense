@@ -6,7 +6,7 @@ import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import TabbedPage from '../../components/TabbedPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import DuidField from '../components/DuidField.vue'
 import { ipv6Fields } from '../fields'
 import { useInterfaceSettingsStore } from '../stores/settings'
@@ -22,8 +22,7 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, '
 </script>
 
 <template>
-  <TabbedPage
-    page="settings"
+  <TabPage
     :error="form.loadError"
     :retry="form.load"
   >
@@ -59,5 +58,5 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, '
         </template>
       </SettingsForm>
     </v-form-column>
-  </TabbedPage>
+  </TabPage>
 </template>

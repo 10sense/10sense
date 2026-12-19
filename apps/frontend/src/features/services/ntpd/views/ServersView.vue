@@ -5,7 +5,7 @@ import CheckMark from '@/features/app/components/table/CheckMark.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import { useNtpdServersStore } from '../stores/servers'
 
@@ -16,8 +16,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <ServicePage
-    page="networkTime"
+  <TabPage
     :error="store.missing ? undefined : list.error"
     :retry="list.load"
     :no-api="store.missing"
@@ -67,5 +66,5 @@ onMounted(() => void list.load())
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

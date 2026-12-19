@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import ClipboardCopyButton from '@/features/app/components/ClipboardCopyButton.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useNtpdStatusStore } from '../stores/status'
 
 /** Where the GPS clock is and how many satellites it sees (upstream's GPS Information). */
@@ -19,8 +19,7 @@ const bare = computed(
 </script>
 
 <template>
-  <ServicePage
-    page="networkTime"
+  <TabPage
     :error="gps.error"
     :retry="gps.load"
   >
@@ -114,5 +113,5 @@ const bare = computed(
         </EmptyListCard>
       </v-col>
     </v-row>
-  </ServicePage>
+  </TabPage>
 </template>

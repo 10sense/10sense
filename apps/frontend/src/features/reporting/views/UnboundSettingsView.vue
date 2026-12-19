@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import ResetSection from '../components/ResetSection.vue'
 import { useUnboundStatsSettingsStore } from '../stores/unboundSettings'
 
@@ -16,7 +16,7 @@ onMounted(() => void store.settings.load())
 <template>
   <!-- FIXME - why reportingPage?
     -->
-  <ReportingPage
+  <TabPage
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
@@ -49,5 +49,5 @@ onMounted(() => void store.settings.load())
     >
       {{ $t('reporting.unbound.reset.label') }}
     </ResetSection>
-  </ReportingPage>
+  </TabPage>
 </template>

@@ -11,7 +11,7 @@ import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import InsightGate from '../components/InsightGate.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import ShowCount from '../components/ShowCount.vue'
 import StatCards from '../components/StatCards.vue'
 import { useInsightInterfaces } from '../composables/useInsightInterfaces'
@@ -110,7 +110,7 @@ const bars = (items: { label: string; value: number }[] = []) =>
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error"
     :retry="retry"
   >
@@ -205,5 +205,5 @@ const bars = (items: { label: string; value: number }[] = []) =>
         </v-col>
       </ChartGrid>
     </InsightGate>
-  </ReportingPage>
+  </TabPage>
 </template>

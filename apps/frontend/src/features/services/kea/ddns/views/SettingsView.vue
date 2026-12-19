@@ -8,7 +8,7 @@ import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
-import ServicePage from '../../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsGroups } from '../fields'
 import { useKeaDdnsSettingsStore } from '../stores/settings'
 
@@ -46,8 +46,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
 </script>
 
 <template>
-  <ServicePage
-    page="keaDdns"
+  <TabPage
     :error="form.loadError"
     :retry="form.load"
   >
@@ -93,5 +92,5 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
         </template>
       </SettingsForm>
     </v-form-column>
-  </ServicePage>
+  </TabPage>
 </template>

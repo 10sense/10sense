@@ -16,7 +16,6 @@ const text = useFieldText('settings.authentication.policy')
 
 <template>
   <SystemSettingsTab
-    page="authentication"
     :tab="store.policy"
     id-prefix="authentication"
     :field-label="text.label"

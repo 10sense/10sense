@@ -5,7 +5,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import CounterValue from '../components/CounterValue.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useSyslogStatisticsStore } from '../stores/statistics'
 
@@ -17,8 +17,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="logging"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -53,5 +52,5 @@ onMounted(() => void list.load())
         />
       </template>
     </TableContainer>
-  </SettingsPage>
+  </TabPage>
 </template>

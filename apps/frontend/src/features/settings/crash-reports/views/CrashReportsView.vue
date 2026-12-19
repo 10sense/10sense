@@ -7,7 +7,7 @@ import OutputBlock from '../../components/OutputBlock.vue'
 import StaticAction from '../../components/StaticAction.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useCrashReportStore } from '../stores/report'
 
 // Crash reports, laid out as the legacy crash_reporter.php. The core API lacks it: the os-10sense
@@ -47,9 +47,8 @@ function compose() {
 </script>
 
 <template>
-  <SettingsPage
+  <TabPage
     v-if="store.missing"
-    page="crash-reports"
     no-api
   >
     <SettingsCard :title="$t('settings.crash_reports.sections.crash_reporter')">
@@ -57,10 +56,9 @@ function compose() {
         <StaticAction>{{ $t('settings.crash_reports.report_issue') }}</StaticAction>
       </template>
     </SettingsCard>
-  </SettingsPage>
-  <SettingsPage
+  </TabPage>
+  <TabPage
     v-else
-    page="crash-reports"
     :error="store.loadError"
     :retry="store.load"
   >
@@ -155,5 +153,5 @@ function compose() {
         </template>
       </div>
     </div>
-  </SettingsPage>
+  </TabPage>
 </template>

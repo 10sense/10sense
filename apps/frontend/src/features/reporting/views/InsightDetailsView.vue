@@ -12,7 +12,7 @@ import { formatBytes, formatDateTime, formatPercent } from '@/lib/format'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import InsightGate from '../components/InsightGate.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import StatCards from '../components/StatCards.vue'
 import { useInsightInterfaces } from '../composables/useInsightInterfaces'
 import { detailPath, reportingPaths } from '../paths'
@@ -91,7 +91,7 @@ const cells: Record<string, (row: Flow) => string> = {
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="insight.source.error ?? insight.active.error ?? store.list.error"
     :retry="retry"
   >
@@ -196,5 +196,5 @@ const cells: Record<string, (row: Flow) => string> = {
         </template>
       </DataTable>
     </InsightGate>
-  </ReportingPage>
+  </TabPage>
 </template>

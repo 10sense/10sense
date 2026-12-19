@@ -16,7 +16,6 @@ const text = useFieldText('settings.hardware.performance')
 
 <template>
   <SystemSettingsTab
-    page="hardware"
     :tab="store.performance"
     id-prefix="hardware"
     :field-label="text.label"

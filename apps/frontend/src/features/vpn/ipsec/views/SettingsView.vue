@@ -12,7 +12,7 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsGroups } from '../fields'
 import { useIpsecSettingsStore } from '../stores/settings'
 
@@ -44,8 +44,7 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
 </script>
 
 <template>
-  <VpnPage
-    page="ipsec"
+  <TabPage
     :error="form.loadError"
     :retry="form.load"
   >
@@ -102,5 +101,5 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
         </SettingsCard>
       </template>
     </SettingsForm>
-  </VpnPage>
+  </TabPage>
 </template>

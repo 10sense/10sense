@@ -8,7 +8,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBytes, formatDateTime } from '@/lib/format'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, vpnPaths } from '../../paths'
 import { useWireguardStatusStore, type WireguardEntry } from '../stores/wireguard'
 
@@ -58,8 +58,7 @@ const headers = computed((): DataColumn<WireguardEntry>[] => [
 </script>
 
 <template>
-  <VpnPage
-    page="status"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -98,5 +97,5 @@ const headers = computed((): DataColumn<WireguardEntry>[] => [
         </template>
       </DataTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

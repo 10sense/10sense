@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { createPath, editPath, interfacesPaths } from '../../paths'
-import TabbedPage from '../../components/TabbedPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useVlanStore } from '../stores/vlan'
 
 /** The VLAN devices. */
@@ -15,8 +15,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabbedPage
-    page="virtual"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -57,5 +56,5 @@ onMounted(() => void list.load())
         </AddButton>
       </template>
     </TableContainer>
-  </TabbedPage>
+  </TabPage>
 </template>

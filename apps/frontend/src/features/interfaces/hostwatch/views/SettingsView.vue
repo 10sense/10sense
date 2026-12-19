@@ -5,7 +5,7 @@ import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import TabbedPage from '../../components/TabbedPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { hostwatchFields } from '../fields'
 import { useHostwatchSettingsStore } from '../stores/settings'
 
@@ -18,8 +18,7 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings'
 </script>
 
 <template>
-  <TabbedPage
-    page="hostwatch"
+  <TabPage
     :error="form.loadError"
     :retry="form.load"
   >
@@ -48,5 +47,5 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings'
         </template>
       </SettingsForm>
     </v-form-column>
-  </TabbedPage>
+  </TabPage>
 </template>

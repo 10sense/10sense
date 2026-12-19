@@ -7,7 +7,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import MonitGate from '../components/MonitGate.vue'
 import { monitStatus } from '../statusDot'
@@ -36,8 +36,7 @@ usePolling(() => (starting.value ? report.load() : Promise.resolve()), 10_000)
 </script>
 
 <template>
-  <ServicePage
-    page="monit"
+  <TabPage
     :error="report.error"
     :retry="report.load"
   >
@@ -90,5 +89,5 @@ usePolling(() => (starting.value ? report.load() : Promise.resolve()), 10_000)
         </template>
       </ListTable>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

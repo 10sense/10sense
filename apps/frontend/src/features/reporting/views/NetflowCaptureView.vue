@@ -8,7 +8,7 @@ import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import ResetSection from '../components/ResetSection.vue'
 import { useNetflowSettingsStore } from '../stores/netflowSettings'
 
@@ -29,7 +29,7 @@ onMounted(() => void store.settings.load())
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
@@ -123,5 +123,5 @@ onMounted(() => void store.settings.load())
     >
       {{ $t('reporting.netflow.reset.label') }}
     </ResetSection>
-  </ReportingPage>
+  </TabPage>
 </template>

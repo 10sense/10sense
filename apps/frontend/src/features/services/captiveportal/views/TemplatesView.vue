@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatList } from '@/lib/format'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
 import { useCaptivePortalZonesStore } from '../stores/zones'
@@ -24,8 +24,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
 </script>
 
 <template>
-  <ServicePage
-    page="captivePortal"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -98,5 +97,5 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
         </v-btn>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

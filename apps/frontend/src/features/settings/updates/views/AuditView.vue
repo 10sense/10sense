@@ -4,7 +4,7 @@ import { useMessage } from '@/lib/useMessage'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useFirmwareInfoStore } from '../stores/firmwareInfo'
 import { useFirmwareLogStore } from '../stores/firmwareLog'
 import { useFirmwareJobStore } from '../stores/job'
@@ -46,7 +46,7 @@ onMounted(() => void info.load())
 </script>
 
 <template>
-  <SettingsPage page="updates">
+  <TabPage>
     <v-menu>
       <template #activator="{ props: activator }">
         <v-btn
@@ -131,5 +131,5 @@ onMounted(() => void info.load())
         {{ $t('settings.updates.audit.log.clear') }}
       </v-btn>
     </section>
-  </SettingsPage>
+  </TabPage>
 </template>

@@ -8,7 +8,7 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsPaths } from '../../paths'
 import { useHasyncStatusStore, type Service } from '../stores/status'
 
@@ -40,8 +40,7 @@ const isEmpty = computed(
 </script>
 
 <template>
-  <SettingsPage
-    page="high-availability"
+  <TabPage
     :error="loadState.error"
     :retry="loadState.load"
   >
@@ -124,5 +123,5 @@ const isEmpty = computed(
         </td>
       </template>
     </ListTable>
-  </SettingsPage>
+  </TabPage>
 </template>

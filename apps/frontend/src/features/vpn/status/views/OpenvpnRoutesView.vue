@@ -8,7 +8,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useOpenvpnRoutesStore, type OpenvpnRoute } from '../stores/openvpnRoutes'
 
 /** The networks OpenVPN's servers route to their clients: sorted, paged and searched. */
@@ -65,8 +65,7 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <VpnPage
-    page="status"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -97,5 +96,5 @@ const table = useColumns(columns)
         </template>
       </DataTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

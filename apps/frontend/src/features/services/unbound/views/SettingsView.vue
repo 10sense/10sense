@@ -6,7 +6,7 @@ import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import {
   sectionFields,
   settingsSections,
@@ -50,8 +50,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', fi
 </script>
 
 <template>
-  <ServicePage
-    page="unbound"
+  <TabPage
     :error="form.loadError"
     :retry="form.load"
   >
@@ -104,5 +103,5 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', fi
         </template>
       </SettingsForm>
     </v-form-column>
-  </ServicePage>
+  </TabPage>
 </template>

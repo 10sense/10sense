@@ -5,7 +5,7 @@ import ToolForm from '@/features/app/components/ToolForm.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import TesterFailure from '../components/TesterFailure.vue'
 import TesterResult from '../components/TesterResult.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useAuthTesterStore } from '../stores/tester'
 
 // Authentication / Tester (legacy diag_authentication.php): signs a user in on a server, without
@@ -22,8 +22,7 @@ const result = computed(() => store.result)
 </script>
 
 <template>
-  <SettingsPage
-    page="authentication"
+  <TabPage
     :error="store.loadError"
     :retry="store.load"
   >
@@ -111,5 +110,5 @@ const result = computed(() => store.result)
         :errors="result.errors"
       />
     </div>
-  </SettingsPage>
+  </TabPage>
 </template>

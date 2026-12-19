@@ -11,7 +11,7 @@ enableAutoUnmount(afterEach)
 
 let router: Router
 let rows: Ref<string[]>
-/** Whether the page's heading can take the focus, as SettingsPage's can. */
+/** Whether the page's heading can take the focus, as PageFrame's can. */
 let headingAttrs: Record<string, string>
 
 beforeEach(() => {

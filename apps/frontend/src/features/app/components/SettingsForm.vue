@@ -12,7 +12,7 @@ import { keepFocus } from '../composables/keepFocus'
 
 /**
  * The form of a tab that saves. A form tab puts it in the default slot of its
- * page frame (`SettingsPage`, `ServicePage`, `TabbedPage` or `ReportingPage`).
+ * `TabPage`.
  * Under the fields, next to the Save button the user just pressed: the error
  * summary, the "saved but not applied" notice and Save. The fields are blocked
  * while the form loads or saves.

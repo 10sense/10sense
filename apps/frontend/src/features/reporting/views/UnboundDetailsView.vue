@@ -9,7 +9,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import type { RowColor } from '@/features/app/components/table/status'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime, formatNumber } from '@/lib/format'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { detailPath, reportingPaths } from '../paths'
 import { useUnboundOverviewStore } from '../stores/unboundOverview'
@@ -142,7 +142,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="overview.enabled.error ?? store.list.error"
     :retry="retry"
   >
@@ -193,5 +193,5 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
         </template>
       </DataTable>
     </UnboundGate>
-  </ReportingPage>
+  </TabPage>
 </template>

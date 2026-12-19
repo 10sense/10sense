@@ -23,7 +23,6 @@ const text = useFieldText('settings.management.web')
 
 <template>
   <SystemSettingsTab
-    page="management"
     :tab="store.web"
     id-prefix="management"
     :field-label="text.label"

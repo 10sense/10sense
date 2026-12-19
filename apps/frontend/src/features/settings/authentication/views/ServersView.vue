@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useAuthServersStore } from '../stores/servers'
 
@@ -13,8 +13,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="authentication"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -47,5 +46,5 @@ onMounted(() => void list.load())
         <td>{{ row.host || '–' }}</td>
       </template>
     </ListTable>
-  </SettingsPage>
+  </TabPage>
 </template>

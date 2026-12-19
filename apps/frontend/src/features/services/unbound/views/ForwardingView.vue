@@ -5,7 +5,7 @@ import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { servicesPaths } from '../../paths'
 import ServerTable from '../components/ServerTable.vue'
 import UnboundGate from '../components/UnboundGate.vue'
@@ -37,8 +37,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
 </script>
 
 <template>
-  <ServicePage
-    page="unbound"
+  <TabPage
     :error="error"
     :retry="retry"
   >
@@ -116,5 +115,5 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
         <p class="text-medium-emphasis mt-3 mb-0">{{ $t('services.unbound.servers.notice') }}</p>
       </template>
     </ServerTable>
-  </ServicePage>
+  </TabPage>
 </template>

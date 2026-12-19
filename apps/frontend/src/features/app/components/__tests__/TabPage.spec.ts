@@ -7,8 +7,8 @@ import { bus } from '@/lib/bus'
 import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/store/slices'
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
-import SettingsPage from '../SettingsPage.vue'
-import SettingsFrame from '../SettingsFrame.vue'
+import TabPage from '../TabPage.vue'
+import PageFrame from '../PageFrame.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -96,7 +96,7 @@ const newSlice = (verify?: (form: LogForm) => Promise<unknown>) =>
 const labels: Record<string, string> = { files: 'Preserved files', levels: 'Levels' }
 
 const components = {
-  SettingsPage,
+  TabPage,
   SettingsCard,
   // A generic component is not assignable to Component.
   SettingsForm: SettingsForm as unknown as Component,
@@ -105,14 +105,23 @@ const components = {
   ConfirmingButton,
 }
 
+/** The frame of the page, as a feature's frame (e.g. `SettingsFrame`) gives it. */
+const frame = {
+  title: 'Logging',
+  views: 'Logging views',
+  tabs: [
+    { label: 'Local', to: '/settings/logging/local' },
+    { label: 'Remote', to: '/settings/logging/remote' },
+  ],
+}
+
 /** The tab, in its page's frame, as the router shows it. */
 function mountTemplate(template: string, bindings: Record<string, unknown> = {}) {
   tab.value = defineComponent({ components, setup: () => bindings, template })
   return mount(
     defineComponent({
       // The app shell's orchestrator, which the frame's button reads.
-      setup: () => () =>
-        h(ReconfigureOrchestrator, null, () => h(SettingsFrame, { page: 'logging' })),
+      setup: () => () => h(ReconfigureOrchestrator, null, () => h(PageFrame, frame)),
     }),
     {
       attachTo: document.body,
@@ -124,7 +133,7 @@ function mountTemplate(template: string, bindings: Record<string, unknown> = {})
 
 async function mountForm(slice = newSlice()) {
   const wrapper = mountTemplate(
-    `<SettingsPage page="logging" :error="slice.loadError" :retry="slice.load">
+    `<TabPage :error="slice.loadError" :retry="slice.load">
       <SettingsForm :form="slice" id-prefix="log" :field-label="label">
         <template #default="{ form, options, errors }">
           <SettingsCard title="Local">
@@ -134,7 +143,7 @@ async function mountForm(slice = newSlice()) {
           </SettingsCard>
         </template>
       </SettingsForm>
-    </SettingsPage>`,
+    </TabPage>`,
     { slice, label: (field: string) => labels[field] ?? field }
   )
   await flushPromises()
@@ -172,9 +181,9 @@ async function submit() {
   await flushPromises()
 }
 
-describe('SettingsPage frame', () => {
+describe('TabPage frame', () => {
   it("shows the page's title and tabs around the tab", () => {
-    mountTemplate(`<SettingsPage page="logging"><p id="content">Rows</p></SettingsPage>`)
+    mountTemplate(`<TabPage><p id="content">Rows</p></TabPage>`)
     expect(all('h1').map((h) => h.textContent?.trim())).toEqual(['Logging'])
     const nav = all('nav')[0]!
     expect(nav.getAttribute('aria-label')).toBe('Logging views')
@@ -183,14 +192,14 @@ describe('SettingsPage frame', () => {
   })
 
   it('has no form, no Save, no notice and no actions by default', () => {
-    const wrapper = mountTemplate(`<SettingsPage page="logging">Rows</SettingsPage>`)
+    const wrapper = mountTemplate(`<TabPage>Rows</TabPage>`)
     expect(wrapper.find('form, button, .v-alert').exists()).toBe(false)
   })
 })
 
-describe('SettingsPage list and apply', () => {
-  const template = `<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`
-  const listTemplate = `<SettingsPage page="logging" :error="list.error" :retry="list.load">Rows</SettingsPage>`
+describe('TabPage list and apply', () => {
+  const template = `<TabPage :apply="apply">Rows</TabPage>`
+  const listTemplate = `<TabPage :error="list.error" :retry="list.load">Rows</TabPage>`
   const newApply = (run: () => Promise<unknown>) =>
     applySlice({ applied: 'common.apply', id: 'apply:syslog', run })
 
@@ -255,7 +264,7 @@ describe('SettingsPage list and apply', () => {
   })
 })
 
-describe('SettingsPage focus', () => {
+describe('TabPage focus', () => {
   async function mountPending() {
     const running = deferred<unknown>()
     const apply = applySlice({
@@ -264,7 +273,7 @@ describe('SettingsPage focus', () => {
       run: () => running.promise,
     })
     apply.mark()
-    mountTemplate(`<SettingsPage page="logging" :apply="apply">Rows</SettingsPage>`, { apply })
+    mountTemplate(`<TabPage :apply="apply">Rows</TabPage>`, { apply })
     await flushPromises() // The frame's button shows what the tab offers.
     return running
   }
@@ -290,13 +299,13 @@ describe('SettingsPage focus', () => {
   })
 })
 
-describe('SettingsPage static tab', () => {
+describe('TabPage static tab', () => {
   const mountStatic = (attrs: string) =>
     mountTemplate(`
-      <SettingsPage page="logging" no-api ${attrs}>
+      <TabPage no-api ${attrs}>
         <SettingsCard title="System"><TextField id="log-files" label="Files" model-value="" /></SettingsCard>
         <SettingsCard title="Wizard"><template #actions><ConfirmingButton>Run</ConfirmingButton></template></SettingsCard>
-      </SettingsPage>`)
+      </TabPage>`)
 
   it('says once that there is no API and disables every control', () => {
     mountStatic('save')
@@ -316,7 +325,7 @@ describe('SettingsPage static tab', () => {
   })
 })
 
-describe('SettingsPage form tab', () => {
+describe('TabPage form tab', () => {
   it('waits for the load: no fields, no Save', async () => {
     const loading = deferred<{ form: LogForm; options: { levels: string[] } }>()
     read.mockReturnValueOnce(loading.promise)
@@ -416,7 +425,7 @@ describe('SettingsPage form tab', () => {
   })
 })
 
-describe('SettingsPage error summary', () => {
+describe('TabPage error summary', () => {
   const reject = (validations: Record<string, string>, messages?: string[]) =>
     write.mockResolvedValueOnce({ saved: false, validations, ...(messages ? { messages } : {}) })
 
@@ -543,7 +552,7 @@ describe('SettingsPage error summary', () => {
   })
 })
 
-describe('SettingsPage saved but not applied', () => {
+describe('TabPage saved but not applied', () => {
   async function mountNotApplied() {
     reconfigure.mockResolvedValueOnce({ status: 'failed' })
     const mounted = await mountLoaded()

@@ -8,7 +8,7 @@ import SearchField from '@/features/app/components/form/SearchField.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import ServiceControls from '@/features/app/components/ServiceControls.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { serviceStatus } from '../serviceStatus'
 import { useServicesStatusStore } from '../stores/services'
 
@@ -27,8 +27,7 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <ServicePage
-    page="status"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -81,5 +80,5 @@ const rows = computed(() => {
         </template>
       </ListTable>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

@@ -40,7 +40,6 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
 
 <template>
   <ServiceSettingsTab
-    page="networkTime"
     :tab="store.settings"
     id-prefix="ntpd-settings"
     :field-label="text.label"

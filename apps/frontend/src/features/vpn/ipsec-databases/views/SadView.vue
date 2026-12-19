@@ -5,7 +5,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { formatBytes } from '@/lib/format'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, vpnPaths } from '../../paths'
 import { useSadStore, type SadEntry } from '../stores/sad'
 
@@ -17,8 +17,7 @@ const to = (entry: SadEntry) => editPath(vpnPaths.ipsecSad, entry.id)
 </script>
 
 <template>
-  <VpnPage
-    page="ipsecDatabases"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -67,5 +66,5 @@ const to = (entry: SadEntry) => editPath(vpnPaths.ipsecSad, entry.id)
         </template>
       </ListTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

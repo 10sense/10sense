@@ -15,7 +15,7 @@ import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import type { ModelValue } from '@/lib/modelForm'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { exportFields } from '../fields'
 import {
   exportForm,
@@ -108,8 +108,7 @@ function save(account: ExportAccount) {
 </script>
 
 <template>
-  <VpnPage
-    page="openvpn"
+  <TabPage
     :error="sources.error"
     :retry="sources.load"
   >
@@ -238,5 +237,5 @@ function save(account: ExportAccount) {
         </section>
       </v-col>
     </v-row>
-  </VpnPage>
+  </TabPage>
 </template>

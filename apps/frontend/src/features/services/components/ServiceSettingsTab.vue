@@ -1,8 +1,7 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import PluginSettingsForm from '@/features/app/components/PluginSettingsForm.vue'
 import type { SystemTab } from '@/features/app/stores/systemTab'
-import type { ServicePageId } from '../pages'
-import ServicePage from './ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 
 /**
  * A service's settings tab served by the os-10sense plugin (`systemTab`), as
@@ -10,7 +9,6 @@ import ServicePage from './ServicePage.vue'
  * empty and disabled.
  */
 defineProps<{
-  page: ServicePageId
   tab: SystemTab<Form, Options>
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
@@ -23,8 +21,7 @@ defineSlots<{
 </script>
 
 <template>
-  <ServicePage
-    :page="page"
+  <TabPage
     :no-api="tab.missing"
     :save="tab.missing"
     :error="tab.missing ? undefined : tab.settings.loadError"
@@ -44,5 +41,5 @@ defineSlots<{
         />
       </template>
     </PluginSettingsForm>
-  </ServicePage>
+  </TabPage>
 </template>

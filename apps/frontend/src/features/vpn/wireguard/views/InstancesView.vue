@@ -9,7 +9,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import PasteInstanceModal from '../components/PasteInstanceModal.vue'
 import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
@@ -139,8 +139,7 @@ const card = useRowCard(
 </script>
 
 <template>
-  <VpnPage
-    page="wireguard"
+  <TabPage
     :error="instances.list.error ?? peers.list.error"
     :retry="load"
   >
@@ -239,5 +238,5 @@ const card = useRowCard(
 
     <PeerGeneratorModal />
     <PasteInstanceModal v-model="pasting" />
-  </VpnPage>
+  </TabPage>
 </template>

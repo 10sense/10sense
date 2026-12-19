@@ -17,7 +17,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import { formatDateTime } from '@/lib/format'
 import { selectionSlice } from '@/store/slices'
 import { settingsPaths } from '@/features/settings/paths'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import VoucherStateText from '../components/VoucherStateText.vue'
 import { useCaptivePortalVouchersStore, type Voucher } from '../stores/vouchers'
@@ -126,8 +126,7 @@ async function dropExpired() {
 </script>
 
 <template>
-  <ServicePage
-    page="captivePortal"
+  <TabPage
     :error="store.list.error ?? store.providers.error"
     :retry="store.list.load"
   >
@@ -282,5 +281,5 @@ async function dropExpired() {
         </ConfirmingButton>
       </template>
     </DangerZoneSection>
-  </ServicePage>
+  </TabPage>
 </template>

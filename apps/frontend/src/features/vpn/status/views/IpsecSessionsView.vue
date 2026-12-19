@@ -6,7 +6,7 @@ import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { formatDateTime } from '@/lib/format'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, vpnPaths } from '../../paths'
 import { useIpsecSessionsStore, type IpsecSession } from '../stores/ipsecSessions'
 
@@ -18,8 +18,7 @@ const to = (session: IpsecSession) => editPath(vpnPaths.statusIpsec, encodeURICo
 </script>
 
 <template>
-  <VpnPage
-    page="status"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -66,5 +65,5 @@ const to = (session: IpsecSession) => editPath(vpnPaths.statusIpsec, encodeURICo
         </template>
       </ListTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

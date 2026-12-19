@@ -7,7 +7,7 @@ import RowCard from '@/features/app/components/table/RowCard.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import RoutingPage from '../components/RoutingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useGatewayGroupsStore, type GatewayGroup } from '../stores/gatewayGroups'
 import { routingPaths } from '../paths'
 import { memberStatus } from '../memberStatus'
@@ -31,8 +31,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <RoutingPage
-    page="gatewayGroups"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -145,5 +144,5 @@ onMounted(() => {
         </AddButton>
       </template>
     </TableContainer>
-  </RoutingPage>
+  </TabPage>
 </template>

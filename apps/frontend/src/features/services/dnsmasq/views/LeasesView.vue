@@ -14,7 +14,7 @@ import type { RowStatus } from '@/features/app/components/table/status'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
 import { msg } from '@shared/i18n/message'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
 import { useDnsmasqLeasesStore, type Lease } from '../stores/leases'
@@ -97,8 +97,7 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <ServicePage
-    page="dnsmasq"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -148,5 +147,5 @@ const table = useColumns(columns)
         </template>
       </DataTable>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

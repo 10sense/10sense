@@ -4,7 +4,7 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import { useManualSpdsStore, type ManualSpd } from '../stores/manualSpds'
 
@@ -21,8 +21,7 @@ const to = (spd: ManualSpd) =>
 </script>
 
 <template>
-  <VpnPage
-    page="ipsec"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -86,5 +85,5 @@ const to = (spd: ManualSpd) =>
         </AddButton>
       </template>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

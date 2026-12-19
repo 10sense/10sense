@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import LogViewer from '@/features/app/components/log/LogViewer.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 
 /** Dnsmasq's log file (upstream's Log File, core/dnsmasq). */
 </script>
 
 <template>
-  <ServicePage page="dnsmasq">
+  <TabPage>
     <LogViewer service="dnsmasq" />
-  </ServicePage>
+  </TabPage>
 </template>
