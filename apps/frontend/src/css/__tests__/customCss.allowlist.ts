@@ -37,6 +37,10 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'A tint of a theme colour under its own text: Vuetify\'s tint (variant="tonal") colours the text too.',
   },
+  'features/app/components/DetailDrawer.vue': {
+    style: 1,
+    why: 'No focus ring on the title that takes the focus on open: Vuetify has no outline utility.',
+  },
   'features/app/components/DetailForm.vue': {
     style: 1,
     why: "Scrolls to below the drawer's padding: Vuetify has no scroll-margin utility.",
@@ -171,6 +175,10 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     deep: 1,
     why: "The firewall's HTML, with no classes of ours: its lists' indent, which the reset takes away.",
+  },
+  'features/settings/updates/views/PluginsView.vue': {
+    style: 1,
+    why: 'No focus ring on the results, which take the focus after a check: Vuetify has no outline utility.',
   },
   'features/settings/updates/views/StatusView.vue': {
     style: 1,

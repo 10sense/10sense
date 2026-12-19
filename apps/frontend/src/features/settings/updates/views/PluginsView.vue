@@ -241,6 +241,7 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
     <div
       ref="results"
       tabindex="-1"
+      class="results"
     >
       <ListTable
         :caption="$t('settings.updates.plugins.caption')"
@@ -300,3 +301,11 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
     </div>
   </SettingsPage>
 </template>
+
+<style scoped>
+/* CSS kept: Vuetify has no outline utility. Only a place for the focus to go
+   to after a check; it is not a control, so no focus ring. */
+.results:focus {
+  outline: none;
+}
+</style>

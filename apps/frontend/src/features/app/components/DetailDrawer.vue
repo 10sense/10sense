@@ -143,3 +143,12 @@ defineExpose({ close })
     </template>
   </v-navigation-drawer>
 </template>
+
+<style scoped>
+/* CSS kept: Vuetify has no outline utility. The title takes the focus when the
+   drawer opens, so that screen readers start there; it is not a control, so no
+   focus ring. */
+.detail-drawer h2:focus {
+  outline: none;
+}
+</style>
