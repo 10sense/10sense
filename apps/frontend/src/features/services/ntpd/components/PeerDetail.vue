@@ -4,8 +4,6 @@ import { useTranslation } from 'i18next-vue'
 import { severityColor } from '@/features/app/components/table/status'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DetailList from '@/features/app/components/DetailList.vue'
-import DetailSection from '@/features/app/components/DetailSection.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import { servicesPaths } from '../../paths'
 import { peerStatus } from '../statusDot'
@@ -54,25 +52,42 @@ const facts = computed<[string, string][]>(() => {
     :title="$t('services.network_time.status.title_one')"
     :close-to="servicesPaths.networkTimeStatus"
   >
-    <template v-if="peer && status">
-      <DetailSection>
-        <h2 class="text-title-large font-weight-semibold text-break mb-3">
+    <v-card v-if="peer && status">
+      <v-card-item>
+        <v-card-title
+          tag="h2"
+          class="text-title-large text-break"
+        >
           <CopyableLabel>{{ peer.server }}</CopyableLabel>
-        </h2>
-        <v-status-chip :color="severityColor(status.severity)">
-          {{ store.statusName(peer) || peer.status }}
-        </v-status-chip>
-        <p
+        </v-card-title>
+        <v-card-subtitle
           v-if="description"
-          class="text-body-medium text-medium-emphasis mt-3 mb-0"
+          class="text-wrap"
         >
           {{ description }}
-        </p>
-      </DetailSection>
-      <DetailSection :legend="$t('services.network_time.status.details')">
-        <DetailList :items="facts" />
-      </DetailSection>
-    </template>
+        </v-card-subtitle>
+        <template #append>
+          <v-status-chip :color="severityColor(status.severity)">
+            {{ store.statusName(peer) || peer.status }}
+          </v-status-chip>
+        </template>
+      </v-card-item>
+      <v-divider />
+      <v-list
+        bg-color="transparent"
+        :lines="false"
+      >
+        <template
+          v-for="[label, value] in facts"
+          :key="label"
+        >
+          <v-list-subheader class="text-medium-emphasis text-label-medium">
+            {{ label }}
+          </v-list-subheader>
+          <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
+        </template>
+      </v-list>
+    </v-card>
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
