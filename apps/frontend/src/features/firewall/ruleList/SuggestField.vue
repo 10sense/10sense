@@ -5,9 +5,9 @@ import FieldFrame from '@/features/app/components/form/FieldFrame.vue'
 import { useFieldState } from '@/features/app/components/form/useFieldState'
 
 /**
- * A rule's network, as upstream's network selector: an alias or a network of
- * the firewall (`options`, by label), or an address or network typed in. A
- * value the options don't have shows as typed.
+ * A rule's network or port, as upstream's network and port selectors: one of
+ * `options` (an alias, a network of the firewall, a well-known port), chosen by
+ * its label, or a value typed in. A value the options don't have shows as typed.
  */
 const props = defineProps<{
   id: string
@@ -27,6 +27,14 @@ const items = computed(() =>
   props.options.some(({ value }) => value === model.value) || !model.value
     ? props.options
     : [{ value: model.value, label: model.value }, ...props.options]
+)
+
+/**
+ * Empty is the empty option where there is one (ports: "any"), else nothing:
+ * the combobox would take '' for a value and hide the placeholder.
+ */
+const shown = computed(() =>
+  model.value === '' && !props.options.some(({ value }) => value === '') ? null : model.value
 )
 
 /** A choice is its value; typed text, trimmed. */
@@ -49,7 +57,7 @@ function update(value: string | Option | null) {
     <div @keydown.esc.stop>
       <v-combobox
         :id="id"
-        :model-value="model"
+        :model-value="shown"
         :items="items"
         item-title="label"
         item-value="value"

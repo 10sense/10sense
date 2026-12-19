@@ -43,6 +43,8 @@ const props = defineProps<{
   caption: string
   empty: string
   add: string
+  /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or manage. */
+  readonly?: boolean
 }>()
 
 const { t } = useTranslation()
@@ -276,6 +278,7 @@ function reload() {
       </template>
     </DataTable>
     <ManageBar
+      v-if="!readonly"
       :managing="managing"
       :selected-count="selection.rows.length"
       @manage="selection.start()"
@@ -332,7 +335,10 @@ function reload() {
         </ConfirmingButton>
       </template>
     </ManageBar>
-    <template #add>
+    <template
+      v-if="!readonly"
+      #add
+    >
       <AddButton :to="createPath(listPath)">{{ add }}</AddButton>
     </template>
   </TableContainer>

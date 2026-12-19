@@ -931,7 +931,8 @@
     "nat": {
       "document_titles": {
         "npt": "NPTv6 · NAT",
-        "one_to_one": "One-to-One · NAT"
+        "one_to_one": "One-to-One · NAT",
+        "source_nat": "Source NAT · NAT"
       },
       "npt": {
         "add": "Add rule",
@@ -1046,9 +1047,142 @@
         "new": "New one-to-one rule",
         "title_one": "One-to-one rule"
       },
+      "source_nat": {
+        "add": "Add rule",
+        "applied": "Source NAT changes applied.",
+        "caption": "Source NAT rules",
+        "columns": {
+          "destination": "Destination",
+          "port": "Port",
+          "source": "Source"
+        },
+        "disabled": "Source NAT is disabled: no rules translate outbound traffic. Choose another mode to use them.",
+        "empty": "No source NAT rules yet.",
+        "fields": {
+          "audit_userdata_note": {
+            "help": "Add a note to describe why this rule was created or changed.",
+            "label": "Note"
+          },
+          "categories": {
+            "help": "For grouping purposes you may select multiple groups here to organize items.",
+            "label": "Categories"
+          },
+          "description": {
+            "help": "Enter a description to identify this rule.",
+            "label": "Description"
+          },
+          "destination_net": {
+            "help": "Destination network or alias to match.",
+            "label": "Destination address"
+          },
+          "destination_not": {
+            "help": "Use this option to invert the sense of the match.",
+            "label": "Invert destination"
+          },
+          "destination_port": {
+            "help": "Destination port number or well known name (imap, imaps, http, https, ...), for ranges use a dash.",
+            "label": "Destination port"
+          },
+          "enabled": {
+            "help": "Enable this rule",
+            "label": "Enabled"
+          },
+          "endpoint_independent": {
+            "help": "Enables \"full-cone\" NAT behavior by mapping the NAT address and port to the same ones based on their UDP source.",
+            "label": "Endpoint independent"
+          },
+          "interface": {
+            "help": "Select the interface on which outbound traffic originates.",
+            "label": "Interface"
+          },
+          "ipprotocol": {
+            "help": "Select IPv4, IPv6 or both.",
+            "label": "Version"
+          },
+          "log": {
+            "help": "Log packets that are handled by this rule",
+            "label": "Log"
+          },
+          "nonat": {
+            "help": "Enabling this option will disable NAT for traffic matching this rule and stop processing Outbound NAT rules.",
+            "label": "Do not NAT"
+          },
+          "nosync": {
+            "help": "Exclude this item from the HA synchronization process. An already existing item with the same UUID on the synchronization target will not be altered or deleted as long as this is active.",
+            "label": "No XMLRPC sync"
+          },
+          "poolopts": {
+            "help": "Choose how traffic is distributed when multiple translation addresses are used. When nothing is selected, the current default is round-robin.",
+            "label": "Pool options"
+          },
+          "poolopts_sourcehashkey": {
+            "help": "Optionally specify a key to keep Source Hash mappings stable across ruleset reloads. Enter 0x followed by 32 hexadecimal digits.",
+            "label": "Source hash key"
+          },
+          "protocol": {
+            "help": "Select the protocol this rule should match.",
+            "label": "Protocol"
+          },
+          "sequence": {
+            "help": "Rules are evaluated in sequence order.",
+            "label": "Sequence"
+          },
+          "source_net": {
+            "help": "Source network or alias to match.",
+            "label": "Source address"
+          },
+          "source_not": {
+            "help": "Use this option to invert the sense of the match.",
+            "label": "Invert source"
+          },
+          "source_port": {
+            "help": "Source port number or well known name (imap, imaps, http, https, ...), for ranges use a dash.",
+            "label": "Source port"
+          },
+          "staticnatport": {
+            "help": "Prevents the firewall from modifying the source port on TCP and UDP packets.",
+            "label": "Static port"
+          },
+          "tag": {
+            "help": "You can mark a packet matching this rule and use this mark to match on other NAT/filter rules.",
+            "label": "Set local tag"
+          },
+          "tagged": {
+            "help": "Used to specify that packets must already be tagged with the given tag in order to match the rule.",
+            "label": "Match local tag"
+          },
+          "target": {
+            "help": "Packets matching this rule will be mapped to the IP address given here. Leave empty to use the selected interface address automatically.",
+            "label": "Translate source IP"
+          },
+          "target_port": {
+            "help": "Source port number, well-known name, range, or alias containing a single port or range.",
+            "label": "Translate source port"
+          }
+        },
+        "interface_address": "Interface address",
+        "mode": {
+          "errors": {
+            "load": "Could not load the source NAT mode.",
+            "rejected": "The firewall did not save the source NAT mode.",
+            "save": "Could not save the source NAT mode."
+          },
+          "fields": {
+            "snat_mode": {
+              "help": "Choose how source NAT rules are handled. Automatic mode generates rules for you, hybrid mode combines manual and automatic rules, manual mode only uses configured rules, and disabled mode turns source NAT off.",
+              "label": "Mode"
+            }
+          },
+          "saved": "Saved the source NAT mode.",
+          "title": "Source NAT mode"
+        },
+        "new": "New source NAT rule",
+        "title_one": "Source NAT rule"
+      },
       "tabs": {
         "npt": "NPTv6",
-        "one_to_one": "One-to-One"
+        "one_to_one": "One-to-One",
+        "source_nat": "Source NAT"
       },
       "title": "NAT",
       "views": "NAT views"
@@ -1132,6 +1266,7 @@
         "log_on": "{count, plural, one {Could not turn on logging for the rule.} other {Could not turn on logging for the rules.}}",
         "move": "{count, plural, one {Could not move the rule before \"{name}\".} other {Could not move the rules before \"{name}\".}}",
         "networks": "Could not load the networks to choose from.",
+        "ports": "Could not load the ports to choose from.",
         "rejected": "The firewall did not save the rule.",
         "remove": "Could not remove the rule.",
         "remove_many": "{count, plural, one {Could not remove the rule.} other {Could not remove the rules.}}",
@@ -1170,7 +1305,9 @@
         "interface": "Interface",
         "mapping": "Mapping",
         "options": "Options",
-        "organization": "Organization"
+        "organization": "Organization",
+        "source": "Source",
+        "translation": "Translation"
       },
       "toggle": "Enable rule {name}"
     },

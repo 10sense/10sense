@@ -11,10 +11,10 @@ import { CsvImportResultSchema, SaveResultSchema } from '@shared/zod/common.dto'
 import { CategoryUsageSchema } from '@shared/zod/firewall/category.dto'
 import type { Option } from '@shared/zod/common.dto'
 import {
-  NetworkOptionsSchema,
   RuleSearchSchema,
   RuleStatusSchema,
   RuleToggleSchema,
+  SelectorOptionsSchema,
   type RuleSearchRow,
 } from '@shared/zod/firewall/rule.dto'
 
@@ -30,7 +30,7 @@ import {
 // - Apply reloads the whole filter: there is no rollback.
 
 /** The pages of rules, by their API controller (`/firewall/<endpoint>/`). */
-export type RuleEndpoint = 'one_to_one' | 'npt'
+export type RuleEndpoint = 'source_nat' | 'one_to_one' | 'npt'
 
 export interface RuleCategory {
   id: string
@@ -126,17 +126,27 @@ export function ruleListSlices(options: RuleListOptions) {
     },
   })
 
-  /** The aliases and networks a rule's network field offers, in upstream's order. */
+  /** A selector's options (`list_*_select_options`): its `groups`' items, in upstream's order. */
+  const selectorOptions = async (
+    action: 'list_network_select_options' | 'list_port_select_options',
+    groups: readonly string[]
+  ) => {
+    const options = SelectorOptionsSchema.parse(await getJson(`${base}/${action}`))
+    return groups.flatMap((group) =>
+      Object.entries(options[group]?.items ?? {}).map(([value, label]) => ({ value, label }))
+    )
+  }
+
+  /** The aliases and networks a rule's network field offers. */
   const networks = dataSlice<Option[]>({
     loadFailed: msg('firewall.rule_list.errors.networks'),
-    async fetch() {
-      const groups = NetworkOptionsSchema.parse(
-        await getJson(`${base}/list_network_select_options`)
-      )
-      return ['aliases', 'networks'].flatMap((group) =>
-        Object.entries(groups[group]?.items ?? {}).map(([value, label]) => ({ value, label }))
-      )
-    },
+    fetch: () => selectorOptions('list_network_select_options', ['aliases', 'networks']),
+  })
+
+  /** The port aliases and well-known ports a rule's port field offers; '' is any. */
+  const ports = dataSlice<Option[]>({
+    loadFailed: msg('firewall.rule_list.errors.ports'),
+    fetch: () => selectorOptions('list_port_select_options', ['aliases', 'ports']),
   })
 
   const { list, editor, removal } = recordSlices<Rule>({
@@ -314,6 +324,7 @@ export function ruleListSlices(options: RuleListOptions) {
     removal,
     categories,
     networks,
+    ports,
     toggle,
     toggleLog,
     move,

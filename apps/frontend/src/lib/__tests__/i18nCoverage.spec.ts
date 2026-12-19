@@ -69,6 +69,7 @@ describe('catalog coverage', () => {
 
   it('has the label of every NAT rule field', () => {
     const forms: [string, readonly { key: string; readonly?: boolean }[]][] = [
+      ['firewall.nat.source_nat', schemaFields(nat.sourceNatModel)],
       ['firewall.nat.one_to_one', schemaFields(nat.oneToOneModel)],
       ['firewall.nat.npt', schemaFields(nat.nptModel)],
     ]

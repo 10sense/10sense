@@ -20,6 +20,12 @@ const answers: Record<string, unknown> = {
   '/firewall/alias/list_user_groups': [],
   '/firewall/alias/list_network_aliases': [],
   '/firewall/alias_util/aliases': [],
+  '/firewall/source_nat/get': {
+    filter: { general: { snat_mode: { advanced: { value: 'Manual', selected: 1 } } } },
+  },
+  '/firewall/source_nat/list_categories': { rows: [] },
+  '/firewall/source_nat/list_network_select_options': {},
+  '/firewall/source_nat/list_port_select_options': {},
   '/firewall/one_to_one/list_categories': { rows: [] },
   '/firewall/one_to_one/list_network_select_options': {},
   '/firewall/npt/list_categories': { rows: [] },
@@ -62,6 +68,7 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/aliases/actions', 'Actions', 'Actions · Firewall aliases'],
   ],
   NAT: [
+    ['/firewall/nat/source-nat', 'Source NAT', 'Source NAT · NAT'],
     ['/firewall/nat/one-to-one', 'One-to-One', 'One-to-One · NAT'],
     ['/firewall/nat/npt', 'NPTv6', 'NPTv6 · NAT'],
   ],
@@ -80,6 +87,7 @@ const edits = {
   '/firewall/aliases/list': 'Alias',
   '/firewall/categories': 'Category',
   '/firewall/groups': 'Group',
+  '/firewall/nat/source-nat': 'Source NAT rule',
   '/firewall/nat/one-to-one': 'One-to-one rule',
   '/firewall/nat/npt': 'NPTv6 rule',
 }
@@ -89,6 +97,7 @@ const creates = {
   '/firewall/aliases/list': 'New alias',
   '/firewall/categories': 'New category',
   '/firewall/groups': 'New group',
+  '/firewall/nat/source-nat': 'New source NAT rule',
   '/firewall/nat/one-to-one': 'New one-to-one rule',
   '/firewall/nat/npt': 'New NPTv6 rule',
   '/firewall/settings/schedules': 'New schedule',
@@ -146,7 +155,7 @@ describe('firewall routes', () => {
   it.each([
     ['/firewall', '/firewall/aliases/list'],
     ['/firewall/aliases', '/firewall/aliases/list'],
-    ['/firewall/nat', '/firewall/nat/one-to-one'],
+    ['/firewall/nat', '/firewall/nat/source-nat'],
     ['/firewall/settings', '/firewall/settings/schedules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)

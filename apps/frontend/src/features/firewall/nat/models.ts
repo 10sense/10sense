@@ -22,3 +22,27 @@ export const nptModel = defineModel({
   destination_net: text(),
   trackif: option(),
 })
+
+/** A Source NAT rule (Filter.xml `snatrules.rule`), in its dialog's order. */
+export const sourceNatModel = defineModel({
+  ...ruleFields,
+  nosync: bool(),
+  interface: option(),
+  ipprotocol: option(),
+  protocol: option(),
+  source_not: bool(),
+  source_net: text(),
+  source_port: text(),
+  destination_not: bool(),
+  destination_net: text(),
+  destination_port: text(),
+  target: text(),
+  target_port: text(),
+  poolopts: option(),
+  poolopts_sourcehashkey: text(),
+  staticnatport: bool(),
+  'endpoint-independent': bool(),
+  nonat: bool(),
+  tag: text(),
+  tagged: text(),
+})

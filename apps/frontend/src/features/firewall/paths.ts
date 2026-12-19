@@ -7,6 +7,7 @@ export const firewallPaths = {
   categories: '/firewall/categories',
   groups: '/firewall/groups',
   nat: '/firewall/nat',
+  natSourceNat: '/firewall/nat/source-nat',
   natOneToOne: '/firewall/nat/one-to-one',
   natNpt: '/firewall/nat/npt',
   settings: '/firewall/settings',

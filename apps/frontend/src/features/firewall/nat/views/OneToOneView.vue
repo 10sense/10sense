@@ -5,7 +5,7 @@ import TabPage from '@/features/app/components/TabPage.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { firewallPaths } from '../../paths'
 import RuleList from '../../ruleList/RuleList.vue'
-import { networkText } from '../../ruleList/networks'
+import { selectorText } from '../../ruleList/selectors'
 import { shownValue, type Rule } from '../../ruleList/ruleListSlices'
 import { useOneToOneStore } from '../stores/oneToOne'
 
@@ -15,7 +15,7 @@ const { t } = useTranslation()
 onMounted(() => void store.networks.load())
 
 const network = (rule: Rule, key: 'source' | 'destination') =>
-  networkText(
+  selectorText(
     store.networks.data,
     rule.fields[`${key}_net`] ?? '',
     rule.fields[`${key}_not`] === '1'

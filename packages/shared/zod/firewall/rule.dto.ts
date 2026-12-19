@@ -35,11 +35,11 @@ export const RuleToggleSchema = z.looseObject({ result: z.string() })
 export const RuleStatusSchema = z.looseObject({ status: z.string() })
 
 /**
- * `list_network_select_options`: what a rule's network can be, by group
- * (`single` names typing one in; `aliases`, `networks`): value to label. An
- * empty group is an empty list.
+ * `list_network_select_options` and `list_port_select_options`: what a rule's
+ * network or port can be, by group (`single` names typing one in; `aliases`,
+ * `networks` or `ports`): value to label. An empty group is an empty list.
  */
-export const NetworkOptionsSchema = z.record(
+export const SelectorOptionsSchema = z.record(
   z.string(),
   z.looseObject({
     label: z.string().catch(''),

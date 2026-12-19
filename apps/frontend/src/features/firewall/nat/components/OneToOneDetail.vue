@@ -11,7 +11,7 @@ import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { firewallPaths } from '../../paths'
-import NetworkField from '../../ruleList/NetworkField.vue'
+import SuggestField from '../../ruleList/SuggestField.vue'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import { ruleName } from '../../ruleList/ruleListSlices'
 import { oneToOneModel } from '../models'
@@ -80,7 +80,7 @@ function remove(id: string) {
         v-if="form.revealed('source_not')"
         v-bind="form.check('source_not')"
       />
-      <NetworkField
+      <SuggestField
         v-bind="form.text('source_net')"
         :options="networkOptions"
       />
@@ -91,7 +91,7 @@ function remove(id: string) {
         v-if="form.revealed('destination_not')"
         v-bind="form.check('destination_not')"
       />
-      <NetworkField
+      <SuggestField
         v-bind="form.text('destination_net')"
         :options="networkOptions"
       />
