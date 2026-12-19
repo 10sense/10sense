@@ -10812,6 +10812,7 @@
     "openvpn": {
       "applied": "OpenVPN changes applied.",
       "document_titles": {
+        "export": "Client export · OpenVPN",
         "instances": "Instances · OpenVPN",
         "logs": "Logs · OpenVPN",
         "overrides": "Client overrides · OpenVPN",
@@ -10826,6 +10827,85 @@
       },
       "title": "OpenVPN",
       "views": "OpenVPN views"
+    },
+    "openvpn_export": {
+      "accounts": {
+        "caption": "Client certificates to export",
+        "columns": {
+          "actions": "Actions",
+          "certificate": "Certificate",
+          "users": "Linked user"
+        },
+        "description": "Certificates signed by the server’s CA. A certificate is linked to a user whose name is its common name.",
+        "no_match": "No certificate matches.",
+        "none": "No certificate (exclude it from the export)",
+        "search": "Search certificates and users",
+        "title": "Accounts and certificates"
+      },
+      "download_named": "Download {name}",
+      "empty": "No OpenVPN server to export for. Client export lists enabled server instances.",
+      "errors": {
+        "accounts": "Could not load the server’s certificates.",
+        "download": "Could not export the configuration.",
+        "download_named": "Could not export the configuration for {name}.",
+        "load": "Could not load the OpenVPN servers to export.",
+        "no_file": "The firewall did not create a file for this export type."
+      },
+      "fields": {
+        "auth_nocache": {
+          "help": "Sets auth-nocache in the exported configuration when password authentication is used. This prevents OpenVPN from caching passwords in memory.",
+          "label": "Disable password save"
+        },
+        "cryptoapi": {
+          "help": "Load the certificate and private key from the Windows Certificate System Store (Windows/OpenSSL only).",
+          "label": "Windows Certificate System Store"
+        },
+        "hostname": {
+          "help": "Addresses or host names the client connects to. With several, the client tries them in order.",
+          "label": "Hostname"
+        },
+        "local_port": {
+          "help": "Port on which OpenVPN listens.",
+          "label": "Port"
+        },
+        "p12_password": {
+          "help": "Protects the PKCS #12 file contents. It is not saved.",
+          "label": "PKCS #12 password"
+        },
+        "p12_password_confirm": {
+          "label": "Confirm PKCS #12 password",
+          "mismatch": "The passwords do not match."
+        },
+        "plain_config": {
+          "help": "Custom configuration, added to the output file without changes.",
+          "label": "Custom config"
+        },
+        "random_local_port": {
+          "help": "Use a random local source port (lport) for traffic from the client. Without this set, two clients may not run concurrently.",
+          "label": "Use random local port"
+        },
+        "server": {
+          "help": "Select an OpenVPN server to export profiles for.",
+          "label": "Remote access server"
+        },
+        "static_challenge": {
+          "help": "Ask the user for their one-time password token separately, instead of as part of the password.",
+          "label": "Enable static challenge (OTP)"
+        },
+        "template": {
+          "help": "File format to export.",
+          "label": "Export type"
+        },
+        "validate_server_cn": {
+          "help": "Verify the server certificate name when the client connects.",
+          "label": "Validate server subject"
+        }
+      },
+      "invalid": "Correct the export settings to download.",
+      "sections": {
+        "settings": "Export settings",
+        "settings_description": "Saved for the server when you download, except the PKCS #12 password."
+      }
     },
     "openvpn_instance": {
       "add": "Add instance",
