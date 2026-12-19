@@ -1,4 +1,4 @@
-import type { FieldGroup } from '../fieldGroups'
+import type { FieldGroup } from '@/lib/modelForm'
 
 // The fields of the Dnsmasq settings form, in the order of upstream's form XML
 // (controllers/OPNsense/Dnsmasq/forms/general.xml). Keys are the model's
@@ -70,5 +70,3 @@ export const settingsGroups: readonly FieldGroup[] = [
     ],
   },
 ]
-
-export const groupFields = (groups: readonly FieldGroup[]) => groups.flatMap((g) => g.fields)

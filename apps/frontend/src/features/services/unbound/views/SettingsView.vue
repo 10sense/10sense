@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import SettingsAdvancedSwitch from '../../components/SettingsAdvancedSwitch.vue'
+import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ServicePage from '../../components/ServicePage.vue'
 import {

@@ -57,8 +57,17 @@ export const vpnPages = {
       { labelKey: 'vpn.ipsec.tabs.psks', to: vpnPaths.ipsecPsks },
       { labelKey: 'vpn.ipsec.tabs.key_pairs', to: vpnPaths.ipsecKeyPairs },
       { labelKey: 'vpn.ipsec.tabs.vtis', to: vpnPaths.ipsecVtis },
+      { labelKey: 'vpn.ipsec.tabs.manual_spds', to: vpnPaths.ipsecManualSpds },
       { labelKey: 'vpn.ipsec.tabs.settings', to: vpnPaths.ipsecSettings },
       { labelKey: 'vpn.ipsec.tabs.logs', to: vpnPaths.ipsecLogs },
+    ],
+  },
+  ipsecDatabases: {
+    titleKey: 'vpn.ipsec_databases.title',
+    viewsKey: 'vpn.ipsec_databases.views',
+    tabs: [
+      { labelKey: 'vpn.ipsec_databases.tabs.sad', to: vpnPaths.ipsecSad },
+      { labelKey: 'vpn.ipsec_databases.tabs.spd', to: vpnPaths.ipsecSpd },
     ],
   },
 } as const satisfies Record<string, VpnPageDef>

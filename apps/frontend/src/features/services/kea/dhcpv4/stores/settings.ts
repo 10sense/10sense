@@ -5,8 +5,15 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { KeaKeaDhcpv4 } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
-import { groupFields, settingsGroups } from '../fields'
+import {
+  groupFields,
+  nodeOf,
+  readModel,
+  writeModel,
+  type ModelOptions,
+  type ModelValues,
+} from '@/lib/modelForm'
+import { settingsGroups } from '../fields'
 import { useKeaServiceStore } from '../../stores/service'
 
 const fields = groupFields(settingsGroups)

@@ -5,8 +5,14 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { MonitMonit } from '@shared/api/generated/rules/monit'
 import { msg } from '@shared/i18n/message'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
-import { groupFields } from '../../dnsmasq/fields'
+import {
+  groupFields,
+  nodeOf,
+  readModel,
+  writeModel,
+  type ModelOptions,
+  type ModelValues,
+} from '@/lib/modelForm'
 import { settingsGroups } from '../fields'
 import { useMonitServiceStore } from './service'
 

@@ -5,8 +5,15 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { DnsmasqDnsmasq } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
-import { groupFields, settingsGroups } from '../fields'
+import {
+  groupFields,
+  nodeOf,
+  readModel,
+  writeModel,
+  type ModelOptions,
+  type ModelValues,
+} from '@/lib/modelForm'
+import { settingsGroups } from '../fields'
 import { useDnsmasqServiceStore } from './service'
 
 const fields = groupFields(settingsGroups)

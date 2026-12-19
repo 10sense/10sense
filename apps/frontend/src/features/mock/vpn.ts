@@ -1,4 +1,4 @@
-import { table, type MockSection } from './types'
+import type { MockSection } from './types'
 import { mdiArrowLeftRight, mdiDatabase, mdiFormatListChecks, mdiKey, mdiLock } from '@mdi/js'
 
 /**
@@ -69,27 +69,15 @@ export const vpnSection: MockSection = {
           id: 'ipsec',
           label: 'IPsec',
           icon: mdiLock,
+          implemented: true,
           tabs: [
-            { id: 'connections', label: 'Connections', implemented: true },
-            { id: 'pools', label: 'Pools', implemented: true },
-            { id: 'pre-shared-keys', label: 'Pre-shared keys', implemented: true },
-            { id: 'key-pairs', label: 'Key pairs', implemented: true },
-            { id: 'vti', label: 'Virtual interfaces', implemented: true },
-            {
-              id: 'settings',
-              label: 'Settings',
-              cards: [
-                { title: 'IPsec', fields: [['Enable IPsec', true]] },
-                {
-                  title: 'Mobile clients',
-                  fields: [
-                    ['Enable', false],
-                    ['Backend for authentication', ['Local Database']],
-                    ['Virtual address pool', ''],
-                  ],
-                },
-              ],
-            },
+            { id: 'connections', label: 'Connections' },
+            { id: 'pools', label: 'Pools' },
+            { id: 'pre-shared-keys', label: 'Pre-shared keys' },
+            { id: 'key-pairs', label: 'Key pairs' },
+            { id: 'vti', label: 'Virtual interfaces' },
+            { id: 'manual-spd', label: 'Manual policies' },
+            { id: 'settings', label: 'Settings' },
           ],
         },
       ],
@@ -101,23 +89,10 @@ export const vpnSection: MockSection = {
           id: 'ipsec-databases',
           label: 'IPsec databases',
           icon: mdiDatabase,
+          implemented: true,
           tabs: [
-            {
-              id: 'sad',
-              label: 'SAD',
-              table: table(
-                ['Source', 'Destination', 'Protocol', 'SPI'],
-                ['203.0.113.2', '198.51.100.1', 'ESP', 'c1a2b3d4']
-              ),
-            },
-            {
-              id: 'spd',
-              label: 'SPD',
-              table: table(
-                ['Source', 'Destination', 'Direction'],
-                ['10.11.11.0/24', '10.20.0.0/24', 'out']
-              ),
-            },
+            { id: 'sad', label: 'Security associations' },
+            { id: 'spd', label: 'Security policies' },
           ],
         },
       ],

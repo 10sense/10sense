@@ -18,8 +18,8 @@ import {
   type OpenvpnSession,
   type SessionAction,
 } from '../stores/openvpnSessions'
-import FactItem from './FactItem.vue'
-import FactList from './FactList.vue'
+import FactItem from '../../components/FactItem.vue'
+import FactList from '../../components/FactList.vue'
 
 /** A connected client or an instance, read-only, and what upstream lets you do with it. */
 const props = defineProps<{ id: string }>()
