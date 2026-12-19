@@ -28,11 +28,15 @@ onMounted(() => void form.load())
 
 const advanced = shallowRef(false)
 
-/** The sentence under a card's title, where the catalog has one. */
-function sectionDescription(id: string) {
-  const key = `vpn.ipsec_settings.section_descriptions.${id}` as ParseKeys
-  return i18next.exists(key) ? t(key) : undefined
-}
+const descriptionKey = (id: string) => `vpn.ipsec_settings.section_descriptions.${id}` as ParseKeys
+
+/**
+ * The sentence under a card's title, where the catalog has one. The key is a
+ * call, not a variable: `exists` narrows a variable, and narrowing a union of
+ * every catalog key overflows the type checker (as `useFieldText` avoids).
+ */
+const sectionDescription = (id: string) =>
+  i18next.exists(descriptionKey(id)) ? t(descriptionKey(id)) : undefined
 
 /** A card shows when it has a field to show. */
 const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, string>) =>

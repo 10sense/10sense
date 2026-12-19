@@ -186,7 +186,11 @@ export const SpdSearchSchema = z.looseObject({
 export type SpdSearchRow = z.infer<typeof SpdSearchSchema>['rows'][number]
 
 /** The answer of `sad/delete` and `spd/delete`: `ok`, else `failed`. */
-export const KernelDeleteSchema = z.looseObject({ result: z.string() })
+export const KernelDeleteSchema = z.looseObject({
+  result: z.string(),
+  /** `found` when the id matched an entry; `not_found` drops nothing, yet `result` is still `ok`. */
+  status: z.string().optional(),
+})
 
 /** The generated swanctl.conf (ConnectionsController::swanctl). */
 export const SwanctlFileSchema = z.looseObject({

@@ -125,4 +125,26 @@ describe('IPsec database stores', () => {
     expect(store.drop.error).toEqual([{ key: 'vpn.ipsec_databases.spd.errors.drop' }])
     expect(api.getJson).toHaveBeenCalledWith('/ipsec/spd/search')
   })
+
+  it('is not loaded when the list failed: its entries are not known to be gone', async () => {
+    api.getJson.mockRejectedValueOnce(new Error('denied'))
+    const store = useSadStore()
+    await store.list.load()
+    expect(store.list.error).not.toBeNull()
+    expect(store.isLoaded).toBe(false)
+  })
+
+  it('does not report as dropped an entry that no longer matched', async () => {
+    api.getJson.mockResolvedValue({ rows: [] })
+    const store = useSadStore()
+    // Upstream answers `ok` even when the id matched nothing.
+    api.postJson.mockResolvedValueOnce({ status: 'not_found', items: [], result: 'ok' })
+    const entry = { id: 'a1' } as Parameters<typeof store.drop.run>[0]
+    store.drop.attach()
+    expect(await store.drop.run(entry)).toBe(false)
+    expect(store.drop.error).toEqual([
+      { key: 'vpn.ipsec_databases.sad.errors.drop' },
+      { key: 'vpn.ipsec_databases.gone' },
+    ])
+  })
 })

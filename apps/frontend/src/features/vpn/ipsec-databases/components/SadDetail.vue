@@ -18,6 +18,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
   <KernelEntryDrawer
     :entry="entry"
     :loaded="store.isLoaded"
+    :failed="!!store.list.error"
     :drop="store.drop"
     :title="$t('vpn.ipsec_databases.sad.title_one')"
     :heading="entry ? `${entry.protocol.toUpperCase()} ${entry.spi}` : ''"

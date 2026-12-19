@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import { postJson } from '@/lib/api'
 import { actionSlice, listSlice } from '@/store/slices'
-import type { Message } from '@shared/i18n/message'
+import { msg, type Message } from '@shared/i18n/message'
 import { KernelDeleteSchema } from '@shared/zod/vpn/ipsec.dto'
 
 /** The IPsec tunnel a kernel entry belongs to, by its reqid; empty strings when none. */
@@ -59,15 +59,18 @@ export function kernelDatabaseSlices<Row extends { id: string }>(
           {},
           { id: entry.id }
         )
-        if (KernelDeleteSchema.parse(answer).result !== 'ok') return []
+        const { result, status } = KernelDeleteSchema.parse(answer)
+        if (result !== 'ok') return []
+        // The id no longer matched (e.g. a rekeyed SA): nothing was dropped.
+        if (status !== 'found') return [msg('vpn.ipsec_databases.gone')]
       } finally {
         await list.load()
       }
     },
   })
 
-  /** The list has loaded once: an id it lacks is gone. */
-  const isLoaded = computed(() => list.empty !== null)
+  /** The list has loaded, and not failed: an id it lacks is gone. */
+  const isLoaded = computed(() => list.empty !== null && !list.error)
 
   return { list, drop, isLoaded }
 }

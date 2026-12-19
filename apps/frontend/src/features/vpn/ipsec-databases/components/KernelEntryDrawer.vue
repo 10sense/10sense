@@ -21,6 +21,8 @@ const props = defineProps<{
   entry: Entry | undefined
   /** The list has loaded: without `entry`, it is gone. */
   loaded: boolean
+  /** The list failed to load, which its page reports: neither loading nor gone. */
+  failed: boolean
   drop: ActionSlice<[entry: Entry]>
   title: string
   heading: string
@@ -48,7 +50,7 @@ async function run(entry: Entry) {
 
 <template>
   <DetailDrawer
-    :loading="!entry && !loaded"
+    :loading="!entry && !loaded && !failed"
     :title="title"
     :close-to="closeTo"
   >
