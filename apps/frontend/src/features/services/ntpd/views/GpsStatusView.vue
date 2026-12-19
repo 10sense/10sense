@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailList from '@/features/app/components/DetailList.vue'
-import DetailSection from '@/features/app/components/DetailSection.vue'
-import Notice from '@/features/app/components/Notice.vue'
+import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
 import ServicePage from '../../components/ServicePage.vue'
 import { useNtpdStatusStore } from '../stores/status'
@@ -51,35 +49,43 @@ const facts = computed<[string, string][]>(() => {
     :error="gps.error"
     :retry="gps.load"
   >
-    <DetailSection
-      v-if="info"
-      :legend="$t('services.network_time.gps_status.title')"
-    >
-      <DetailList
-        v-if="facts.length > 0"
-        :items="facts"
-      />
-      <p
-        v-else
-        class="mb-0"
+    <v-card v-if="info">
+      <v-card-item>
+        <v-card-title tag="h2">{{ $t('services.network_time.gps_status.title') }}</v-card-title>
+      </v-card-item>
+      <v-divider />
+      <v-list
+        bg-color="transparent"
+        :lines="false"
       >
-        {{ $t('services.network_time.gps_status.no_fields') }}
-      </p>
-      <v-btn
-        v-if="info.map"
-        class="mt-3"
-        variant="text"
-        :href="info.map"
-        target="_blank"
-        rel="noopener noreferrer"
-        :text="$t('services.network_time.gps_status.map')"
-      />
-    </DetailSection>
-    <Notice
-      v-else-if="gps.data"
-      variant="secondary"
-    >
+        <v-list-item
+          v-for="[label, value] in facts"
+          :key="label"
+          :title="label"
+        >
+          <template #append>
+            <span class="text-body-medium">{{ value }}</span>
+          </template>
+        </v-list-item>
+        <v-list-item
+          v-if="facts.length === 0"
+          :title="$t('services.network_time.gps_status.no_fields')"
+        />
+      </v-list>
+      <template v-if="info.map">
+        <v-divider />
+        <v-card-actions>
+          <v-btn
+            :href="info.map"
+            target="_blank"
+            rel="noopener noreferrer"
+            :text="$t('services.network_time.gps_status.map')"
+          />
+        </v-card-actions>
+      </template>
+    </v-card>
+    <EmptyListCard v-else-if="gps.data">
       {{ $t('services.network_time.gps_status.no_gps') }}
-    </Notice>
+    </EmptyListCard>
   </ServicePage>
 </template>
