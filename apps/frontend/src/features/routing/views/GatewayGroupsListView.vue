@@ -12,6 +12,8 @@ import { useGatewayGroupsStore, type GatewayGroup } from '../stores/gatewayGroup
 import { routingPaths } from '../paths'
 import { memberStatus } from '../memberStatus'
 import { useMessage } from '@/lib/useMessage'
+import DetailList from '@/features/app/components/facts/DetailList.vue'
+import DetailItem from '@/features/app/components/facts/DetailItem.vue'
 
 const { render } = useMessage()
 
@@ -99,18 +101,14 @@ onMounted(() => {
           {{ row.description }}
         </p>
         <hr class="my-2" />
-        <dl class="dl-grid">
-          <dt class="font-weight-regular text-medium-emphasis">
-            {{ $t('routing.gateway_groups.fields.trigger.label') }}
-          </dt>
-          <dd>{{ row.triggerLabel }}</dd>
-          <dt class="font-weight-regular text-medium-emphasis">
-            {{ $t('routing.gateway_groups.fields.poolopts.label') }}
-          </dt>
-          <dd>
+        <DetailList>
+          <DetailItem :label="$t('routing.gateway_groups.fields.trigger.label')">
+            {{ row.triggerLabel }}
+          </DetailItem>
+          <DetailItem :label="$t('routing.gateway_groups.fields.poolopts.label')">
             {{ row.poolLabel ?? $t('routing.gateway_groups.pool_default') }}
-          </dd>
-        </dl>
+          </DetailItem>
+        </DetailList>
         <template
           v-for="tier in row.tiers"
           :key="tier.tier"

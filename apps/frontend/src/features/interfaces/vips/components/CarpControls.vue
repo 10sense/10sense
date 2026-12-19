@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useVipStatusStore } from '../stores/vipStatus'
+import DetailItem from '@/features/app/components/facts/DetailItem.vue'
+import DetailList from '@/features/app/components/facts/DetailList.vue'
 
 /**
  * The node's CARP switches under the status: whether CARP is allowed,
@@ -43,10 +45,11 @@ const carp = computed(() => store.carp)
         class="mb-3"
       />
       <!-- Read only: a value shown, not a field. -->
-      <dl class="dl-grid">
-        <dt>{{ $t('interfaces.vips.status.carp.demotion') }}</dt>
-        <dd>{{ carp.demotion }}</dd>
-      </dl>
+      <DetailList>
+        <DetailItem :label="$t('interfaces.vips.status.carp.demotion')">{{
+          carp.demotion
+        }}</DetailItem>
+      </DetailList>
     </v-form>
   </section>
 </template>

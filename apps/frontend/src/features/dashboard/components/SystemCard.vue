@@ -2,6 +2,8 @@
 import { storeToRefs } from 'pinia'
 import { useDashboardStore } from '../stores/dashboardStore'
 import DashboardCard from './DashboardCard.vue'
+import DetailList from '@/features/app/components/facts/DetailList.vue'
+import DetailItem from '@/features/app/components/facts/DetailItem.vue'
 
 const { system: data, systemError: error } = storeToRefs(useDashboardStore())
 </script>
@@ -12,17 +14,15 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
     :error="error"
     :loaded="data !== null"
   >
-    <dl
+    <DetailList
       v-if="data"
-      class="dl-grid gr-2 gc-6"
+      :gap="[24, 8]"
     >
-      <dt class="font-weight-bold">{{ $t('dashboard.system_information.fields.name.label') }}</dt>
-      <dd>{{ data.information.name }}</dd>
+      <DetailItem :label="$t('dashboard.system_information.fields.name.label')">{{
+        data.information.name
+      }}</DetailItem>
 
-      <dt class="font-weight-bold">
-        {{ $t('dashboard.system_information.fields.versions.label') }}
-      </dt>
-      <dd>
+      <DetailItem :label="$t('dashboard.system_information.fields.versions.label')">
         <ul class="list-none mb-0">
           <li
             v-for="version in data.information.versions"
@@ -31,25 +31,23 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
             {{ version }}
           </li>
         </ul>
-      </dd>
+      </DetailItem>
 
-      <dt class="font-weight-bold">{{ $t('dashboard.system_information.fields.uptime.label') }}</dt>
-      <dd>{{ data.time.uptime }}</dd>
+      <DetailItem :label="$t('dashboard.system_information.fields.uptime.label')">{{
+        data.time.uptime
+      }}</DetailItem>
 
-      <dt class="font-weight-bold">
-        {{ $t('dashboard.system_information.fields.load_average.label') }}
-      </dt>
-      <dd>{{ data.time.loadavg }}</dd>
+      <DetailItem :label="$t('dashboard.system_information.fields.load_average.label')">{{
+        data.time.loadavg
+      }}</DetailItem>
 
-      <dt class="font-weight-bold">
-        {{ $t('dashboard.system_information.fields.current_time.label') }}
-      </dt>
-      <dd>{{ data.time.datetime }}</dd>
+      <DetailItem :label="$t('dashboard.system_information.fields.current_time.label')">{{
+        data.time.datetime
+      }}</DetailItem>
 
-      <dt class="font-weight-bold">
-        {{ $t('dashboard.system_information.fields.last_config_change.label') }}
-      </dt>
-      <dd>{{ data.time.config }}</dd>
-    </dl>
+      <DetailItem :label="$t('dashboard.system_information.fields.last_config_change.label')">{{
+        data.time.config
+      }}</DetailItem>
+    </DetailList>
   </DashboardCard>
 </template>
