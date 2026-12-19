@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import ClipboardCopyButton from '@/features/app/components/ClipboardCopyButton.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
@@ -9,7 +9,6 @@ import { useNtpdStatusStore } from '../stores/status'
 /** Where the GPS clock is and how many satellites it sees (upstream's GPS Information). */
 const store = useNtpdStatusStore()
 const { gps } = store
-onMounted(() => void gps.load())
 usePolling(() => gps.load(), 30_000)
 
 const info = computed(() => gps.data?.info ?? null)

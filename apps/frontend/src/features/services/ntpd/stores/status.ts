@@ -17,27 +17,31 @@ export interface PeerReport {
  * GPS clock's last fix. They need no plugin.
  */
 export const useNtpdStatusStore = defineStore('services/ntpd/status', () => {
+  // What the columns and symbols mean does not change: asked once, not at every poll.
+  let legend: NtpMeta | undefined
+  async function loadMeta(): Promise<NtpMeta> {
+    const { key, symbols } = MetaSchema.parse(await getJson('/ntpd/service/meta'))
+    return {
+      key,
+      status: Object.fromEntries(
+        Object.entries(symbols.status).map(([symbol, { status, descr }]) => [
+          symbol,
+          { name: status, description: descr },
+        ])
+      ),
+      connectionType: symbols.connection_type,
+    }
+  }
+
   const report = dataSlice<PeerReport>({
     loadFailed: msg('services.network_time.status.errors.load'),
     async fetch() {
       const [peers, meta] = await Promise.all([
         getJson('/ntpd/service/status'),
-        getJson('/ntpd/service/meta'),
+        legend ?? loadMeta(),
       ])
-      const { key, symbols } = MetaSchema.parse(meta)
-      return {
-        peers: PeerSearchSchema.parse(peers).rows,
-        meta: {
-          key,
-          status: Object.fromEntries(
-            Object.entries(symbols.status).map(([symbol, { status, descr }]) => [
-              symbol,
-              { name: status, description: descr },
-            ])
-          ),
-          connectionType: symbols.connection_type,
-        },
-      }
+      legend = meta
+      return { peers: PeerSearchSchema.parse(peers).rows, meta }
     },
   })
 

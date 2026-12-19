@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -14,7 +13,6 @@ import { useNtpdStatusStore } from '../stores/status'
 /** The time servers ntpd talks to and how it fares with them (upstream's Status); a peer opens in a drawer. */
 const store = useNtpdStatusStore()
 const { report } = store
-onMounted(() => void report.load())
 // ntpd polls its peers every few seconds at the least: the table follows.
 usePolling(() => report.load(), 30_000)
 </script>

@@ -49,6 +49,18 @@ describe('peers', () => {
     expect(peerStatus(store.rows[0]!, 'Active Peer').severity).toBe('success')
   })
 
+  it('ask what the symbols mean once, not at every poll', async () => {
+    get.mockImplementation(async (path) =>
+      path === '/ntpd/service/meta' ? meta : { rows: [peer()] }
+    )
+    const store = useNtpdStatusStore()
+    await store.report.load()
+    await store.report.load()
+    expect(get.mock.calls.filter(([path]) => path === '/ntpd/service/meta')).toHaveLength(1)
+    expect(get.mock.calls.filter(([path]) => path === '/ntpd/service/status')).toHaveLength(2)
+    expect(store.statusName(store.rows[0]!)).toBe('Active Peer')
+  })
+
   it('are empty while ntpd reports none, and read PHP’s empty list as no descriptions', async () => {
     get.mockImplementation(async (path) =>
       path === '/ntpd/service/meta' ? { key: [], symbols: [] } : { rows: [] }
