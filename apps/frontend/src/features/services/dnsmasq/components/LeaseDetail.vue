@@ -10,6 +10,8 @@ import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { createPath, servicesPaths } from '../../paths'
 import { useDnsmasqLeasesStore, type Lease } from '../stores/leases'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /**
  * A lease, read-only: what dnsmasq handed out to whom, and until when. Below
@@ -54,105 +56,82 @@ const findReservation = (lease: Lease) => ({
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.ip') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel>{{ lease.ip }}</CopyableLabel>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.interface') }}
-            </dt>
-            <dd class="mb-0">
-              <InterfaceBadge
-                v-if="lease.interface"
-                :name="lease.interface"
-              />
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
+        <FactList>
+          <FactItem
+            :label="$t('services.dnsmasq.leases.columns.ip')"
+            wide
+          >
+            <CopyableLabel>{{ lease.ip }}</CopyableLabel>
+          </FactItem>
+          <FactItem :label="$t('services.dnsmasq.leases.columns.interface')">
+            <InterfaceBadge
+              v-if="lease.interface"
+              :name="lease.interface"
+            />
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem :label="$t('services.dnsmasq.leases.columns.type')">
+            <v-status-chip :color="severityColor(lease.reserved ? 'success' : 'secondary')">{{
+              lease.reserved
+                ? $t('services.dnsmasq.leases.types.static')
+                : $t('services.dnsmasq.leases.types.dynamic')
+            }}</v-status-chip>
+          </FactItem>
+          <FactItem
+            :label="$t('services.dnsmasq.leases.columns.mac')"
+            wide
+          >
+            <template v-if="lease.mac">
+              <CopyableLabel>{{ lease.mac }}</CopyableLabel>
+              <div
+                v-if="lease.vendor"
+                class="text-body-small text-medium-emphasis"
               >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.type') }}
-            </dt>
-            <dd class="mb-0">
-              <v-status-chip :color="severityColor(lease.reserved ? 'success' : 'secondary')">{{
-                lease.reserved
-                  ? $t('services.dnsmasq.leases.types.static')
-                  : $t('services.dnsmasq.leases.types.dynamic')
-              }}</v-status-chip>
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.mac') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <template v-if="lease.mac">
-                <CopyableLabel>{{ lease.mac }}</CopyableLabel>
-                <div
-                  v-if="lease.vendor"
-                  class="text-body-small text-medium-emphasis"
-                >
-                  {{ lease.vendor }}
-                </div>
-              </template>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.iaid') }}
-            </dt>
-            <dd class="mb-0">
-              <template v-if="lease.iaid">{{ lease.iaid }}</template>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.duid') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.dnsmasq.leases.columns.expires') }}
-            </dt>
-            <!-- The full date and time is what is copied. -->
-            <dd class="mb-0">
-              <CopyableLabel
-                v-if="lease.expires"
-                :content="formatDateTime(lease.expires)"
-                ><RelativeTime :time="lease.expires"
-              /></CopyableLabel>
-              <template v-else>{{ $t('services.dnsmasq.leases.never') }}</template>
-            </dd>
-          </div>
-        </dl>
+                {{ lease.vendor }}
+              </div>
+            </template>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem
+            :label="$t('services.dnsmasq.leases.columns.iaid')"
+            wide
+          >
+            <template v-if="lease.iaid">{{ lease.iaid }}</template>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem
+            :label="$t('services.dnsmasq.leases.columns.duid')"
+            wide
+          >
+            <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <!-- The full date and time is what is copied. -->
+          <FactItem :label="$t('services.dnsmasq.leases.columns.expires')">
+            <CopyableLabel
+              v-if="lease.expires"
+              :content="formatDateTime(lease.expires)"
+              ><RelativeTime :time="lease.expires"
+            /></CopyableLabel>
+            <template v-else>{{ $t('services.dnsmasq.leases.never') }}</template>
+          </FactItem>
+        </FactList>
       </section>
 
       <div class="d-flex flex-wrap ga-2">
@@ -180,15 +159,3 @@ const findReservation = (lease: Lease) => ({
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

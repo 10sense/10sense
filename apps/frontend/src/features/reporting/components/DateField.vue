@@ -39,25 +39,18 @@ const date = computed({
 </script>
 
 <template>
-  <div class="date-field">
-    <v-date-input
-      :id="id"
-      v-model="date"
-      :menu-props="noPopupAttrs"
-      aria-haspopup="dialog"
-      :min="min"
-      :max="max"
-      input-format="yyyy-mm-dd"
-      :display-format="(value: unknown) => iso(value as Date)"
-      first-day-of-week="1"
-      prepend-icon=""
-      hide-details
-    />
-  </div>
+  <v-date-input
+    width="11rem"
+    :id="id"
+    v-model="date"
+    :menu-props="noPopupAttrs"
+    aria-haspopup="dialog"
+    :min="min"
+    :max="max"
+    input-format="yyyy-mm-dd"
+    :display-format="(value: unknown) => iso(value as Date)"
+    first-day-of-week="1"
+    prepend-icon=""
+    hide-details
+  />
 </template>
-
-<style scoped>
-.date-field {
-  width: 11rem;
-}
-</style>

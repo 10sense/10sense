@@ -58,7 +58,7 @@ const entry = computed(() => details.get(props.name))
           <!-- The repository's text: shown as text, nothing else. -->
           <p
             v-else-if="entry?.text"
-            class="mb-0 details-text"
+            class="mb-0 text-pre-wrap"
           >
             {{ entry.text }}
           </p>
@@ -82,9 +82,6 @@ const entry = computed(() => details.get(props.name))
 .package-name {
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
-}
-.details-text {
-  white-space: pre-line;
 }
 .package-details {
   max-height: 16rem;

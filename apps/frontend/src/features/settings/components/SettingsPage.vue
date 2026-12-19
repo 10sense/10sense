@@ -44,17 +44,17 @@ useLoadFailure(
 
 <template>
   <div>
-    <ApiNotice
-      v-if="noApi"
-      :id="noticeId"
-      level="tab"
-      class="settings-width"
-    />
+    <v-form-column v-if="noApi">
+      <ApiNotice
+        :id="noticeId"
+        level="tab"
+      />
+    </v-form-column>
 
     <slot />
-    <div
+    <v-form-column
       v-if="save"
-      class="settings-width d-flex justify-end mb-3"
+      class="d-flex justify-end mb-3"
     >
       <v-btn
         color="primary"
@@ -64,12 +64,6 @@ useLoadFailure(
       >
         {{ $t('common.save') }}
       </v-btn>
-    </div>
+    </v-form-column>
   </div>
 </template>
-
-<style scoped>
-.settings-width {
-  max-width: 40rem;
-}
-</style>

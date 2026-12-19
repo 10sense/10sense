@@ -13,8 +13,8 @@ import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { vpnPaths } from '../../paths'
 import { useIpsecSessionsStore, type IpsecSession } from '../stores/ipsecSessions'
-import FactItem from '../../components/FactItem.vue'
-import FactList from '../../components/FactList.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** A connection, read-only, its child SAs while it is up, and bringing it up or down. */
