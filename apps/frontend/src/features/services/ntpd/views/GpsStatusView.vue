@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
 import ServicePage from '../../components/ServicePage.vue'
@@ -9,38 +8,14 @@ import { useNtpdStatusStore } from '../stores/status'
 /** Where the GPS clock is and how many satellites it sees (upstream's GPS Information). */
 const store = useNtpdStatusStore()
 const { gps } = store
-const { t } = useTranslation()
 onMounted(() => void gps.load())
 usePolling(() => gps.load(), 30_000)
 
 const info = computed(() => gps.data?.info ?? null)
-const facts = computed<[string, string][]>(() => {
-  const fix = info.value
-  if (!fix) return []
-  const rows: [string, string][] = []
-  if (fix.latitude) {
-    rows.push([
-      t('services.network_time.gps_status.latitude'),
-      `${fix.latitude.decimal} (${fix.latitude.position})`,
-    ])
-  }
-  if (fix.longitude) {
-    rows.push([
-      t('services.network_time.gps_status.longitude'),
-      `${fix.longitude.decimal} (${fix.longitude.position})`,
-    ])
-  }
-  if (fix.altitude) rows.push([t('services.network_time.gps_status.altitude'), fix.altitude])
-  if (fix.satellites) {
-    const { inView, inUse } = fix.satellites
-    const parts = [
-      inView && t('services.network_time.gps_status.satellites_in_view', { count: inView }),
-      inUse && t('services.network_time.gps_status.satellites_in_use', { count: inUse }),
-    ]
-    rows.push([t('services.network_time.gps_status.satellites'), parts.filter(Boolean).join(', ')])
-  }
-  return rows
-})
+/** A valid fix that carries none of the values below. */
+const bare = computed(
+  () => !info.value?.latitude && !info.value?.altitude && !info.value?.satellites
+)
 </script>
 
 <template>
@@ -70,17 +45,46 @@ const facts = computed<[string, string][]>(() => {
             bg-color="transparent"
             :lines="false"
           >
-            <template
-              v-for="[label, value] in facts"
-              :key="label"
-            >
+            <template v-if="info.latitude && info.longitude">
               <v-list-subheader class="text-medium-emphasis text-label-medium">
-                {{ label }}
+                {{ $t('services.network_time.gps_status.latitude') }}
               </v-list-subheader>
-              <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
+              <v-list-item class="text-high-emphasis"
+                >{{ info.latitude.decimal }} ({{ info.latitude.position }})</v-list-item
+              >
+              <v-list-subheader class="text-medium-emphasis text-label-medium">
+                {{ $t('services.network_time.gps_status.longitude') }}
+              </v-list-subheader>
+              <v-list-item class="text-high-emphasis"
+                >{{ info.longitude.decimal }} ({{ info.longitude.position }})</v-list-item
+              >
+            </template>
+            <template v-if="info.altitude">
+              <v-list-subheader class="text-medium-emphasis text-label-medium">
+                {{ $t('services.network_time.gps_status.altitude') }}
+              </v-list-subheader>
+              <v-list-item class="text-high-emphasis">{{ info.altitude }}</v-list-item>
+            </template>
+            <template v-if="info.satellites">
+              <v-list-subheader class="text-medium-emphasis text-label-medium">
+                {{ $t('services.network_time.gps_status.satellites') }}
+              </v-list-subheader>
+              <v-list-item class="text-high-emphasis">
+                <span v-if="info.satellites.inView">{{
+                  $t('services.network_time.gps_status.satellites_in_view', {
+                    count: info.satellites.inView,
+                  })
+                }}</span>
+                <span v-if="info.satellites.inView && info.satellites.inUse">, </span>
+                <span v-if="info.satellites.inUse">{{
+                  $t('services.network_time.gps_status.satellites_in_use', {
+                    count: info.satellites.inUse,
+                  })
+                }}</span>
+              </v-list-item>
             </template>
             <v-list-item
-              v-if="facts.length === 0"
+              v-if="bare"
               class="text-disabled"
               :subtitle="$t('services.network_time.gps_status.no_fields')"
             />
