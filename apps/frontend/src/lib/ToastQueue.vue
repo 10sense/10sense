@@ -4,10 +4,9 @@ import { toastState } from './toast'
 </script>
 
 <template>
-  <!-- Top centre, below the top bar (`.toast-queue` in main.css). -->
+  <!-- Top centre, below the top bar: a snackbar keeps out of the layout's bars. -->
   <v-snackbar-queue
     v-model="toastState.queued"
-    class="toast-queue"
     location="top"
     variant="tonal"
     rounded

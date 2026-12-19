@@ -3,11 +3,13 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDefaults } from 'vuetify'
 import { sectionForPath, sectionKey, sections } from '../sections'
+import AppLogo from './AppLogo.vue'
 
 /**
  * Tier 0: the sections, as a Material 3 navigation rail (Vuetify's "Navigation
  * rail" example): a rail drawer of navigation buttons, the second group at its foot.
- * It stays at every width. Its look is the `NavRail` defaults.
+ * It stays at every width and runs the full height, beside the top bar, with the
+ * logo at its head. Its look and place are the `NavRail` defaults.
  */
 useDefaults()
 
@@ -22,6 +24,19 @@ const bottom = sections.filter((s) => s.position === 'bottom')
     tag="nav"
     :aria-label="$t('app.nav.label')"
   >
+    <!-- The logo's symbol only: the logo is the symbol (a square at its start) and
+         the wordmark. A square box as tall as the logo crops it: the logo is drawn
+         at the box's height and its width overflows, hidden. Centred on the bar. -->
+    <template #prepend>
+      <v-sheet
+        :width="32"
+        :height="32"
+        color="transparent"
+        class="mx-auto my-2 overflow-hidden"
+      >
+        <AppLogo class="d-block h-100 w-auto" />
+      </v-sheet>
+    </template>
     <v-navigation-btn
       v-for="section in top"
       :key="section.id"

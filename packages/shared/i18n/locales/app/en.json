@@ -112,6 +112,7 @@
     "nav": {
       "external": "(opens in a new tab)",
       "label": "Main navigation",
+      "logo": "OPNsense",
       "unavailable": "(not available yet)",
       "unavailable_title": "Not available yet"
     },
@@ -229,7 +230,6 @@
       "connected": "(connected)",
       "dark_theme": "Dark theme",
       "disconnected": "(disconnected)",
-      "logo": "OPNsense",
       "logout": "Logout",
       "password": "Password",
       "user_menu": "User menu"

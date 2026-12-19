@@ -113,7 +113,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Status messages: inset items, each tinted with its level's colour.
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
     // Tier 0 at every width: the rail, wide enough for the labels under the icons.
-    NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88 } },
+    // Before the top bar in the layout: the full height, the bar beside it.
+    NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88, order: -1 } },
     // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
     SectionDrawer: {
       VNavigationDrawer: { width: 256, disableResizeWatcher: true },
@@ -123,9 +124,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       VNavigationDrawer: {
         location: 'end',
         temporary: true,
-        // First in the layout: above the side panels and the top bar, and so is its
-        // scrim (registered last, it would lie under the permanent drawers).
-        order: -1,
+        // First in the layout, before the rail: above the side panels and the top bar,
+        // and so is its scrim (registered last, it would lie under the permanent drawers).
+        order: -2,
         disableRouteWatcher: true,
         // Modal: focus moves in on open (captureFocus) and Tab stays in (retainFocus).
         captureFocus: true,

@@ -193,6 +193,26 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(drawer()).toBeNull()
   })
 
+  it('leads with the skip link in the top bar, to the main content', async () => {
+    await open('/routing')
+    const header = wrapper.get('header')
+    const first = wrapper.get('a[href], button')
+    expect(first.attributes('href')).toBe('#main-content')
+    expect(first.text()).toBe('Skip to main content')
+    expect(header.element.contains(first.element)).toBe(true)
+    const main = wrapper.get('#main-content')
+    expect(main.element.tagName).toBe('MAIN')
+    expect(main.attributes('tabindex')).toBe('-1')
+  })
+
+  it('shows the logo in the rail, not in the top bar', async () => {
+    await open('/routing')
+    expect(
+      wrapper.find('nav[aria-label="Main navigation"] svg[aria-label="OPNsense"]').exists()
+    ).toBe(true)
+    expect(wrapper.find('header svg[aria-label="OPNsense"]').exists()).toBe(false)
+  })
+
   it('shows items without a page as disabled', async () => {
     await open('/routing/routes/static')
     const disabled = wrapper.get('[aria-disabled="true"]')

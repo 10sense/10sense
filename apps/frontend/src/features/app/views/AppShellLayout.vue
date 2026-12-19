@@ -58,26 +58,28 @@ const sectionToggleLabel = computed(() =>
 
 <template>
   <ReconfigureOrchestrator>
-    <a
-      class="skip-link bg-primary rounded px-4 py-2"
-      href="#main-content"
-      >{{ $t('app.skip_to_content') }}</a
-    >
-
-    <!-- A Vuetify layout: the top bar, then the drawers from the left, and the
-       main content in the room they leave. The document scrolls. -->
+    <!-- A Vuetify layout: the rail the full height (its `order`), the top bar beside
+       it, the section drawer under the bar, and the main content in the room they
+       leave. The document scrolls. -->
     <v-app-bar
-      tag="div"
       :height="48"
+      color="surface-light"
       flat
       border="b"
     >
-      <!-- Vuetify's app bar anatomy: the drawer's button on the far left. -->
-      <template
-        v-if="hasSection && section"
-        #prepend
-      >
+      <!-- Vuetify's app bar anatomy: the drawer's button on the far left. Before it
+         the skip link, the first thing Tab reaches: out of sight until it has the
+         focus, then in the bar. -->
+      <template #prepend>
+        <v-btn
+          class="d-sr-only-focusable"
+          href="#main-content"
+          color="primary"
+          variant="flat"
+          :text="$t('app.skip_to_content')"
+        />
         <v-app-bar-nav-icon
+          v-if="hasSection && section"
           :aria-label="sectionToggleLabel"
           :title="sectionToggleLabel"
           :aria-expanded="sectionOpen"
@@ -85,7 +87,7 @@ const sectionToggleLabel = computed(() =>
           @click="sectionOpen = !sectionOpen"
         />
       </template>
-      <AppTopBar class="flex-grow-1" />
+      <AppTopBar />
     </v-app-bar>
     <NavRail v-if="showRail" />
     <SectionDrawer
@@ -102,7 +104,10 @@ const sectionToggleLabel = computed(() =>
       tabindex="-1"
       class="shell-main"
     >
-      <div class="shell-content">
+      <v-container
+        fluid
+        class="px-6"
+      >
         <v-alert
           v-if="unauthorized"
           type="error"
@@ -112,7 +117,7 @@ const sectionToggleLabel = computed(() =>
         </v-alert>
         <SystemStatusBanner />
         <RouterView />
-      </div>
+      </v-container>
     </v-main>
     <RouterView name="detail" />
     <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
@@ -121,11 +126,10 @@ const sectionToggleLabel = computed(() =>
 </template>
 
 <style scoped>
+/* `v-main` takes the focus only as the skip link's target (tabindex -1), and a
+   click anywhere in the page would focus it too: no ring around the whole page.
+   Vuetify has no utility for the outline. */
 .shell-main:focus {
   outline: none;
-}
-/* v-main's own padding is the room the bar and drawers take. */
-.shell-content {
-  padding: 1rem 1.5rem;
 }
 </style>

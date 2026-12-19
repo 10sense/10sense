@@ -8,7 +8,7 @@
   <svg
     viewBox="0 0 316.57103 77.575"
     role="img"
-    :aria-label="$t('app.top_bar.logo')"
+    :aria-label="$t('app.nav.logo')"
     xmlns="http://www.w3.org/2000/svg"
   >
     <g transform="translate(-363,-175)">

@@ -10,7 +10,6 @@ import { useSessionStore } from '@/store/sessionStore'
 import { sectionForPath, sectionKey } from '../sections'
 import { useShellStore } from '../stores/shellStore'
 import PendingIndicator from '../reconfigure/PendingIndicator.vue'
-import AppLogo from './AppLogo.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
 import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
@@ -39,13 +38,11 @@ async function logout() {
 </script>
 
 <template>
-  <header class="shell-top d-flex align-stretch border-b">
-    <div class="d-flex align-center px-3 border-e font-weight-semibold shell-name">
-      <AppLogo class="shell-logo" />
-    </div>
+  <!-- The app bar's content (AppShellLayout): the bar is the header landmark. -->
+  <div class="d-flex align-self-stretch flex-grow-1">
     <div
       v-if="section"
-      class="d-none d-md-flex align-center ga-2 px-3 border-e shell-section-tab"
+      class="d-none d-md-flex align-center ga-2 px-3 border-e text-primary bg-surface"
     >
       <v-icon
         :icon="section.icon"
@@ -110,23 +107,5 @@ async function logout() {
         </v-list>
       </v-menu>
     </div>
-  </header>
+  </div>
 </template>
-
-<style scoped>
-.shell-top {
-  height: var(--shell-top-h);
-  background: rgb(var(--v-theme-surface-light));
-}
-.shell-name {
-  min-width: 10rem;
-}
-.shell-logo {
-  height: 1.75rem;
-  width: auto;
-}
-.shell-section-tab {
-  color: rgb(var(--v-theme-primary));
-  background: rgb(var(--v-theme-surface));
-}
-</style>
