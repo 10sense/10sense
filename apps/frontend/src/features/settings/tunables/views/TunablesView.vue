@@ -4,7 +4,7 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useTunablesStore } from '../stores/tunables'
 import { mdiCog } from '@mdi/js'
@@ -14,8 +14,7 @@ onMounted(() => void store.list.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="hardware"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -67,5 +66,5 @@ onMounted(() => void store.list.load())
         </AddButton>
       </template>
     </TableContainer>
-  </SettingsPage>
+  </TabPage>
 </template>

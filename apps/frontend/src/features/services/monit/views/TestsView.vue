@@ -4,7 +4,7 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import MonitGate from '../components/MonitGate.vue'
 import { useMonitTestsStore } from '../stores/tests'
@@ -15,8 +15,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <ServicePage
-    page="monit"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -49,5 +48,5 @@ onMounted(() => void list.load())
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

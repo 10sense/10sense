@@ -9,7 +9,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { useMessage } from '@/lib/useMessage'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useIpsecLeasesStore, type IpsecLease } from '../stores/ipsecLeases'
 
 /** The addresses of IPsec's pools: sorted, paged, searched and filtered by pool. */
@@ -59,8 +59,7 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <VpnPage
-    page="status"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -103,5 +102,5 @@ const table = useColumns(columns)
         </template>
       </DataTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

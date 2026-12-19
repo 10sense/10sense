@@ -4,7 +4,7 @@ import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useHealthCategory } from '../composables/useHealthCategory'
 import { detailPath, reportingPaths } from '../paths'
 import { useHealthReportsStore } from '../stores/healthReports'
@@ -23,7 +23,7 @@ onMounted(() => void store.list.load())
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -52,5 +52,5 @@ onMounted(() => void store.list.load())
         <td>{{ categoryName(row.category) }}</td>
       </template>
     </ListTable>
-  </ReportingPage>
+  </TabPage>
 </template>

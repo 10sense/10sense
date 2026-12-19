@@ -19,7 +19,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
-import RoutingPage from '../components/RoutingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { routingPaths } from '../paths'
 import { useGatewaysStore, type GatewayRow } from '../stores/gateways'
 
@@ -89,8 +89,7 @@ async function removeSelected() {
 </script>
 
 <template>
-  <RoutingPage
-    page="gateways"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -259,5 +258,5 @@ async function removeSelected() {
         </AddButton>
       </template>
     </TableContainer>
-  </RoutingPage>
+  </TabPage>
 </template>

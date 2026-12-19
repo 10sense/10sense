@@ -17,7 +17,7 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatDateTime } from '@/lib/format'
 import { useInterfacesStore } from '@/store/interfacesStore'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import { alertStatus } from '../alertStatus'
@@ -129,8 +129,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
 </script>
 
 <template>
-  <ServicePage
-    page="ids"
+  <TabPage
     :error="list.error"
     :retry="list.reload"
   >
@@ -222,5 +221,5 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         </ConfirmingButton>
       </template>
     </DangerZoneSection>
-  </ServicePage>
+  </TabPage>
 </template>

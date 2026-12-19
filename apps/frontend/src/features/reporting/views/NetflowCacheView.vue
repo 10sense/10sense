@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import { formatNumber } from '@/lib/format'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useNetflowCacheStore } from '../stores/netflowCache'
 
 const store = useNetflowCacheStore()
@@ -10,7 +10,7 @@ onMounted(() => void store.list.load())
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -41,5 +41,5 @@ onMounted(() => void store.list.load())
         <td>{{ formatNumber(row.packets) }}</td>
       </template>
     </ListTable>
-  </ReportingPage>
+  </TabPage>
 </template>

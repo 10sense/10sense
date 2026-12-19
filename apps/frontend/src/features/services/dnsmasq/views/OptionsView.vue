@@ -9,7 +9,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { formatList } from '@/lib/format'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import DnsmasqGate from '../components/DnsmasqGate.vue'
 import TagFilter from '../components/TagFilter.vue'
@@ -32,8 +32,7 @@ useNetworkInterfaceColors(
 </script>
 
 <template>
-  <ServicePage
-    page="dnsmasq"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -104,5 +103,5 @@ useNetworkInterfaceColors(
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

@@ -4,7 +4,7 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { destinationLabel, useSyslogDestinationsStore } from '../stores/destinations'
 
@@ -15,8 +15,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="logging"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -51,5 +50,5 @@ onMounted(() => void list.load())
         </AddButton>
       </template>
     </TableContainer>
-  </SettingsPage>
+  </TabPage>
 </template>

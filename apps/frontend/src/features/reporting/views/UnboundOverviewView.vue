@@ -6,7 +6,7 @@ import BarChart from '../components/BarChart.vue'
 import TimeChart from '../components/TimeChart.vue'
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format'
 import ChartGrid from '../components/ChartGrid.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import ShowCount from '../components/ShowCount.vue'
 import StatCards from '../components/StatCards.vue'
 import UnboundChartControls from '../components/UnboundChartControls.vue'
@@ -99,7 +99,7 @@ const bars = (counts: DomainCount[] = []) =>
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error"
     :retry="retry"
   >
@@ -169,5 +169,5 @@ const bars = (counts: DomainCount[] = []) =>
         </v-col>
       </ChartGrid>
     </UnboundGate>
-  </ReportingPage>
+  </TabPage>
 </template>

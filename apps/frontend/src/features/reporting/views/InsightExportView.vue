@@ -6,7 +6,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import InsightGate from '../components/InsightGate.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useInsightStore } from '../stores/insight'
 import { daysAgo } from '../stores/insightDetails'
 import { useInsightExportStore } from '../stores/insightExport'
@@ -44,7 +44,7 @@ function download() {
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="insight.source.error"
     :retry="insight.source.load"
   >
@@ -109,5 +109,5 @@ function download() {
         {{ $t('reporting.insight.export.submit') }}
       </v-btn>
     </InsightGate>
-  </ReportingPage>
+  </TabPage>
 </template>

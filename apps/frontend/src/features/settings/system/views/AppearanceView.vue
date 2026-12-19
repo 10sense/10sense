@@ -15,7 +15,6 @@ const text = useFieldText('settings.general.appearance')
 
 <template>
   <SystemSettingsTab
-    page="general"
     :tab="store.appearance"
     id-prefix="general"
     :field-label="text.label"

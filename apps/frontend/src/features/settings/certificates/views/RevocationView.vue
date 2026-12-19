@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import RevokedCount from '../components/RevokedCount.vue'
 import { useRevocationStore } from '../stores/revocation'
@@ -20,8 +20,7 @@ onBeforeUnmount(() => store.counts.cancel())
 </script>
 
 <template>
-  <SettingsPage
-    page="certificates"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -64,5 +63,5 @@ onBeforeUnmount(() => store.counts.cancel())
         </template>
       </ListTable>
     </TableContainer>
-  </SettingsPage>
+  </TabPage>
 </template>

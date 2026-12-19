@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import { useIdsAdjustmentsStore } from '../stores/adjustments'
@@ -20,8 +20,7 @@ const tooMany = computed(() => list.rows.length > 100)
 </script>
 
 <template>
-  <ServicePage
-    page="ids"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -81,5 +80,5 @@ const tooMany = computed(() => list.rows.length > 100)
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

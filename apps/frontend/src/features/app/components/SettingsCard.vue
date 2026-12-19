@@ -10,7 +10,7 @@ import { mdiAlert } from '@mdi/js'
  *
  * A disabled card is always a fieldset: that disables every control in it, the
  * buttons included, as the form fields cannot be disabled one by one. On a
- * static tab (`SettingsPage no-api`) every card is disabled and described by the
+ * static tab (`TabPage no-api`) every card is disabled and described by the
  * tab's notice, so `disabled` is only for a single card without an API.
  */
 const props = defineProps<{

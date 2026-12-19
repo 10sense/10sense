@@ -4,7 +4,7 @@ import CheckMark from '@/features/app/components/table/CheckMark.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import TabbedPage from '../../components/TabbedPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { usePfsyncStore } from '../stores/pfsync'
 
 /** The nodes pfsync shares state with, this firewall among them. */
@@ -13,8 +13,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabbedPage
-    page="vips"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -43,5 +42,5 @@ onMounted(() => void list.load())
         </template>
       </ListTable>
     </TableContainer>
-  </TabbedPage>
+  </TabPage>
 </template>

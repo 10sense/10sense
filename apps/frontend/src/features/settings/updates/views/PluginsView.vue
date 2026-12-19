@@ -13,7 +13,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useFirmwareInfoStore, type FirmwarePlugin } from '../stores/firmwareInfo'
 import { useFirmwareJobStore } from '../stores/job'
@@ -141,8 +141,7 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
 </script>
 
 <template>
-  <SettingsPage
-    page="updates"
+  <TabPage
     :error="page.error"
     :retry="page.load"
   >
@@ -299,7 +298,7 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
         </template>
       </ListTable>
     </div>
-  </SettingsPage>
+  </TabPage>
 </template>
 
 <style scoped>

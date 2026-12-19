@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import LogViewer from '@/features/app/components/log/LogViewer.vue'
-import RoutingPage from '../components/RoutingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 
 /** The routing log file (upstream's Routing: Log File, core/routing). */
 </script>
 
 <template>
-  <RoutingPage page="routes">
+  <TabPage>
     <LogViewer service="routing" />
-  </RoutingPage>
+  </TabPage>
 </template>

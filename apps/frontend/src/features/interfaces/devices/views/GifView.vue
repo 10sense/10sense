@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { createPath, editPath, interfacesPaths } from '../../paths'
-import TabbedPage from '../../components/TabbedPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useGifStore } from '../stores/gif'
 
 /** The GIF tunnels. */
@@ -22,8 +22,7 @@ const addressName = (value: string) =>
 </script>
 
 <template>
-  <TabbedPage
-    page="tunnels"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -64,5 +63,5 @@ const addressName = (value: string) =>
         </AddButton>
       </template>
     </TableContainer>
-  </TabbedPage>
+  </TabPage>
 </template>

@@ -7,7 +7,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import { formatList } from '@/lib/format'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundBlocklistsStore } from '../stores/blocklists'
@@ -35,8 +35,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ServicePage
-    page="unbound"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -105,5 +104,5 @@ onMounted(async () => {
         </template>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

@@ -16,7 +16,6 @@ const text = useFieldText('settings.management.console')
 
 <template>
   <SystemSettingsTab
-    page="management"
     :tab="store.console"
     id-prefix="management"
     :field-label="text.label"

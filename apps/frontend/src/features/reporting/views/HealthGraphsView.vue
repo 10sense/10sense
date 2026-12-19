@@ -10,7 +10,7 @@ import { formatMeasure } from '@/lib/format'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useHealthCategory } from '../composables/useHealthCategory'
 import { useHealthGraphStore } from '../stores/healthGraph'
 import { useHealthReportsStore } from '../stores/healthReports'
@@ -76,7 +76,7 @@ const isEmpty = computed(
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="reports.list.error ?? store.graph.error"
     :retry="retry"
   >
@@ -153,5 +153,5 @@ const isEmpty = computed(
         />
       </v-col>
     </ChartGrid>
-  </ReportingPage>
+  </TabPage>
 </template>

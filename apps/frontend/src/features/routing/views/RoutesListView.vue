@@ -16,7 +16,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatList } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
-import RoutingPage from '../components/RoutingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { routingPaths } from '../paths'
 import {
   routeLabel,
@@ -81,8 +81,7 @@ async function removeSelected() {
 </script>
 
 <template>
-  <RoutingPage
-    page="routes"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -214,5 +213,5 @@ async function removeSelected() {
         </AddButton>
       </template>
     </TableContainer>
-  </RoutingPage>
+  </TabPage>
 </template>

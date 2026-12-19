@@ -4,7 +4,7 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import ServicePage from '../../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
 import Dhcpv4Gate from '../components/Dhcpv4Gate.vue'
 import { useKeaPeers4Store } from '../stores/peers'
@@ -15,8 +15,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <ServicePage
-    page="keaDhcpv4"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -49,5 +48,5 @@ onMounted(() => void list.load())
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

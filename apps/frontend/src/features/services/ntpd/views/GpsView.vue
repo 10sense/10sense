@@ -36,7 +36,6 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
 
 <template>
   <ServiceSettingsTab
-    page="networkTime"
     :tab="store.gps"
     id-prefix="ntpd-gps"
     :field-label="text.label"

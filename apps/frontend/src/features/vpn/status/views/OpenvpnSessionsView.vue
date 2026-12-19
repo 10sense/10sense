@@ -11,7 +11,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, vpnPaths } from '../../paths'
 import { useOpenvpnSessionsStore, type OpenvpnSession } from '../stores/openvpnSessions'
 
@@ -106,8 +106,7 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <VpnPage
-    page="status"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -160,5 +159,5 @@ const table = useColumns(columns)
         </template>
       </DataTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

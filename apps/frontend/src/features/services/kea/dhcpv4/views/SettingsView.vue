@@ -8,7 +8,7 @@ import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
-import ServicePage from '../../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsGroups } from '../fields'
 import { useKeaDhcpv4SettingsStore } from '../stores/settings'
 
@@ -48,8 +48,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.dhcpv4.settings',
 </script>
 
 <template>
-  <ServicePage
-    page="keaDhcpv4"
+  <TabPage
     :error="form.loadError"
     :retry="form.load"
   >
@@ -94,5 +93,5 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.dhcpv4.settings',
         </template>
       </SettingsForm>
     </v-form-column>
-  </ServicePage>
+  </TabPage>
 </template>

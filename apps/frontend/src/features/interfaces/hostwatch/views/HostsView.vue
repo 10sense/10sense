@@ -11,7 +11,7 @@ import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
-import TabbedPage from '../../components/TabbedPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useHostwatchHostsStore, type Host } from '../stores/hosts'
 import { useHostwatchSettingsStore } from '../stores/settings'
 
@@ -107,8 +107,7 @@ watch(
 </script>
 
 <template>
-  <TabbedPage
-    page="hostwatch"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -172,5 +171,5 @@ watch(
         </template>
       </DataTable>
     </TableContainer>
-  </TabbedPage>
+  </TabPage>
 </template>

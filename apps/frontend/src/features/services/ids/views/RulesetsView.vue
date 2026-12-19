@@ -10,7 +10,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { editPath as settingsEditPath, settingsPaths } from '@/features/settings/paths'
 import { formatDateTime } from '@/lib/format'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import RulesetProperties from '../components/RulesetProperties.vue'
@@ -49,8 +49,7 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
 </script>
 
 <template>
-  <ServicePage
-    page="ids"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -154,5 +153,5 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
       </ListTable>
     </TableContainer>
     <RulesetProperties />
-  </ServicePage>
+  </TabPage>
 </template>

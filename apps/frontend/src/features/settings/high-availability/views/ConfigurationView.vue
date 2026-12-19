@@ -7,7 +7,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useHasyncStore } from '../stores/hasync'
 
 const store = useHasyncStore()
@@ -16,8 +16,7 @@ onMounted(() => void store.settings.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="high-availability"
+  <TabPage
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
@@ -108,5 +107,5 @@ onMounted(() => void store.settings.load())
         </SettingsCard>
       </template>
     </SettingsForm>
-  </SettingsPage>
+  </TabPage>
 </template>

@@ -7,7 +7,7 @@ import RowCard from '@/features/app/components/table/RowCard.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import PeerGeneratorModal from '../components/PeerGeneratorModal.vue'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
@@ -40,8 +40,7 @@ const card = useRowCard(
 </script>
 
 <template>
-  <VpnPage
-    page="wireguard"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -125,5 +124,5 @@ const card = useRowCard(
     </RowCard>
 
     <PeerGeneratorModal />
-  </VpnPage>
+  </TabPage>
 </template>

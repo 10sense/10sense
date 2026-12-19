@@ -10,7 +10,7 @@ import { formatBitrate } from '@/lib/format'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { usePolling } from '../composables/usePolling'
 import { useTrafficStore, type TrafficSample } from '../stores/traffic'
 
@@ -80,7 +80,7 @@ const delay = computed(() => Number(interval.value) + 500)
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="store.error ?? store.hostsError"
     :retry="store.pollRates"
   >
@@ -179,5 +179,5 @@ const delay = computed(() => Number(interval.value) + 500)
         />
       </v-col>
     </ChartGrid>
-  </ReportingPage>
+  </TabPage>
 </template>

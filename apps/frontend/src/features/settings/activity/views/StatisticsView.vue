@@ -7,7 +7,7 @@ import MemoryZonesTable from '../components/MemoryZonesTable.vue'
 import { memoryText } from '../components/formatMemory'
 import InfoList from '../../components/InfoList.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useMemoryStore } from '../stores/memory'
 
@@ -24,8 +24,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="activity"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -72,5 +71,5 @@ onMounted(() => void list.load())
       </template>
     </ListTable>
     <MemoryZonesTable v-if="store.isLoaded" />
-  </SettingsPage>
+  </TabPage>
 </template>

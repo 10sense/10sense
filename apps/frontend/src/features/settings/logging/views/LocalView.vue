@@ -7,7 +7,7 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useSyslogServiceStore } from '../stores/service'
 import { useSyslogSettingsStore } from '../stores/settings'
 
@@ -20,8 +20,7 @@ onMounted(() => void settings.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="logging"
+  <TabPage
     :error="settings.loadError"
     :retry="settings.load"
   >
@@ -74,5 +73,5 @@ onMounted(() => void settings.load())
         </SettingsCard>
       </template>
     </SettingsForm>
-  </SettingsPage>
+  </TabPage>
 </template>

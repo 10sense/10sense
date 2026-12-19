@@ -10,7 +10,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBitrate, formatBytes, formatDateTime } from '@/lib/format'
-import ReportingPage from '../components/ReportingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { usePolling } from '../composables/usePolling'
 import { detailPath, reportingPaths } from '../paths'
 import { useTrafficStore, type Talker } from '../stores/traffic'
@@ -105,7 +105,7 @@ const cells: Record<string, (row: Talker) => string> = {
 </script>
 
 <template>
-  <ReportingPage
+  <TabPage
     :error="store.error ?? store.hostsError"
     :retry="refresh"
   >
@@ -156,5 +156,5 @@ const cells: Record<string, (row: Talker) => string> = {
         {{ format(row) }}
       </template>
     </DataTable>
-  </ReportingPage>
+  </TabPage>
 </template>

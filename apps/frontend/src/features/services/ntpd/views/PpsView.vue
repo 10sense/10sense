@@ -17,7 +17,6 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
 
 <template>
   <ServiceSettingsTab
-    page="networkTime"
     :tab="store.pps"
     id-prefix="ntpd-pps"
     :field-label="text.label"

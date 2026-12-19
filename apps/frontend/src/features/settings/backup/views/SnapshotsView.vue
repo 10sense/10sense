@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import { useMessage } from '@/lib/useMessage'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsPaths } from '../../paths'
 import { useSnapshotsStore, type Snapshot } from '../stores/snapshots'
 
@@ -26,8 +26,7 @@ const notice = computed(() =>
 </script>
 
 <template>
-  <SettingsPage
-    page="backup"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -59,5 +58,5 @@ const notice = computed(() =>
         <td>{{ $t('settings.backup.snapshots.created_at', { time: row.created }) }}</td>
       </template>
     </ListTable>
-  </SettingsPage>
+  </TabPage>
 </template>

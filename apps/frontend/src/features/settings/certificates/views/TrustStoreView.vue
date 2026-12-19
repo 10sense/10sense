@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useTrustSettingsStore } from '../stores/trustSettings'
 
 const store = useTrustSettingsStore()
@@ -13,8 +13,7 @@ onMounted(() => void store.settings.load())
 </script>
 
 <template>
-  <SettingsPage
-    page="certificates"
+  <TabPage
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
@@ -42,5 +41,5 @@ onMounted(() => void store.settings.load())
         </SettingsCard>
       </template>
     </SettingsForm>
-  </SettingsPage>
+  </TabPage>
 </template>

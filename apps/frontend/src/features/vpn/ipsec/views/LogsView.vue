@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import LogViewer from '@/features/app/components/log/LogViewer.vue'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 
 /** IPsec's log file (upstream's Log File, core/ipsec). */
 </script>
 
 <template>
-  <VpnPage page="ipsec">
+  <TabPage>
     <LogViewer service="ipsec" />
-  </VpnPage>
+  </TabPage>
 </template>

@@ -15,7 +15,6 @@ const text = useFieldText('settings.hardware.storage')
 
 <template>
   <SystemSettingsTab
-    page="hardware"
     :tab="store.storage"
     id-prefix="hardware"
     :field-label="text.label"

@@ -9,7 +9,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import UnboundGate from '../components/UnboundGate.vue'
 import { defaultAclFields } from '../fields'
@@ -32,8 +32,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
 </script>
 
 <template>
-  <ServicePage
-    page="unbound"
+  <TabPage
     :error="error"
     :retry="retry"
   >
@@ -101,5 +100,5 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

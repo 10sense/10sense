@@ -7,7 +7,7 @@ import FactoryDefaultsCard from '../components/FactoryDefaultsCard.vue'
 import RestoreCard from '../components/RestoreCard.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { useFactoryDefaultsStore } from '../stores/defaults'
 import { useBackupRetentionStore } from '../stores/backupRetention'
 
@@ -27,8 +27,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <SettingsPage
-    page="backup"
+  <TabPage
     :error="retention.missing ? undefined : retention.settings.loadError"
     :retry="retention.settings.load"
   >
@@ -68,5 +67,5 @@ onMounted(() => {
     </SettingsForm>
 
     <FactoryDefaultsCard />
-  </SettingsPage>
+  </TabPage>
 </template>

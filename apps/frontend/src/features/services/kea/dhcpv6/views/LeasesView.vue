@@ -12,7 +12,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime, formatNumber } from '@/lib/format'
-import ServicePage from '../../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../../paths'
 import Dhcpv6Gate from '../components/Dhcpv6Gate.vue'
 import { leaseStateKey, leaseStatus, leaseTypeKey } from '../leaseText'
@@ -112,8 +112,7 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <ServicePage
-    page="keaDhcpv6"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -169,5 +168,5 @@ const table = useColumns(columns)
         </template>
       </DataTable>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

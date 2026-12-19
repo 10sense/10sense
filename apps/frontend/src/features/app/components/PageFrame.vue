@@ -3,8 +3,7 @@
  * The frame of a page of tabs, as the parent route of its tabs: the title, the
  * pending-changes button and the page's controls, the tabs, and the tab
  * inside, with its drawers. It stays mounted from tab to tab; only the tab
- * changes. The tab's frame component (e.g. `ServicePage`) sees it and leaves
- * the title and tabs to it. The tab's buttons are a view of the tab's route,
+ * changes. The tab (in its `TabPage`) leaves the title and tabs to it. The tab's buttons are a view of the tab's route,
  * `actions` (see `withActions`).
  */
 import { provide, useTemplateRef } from 'vue'

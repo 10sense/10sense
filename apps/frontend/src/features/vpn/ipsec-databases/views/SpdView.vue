@@ -4,7 +4,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, vpnPaths } from '../../paths'
 import { useSpdStore, type SpdEntry } from '../stores/spd'
 import DirectionLabel from '../components/DirectionLabel.vue'
@@ -17,8 +17,7 @@ const to = (entry: SpdEntry) => editPath(vpnPaths.ipsecSpd, entry.id)
 </script>
 
 <template>
-  <VpnPage
-    page="ipsecDatabases"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -63,5 +62,5 @@ const to = (entry: SpdEntry) => editPath(vpnPaths.ipsecSpd, entry.id)
         </template>
       </ListTable>
     </TableContainer>
-  </VpnPage>
+  </TabPage>
 </template>

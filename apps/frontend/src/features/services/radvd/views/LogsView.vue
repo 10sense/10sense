@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LogViewer from '@/features/app/components/log/LogViewer.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 
 /**
  * radvd's messages: it has no log file of its own and logs to the system log
@@ -9,10 +9,10 @@ import ServicePage from '../../components/ServicePage.vue'
 </script>
 
 <template>
-  <ServicePage page="routerAdvertisements">
+  <TabPage>
     <LogViewer
       service="system"
       :processes="['radvd']"
     />
-  </ServicePage>
+  </TabPage>
 </template>

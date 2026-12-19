@@ -9,7 +9,7 @@ import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import { relayStatus } from '../relayStatus'
 import { useDhcRelayRelaysStore } from '../stores/relays'
@@ -23,8 +23,7 @@ useNetworkInterfaceColors(interfaces)
 </script>
 
 <template>
-  <ServicePage
-    page="dhcpRelay"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -74,5 +73,5 @@ useNetworkInterfaceColors(interfaces)
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

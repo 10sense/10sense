@@ -18,7 +18,6 @@ const text = useFieldText('settings.management.ssh')
 
 <template>
   <SystemSettingsTab
-    page="management"
     :tab="store.ssh"
     id-prefix="management"
     :field-label="text.label"

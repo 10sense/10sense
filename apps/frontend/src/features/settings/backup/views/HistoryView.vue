@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsPaths } from '../../paths'
 import { useBackupHistoryStore, type Backup } from '../stores/history'
 
@@ -14,8 +14,7 @@ const detailPath = ({ id }: Backup) => `${settingsPaths.backupHistory}/edit/${id
 </script>
 
 <template>
-  <SettingsPage
-    page="backup"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -43,5 +42,5 @@ const detailPath = ({ id }: Backup) => `${settingsPaths.backupHistory}/edit/${id
         <td>{{ row.change }}</td>
       </template>
     </ListTable>
-  </SettingsPage>
+  </TabPage>
 </template>

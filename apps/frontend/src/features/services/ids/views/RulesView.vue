@@ -11,7 +11,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { selectionSlice } from '@/store/slices'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
 import RuleFilter from '../components/RuleFilter.vue'
@@ -98,8 +98,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
 </script>
 
 <template>
-  <ServicePage
-    page="ids"
+  <TabPage
     :error="list.error"
     :retry="list.reload"
   >
@@ -182,5 +181,5 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         </template>
       </ManageBar>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

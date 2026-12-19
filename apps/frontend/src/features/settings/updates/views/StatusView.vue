@@ -13,7 +13,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import FirmwareRebootModal from '../components/FirmwareRebootModal.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import SettingsPage from '../../components/SettingsPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../stores/firmwareInfo'
 import { mdiCheckCircle } from '@mdi/js'
@@ -195,8 +195,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <SettingsPage
-    page="updates"
+  <TabPage
     :error="page.error"
     :retry="page.load"
   >
@@ -326,7 +325,7 @@ onMounted(() => {
         <td>{{ releaseDate(row) }}</td>
       </template>
     </ListTable>
-  </SettingsPage>
+  </TabPage>
 </template>
 
 <style scoped>

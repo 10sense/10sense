@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import LogViewer from '@/features/app/components/log/LogViewer.vue'
-import VpnPage from '../../components/VpnPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 
 /** WireGuard's log file (upstream's Log File, core/wireguard). */
 </script>
 
 <template>
-  <VpnPage page="wireguard">
+  <TabPage>
     <LogViewer service="wireguard" />
-  </VpnPage>
+  </TabPage>
 </template>

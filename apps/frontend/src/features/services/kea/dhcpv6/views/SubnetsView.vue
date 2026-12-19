@@ -7,7 +7,7 @@ import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { formatList } from '@/lib/format'
-import ServicePage from '../../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../../paths'
 import Dhcpv6Gate from '../components/Dhcpv6Gate.vue'
 import { useKeaSubnets6Store } from '../stores/subnets'
@@ -19,8 +19,7 @@ useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
 </script>
 
 <template>
-  <ServicePage
-    page="keaDhcpv6"
+  <TabPage
     :error="list.error"
     :retry="list.load"
   >
@@ -68,5 +67,5 @@ useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
         </AddButton>
       </template>
     </TableContainer>
-  </ServicePage>
+  </TabPage>
 </template>

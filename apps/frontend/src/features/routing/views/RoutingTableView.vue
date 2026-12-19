@@ -12,7 +12,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import type { Option } from '@shared/zod/common.dto'
-import RoutingPage from '../components/RoutingPage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import {
   isRemovable,
   useRoutingTableStore,
@@ -71,8 +71,7 @@ const routeName = (r: RoutingTableEntry) =>
 </script>
 
 <template>
-  <RoutingPage
-    page="routes"
+  <TabPage
     :error="store.list.error"
     :retry="store.list.load"
   >
@@ -150,5 +149,5 @@ const routeName = (r: RoutingTableEntry) =>
         </template>
       </DataTable>
     </TableContainer>
-  </RoutingPage>
+  </TabPage>
 </template>

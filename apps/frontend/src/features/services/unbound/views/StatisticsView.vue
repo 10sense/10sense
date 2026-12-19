@@ -8,7 +8,7 @@ import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import { formatDateTime, formatDuration, formatNumber } from '@/lib/format'
 import type { ThreadStats } from '@shared/zod/services/unbound.dto'
-import ServicePage from '../../components/ServicePage.vue'
+import TabPage from '@/features/app/components/TabPage.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundStatisticsStore } from '../stores/statistics'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
@@ -115,8 +115,7 @@ const counters = computed(
 </script>
 
 <template>
-  <ServicePage
-    page="unbound"
+  <TabPage
     :error="stats.error"
     :retry="stats.load"
   >
@@ -225,5 +224,5 @@ const counters = computed(
         </v-table>
       </section>
     </AsyncStateFeedback>
-  </ServicePage>
+  </TabPage>
 </template>
