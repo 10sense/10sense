@@ -20,7 +20,7 @@ describe('SettingsSectionNav', () => {
   it('lists the pages under their headings', async () => {
     await open('/settings/general/identity')
     const groups = wrapper.findAll('.nav-group').map((group) => ({
-      heading: group.get('.v-list-subheader').text(),
+      heading: group.get('h2').text(),
       items: group.findAll('a').map((a) => [a.text(), a.attributes('href')]),
     }))
     expect(groups).toEqual([

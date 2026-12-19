@@ -452,12 +452,12 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     // Still there, as a rail: the group headings only for screen readers.
     expect(nav().attributes('data-open')).toBe('true')
     expect(rail()).toBe(true)
-    expect(nav().get('.v-list-subheader').classes()).toContain('d-sr-only')
+    expect(nav().get('h2').classes()).toContain('d-sr-only')
 
     // Flies out while it has the focus.
     await nav().trigger('focusin')
     expect(nav().attributes('expanded')).toBe('true')
-    expect(nav().get('.v-list-subheader').classes()).not.toContain('d-sr-only')
+    expect(nav().get('h2').classes()).not.toContain('d-sr-only')
     await nav().trigger('focusout', { relatedTarget: null })
     expect(nav().attributes('expanded')).toBe('false')
 
