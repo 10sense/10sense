@@ -24,18 +24,11 @@ const bottom = sections.filter((s) => s.position === 'bottom')
     tag="nav"
     :aria-label="$t('app.nav.label')"
   >
-    <!-- The logo's symbol only: the logo is the symbol (a square at its start) and
-         the wordmark. A square box as tall as the logo crops it: the logo is drawn
-         at the box's height and its width overflows, hidden. Centred on the bar. -->
+    <!-- The logo's symbol only (styles below). -->
     <template #prepend>
-      <v-sheet
-        :width="32"
-        :height="32"
-        color="transparent"
-        class="mx-auto my-2 overflow-hidden"
-      >
-        <AppLogo class="d-block h-100 w-auto" />
-      </v-sheet>
+      <div class="rail-logo mx-auto my-2">
+        <AppLogo />
+      </div>
     </template>
     <v-navigation-btn
       v-for="section in top"
@@ -59,3 +52,19 @@ const bottom = sections.filter((s) => s.position === 'bottom')
     </template>
   </v-navigation-drawer>
 </template>
+
+<style scoped>
+/* The logo is one SVG: the symbol (a square at its start) and the wordmark. A
+   square box crops it to the symbol: the logo is drawn at the box's height and
+   the wordmark overflows, hidden. Vuetify has no fixed-size utility. */
+.rail-logo {
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+}
+.rail-logo > svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+</style>

@@ -15,8 +15,7 @@ const headingId = useId()
     <v-list-subheader
       v-if="group.heading"
       :id="headingId"
-      tag="h2"
-      class="px-4"
+      class="text-uppercase px-4 py-0"
       >{{ group.heading }}</v-list-subheader
     >
     <v-list :aria-labelledby="group.heading ? headingId : undefined">

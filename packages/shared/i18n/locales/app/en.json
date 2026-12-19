@@ -118,6 +118,8 @@
     },
     "page_title": "{page} · {app}",
     "panel": {
+      "collapse": "Collapse {panel}",
+      "expand": "Expand {panel}",
       "hide": "Hide {panel}",
       "show": "Show {panel}"
     },

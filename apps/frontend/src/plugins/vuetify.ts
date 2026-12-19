@@ -116,8 +116,14 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Before the top bar in the layout: the full height, the bar beside it.
     NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88, order: -1 } },
     // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
+    // As a rail it flies out on hover, after a moment (not when the pointer passes).
     SectionDrawer: {
-      VNavigationDrawer: { width: 256, disableResizeWatcher: true },
+      VNavigationDrawer: {
+        width: 256,
+        disableResizeWatcher: true,
+        expandOnHover: true,
+        openDelay: 150,
+      },
       VList: { nav: true },
     },
     DetailDrawer: {

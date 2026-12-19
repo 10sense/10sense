@@ -39,21 +39,31 @@ const sectionLabel = computed(() =>
 
 // Below md the section drawer lies over the page (Vuetify's mobile drawer): closed
 // until the menu button opens it, and again on another page or width. From md up it
-// sits beside the content, open unless the user closed it (remembered).
+// stays beside the content, full or collapsed into a rail (remembered); the menu
+// button switches between the two.
 const { mdAndUp } = useDisplay()
 const mobile = computed(() => !mdAndUp.value)
 const mobileOpen = ref(false)
 watch(mobile, () => (mobileOpen.value = false))
 const sectionOpen = computed({
-  get: () => (mobile.value ? mobileOpen.value : !shell.sectionNavHidden),
+  get: () => !mobile.value || mobileOpen.value,
   set: (open: boolean) => {
     if (mobile.value) mobileOpen.value = open
-    else shell.sectionNavHidden = !open
   },
 })
-const sectionToggleLabel = computed(() =>
-  t(sectionOpen.value ? 'app.panel.hide' : 'app.panel.show', { panel: sectionLabel.value })
-)
+const sectionRail = computed(() => !mobile.value && shell.sectionNavRail)
+// Shown in full: open on mobile, not a rail beside the content.
+const sectionFull = computed(() => (mobile.value ? mobileOpen.value : !shell.sectionNavRail))
+function toggleSection() {
+  if (mobile.value) mobileOpen.value = !mobileOpen.value
+  else shell.sectionNavRail = !shell.sectionNavRail
+}
+const sectionToggleLabel = computed(() => {
+  const [shown, hidden] = mobile.value
+    ? (['app.panel.hide', 'app.panel.show'] as const)
+    : (['app.panel.collapse', 'app.panel.expand'] as const)
+  return t(sectionFull.value ? shown : hidden, { panel: sectionLabel.value })
+})
 </script>
 
 <template>
@@ -82,9 +92,9 @@ const sectionToggleLabel = computed(() =>
           v-if="hasSection && section"
           :aria-label="sectionToggleLabel"
           :title="sectionToggleLabel"
-          :aria-expanded="sectionOpen"
+          :aria-expanded="sectionFull"
           aria-controls="section-nav"
-          @click="sectionOpen = !sectionOpen"
+          @click="toggleSection"
         />
       </template>
       <AppTopBar />
@@ -95,6 +105,7 @@ const sectionToggleLabel = computed(() =>
       id="section-nav"
       v-model="sectionOpen"
       :mobile="mobile"
+      :rail="sectionRail"
       :label="sectionLabel"
     >
       <RouterView name="section" />

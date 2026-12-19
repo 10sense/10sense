@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useDefaults } from 'vuetify'
 import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
-import { sectionForPath, sectionKey } from '../sections'
 import { useShellStore } from '../stores/shellStore'
 import PendingIndicator from '../reconfigure/PendingIndicator.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
@@ -17,10 +16,8 @@ import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
 // Its buttons are compact (plugins/vuetify.ts).
 useDefaults()
 
-const route = useRoute()
 const shell = useShellStore()
 const { dark } = storeToRefs(shell)
-const section = computed(() => sectionForPath(route.path))
 
 // Mock: a static identity, unless the firewall's login session names the user
 // (plugin mode).
@@ -40,16 +37,6 @@ async function logout() {
 <template>
   <!-- The app bar's content (AppShellLayout): the bar is the header landmark. -->
   <div class="d-flex align-self-stretch flex-grow-1">
-    <div
-      v-if="section"
-      class="d-none d-md-flex align-center ga-2 px-3 border-e text-primary bg-surface"
-    >
-      <v-icon
-        :icon="section.icon"
-        aria-hidden="true"
-      />
-      <span>{{ $t(sectionKey(section.id, 'label')) }}</span>
-    </div>
     <div class="flex-grow-1 d-flex justify-center">
       <TopBarInstanceMenu v-if="multiMode" />
       <TopBarIdentity v-else />
