@@ -250,9 +250,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
     </template>
     <!-- Vuetify's own checkbox, but named after its row: Vuetify names them all "Select row".
          The click passes the event, as Vuetify's does, for shift-click ranges. -->
-    <template
-      #item.data-table-select="{ item, internalItem, index, isSelected, toggleSelect }"
-    >
+    <template #item.data-table-select="{ item, internalItem, index, isSelected, toggleSelect }">
       <v-checkbox-btn
         :aria-label="$t('app.table.select_row', { name: rowName(item) })"
         :disabled="!internalItem.selectable"
