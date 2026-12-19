@@ -80,7 +80,7 @@ describe('TunablesView', () => {
   it('fades the system defaults, and marks them with an icon and a text', async () => {
     const { wrapper } = await mountView()
     const trs = wrapper.findAll('tbody tr')
-    expect(trs.map((tr) => tr.classes('is-faded'))).toEqual([false, false, true])
+    expect(trs.map((tr) => tr.classes('text-medium-emphasis'))).toEqual([false, false, true])
     expect(trs.map((tr) => tr.find('th svg[aria-hidden=true]').exists())).toEqual([
       false,
       false,

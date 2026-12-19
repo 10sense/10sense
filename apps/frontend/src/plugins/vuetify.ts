@@ -1,6 +1,7 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
 import { VAlert, VBtn, VChip, VEmptyState, VProgressCircular, VTooltip } from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { dataThemeColors } from '@/features/app/dataColors'
 import { createI18nextAdapter } from './vuetifyLocale'
 
 /** Paging that every data table shares. */
@@ -37,6 +38,16 @@ const fields = Object.fromEntries(
 )
 
 /**
+ * The scrim behind a temporary drawer and the connection dialog: darker than
+ * Vuetify's 20% black, which on the dark plane hardly shows. `scrim-opacity` is
+ * the connection dialog's (`opacity`), the other the drawer's own variable.
+ */
+const scrim = (opacity: number) => ({
+  'scrim-opacity': opacity,
+  'navigation-drawer-scrim-opacity': opacity,
+})
+
+/**
  * The app's appearance, set once. Call sites pass data and behaviour; a prop
  * written in a template overrides what is here, so appearance props don't go
  * in templates. Defaults under a wrapper's name (`DataTable`, `SectionDrawer`, …)
@@ -55,7 +66,14 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // for text, and it puts white (by APCA) on the dark theme's light colours.
     themes: {
       light: {
-        colors: { background: '#EEEEEE', warning: '#A35200', success: '#1B5E20', info: '#0565A8' },
+        colors: {
+          background: '#EEEEEE',
+          warning: '#A35200',
+          success: '#1B5E20',
+          info: '#0565A8',
+          ...dataThemeColors('light'),
+        },
+        variables: scrim(0.4),
       },
       dark: {
         colors: {
@@ -66,7 +84,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
           ...Object.fromEntries(
             ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
           ),
+          ...dataThemeColors('dark'),
         },
+        variables: scrim(0.6),
       },
     },
   },
@@ -103,7 +123,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       maxWidth: '75%',
       class: 'mb-3 mx-auto',
     },
-    // A state or a count beside text (Bootstrap's badge): small and tinted.
+    // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
     // Work going on, inline in text or a button: as tall as the text.
     VSpinner: { indeterminate: true, size: 16, width: 2 },

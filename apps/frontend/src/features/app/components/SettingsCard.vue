@@ -52,7 +52,7 @@ const describedBy = computed(
 
 <template>
   <fieldset
-    class="settings-card mb-4"
+    class="settings-card"
     :disabled="isDisabled"
     :aria-labelledby="`${id}-title`"
     :aria-describedby="describedBy"

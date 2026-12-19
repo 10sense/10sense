@@ -34,7 +34,7 @@ function health(job: PingJob): RowStatus {
   return { severity: 'success', label: msg('tools.ping.status.replying') }
 }
 
-const rowClass = (job: PingJob) => (job.running ? '' : 'is-faded')
+const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
 </script>
 
 <template>

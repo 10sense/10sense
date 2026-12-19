@@ -136,7 +136,6 @@ async function removeSelected() {
             <th
               v-if="managing"
               scope="col"
-              class="select-col"
             >
               <SelectAll :label="$t('routing.routes.select_all')" />
             </th>
@@ -145,10 +144,7 @@ async function removeSelected() {
             <th scope="col">{{ $t('routing.routes.columns.description') }}</th>
           </template>
           <template #row="{ row, to }">
-            <td
-              v-if="managing"
-              class="select-col"
-            >
+            <td v-if="managing">
               <SelectItem :item="row.id" />
             </td>
             <th

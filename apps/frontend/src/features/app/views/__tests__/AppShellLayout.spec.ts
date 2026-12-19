@@ -342,7 +342,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
       {},
       { uuid: '2', enabled: '0' }
     )
-    expect(tableRows()[1]!.text()).toContain('Disabled')
+    expect(tableRows()[1]!.classes()).toContain('text-medium-emphasis')
     expect(button('Enable')).toBeTruthy()
 
     await click(button('Remove'))

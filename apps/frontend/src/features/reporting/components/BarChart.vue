@@ -72,7 +72,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
           <span class="text-no-wrap text-medium-emphasis">{{ note ?? format(value) }}</span>
         </div>
         <div
-          class="bar"
+          class="bar bg-data-1"
           :style="{ width: `${(value / max) * 100}%` }"
         />
       </li>
@@ -85,6 +85,5 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
   height: 8px;
   min-width: 2px;
   border-radius: 0 4px 4px 0;
-  background: var(--data-1);
 }
 </style>
