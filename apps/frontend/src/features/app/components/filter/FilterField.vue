@@ -16,7 +16,8 @@ defineSlots<{ default(): unknown }>()
 </template>
 
 <style scoped>
-/* A text field has no width of its own and a flex row shrinks it to its label. */
+/* CSS kept, as asked in review: a width belongs here, not in a prop. A text
+   field has no width of its own and a flex row shrinks it to its label. */
 .filter-field {
   min-width: 10rem;
 }

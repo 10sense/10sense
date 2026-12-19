@@ -55,6 +55,8 @@ const id = useId()
 </template>
 
 <style scoped>
+/* CSS kept: Vuetify's tint (variant="tonal") colours the text too. A faint
+   error tint behind the section's own text. */
 .danger-zone {
   background: rgba(var(--v-theme-error), 0.06);
 }

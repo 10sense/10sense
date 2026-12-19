@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
+import { mdiCircle } from '@mdi/js'
 import { useConnectionStore } from '../../stores/connectionStore'
 
 /** Names the firewall (in plugin mode, the one in the address bar) and says whether it answers. */
@@ -17,9 +18,11 @@ const colour = computed(
 
 <template>
   <div class="d-flex align-center ga-2 px-3">
-    <span
+    <v-icon
       class="status-dot"
-      :class="`bg-${colour}`"
+      :icon="mdiCircle"
+      :color="colour"
+      size="x-small"
       aria-hidden="true"
     />
     <span class="text-body-small">{{ hostname }}</span>
@@ -35,11 +38,3 @@ const colour = computed(
     </span>
   </div>
 </template>
-
-<style scoped>
-.status-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-}
-</style>

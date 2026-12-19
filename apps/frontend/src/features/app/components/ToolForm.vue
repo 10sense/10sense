@@ -77,6 +77,7 @@ const { render } = useMessage()
 </template>
 
 <style scoped>
+/* CSS kept, as asked in review: a width belongs here, not in a prop. */
 .tool-form {
   max-width: 32rem;
 }

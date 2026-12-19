@@ -58,20 +58,17 @@ const minWidth = computed(() =>
           :name="item.title"
           @mousedown.stop
         >
-          <button
+          <v-btn
             v-if="removable"
-            type="button"
-            class="remove"
+            :icon="mdiClose"
+            size="x-small"
+            density="compact"
+            variant="text"
+            class="ms-1"
             :aria-label="$t('app.interfaces.remove', { name: item.title })"
             @mousedown.prevent.stop
             @click.stop="remove(item.title)"
-          >
-            <v-icon
-              :icon="mdiClose"
-              size="small"
-              aria-hidden="true"
-            />
-          </button>
+          />
         </InterfaceBadge>
       </template>
       <template #item="{ props: itemProps, internalItem: item }">
@@ -91,13 +88,3 @@ const minWidth = computed(() =>
     </v-autocomplete>
   </div>
 </template>
-
-<style scoped>
-.remove {
-  margin-left: 0.35rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-</style>

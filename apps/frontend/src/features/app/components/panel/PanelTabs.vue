@@ -48,8 +48,9 @@ const active = computed(() =>
 </template>
 
 <style scoped>
-/* No wider than the row it is in (a flex item would take its tabs' width): the
-   tabs scroll instead of widening the page. */
+/* CSS kept, as asked in review: a width belongs here, not in a prop. No wider
+   than the row it is in (a flex item would take its tabs' width): the tabs
+   scroll instead of widening the page. */
 .panel-tabs {
   max-width: 100%;
 }

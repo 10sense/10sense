@@ -61,7 +61,9 @@ const { render } = useMessage()
           ><RelativeTime :time="message.time"
         /></small>
       </v-list-item-title>
-      <p class="mb-0 text-body-small text-high-emphasis message-text">{{ message.message }}</p>
+      <p class="mb-0 text-body-small text-high-emphasis text-pre-wrap text-break">
+        {{ message.message }}
+      </p>
       <template
         v-if="message.canDismiss"
         #append
@@ -79,10 +81,3 @@ const { render } = useMessage()
     </v-list-item>
   </v-list>
 </template>
-
-<style scoped>
-.message-text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-</style>

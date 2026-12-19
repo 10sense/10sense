@@ -310,7 +310,7 @@ describe('Updates / Status', () => {
       const dd = wrapper.findAll('.settings-card dd')[1]!
       expect(dd.text()).toContain('OPNsense (HTTPS, Amsterdam, NL)')
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
-      expect(dd.get('.status-dot').classes()).toContain('status-success')
+      expect(dd.get('.status-dot').classes()).toContain('text-success')
       expect(dd.get('.d-sr-only').text()).toContain('Reachable')
     })
 
@@ -321,7 +321,7 @@ describe('Updates / Status', () => {
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
       // Without a name the URL is the only line.
       expect(dd.find('.d-block').exists()).toBe(false)
-      expect(dd.get('.status-dot').classes()).toContain('status-danger')
+      expect(dd.get('.status-dot').classes()).toContain('text-error')
       expect(dd.text()).toContain('Not reachable')
     })
 
@@ -330,7 +330,7 @@ describe('Updates / Status', () => {
       const { wrapper, job } = await mountView()
       job.status = 'running'
       await flushPromises()
-      expect(wrapper.get('.settings-card .status-dot').classes()).toContain('status-secondary')
+      expect(wrapper.get('.settings-card .status-dot').classes()).toContain('text-disabled')
     })
 
     it('shows an error of the check as an error', async () => {

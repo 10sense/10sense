@@ -339,7 +339,8 @@ const cellSlots = (slots: Record<string, unknown>) =>
 </template>
 
 <style scoped>
-/* Grouped: the column after the group toggle starts right after it, and the
+/* CSS kept: v-data-table has no props for these, and its cells are its own.
+   Grouped: the column after the group toggle starts right after it, and the
    rows' names are indented under their head's. */
 .data-table--grouped :deep(tr > :nth-child(2)) {
   padding-inline-start: 0;

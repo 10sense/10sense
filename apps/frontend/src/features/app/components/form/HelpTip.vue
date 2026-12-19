@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { mdiInformationVariant } from '@mdi/js'
+import { mdiInformationOutline } from '@mdi/js'
 
 /**
  * (i) button next to a field label. Its help shows in an interactive tooltip on
@@ -48,21 +48,18 @@ function onEscape(event: KeyboardEvent) {
     <template #activator="{ props: activator }">
       <v-btn
         v-bind="{ ...activator, ...$attrs }"
+        :icon="mdiInformationOutline"
+        size="x-small"
         variant="text"
+        color="primary"
         class="help-tip"
         :aria-label="$t('app.help.label', { label })"
         :aria-expanded="open"
         @keydown.esc="onEscape"
-      >
-        <span class="help-tip-icon">
-          <v-icon
-            :icon="mdiInformationVariant"
-            aria-hidden="true"
-          />
-        </span>
-      </v-btn>
+      />
     </template>
-    {{ text }}
+    <!-- Help text may list one option per line. -->
+    <span class="text-pre-wrap">{{ text }}</span>
     <div
       v-if="link"
       class="mt-1"
@@ -82,35 +79,9 @@ function onEscape(event: KeyboardEvent) {
   >
 </template>
 
-<style scoped>
-.help-tip.v-btn {
-  /* Tap target; the drawn circle is smaller. */
-  width: 1.5rem;
-  min-width: 0;
-  height: 1.5rem;
-  padding: 0;
-  border-radius: 50%;
-  color: rgb(var(--v-theme-primary));
-}
-.help-tip-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-}
-.help-tip-icon .v-icon {
-  font-size: 0.75rem;
-}
-</style>
-
 <style>
-.help-popover {
-  /* Help text may list one option per line. */
-  white-space: pre-line;
-}
+/* CSS kept: Vuetify has no class for an inherited colour. The link is the
+   tooltip's text (on its dark surface), not primary on dark. */
 .help-popover a {
   color: inherit;
 }
