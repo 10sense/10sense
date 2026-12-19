@@ -2,16 +2,6 @@ import type { GpsFix, PeerRow } from '@shared/zod/services/ntpd.dto'
 
 export type Peer = PeerRow
 
-/** What the peer table's columns, status symbols and connection types mean (`/ntpd/service/meta`). */
-export interface NtpMeta {
-  /** A column's description, by its key. */
-  key: Record<string, string>
-  /** A status symbol's name and description. */
-  status: Record<string, { name: string; description: string }>
-  /** A connection type's description, by its letter. */
-  connectionType: Record<string, string>
-}
-
 /** A coordinate: decimal degrees, and degrees with minutes and hemisphere. */
 export interface Coordinate {
   decimal: string

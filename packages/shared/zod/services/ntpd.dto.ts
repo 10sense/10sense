@@ -28,16 +28,32 @@ export type PeerRow = z.infer<typeof PeerSearchSchema>['rows'][number]
 
 const texts = z.record(z.string(), z.string()).catch({})
 
-/** meta: what the peer table's columns, status symbols and connection types mean. */
-export const MetaSchema = z.looseObject({
-  key: texts,
-  symbols: z
-    .looseObject({
-      status: z.record(z.string(), z.looseObject({ descr: text, status: text })).catch({}),
-      connection_type: texts,
-    })
-    .catch({ status: {}, connection_type: {} }),
-})
+/**
+ * meta: what the peer table's columns, status symbols and connection types
+ * mean, read as `key`, `status` (a symbol's `name` and `description`) and
+ * `connectionType`.
+ */
+export const MetaSchema = z
+  .looseObject({
+    key: texts,
+    symbols: z
+      .looseObject({
+        status: z.record(z.string(), z.looseObject({ descr: text, status: text })).catch({}),
+        connection_type: texts,
+      })
+      .catch({ status: {}, connection_type: {} }),
+  })
+  .transform(({ key, symbols }) => ({
+    key,
+    status: Object.fromEntries(
+      Object.entries(symbols.status).map(([symbol, { status, descr }]) => [
+        symbol,
+        { name: status, description: descr },
+      ])
+    ),
+    connectionType: symbols.connection_type,
+  }))
+export type NtpMeta = z.infer<typeof MetaSchema>
 
 const optionalText = z.union([z.string(), z.number()]).optional().catch(undefined)
 const optionalNumber = z.number().optional().catch(undefined)

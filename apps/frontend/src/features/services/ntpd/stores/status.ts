@@ -3,8 +3,13 @@ import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
 import { dataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { GpsSchema, MetaSchema, PeerSearchSchema } from '@shared/zod/services/ntpd.dto'
-import { gpsInfo, type GpsInfo, type NtpMeta, type Peer } from '../models'
+import {
+  GpsSchema,
+  MetaSchema,
+  PeerSearchSchema,
+  type NtpMeta,
+} from '@shared/zod/services/ntpd.dto'
+import { gpsInfo, type GpsInfo, type Peer } from '../models'
 
 export interface PeerReport {
   peers: Peer[]
@@ -19,19 +24,7 @@ export interface PeerReport {
 export const useNtpdStatusStore = defineStore('services/ntpd/status', () => {
   // What the columns and symbols mean does not change: asked once, not at every poll.
   let legend: NtpMeta | undefined
-  async function loadMeta(): Promise<NtpMeta> {
-    const { key, symbols } = MetaSchema.parse(await getJson('/ntpd/service/meta'))
-    return {
-      key,
-      status: Object.fromEntries(
-        Object.entries(symbols.status).map(([symbol, { status, descr }]) => [
-          symbol,
-          { name: status, description: descr },
-        ])
-      ),
-      connectionType: symbols.connection_type,
-    }
-  }
+  const loadMeta = async () => MetaSchema.parse(await getJson('/ntpd/service/meta'))
 
   const report = dataSlice<PeerReport>({
     loadFailed: msg('services.network_time.status.errors.load'),
