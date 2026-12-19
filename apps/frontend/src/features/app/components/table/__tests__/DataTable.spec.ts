@@ -89,6 +89,22 @@ describe('DataTable', () => {
     expect(router.currentRoute.value.path).toBe('/rules')
   })
 
+  it('does not choose a row that cannot be chosen, by a click or with select-all', async () => {
+    const selected = ref<string[]>([])
+    const { wrapper } = await mountTable({
+      selecting: true,
+      selected: selected.value,
+      'onUpdate:selected': (ids: string[]) => (selected.value = ids),
+      itemSelectable: (row: Row) => row.sid !== '1',
+    })
+    const [first] = bodyRows(wrapper)
+    expect(first!.classes()).not.toContain('cursor-pointer')
+    await first!.get('td:last-child').trigger('click')
+    expect(selected.value).toEqual([])
+    await wrapper.get('thead input[type=checkbox]').setValue(true)
+    expect(selected.value).toEqual(['2'])
+  })
+
   it("asks for the firewall's page on mount and on sorting, given its total", async () => {
     const asked: unknown[] = []
     const { wrapper } = await mountTable({

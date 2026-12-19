@@ -60,6 +60,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /** Whether a gateway id is a UUID: one of a dynamic or virtual gateway is its name. */
 export const isStored = (id: string) => UUID.test(id)
 
+/** Dynamic and virtual gateways can't be toggled or removed: they are never selectable. */
+export const isSelectable = (gw: GatewayRow) => !gw.virtual
+
 /** "~" is the API's "no measurement". */
 const measured = (value: string) => (value === '~' ? null : value)
 
@@ -100,8 +103,7 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
     },
   })
 
-  // Dynamic and virtual gateways can't be toggled or removed: they are never selectable.
-  const selectable = computed(() => list.rows.filter((gw) => !gw.virtual))
+  const selectable = computed(() => list.rows.filter(isSelectable))
   const selection = selectionSlice(selectable, (gw: GatewayRow) => gw.id)
 
   /**

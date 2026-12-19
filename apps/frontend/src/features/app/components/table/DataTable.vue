@@ -81,8 +81,9 @@ const currentId = useCurrentId()
 const keyOf = (row: T) => String(row[props.itemValue])
 const current = (row: T) =>
   props.isCurrent ? props.isCurrent(row) : keyOf(row) === currentId.value
-const clickable = (row: T) =>
-  props.selecting || props.onRowClick !== undefined || props.to?.(row) !== undefined
+/** While `selecting`, a row that `item-selectable` rules out does nothing. */
+const clickable = (row: T, selectable = true) =>
+  props.selecting ? selectable : props.onRowClick !== undefined || props.to?.(row) !== undefined
 const navigates = computed(() => props.selecting || props.onRowClick || props.to)
 
 /**
@@ -133,12 +134,12 @@ const grouping = computed(() =>
 
 const isHead = (row: T) => props.groupBy !== undefined && props.groupHead?.(row) === true
 /** A row's attributes: those of its `<tr>`, and of its group's header row if it heads one. */
-const rowAttrsOf = (item: T) =>
+const rowAttrsOf = (item: T, selectable?: boolean) =>
   mergeProps(
     {
       class: [
         {
-          'cursor-pointer': clickable(item),
+          'cursor-pointer': clickable(item, selectable),
           'row-current': current(item),
           'text-medium-emphasis': props.rowEnabled?.(item) === false,
         },
@@ -149,8 +150,10 @@ const rowAttrsOf = (item: T) =>
     props.rowAttrs?.(item) ?? {}
   )
 /** A head's own row is hidden: it is its group's header row. */
-const rowProps = ({ item }: { item: T }) =>
-  isHead(item) ? mergeProps(rowAttrsOf(item), { class: 'd-none' }) : rowAttrsOf(item)
+const rowProps = ({ item, internalItem }: { item: T; internalItem: { selectable: boolean } }) =>
+  isHead(item)
+    ? mergeProps(rowAttrsOf(item), { class: 'd-none' })
+    : rowAttrsOf(item, internalItem.selectable)
 
 /** A group's head, and its other rows. */
 const headOf = (group: RowGroup<T>) => group.items.find(({ raw }) => isHead(raw))?.raw
@@ -192,10 +195,15 @@ function onClick(
     item,
     internalItem,
     toggleSelect,
-  }: { item: T; internalItem: never; toggleSelect: (item: never) => void }
+  }: {
+    item: T
+    internalItem: { selectable: boolean }
+    toggleSelect: (item: { selectable: boolean }) => void
+  }
 ) {
   if (!isRowClick(event)) return
-  if (props.selecting) return toggleSelect(internalItem)
+  // Vuetify's toggle selects even a row `item-selectable` rules out.
+  if (props.selecting) return internalItem.selectable && toggleSelect(internalItem)
   if (props.onRowClick) return props.onRowClick(item)
   const target = props.to?.(item)
   if (target !== undefined) void router.push(target)
