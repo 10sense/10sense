@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'

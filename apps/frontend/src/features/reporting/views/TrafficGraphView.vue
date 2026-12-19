@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import LiveChart from '@/features/app/components/charts/LiveChart.vue'
-import type { LiveSeries } from '@/features/app/components/charts/chart'
+import LiveChart from '../components/LiveChart.vue'
+import type { LiveSeries } from '../components/chart'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'

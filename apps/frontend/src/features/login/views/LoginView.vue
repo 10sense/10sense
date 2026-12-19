@@ -4,7 +4,7 @@ import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import { storeToRefs } from 'pinia'
 import LoginForm from '../components/LoginForm.vue'
-import { useAuthStore, type AuthError } from '../stores/authStore'
+import { useAuthStore, type AuthError } from '@/features/app/stores/authStore'
 
 const errorKeys = {
   invalidCredentials: 'login.errors.invalid_credentials',

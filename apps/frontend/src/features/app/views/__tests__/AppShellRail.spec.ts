@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import NavRail from '../../components/NavRail.vue'
+import NavRail from '../../components/shell/NavRail.vue'
 import AppShellLayout from '../AppShellLayout.vue'
 
 async function shell(path: string) {

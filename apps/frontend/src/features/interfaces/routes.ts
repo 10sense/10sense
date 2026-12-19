@@ -139,8 +139,8 @@ export const interfacesRoutes: RouteRecordRaw[] = [
   ...listRoutes(
     interfacesPaths.interfaces,
     'interfaces.overview.document_title',
-    () => import('./views/OverviewView.vue'),
-    () => import('./components/AssignmentDetail.vue')
+    () => import('./overview/views/OverviewView.vue'),
+    () => import('./overview/components/AssignmentDetail.vue')
   ).map((route) => ({
     ...route,
     meta: { ...route.meta, page: pageKey('interfaces', 'overview') },

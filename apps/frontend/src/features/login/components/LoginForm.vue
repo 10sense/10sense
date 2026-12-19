@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useLocalStore } from '@/store/localStore'
-import { useAuthStore } from '../stores/authStore'
+import { useAuthStore } from '@/features/app/stores/authStore'
 
 const store = useAuthStore()
 const { busy, error } = storeToRefs(store)

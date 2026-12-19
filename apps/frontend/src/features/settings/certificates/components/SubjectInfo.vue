@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import InfoList from '../../components/common/InfoList.vue'
+import InfoList from '../../components/InfoList.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import type { SubjectForm, TextBase } from '../stores/subject'
 

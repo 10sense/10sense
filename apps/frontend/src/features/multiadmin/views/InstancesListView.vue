@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import CreateLink from '@/features/app/components/CreateLink.vue'
+import CreateLink from '../components/CreateLink.vue'
 import { instanceRowStatus } from '@/features/app/components/instanceStatus'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
