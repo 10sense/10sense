@@ -41,11 +41,7 @@ onMounted(() => void store.list.load())
             class="text-no-wrap"
           >
             <!-- Upstream accepts a tunable without a name; its link needs a text. -->
-            <RowLink
-              :to="to"
-              :faded="row.isSystemDefault"
-              >{{ row.tunable || '–' }}</RowLink
-            >
+            <RowLink :to="to">{{ row.tunable || '–' }}</RowLink>
             {{ ' ' }}
             <span
               v-if="row.isSystemDefault"

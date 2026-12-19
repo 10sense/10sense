@@ -106,4 +106,11 @@ const describedBy = computed(
 .settings-card {
   max-width: 40rem;
 }
+
+/* A fieldset draws no frame of its own: the box under the legend does. */
+fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
 </style>

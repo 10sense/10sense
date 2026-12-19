@@ -112,7 +112,7 @@ function handleClick(row: T, event: Event) {
       </tbody>
       <tbody
         v-else
-        :class="{ 'opacity-50': state === 'reloading' }"
+        :class="{ reloading: state === 'reloading' }"
       >
         <tr
           v-for="row in rows"

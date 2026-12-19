@@ -38,7 +38,7 @@ function withProps(nodes: VNode[], props: Record<string, unknown>): VNode[] {
  *   reloads or is `busy` (e.g. saving), with the keyboard kept out;
  * - loaded without data: the `empty` slot, or the content when there is none.
  *
- * It renders no element of its own: the fade (`opacity-50`, `inert`,
+ * It renders no element of its own: the fade (`.reloading`, `inert`,
  * `aria-busy`) goes on the content's own root elements. A render function,
  * as a template cannot add attributes to what a slot renders. Wrap single
  * cards, never a whole page: only what changes fades.
@@ -71,7 +71,7 @@ export default defineComponent({
       // dynamic attributes, so the fade would otherwise stay after it ends.
       const faded = isFaded.value
       return withProps(slots.default(), {
-        class: faded ? 'opacity-50' : undefined,
+        class: faded ? 'reloading' : undefined,
         inert: faded || undefined,
         'aria-busy': faded ? 'true' : undefined,
       })

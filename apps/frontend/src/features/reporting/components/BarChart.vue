@@ -60,7 +60,7 @@ const max = computed(() => Math.max(1, ...props.bars.map(({ value }) => value)))
     <ol
       v-else
       class="list-none mb-0"
-      :class="{ 'opacity-50': state === 'reloading' }"
+      :class="{ reloading: state === 'reloading' }"
     >
       <li
         v-for="({ label, value, note }, i) in bars"

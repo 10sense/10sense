@@ -166,7 +166,6 @@ async function removeSelected() {
               <RowLink
                 v-else
                 :to="to"
-                :faded="row.disabled"
                 :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
                 :aria-describedby="card.describedBy(row)"
               >

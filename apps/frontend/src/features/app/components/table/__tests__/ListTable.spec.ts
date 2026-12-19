@@ -155,7 +155,7 @@ describe('ListTable', () => {
     expect(first.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
 
     const again = mountTable({ loading: true })
-    expect(again.find('tbody').classes()).toContain('opacity-50')
+    expect(again.find('tbody').classes()).toContain('reloading')
     expect(again.find('tbody .v-skeleton-loader').exists()).toBe(false)
   })
 })

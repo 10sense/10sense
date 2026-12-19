@@ -34,6 +34,21 @@
   color: inherit;
 }
 
+/* CSS kept: Vuetify has no utility for an inherited colour. A table row's
+   link (RowLink) is its row's text, so it fades with its row. */
+.row-link {
+  color: inherit;
+}
+
+/*
+ * Content that is being loaded again: it stays, dimmed. The first load shows
+ * placeholders instead (`v-skeleton-loader`).
+ */
+.reloading {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+
 /* A description list in two columns, label and value (DetailList and its
    kin). To go with the other fact lists' grids, which share one component. */
 .dl-grid {
