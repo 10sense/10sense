@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import ClipboardCopyButton from '@/features/app/components/ClipboardCopyButton.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
 import ServicePage from '../../components/ServicePage.vue'
@@ -92,7 +93,13 @@ const bare = computed(
           <template v-if="info.map">
             <v-divider />
             <v-card-actions>
+              <ClipboardCopyButton
+                v-if="info.location"
+                :content="info.location"
+                :label="$t('services.network_time.gps_status.copy_location')"
+              />
               <v-spacer />
+
               <v-btn
                 :href="info.map"
                 target="_blank"

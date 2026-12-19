@@ -100,6 +100,7 @@ describe('GPS', () => {
       latitude: { decimal: '52.37403', position: '52° 22.44180N' },
       longitude: { decimal: '4.88969', position: '4° 53.38140E' },
       map: 'https://maps.google.com/?q=52.37403,4.88969',
+      location: '52.37403, 4.88969',
       altitude: '2.0 M',
       satellites: { inView: '11', inUse: '8' },
     })

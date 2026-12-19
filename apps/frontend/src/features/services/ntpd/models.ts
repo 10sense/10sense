@@ -24,6 +24,8 @@ export interface GpsInfo {
   longitude?: Coordinate
   /** For the link to the map. */
   map?: string
+  /** Decimal degrees, "52.37403, 4.88969": the form maps and GPS tools take. */
+  location?: string
   altitude?: string
   satellites?: { inView: string; inUse: string }
 }
@@ -53,6 +55,7 @@ export function gpsInfo(fix: GpsFix): GpsInfo | null {
     info.latitude = coordinate(fix.lat, fix.lat_deg, fix.lat_min, fix.lat_dir)
     info.longitude = coordinate(fix.lon, fix.lon_deg, fix.lon_min, fix.lon_dir)
     info.map = `https://maps.google.com/?q=${fix.lat},${fix.lon}`
+    info.location = `${fix.lat.toFixed(5)}, ${fix.lon.toFixed(5)}`
   }
   if (fix.alt !== undefined) info.altitude = `${text(fix.alt)} ${text(fix.alt_unit)}`.trim()
   const inUse = text(fix.sat)

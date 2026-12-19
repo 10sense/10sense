@@ -48,6 +48,7 @@ describe('GpsStatusView', () => {
     const wrapper = await mountView()
     expect(wrapper.text()).toContain('52.37403 (52° 22.44180N)')
     expect(wrapper.text()).toContain('in view 11, in use 8')
+    expect(wrapper.find('[aria-label="Copy location"]').exists()).toBe(true)
     expect(wrapper.find('a[href="https://maps.google.com/?q=52.37403,4.88969"]').exists()).toBe(
       true
     )
@@ -57,6 +58,7 @@ describe('GpsStatusView', () => {
     vi.mocked(getJson).mockResolvedValue({ gps: [] })
     const wrapper = await mountView()
     expect(wrapper.text()).toContain('No GPS is connected')
+    expect(wrapper.find('[aria-label="Copy location"]').exists()).toBe(false)
     expect(wrapper.find('a').exists()).toBe(false)
   })
 })
