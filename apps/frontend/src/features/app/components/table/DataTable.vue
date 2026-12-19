@@ -47,6 +47,8 @@ const props = defineProps<{
   loading?: boolean
   /** Rows can be chosen, each with a checkbox, and a click on a row chooses it. */
   selecting?: boolean
+  /** What select-all chooses: the rows on this page (by default), or on every page. */
+  selectStrategy?: 'page' | 'all'
   /** `itemsLength` only says whether there is a next page: the footer leaves the total out. */
   openTotal?: boolean
   /** The whole list, unpaged: no footer. Not with `itemsLength`. */
@@ -81,8 +83,9 @@ const currentId = useCurrentId()
 const keyOf = (row: T) => String(row[props.itemValue])
 const current = (row: T) =>
   props.isCurrent ? props.isCurrent(row) : keyOf(row) === currentId.value
-const clickable = (row: T) =>
-  props.selecting || props.onRowClick !== undefined || props.to?.(row) !== undefined
+/** While `selecting`, a row that `item-selectable` rules out does nothing. */
+const clickable = (row: T, selectable = true) =>
+  props.selecting ? selectable : props.onRowClick !== undefined || props.to?.(row) !== undefined
 const navigates = computed(() => props.selecting || props.onRowClick || props.to)
 
 /**
@@ -133,12 +136,12 @@ const grouping = computed(() =>
 
 const isHead = (row: T) => props.groupBy !== undefined && props.groupHead?.(row) === true
 /** A row's attributes: those of its `<tr>`, and of its group's header row if it heads one. */
-const rowAttrsOf = (item: T) =>
+const rowAttrsOf = (item: T, selectable?: boolean) =>
   mergeProps(
     {
       class: [
         {
-          'cursor-pointer': clickable(item),
+          'cursor-pointer': clickable(item, selectable),
           'row-current': current(item),
           'text-medium-emphasis': props.rowEnabled?.(item) === false,
         },
@@ -149,8 +152,10 @@ const rowAttrsOf = (item: T) =>
     props.rowAttrs?.(item) ?? {}
   )
 /** A head's own row is hidden: it is its group's header row. */
-const rowProps = ({ item }: { item: T }) =>
-  isHead(item) ? mergeProps(rowAttrsOf(item), { class: 'd-none' }) : rowAttrsOf(item)
+const rowProps = ({ item, internalItem }: { item: T; internalItem: { selectable: boolean } }) =>
+  isHead(item)
+    ? mergeProps(rowAttrsOf(item), { class: 'd-none' })
+    : rowAttrsOf(item, internalItem.selectable)
 
 /** A group's head, and its other rows. */
 const headOf = (group: RowGroup<T>) => group.items.find(({ raw }) => isHead(raw))?.raw
@@ -192,13 +197,24 @@ function onClick(
     item,
     internalItem,
     toggleSelect,
-  }: { item: T; internalItem: never; toggleSelect: (item: never) => void }
+  }: {
+    item: T
+    internalItem: { selectable: boolean }
+    toggleSelect: (item: { selectable: boolean }) => void
+  }
 ) {
   if (!isRowClick(event)) return
-  if (props.selecting) return toggleSelect(internalItem)
+  // Vuetify's toggle selects even a row `item-selectable` rules out.
+  if (props.selecting) return internalItem.selectable && toggleSelect(internalItem)
   if (props.onRowClick) return props.onRowClick(item)
   const target = props.to?.(item)
   if (target !== undefined) void router.push(target)
+}
+
+/** A row's name, for its checkbox: its row header's text, else its key. */
+function rowName(row: T): string {
+  const name = props.headers.find((column) => column.rowHeader)
+  return name ? String(valueOf(row, name)) : keyOf(row)
 }
 
 /** The slots the caller fills, but ours. */
@@ -219,6 +235,8 @@ const cellSlots = (slots: Record<string, unknown>) =>
     :loading="loading"
     :aria-busy="loading || undefined"
     :show-select="selecting"
+    :select-strategy="selectStrategy"
+    :select-all-label="selectStrategy === 'all' ? $t('app.table.select_all') : undefined"
     :row-props="rowProps"
     v-on="navigates ? { 'click:row': onClick } : {}"
     @update:options="emit('update:options', $event)"
@@ -229,6 +247,16 @@ const cellSlots = (slots: Record<string, unknown>) =>
           caption
         }}
       </caption>
+    </template>
+    <!-- Vuetify's own checkbox, but named after its row: Vuetify names them all "Select row".
+         The click passes the event, as Vuetify's does, for shift-click ranges. -->
+    <template #item.data-table-select="{ item, internalItem, index, isSelected, toggleSelect }">
+      <v-checkbox-btn
+        :aria-label="$t('app.table.select_row', { name: rowName(item) })"
+        :disabled="!internalItem.selectable"
+        :model-value="isSelected([internalItem])"
+        @click.stop="toggleSelect(internalItem, index, $event)"
+      />
     </template>
     <template
       v-for="name in cellSlots($slots)"

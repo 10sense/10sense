@@ -332,9 +332,9 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(() => button('Remove')).toThrow() // no actions until something is selected
     button('Done')
 
-    await wrapper.get('#route-select-2').setValue(true)
-    const selectAll = wrapper.get<HTMLInputElement>('input[aria-label="Select all routes"]')
-    expect(selectAll.element.indeterminate).toBe(true)
+    await tableRows()[1]!.get('input[type="checkbox"]').trigger('click')
+    const selectAll = () => wrapper.get<HTMLInputElement>('thead input[type="checkbox"]')
+    expect(selectAll().element.indeterminate).toBe(true)
 
     await click(button('Disable'))
     expect(postJson).toHaveBeenCalledWith(
@@ -350,7 +350,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     await proceed()
     expect(tableRows()).toHaveLength(2)
 
-    await selectAll.setValue(true)
+    await selectAll().trigger('click')
     expect(wrapper.findAll('tbody input:checked')).toHaveLength(2)
     await click(button('Remove'))
     expect(document.body.textContent).toContain('Remove 2 routes?')

@@ -213,7 +213,9 @@
     },
     "table": {
       "no_description": "(no description)",
-      "no_matches": "Nothing matches the search or the filters."
+      "no_matches": "Nothing matches the search or the filters.",
+      "select_all": "Select all rows",
+      "select_row": "Select {name}"
     },
     "text_filter": {
       "clear": "Clear",
@@ -282,7 +284,6 @@
     "save": "Save",
     "saving": "Saving…",
     "search": "Search",
-    "select_all": "Select all",
     "working": "Working…",
     "yes": "Yes"
   },
@@ -2331,7 +2332,6 @@
           "label": "Weight"
         }
       },
-      "hidden_while_managing": "{count, plural, one {# dynamic gateway can't be enabled, disabled or removed and is hidden while managing.} other {# dynamic gateways can't be enabled, disabled or removed and are hidden while managing.}}",
       "new": "New gateway",
       "notify": {
         "created": "Gateway \"{name}\" created. Apply to activate.",
@@ -2350,7 +2350,6 @@
         "interface": "Interface",
         "monitoring": "Monitoring"
       },
-      "select_all": "Select all gateways",
       "status": {
         "disabled": "Disabled"
       },
@@ -2445,7 +2444,6 @@
         "title": "Remove \"{name}\"?",
         "title_selected": "{count, plural, one {Remove \"{name}\"?} other {Remove # routes?}}"
       },
-      "select_all": "Select all routes",
       "status": {
         "disabled": "Disabled",
         "enabled": "Enabled"

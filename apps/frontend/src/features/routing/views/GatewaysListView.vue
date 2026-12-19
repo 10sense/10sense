@@ -7,21 +7,19 @@ import DetailList from '@/features/app/components/facts/DetailList.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import SelectableList from '../components/SelectableList.vue'
-import SelectAll from '../components/SelectAll.vue'
-import SelectItem from '../components/SelectItem.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import ListTable from '@/features/app/components/table/ListTable.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowCard from '@/features/app/components/table/RowCard.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { routingPaths } from '../paths'
-import { useGatewaysStore, type GatewayRow } from '../stores/gateways'
+import { isSelectable, useGatewaysStore, type GatewayRow } from '../stores/gateways'
 
 /** The gateways with their monitoring; manage mode enables, disables or removes several. */
 const { t } = useTranslation()
@@ -49,14 +47,64 @@ const details = (gw: GatewayRow): [string, string][] => [
 ]
 const detailPath = (gw: GatewayRow) => `${routingPaths.gateways}/edit/${encodeURIComponent(gw.id)}`
 
-// Dynamic and virtual gateways can't be selected, so manage mode lists only
-// the others and says how many are left out.
+/** Sorts by a measurement's number ("12.3 ms", "0.0 %"); none sorts lowest. */
+const byNumber = (a: string | null, b: string | null) =>
+  (a ? parseFloat(a) : -1) - (b ? parseFloat(b) : -1)
+
+const columns = computed((): DataColumn<GatewayRow>[] => [
+  {
+    key: 'name',
+    title: t('routing.gateways.columns.name'),
+    rowHeader: true,
+    cellProps: { class: 'text-no-wrap' },
+  },
+  {
+    key: 'interface',
+    title: t('routing.gateways.columns.interface'),
+    value: (gw) => gw.interfaceName,
+  },
+  {
+    key: 'gateway',
+    title: t('routing.gateways.columns.gateway'),
+    value: (gw) => gw.address ?? t('routing.gateways.address_dynamic'),
+    cellProps: { class: 'text-mono' },
+  },
+  {
+    key: 'priority',
+    title: t('routing.gateways.columns.priority'),
+    value: (gw) => gw.priority || dash,
+    sortRaw: (a, b) => byNumber(a.priority, b.priority),
+    align: 'end',
+  },
+  {
+    key: 'rtt',
+    title: t('routing.gateways.columns.rtt'),
+    value: (gw) => gw.rtt ?? dash,
+    sortRaw: (a, b) => byNumber(a.rtt, b.rtt),
+    align: 'end',
+    cellProps: { class: 'text-no-wrap' },
+  },
+  {
+    key: 'loss',
+    title: t('routing.gateways.columns.loss'),
+    value: (gw) => gw.loss ?? dash,
+    sortRaw: (a, b) => byNumber(a.loss, b.loss),
+    align: 'end',
+  },
+  {
+    key: 'monitor',
+    title: t('routing.gateways.columns.monitor'),
+    value: (gw) => gw.monitor ?? dash,
+    cellProps: { class: 'text-mono' },
+  },
+])
+const table = useColumns(columns)
+
+// Dynamic and virtual gateways stay listed in manage mode, but can't be chosen.
 const managing = computed(() => store.selection.managing)
-const shown = computed(() => (managing.value ? store.selectable : store.list.rows))
-const hiddenCount = computed(() => store.list.rows.length - store.selectable.length)
 const card = useRowCard(
   (gw: GatewayRow) => gw.id,
-  () => shown.value
+  () => store.list.rows
 )
 
 const selected = computed(() => store.selection.rows)
@@ -99,101 +147,47 @@ async function removeSelected() {
       <ActionError :action="store.toggle" />
       <ActionError :action="store.removeMany" />
 
-      <SelectableList
-        v-slot="{ checkboxId, toggle }"
-        :selection="store.selection"
-        id-prefix="gateway"
+      <DataTable
+        v-model:selected="store.selection.ids"
+        :headers="table.headers"
+        :items="store.list.rows"
+        item-value="id"
+        :caption="$t('routing.gateways.title')"
+        :to="managing ? undefined : detailPath"
+        :selecting="managing"
+        select-strategy="all"
+        :item-selectable="isSelectable"
+        :row-enabled="(gw) => !gw.disabled"
+        :row-attrs="card.rowAttrs"
+        :loading="store.list.loading"
       >
-        <ListTable
-          :caption="$t('routing.gateways.title')"
-          :rows="shown"
-          :row-key="(gw) => gw.id"
-          :to="managing ? undefined : detailPath"
-          :on-row-click="managing ? (gw) => toggle(gw.id) : undefined"
-          :row-class="(gw) => ({ 'text-medium-emphasis': gw.disabled })"
-          :row-attrs="card.rowAttrs"
-          :loading="store.list.loading"
-        >
-          <template #header>
-            <th
-              v-if="managing"
-              scope="col"
-            >
-              <SelectAll :label="$t('routing.gateways.select_all')" />
-            </th>
-            <th scope="col">{{ $t('routing.gateways.columns.name') }}</th>
-            <th scope="col">{{ $t('routing.gateways.columns.interface') }}</th>
-            <th scope="col">{{ $t('routing.gateways.columns.gateway') }}</th>
-            <th
-              scope="col"
-              class="text-end"
-            >
-              {{ $t('routing.gateways.columns.priority') }}
-            </th>
-            <th
-              scope="col"
-              class="text-end"
-            >
-              {{ $t('routing.gateways.columns.rtt') }}
-            </th>
-            <th
-              scope="col"
-              class="text-end"
-            >
-              {{ $t('routing.gateways.columns.loss') }}
-            </th>
-            <th scope="col">{{ $t('routing.gateways.columns.monitor') }}</th>
-          </template>
-          <template #row="{ row, to }">
-            <td v-if="managing">
-              <SelectItem :item="row.id" />
-            </td>
-            <th
-              scope="row"
-              class="text-no-wrap"
-            >
-              <StatusDot :status="{ severity: row.severity, label: row.status }" />
-              <!-- Bold marks the active default gateway (one per address family). -->
-              <label
-                v-if="managing"
-                :for="checkboxId(row.id)"
-                class="mb-0"
-                :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
-              >
-                {{ row.name }}
-              </label>
-              <RowLink
-                v-else
-                :to="to"
-                :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
-                :aria-describedby="card.describedBy(row)"
-              >
-                {{ row.name }}
-              </RowLink>
-              <v-status-chip
-                v-if="row.protocol"
-                class="ms-2"
-              >
-                {{ row.protocol }}
-              </v-status-chip>
-              <span
-                v-if="row.active"
-                class="d-sr-only"
-              >
-                {{ $t('routing.gateways.default_gateway_hint') }}
-              </span>
-            </th>
-            <td><InterfaceBadge :name="row.interfaceName" /></td>
-            <td class="text-mono">
-              {{ row.address ?? $t('routing.gateways.address_dynamic') }}
-            </td>
-            <td class="text-end">{{ row.priority || dash }}</td>
-            <td class="text-end text-no-wrap">{{ row.rtt ?? dash }}</td>
-            <td class="text-end">{{ row.loss ?? dash }}</td>
-            <td class="text-mono">{{ row.monitor ?? dash }}</td>
-          </template>
-        </ListTable>
-      </SelectableList>
+        <template #item.name="{ item: row, to }">
+          <StatusDot :status="{ severity: row.severity, label: row.status }" />
+          <!-- Bold marks the active default gateway (one per address family). -->
+          <RowLink
+            :to="managing ? undefined : to"
+            :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
+            :aria-describedby="card.describedBy(row)"
+          >
+            {{ row.name }}
+          </RowLink>
+          <v-status-chip
+            v-if="row.protocol"
+            class="ms-2"
+          >
+            {{ row.protocol }}
+          </v-status-chip>
+          <span
+            v-if="row.active"
+            class="d-sr-only"
+          >
+            {{ $t('routing.gateways.default_gateway_hint') }}
+          </span>
+        </template>
+        <template #item.interface="{ item: row }">
+          <InterfaceBadge :name="row.interfaceName" />
+        </template>
+      </DataTable>
       <RowCard
         v-slot="{ row }"
         :card="card"
@@ -208,13 +202,6 @@ async function removeSelected() {
         <hr class="my-2" />
         <DetailList :items="details(row)" />
       </RowCard>
-
-      <p
-        v-if="managing && hiddenCount > 0"
-        class="text-medium-emphasis text-body-small"
-      >
-        {{ $t('routing.gateways.hidden_while_managing', { count: hiddenCount }) }}
-      </p>
 
       <ManageBar
         :managing="managing"
