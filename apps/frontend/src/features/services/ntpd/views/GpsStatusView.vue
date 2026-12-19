@@ -73,6 +73,7 @@ const opened = computed({
       <v-list
         v-model:opened="opened"
         bg-color="transparent"
+        indent="0"
         :lines="false"
       >
         <v-list-group
