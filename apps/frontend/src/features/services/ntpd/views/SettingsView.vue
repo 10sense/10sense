@@ -7,7 +7,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import ServiceSettingsTab from '../../components/ServiceSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useNtpdSettingsStore } from '../stores/settings'
 
 /**
@@ -39,10 +39,11 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
 </script>
 
 <template>
-  <ServiceSettingsTab
+  <PluginSettingsTab
     :tab="store.settings"
     id-prefix="ntpd-settings"
     :field-label="text.label"
+    :submit-label="$t('common.apply')"
   >
     <template #default="{ form, options }">
       <SettingsAdvancedSwitch
@@ -173,5 +174,5 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
         </SettingsCard>
       </template>
     </template>
-  </ServiceSettingsTab>
+  </PluginSettingsTab>
 </template>
