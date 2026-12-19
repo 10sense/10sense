@@ -59,6 +59,12 @@ const facts = computed<[string, string][]>(() => {
           class="text-title-large text-break"
         >
           <CopyableLabel>{{ peer.server }}</CopyableLabel>
+          <v-status-chip
+            :color="severityColor(status.severity)"
+            class="ml-2"
+          >
+            {{ store.statusName(peer) || peer.status }}
+          </v-status-chip>
         </v-card-title>
         <v-card-subtitle
           v-if="description"
@@ -66,11 +72,6 @@ const facts = computed<[string, string][]>(() => {
         >
           {{ description }}
         </v-card-subtitle>
-        <template #append>
-          <v-status-chip :color="severityColor(status.severity)">
-            {{ store.statusName(peer) || peer.status }}
-          </v-status-chip>
-        </template>
       </v-card-item>
       <v-divider />
       <v-list
