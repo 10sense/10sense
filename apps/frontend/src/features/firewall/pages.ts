@@ -37,6 +37,19 @@ export const firewallPages = {
     tabs: [],
     to: firewallPaths.groups,
   },
+  // Upstream's Firewall › NAT: Source NAT and Destination NAT come in 3b and 3c.
+  nat: {
+    titleKey: 'firewall.nat.title',
+    viewsKey: 'firewall.nat.views',
+    sources: [
+      { id: 'apply:one_to_one', labelKey: 'firewall.nat.tabs.one_to_one' },
+      { id: 'apply:npt', labelKey: 'firewall.nat.tabs.npt' },
+    ],
+    tabs: [
+      { labelKey: 'firewall.nat.tabs.one_to_one', to: firewallPaths.natOneToOne },
+      { labelKey: 'firewall.nat.tabs.npt', to: firewallPaths.natNpt },
+    ],
+  },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.
   settings: {
     titleKey: 'firewall.settings.title',

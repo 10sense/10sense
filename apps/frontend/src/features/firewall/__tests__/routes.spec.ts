@@ -20,6 +20,10 @@ const answers: Record<string, unknown> = {
   '/firewall/alias/list_user_groups': [],
   '/firewall/alias/list_network_aliases': [],
   '/firewall/alias_util/aliases': [],
+  '/firewall/one_to_one/list_categories': { rows: [] },
+  '/firewall/one_to_one/list_network_select_options': {},
+  '/firewall/npt/list_categories': { rows: [] },
+  '/firewall/npt/list_network_select_options': {},
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -29,6 +33,7 @@ vi.mock('@/lib/api', () => ({
           category: { color: '', name: '', auto: '0' },
           group: { ifname: '', members: {}, sequence: '0', nogroup: '0', descr: '' },
           alias: { enabled: '1', name: '', type: {}, content: {}, description: '' },
+          rule: { enabled: '1', sequence: '1', description: '' },
         }
   ),
   postJson: vi.fn(async () => ({ result: 'ok' })),
@@ -56,6 +61,10 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/aliases/geoip', 'GeoIP settings', 'GeoIP settings · Firewall aliases'],
     ['/firewall/aliases/actions', 'Actions', 'Actions · Firewall aliases'],
   ],
+  NAT: [
+    ['/firewall/nat/one-to-one', 'One-to-One', 'One-to-One · NAT'],
+    ['/firewall/nat/npt', 'NPTv6', 'NPTv6 · NAT'],
+  ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
     ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
@@ -71,6 +80,8 @@ const edits = {
   '/firewall/aliases/list': 'Alias',
   '/firewall/categories': 'Category',
   '/firewall/groups': 'Group',
+  '/firewall/nat/one-to-one': 'One-to-one rule',
+  '/firewall/nat/npt': 'NPTv6 rule',
 }
 
 /** Lists with a create drawer, and its title. */
@@ -78,6 +89,8 @@ const creates = {
   '/firewall/aliases/list': 'New alias',
   '/firewall/categories': 'New category',
   '/firewall/groups': 'New group',
+  '/firewall/nat/one-to-one': 'New one-to-one rule',
+  '/firewall/nat/npt': 'New NPTv6 rule',
   '/firewall/settings/schedules': 'New schedule',
   '/firewall/settings/normalization': 'New scrub rule',
 }
@@ -120,6 +133,7 @@ describe('firewall routes', () => {
     const expected = [
       '/firewall',
       '/firewall/aliases',
+      '/firewall/nat',
       '/firewall/settings',
       ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
@@ -132,6 +146,7 @@ describe('firewall routes', () => {
   it.each([
     ['/firewall', '/firewall/aliases/list'],
     ['/firewall/aliases', '/firewall/aliases/list'],
+    ['/firewall/nat', '/firewall/nat/one-to-one'],
     ['/firewall/settings', '/firewall/settings/schedules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)

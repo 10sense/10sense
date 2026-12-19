@@ -7,12 +7,12 @@ import { FirewallAliasAliasesAliasItem } from '@shared/api/generated/rules/firew
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import {
-  AliasCategoriesSchema,
   AliasImportSchema,
   AliasSearchSchema,
   TableSizeSchema,
   type AliasSearchRow,
 } from '@shared/zod/firewall/alias.dto'
+import { CategoryUsageSchema } from '@shared/zod/firewall/category.dto'
 import { aliasCounters, aliasModel, dynamicTypes, type AliasCounter } from '../models'
 
 export interface Alias {
@@ -125,7 +125,7 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
   const categories = dataSlice<AliasCategory[]>({
     loadFailed: msg('firewall.aliases.errors.categories'),
     async fetch() {
-      const { rows } = AliasCategoriesSchema.parse(await getJson('/firewall/alias/list_categories'))
+      const { rows } = CategoryUsageSchema.parse(await getJson('/firewall/alias/list_categories'))
       return rows.map(({ uuid, ...category }) => ({ id: uuid, ...category }))
     },
   })

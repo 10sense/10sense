@@ -638,8 +638,11 @@ class Analyzer:
             return bodies
         for cm in CALL_RE.finditer(m.code_body):
             name = cm.group(1)
-            if name in seen or name.endswith('Base') or name in ('getModel', 'save', 'validate'):
+            if name in seen or name in ('getModel', 'save', 'validate'):
                 continue
+            # The framework's helpers (searchBase, setBase, ...) are typed
+            # elsewhere; a module's own (FilterBaseController's
+            # moveRuleBeforeBase, ...) hold what its actions check.
             hm = self.method(chain, name)
             if hm is None or hm.cls.fqcn.startswith('OPNsense\\Base\\'):
                 continue
