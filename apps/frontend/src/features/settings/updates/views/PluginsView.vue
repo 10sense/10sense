@@ -241,7 +241,6 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
     <div
       ref="results"
       tabindex="-1"
-      class="results"
     >
       <ListTable
         :caption="$t('settings.updates.plugins.caption')"
@@ -278,17 +277,17 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
             scope="row"
             :class="{ 'font-weight-regular': !row.installed }"
           >
+            <!-- On every row, unseen where not installed: the names stay in line. -->
             <span
-              class="installed-mark me-2"
+              class="me-2"
               :role="row.installed ? 'img' : undefined"
               :aria-label="
                 row.installed ? $t('settings.updates.plugins.states.installed') : undefined
               "
             >
               <v-icon
-                v-if="row.installed"
                 :icon="mdiCheckCircle"
-                class="text-success"
+                :class="row.installed ? 'text-success' : 'opacity-0'"
                 aria-hidden="true"
               />
             </span>
@@ -301,16 +300,3 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
     </div>
   </SettingsPage>
 </template>
-
-<style scoped>
-/* Keeps the names in line whether or not a mark is in front of them. */
-.installed-mark {
-  display: inline-block;
-  width: 1em;
-}
-
-/* Only a place for the focus to go to; it is not a control. */
-.results:focus {
-  outline: none;
-}
-</style>

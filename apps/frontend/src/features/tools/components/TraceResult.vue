@@ -26,7 +26,7 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
         </v-alert>
         <p
           v-if="result.notice"
-          class="text-medium-emphasis text-body-small text-pre-wrap"
+          class="text-medium-emphasis text-body-small text-pre-line"
         >
           {{ result.notice }}
         </p>

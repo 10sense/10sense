@@ -109,37 +109,41 @@ const bars = (counts: DomainCount[] = []) =>
         :loading="store.totals.loading || isPending"
       />
       <ChartGrid>
-        <TimeChart
-          :title="$t('reporting.unbound.overview.charts.queries')"
-          :times="store.queries.data?.times ?? []"
-          :series="querySeries"
-          :logarithmic="queryLog"
-          :loading="store.queries.loading || isPending"
-        >
-          <template #controls>
-            <UnboundChartControls
-              id="unbound-query-span"
-              v-model:span="querySpan"
-              v-model:logarithmic="queryLog"
-            />
-          </template>
-        </TimeChart>
-        <TimeChart
-          :title="$t('reporting.unbound.overview.charts.clients')"
-          :times="store.clients.data?.times ?? []"
-          :series="clientSeries"
-          :stacked="!clientLog"
-          :logarithmic="clientLog"
-          :loading="store.clients.loading || isPending"
-        >
-          <template #controls>
-            <UnboundChartControls
-              id="unbound-client-span"
-              v-model:span="clientSpan"
-              v-model:logarithmic="clientLog"
-            />
-          </template>
-        </TimeChart>
+        <v-col>
+          <TimeChart
+            :title="$t('reporting.unbound.overview.charts.queries')"
+            :times="store.queries.data?.times ?? []"
+            :series="querySeries"
+            :logarithmic="queryLog"
+            :loading="store.queries.loading || isPending"
+          >
+            <template #controls>
+              <UnboundChartControls
+                id="unbound-query-span"
+                v-model:span="querySpan"
+                v-model:logarithmic="queryLog"
+              />
+            </template>
+          </TimeChart>
+        </v-col>
+        <v-col>
+          <TimeChart
+            :title="$t('reporting.unbound.overview.charts.clients')"
+            :times="store.clients.data?.times ?? []"
+            :series="clientSeries"
+            :stacked="!clientLog"
+            :logarithmic="clientLog"
+            :loading="store.clients.loading || isPending"
+          >
+            <template #controls>
+              <UnboundChartControls
+                id="unbound-client-span"
+                v-model:span="clientSpan"
+                v-model:logarithmic="clientLog"
+              />
+            </template>
+          </TimeChart>
+        </v-col>
       </ChartGrid>
       <ShowCount
         id="unbound-domains"
@@ -147,18 +151,22 @@ const bars = (counts: DomainCount[] = []) =>
         :unit="$t('reporting.unbound.overview.domains')"
       />
       <ChartGrid>
-        <BarChart
-          :title="$t('reporting.unbound.overview.charts.passed')"
-          :bars="bars(store.totals.data?.passedDomains)"
-          :format="formatNumber"
-          :loading="store.totals.loading || isPending"
-        />
-        <BarChart
-          :title="$t('reporting.unbound.overview.charts.blocked')"
-          :bars="bars(store.totals.data?.blockedDomains)"
-          :format="formatNumber"
-          :loading="store.totals.loading || isPending"
-        />
+        <v-col>
+          <BarChart
+            :title="$t('reporting.unbound.overview.charts.passed')"
+            :bars="bars(store.totals.data?.passedDomains)"
+            :format="formatNumber"
+            :loading="store.totals.loading || isPending"
+          />
+        </v-col>
+        <v-col>
+          <BarChart
+            :title="$t('reporting.unbound.overview.charts.blocked')"
+            :bars="bars(store.totals.data?.blockedDomains)"
+            :format="formatNumber"
+            :loading="store.totals.loading || isPending"
+          />
+        </v-col>
       </ChartGrid>
     </UnboundGate>
   </ReportingPage>

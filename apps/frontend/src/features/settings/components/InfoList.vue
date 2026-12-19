@@ -21,13 +21,18 @@ defineSlots<{
 </script>
 
 <template>
-  <dl
+  <!-- One item per column with `columns`, else one per row. -->
+  <v-row
+    tag="dl"
+    :size="columns && items.length > 0 ? items.length : 1"
+    :gap="[16, 0]"
     class="mb-3"
     :class="{ 'info-columns': columns }"
   >
-    <template
+    <v-col
       v-for="[label, value, time, faded] in items"
       :key="label"
+      cols="1"
     >
       <dt
         class="text-body-small font-weight-regular text-medium-emphasis"
@@ -52,18 +57,12 @@ defineSlots<{
         </template>
         <template v-else>{{ value || '–' }}</template>
       </dd>
-    </template>
-    <slot />
-  </dl>
+    </v-col>
+    <v-col
+      v-if="$slots.default"
+      :cols="columns && items.length > 0 ? items.length : 1"
+    >
+      <slot />
+    </v-col>
+  </v-row>
 </template>
-
-<style scoped>
-/* Each label above its value, one pair per column. */
-.info-columns {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: auto auto;
-  grid-auto-columns: 1fr;
-  column-gap: 1rem;
-}
-</style>

@@ -7,13 +7,19 @@ defineProps<{
 </script>
 
 <template>
-  <dl
-    class="stats mb-3"
+  <v-row
+    tag="dl"
+    :gap="16"
+    class="mb-3"
     :aria-busy="loading || undefined"
   >
-    <div
+    <v-col
       v-for="stat in stats"
       :key="stat.label"
+      cols="6"
+      sm="4"
+      md="3"
+      xl="2"
       class="border rounded pa-4"
     >
       <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
@@ -42,14 +48,6 @@ defineProps<{
           {{ stat.note }}
         </dd>
       </template>
-    </div>
-  </dl>
+    </v-col>
+  </v-row>
 </template>
-
-<style scoped>
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: 1rem;
-}
-</style>

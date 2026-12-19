@@ -131,23 +131,27 @@ const isEmpty = computed(
     >
     <ChartGrid>
       <!-- Where the first chart will be; its title is not known yet either. -->
-      <TimeChart
-        v-if="charts.length === 0 && (reports.list.loading || store.graph.loading)"
-        title=""
-        :times="[]"
-        :series="[]"
-        loading
-      />
-      <TimeChart
+      <v-col v-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
+        <TimeChart
+          title=""
+          :times="[]"
+          :series="[]"
+          loading
+        />
+      </v-col>
+      <v-col
         v-for="chart in charts"
         :key="chart.title"
-        :title="chart.title"
-        :times="chart.times"
-        :series="chart.series"
-        :stacked="stacked && !logarithmic"
-        :logarithmic="logarithmic"
-        :loading="store.graph.loading"
-      />
+      >
+        <TimeChart
+          :title="chart.title"
+          :times="chart.times"
+          :series="chart.series"
+          :stacked="stacked && !logarithmic"
+          :logarithmic="logarithmic"
+          :loading="store.graph.loading"
+        />
+      </v-col>
     </ChartGrid>
   </ReportingPage>
 </template>

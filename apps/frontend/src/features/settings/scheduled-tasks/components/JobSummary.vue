@@ -37,7 +37,7 @@ const text = useFieldText('settings.scheduled_tasks')
   <SettingsCard :title="$t('settings.scheduled_tasks.sections.schedule')">
     <template #info>
       <InfoList
-        class="schedule"
+        class="text-pre-wrap"
         :items="[
           [text.label('minutes'), job.minutes],
           [text.label('hours'), job.hours],
@@ -50,10 +50,3 @@ const text = useFieldText('settings.scheduled_tasks')
     </template>
   </SettingsCard>
 </template>
-
-<style scoped>
-/* Each line of the parameters is one, with the spaces in it. */
-.schedule {
-  white-space: pre-wrap;
-}
-</style>

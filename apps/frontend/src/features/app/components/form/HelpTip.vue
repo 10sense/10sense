@@ -65,7 +65,7 @@ function onEscape(event: KeyboardEvent) {
       </v-btn>
     </template>
     <!-- Help text may list one option per line. -->
-    <span class="text-pre-wrap">{{ text }}</span>
+    <span class="text-pre-line">{{ text }}</span>
     <div
       v-if="link"
       class="mt-1"

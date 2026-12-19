@@ -48,13 +48,12 @@ onMounted(() => store.check())
 </script>
 
 <template>
-  <main class="login d-flex flex-column justify-center pa-4">
+  <main class="flex-grow-1 d-flex flex-column justify-center pa-4">
     <div
       class="border rounded pa-4 login-card w-100 mx-auto"
-      :class="{ 'login-card--loading': loading }"
+      :class="{ reloading: loading }"
       :aria-busy="loading"
       :inert="redirecting"
-      style="max-width: 24rem"
     >
       <h1 class="text-headline-small mb-3">{{ $t('login.title') }}</h1>
 
@@ -114,21 +113,8 @@ onMounted(() => store.check())
 </template>
 
 <style scoped>
-.login {
-  min-height: 100vh;
-}
-
+/* CSS kept, as asked in review: a width belongs here, not in a prop. */
 .login-card {
-  transition: opacity 0.2s ease-in-out;
-}
-
-.login-card--loading {
-  opacity: 0.6;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-card {
-    transition: none;
-  }
+  max-width: 24rem;
 }
 </style>

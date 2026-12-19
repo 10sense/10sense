@@ -160,22 +160,26 @@ const bars = (items: { label: string; value: number }[] = []) =>
         :loading="store.top.loading"
       />
       <ChartGrid>
-        <TimeChart
-          :title="$t('reporting.insight.totals.charts.in')"
-          :times="store.series.data?.times ?? []"
-          :series="chartSeries(store.series.data?.in)"
-          :format="formatBitrate"
-          :stacked="stacked"
-          :loading="store.series.loading"
-        />
-        <TimeChart
-          :title="$t('reporting.insight.totals.charts.out')"
-          :times="store.series.data?.times ?? []"
-          :series="chartSeries(store.series.data?.out)"
-          :format="formatBitrate"
-          :stacked="stacked"
-          :loading="store.series.loading"
-        />
+        <v-col>
+          <TimeChart
+            :title="$t('reporting.insight.totals.charts.in')"
+            :times="store.series.data?.times ?? []"
+            :series="chartSeries(store.series.data?.in)"
+            :format="formatBitrate"
+            :stacked="stacked"
+            :loading="store.series.loading"
+          />
+        </v-col>
+        <v-col>
+          <TimeChart
+            :title="$t('reporting.insight.totals.charts.out')"
+            :times="store.series.data?.times ?? []"
+            :series="chartSeries(store.series.data?.out)"
+            :format="formatBitrate"
+            :stacked="stacked"
+            :loading="store.series.loading"
+          />
+        </v-col>
       </ChartGrid>
       <ShowCount
         id="insight-count"
@@ -183,18 +187,22 @@ const bars = (items: { label: string; value: number }[] = []) =>
         :unit="$t('reporting.insight.totals.entries')"
       />
       <ChartGrid>
-        <BarChart
-          :title="$t('reporting.insight.totals.charts.ports')"
-          :bars="bars(store.top.data?.ports)"
-          :format="formatBytes"
-          :loading="store.top.loading"
-        />
-        <BarChart
-          :title="$t('reporting.insight.totals.charts.sources')"
-          :bars="bars(store.top.data?.sources)"
-          :format="formatBytes"
-          :loading="store.top.loading"
-        />
+        <v-col>
+          <BarChart
+            :title="$t('reporting.insight.totals.charts.ports')"
+            :bars="bars(store.top.data?.ports)"
+            :format="formatBytes"
+            :loading="store.top.loading"
+          />
+        </v-col>
+        <v-col>
+          <BarChart
+            :title="$t('reporting.insight.totals.charts.sources')"
+            :bars="bars(store.top.data?.sources)"
+            :format="formatBytes"
+            :loading="store.top.loading"
+          />
+        </v-col>
       </ChartGrid>
     </InsightGate>
   </ReportingPage>

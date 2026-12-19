@@ -238,7 +238,9 @@ const title = computed(() =>
 </template>
 
 <style scoped>
-/* A diff's added and removed lines (drawn by the child viewer): tinted in the theme's colours. */
+/* CSS kept: Vuetify's tint (variant="tonal") colours the text too. A diff's
+   added and removed lines (drawn by the child viewer): tinted in the theme's
+   colours. */
 :deep(.diff-added) {
   background: rgba(var(--v-theme-success), 0.12);
 }

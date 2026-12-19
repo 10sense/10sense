@@ -58,7 +58,7 @@ const entry = computed(() => details.get(props.name))
           <!-- The repository's text: shown as text, nothing else. -->
           <p
             v-else-if="entry?.text"
-            class="mb-0 text-pre-wrap"
+            class="mb-0 text-pre-line"
           >
             {{ entry.text }}
           </p>
@@ -79,10 +79,12 @@ const entry = computed(() => details.get(props.name))
 </template>
 
 <style scoped>
+/* CSS kept: Vuetify has no dotted underline. It marks a name with details. */
 .package-name {
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
 }
+/* CSS kept, as asked in review: a height belongs here, not in a prop. */
 .package-details {
   max-height: 16rem;
   overflow-y: auto;

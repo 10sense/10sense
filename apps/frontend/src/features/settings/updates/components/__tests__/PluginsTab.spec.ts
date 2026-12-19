@@ -118,7 +118,9 @@ describe('plugins tab', () => {
     const marked = wrapper
       .findAll('main tbody th')
       .map((th) => [
-        th.find('[role=img]').exists() ? th.get('[role=img]').attributes('aria-label') : null,
+        th.find('[role=img][aria-label]').exists()
+          ? th.get('[role=img][aria-label]').attributes('aria-label')
+          : null,
         th.classes('font-weight-regular'),
       ])
     expect(marked).toEqual([

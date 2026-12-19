@@ -541,6 +541,7 @@ async function copy() {
 </template>
 
 <style scoped>
+/* CSS kept, as asked in review: widths belong here, not in props. */
 /* A WireGuard key is 44 characters. */
 .key-width {
   max-width: 31rem;
