@@ -124,7 +124,9 @@ describe('ListTable', () => {
     params.value = { id: 'b' }
     const [first, second] = mountTable().findAll('tbody tr')
     expect(second!.attributes('aria-current')).toBe('true')
+    expect(second!.classes()).toContain('row-current')
     expect(first!.attributes('aria-current')).toBeUndefined()
+    expect(first!.classes()).not.toContain('row-current')
   })
 
   it('takes the current row from isCurrent when given', () => {

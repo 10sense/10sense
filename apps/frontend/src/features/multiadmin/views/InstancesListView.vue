@@ -68,8 +68,14 @@ useLoadFailure(
               {{ row.name }}
             </v-btn>
           </template>
-          <!-- The space keeps the names of disabled instances aligned. -->
-          <template v-else><span class="dot-space" />{{ row.name }}</template>
+          <!-- A StatusDot's space: the names of disabled instances stay aligned. -->
+          <template v-else
+            ><v-icon
+              size="12"
+              class="me-2"
+              aria-hidden="true"
+            />{{ row.name }}</template
+          >
         </th>
         <td>{{ row.url }}</td>
         <td>{{ row.enabled ? $t('common.yes') : $t('common.no') }}</td>
@@ -92,7 +98,8 @@ useLoadFailure(
 </template>
 
 <style scoped>
-/* A button that reads as the row's name. */
+/* CSS kept: Vuetify has no button that reads as plain text. A button that
+   reads as the row's name. */
 .row-name {
   padding: 0;
   border: 0;
@@ -103,10 +110,5 @@ useLoadFailure(
 }
 .row-name:hover {
   text-decoration: underline;
-}
-/* The width of a StatusDot and its margin. */
-.dot-space {
-  display: inline-block;
-  width: 1.1rem;
 }
 </style>

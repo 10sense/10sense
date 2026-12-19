@@ -330,10 +330,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* The check belongs to the version above it: no more space than between two items. */
+/* CSS kept: InfoList has its own margin below. The check belongs to the
+   version above it: no more space than between two items. */
 .installed {
   margin-bottom: 0.5rem !important;
 }
+/* CSS kept, as asked in review: widths belong here, not in props. */
 .job-column {
   max-width: 40rem;
   min-width: 0;

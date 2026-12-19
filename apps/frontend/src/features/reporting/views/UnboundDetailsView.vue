@@ -6,6 +6,7 @@ import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
+import type { RowColor } from '@/features/app/components/table/status'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import ReportingPage from '../components/ReportingPage.vue'
@@ -135,6 +136,9 @@ const cells: Record<string, (row: DnsQuery) => string> = {
   policy: (row) => row.policy,
   family: (row) => row.family,
 }
+
+const colors: RowColor[] = ['success', 'info', 'warning', 'danger', 'error']
+const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[status]}` : '')
 </script>
 
 <template>
@@ -166,6 +170,7 @@ const cells: Record<string, (row: DnsQuery) => string> = {
         :headers="table.headers"
         :items="rows"
         item-value="id"
+        :row-class="rowClass"
         :caption="$t('reporting.unbound.details.caption')"
         :to="(row) => detailPath(reportingPaths.unboundDetails, row.id)"
         :loading="store.list.loading || isPending"

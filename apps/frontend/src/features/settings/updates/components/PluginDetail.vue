@@ -209,7 +209,7 @@ const installConfirm = computed(() => {
             <!-- Shown as text, nothing else; its own line breaks kept. -->
             <p
               v-else-if="details.text !== null"
-              class="plugin-details text-pre-wrap text-break mb-0"
+              class="plugin-details text-pre-line text-break mb-0"
             >
               {{ details.text.trim() }}
             </p>
@@ -270,7 +270,8 @@ const installConfirm = computed(() => {
 </template>
 
 <style scoped>
-/* The parts of one list: the gap between them is that between its items. */
+/* CSS kept: InfoList has its own margin below, and this one list is in parts:
+   the gap between them is that between its items. */
 .info-part {
   margin-bottom: 0 !important;
 }

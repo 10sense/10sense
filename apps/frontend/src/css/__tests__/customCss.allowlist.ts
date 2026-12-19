@@ -15,9 +15,6 @@ export interface CustomCss {
   why: string
 }
 
-/** Not yet replaced by Vuetify props, utilities or theme values (#46). */
-const PENDING = 'pending'
-
 export const customCssAllowlist: Record<string, CustomCss> = {
   'css/main.css': {
     style: 1,
@@ -39,6 +36,10 @@ export const customCssAllowlist: Record<string, CustomCss> = {
   'features/app/components/DangerZoneSection.vue': {
     style: 1,
     why: 'A tint of a theme colour under its own text: Vuetify\'s tint (variant="tonal") colours the text too.',
+  },
+  'features/app/components/DetailDrawer.vue': {
+    style: 1,
+    why: 'No focus ring on the title that takes the focus on open: Vuetify has no outline utility.',
   },
   'features/app/components/DetailForm.vue': {
     style: 1,
@@ -99,13 +100,27 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'No focus ring around the page: Vuetify has no outline utility.',
   },
-  'features/login/views/LoginView.vue': { style: 1, inlineStyle: 1, why: PENDING },
-  'features/mock/components/MockCardForm.vue': { style: 1, why: PENDING },
-  'features/mock/views/MockPage.vue': { style: 1, why: PENDING },
-  'features/multiadmin/views/InstancesListView.vue': { style: 1, why: PENDING },
-  'features/power/views/PowerView.vue': { style: 1, why: PENDING },
+  'features/login/views/LoginView.vue': {
+    style: 1,
+    why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
+  },
+  'features/mock/components/MockCardForm.vue': {
+    style: 1,
+    why: 'Kept as asked in review: a height belongs in the component, not in a prop at its call site.',
+  },
+  'features/mock/views/MockPage.vue': {
+    style: 1,
+    why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
+  },
+  'features/multiadmin/views/InstancesListView.vue': {
+    style: 1,
+    why: "A button that reads as the row's name: Vuetify has no such component.",
+  },
+  'features/power/views/PowerView.vue': {
+    style: 1,
+    why: 'The buttons centred in the height below the top bar, which Vuetify has no utility for; their width, as asked in review.',
+  },
   'features/reporting/components/BarChart.vue': { style: 1, why: 'Chart drawing: bar shapes.' },
-  'features/reporting/components/ChartGrid.vue': { style: 1, why: PENDING },
   'features/reporting/components/LiveChart.vue': {
     style: 1,
     why: 'Chart drawing: SVG strokes, fills and the tooltip.',
@@ -118,41 +133,58 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'Chart placeholder: the plot margins and a pulse.',
   },
-  'features/reporting/components/StatCards.vue': { style: 1, why: PENDING },
   'features/reporting/components/TalkerConnectionsCard.vue': {
     style: 1,
     deep: 1,
     why: 'Fixed columns and a fade-out for connections that end.',
   },
-  'features/reporting/components/TalkerHostCard.vue': { style: 1, why: PENDING },
   'features/reporting/components/TimeChart.vue': {
     style: 1,
     why: 'Chart drawing: SVG strokes, fills and the tooltip.',
   },
-  'features/reporting/components/TrafficTile.vue': { style: 1, why: PENDING },
-  'features/settings/backup/components/BackupDetail.vue': { style: 1, deep: 2, why: PENDING },
-  'features/settings/components/InfoList.vue': { style: 1, why: PENDING },
+  'features/settings/backup/components/BackupDetail.vue': {
+    style: 1,
+    deep: 2,
+    why: 'A tint of a theme colour under its own text: Vuetify\'s tint (variant="tonal") colours the text too.',
+  },
   'features/settings/components/OutputBlock.vue': {
     style: 1,
     why: 'Command output: scrolls, keeps its spacing, each line its own background.',
   },
-  'features/settings/scheduled-tasks/components/JobSummary.vue': { style: 1, why: PENDING },
   'features/settings/updates/components/FirmwareJobPanel.vue': {
     style: 1,
     deep: 1,
     important: 1,
-    why: PENDING,
+    why: 'The output fills what is left of its column: Vuetify cannot size a child so.',
   },
   'features/settings/updates/components/PackageDetail.vue': {
     style: 1,
     important: 1,
-    why: PENDING,
+    why: 'One list in parts, each an InfoList: its own margin below goes between them.',
   },
-  'features/settings/updates/components/PackageNameDetails.vue': { style: 1, why: PENDING },
-  'features/settings/updates/components/PluginDetail.vue': { style: 1, important: 1, why: PENDING },
-  'features/settings/updates/components/ReleaseNotesText.vue': { style: 1, deep: 1, why: PENDING },
-  'features/settings/updates/views/PluginsView.vue': { style: 1, why: PENDING },
-  'features/settings/updates/views/StatusView.vue': { style: 1, important: 1, why: PENDING },
+  'features/settings/updates/components/PackageNameDetails.vue': {
+    style: 1,
+    why: 'A dotted underline, which Vuetify has no utility for, and a height, as asked in review.',
+  },
+  'features/settings/updates/components/PluginDetail.vue': {
+    style: 1,
+    important: 1,
+    why: 'One list in parts, each an InfoList: its own margin below goes between them.',
+  },
+  'features/settings/updates/components/ReleaseNotesText.vue': {
+    style: 1,
+    deep: 1,
+    why: "The firewall's HTML, with no classes of ours: its lists' indent, which the reset takes away.",
+  },
+  'features/settings/updates/views/PluginsView.vue': {
+    style: 1,
+    why: 'No focus ring on the results, which take the focus after a check: Vuetify has no outline utility.',
+  },
+  'features/settings/updates/views/StatusView.vue': {
+    style: 1,
+    important: 1,
+    why: "One list in parts, each an InfoList: its own margin below goes between them. Its columns' widths, as asked in review.",
+  },
   'features/settings/users/components/MiddleTruncate.vue': {
     style: 1,
     why: 'Truncates in the middle: Vuetify truncates only at the end.',
@@ -161,5 +193,8 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'Domain field: address tokens with inline validation and suggestions.',
   },
-  'features/vpn/wireguard/components/PeerGeneratorModal.vue': { style: 1, why: PENDING },
+  'features/vpn/wireguard/components/PeerGeneratorModal.vue': {
+    style: 1,
+    why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
+  },
 }

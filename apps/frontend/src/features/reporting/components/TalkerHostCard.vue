@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useInterfaceColors } from '@/features/app/components/interfaces/interfaceColors'
 import type { Talker } from '../stores/traffic'
@@ -39,54 +41,41 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
     >
       {{ $t('reporting.traffic.top_talkers.host.unresolved') }}
     </p>
-    <dl class="facts mb-3">
-      <div>
-        <dt class="text-body-small font-weight-regular text-medium-emphasis">
-          {{ $t('reporting.traffic.top_talkers.columns.interface') }}
-        </dt>
-        <dd class="mb-0"><InterfaceBadge :name="host.interfaceName" /></dd>
-      </div>
-      <div>
-        <dt class="text-body-small font-weight-regular text-medium-emphasis">
-          {{ $t('reporting.traffic.top_talkers.columns.last_seen') }}
-        </dt>
-        <dd class="mb-0"><RelativeTime :time="host.lastSeen" /></dd>
-      </div>
-    </dl>
-    <div class="tiles">
-      <TrafficTile
-        :label="$t('reporting.traffic.top_talkers.host.in')"
-        :icon="mdiArrowDown"
-        :rate="host.in"
-        :max="host.maxIn"
-        :total="host.totalIn"
-        :points="pointsIn"
-        :color-slot="colorSlot"
-      />
-      <TrafficTile
-        :label="$t('reporting.traffic.top_talkers.host.out')"
-        :icon="mdiArrowUp"
-        :rate="host.out"
-        :max="host.maxOut"
-        :total="host.totalOut"
-        :points="pointsOut"
-        :color-slot="colorSlot"
-      />
-    </div>
+    <FactList>
+      <FactItem :label="$t('reporting.traffic.top_talkers.columns.interface')"
+        ><InterfaceBadge :name="host.interfaceName"
+      /></FactItem>
+      <FactItem :label="$t('reporting.traffic.top_talkers.columns.last_seen')"
+        ><RelativeTime :time="host.lastSeen"
+      /></FactItem>
+    </FactList>
+    <v-row
+      :size="2"
+      :gap="12"
+      class="mt-3"
+    >
+      <v-col cols="1">
+        <TrafficTile
+          :label="$t('reporting.traffic.top_talkers.host.in')"
+          :icon="mdiArrowDown"
+          :rate="host.in"
+          :max="host.maxIn"
+          :total="host.totalIn"
+          :points="pointsIn"
+          :color-slot="colorSlot"
+        />
+      </v-col>
+      <v-col cols="1">
+        <TrafficTile
+          :label="$t('reporting.traffic.top_talkers.host.out')"
+          :icon="mdiArrowUp"
+          :rate="host.out"
+          :max="host.maxOut"
+          :total="host.totalOut"
+          :points="pointsOut"
+          :color-slot="colorSlot"
+        />
+      </v-col>
+    </v-row>
   </section>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 0.75rem 1rem;
-}
-/* Equal tiles, so that nothing moves when the numbers change. */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-</style>

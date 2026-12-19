@@ -170,10 +170,7 @@ const emptyText = computed(() =>
       :notice="view.notice"
     />
 
-    <div
-      v-if="cards.length"
-      class="mock-cards"
-    >
+    <v-form-column v-if="cards.length">
       <CheckField
         v-if="hasAdvanced(cards)"
         id="mock-page-advanced"
@@ -198,7 +195,7 @@ const emptyText = computed(() =>
           >{{ view.save }}</v-btn
         >
       </div>
-    </div>
+    </v-form-column>
 
     <TableToolbar
       v-if="hasToolbar"
@@ -272,20 +269,21 @@ const emptyText = computed(() =>
     />
 
     <!-- Below the Save button and whatever else the page shows. -->
-    <div
+    <v-form-column
       v-if="dangerCards.length"
-      class="mock-cards mt-4"
+      class="mt-4"
     >
       <MockCardForm
         v-for="card in dangerCards"
         :key="`${route.path}/${card.title}`"
         :card="card"
       />
-    </div>
+    </v-form-column>
 
-    <section
+    <v-form-column
       v-if="view.states"
-      class="mock-states mt-4"
+      tag="section"
+      class="mt-4"
       aria-labelledby="mock-states-title"
     >
       <h2
@@ -309,16 +307,13 @@ const emptyText = computed(() =>
           v-if="state.component"
         />
       </div>
-    </section>
+    </v-form-column>
   </div>
 </template>
 
 <style scoped>
+/* CSS kept, as asked in review: a width belongs here, not in a prop. */
 .multi-filter {
   width: 18rem;
-}
-.mock-cards,
-.mock-states {
-  max-width: 40rem;
 }
 </style>

@@ -121,6 +121,7 @@ function handleClick(row: T, event: Event) {
           :class="[
             {
               'cursor-pointer': clickable(row),
+              'row-current': current(row),
               'text-medium-emphasis': rowEnabled?.(row) === false,
             },
             rowClass?.(row),

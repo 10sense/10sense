@@ -102,7 +102,7 @@ const outputId = `${id}-output`
 
     <dl
       v-if="card.info"
-      class="mock-info mb-3"
+      class="ma-0"
     >
       <template
         v-for="[label, value] in card.info"
@@ -217,7 +217,7 @@ const outputId = `${id}-output`
     <pre
       v-if="card.output !== undefined"
       :id="outputId"
-      class="mock-output text-body-small bg-surface-light border rounded pa-2 mb-3"
+      class="text-pre overflow-auto mock-output text-body-small bg-surface-light border rounded pa-2 mb-3"
       tabindex="0"
       :aria-label="card.title"
       >{{ card.output }}</pre
@@ -237,12 +237,8 @@ const outputId = `${id}-output`
 </template>
 
 <style scoped>
-.mock-info {
-  margin: 0;
-}
+/* CSS kept, as asked in review: a height belongs here, not in a prop. */
 .mock-output {
   max-height: 16rem;
-  overflow: auto;
-  white-space: pre;
 }
 </style>

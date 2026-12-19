@@ -157,7 +157,8 @@ watch(
 </template>
 
 <style scoped>
-/* The output adds no height of its own: it fills what is left of the column. */
+/* CSS kept: Vuetify has no way to size a child to what is left of a column.
+   The output adds no height of its own: it fills what is left of the column. */
 .fill-output {
   flex: 1 1 0;
   min-height: 16rem;

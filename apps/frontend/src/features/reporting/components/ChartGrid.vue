@@ -1,14 +1,18 @@
-<template>
-  <div class="charts mb-3">
-    <slot />
-  </div>
-</template>
+<script setup lang="ts">
+/**
+ * Charts side by side from `lg`, one below the other below that. Each chart
+ * is in a `v-col` of the slot: its size is set here.
+ */
+const defaults = { VCol: { cols: 12, lg: 6 } }
+</script>
 
-<style scoped>
-.charts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
-  gap: 1rem;
-  align-items: start;
-}
-</style>
+<template>
+  <v-row
+    :gap="16"
+    class="align-start mb-3"
+  >
+    <v-defaults-provider :defaults="defaults">
+      <slot />
+    </v-defaults-provider>
+  </v-row>
+</template>

@@ -16,7 +16,7 @@ useLoadFailure(
 </script>
 
 <template>
-  <div class="release-notes">
+  <div class="release-notes text-break">
     <!-- A failure to load is a toast. -->
     <template v-if="held?.error" />
     <p
@@ -44,9 +44,8 @@ useLoadFailure(
 </template>
 
 <style scoped>
-.release-notes {
-  overflow-wrap: anywhere;
-}
+/* CSS kept: the notes are the firewall's HTML, with no classes of ours. A
+   list's indent, which the reset takes away. */
 .release-notes :deep(ul) {
   padding-left: 1.25rem;
 }

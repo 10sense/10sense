@@ -34,6 +34,42 @@
   color: inherit;
 }
 
+/* CSS kept: Vuetify has no utility for a see-through tint of a theme colour
+   (`bg-*` is the full colour and sets the text's colour too).
+   The open record's row (ListTable, DataTable): the primary colour at
+   Vuetify's own "activated" opacity. */
+.v-table tr.row-current {
+  background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
+}
+/* Coloured list rows (`RowColor`), e.g. the DNS query log by outcome. On the
+   cells, as they are what Vuetify colours on hover. */
+.v-table tr.row-success > * {
+  background: rgba(var(--v-theme-success), 0.12);
+}
+.v-table tr.row-info > * {
+  background: rgba(var(--v-theme-info), 0.12);
+}
+.v-table tr.row-warning > * {
+  background: rgba(var(--v-theme-warning), 0.12);
+}
+.v-table tr.row-danger > * {
+  background: rgba(var(--v-theme-error), 0.12);
+}
+.v-table tr.row-error > * {
+  background: rgb(var(--v-theme-error));
+  color: rgb(var(--v-theme-on-error));
+}
+
+/* CSS kept: Vuetify fades a disabled outlined, text or tonal button to a fixed
+   26% opacity, with no theme variable or prop to change it, and on the dark
+   theme such a button all but vanishes. Neutral instead, as Vuetify does for
+   flat buttons. Unlayered, so it wins over Vuetify's layers and the `text-*`
+   colour classes without being marked important. */
+.v-btn--disabled:not(.v-btn--variant-flat, .v-btn--variant-elevated) {
+  opacity: 1;
+  color: rgba(var(--v-theme-on-surface), var(--v-disabled-opacity));
+}
+
 /* CSS kept: Vuetify has no utility for an inherited colour. A table row's
    link (RowLink) is its row's text, so it fades with its row. */
 .row-link {

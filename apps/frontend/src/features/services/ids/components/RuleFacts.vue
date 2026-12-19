@@ -31,7 +31,7 @@ defineProps<{ rule: RuleInfo }>()
         :key="name"
         :label="name"
         wide
-        ><span class="text-pre-wrap">{{ value }}</span></FactItem
+        ><span class="text-pre-line">{{ value }}</span></FactItem
       >
       <FactItem
         v-if="rule.references.length > 0"

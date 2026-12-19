@@ -23,7 +23,7 @@ const DELAY = 5000
 </script>
 
 <template>
-  <section class="tile rounded">
+  <section class="bg-surface-light rounded">
     <div class="px-3 pt-3">
       <h3 class="text-body-small font-weight-regular text-medium-emphasis mb-1">
         <v-icon
@@ -44,13 +44,13 @@ const DELAY = 5000
       :delay="DELAY"
     />
     <dl class="text-body-small px-3 pt-2 pb-3 mb-0">
-      <div class="detail">
+      <div class="d-flex flex-wrap justify-space-between gc-2">
         <dt class="font-weight-regular text-medium-emphasis">
           {{ $t('reporting.traffic.top_talkers.host.maximum') }}
         </dt>
         <dd class="mb-0">{{ formatBitrate(max) }}</dd>
       </div>
-      <div class="detail">
+      <div class="d-flex flex-wrap justify-space-between gc-2">
         <dt class="font-weight-regular text-medium-emphasis">
           {{ $t('reporting.traffic.top_talkers.host.total') }}
         </dt>
@@ -59,15 +59,3 @@ const DELAY = 5000
     </dl>
   </section>
 </template>
-
-<style scoped>
-.tile {
-  background: rgb(var(--v-theme-surface-light));
-}
-.detail {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 0.5rem;
-}
-</style>

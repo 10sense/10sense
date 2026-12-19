@@ -169,7 +169,7 @@ const reinstallConfirm = computed(() => {
             <dd class="mb-2 text-break">
               {{ pkg.name }}
               <span
-                class="lock-state ms-1"
+                class="lock-state cursor-help ms-1"
                 :class="{ 'text-medium-emphasis': !pkg.locked }"
                 role="img"
                 tabindex="0"
@@ -276,11 +276,8 @@ const reinstallConfirm = computed(() => {
 </template>
 
 <style scoped>
-.lock-state {
-  cursor: help;
-}
-
-/* The parts of one list: the gap between them is that between its items. */
+/* CSS kept: InfoList has its own margin below, and this one list is in parts:
+   the gap between them is that between its items. */
 .info-part {
   margin-bottom: 0 !important;
 }

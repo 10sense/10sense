@@ -158,7 +158,7 @@ async function install() {
         <h3 class="text-body-large font-weight-semibold">
           {{ $t('settings.updates.status.instructions') }}
         </h3>
-        <p class="text-pre-wrap">{{ result.instructions }}</p>
+        <p class="text-pre-line">{{ result.instructions }}</p>
       </template>
 
       <ReleaseNotes
