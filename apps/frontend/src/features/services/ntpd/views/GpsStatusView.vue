@@ -58,60 +58,67 @@ const opened = computed({
     :error="gps.error"
     :retry="gps.load"
   >
-    <v-card
-      v-if="info"
-      variant="flat"
-      elevation="1"
-      class="border-success border-opacity-100"
-    >
-      <v-card-title
-        tag="h2"
-        class="text-title-medium"
-        >{{ $t('services.network_time.gps_status.title') }}</v-card-title
+    <v-row>
+      <v-col
+        cols="12"
+        md="6"
       >
-      <v-divider />
-      <v-list
-        v-model:opened="opened"
-        bg-color="transparent"
-        indent="0"
-        :lines="false"
-      >
-        <v-list-group
-          v-for="[label, value] in facts"
-          :key="label"
-          :value="label"
+        <v-card
+          v-if="info"
+          variant="flat"
+          elevation="1"
+          class="border-success border-opacity-100"
         >
-          <template #activator="{ props: activator }">
+          <v-card-title
+            tag="h2"
+            class="text-title-medium"
+            >{{ $t('services.network_time.gps_status.title') }}</v-card-title
+          >
+          <v-divider />
+          <v-list
+            v-model:opened="opened"
+            bg-color="transparent"
+            indent="0"
+            :lines="false"
+          >
+            <v-list-group
+              v-for="[label, value] in facts"
+              :key="label"
+              :value="label"
+            >
+              <template #activator="{ props: activator }">
+                <v-list-item
+                  v-bind="activator"
+                  class="text-medium-emphasis text-label-medium"
+                  :title="label"
+                />
+              </template>
+              <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
+            </v-list-group>
             <v-list-item
-              v-bind="activator"
-              class="text-medium-emphasis text-label-medium"
-              :title="label"
+              v-if="facts.length === 0"
+              class="text-disabled"
+              :subtitle="$t('services.network_time.gps_status.no_fields')"
             />
+          </v-list>
+          <template v-if="info.map">
+            <v-divider />
+            <v-card-actions>
+              <v-spacer />
+              <v-btn
+                :href="info.map"
+                target="_blank"
+                variant="flat"
+                rel="noopener noreferrer"
+                :text="$t('services.network_time.gps_status.map')"
+              />
+            </v-card-actions>
           </template>
-          <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
-        </v-list-group>
-        <v-list-item
-          v-if="facts.length === 0"
-          class="text-disabled"
-          :subtitle="$t('services.network_time.gps_status.no_fields')"
-        />
-      </v-list>
-      <template v-if="info.map">
-        <v-divider />
-        <v-card-actions>
-          <v-spacer />
-          <v-btn
-            :href="info.map"
-            target="_blank"
-            variant="flat"
-            rel="noopener noreferrer"
-            :text="$t('services.network_time.gps_status.map')"
-          />
-        </v-card-actions>
-      </template>
-    </v-card>
-    <EmptyListCard v-else-if="gps.data">
-      {{ $t('services.network_time.gps_status.no_gps') }}
-    </EmptyListCard>
+        </v-card>
+        <EmptyListCard v-else-if="gps.data">
+          {{ $t('services.network_time.gps_status.no_gps') }}
+        </EmptyListCard>
+      </v-col>
+    </v-row>
   </ServicePage>
 </template>
