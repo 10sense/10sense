@@ -41,7 +41,7 @@ describe('FirewallSectionNav', () => {
       {
         heading: undefined,
         items: [
-          ['Aliases', null],
+          ['Aliases', '/firewall/aliases'],
           ['Categories', '/firewall/categories'],
           ['Groups', '/firewall/groups'],
           ['NAT', null],
@@ -66,7 +66,7 @@ describe('FirewallSectionNav', () => {
   it('marks the pages not built yet as unavailable', async () => {
     await open('/firewall/settings/schedules')
     const disabled = wrapper.findAll('.v-list-item[aria-disabled="true"]')
-    expect(disabled).toHaveLength(9)
+    expect(disabled).toHaveLength(8)
   })
 
   it('marks Settings as the current page on each of its tabs', async () => {

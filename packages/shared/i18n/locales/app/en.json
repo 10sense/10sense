@@ -76,6 +76,10 @@
       "remove": "Remove {token}",
       "suggestions": "{label} suggestions"
     },
+    "json": {
+      "export": "Export as JSON",
+      "import": "Import JSON"
+    },
     "log": {
       "all_severities": "All severities",
       "caption": "Log entries",
@@ -553,6 +557,223 @@
         "nat": "Network Address Translation",
         "schedules": "Schedules"
       }
+    },
+    "aliases": {
+      "actions": {
+        "bogons": "Bogons",
+        "errors": {
+          "bogons": "Could not update the bogons.",
+          "geoip": "Could not update GeoIP."
+        },
+        "geoip": "GeoIP",
+        "notify": {
+          "bogons": "Updated the bogons.",
+          "geoip": "Updated GeoIP."
+        },
+        "update_bogons": "Update bogons",
+        "update_geoip": "Update GeoIP"
+      },
+      "add": "Add alias",
+      "apply": {
+        "applied": "Alias changes applied."
+      },
+      "caption": "Firewall aliases",
+      "columns": {
+        "content": "Content",
+        "description": "Description",
+        "enabled": "Enabled",
+        "eval_match": "Matched",
+        "eval_nomatch": "Unmatched",
+        "expire": "Expire",
+        "in_block_b": "In block bytes",
+        "in_block_p": "In block packets",
+        "in_pass_b": "In pass bytes",
+        "in_pass_p": "In pass packets",
+        "loaded": "Loaded",
+        "name": "Name",
+        "out_block_b": "Out block bytes",
+        "out_block_p": "Out block packets",
+        "out_pass_b": "Out pass bytes",
+        "out_pass_p": "Out pass packets",
+        "type": "Type",
+        "updated": "Last updated"
+      },
+      "countries": {
+        "all": "All",
+        "all_in": "Select all countries of {region}",
+        "chosen": "{count} of {total} selected",
+        "none": "None",
+        "none_in": "Clear the countries of {region}"
+      },
+      "document_titles": {
+        "actions": "Actions · Firewall aliases",
+        "aliases": "Aliases · Firewall",
+        "geoip": "GeoIP settings · Firewall aliases"
+      },
+      "dynamic": "dynamic",
+      "empty": "No aliases yet.",
+      "errors": {
+        "categories": "Could not load the categories.",
+        "countries": "Could not load the countries.",
+        "disable": "{count, plural, one {Could not disable the alias.} other {Could not disable the aliases.}}",
+        "enable": "{count, plural, one {Could not enable the alias.} other {Could not enable the aliases.}}",
+        "export": "Could not export the aliases.",
+        "import": "Could not import the aliases.",
+        "load": "Could not load the aliases.",
+        "load_one": "Could not load the alias.",
+        "network_aliases": "Could not load the aliases to choose from.",
+        "rejected": "The firewall did not save the alias.",
+        "remove": "Could not remove the alias.",
+        "remove_many": "{count, plural, one {Could not remove the alias.} other {Could not remove the aliases.}}",
+        "save": "Could not save the alias.",
+        "table_size": "Could not load the table entries.",
+        "user_groups": "Could not load the user groups."
+      },
+      "export_selected": "Export",
+      "fields": {
+        "authtype": {
+          "help": "If the remote server enforces authorization, you can specify the authorization type here.",
+          "label": "Authorization"
+        },
+        "categories": {
+          "help": "For grouping purposes you may select multiple groups here to organize items.",
+          "label": "Categories"
+        },
+        "content": {
+          "label": "Content"
+        },
+        "counters": {
+          "help": "Maintain a set of counters for each table entry",
+          "label": "Statistics"
+        },
+        "description": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "enabled": {
+          "help": "Enable this alias",
+          "label": "Enabled"
+        },
+        "expire": {
+          "help": "Time in seconds after which addresses are purged from the alias when not being used.",
+          "label": "Expire"
+        },
+        "interface": {
+          "help": "Select the interface for the V6 dynamic IP",
+          "label": "Interface"
+        },
+        "name": {
+          "help": "The name must start with a letter or single underscore, be less than 32 characters and only consist of alphanumeric characters or underscores. Aliases can be nested using this name.",
+          "label": "Name"
+        },
+        "password": {
+          "label": "Password",
+          "token": "API token"
+        },
+        "path_expression": {
+          "help": "Simplified expression to select a field inside a container, a dot [.] is used as field separator (e.g. container.fieldname). Expressions using the jq language are also supported.",
+          "label": "Path expression"
+        },
+        "proto": {
+          "label": "Protocol"
+        },
+        "type": {
+          "label": "Type"
+        },
+        "updatefreq": {
+          "help": "The frequency that the list will be refreshed, in days + hours, so 1 day and 8 hours means the alias will be refreshed after 32 hours. When empty the types defaults will be used, which could also be single shot.",
+          "label": "Refresh frequency"
+        },
+        "username": {
+          "header": "HTTP header",
+          "label": "Username"
+        }
+      },
+      "filter": {
+        "all_categories": "All categories",
+        "all_types": "All types",
+        "category": "Category",
+        "type": "Type"
+      },
+      "geoip": {
+        "errors": {
+          "load": "Could not load the GeoIP settings.",
+          "rejected": "The firewall did not save the GeoIP settings.",
+          "save": "Could not save the GeoIP settings."
+        },
+        "fields": {
+          "address_count": {
+            "help": "Total number of entries in downloaded set.",
+            "label": "Total number of ranges"
+          },
+          "timestamp": {
+            "help": "Last updated timestamp. This is the time the vendor created the lists.",
+            "label": "Last updated"
+          },
+          "url": {
+            "help": "Location to fetch geoip address ranges from. Refer to the OPNsense documentation for further details",
+            "label": "URL"
+          }
+        },
+        "saved": "Saved the GeoIP settings.",
+        "title": "GeoIP"
+      },
+      "geoip_unsourced": "GeoIP aliases have no address ranges to match until a source is set.",
+      "geoip_unsourced_link": "Set the source in GeoIP settings",
+      "import": {
+        "field_error": "{field}: {message}",
+        "no_aliases": "The file holds no aliases.",
+        "none": "None of the aliases were imported.",
+        "not_json": "The file is not JSON."
+      },
+      "new": "New alias",
+      "notify": {
+        "created": "Added {name}.",
+        "imported": "Imported the aliases.",
+        "removed": "Removed {name}.",
+        "removed_many": "{count, plural, one {Removed # alias.} other {Removed # aliases.}}",
+        "saved": "Saved {name}."
+      },
+      "refresh": {
+        "days": "days",
+        "hours": "hours"
+      },
+      "remove": {
+        "label": "Remove alias",
+        "message": "Are you sure you want to remove this alias? This action is not reversible.",
+        "message_selected": "{count, plural, one {Are you sure you want to remove \"{name}\"? This action is not reversible.} other {Are you sure you want to remove # aliases? This action is not reversible.}}",
+        "title": "Remove alias?",
+        "title_selected": "{count, plural, one {Remove \"{name}\"?} other {Remove # aliases?}}"
+      },
+      "table_size": {
+        "label": "Table entries",
+        "text": "{percent}% ({used} of {size})"
+      },
+      "tabs": {
+        "actions": "Actions",
+        "aliases": "Aliases",
+        "geoip": "GeoIP settings"
+      },
+      "title": "Aliases",
+      "title_one": "Alias",
+      "toggle": "Enable alias {name}",
+      "types": {
+        "asn": "BGP ASN",
+        "authgroup": "(OpenVPN) user groups",
+        "dynipv6host": "Dynamic IPv6 Host",
+        "external": "External (advanced)",
+        "geoip": "GeoIP",
+        "host": "Host(s)",
+        "internal": "Internal (automatic)",
+        "mac": "MAC address",
+        "network": "Network(s)",
+        "networkgroup": "Network group",
+        "port": "Port(s)",
+        "url": "URL (IPs)",
+        "urljson": "URL Table in JSON format (IPs)",
+        "urltable": "URL Table (IPs)"
+      },
+      "views": "Alias views"
     },
     "categories": {
       "add": "Add category",

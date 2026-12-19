@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { mdiCircle } from '@mdi/js'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import CsvImportExport from '@/features/app/components/table/CsvImportExport.vue'
+import ImportExport from '@/features/app/components/table/ImportExport.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -54,7 +54,7 @@ const table = useColumns(columns)
         >
           <SearchField v-model="search" />
           <template #tools>
-            <CsvImportExport
+            <ImportExport
               :importer="store.importCsv"
               :exporter="store.exportCsv"
               :no-export="list.rows.length === 0"

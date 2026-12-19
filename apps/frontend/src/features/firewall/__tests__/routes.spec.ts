@@ -12,11 +12,24 @@ import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { routes } from '@/router'
 
 // The lists load nothing; a record loads blank.
+const answers: Record<string, unknown> = {
+  '/firewall/alias/list_categories': { rows: [] },
+  '/firewall/alias/get_table_size': { size: 100, used: 0 },
+  '/firewall/alias/get_geo_ip': { alias: { geoip: { url: '', usages: 0, address_count: 0 } } },
+  '/firewall/alias/list_countries': {},
+  '/firewall/alias/list_user_groups': [],
+  '/firewall/alias/list_network_aliases': [],
+}
 vi.mock('@/lib/api', () => ({
-  getJson: vi.fn(async () => ({
-    category: { color: '', name: '', auto: '0' },
-    group: { ifname: '', members: {}, sequence: '0', nogroup: '0', descr: '' },
-  })),
+  getJson: vi.fn(async (path: string) =>
+    path in answers
+      ? answers[path]
+      : {
+          category: { color: '', name: '', auto: '0' },
+          group: { ifname: '', members: {}, sequence: '0', nogroup: '0', descr: '' },
+          alias: { enabled: '1', name: '', type: {}, content: {}, description: '' },
+        }
+  ),
   postJson: vi.fn(async () => ({ result: 'ok' })),
   postSearch: vi.fn(async () => ({ rows: [] })),
 }))
@@ -27,20 +40,35 @@ const singles: [path: string, heading: string, documentTitle: string, empty: str
   ['/firewall/groups', 'Groups', 'Groups · Firewall', 'No interface groups yet.'],
 ]
 
-const tabs: [path: string, label: string, documentTitle: string][] = [
-  ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
-  ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
-  ['/firewall/settings/advanced', 'Advanced', 'Advanced · Firewall settings'],
-]
+type Tab = [path: string, label: string, documentTitle: string]
+
+/** Pages of tabs, by heading. */
+const pages: Record<string, Tab[]> = {
+  Aliases: [
+    ['/firewall/aliases/list', 'Aliases', 'Aliases · Firewall'],
+    ['/firewall/aliases/geoip', 'GeoIP settings', 'GeoIP settings · Firewall aliases'],
+    ['/firewall/aliases/actions', 'Actions', 'Actions · Firewall aliases'],
+  ],
+  Settings: [
+    ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
+    ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
+    ['/firewall/settings/advanced', 'Advanced', 'Advanced · Firewall settings'],
+  ],
+}
+const tabs = Object.entries(pages).flatMap(([heading, list]) =>
+  list.map((tab) => [...tab, heading] as const)
+)
 
 /** Lists with an edit drawer, and its title. */
 const edits = {
+  '/firewall/aliases/list': 'Alias',
   '/firewall/categories': 'Category',
   '/firewall/groups': 'Group',
 }
 
 /** Lists with a create drawer, and its title. */
 const creates = {
+  '/firewall/aliases/list': 'New alias',
   '/firewall/categories': 'New category',
   '/firewall/groups': 'New group',
   '/firewall/settings/schedules': 'New schedule',
@@ -84,6 +112,7 @@ describe('firewall routes', () => {
     )
     const expected = [
       '/firewall',
+      '/firewall/aliases',
       '/firewall/settings',
       ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
@@ -94,21 +123,22 @@ describe('firewall routes', () => {
   })
 
   it.each([
-    ['/firewall', '/firewall/categories'],
+    ['/firewall', '/firewall/aliases/list'],
+    ['/firewall/aliases', '/firewall/aliases/list'],
     ['/firewall/settings', '/firewall/settings/schedules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)
   })
 
-  it.each(tabs)('%s shows the Settings page and its tabs', async (path) => {
+  it.each(tabs)('%s shows the page and its tabs', async (path, _, __, heading) => {
     await open(path)
     const main = wrapper.get('main')
     expect(wrapper.find('#section [role="list"]').exists()).toBe(true)
-    expect(main.get('h1').text()).toBe('Settings')
+    expect(main.get('h1').text()).toBe(heading)
     const links = main.findAll('nav a')
     expect(links.map((a) => [a.attributes('href'), a.text()])).toEqual(
-      tabs.map(([tab, label]) => [tab, label])
+      pages[heading]!.map(([tab, label]) => [tab, label])
     )
     const current = links.filter((a) => a.attributes('aria-current') === 'page')
     expect(current.map((a) => a.attributes('href'))).toEqual([path])

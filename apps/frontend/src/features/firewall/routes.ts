@@ -84,8 +84,25 @@ function pageRoutes(
 }
 
 export const firewallRoutes: RouteRecordRaw[] = [
-  // Upstream's first page, Aliases, is not built yet.
-  { path: 'firewall', redirect: firewallPaths.categories },
+  { path: 'firewall', redirect: firewallPaths.aliases },
+  pageRoutes(firewallPaths.aliases, 'aliases', firewallPaths.aliasesList, [
+    ...tabRoutes({
+      path: firewallPaths.aliasesList,
+      titleKey: 'firewall.aliases.document_titles.aliases',
+      view: () => import('./aliases/views/AliasesView.vue'),
+      detail: () => import('./aliases/components/AliasDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.aliasesGeoip,
+      titleKey: 'firewall.aliases.document_titles.geoip',
+      view: () => import('./aliases/views/GeoipView.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.aliasesActions,
+      titleKey: 'firewall.aliases.document_titles.actions',
+      view: () => import('./aliases/views/ActionsView.vue'),
+    }),
+  ]),
   pageRoutes(firewallPaths.categories, 'categories', firewallPaths.categories, [
     ...tabRoutes({
       path: firewallPaths.categories,

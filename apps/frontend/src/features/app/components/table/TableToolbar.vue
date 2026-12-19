@@ -4,7 +4,7 @@ import type { ColumnChoice } from './useColumns'
 
 /**
  * The bar above a table: search and filters on the left; at the right, list-wide
- * tools such as `CsvImportExport` (`tools`), then `TableTools`. The spacer
+ * tools such as `ImportExport` (`tools`), then `TableTools`. The spacer
  * pushes the tools to the right.
  */
 defineProps<{ table?: ColumnChoice; refreshable?: boolean; loading?: boolean }>()

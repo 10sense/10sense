@@ -16,6 +16,16 @@ export interface FirewallPageDef {
 
 /** The Firewall pages and their tabs, after upstream's Firewall menu. Pages without tabs have an empty list. */
 export const firewallPages = {
+  aliases: {
+    titleKey: 'firewall.aliases.title',
+    viewsKey: 'firewall.aliases.views',
+    sources: [{ id: 'apply:aliases' }],
+    tabs: [
+      { labelKey: 'firewall.aliases.tabs.aliases', to: firewallPaths.aliasesList },
+      { labelKey: 'firewall.aliases.tabs.geoip', to: firewallPaths.aliasesGeoip },
+      { labelKey: 'firewall.aliases.tabs.actions', to: firewallPaths.aliasesActions },
+    ],
+  },
   categories: {
     titleKey: 'firewall.categories.title',
     tabs: [],

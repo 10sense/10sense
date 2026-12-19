@@ -1,5 +1,9 @@
 /** URLs of the Firewall section: /firewall/<page>[/<tab>][/create | /edit/<id>]. */
 export const firewallPaths = {
+  aliases: '/firewall/aliases',
+  aliasesList: '/firewall/aliases/list',
+  aliasesGeoip: '/firewall/aliases/geoip',
+  aliasesActions: '/firewall/aliases/actions',
   categories: '/firewall/categories',
   groups: '/firewall/groups',
   settings: '/firewall/settings',

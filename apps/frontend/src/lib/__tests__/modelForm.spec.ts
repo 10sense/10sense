@@ -56,6 +56,17 @@ describe('model forms', () => {
     })
   })
 
+  it('reads and writes a list joined by its own separator', () => {
+    const lines: ModelField[] = [{ key: 'content', kind: 'tags', separator: '\n' }]
+    expect(readModel({ content: '10.0.0.1\n10.0.0.2' }, lines).values.content).toEqual([
+      '10.0.0.1',
+      '10.0.0.2',
+    ])
+    expect(writeModel({ content: ['10.0.0.1', '10.0.0.2'] }, lines)).toEqual({
+      content: '10.0.0.1\n10.0.0.2',
+    })
+  })
+
   it('finds the record in a get response', () => {
     expect(nodeOf({ host: { enabled: '1' } }, 'host')).toEqual({ enabled: '1' })
     expect(() => nodeOf({ alias: {} }, 'host')).toThrow()
