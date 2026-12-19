@@ -29,7 +29,7 @@ describe('TopBarIdentity', () => {
     await vi.advanceTimersByTimeAsync(30_000)
     expect(request).toHaveBeenCalledTimes(2)
     expect(wrapper.text()).toContain('(disconnected)')
-    expect(wrapper.get('.status-dot').classes()).toContain('bg-error')
+    expect(wrapper.get('.status-dot').classes()).toContain('text-error')
 
     wrapper.unmount()
     await vi.advanceTimersByTimeAsync(60_000)

@@ -143,9 +143,3 @@ defineExpose({ close })
     </template>
   </v-navigation-drawer>
 </template>
-
-<style scoped>
-.detail-drawer h2:focus {
-  outline: none;
-}
-</style>

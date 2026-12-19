@@ -44,6 +44,8 @@ const WIDTHS = [80, 65, 72, 55, 68]
 </template>
 
 <style scoped>
+/* CSS kept: v-skeleton-loader has no prop for a line's height. A field's
+   input is taller than a line of text. */
 .field :deep(.v-skeleton-loader__text) {
   height: 2.25rem;
 }

@@ -249,7 +249,9 @@ function onMain() {
 </template>
 
 <style scoped>
-/* A tint of the status colour, over the surface so the page does not show through. */
+/* CSS kept: Vuetify's tint (variant="tonal") colours the text too, and has no
+   fade. A tint of the status colour, over the surface so the page does not
+   show through. */
 .pending-menu {
   --tint: var(--v-theme-warning);
   transition: background-color 1s;
