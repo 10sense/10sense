@@ -1,8 +1,8 @@
 import { table, type MockCard, type MockTab } from '../types'
-import { dot, removal } from './helpers'
+import { removal } from './helpers'
 
 // Upstream's General, GPS and PPS pages are legacy PHP (services_ntpd*.php), so
-// these fields are written by hand.
+// these fields are written by hand. The Status and GPS status tabs are real
 
 const ports = ['none', 'cuau0', 'cuaU0']
 
@@ -52,121 +52,6 @@ const advanced = (key: string, label: string, value: boolean) => ({
 })
 
 export const networkTimeTabs: MockTab[] = [
-  {
-    id: 'status',
-    label: 'Status',
-    refresh: true,
-    // Hidden: type, when, poll, reach, delay, jitter.
-    table: table(
-      ['Server', 'Status', 'Ref ID', 'Stratum', 'Offset'],
-      [
-        '162.159.200.1',
-        'Active Peer',
-        '10.55.8.4',
-        '3',
-        '0.412',
-        'Unicast',
-        '41',
-        '64',
-        '377',
-        '8.914',
-        '0.201',
-      ],
-      [
-        '193.190.230.66',
-        'Candidate',
-        '.MRS.',
-        '1',
-        '-0.118',
-        'Unicast',
-        '12',
-        '64',
-        '377',
-        '11.302',
-        '0.355',
-      ],
-      [
-        '45.87.78.35',
-        'Outlier',
-        '193.79.237.14',
-        '2',
-        '4.903',
-        'Unicast',
-        '58',
-        '64',
-        '377',
-        '14.771',
-        '1.094',
-      ],
-      [
-        '0.opnsense.pool.ntp.org',
-        'Pool Placeholder',
-        '.POOL.',
-        '16',
-        '0.000',
-        'Pool',
-        '–',
-        '64',
-        '0',
-        '0.000',
-        '0.000',
-      ]
-    ),
-    rowStatus: dot(1, { 'Active Peer': 'success', Candidate: 'success', Outlier: 'warning' }),
-    drawerReadOnly: true,
-    drawer: ([
-      server = '',
-      status = '',
-      refid = '',
-      stratum = '',
-      offset = '',
-      type = '',
-      when = '',
-      poll = '',
-      reach = '',
-      delay = '',
-      jitter = '',
-    ]) => [
-      {
-        title: 'Peer',
-        info: [
-          ['Status', status],
-          ['Server', server],
-          ['Ref ID', refid],
-          ['Stratum', stratum],
-          ['Type', type],
-          ['When', when],
-          ['Poll', poll],
-          ['Reach', reach],
-          ['Delay', delay],
-          ['Offset', offset],
-          ['Jitter', jitter],
-        ],
-      },
-    ],
-  },
-  {
-    id: 'gps-status',
-    label: 'GPS status',
-    cards: [
-      {
-        title: 'GPS Information',
-        info: [
-          ['Latitude', '52.37403 (52° 22.44180N)'],
-          ['Longitude', '4.88969 (4° 53.38140E)'],
-          ['Altitude', '2.0 M'],
-          ['Satellites', 'in view 11, in use 8'],
-        ],
-        actions: ['View on Google Maps'],
-      },
-    ],
-    states: [
-      {
-        when: 'No GPS is connected',
-        notice: { text: 'No valid GPS fields available.', variant: 'secondary' },
-      },
-    ],
-  },
   {
     id: 'servers',
     label: 'Time servers',

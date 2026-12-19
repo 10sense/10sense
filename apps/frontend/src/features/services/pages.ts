@@ -180,6 +180,15 @@ export const servicePages = {
       { labelKey: 'services.monit.tabs.logs', to: servicesPaths.monitLogs },
     ],
   },
+  /** Status only: its settings are still a mock-up (features/mock/services/networkTime.ts). */
+  networkTime: {
+    titleKey: 'services.network_time.title',
+    viewsKey: 'services.network_time.views',
+    tabs: [
+      { labelKey: 'services.network_time.tabs.status', to: servicesPaths.networkTimeStatus },
+      { labelKey: 'services.network_time.tabs.gps_status', to: servicesPaths.networkTimeGpsStatus },
+    ],
+  },
 } satisfies Record<string, ServicePageDef>
 
 export type ServicePageId = keyof typeof servicePages

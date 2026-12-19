@@ -25,4 +25,18 @@ describe('ClipboardCopyButton', () => {
     expect(wrapper.find('.copied-badge').exists()).toBe(false)
     expect(wrapper.get('[role=status]').text()).toBe('')
   })
+
+  it('is a text button, named by its text, when it has a slot', async () => {
+    vi.mocked(copyText).mockResolvedValue({ copied: true, message: msg('app.clipboard.copied') })
+    const wrapper = mount(ClipboardCopyButton, {
+      props: { content: '52.37403, 4.88969' },
+      slots: { default: 'Copy location' },
+    })
+    const button = wrapper.get('button')
+    expect(button.text()).toContain('Copy location')
+    expect(button.attributes('aria-label')).toBeUndefined()
+    await button.trigger('click')
+    await flushPromises()
+    expect(copyText).toHaveBeenLastCalledWith('52.37403, 4.88969')
+  })
 })

@@ -6,7 +6,9 @@ const views: [string, MockView][] = servicesSection.groups
   .flatMap((group) => group.pages)
   .filter((page) => !page.implemented)
   .flatMap((page): [string, MockView][] =>
-    page.tabs ? page.tabs.map((tab) => [`${page.id}/${tab.id}`, tab]) : [[page.id, page]]
+    page.tabs
+      ? page.tabs.filter((tab) => !tab.implemented).map((tab) => [`${page.id}/${tab.id}`, tab])
+      : [[page.id, page]]
   )
 
 /** Their rows have nothing more to show. */
