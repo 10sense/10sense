@@ -19,11 +19,14 @@ export interface PagedSlice<Row> {
   load(query: PageQuery): Promise<void>
   /** Asks for the last page again. */
   reload(): Promise<void>
+  /** Back to before the first answer, e.g. for another list in its place; a load still running is dropped. */
+  clear(): void
 }
 
 /**
- * One page of a list the firewall pages and sorts itself, too long to load
- * whole (IDS alerts and installed rules). As `listSlice` otherwise.
+ * One page of a list the firewall pages, sorts and searches itself, too long
+ * to load whole (e.g. IDS alerts, the entries of a pf table). As `listSlice`
+ * otherwise.
  */
 export function pagedSlice<Row>(options: {
   loadFailed: Message
@@ -60,6 +63,14 @@ export function pagedSlice<Row>(options: {
       }
     },
     reload: () => state.load(last),
+    clear() {
+      latest++
+      state.rows = []
+      state.total = 0
+      answered.value = false
+      state.loading = false
+      state.error = null
+    },
   }) as unknown as PagedSlice<Row>
   return state
 }

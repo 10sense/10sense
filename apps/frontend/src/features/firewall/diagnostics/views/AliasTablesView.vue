@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
+import { watchDebounced } from '@vueuse/core'
 import { mdiPlus } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
@@ -19,8 +20,8 @@ import { entryCounters, useAliasTablesStore, type TableEntry } from '../stores/a
 
 /**
  * Upstream's Diagnostics › Aliases: the entries of one pf table (`?table=`),
- * live. The table's choice, the quick add and the lookup stay above the list,
- * as a table may be empty.
+ * live, paged, sorted and searched by the firewall. The table's choice, the
+ * quick add and the lookup stay above the list, as a table may be empty.
  */
 const store = useAliasTablesStore()
 const route = useRoute()
@@ -33,12 +34,21 @@ const selected = computed(() => {
   const name = route.query.table
   return typeof name === 'string' && name ? name : (store.tables.data?.[0] ?? null)
 })
+// The table asks for the page it shows (`update:options`): a table shown
+// anew is a new table (its `key`), on the first page; so is a new search.
+const page = ref(1)
 watch(
   selected,
   (name) => {
-    if (name !== null) void store.show(name)
+    page.value = 1
+    if (name !== null) store.show(name)
   },
   { immediate: true }
+)
+watchDebounced(
+  () => store.search,
+  () => (page.value === 1 ? void store.entries.reload() : (page.value = 1)),
+  { debounce: 400 }
 )
 
 function pick(name: string) {
@@ -54,13 +64,18 @@ const tableOptions = computed(() => {
 
 function refresh() {
   void store.tables.load()
-  if (selected.value !== null) void store.show(selected.value)
+  if (selected.value !== null) void store.entries.reload()
 }
 
-/** No table at all is empty too, once the firewall has said so. */
-const empty = computed(() =>
-  selected.value === null ? (store.tables.data ? true : null) : store.entries.empty
-)
+/**
+ * No table at all is empty too, once the firewall has said so. A search
+ * without matches keeps the table, and its search field.
+ */
+const empty = computed(() => {
+  if (selected.value === null) return store.tables.data ? true : null
+  const { empty } = store.entries
+  return store.search.trim() !== '' && empty !== null ? false : empty
+})
 
 const address = ref('')
 async function quickAdd() {
@@ -69,16 +84,12 @@ async function quickAdd() {
     address.value = ''
 }
 
-const search = ref('')
-const rows = computed(() => {
-  const needle = search.value.trim().toLowerCase()
-  return store.entries.rows.filter((row) => row.address.toLowerCase().includes(needle))
-})
-
 const columns = computed((): DataColumn<TableEntry>[] => [
   {
-    key: 'address',
+    // The firewall's field: the key a sort sends.
+    key: 'ip',
     title: t('firewall.diagnostics.aliases.columns.address'),
+    value: (row) => row.address,
     rowHeader: true,
     cellProps: { class: 'font-weight-regular text-mono text-break' },
   },
@@ -86,7 +97,6 @@ const columns = computed((): DataColumn<TableEntry>[] => [
     ({ key, shown }): DataColumn<TableEntry> => ({
       key,
       title: t(`firewall.aliases.columns.${key}`),
-      value: (row) => row.counters[key] ?? -1,
       hidden: !shown,
     })
   ),
@@ -190,15 +200,20 @@ const table = useColumns(columns)
       </template>
       <template #toolbar>
         <TableToolbar :table="table">
-          <SearchField v-model="search" />
+          <SearchField v-model="store.search" />
         </TableToolbar>
       </template>
       <DataTable
+        v-if="selected !== null"
+        :key="selected"
+        v-model:page="page"
         :headers="table.headers"
-        :items="rows"
+        :items="store.entries.rows"
         item-value="address"
+        :items-length="store.entries.total"
         :caption="$t('firewall.diagnostics.aliases.caption', { table: selected })"
         :loading="store.entries.loading"
+        @update:options="store.entries.load"
       >
         <template
           v-for="{ key } in entryCounters"

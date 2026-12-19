@@ -5,7 +5,11 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import AliasTablesView from '../AliasTablesView.vue'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', async (actual) => ({
+  ...(await actual<typeof import('@/lib/api')>()),
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+}))
 enableAutoUnmount(afterEach)
 
 const entries: Record<string, unknown[]> = {
@@ -15,14 +19,14 @@ const entries: Record<string, unknown[]> = {
 
 beforeEach(() => {
   document.body.innerHTML = ''
-  vi.mocked(getJson)
+  vi.mocked(getJson).mockReset().mockResolvedValue(Object.keys(entries))
+  vi.mocked(postJson)
     .mockReset()
-    .mockImplementation(async (path, params) =>
-      path === '/firewall/alias_util/aliases'
-        ? Object.keys(entries)
-        : { rows: entries[(params as { alias: string }).alias] ?? [] }
-    )
-  vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'done' })
+    .mockImplementation(async (path, _, params) => {
+      if (path !== '/firewall/alias_util/list/{alias}') return { status: 'done' }
+      const rows = entries[(params as { alias: string }).alias] ?? []
+      return { total: rows.length, rows }
+    })
 })
 
 async function mountView(path = '/firewall/diagnostics/aliases') {
@@ -39,12 +43,17 @@ async function mountView(path = '/firewall/diagnostics/aliases') {
   return { wrapper, router }
 }
 
-const listed = () => vi.mocked(getJson).mock.calls.map(([, params]) => params)
+/** The pages asked for: their table, and the search parameters. */
+const listed = () =>
+  vi
+    .mocked(postJson)
+    .mock.calls.filter(([path]) => path === '/firewall/alias_util/list/{alias}')
+    .map(([, body, params]) => ({ ...(params as { alias: string }), ...(body as object) }))
 
 describe('AliasTablesView', () => {
   it("lists the first table's entries in upstream's columns", async () => {
     const { wrapper } = await mountView()
-    expect(listed()).toContainEqual({ alias: 'bogons' })
+    expect(listed()).toEqual([{ alias: 'bogons', current: 1, rowCount: 25 }])
     expect(wrapper.get('caption').text()).toBe('Entries of bogons')
     expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
       'IP address',
@@ -60,8 +69,7 @@ describe('AliasTablesView', () => {
 
   it('shows the table of the URL; an empty one keeps its controls', async () => {
     const { wrapper } = await mountView('/firewall/diagnostics/aliases?table=sshlockout')
-    expect(listed()).toContainEqual({ alias: 'sshlockout' })
-    expect(listed()).not.toContainEqual({ alias: 'bogons' })
+    expect(listed().map(({ alias }) => alias)).toEqual(['sshlockout'])
     expect(wrapper.text()).toContain('sshlockout has no entries.')
     expect(wrapper.find('#firewall-alias-tables-table').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="Quick add address"]').exists()).toBe(true)
@@ -115,6 +123,21 @@ describe('AliasTablesView', () => {
     match!.click()
     await flushPromises()
     expect(router.currentRoute.value.query.table).toBe('sshlockout')
-    expect(listed()).toContainEqual({ alias: 'sshlockout' })
+    expect(listed().at(-1)).toEqual({ alias: 'sshlockout', current: 1, rowCount: 25 })
+  })
+
+  it('has the firewall search the entries, from the first page', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const { wrapper } = await mountView()
+    await wrapper.get('input[type="search"]').setValue('10.0')
+    await vi.advanceTimersByTimeAsync(500)
+    await flushPromises()
+    vi.useRealTimers()
+    expect(listed().at(-1)).toEqual({
+      alias: 'bogons',
+      current: 1,
+      rowCount: 25,
+      searchPhrase: '10.0',
+    })
   })
 })

@@ -8,10 +8,11 @@ export const AliasTablesSchema = z.array(z.string()).nullable()
 const counter = z.number().optional()
 
 /**
- * `list/{alias}`: one row per address. pf counts only for tables with
+ * `list/{alias}`: a page of the entries, one row per address; `total` counts all that match. pf counts only for tables with
  * counters, and list_table.py leaves out a direction without packets.
  */
 export const AliasTableEntriesSchema = z.looseObject({
+  total: z.number(),
   rows: z.array(
     z.looseObject({
       ip: z.string(),

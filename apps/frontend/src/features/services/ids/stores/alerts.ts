@@ -11,7 +11,7 @@ import {
   type AlertRecord,
 } from '@shared/zod/services/ids.dto'
 import { firewallTime } from '../time'
-import { pagedSlice, type PageQuery } from './paged'
+import { pagedSlice, type PageQuery } from '@/store/slices'
 
 export interface Alert {
   /** `<position>` in the current log, `<position>.<log number>` in a rotated one. */

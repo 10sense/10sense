@@ -4,7 +4,10 @@ import { bus } from '@/lib/bus'
 import { rendered } from '@/tests/messages'
 
 const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn() }))
-vi.mock('@/lib/api', () => api)
+vi.mock('@/lib/api', async (actual) => ({
+  ...(await actual<typeof import('@/lib/api')>()),
+  ...api,
+}))
 
 import { useAliasTablesStore } from '../aliasTables'
 
@@ -12,12 +15,15 @@ describe('alias tables store', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.resetAllMocks()
-    api.getJson.mockImplementation(async (path: string) =>
-      path === '/firewall/alias_util/aliases'
-        ? ['bogons', '__lan_network']
-        : { rows: [{ ip: '10.0.0.0/8', in_pass_p: 3, in_pass_b: 2048 }, { ip: '::1' }] }
+    api.getJson.mockResolvedValue(['bogons', '__lan_network'])
+    api.postJson.mockImplementation(async (path: string) =>
+      path === '/firewall/alias_util/list/{alias}'
+        ? {
+            total: 12000,
+            rows: [{ ip: '10.0.0.0/8', in_pass_p: 3, in_pass_b: 2048 }, { ip: '::1' }],
+          }
+        : { status: 'done' }
     )
-    api.postJson.mockResolvedValue({ status: 'done' })
   })
 
   it('lists the tables; none when configd does not answer', async () => {
@@ -29,12 +35,21 @@ describe('alias tables store', () => {
     expect(tables.data).toEqual([])
   })
 
-  it("shows a table's entries, a counter null where pf counts nothing", async () => {
+  it("asks the firewall for a page of a table's entries; a counter null where pf counts nothing", async () => {
     const store = useAliasTablesStore()
-    await store.show('bogons')
-    expect(api.getJson).toHaveBeenCalledWith('/firewall/alias_util/list/{alias}', {
-      alias: 'bogons',
+    store.show('bogons')
+    store.search = '10.0'
+    await store.entries.load({
+      page: 3,
+      itemsPerPage: 50,
+      sortBy: [{ key: 'in_pass_p', order: 'desc' }],
     })
+    expect(api.postJson).toHaveBeenCalledWith(
+      '/firewall/alias_util/list/{alias}',
+      { current: 3, rowCount: 50, sort: { in_pass_p: 'desc' }, searchPhrase: '10.0' },
+      { alias: 'bogons' }
+    )
+    expect(store.entries.total).toBe(12000)
     expect(store.entries.rows).toMatchObject([
       {
         address: '10.0.0.0/8',
@@ -45,30 +60,41 @@ describe('alias tables store', () => {
     ])
   })
 
+  it("drops a table's entries as soon as another table is shown", async () => {
+    const store = useAliasTablesStore()
+    store.show('bogons')
+    await store.entries.load({ page: 1, itemsPerPage: 25, sortBy: [] })
+    store.show('__lan_network')
+    expect(store.entries).toMatchObject({ rows: [], total: 0, empty: null })
+  })
+
   it('adds, removes and flushes, then reloads the entries', async () => {
     const store = useAliasTablesStore()
-    await store.show('bogons')
-    api.getJson.mockClear()
+    store.show('bogons')
+    await store.entries.load({ page: 2, itemsPerPage: 25, sortBy: [] })
+    const listed = () =>
+      api.postJson.mock.calls.filter(([path]) => path === '/firewall/alias_util/list/{alias}')
 
     expect(await store.add.run('bogons', '192.0.2.1')).toBe(true)
-    expect(api.postJson).toHaveBeenLastCalledWith(
+    expect(api.postJson).toHaveBeenCalledWith(
       '/firewall/alias_util/add/{alias}',
       { address: '192.0.2.1' },
       { alias: 'bogons' }
     )
     expect(await store.removal.run(store.entries.rows[0]!)).toBe(true)
-    expect(api.postJson).toHaveBeenLastCalledWith(
+    expect(api.postJson).toHaveBeenCalledWith(
       '/firewall/alias_util/delete/{alias}',
       { address: '10.0.0.0/8' },
       { alias: 'bogons' }
     )
     expect(await store.flush.run('bogons')).toBe(true)
-    expect(api.postJson).toHaveBeenLastCalledWith(
+    expect(api.postJson).toHaveBeenCalledWith(
       '/firewall/alias_util/flush/{alias}',
       {},
       { alias: 'bogons' }
     )
-    expect(api.getJson).toHaveBeenCalledTimes(3)
+    // The page shown, again after each.
+    expect(listed().map(([, body]) => (body as { current: number }).current)).toEqual([2, 2, 2, 2])
   })
 
   it('says why the firewall did not add an address', async () => {

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { getJson, postJson } from '@/lib/api'
-import { actionSlice, dataSlice, listSlice } from '@/store/slices'
+import { getJson, postJson, toSearchParams } from '@/lib/api'
+import { actionSlice, dataSlice, pagedSlice } from '@/store/slices'
 import { msg, text, type Message } from '@shared/i18n/message'
 import {
   AliasReferencesSchema,
@@ -17,6 +17,9 @@ import type { AliasCounter } from '../../aliases/models'
 // - Adding to or removing from a host or network alias also changes the
 //   alias's content in the config, at once: there is nothing to apply.
 // - Flush empties the pf table only; the next filter reload fills it again.
+// - A table can hold far more entries than a page shows (GeoIP, URL tables),
+//   and the firewall answers at most 9999 rows when not told how many: the
+//   firewall pages, sorts and searches the entries, as upstream's grid does.
 
 /** The counters of an entry, in upstream's order: it hides the blocked ones. */
 export const entryCounters = [
@@ -57,29 +60,43 @@ export const useAliasTablesStore = defineStore('firewall/aliasTables', () => {
 
   /** The table shown; the view takes it from the URL. */
   const table = ref<string | null>(null)
+  /** Words that each entry shown must contain, as the firewall searches. */
+  const search = ref('')
 
-  const entries = listSlice<TableEntry>({
+  /** The page of the table's entries that the table asks for (`DataTable`'s `update:options`). */
+  const entries = pagedSlice<TableEntry>({
     loadFailed: msg('firewall.diagnostics.aliases.errors.load'),
-    async fetch() {
+    async fetch(query) {
       const name = table.value
-      if (name === null) return []
-      const { rows } = AliasTableEntriesSchema.parse(
-        await getJson('/firewall/alias_util/list/{alias}', { alias: name })
+      if (name === null) return { rows: [], total: 0 }
+      const { rows, total } = AliasTableEntriesSchema.parse(
+        await postJson(
+          '/firewall/alias_util/list/{alias}',
+          toSearchParams({ ...query, search: search.value }),
+          { alias: name }
+        )
       )
-      return rows.map((row) => ({
-        address: row.ip,
-        table: name,
-        counters: Object.fromEntries(
-          entryCounters.map(({ key }) => [key, row[key] ?? null])
-        ) as TableEntry['counters'],
-      }))
+      return {
+        total,
+        rows: rows.map((row) => ({
+          address: row.ip,
+          table: name,
+          counters: Object.fromEntries(
+            entryCounters.map(({ key }) => [key, row[key] ?? null])
+          ) as TableEntry['counters'],
+        })),
+      }
     },
   })
 
-  /** Shows a table: its entries load. */
+  /**
+   * Shows another table: the entries of the last one go at once. Its table
+   * then asks for the first page.
+   */
   function show(name: string) {
+    if (name === table.value) return
+    entries.clear()
     table.value = name
-    return entries.load()
   }
 
   const add = actionSlice<[table: string, address: string]>({
@@ -92,7 +109,7 @@ export const useAliasTablesStore = defineStore('firewall/aliasTables', () => {
           address
         )
       } finally {
-        await entries.load()
+        await entries.reload()
       }
     },
   })
@@ -110,7 +127,7 @@ export const useAliasTablesStore = defineStore('firewall/aliasTables', () => {
           postJson('/firewall/alias_util/delete/{alias}', { address }, { alias: table })
         )
       } finally {
-        await entries.load()
+        await entries.reload()
       }
     },
   })
@@ -122,7 +139,7 @@ export const useAliasTablesStore = defineStore('firewall/aliasTables', () => {
       try {
         return await changed(postJson('/firewall/alias_util/flush/{alias}', {}, { alias: table }))
       } finally {
-        await entries.load()
+        await entries.reload()
       }
     },
   })
@@ -141,5 +158,5 @@ export const useAliasTablesStore = defineStore('firewall/aliasTables', () => {
     },
   })
 
-  return { tables, table, entries, show, add, removal, flush, matches, references }
+  return { tables, table, search, entries, show, add, removal, flush, matches, references }
 })
