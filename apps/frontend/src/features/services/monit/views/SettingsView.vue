@@ -45,7 +45,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
     :error="form.loadError"
     :retry="form.load"
   >
-    <div class="form-width">
+    <v-form-column>
       <div class="d-flex justify-end">
         <CheckField
           id="monit-settings-advanced"
@@ -87,12 +87,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
           </template>
         </template>
       </SettingsForm>
-    </div>
+    </v-form-column>
   </ServicePage>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>

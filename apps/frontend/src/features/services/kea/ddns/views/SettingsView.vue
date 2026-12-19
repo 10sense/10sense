@@ -51,7 +51,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
     :error="form.loadError"
     :retry="form.load"
   >
-    <div class="form-width">
+    <v-form-column>
       <div class="d-flex justify-end">
         <CheckField
           id="kea-ddns-settings-advanced"
@@ -92,12 +92,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
           </template>
         </template>
       </SettingsForm>
-    </div>
+    </v-form-column>
   </ServicePage>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>

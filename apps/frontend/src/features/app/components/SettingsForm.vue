@@ -107,137 +107,129 @@ function applyAgain() {
 </script>
 
 <template>
-  <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
-  <v-form
-    class="settings-form"
-    :class="{ 'settings-form-wide': wide }"
-    :readonly="isBlocked"
-    @submit.prevent="submit"
-  >
-    <span
-      class="d-sr-only"
-      role="status"
-      >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
+  <v-form-column :max-width="wide ? 'none' : undefined">
+    <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
+    <v-form
+      :readonly="isBlocked"
+      @submit.prevent="submit"
     >
-    <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
-    <AsyncStateFeedback
-      :loading="form.loading"
-      :has-data="values !== null"
-      :busy="form.saving"
-    >
-      <template #placeholder>
-        <PlaceholderCard
-          v-if="skeleton"
-          fields
-        />
-        <div
-          v-else
-          class="settings-form-empty"
-        />
-      </template>
-      <slot
-        v-if="values"
-        :form="values"
-        :options="form.options as Options"
-        :errors="errors"
-        :required="required"
-        :valid="valid"
-      />
-    </AsyncStateFeedback>
-
-    <div ref="footer">
-      <v-alert
-        v-if="hasErrors"
-        color="error"
-        class="mb-3"
+      <span
+        class="d-sr-only"
+        role="status"
+        >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
       >
-        <p
-          v-if="saveError"
-          class="mb-0"
-        >
-          {{ render(saveError) }}
-        </p>
-        <p
-          v-else-if="hasErrors"
-          class="mb-0"
-        >
-          {{ $t('app.detail_form.rejected') }}
-        </p>
-        <ul
-          v-if="fieldErrors.length > 0"
-          class="mt-2 mb-0 ps-3"
-        >
-          <li
-            v-for="{ id, field, message } in fieldErrors"
-            :key="field"
-          >
-            <a
-              class="font-weight-bold"
-              :href="`#${id}`"
-              @click.prevent="focusField(id)"
-              >{{ fieldLabel(field) }}</a
-            >
-            <div>{{ message }}</div>
-          </li>
-        </ul>
-      </v-alert>
-
-      <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
-       the upstream code? if not, remove
-       
-       -->
-      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
-      <v-alert
-        v-if="form.pending"
-        color="warning"
-        role="note"
-        class="mb-3"
+      <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
+      <AsyncStateFeedback
+        :loading="form.loading"
+        :has-data="values !== null"
+        :busy="form.saving"
       >
-        <p class="font-weight-semibold mb-1">
-          {{
-            wasRejected
-              ? $t('settings.common.not_applied.earlier')
-              : $t('settings.common.not_applied.text')
-          }}
-        </p>
-        <p
-          v-if="form.applyError"
-          class="mb-2"
-        >
-          {{ render(form.applyError) }}
-        </p>
-        <v-btn
-          color="primary"
-          variant="flat"
-          size="small"
-          :loading="form.applying && !form.saving"
-          :disabled="(form.applying && !form.saving) || form.saving"
-          @click="applyAgain"
-        >
-          {{ $t('settings.common.not_applied.apply') }}
-        </v-btn>
-      </v-alert>
-
-      <div class="d-flex justify-end mb-3">
-        <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
-          <SaveButton
-            ref="saveButton"
-            v-bind="save"
-            :label="submitLabel"
-            :disabled="!values || invalid || checks.pending.value"
+        <template #placeholder>
+          <PlaceholderCard
+            v-if="skeleton"
+            fields
           />
-        </DisabledHint>
-      </div>
-    </div>
-  </v-form>
-</template>
+          <!-- Room for the fields during the first load, without a placeholder card. -->
+          <v-sheet
+            v-else
+            min-height="6rem"
+            color="transparent"
+          />
+        </template>
+        <slot
+          v-if="values"
+          :form="values"
+          :options="form.options as Options"
+          :errors="errors"
+          :required="required"
+          :valid="valid"
+        />
+      </AsyncStateFeedback>
 
-<style scoped>
-.settings-form:not(.settings-form-wide) {
-  max-width: 40rem;
-}
-/* Room for the fields during the first load, without a placeholder card. */
-.settings-form-empty {
-  min-height: 6rem;
-}
-</style>
+      <div ref="footer">
+        <v-alert
+          v-if="hasErrors"
+          color="error"
+          class="mb-3"
+        >
+          <p
+            v-if="saveError"
+            class="mb-0"
+          >
+            {{ render(saveError) }}
+          </p>
+          <p
+            v-else-if="hasErrors"
+            class="mb-0"
+          >
+            {{ $t('app.detail_form.rejected') }}
+          </p>
+          <ul
+            v-if="fieldErrors.length > 0"
+            class="mt-2 mb-0 ps-3"
+          >
+            <li
+              v-for="{ id, field, message } in fieldErrors"
+              :key="field"
+            >
+              <a
+                class="font-weight-bold"
+                :href="`#${id}`"
+                @click.prevent="focusField(id)"
+                >{{ fieldLabel(field) }}</a
+              >
+              <div>{{ message }}</div>
+            </li>
+          </ul>
+        </v-alert>
+
+        <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
+         the upstream code? if not, remove
+         
+         -->
+        <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
+        <v-alert
+          v-if="form.pending"
+          color="warning"
+          role="note"
+          class="mb-3"
+        >
+          <p class="font-weight-semibold mb-1">
+            {{
+              wasRejected
+                ? $t('settings.common.not_applied.earlier')
+                : $t('settings.common.not_applied.text')
+            }}
+          </p>
+          <p
+            v-if="form.applyError"
+            class="mb-2"
+          >
+            {{ render(form.applyError) }}
+          </p>
+          <v-btn
+            color="primary"
+            variant="flat"
+            size="small"
+            :loading="form.applying && !form.saving"
+            :disabled="(form.applying && !form.saving) || form.saving"
+            @click="applyAgain"
+          >
+            {{ $t('settings.common.not_applied.apply') }}
+          </v-btn>
+        </v-alert>
+
+        <div class="d-flex justify-end mb-3">
+          <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
+            <SaveButton
+              ref="saveButton"
+              v-bind="save"
+              :label="submitLabel"
+              :disabled="!values || invalid || checks.pending.value"
+            />
+          </DisabledHint>
+        </div>
+      </div>
+    </v-form>
+  </v-form-column>
+</template>

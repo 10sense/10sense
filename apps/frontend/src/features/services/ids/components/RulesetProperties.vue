@@ -39,8 +39,8 @@ const changed = computed(() =>
     <p class="text-body-small text-medium-emphasis">
       {{ $t('services.intrusion_detection.rulesets.properties.description') }}
     </p>
-    <form
-      class="form-width"
+    <v-form-column
+      tag="form"
       novalidate
       @submit.prevent="store.saveProperties.run({ ...values })"
     >
@@ -64,12 +64,6 @@ const changed = computed(() =>
         />
         {{ $t('common.save') }}
       </v-btn>
-    </form>
+    </v-form-column>
   </section>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>
