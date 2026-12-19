@@ -48,7 +48,7 @@ function onEscape(event: KeyboardEvent) {
     <template #activator="{ props: activator }">
       <v-btn
         v-bind="{ ...activator, ...$attrs }"
-        :icon="mdiInformationOutline"
+        icon
         size="x-small"
         variant="text"
         color="primary"
@@ -56,7 +56,13 @@ function onEscape(event: KeyboardEvent) {
         :aria-label="$t('app.help.label', { label })"
         :aria-expanded="open"
         @keydown.esc="onEscape"
-      />
+      >
+        <!-- The label's size, in a smaller button than the icon's own. -->
+        <v-icon
+          :icon="mdiInformationOutline"
+          size="18"
+        />
+      </v-btn>
     </template>
     <!-- Help text may list one option per line. -->
     <span class="text-pre-wrap">{{ text }}</span>

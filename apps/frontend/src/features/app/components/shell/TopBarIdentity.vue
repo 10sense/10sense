@@ -22,7 +22,7 @@ const colour = computed(
       class="status-dot"
       :icon="mdiCircle"
       :color="colour"
-      size="x-small"
+      size="10"
       aria-hidden="true"
     />
     <span class="text-body-small">{{ hostname }}</span>
