@@ -95,6 +95,18 @@ describe('OneToOneView', () => {
     )
   })
 
+  it('searches every listed field, skipping the ones that are not text', async () => {
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: [
+        row('r-1', { sequence: '1', description: 'Web', note: null, hits: 3, tags: ['a'] }),
+        row('r-2', { sequence: '2', description: 'Mail', destination_net: 'lan' }),
+      ],
+    })
+    const { wrapper } = await mountView()
+    await wrapper.get('input[type="search"]').setValue('LAN')
+    expect(ruleRows(wrapper).map((tr) => tr.get('[role="rowheader"]').text())).toEqual(['Mail'])
+  })
+
   it('groups runs of rules by category when asked', async () => {
     const { wrapper } = await mountView()
     await wrapper.get('#firewall-one-to-one-group-by-category').setValue(true)
