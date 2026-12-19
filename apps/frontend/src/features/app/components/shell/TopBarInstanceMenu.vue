@@ -2,8 +2,8 @@
 import { onMounted } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useInstanceStore } from '@/store/instanceStore'
-import { instanceRowStatus } from './instanceStatus'
-import StatusDot from './table/StatusDot.vue'
+import { instanceRowStatus } from '../instanceStatus'
+import StatusDot from '../table/StatusDot.vue'
 import { mdiCheck, mdiChevronDown } from '@mdi/js'
 
 /** Multi-admin: names the connected firewall and switches to another. */

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
-import { useConnectionStore } from '../stores/connectionStore'
+import { useConnectionStore } from '../../stores/connectionStore'
 
 /** Names the firewall (in plugin mode, the one in the address bar) and says whether it answers. */
 const connection = useConnectionStore()

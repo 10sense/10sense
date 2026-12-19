@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import RecordForm from '../record/RecordForm.vue'
-import type { RecordFormFrame } from '../record/recordForm'
+import RecordForm from '../RecordForm.vue'
+import type { RecordFormFrame } from '../recordForm'
 
 enableAutoUnmount(afterEach)
 

@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { recheck } from '@/lib/api'
 import { bus } from '@/lib/bus'
-import { useConnectionStore } from '../../stores/connectionStore'
+import { useConnectionStore } from '../../../stores/connectionStore'
 import ConnectionLostOverlay from '../ConnectionLostOverlay.vue'
 
 vi.mock('@/lib/api', () => ({ recheck: vi.fn() }))

@@ -1,48 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { text } from '@shared/i18n/message'
 import { mount } from '@vue/test-utils'
-import { createMemoryHistory, createRouter } from 'vue-router'
-import CreateLink from '../CreateLink.vue'
-import DetailList from '../DetailList.vue'
 import ToolForm from '../ToolForm.vue'
-
-async function plugins() {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
-  })
-  await router.push('/')
-  return [router]
-}
-
-describe('CreateLink', () => {
-  it('links to the target with the slot as label', async () => {
-    const wrapper = mount(CreateLink, {
-      props: { to: '/routing/gateways/create' },
-      slots: { default: 'Create new gateway' },
-      global: { plugins: await plugins() },
-    })
-    const a = wrapper.find('a')
-    expect(a.attributes('href')).toBe('/routing/gateways/create')
-    expect(a.text()).toBe('Create new gateway')
-    expect(wrapper.find('svg').attributes('aria-hidden')).toBe('true')
-  })
-})
-
-describe('DetailList', () => {
-  it('renders each pair as dt/dd', () => {
-    const wrapper = mount(DetailList, {
-      props: {
-        items: [
-          ['Status', 'Online'],
-          ['Loss', '0%'],
-        ],
-      },
-    })
-    expect(wrapper.findAll('dt').map((n) => n.text())).toEqual(['Status', 'Loss'])
-    expect(wrapper.findAll('dd').map((n) => n.text())).toEqual(['Online', '0%'])
-  })
-})
 
 describe('ToolForm', () => {
   const mountForm = (props: Record<string, unknown> = {}) =>

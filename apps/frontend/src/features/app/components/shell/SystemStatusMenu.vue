@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useSystemStatusStore } from '../stores/systemStatusStore'
-import { STATUS_LEVELS } from '../systemStatusLevels'
+import { useSystemStatusStore } from '../../stores/systemStatusStore'
+import { STATUS_LEVELS } from '../../systemStatusLevels'
 import SystemStatusList from './SystemStatusList.vue'
 import { mdiClipboardList } from '@mdi/js'
 

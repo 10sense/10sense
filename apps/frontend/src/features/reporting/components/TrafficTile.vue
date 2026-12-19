@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LiveSparkline from '@/features/app/components/charts/LiveSparkline.vue'
-import type { LiveSeries } from '@/features/app/components/charts/chart'
+import LiveSparkline from './LiveSparkline.vue'
+import type { LiveSeries } from './chart'
 import { formatBitrate, formatBytes } from '@/lib/format'
 
 /** The traffic in one direction: the rate now, its course, and what it adds up to. */

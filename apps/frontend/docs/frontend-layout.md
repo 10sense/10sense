@@ -68,9 +68,23 @@ feature are relative.
   under the feature. Split a flat feature into submodules when it grows a
   second domain. `reporting` already holds four (health, insight, netflow,
   unbound), which makes it the next candidate.
-- **`features/app`** is the shared kernel for the whole app. It groups
-  `components/` by concern (`form/`, `table/`, `panel/`, ...), which rule 4
-  does not allow for features.
+- **`features/app`** is the shared kernel for the whole app. Rule 2 applies
+  to it as well: code in `app` is used by two or more features, or by `app`
+  itself (the shell). Code that only one feature uses moves into that
+  feature. `app/components/` is grouped by concern, which rule 4 does not
+  allow for features:
+  - `shell/`: the frame around every page (top bar, rail, section drawer,
+    system status, connection overlay). Only `app/views/AppShellLayout.vue`
+    and other shell components use these.
+  - `form/`, `table/`, `record/`, `filter/`, `panel/`, `log/` and
+    `interfaces/`: building blocks for feature pages, grouped by what they
+    build.
+  - The top level holds the building blocks that fit no group.
+
+  A composable that belongs to one concern may sit in that concern's folder,
+  for example `table/useColumns.ts` or `form/useFieldState.ts`. General
+  composables go in `app/composables/`.
+
 - **`features/mock`** holds development-only mock pages and does not follow
   the layout.
 
@@ -91,6 +105,5 @@ Imports that break rule 3. Each one should move the shared code to
 
 - `reporting/composables/usePolling`: used by `services/monit` and `services/ntpd`.
 - `power/stores/instancePoller` and `power/components/BootStatusIndicator.vue`: used by `settings/backup` and `settings/updates`.
-- `login/stores/authStore`: used by `app/components/AppTopBar.vue`.
 - `routing/gatewayStatus`: used by `dashboard`.
 - `reporting/stores/insight`: used by `interfaces/hostwatch`.

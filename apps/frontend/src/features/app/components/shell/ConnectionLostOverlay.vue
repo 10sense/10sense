@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useTimeoutFn } from '@vueuse/core'
 import { mdiLanConnect, mdiLanDisconnect } from '@mdi/js'
 import type { OutageCause } from '@/lib/bus'
-import { useConnectionStore } from '../stores/connectionStore'
+import { useConnectionStore } from '../../stores/connectionStore'
 
 /**
  * Covers the whole app while the firewall's API does not answer (see

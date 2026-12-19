@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useSystemStatusStore } from '../stores/systemStatusStore'
+import { useSystemStatusStore } from '../../stores/systemStatusStore'
 
 /** A status message that upstream shows above the page instead of in the list. */
 const store = useSystemStatusStore()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { selectionKey } from './context'
+import { selectionKey } from './selection'
 
 /**
  * One item's checkbox in the enclosing `SelectableList`. It has no visible

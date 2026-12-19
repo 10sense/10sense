@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AdvancedSwitch from './record/AdvancedSwitch.vue'
+import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 
 /**
  * The Advanced switch of a settings form, in the row of the first card's

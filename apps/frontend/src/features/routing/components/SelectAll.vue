@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { inject } from 'vue'
-import { selectionKey } from './context'
+import { selectionKey } from './selection'
 
 /** Selects, or clears, every visible item of the enclosing `SelectableList`. */
 defineProps<{

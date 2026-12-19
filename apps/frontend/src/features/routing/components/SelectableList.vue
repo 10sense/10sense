@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { provide } from 'vue'
-import { selectionKey, type Selection } from './context'
+import { selectionKey, type Selection } from './selection'
 
 /**
  * Selection over a list the caller renders: a table, a `<ul>`, anything. It

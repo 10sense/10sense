@@ -3,7 +3,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { actionSlice } from '@/store/slices'
-import RecordRemoval from '../record/RecordRemoval.vue'
+import RecordRemoval from '../RecordRemoval.vue'
 
 enableAutoUnmount(afterEach)
 

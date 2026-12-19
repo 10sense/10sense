@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDefaults } from 'vuetify'
-import { sectionForPath, sectionKey, sections } from '../sections'
+import { sectionForPath, sectionKey, sections } from '../../sections'
 import AppLogo from './AppLogo.vue'
 
 /**

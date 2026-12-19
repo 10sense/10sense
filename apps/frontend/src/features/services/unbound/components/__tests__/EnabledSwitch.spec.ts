@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
-import EnabledSwitch from '../record/EnabledSwitch.vue'
+import EnabledSwitch from '../EnabledSwitch.vue'
 
 enableAutoUnmount(afterEach)
 

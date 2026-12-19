@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import EmptyState from '@/features/app/components/table/EmptyState.vue'
+import EmptyState from '../../components/EmptyState.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'

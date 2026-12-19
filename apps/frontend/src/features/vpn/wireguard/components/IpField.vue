@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import HelpTip from './HelpTip.vue'
+import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import { anyNetworks, parseIp } from './ipToken'
 
 /**

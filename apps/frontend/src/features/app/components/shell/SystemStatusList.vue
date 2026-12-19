@@ -2,10 +2,10 @@
 import { useDefaults } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 import { useMessage } from '@/lib/useMessage'
-import { useSystemStatusStore } from '../stores/systemStatusStore'
-import { STATUS_LEVELS } from '../systemStatusLevels'
-import { appPageFor } from '../systemStatusPaths'
-import RelativeTime from './RelativeTime.vue'
+import { useSystemStatusStore } from '../../stores/systemStatusStore'
+import { STATUS_LEVELS } from '../../systemStatusLevels'
+import { appPageFor } from '../../systemStatusPaths'
+import RelativeTime from '../RelativeTime.vue'
 
 // Its list is tinted by level (plugins/vuetify.ts). It is its own component
 // because v-menu drops the defaults of the components around it.

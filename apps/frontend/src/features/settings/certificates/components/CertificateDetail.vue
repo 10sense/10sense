@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DownloadButton from '@/features/app/components/DownloadButton.vue'
+import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'

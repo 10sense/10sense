@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
-import EnabledSwitch from '@/features/app/components/record/EnabledSwitch.vue'
+import EnabledSwitch from './EnabledSwitch.vue'
 
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'

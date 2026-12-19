@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
-import TimeChart from '@/features/app/components/charts/TimeChart.vue'
+import TimeChart from '../components/TimeChart.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'

@@ -2,7 +2,7 @@
 import { watch } from 'vue'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
-import { useFieldState } from '../form/useFieldState'
+import { useFieldState } from '@/features/app/components/form/useFieldState'
 
 /**
  * A record's Enabled switch, beside its heading. It has no room for a message

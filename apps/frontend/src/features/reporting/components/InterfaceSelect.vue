@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
-import InterfaceBadge from './InterfaceBadge.vue'
+import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 
 /**
  * Chooses one network interface, shown as a badge in the colour that
