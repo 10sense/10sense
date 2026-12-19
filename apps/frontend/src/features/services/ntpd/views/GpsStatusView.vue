@@ -88,7 +88,7 @@ const opened = computed({
               :title="label"
             />
           </template>
-          <v-list-item class="text-high-emphasis mx-0 p-0">{{ value }}</v-list-item>
+          <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
         </v-list-group>
         <v-list-item
           v-if="facts.length === 0"
@@ -99,9 +99,11 @@ const opened = computed({
       <template v-if="info.map">
         <v-divider />
         <v-card-actions>
+          <v-spacer />
           <v-btn
             :href="info.map"
             target="_blank"
+            variant="flat"
             rel="noopener noreferrer"
             :text="$t('services.network_time.gps_status.map')"
           />
