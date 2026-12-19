@@ -10836,9 +10836,9 @@
           "certificate": "Certificate",
           "users": "Linked user"
         },
-        "description": "Certificates signed by the server’s CA. A certificate is linked to a user whose name is its common name.",
+        "description": "Certificates signed by the server’s CA. A user is shown when their user name matches the certificate’s common name.",
         "no_match": "No certificate matches.",
-        "none": "No certificate (exclude it from the export)",
+        "none": "No certificate (user name and password only)",
         "search": "Search certificates and users",
         "title": "Accounts and certificates"
       },
@@ -10857,19 +10857,19 @@
           "label": "Disable password save"
         },
         "cryptoapi": {
-          "help": "Load the certificate and private key from the Windows Certificate System Store (Windows/OpenSSL only).",
+          "help": "Load the certificate and private key from the Windows Certificate System Store (Windows clients only).",
           "label": "Windows Certificate System Store"
         },
         "hostname": {
-          "help": "Addresses or host names the client connects to. With several, the client tries them in order.",
-          "label": "Hostname"
+          "help": "Host names or IP addresses the client connects to. With several, the client tries them in order.",
+          "label": "Server addresses"
         },
         "local_port": {
-          "help": "Port on which OpenVPN listens.",
+          "help": "The server port the client connects to. Usually the instance’s port.",
           "label": "Port"
         },
         "p12_password": {
-          "help": "Protects the PKCS #12 file contents. It is not saved.",
+          "help": "Encrypts the PKCS #12 file. Not saved on the firewall.",
           "label": "PKCS #12 password"
         },
         "p12_password_confirm": {
@@ -10886,7 +10886,7 @@
         },
         "server": {
           "help": "Select an OpenVPN server to export profiles for.",
-          "label": "Remote access server"
+          "label": "Server"
         },
         "static_challenge": {
           "help": "Ask the user for their one-time password token separately, instead of as part of the password.",
@@ -10904,7 +10904,7 @@
       "invalid": "Correct the export settings to download.",
       "sections": {
         "settings": "Export settings",
-        "settings_description": "Saved for the server when you download, except the PKCS #12 password."
+        "settings_description": "Saved for the server when you download, except the PKCS #12 password. Options the export type does not support are hidden."
       }
     },
     "openvpn_instance": {

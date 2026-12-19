@@ -85,7 +85,7 @@ describe('OpenVPN ClientExportView', () => {
     const wrapper = await mountView()
     expect(getJson).toHaveBeenCalledWith('/openvpn/export/accounts/{vpnid}', { vpnid: 'rw' })
     const rows = wrapper.findAll('tbody tr').map((row) => row.text())
-    expect(rows[0]).toContain('No certificate (exclude it from the export)')
+    expect(rows[0]).toContain('No certificate (user name and password only)')
     expect(rows[1]).toContain('grace.staff')
     expect(downloads(wrapper)).toHaveLength(3)
   })
