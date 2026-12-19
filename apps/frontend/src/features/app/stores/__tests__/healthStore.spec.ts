@@ -1,0 +1,223 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { AxiosError, AxiosHeaders } from 'axios'
+import { getJson } from '@/lib/api'
+import { bus } from '@/lib/bus'
+import { useHealthStore } from '../healthStore'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
+
+const TIME = '/diagnostics/system/system_time'
+const STATUS = '/core/system/status'
+const time = { uptime: '00:01:00', loadavg: '0.1', datetime: 'now', config: 'then' }
+const status = (booting = false) => ({
+  metadata: { system: { status: 'OK', message: '', title: 'System' } },
+  ...(booting && {
+    subsystems: {
+      systembooting: {
+        title: 'System Booting',
+        message: 'The system is currently booting.',
+        status: 'WARNING',
+        persistent: true,
+        isBanner: true,
+      },
+    },
+  }),
+})
+
+const answered = (code: number) =>
+  new AxiosError(String(code), undefined, undefined, undefined, {
+    status: code,
+    statusText: '',
+    headers: {},
+    data: {},
+    config: { headers: new AxiosHeaders() },
+  })
+const noAnswer = () => new AxiosError('Network Error', AxiosError.ERR_NETWORK)
+
+/** The firewall: whether it answers, and whether it boots. */
+let firewall: { up: boolean | AxiosError; booting: boolean }
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: 1_000_000 })
+  setActivePinia(createPinia())
+  bus.all.clear()
+  firewall = { up: true, booting: false }
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) => {
+      if (firewall.up !== true) throw firewall.up === false ? noAnswer() : firewall.up
+      if (path === TIME) return time
+      if (path === STATUS) return status(firewall.booting)
+      throw new Error(`unexpected ${path}`)
+    })
+})
+afterEach(() => vi.useRealTimers())
+
+const calls = (path: string) => vi.mocked(getJson).mock.calls.filter(([p]) => p === path)
+
+describe('health store', () => {
+  it('knows nothing before the first poll', () => {
+    const health = useHealthStore()
+    expect(health.isReachable).toBeNull()
+    expect(health.lastHttpStatus).toBeNull()
+    expect(health.lastSystemTime).toBeNull()
+    expect(health.isSystemBooted).toBeNull()
+  })
+
+  it('asks for the time without waiting through an outage, and whether it booted once', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    expect(getJson).toHaveBeenCalledWith(TIME, undefined, undefined, {
+      timeout: 10_000,
+      retry: false,
+    })
+    expect(health.isReachable).toBe(true)
+    expect(health.lastHttpStatus).toBe(200)
+    expect(health.lastSystemTime).toEqual(time)
+    expect(health.isSystemBooted).toBe(true)
+
+    await health.poll()
+    expect(calls(STATUS)).toHaveLength(1)
+  })
+
+  it.each([
+    ['no answer', noAnswer(), false, null],
+    ['a gateway error', answered(502), false, 502],
+    ['a timeout', new AxiosError('timeout', AxiosError.ECONNABORTED), false, null],
+    ['a lost session', answered(401), true, 401],
+    ['a missing privilege', answered(403), true, 403],
+  ])('takes %s for reachable: %s', async (_, error, reachable, code) => {
+    firewall.up = error
+    const health = useHealthStore()
+    await health.poll()
+    expect(health.isReachable).toBe(reachable)
+    expect(health.lastHttpStatus).toBe(code)
+  })
+
+  it('checks again whether it booted after it was unreachable, and while it boots', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    firewall.up = false
+    await health.poll()
+    expect(health.isReachable).toBe(false)
+    Object.assign(firewall, { up: true, booting: true })
+    await health.poll()
+    expect(health.isSystemBooted).toBe(false)
+    await health.poll()
+    expect(calls(STATUS)).toHaveLength(3)
+    firewall.booting = false
+    await health.poll()
+    expect(health.isSystemBooted).toBe(true)
+    await health.poll()
+    expect(calls(STATUS)).toHaveLength(4)
+  })
+
+  it('does not overlap polls', async () => {
+    const health = useHealthStore()
+    await Promise.all([health.poll(), health.poll()])
+    expect(calls(TIME)).toHaveLength(1)
+  })
+
+  it('polls on its own once an outage is over', async () => {
+    useHealthStore()
+    bus.emit('api:restored')
+    await vi.waitFor(() => expect(calls(TIME)).toHaveLength(1))
+  })
+})
+
+describe('health store: reboot', () => {
+  function listen() {
+    const up = vi.fn()
+    const changed = vi.fn()
+    bus.on('instance:up', up)
+    bus.on('system:changed', changed)
+    return { up, changed }
+  }
+
+  it('is back once it went down, answers and has booted', async () => {
+    const health = useHealthStore()
+    const { up, changed } = listen()
+    await health.poll()
+    bus.emit('instance:reboot')
+    expect(health.rebootPending).toBe(true)
+
+    // It keeps answering for a moment after it accepted.
+    await health.poll()
+    expect(getJson).toHaveBeenLastCalledWith(TIME, undefined, undefined, {
+      timeout: 2500,
+      retry: false,
+    })
+    firewall.up = false
+    await health.poll()
+    Object.assign(firewall, { up: true, booting: true })
+    await health.poll()
+    expect(up).not.toHaveBeenCalled()
+
+    firewall.booting = false
+    await health.poll()
+    expect(up).toHaveBeenCalledOnce()
+    expect(changed).toHaveBeenCalledOnce()
+    expect(health.rebootPending).toBe(false)
+
+    await health.poll()
+    expect(up).toHaveBeenCalledOnce()
+  })
+
+  it('takes the booting banner alone for the reboot having happened', async () => {
+    const health = useHealthStore()
+    const { up } = listen()
+    bus.emit('instance:reboot')
+    firewall.booting = true
+    await health.poll()
+    firewall.booting = false
+    await health.poll()
+    expect(up).toHaveBeenCalledOnce()
+  })
+
+  it('takes a firewall never seen down for back after 45 seconds, as upstream', async () => {
+    const health = useHealthStore()
+    const { up } = listen()
+    await health.poll()
+    bus.emit('instance:reboot')
+    vi.advanceTimersByTime(44_999)
+    await health.poll()
+    expect(up).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    await health.poll()
+    expect(up).toHaveBeenCalledOnce()
+  })
+
+  it('waits until the status can be read again, e.g. after logging in again', async () => {
+    const health = useHealthStore()
+    const { up } = listen()
+    bus.emit('instance:reboot')
+    firewall.up = false
+    await health.poll()
+    firewall.up = answered(401)
+    await health.poll()
+    expect(health.isReachable).toBe(true)
+    expect(health.isSystemBooted).toBeNull()
+    await health.poll()
+    expect(up).not.toHaveBeenCalled()
+
+    firewall.up = true
+    await health.poll()
+    expect(up).toHaveBeenCalledOnce()
+  })
+
+  it('sends nothing for a reboot that nobody announced', async () => {
+    const health = useHealthStore()
+    const { up } = listen()
+    await health.poll()
+    firewall.up = false
+    await health.poll()
+    Object.assign(firewall, { up: true, booting: true })
+    await health.poll()
+    expect(health.isSystemBooted).toBe(false)
+    firewall.booting = false
+    await health.poll()
+    expect(health.isSystemBooted).toBe(true)
+    expect(up).not.toHaveBeenCalled()
+  })
+})

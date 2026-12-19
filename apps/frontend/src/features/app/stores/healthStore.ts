@@ -1,0 +1,128 @@
+import { computed, ref, shallowRef } from 'vue'
+import { defineStore } from 'pinia'
+import { isAxiosError } from 'axios'
+import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
+import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
+import { getJson } from '@/lib/api'
+import { transportFailure } from '@/lib/apiErrors'
+import { bus } from '@/lib/bus'
+
+/** How often the firewall is asked while nothing is expected of it (ms). */
+export const HEALTH_INTERVAL = 30_000
+/** While a reboot is pending: the pause between polls and their timeout (ms), as upstream's reboot.volt. */
+export const REBOOT_INTERVAL = 2500
+/** The timeout of a poll otherwise (ms). */
+const TIMEOUT = 10_000
+/**
+ * A firewall that accepted a reboot but was never seen going down is taken to
+ * be back after this long (ms), as upstream.
+ */
+const BOOT_DELAY = 45_000
+/** The banner subsystem shown while `/var/run/booting` is locked (upstream SystemBootingStatus). */
+const BOOTING = 'systembooting'
+
+interface PendingReboot {
+  /** When `instance:reboot` came (epoch ms). */
+  at: number
+  /** The firewall was seen down or booting since. */
+  seen: boolean
+}
+
+/**
+ * Whether the firewall answers and has finished booting, in single-firewall
+ * builds (useHealthcheck polls it from the app shell; multi-admin never
+ * creates this store).
+ *
+ * After `instance:reboot` it sends `instance:up` once the firewall is back:
+ * reachable, booted, and either seen going down or past `BOOT_DELAY` (it
+ * keeps answering for a few seconds after it accepted the reboot).
+ */
+export const useHealthStore = defineStore('health', () => {
+  /** Whether the last poll got an answer, of any status; null before the first poll. */
+  const isReachable = ref<boolean | null>(null)
+  /** The HTTP status of the last poll, error statuses included; null without an answer. */
+  const lastHttpStatus = ref<number | null>(null)
+  const lastSystemTime = shallowRef<SystemTime | null>(null)
+  /** False while the firewall shows the booting banner; null when not known. */
+  const isSystemBooted = ref<boolean | null>(null)
+
+  const reboot = ref<PendingReboot | null>(null)
+  const rebootPending = computed(() => reboot.value !== null)
+  /** A poll under way: a second one waits for it instead of overlapping. */
+  let running: Promise<void> | null = null
+
+  bus.on('instance:reboot', () => {
+    reboot.value = { at: Date.now(), seen: false }
+  })
+  // The firewall answers again after an outage: not left for down until the next poll.
+  bus.on('api:restored', () => void poll())
+
+  const options = () => ({ timeout: rebootPending.value ? REBOOT_INTERVAL : TIMEOUT, retry: false })
+
+  async function askTime() {
+    try {
+      // Sent as it is, also during an outage (`retry: false`): it neither waits
+      // through one nor starts one.
+      const answer = await getJson(
+        '/diagnostics/system/system_time',
+        undefined,
+        undefined,
+        options()
+      )
+      isReachable.value = true
+      // getJson resolves for a 2xx only, and the firewall answers with a 200.
+      lastHttpStatus.value = 200
+      const time = SystemTimeSchema.safeParse(answer)
+      if (time.success) lastSystemTime.value = time.data
+    } catch (error) {
+      isReachable.value = transportFailure(error) === null
+      lastHttpStatus.value = isAxiosError(error) ? (error.response?.status ?? null) : null
+    }
+  }
+
+  async function askBooted() {
+    try {
+      const { subsystems } = SystemStatusSchema.parse(
+        await getJson('/core/system/status', undefined, undefined, options())
+      )
+      isSystemBooted.value = !(subsystems && BOOTING in subsystems)
+    } catch {
+      isSystemBooted.value = null
+    }
+  }
+
+  async function check() {
+    const wasReachable = isReachable.value
+    await askTime()
+    if (!isReachable.value) {
+      if (reboot.value) reboot.value.seen = true
+      return
+    }
+    // Once it answers again, and while it boots. While a reboot is pending also
+    // when not known: in plugin mode the session is likely gone after it, so
+    // the status is unreadable until the user has logged in again.
+    if (
+      wasReachable !== true ||
+      isSystemBooted.value === false ||
+      (reboot.value && isSystemBooted.value === null)
+    ) {
+      await askBooted()
+    }
+    if (!reboot.value) return
+    if (isSystemBooted.value === false) reboot.value.seen = true
+    if (isSystemBooted.value !== true) return
+    if (!reboot.value.seen && Date.now() - reboot.value.at < BOOT_DELAY) return
+    reboot.value = null
+    bus.emit('instance:up')
+    // The status banner drops "System booting".
+    bus.emit('system:changed')
+  }
+
+  /** Asks the firewall once whether it answers (and, when it matters, whether it has booted). */
+  function poll(): Promise<void> {
+    running ??= check().finally(() => (running = null))
+    return running
+  }
+
+  return { isReachable, lastHttpStatus, lastSystemTime, isSystemBooted, rebootPending, poll }
+})

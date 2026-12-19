@@ -2,7 +2,8 @@ import { computed, ref, shallowReactive } from 'vue'
 import { defineStore } from 'pinia'
 import { recheck } from '@/lib/api'
 import { bus, type OutageCause } from '@/lib/bus'
-import { isFirewallReachable } from '@/lib/connection'
+import { multiMode } from '@/lib/mode'
+import { useHealthStore } from './healthStore'
 
 export type ConnectionState = 'unknown' | 'online' | 'offline'
 
@@ -16,14 +17,20 @@ export interface Outage {
 }
 
 /**
- * Whether the firewall answers: the top bar checks it periodically, and the
- * API client reports an outage, which the app shell shows over the page,
- * unless the firewall is expected to be down (see `expectDowntime`).
+ * Whether the firewall answers: the API client reports an outage, which the app
+ * shell shows over the page, unless the firewall is expected to be down (see
+ * `expectDowntime`). Without one, single-firewall builds go by the health
+ * check (useHealthStore); multi-admin builds, which have none, by outages only.
  */
 export const useConnectionStore = defineStore('connection', () => {
-  const probed = ref<ConnectionState>('unknown')
+  const health = multiMode ? null : useHealthStore()
   const outage = ref<Outage | null>(null)
-  const state = computed<ConnectionState>(() => (outage.value ? 'offline' : probed.value))
+  const state = computed<ConnectionState>(() => {
+    if (outage.value) return 'offline'
+    if (!health) return 'online'
+    if (health.isReachable === null) return 'unknown'
+    return health.isReachable ? 'online' : 'offline'
+  })
 
   bus.on('api:unreachable', ({ cause }) => {
     outage.value = { attempt: 0, nextAt: null, ...outage.value, cause }
@@ -33,7 +40,6 @@ export const useConnectionStore = defineStore('connection', () => {
   })
   bus.on('api:restored', () => {
     outage.value = null
-    probed.value = 'online'
   })
 
   /** Who expects the firewall to be down now: a reboot that shows its own progress. */
@@ -55,9 +61,5 @@ export const useConnectionStore = defineStore('connection', () => {
     }
   }
 
-  async function check() {
-    probed.value = (await isFirewallReachable()) ? 'online' : 'offline'
-  }
-
-  return { state, outage, downtimeExpected, expectDowntime, check }
+  return { state, outage, downtimeExpected, expectDowntime }
 })

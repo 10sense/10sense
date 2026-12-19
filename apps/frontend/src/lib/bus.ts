@@ -31,6 +31,10 @@ type AppEvents = {
   'session:lost': void
   /** Multi-admin: the selected instance is gone or disabled. */
   'instance:lost': void
+  /** A restart or shutdown that the firewall accepted (power, firmware, restore). */
+  'instance:reboot': void
+  /** After 'instance:reboot': the firewall answers and has finished booting. */
+  'instance:up': void
   /** Settings were applied, which can raise or clear a system status message. */
   'system:changed': void
   /** Shown as a toast (see ./toast). */
@@ -38,3 +42,14 @@ type AppEvents = {
 }
 
 export const bus = mitt<AppEvents>()
+
+/** Resolves with the next event of `type` (mitt has no `once`). */
+export function once<Key extends keyof AppEvents>(type: Key): Promise<AppEvents[Key]> {
+  return new Promise((resolve) => {
+    const handler = (event: AppEvents[Key]) => {
+      bus.off(type, handler)
+      resolve(event)
+    }
+    bus.on(type, handler)
+  })
+}

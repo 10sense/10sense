@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { flushPromises } from '@vue/test-utils'
 import { getJson, postJson } from '@/lib/api'
+import { bus } from '@/lib/bus'
 import { reloadTo } from '@/lib/reload'
 import { useSystemPowerStore } from '../systemPower'
 
@@ -9,6 +11,7 @@ vi.mock('@/lib/reload', () => ({ reloadTo: vi.fn() }))
 
 beforeEach(() => {
   setActivePinia(createPinia())
+  bus.all.clear()
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
   vi.mocked(getJson)
     .mockReset()
@@ -26,22 +29,28 @@ describe('system power', () => {
   })
 
   it.each(['halt', 'reboot'] as const)(
-    '%s: loads the app afresh once the firewall is back',
+    '%s: announces the reboot, and loads the app afresh once the firewall is back',
     async (action) => {
-      vi.useFakeTimers()
+      const reboots = vi.fn()
+      bus.on('instance:reboot', reboots)
       await useSystemPowerStore().send.run(action)
-      await vi.advanceTimersByTimeAsync(44_999)
+      expect(reboots).toHaveBeenCalledOnce()
+      await flushPromises()
       expect(reloadTo).not.toHaveBeenCalled()
-      await vi.advanceTimersByTimeAsync(1)
+      bus.emit('instance:up')
+      await flushPromises()
       expect(reloadTo).toHaveBeenCalledExactlyOnceWith('/')
     }
   )
 
-  it('does not load the app afresh when the firewall refuses', async () => {
-    vi.useFakeTimers()
+  it('neither announces a reboot nor loads the app afresh when the firewall refuses', async () => {
+    const reboots = vi.fn()
+    bus.on('instance:reboot', reboots)
     vi.mocked(postJson).mockResolvedValue({ status: 'failed' })
     await useSystemPowerStore().send.run('reboot')
-    await vi.advanceTimersByTimeAsync(60_000)
+    bus.emit('instance:up')
+    await flushPromises()
+    expect(reboots).not.toHaveBeenCalled()
     expect(reloadTo).not.toHaveBeenCalled()
   })
 

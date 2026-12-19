@@ -11,7 +11,7 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useRestoreStore } from '../stores/restore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
-import { useInstancePollerStore } from '@/features/power/stores/instancePoller'
+import { once } from '@/lib/bus'
 
 /**
  * The "Restore" card, with the fields of the legacy diag_backup.php. It is
@@ -31,14 +31,13 @@ useLoadFailure(
 
 // The card says that the firewall reboots: the app's connection-lost dialog
 // would only contradict it, until the firewall answers again.
-const poller = useInstancePollerStore()
 const back = shallowRef(false)
 watch(
   () => store.outcome?.rebooting,
   (rebooting) => {
     if (!rebooting) return
     back.value = false
-    void poller.waitForInstance().then(() => (back.value = true))
+    void once('instance:up').then(() => (back.value = true))
   },
   { immediate: true }
 )

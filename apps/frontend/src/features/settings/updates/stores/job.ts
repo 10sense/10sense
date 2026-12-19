@@ -12,6 +12,7 @@ import {
 } from '@shared/zod/settings/updates/job.dto'
 import { getJson, postJson, type PostPath } from '@/lib/api'
 import { failure, isProxyNoAnswer } from '@/lib/apiErrors'
+import { bus } from '@/lib/bus'
 
 // The firmware job (OPNsense\Core\Api\FirmwareController). The firewall runs
 // one at a time, so this one store serves every Updates tab.
@@ -494,8 +495,10 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
     log.value = answer.log
     silentPolls.value = 0
     if (answer.status === 'done') end('done')
-    else if (answer.status === 'reboot') status.value = 'rebooting'
-    else if (over) fail('settings.updates.job.errors.interrupted')
+    else if (answer.status === 'reboot' && status.value !== 'rebooting') {
+      status.value = 'rebooting'
+      bus.emit('instance:reboot')
+    } else if (over) fail('settings.updates.job.errors.interrupted')
     return true
   }
 

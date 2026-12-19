@@ -1,11 +1,11 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { postJson } from '@/lib/api'
+import { bus, once } from '@/lib/bus'
 import { reloadTo } from '@/lib/reload'
 import { actionSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { SystemPowerResultSchema } from '@shared/zod/power/system.dto'
-import { useInstancePollerStore } from './instancePoller'
 
 export type PowerAction = 'halt' | 'reboot'
 
@@ -14,14 +14,13 @@ export type PowerAction = 'halt' | 'reboot'
  *
  * DANGER: only run `send` after the user has confirmed.
  *
- * Once the firewall agreed, the app loads afresh as soon as it answers again:
- * after a restart, or once somebody powers it on after a shutdown.
+ * Once the firewall agreed, the app loads afresh as soon as it is back
+ * (`instance:up`): after a restart, or once somebody powers it on after a shutdown.
  *
  * Upstream's pages ignore the answer and claim success even when the request
  * failed.
  */
 export const useSystemPowerStore = defineStore('power/system', () => {
-  const poller = useInstancePollerStore()
   /** What the firewall agreed to do. It is going down, so this is never reset. */
   const accepted = ref<PowerAction>()
 
@@ -33,7 +32,8 @@ export const useSystemPowerStore = defineStore('power/system', () => {
       const { status } = SystemPowerResultSchema.parse(await postJson(`/core/system/${action}`))
       if (status !== 'ok') return []
       accepted.value = action
-      void poller.waitForInstance().then(() => reloadTo('/'))
+      void once('instance:up').then(() => reloadTo('/'))
+      bus.emit('instance:reboot')
     },
   })
 

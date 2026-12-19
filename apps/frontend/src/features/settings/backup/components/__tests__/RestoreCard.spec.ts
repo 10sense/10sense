@@ -6,7 +6,7 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { recordToasts } from '@/tests/toasts'
 import { useConnectionStore } from '@/features/app/stores/connectionStore'
-import { useInstancePollerStore } from '@/features/power/stores/instancePoller'
+import { bus } from '@/lib/bus'
 import { useRestoreStore } from '../../stores/restore'
 import RestoreCard from '../RestoreCard.vue'
 
@@ -25,8 +25,7 @@ beforeEach(() => {
     .mockReset()
     .mockResolvedValue({ areas: { 'cert,ca,crl': { value: 'Certificates', selected: 0 } } })
   vi.mocked(postJson).mockReset().mockResolvedValue(saved)
-  // The firewall does not come back, unless a test says so.
-  vi.spyOn(useInstancePollerStore(), 'waitForInstance').mockReturnValue(new Promise(() => {}))
+  bus.all.clear()
 })
 
 async function mountCard() {
@@ -125,11 +124,9 @@ describe('RestoreCard', () => {
     expect(wrapper.text()).toContain('The system is rebooting now.')
   })
 
-  it('expects the firewall down while it reboots, until it answers again', async () => {
-    let comeBack!: () => void
-    vi.mocked(useInstancePollerStore().waitForInstance).mockReturnValue(
-      new Promise<void>((resolve) => (comeBack = resolve))
-    )
+  it('expects the firewall down while it reboots, until it is back', async () => {
+    const reboots = vi.fn()
+    bus.on('instance:reboot', reboots)
     const connection = useConnectionStore()
     const wrapper = await mountCard()
     await choose(wrapper)
@@ -139,21 +136,24 @@ describe('RestoreCard', () => {
     await vi.waitFor(() => expect(wrapper.text()).toContain('The system is rebooting now.'))
     // The card tells of the reboot, not the connection-lost dialog.
     expect(connection.downtimeExpected).toBe(true)
+    expect(reboots).toHaveBeenCalledOnce()
 
-    comeBack()
+    bus.emit('instance:up')
     await flushPromises()
     expect(connection.downtimeExpected).toBe(false)
   })
 
   it('expects no downtime when missing interfaces held the reboot back', async () => {
     vi.mocked(postJson).mockResolvedValue({ ...saved, interface_mismatch: '1', rebooting: '0' })
+    const reboots = vi.fn()
+    bus.on('instance:reboot', reboots)
     const connection = useConnectionStore()
     const wrapper = await mountCard()
     await choose(wrapper)
     await restore(wrapper)
     await vi.waitFor(() => expect(wrapper.text()).toContain('Postponing reboot.'))
     expect(connection.downtimeExpected).toBe(false)
-    expect(useInstancePollerStore().waitForInstance).not.toHaveBeenCalled()
+    expect(reboots).not.toHaveBeenCalled()
   })
 
   it('says that missing interfaces held the reboot back', async () => {
