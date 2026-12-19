@@ -109,8 +109,11 @@ class Options
             case 'sudo':
                 return ['' => gettext('Disallow'), '1' => gettext('Ask password'), '2' => gettext('No password')];
             case 'serial_ports':
-                /* what services_ntpd_gps.php and services_ntpd_pps.php list, without probing */
-                $ports = array_map(fn($path) => substr($path, 5), glob('/dev/cua?[0-9]{,.[0-9]}', GLOB_BRACE) ?: []);
+                /* what services_ntpd_gps.php and services_ntpd_pps.php list (/dev/cua?[0-9]{,.[0-9]}), without
+                   probing; two patterns, as GLOB_BRACE is missing on some platforms (the tests' Linux PHP) */
+                $paths = array_merge(glob('/dev/cua?[0-9]') ?: [], glob('/dev/cua?[0-9].[0-9]') ?: []);
+                sort($paths);
+                $ports = array_map(fn($path) => substr($path, 5), $paths);
                 return ['' => gettext('none')] + array_combine($ports, $ports);
             case 'gps_types':
                 /* services_ntpd_gps.php: the original "Default", "Generic", then the receivers */
