@@ -9702,7 +9702,7 @@
     },
     "generate": {
       "key_size": "Key size",
-      "new_auth_token": "Generate new auth-token.",
+      "new_auth_token": "Generate new auth token",
       "new_key": "Generate new key",
       "new_keypair": "Generate new key pair",
       "new_psk": "Generate new pre-shared key"
@@ -10927,35 +10927,35 @@
       "fields": {
         "auth": {
           "help": "Authenticate data channel packets and (if enabled) tls-auth control channel packets with HMAC using message digest algorithm alg.",
-          "label": "Auth"
+          "label": "Auth digest"
         },
         "auth_gen_token": {
-          "help": "After successful user/password authentication, the OpenVPN server will with this option generate a temporary authentication token and push that to the client. On the following renegotiations, the OpenVPN client will pass this token instead of the users password. On the server side the server will do the token authentication internally and it will NOT do any additional authentications against configured external user/password authentication mechanisms. When set to 0, the token will never expire, any other value specifies the lifetime in seconds.",
-          "label": "Auth Token Lifetime"
+          "help": "After a user name and password login, the server gives the client a temporary token, which the client sends instead of the password when the connection renegotiates. Token logins are not checked against external authentication servers again. 0 means the token never expires; any other value is its lifetime in seconds.",
+          "label": "Auth token lifetime"
         },
         "auth_gen_token_renewal": {
-          "help": "How often the auth token will be renewed, token expire after 2 * renewal time.",
-          "label": "Auth Token Renewal"
+          "help": "How often the auth token is renewed, in seconds. The token expires after twice this time.",
+          "label": "Auth token renewal"
         },
         "auth_gen_token_secret": {
           "help": "Optional secret for use with auth-gen-token. This is useful to allow failover between multiple servers without user interaction.",
-          "label": "Auth Token secret"
+          "label": "Auth token secret"
         },
         "authmode": {
           "help": "Select authentication methods to use, leave empty if no challenge response authentication is needed.",
           "label": "Authentication"
         },
         "bridge_gateway": {
-          "help": "This directive will set up an OpenVPN server which will allocate addresses to clients out of the given network pool.",
+          "help": "Address and prefix of the bridge interface, for example 192.168.1.1/24. Clients use it as their gateway. Set it together with the bridge DHCP pool.",
           "label": "Bridge gateway"
         },
         "bridge_pool": {
-          "help": "Specify an ip range which should be used to offer IPv4 addresses to the client.",
+          "help": "Range of IPv4 addresses offered to clients, for example 192.168.1.100-192.168.1.200.",
           "label": "Bridge DHCP pool"
         },
         "ca": {
           "help": "Select a certificate authority when it differs from the attached certificate.",
-          "label": "Certificate Authority"
+          "label": "Certificate authority"
         },
         "carp_depend_on": {
           "help": "The CARP VHID to depend on. When this virtual address is not in master state, then the instance will be shutdown.",
@@ -10967,7 +10967,7 @@
         },
         "cert_depth": {
           "help": "When a certificate-based client logs in, do not accept certificates below this depth. Useful for denying certificates made with intermediate CAs generated from the same CA as the server.",
-          "label": "Certificate Depth"
+          "label": "Certificate depth"
         },
         "compress_migrate": {
           "help": "Conditionally use stub compression for clients configured with compression. This functionality is deprecated in OpenVPN.",
@@ -10975,18 +10975,18 @@
         },
         "crl": {
           "help": "Select a certificate revocation list to use for this service.",
-          "label": "Certificate Revocation List"
+          "label": "Certificate revocation list"
         },
         "data_ciphers": {
           "help": "Restrict the allowed ciphers to be negotiated to the ciphers in this list.",
-          "label": "Data Ciphers"
+          "label": "Data ciphers"
         },
         "data_ciphers_fallback": {
           "help": "Configure a cipher that is used to fall back to if we could not determine which cipher the peer is willing to use. This option should only be needed to connect to peers that are running OpenVPN 2.3 or older versions, and have been configured with --enable-small (typically used on routers or other embedded devices).",
-          "label": "Data Ciphers Fallback"
+          "label": "Data ciphers fallback"
         },
         "description": {
-          "help": "You may enter a description here for your reference (not parsed).",
+          "help": "For your reference only.",
           "label": "Description"
         },
         "dev_type": {
@@ -10995,15 +10995,15 @@
         },
         "dns_domain": {
           "help": "Set Connection-specific DNS Suffixes.",
-          "label": "DNS Domain list"
+          "label": "DNS domains"
         },
         "dns_domain_search": {
-          "help": "Add name to the domain search list. Repeat this option to add more entries. Up to 10 domains are supported",
-          "label": "DNS Domain search list"
+          "help": "Add names to the domain search list. Up to 10 domains are supported.",
+          "label": "DNS search domains"
         },
         "dns_servers": {
           "help": "Set primary domain name server IPv4 or IPv6 address. Repeat this option to set secondary DNS server addresses.",
-          "label": "DNS Servers"
+          "label": "DNS servers"
         },
         "enabled": {
           "label": "Enabled"
@@ -11013,20 +11013,20 @@
           "label": "Fragment size"
         },
         "http_proxy": {
-          "help": "Use a http proxy to connect to the selected server, define as host:port.",
-          "label": "HTTP Proxy"
+          "help": "Connect to the server through an HTTP proxy, given as host:port.",
+          "label": "HTTP proxy"
         },
         "ifconfig_pool_persist": {
-          "help": "Save ip address pool to disk",
+          "help": "Save the IP address pool to disk.",
           "label": "Persist address pool"
         },
         "keepalive_interval": {
-          "help": "Ping interval in seconds. 0 to disable keep alive, in server mode defaults to 10 (with a timeout of 60)",
-          "label": "Keep alive interval"
+          "help": "Ping interval in seconds. 0 disables keepalive. In server mode the default is 10, with a timeout of 60.",
+          "label": "Keepalive interval"
         },
         "keepalive_timeout": {
           "help": "Causes OpenVPN to restart after n seconds pass without reception of a ping or other packet from remote.",
-          "label": "Keep alive timeout"
+          "label": "Keepalive timeout"
         },
         "local": {
           "help": "Optional IP address for bind. If specified, OpenVPN will bind to this address only. If unspecified, OpenVPN will bind to all interfaces.",
@@ -11046,14 +11046,14 @@
         },
         "nopool": {
           "help": "Do not set up a dynamic pool for the server directive. IP addresses will only be pushed to a client if specified in a CSO, or they can be statically set in the client configuration.",
-          "label": "No Pool"
+          "label": "No pool"
         },
         "ntp_servers": {
           "help": "Set primary NTP server address (Network Time Protocol). Repeat this option to set secondary NTP server addresses.",
-          "label": "NTP Servers"
+          "label": "NTP servers"
         },
         "password": {
-          "help": "Password belonging to the user specified above",
+          "help": "Password for the user name above, when the server asks for one.",
           "label": "Password"
         },
         "port": {
@@ -11069,8 +11069,8 @@
           "label": "Protocol"
         },
         "provision_exclusive": {
-          "help": "Require, as a condition for authentication, that a tunnel address will be provisioned either from a local defined client-specific override or offered by an authenticator (such as RADIUS) . This is similar to OpenVPN's 'ccd-exclusive' option, but stricter as we expect the client to receive a tunnel address for the protocol used.",
-          "label": "Require Client Provisioning"
+          "help": "Authenticate a client only when it receives a tunnel address, either from a client override or from an authenticator such as RADIUS. Similar to OpenVPN’s ccd-exclusive option, but stricter: the client must receive an address for the protocol in use.",
+          "label": "Require client provisioning"
         },
         "push_excluded_routes": {
           "help": "Specify routes to be excluded from the VPN tunnel. Traffic to these destinations will use the client’s existing default IP gateway (net_gateway) instead. Concretely, new routes will be added on the client system so that these destinations are sent via the user’s usual default gateway. Note: this feature is not supported on all client systems.",
@@ -11081,8 +11081,8 @@
           "label": "Push inactivity timeout"
         },
         "push_route": {
-          "help": "These are the networks accessible on this host, these are pushed via route'{-ipv6}' clauses in OpenVPN to the client.",
-          "label": "Local Network"
+          "help": "Networks reachable through this host, pushed to the client as routes.",
+          "label": "Local networks"
         },
         "redirect_gateway": {
           "help": "Automatically execute routing commands to cause all outgoing IP traffic to be redirected over the VPN.",
@@ -11093,12 +11093,12 @@
           "label": "Register DNS"
         },
         "remote": {
-          "help": "Remote host name or IP address with optional port, examples: my.remote.local dead:beaf:: my.remote.local:1494 [dead:beaf::]:1494 192.168.1.1:1494",
+          "help": "Remote host name or IP address, with an optional port. Examples: vpn.example.com, 2001:db8::1, vpn.example.com:1194, [2001:db8::1]:1194, 198.51.100.1:1194.",
           "label": "Remote"
         },
         "remote_cert_tls": {
           "help": "Require that the peer certificate was signed with an explicit \"key usage\" and \"extended key usage\" based on RFC 3280 rules. This is a useful security option for both servers and clients. For clients, to ensure that the host they connect to is a designated server; and for servers, to prevent man-in-the-middle attacks where an authorized client attempts to connect to another client by impersonating the server.",
-          "label": "Verify Remote Certificate"
+          "label": "Verify remote certificate"
         },
         "reneg_sec": {
           "help": "Renegotiate data channel key after n seconds (default=3600). When using a one time password, be advised that your connection will automatically drop because your password is not valid anymore. Set to 0 to disable, remember to change your client as well.",
@@ -11109,12 +11109,12 @@
           "label": "Role"
         },
         "route": {
-          "help": "Remote networks for the server, add route to routing table after connection is established",
-          "label": "Remote Network"
+          "help": "Networks on the remote side, added to the routing table once the connection is up.",
+          "label": "Remote networks"
         },
         "route_metric": {
           "help": "Specify a default metric m for use with --route on the connecting client (push option).",
-          "label": "Route-metric (client)"
+          "label": "Route metric (client)"
         },
         "server": {
           "help": "This directive will set up an OpenVPN server which will allocate addresses to clients out of the given network/netmask. The server itself will take the .1 address of the given network for use as the server-side endpoint of the local TUN/TAP interface",
@@ -11126,7 +11126,7 @@
         },
         "strictusercn": {
           "help": "When authenticating users, enforce a match between the Common Name of the client certificate and the username given at login.",
-          "label": "Strict User/CN Matching"
+          "label": "Strict user/CN matching"
         },
         "tls_key": {
           "help": "Add an additional layer of HMAC authentication on top of the TLS control channel to mitigate DoS attacks and attacks on the TLS stack. The prefixed mode determines if this measurement is only used for authentication (--tls-auth) or includes encryption (--tls-crypt).",
@@ -11145,7 +11145,7 @@
           "label": "Use OCSP (when available)"
         },
         "username": {
-          "help": "(optional) Username to send to the server for authentication when required.",
+          "help": "Optional. User name sent to the server when it asks for one.",
           "label": "Username"
         },
         "username_as_common_name": {
@@ -11158,15 +11158,15 @@
         },
         "various_push_flags": {
           "help": "Various less frequently used yes/no options which can be pushed to the client for this instance.",
-          "label": "Push Options"
+          "label": "Push options"
         },
         "verb": {
-          "help": "Output verbosity level (0..9)",
+          "help": "Output verbosity level (0–9).",
           "label": "Verbosity"
         },
         "verify_client_cert": {
           "help": "Specify if the client is required to offer a certificate.",
-          "label": "Verify Client Certificate"
+          "label": "Verify client certificate"
         },
         "verify_x509_name": {
           "help": "Accept connections only if a host's X.509 name is equal to name.",
@@ -11198,7 +11198,7 @@
       "columns": {
         "common_name": "Common name",
         "description": "Description",
-        "tunnel_network": "IPv4 Tunnel Network"
+        "tunnel_network": "IPv4 tunnel network"
       },
       "empty": "No client overrides yet.",
       "errors": {
@@ -11218,31 +11218,31 @@
           "label": "Common name"
         },
         "description": {
-          "help": "You may enter a description here for your reference (not parsed).",
+          "help": "For your reference only.",
           "label": "Description"
         },
         "dns_domain": {
           "help": "Set Connection-specific DNS Suffixes.",
-          "label": "DNS Domain List"
+          "label": "DNS domains"
         },
         "dns_domain_search": {
-          "help": "Add name to the domain search list. Repeat this option to add more entries. Up to 10 domains are supported.",
-          "label": "DNS Domain search list"
+          "help": "Add names to the domain search list. Up to 10 domains are supported.",
+          "label": "DNS search domains"
         },
         "dns_servers": {
           "help": "Set primary domain name server IPv4 or IPv6 address. Repeat this option to set secondary DNS server addresses.",
-          "label": "DNS Servers"
+          "label": "DNS servers"
         },
         "enabled": {
           "label": "Enabled"
         },
         "local_networks": {
-          "help": "These are the networks accessible by the client, these are pushed via route'{-ipv6}' clauses in OpenVPN to the client.",
-          "label": "Local Network"
+          "help": "Networks the client can reach, pushed to it as routes.",
+          "label": "Local networks"
         },
         "ntp_servers": {
           "help": "Set primary NTP server address (Network Time Protocol). Repeat this option to set secondary NTP server addresses.",
-          "label": "NTP Servers"
+          "label": "NTP servers"
         },
         "push_reset": {
           "help": "Don't inherit the global push list for a specific client instance. NOTE: --push-reset is very thorough: it will remove almost all options from the list of to-be-pushed options. In many cases, some of these options will need to be re-configured afterwards - specifically, --topology subnet and --route-gateway will get lost and this will break client configs in many cases.",
@@ -11257,28 +11257,28 @@
           "label": "Register DNS"
         },
         "remote_networks": {
-          "help": "Remote networks for the server, these are configured via iroute'{-ipv6}' clauses in OpenVPN and inform the server to send these networks to this specific client.",
-          "label": "Remote Network"
+          "help": "Networks behind this client. The server routes them to this client (iroute).",
+          "label": "Remote networks"
         },
         "route_gateway": {
           "help": "Specify a default gateway to use for the connected client. Without one set the first address in the netblock is being offered. When segmenting the tunnel (server) network, this one might not be accessible from the client.",
           "label": "Route gateway"
         },
         "servers": {
-          "help": "Select the OpenVPN servers where this override applies to, leave empty for all",
+          "help": "OpenVPN servers this override applies to. Leave empty for all.",
           "label": "Servers"
         },
         "tunnel_network": {
           "help": "Push virtual IP endpoints for client tunnel, overriding dynamic allocation.",
-          "label": "IPv4 Tunnel Network"
+          "label": "IPv4 tunnel network"
         },
         "tunnel_networkv6": {
           "help": "Push virtual IP endpoints for client tunnel, overriding dynamic allocation.",
-          "label": "IPv6 Tunnel Network"
+          "label": "IPv6 tunnel network"
         },
         "wins_servers": {
           "help": "Set primary WINS server address (NetBIOS over TCP/IP Name Server). Repeat this option to set secondary WINS server addresses.",
-          "label": "WINS Servers"
+          "label": "WINS servers"
         }
       },
       "new": "New client override",
@@ -11293,8 +11293,8 @@
         "title": "Remove client override?"
       },
       "sections": {
-        "client_settings": "Client Settings",
-        "tunnel_settings": "Tunnel Settings"
+        "client_settings": "Client settings",
+        "tunnel_settings": "Tunnel settings"
       },
       "title_one": "Client override"
     },
@@ -11315,15 +11315,15 @@
       },
       "fields": {
         "description": {
-          "help": "You may enter a description here for your reference (not parsed).",
+          "help": "For your reference only.",
           "label": "Description"
         },
         "key": {
-          "help": "Paste an OpenVPN Static key. Or generate one with the button.",
-          "label": "Static Key"
+          "help": "Paste an OpenVPN static key, or generate one with the button.",
+          "label": "Static key"
         },
         "mode": {
-          "help": "Define the use of this key, authentication (--tls-auth) or authentication and encryption (--tls-crypt)",
+          "help": "What the key is used for: authentication (--tls-auth), or authentication and encryption (--tls-crypt).",
           "label": "Mode"
         }
       },
@@ -11490,17 +11490,17 @@
           "load": "Could not load the sessions."
         },
         "fields": {
-          "common_name": "Common Name",
-          "connected_since": "Connected Since",
+          "common_name": "Common name",
+          "connected_since": "Connected since",
           "name": "Description",
-          "real_address": "Real Address",
-          "received": "Bytes Received",
-          "sent": "Bytes Sent",
+          "real_address": "Real address",
+          "received": "Bytes received",
+          "sent": "Bytes sent",
           "status": "Status",
           "type": "Type",
           "username": "Username",
-          "virtual_address": "Virtual IPv4 Address",
-          "virtual_ipv6": "Virtual IPv6 Address"
+          "virtual_address": "Virtual IPv4 address",
+          "virtual_ipv6": "Virtual IPv6 address"
         },
         "filter": {
           "label": "Type"
@@ -11521,11 +11521,11 @@
           "load": "Could not load the routes."
         },
         "fields": {
-          "common_name": "Common Name",
+          "common_name": "Common name",
           "last_referenced": "Last referenced",
           "name": "Description",
-          "network": "Target Network",
-          "real_address": "Real Address",
+          "network": "Target network",
+          "real_address": "Real address",
           "type": "Type"
         }
       },
