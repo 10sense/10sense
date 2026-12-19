@@ -6,15 +6,17 @@ import CopiedBadge from './CopiedBadge.vue'
 
 /**
  * An icon button that copies `content`, with a "Copied" badge over it
- * afterwards. Other attributes (`size`, `class`, …) go to the v-btn. For text
- * that is itself the button, see `CopyableLabel`.
+ * afterwards. With content in its slot it is a text button with the icon
+ * before the text, which then names it. Other attributes (`size`, `class`, …)
+ * go to the v-btn. For text that is itself the button, see `CopyableLabel`.
  */
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   content: string
-  /** Names the button; defaults to "Copy to clipboard". */
+  /** Names an icon button; defaults to "Copy to clipboard". */
   label?: string
 }>()
+defineSlots<{ default?(): unknown }>()
 
 const { render } = useMessage()
 const { result, copies, copy } = useCopy()
@@ -23,12 +25,15 @@ const { result, copies, copy } = useCopy()
 <template>
   <span class="clipboard-copy-button position-relative d-inline-flex">
     <v-btn
-      :icon="mdiContentCopy"
+      :icon="$slots.default ? undefined : mdiContentCopy"
+      :prepend-icon="$slots.default ? mdiContentCopy : undefined"
       variant="text"
-      :aria-label="label ?? $t('app.clipboard.copy')"
+      :aria-label="$slots.default ? undefined : (label ?? $t('app.clipboard.copy'))"
       v-bind="$attrs"
       @click="copy(props.content)"
-    />
+    >
+      <slot />
+    </v-btn>
     <CopiedBadge
       v-if="result"
       :key="copies"

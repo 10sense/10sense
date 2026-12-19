@@ -96,8 +96,8 @@ const bare = computed(
               <ClipboardCopyButton
                 v-if="info.location"
                 :content="info.location"
-                :label="$t('services.network_time.gps_status.copy_location')"
-              />
+                >{{ $t('services.network_time.gps_status.copy_location') }}</ClipboardCopyButton
+              >
               <v-spacer />
 
               <v-btn
