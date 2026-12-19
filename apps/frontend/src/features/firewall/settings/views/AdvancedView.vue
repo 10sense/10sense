@@ -180,6 +180,7 @@ const syncookiesOptions = computed(() =>
         :label="t('firewall.advanced.fields.state_policy.label')"
         :help="t('firewall.advanced.fields.state_policy.help')"
       />
+      <!-- Upstream links "source NAT" in the help to its page. -->
       <CheckField
         id="advanced-disablefilter"
         :model-value="false"
@@ -200,6 +201,8 @@ const syncookiesOptions = computed(() =>
         :help="t('firewall.advanced.fields.adaptiveend.help')"
         inputmode="numeric"
       />
+      <!-- Here and for table entries, upstream's help ends with the system's default size,
+           which a static tab cannot know. -->
       <TextField
         id="advanced-maximumstates"
         model-value=""
@@ -233,6 +236,7 @@ const syncookiesOptions = computed(() =>
         :label="t('firewall.advanced.fields.disablereplyto.label')"
         :help="t('firewall.advanced.fields.disablereplyto.help')"
       />
+      <!-- Upstream's help names the interface the rule is on: LAN, or WAN without one. -->
       <CheckField
         id="advanced-noantilockout"
         :model-value="false"
