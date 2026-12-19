@@ -300,6 +300,14 @@ export const vpnRoutes: RouteRecordRaw[] = [
       child
     ),
     ...tabRoutes(
+      vpnPaths.openvpnExport,
+      'vpn.openvpn.document_titles.export',
+      () => import('./openvpn/views/ClientExportView.vue'),
+      {},
+      {},
+      child
+    ),
+    ...tabRoutes(
       vpnPaths.openvpnLogs,
       'vpn.openvpn.document_titles.logs',
       () => import('./openvpn/views/LogsView.vue'),

@@ -16,7 +16,6 @@ export const vpnPaths = {
   openvpnInstances: '/vpn/openvpn/instances',
   openvpnOverrides: '/vpn/openvpn/overrides',
   openvpnStaticKeys: '/vpn/openvpn/static-keys',
-  /** Still a mock-up (features/mock/vpn.ts). */
   openvpnExport: '/vpn/openvpn/export',
   openvpnLogs: '/vpn/openvpn/logs',
   ipsec: '/vpn/ipsec',
