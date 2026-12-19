@@ -123,6 +123,42 @@ describe('OpenVPN ClientExportView', () => {
     expect(downloads(wrapper)).toHaveLength(1)
   })
 
+  it('offers no certificate of the previous server while the next one’s load', async () => {
+    const wrapper = await mountView()
+    expect(downloads(wrapper)).toHaveLength(3)
+    let answer: (value: unknown) => void = () => {}
+    vi.mocked(getJson).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
+    wrapper.findComponent({ name: 'ModelFields' }).vm.$emit('update', 'server', 'site')
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('grace cert')
+    expect(downloads(wrapper)).toHaveLength(0)
+    answer(accounts.site)
+    await flushPromises()
+    expect(downloads(wrapper)).toHaveLength(1)
+  })
+
+  it('takes another server’s presets as unchanged, not as edits', async () => {
+    const { rw, site } = answers['/openvpn/export/providers'] as Record<string, unknown>
+    // The first server has a hostname, the next one none.
+    answers['/openvpn/export/providers'] = { site, rw }
+    try {
+      const wrapper = await mountView()
+      wrapper.findComponent({ name: 'ModelFields' }).vm.$emit('update', 'server', 'rw')
+      await flushPromises()
+      expect(wrapper.text()).not.toContain('Enter a value.')
+    } finally {
+      answers['/openvpn/export/providers'] = { rw, site }
+    }
+  })
+
+  it('drops the firewall’s messages of an earlier visit', async () => {
+    const first = await mountView()
+    useOpenvpnClientExportStore().validations = { hostname: 'A value is required.' }
+    first.unmount()
+    const wrapper = await mountView()
+    expect(wrapper.text()).not.toContain('A value is required.')
+  })
+
   it('says so when no server can be exported', async () => {
     const providers = answers['/openvpn/export/providers']
     answers['/openvpn/export/providers'] = []

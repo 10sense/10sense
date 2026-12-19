@@ -51,8 +51,17 @@ const options = computed(() => ({
 
 const hidden = computed(() => (draft.value ? inapplicable(draft.value, store.templates) : []))
 
+/**
+ * The chosen server's form as the firewall holds it: what the checks tell
+ * changes from, so another server's presets do not count as edits.
+ */
+const baseline = computed(() => {
+  const server = store.servers.find((entry) => entry.id === draft.value?.server)
+  return server ? exportForm(server, store.templates) : seed.value
+})
+
 const answered = useFieldErrors(draft, toRef(store, 'validations'))
-const live = useLiveChecks(draft, seed, exportValidator, hidden)
+const live = useLiveChecks(draft, baseline, exportValidator, hidden)
 const { required, valid, invalid } = live
 const errors = computed(() => ({ ...answered.errors.value, ...live.errors.value }))
 
@@ -70,8 +79,11 @@ watch(
   serverId,
   (id) => {
     search.value = ''
+    // The messages and certificates of another server, or of an earlier visit,
+    // do not belong to this one: none of them may show, nor be downloaded.
+    store.validations = {}
+    accounts.clear()
     if (id) void accounts.load(id)
-    else accounts.clear()
   },
   { immediate: true }
 )
