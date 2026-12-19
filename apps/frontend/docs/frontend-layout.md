@@ -52,22 +52,20 @@ features/<feature>/
 Cross-feature imports use the alias (`@/features/app/...`). Imports within a
 feature are relative.
 
-## Choosing this layout
+## Why this layout
 
-| Scheme                                                                                | Verdict                                                                                                                           |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Layer-first (`components/`, `stores/`, `views/` at the top, grouped by domain inside) | Rejected. Each domain is split over three trees. This is how `settings` was laid out, and it is the problem this layout fixes.    |
-| **Feature-first, layer folders in each submodule**                                    | **Chosen.** Most of the code already used it, it keeps a domain in one place, and it matches the per-submodule stores and models. |
-| Feature-first, fully colocated (no layer folders)                                     | Rejected. It would rewrite every feature, and with 20–50 files per submodule it is harder to scan than layer folders.             |
-| Hybrid (submodules plus a feature-shared `components/`)                               | This is the chosen scheme. Rule 2 decides what is shared.                                                                         |
+| Scheme                                                                                | Verdict                                                                                                                                                            |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layer-first (`components/`, `stores/`, `views/` at the top, grouped by domain inside) | Rejected. Each domain is split over three trees.                                                                                                                   |
+| **Feature-first, layer folders in each submodule, shared code one level up**          | **Chosen.** A domain sits in one place, each submodule has its own stores and models, and the frames and pages that a feature shares have a home at feature level. |
+| Feature-first, fully colocated (no layer folders)                                     | Rejected. With 20–50 files per submodule, layer folders are easier to scan.                                                                                        |
 
 ## Exceptions
 
-- **Single-domain features may be flat.** `routing`, `reporting`, `tools`,
-  `dashboard`, `power`, `login` and `multiadmin` have the layer folders directly
-  under the feature. Split a flat feature into submodules when it grows a
-  second domain. `reporting` already holds four (health, insight, netflow,
-  unbound), which makes it the next candidate.
+- **Single-domain features may be flat.** `routing`, `tools`, `dashboard`,
+  `power`, `login` and `multiadmin` have the layer folders directly under the
+  feature. Split a flat feature into submodules when it grows a
+  second domain.
 - **`features/app`** is the shared kernel for the whole app. Rule 2 applies
   to it as well: code in `app` is used by two or more features, or by `app`
   itself (the shell). Code that only one feature uses moves into that
@@ -88,22 +86,13 @@ feature are relative.
 - **`features/mock`** holds development-only mock pages and does not follow
   the layout.
 
-## Status
+## Known deviations
 
-Audit of December 2026.
-
-| Feature                                                                      | State                                                                                                                                                                                                                              |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `services`, `settings`                                                       | Follow the layout. `settings` was migrated from the layer-first layout.                                                                                                                                                            |
-| `vpn`                                                                        | Follows the layout. `recordSlices.ts`, `serviceSlices.ts` and `enabledStatus.ts` are feature-shared non-UI modules at feature level, which rule 2 allows.                                                                          |
-| `interfaces`                                                                 | Partly. The overview and assignment domain (`OverviewView`, `AssignmentDetail`, `AssignmentForm`, `stores/assignment`, `stores/overview`, `assignmentForm.ts`) sits in the feature-level folders. It should move into a submodule. |
-| `routing`, `reporting`, `tools`, `dashboard`, `power`, `login`, `multiadmin` | Flat, as an allowed exception.                                                                                                                                                                                                     |
-| `mock`                                                                       | Exception.                                                                                                                                                                                                                         |
-
-Imports that break rule 3. Each one should move the shared code to
-`features/app`:
-
-- `reporting/composables/usePolling`: used by `services/monit` and `services/ntpd`.
-- `power/stores/instancePoller` and `power/components/BootStatusIndicator.vue`: used by `settings/backup` and `settings/updates`.
-- `routing/gatewayStatus`: used by `dashboard`.
-- `reporting/stores/insight`: used by `interfaces/hostwatch`.
+- `reporting` is flat but holds four domains (health, insight, netflow,
+  unbound). It should be split into submodules.
+- Imports that break rule 3. Each should move the shared code to
+  `features/app`:
+  - `reporting/composables/usePolling`: used by `services/monit` and `services/ntpd`.
+  - `power/stores/instancePoller` and `power/components/BootStatusIndicator.vue`: used by `settings/backup` and `settings/updates`.
+  - `routing/gatewayStatus`: used by `dashboard`.
+  - `reporting/stores/insight`: used by `interfaces/hostwatch`.

@@ -15,7 +15,7 @@ import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { assignmentApplies } from '../assignmentForm'
 import { assignmentModel } from '../models'
-import { interfacesPaths } from '../paths'
+import { interfacesPaths } from '../../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
 
 /**
