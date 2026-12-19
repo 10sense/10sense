@@ -43,26 +43,12 @@ export const vpnSection: MockSection = {
           id: 'openvpn',
           label: 'OpenVPN',
           icon: mdiKey,
+          implemented: true,
           tabs: [
-            { id: 'instances', label: 'Instances', implemented: true },
-            { id: 'overrides', label: 'Client overrides', implemented: true },
-            { id: 'static-keys', label: 'Static keys', implemented: true },
-            {
-              id: 'export',
-              label: 'Client export',
-              cards: [
-                {
-                  title: 'Export configuration',
-                  fields: [
-                    ['Remote Access Server', ['Road warriors']],
-                    ['Export type', ['File Only', 'Archive']],
-                    ['Hostname', ''],
-                    ['Port', '1194'],
-                  ],
-                  actions: ['Download'],
-                },
-              ],
-            },
+            { id: 'instances', label: 'Instances' },
+            { id: 'overrides', label: 'Client overrides' },
+            { id: 'static-keys', label: 'Static keys' },
+            { id: 'export', label: 'Client export' },
           ],
         },
         {
