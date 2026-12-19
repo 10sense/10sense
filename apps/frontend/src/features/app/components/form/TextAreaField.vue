@@ -56,7 +56,7 @@ const { error, required, valid, describedBy } = useFieldState(props)
       :id="id"
       v-model="model"
       :name="name"
-      :class="{ monospace }"
+      :class="{ 'text-mono': monospace }"
       :placeholder="placeholder"
       :readonly="readonly || undefined"
       :rows="rows"
@@ -78,9 +78,3 @@ const { error, required, valid, describedBy } = useFieldState(props)
     </div>
   </div>
 </template>
-
-<style scoped>
-.monospace :deep(textarea) {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-</style>

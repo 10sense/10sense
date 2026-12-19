@@ -34,22 +34,18 @@ const level = computed(() => {
     <template #activator="{ props: activator }">
       <v-btn
         v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
-        class="position-relative"
         variant="text"
         size="small"
         icon
       >
-        <v-icon
-          :icon="mdiClipboardList"
+        <v-badge
+          :model-value="level !== null"
+          :color="level ? STATUS_LEVELS[level].color : undefined"
+          dot
           aria-hidden="true"
-        />
-        <span
-          v-if="level"
-          class="level-badge"
-          :class="`bg-${STATUS_LEVELS[level].color}`"
-          data-testid="status-level"
-          aria-hidden="true"
-        />
+        >
+          <v-icon :icon="mdiClipboardList" />
+        </v-badge>
         <span class="d-sr-only">
           <template v-if="level">{{
             $t('app.system_status.show_level', { level: level.toLowerCase() })
@@ -62,7 +58,9 @@ const level = computed(() => {
     <v-card
       role="dialog"
       :aria-labelledby="titleId"
-      class="system-status-menu"
+      width="24rem"
+      max-height="70vh"
+      class="overflow-y-auto"
     >
       <v-card-title
         :id="titleId"
@@ -75,19 +73,3 @@ const level = computed(() => {
     </v-card>
   </v-menu>
 </template>
-
-<style scoped>
-.system-status-menu {
-  width: 24rem;
-  max-height: 70vh;
-  overflow-y: auto;
-}
-.level-badge {
-  position: absolute;
-  top: 0.2rem;
-  right: 0.2rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-}
-</style>

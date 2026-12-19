@@ -44,10 +44,10 @@ describe('TextAreaField', () => {
   })
 
   it('shows keys in a fixed-width font without spell checking', () => {
-    expect(mountField().get('.v-textarea').classes()).not.toContain('monospace')
+    expect(mountField().get('.v-textarea').classes()).not.toContain('text-mono')
     expect(textarea(mountField()).attributes('spellcheck')).toBeUndefined()
     const field = mountField({ monospace: true })
-    expect(field.get('.v-textarea').classes()).toContain('monospace')
+    expect(field.get('.v-textarea').classes()).toContain('text-mono')
     const keys = textarea(field)
     expect(keys.attributes('spellcheck')).toBe('false')
   })
