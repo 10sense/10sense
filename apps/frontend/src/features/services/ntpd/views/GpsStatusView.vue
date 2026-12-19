@@ -88,9 +88,7 @@ const opened = computed({
               :title="label"
             />
           </template>
-          <v-list-item
-            class="text-high-emphasis mx-0 p-0"
-          >{{ value }}</v-list-item>
+          <v-list-item class="text-high-emphasis mx-0 p-0">{{ value }}</v-list-item>
         </v-list-group>
         <v-list-item
           v-if="facts.length === 0"
