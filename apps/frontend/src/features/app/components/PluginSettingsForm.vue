@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import { onMounted } from 'vue'
-import type { SystemTab } from '@/features/settings/stores/system/tab'
+import type { SystemTab } from '@/features/app/stores/systemTab'
 import SettingsForm from './SettingsForm.vue'
 
 /**

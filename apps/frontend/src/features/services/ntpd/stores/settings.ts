@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { systemTab, type SystemForm } from '@/features/settings/stores/system/tab'
+import { systemTab, type SystemForm } from '@/features/app/stores/systemTab'
 
 /** The fields of the GPS tab. */
 const gpsFields = {

@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import PluginSettingsForm from '@/features/app/components/PluginSettingsForm.vue'
 import type { SettingsPageId } from '../pages'
-import type { SystemTab } from '../stores/system/tab'
+import type { SystemTab } from '@/features/app/stores/systemTab'
 import SettingsPage from './SettingsPage.vue'
 
 /**

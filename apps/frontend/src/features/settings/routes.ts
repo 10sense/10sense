@@ -95,19 +95,19 @@ export const settingsRoutes: RouteRecordRaw[] = [
       child: true,
       path: settingsPaths.generalIdentity,
       titleKey: 'settings.general.document_titles.identity',
-      view: () => import('./views/general/IdentityView.vue'),
+      view: () => import('./system/views/IdentityView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.generalNetwork,
       titleKey: 'settings.general.document_titles.network',
-      view: () => import('./views/general/NetworkView.vue'),
+      view: () => import('./system/views/NetworkView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.generalAppearance,
       titleKey: 'settings.general.document_titles.appearance',
-      view: () => import('./views/general/AppearanceView.vue'),
+      view: () => import('./system/views/AppearanceView.vue'),
     }),
   ]),
   // Management access
@@ -116,19 +116,19 @@ export const settingsRoutes: RouteRecordRaw[] = [
       child: true,
       path: settingsPaths.managementWeb,
       titleKey: 'settings.management.document_titles.web',
-      view: () => import('./views/management/WebGuiView.vue'),
+      view: () => import('./system/views/WebGuiView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.managementSsh,
       titleKey: 'settings.management.document_titles.ssh',
-      view: () => import('./views/management/SshView.vue'),
+      view: () => import('./system/views/SshView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.managementConsole,
       titleKey: 'settings.management.document_titles.console',
-      view: () => import('./views/management/ConsoleView.vue'),
+      view: () => import('./system/views/ConsoleView.vue'),
     }),
   ]),
   // Hardware
@@ -137,13 +137,13 @@ export const settingsRoutes: RouteRecordRaw[] = [
       child: true,
       path: settingsPaths.hardwarePerformance,
       titleKey: 'settings.hardware.document_titles.performance',
-      view: () => import('./views/hardware/PerformanceView.vue'),
+      view: () => import('./system/views/PerformanceView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.hardwareStorage,
       titleKey: 'settings.hardware.document_titles.storage',
-      view: () => import('./views/hardware/StorageView.vue'),
+      view: () => import('./system/views/StorageView.vue'),
     }),
     ...tabRoutes({
       child: true,
@@ -183,20 +183,20 @@ export const settingsRoutes: RouteRecordRaw[] = [
     settingsPaths.highAvailabilityStatus,
     [
       ...withActions(
-        () => import('./components/high-availability/StatusActions.vue'),
+        () => import('./high-availability/components/StatusActions.vue'),
         tabRoutes({
           child: true,
           path: settingsPaths.highAvailabilityStatus,
           titleKey: 'settings.high_availability.document_titles.status',
-          view: () => import('./views/high-availability/StatusView.vue'),
-          edit: () => import('./components/high-availability/ServiceDetail.vue'),
+          view: () => import('./high-availability/views/StatusView.vue'),
+          edit: () => import('./high-availability/components/ServiceDetail.vue'),
         })
       ),
       ...tabRoutes({
         child: true,
         path: settingsPaths.highAvailabilityConfiguration,
         titleKey: 'settings.high_availability.document_titles.configuration',
-        view: () => import('./views/high-availability/ConfigurationView.vue'),
+        view: () => import('./high-availability/views/ConfigurationView.vue'),
       }),
     ]
   ),
@@ -227,26 +227,26 @@ export const settingsRoutes: RouteRecordRaw[] = [
   // Authentication
   pageRoutes(settingsPaths.authentication, 'authentication', settingsPaths.authenticationServers, [
     ...withActions(
-      () => import('./components/authentication/ServersActions.vue'),
+      () => import('./authentication/components/ServersActions.vue'),
       tabRoutes({
         child: true,
         path: settingsPaths.authenticationServers,
         titleKey: 'settings.authentication.document_titles.servers',
-        view: () => import('./views/authentication/ServersView.vue'),
-        detail: () => import('./components/authentication/ServerDetail.vue'),
+        view: () => import('./authentication/views/ServersView.vue'),
+        detail: () => import('./authentication/components/ServerDetail.vue'),
       })
     ),
     ...tabRoutes({
       child: true,
       path: settingsPaths.authenticationPolicy,
       titleKey: 'settings.authentication.document_titles.policy',
-      view: () => import('./views/authentication/PolicyView.vue'),
+      view: () => import('./authentication/views/PolicyView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.authenticationTester,
       titleKey: 'settings.authentication.document_titles.tester',
-      view: () => import('./views/authentication/TesterView.vue'),
+      view: () => import('./authentication/views/TesterView.vue'),
     }),
   ]),
   // Certificates
@@ -287,37 +287,37 @@ export const settingsRoutes: RouteRecordRaw[] = [
       child: true,
       path: settingsPaths.updatesStatus,
       titleKey: 'settings.updates.document_titles.status',
-      view: () => import('./views/updates/StatusView.vue'),
-      edit: () => import('./components/updates/ReleaseDetail.vue'),
+      view: () => import('./updates/views/StatusView.vue'),
+      edit: () => import('./updates/components/ReleaseDetail.vue'),
       drawers: {
-        [settingsPaths.updatesStatusUpdate]: () => import('./components/updates/UpdateDetail.vue'),
+        [settingsPaths.updatesStatusUpdate]: () => import('./updates/components/UpdateDetail.vue'),
       },
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.updatesPlugins,
       titleKey: 'settings.updates.document_titles.plugins',
-      view: () => import('./views/updates/PluginsView.vue'),
-      edit: () => import('./components/updates/PluginDetail.vue'),
+      view: () => import('./updates/views/PluginsView.vue'),
+      edit: () => import('./updates/components/PluginDetail.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.updatesPackages,
       titleKey: 'settings.updates.document_titles.packages',
-      view: () => import('./views/updates/PackagesView.vue'),
-      edit: () => import('./components/updates/PackageDetail.vue'),
+      view: () => import('./updates/views/PackagesView.vue'),
+      edit: () => import('./updates/components/PackageDetail.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.updatesAudit,
       titleKey: 'settings.updates.document_titles.audit',
-      view: () => import('./views/updates/AuditView.vue'),
+      view: () => import('./updates/views/AuditView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.updatesSettings,
       titleKey: 'settings.updates.document_titles.settings',
-      view: () => import('./views/updates/SettingsView.vue'),
+      view: () => import('./updates/views/SettingsView.vue'),
     }),
   ]),
   // Backup & recovery
@@ -326,23 +326,23 @@ export const settingsRoutes: RouteRecordRaw[] = [
       child: true,
       path: settingsPaths.backupBackups,
       titleKey: 'settings.backup.document_titles.backups',
-      view: () => import('./views/backup/BackupsView.vue'),
+      view: () => import('./backup/views/BackupsView.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.backupHistory,
       titleKey: 'settings.backup.document_titles.history',
-      view: () => import('./views/backup/HistoryView.vue'),
-      edit: () => import('./components/backup/BackupDetail.vue'),
+      view: () => import('./backup/views/HistoryView.vue'),
+      edit: () => import('./backup/components/BackupDetail.vue'),
     }),
     ...withActions(
-      () => import('./components/backup/SnapshotsActions.vue'),
+      () => import('./backup/components/SnapshotsActions.vue'),
       tabRoutes({
         child: true,
         path: settingsPaths.backupSnapshots,
         titleKey: 'settings.backup.document_titles.snapshots',
-        view: () => import('./views/backup/SnapshotsView.vue'),
-        detail: () => import('./components/backup/SnapshotDetail.vue'),
+        view: () => import('./backup/views/SnapshotsView.vue'),
+        detail: () => import('./backup/components/SnapshotDetail.vue'),
       })
     ),
   ]),
@@ -359,23 +359,23 @@ export const settingsRoutes: RouteRecordRaw[] = [
   // Activity
   pageRoutes(settingsPaths.activity, 'activity', settingsPaths.activityProcesses, [
     ...withActions(
-      () => import('./components/activity/ProcessesActions.vue'),
+      () => import('./activity/components/ProcessesActions.vue'),
       tabRoutes({
         child: true,
         path: settingsPaths.activityProcesses,
         titleKey: 'settings.activity.document_titles.processes',
-        view: () => import('./views/activity/ProcessesView.vue'),
-        edit: () => import('./components/activity/ThreadDetail.vue'),
+        view: () => import('./activity/views/ProcessesView.vue'),
+        edit: () => import('./activity/components/ThreadDetail.vue'),
       })
     ),
     ...withActions(
-      () => import('./components/activity/StatisticsActions.vue'),
+      () => import('./activity/components/StatisticsActions.vue'),
       tabRoutes({
         child: true,
         path: settingsPaths.activityStatistics,
         titleKey: 'settings.activity.document_titles.statistics',
-        view: () => import('./views/activity/StatisticsView.vue'),
-        edit: () => import('./components/activity/MemoryTypeDetail.vue'),
+        view: () => import('./activity/views/StatisticsView.vue'),
+        edit: () => import('./activity/components/MemoryTypeDetail.vue'),
       })
     ),
   ]),
@@ -385,7 +385,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
       child: true,
       path: settingsPaths.crashReports,
       titleKey: 'settings.crash_reports.title',
-      view: () => import('./views/crash-reports/CrashReportsView.vue'),
+      view: () => import('./crash-reports/views/CrashReportsView.vue'),
     }),
   ]),
 ]
