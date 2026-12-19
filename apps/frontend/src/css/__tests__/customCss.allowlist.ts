@@ -167,8 +167,8 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     why: 'Truncates in the middle: Vuetify truncates only at the end.',
   },
   'features/tools/components/TraceResult.vue': { style: 1, why: PENDING },
-  'features/vpn/status/components/FactItem.vue': { style: 1, why: PENDING },
-  'features/vpn/status/components/FactList.vue': { style: 1, why: PENDING },
+  'features/vpn/components/FactItem.vue': { style: 1, why: PENDING },
+  'features/vpn/components/FactList.vue': { style: 1, why: PENDING },
   'features/vpn/wireguard/components/IpField.vue': {
     style: 1,
     why: 'Domain field: address tokens with inline validation and suggestions.',
