@@ -113,111 +113,130 @@ function save(account: ExportAccount) {
     :error="sources.error"
     :retry="sources.load"
   >
-    <TableContainer :empty="sources.data ? store.servers.length === 0 : null">
-      <template #empty>{{ $t('vpn.openvpn_export.empty') }}</template>
-      <SettingsCard
-        v-if="draft"
-        :title="$t('vpn.openvpn_export.sections.settings')"
-        :description="$t('vpn.openvpn_export.sections.settings_description')"
+    <v-row>
+      <v-col
+        cols="12"
+        md="6"
       >
-        <ModelFields
-          :fields="exportFields"
-          :values="draft"
-          :options="options"
-          :errors="errors"
-          :required="required"
-          :valid="valid"
-          :hidden="hidden"
-          id-prefix="openvpn-export"
-          text-base="vpn.openvpn_export"
-          @update="update"
-        />
-      </SettingsCard>
-
-      <section
-        class="mt-6"
-        aria-labelledby="openvpn-export-accounts"
-      >
-        <h2
-          id="openvpn-export-accounts"
-          class="text-title-large mb-2"
+        <SettingsCard
+          v-if="draft"
+          :title="$t('vpn.openvpn_export.sections.settings')"
+          :description="$t('vpn.openvpn_export.sections.settings_description')"
         >
-          {{ $t('vpn.openvpn_export.accounts.title') }}
-        </h2>
-        <p class="text-body-small text-medium-emphasis mb-2">
-          {{ $t('vpn.openvpn_export.accounts.description') }}
-        </p>
-        <TableToolbar
-          refreshable
-          :loading="accounts.loading"
-          @refresh="accounts.load(serverId)"
-        >
-          <SearchField
-            v-model="search"
-            :label="$t('vpn.openvpn_export.accounts.search')"
+          <ModelFields
+            :fields="exportFields"
+            :values="draft"
+            :options="options"
+            :errors="errors"
+            :required="required"
+            :valid="valid"
+            :hidden="hidden"
+            id-prefix="openvpn-export"
+            text-base="vpn.openvpn_export"
+            @update="update"
           />
-        </TableToolbar>
-        <v-alert
-          v-if="invalid"
-          color="warning"
-          class="mb-2"
-          >{{ $t('vpn.openvpn_export.invalid') }}</v-alert
-        >
-        <ActionError :action="download" />
-        <v-alert
-          v-if="accounts.error"
-          color="error"
-          class="mb-2"
-          >{{ render(accounts.error) }}</v-alert
-        >
-        <ListTable
-          :caption="$t('vpn.openvpn_export.accounts.caption')"
-          :rows="shownAccounts"
-          :row-key="(account) => account.certref || '-'"
-          :loading="accounts.loading"
-          :empty-text="$t('vpn.openvpn_export.accounts.no_match')"
-        >
-          <template #header>
-            <th scope="col">{{ $t('vpn.openvpn_export.accounts.columns.certificate') }}</th>
-            <th scope="col">{{ $t('vpn.openvpn_export.accounts.columns.users') }}</th>
-            <th scope="col">
-              <span class="d-sr-only">{{ $t('vpn.openvpn_export.accounts.columns.actions') }}</span>
-            </th>
-          </template>
-          <template #row="{ row }">
-            <th
-              scope="row"
-              :class="{ 'text-medium-emphasis': !row.certref }"
+        </SettingsCard>
+      </v-col>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <section aria-labelledby="openvpn-export-accounts">
+          <TableContainer :empty="sources.data ? store.servers.length === 0 : null">
+            <template #empty>{{ $t('vpn.openvpn_export.empty') }}</template>
+
+            <h2
+              id="openvpn-export-accounts"
+              class="text-title-large mb-2"
             >
-              {{ accountName(row) }}
-            </th>
-            <td>
-              <template v-if="row.users.length">{{ formatList(row.users) }}</template>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </td>
-            <td class="text-end">
-              <v-btn
-                variant="outlined"
-                size="small"
-                :title="$t('vpn.openvpn_export.download_named', { name: accountName(row) })"
-                :aria-label="$t('vpn.openvpn_export.download_named', { name: accountName(row) })"
-                :loading="download.running === row.certref"
-                :disabled="download.busy || invalid"
-                @click="save(row)"
-              >
-                <v-icon
-                  :icon="mdiDownload"
-                  aria-hidden="true"
-                />
-              </v-btn>
-            </td>
-          </template>
-        </ListTable>
-      </section>
-    </TableContainer>
+              {{ $t('vpn.openvpn_export.accounts.title') }}
+            </h2>
+
+            <TableToolbar
+              refreshable
+              :loading="accounts.loading"
+              @refresh="accounts.load(serverId)"
+            >
+              <SearchField
+                v-model="search"
+                :label="$t('vpn.openvpn_export.accounts.search')"
+              />
+            </TableToolbar>
+
+            <p class="text-body-small text-medium-emphasis mb-2">
+              {{ $t('vpn.openvpn_export.accounts.description') }}
+            </p>
+
+            <v-alert
+              v-if="invalid"
+              color="warning"
+              class="mb-2"
+              >{{ $t('vpn.openvpn_export.invalid') }}</v-alert
+            >
+
+            <v-alert
+              v-if="accounts.error"
+              color="error"
+              class="mb-2"
+              >{{ render(accounts.error) }}</v-alert
+            >
+
+            <ActionError :action="download" />
+
+            <ListTable
+              :caption="$t('vpn.openvpn_export.accounts.caption')"
+              :rows="shownAccounts"
+              :row-key="(account) => account.certref || '-'"
+              :loading="accounts.loading"
+              :empty-text="$t('vpn.openvpn_export.accounts.no_match')"
+            >
+              <template #header>
+                <th scope="col">{{ $t('vpn.openvpn_export.accounts.columns.certificate') }}</th>
+                <th scope="col">{{ $t('vpn.openvpn_export.accounts.columns.users') }}</th>
+                <th scope="col">
+                  <span class="d-sr-only">{{
+                    $t('vpn.openvpn_export.accounts.columns.actions')
+                  }}</span>
+                </th>
+              </template>
+              <template #row="{ row }">
+                <th
+                  scope="row"
+                  :class="{ 'text-medium-emphasis': !row.certref }"
+                >
+                  {{ accountName(row) }}
+                </th>
+                <td>
+                  <template v-if="row.users.length">{{ formatList(row.users) }}</template>
+                  <span
+                    v-else
+                    class="text-disabled"
+                    >–</span
+                  >
+                </td>
+                <td class="text-end">
+                  <v-btn
+                    variant="flat"
+                    size="small"
+                    :title="$t('vpn.openvpn_export.download_named', { name: accountName(row) })"
+                    :aria-label="
+                      $t('vpn.openvpn_export.download_named', { name: accountName(row) })
+                    "
+                    :loading="download.running === row.certref"
+                    :disabled="download.busy || invalid"
+                    @click="save(row)"
+                  >
+                    <v-icon
+                      :icon="mdiDownload"
+                      aria-hidden="true"
+                    />
+                  </v-btn>
+                </td>
+              </template>
+            </ListTable>
+          </TableContainer>
+        </section>
+      </v-col>
+    </v-row>
   </VpnPage>
 </template>
