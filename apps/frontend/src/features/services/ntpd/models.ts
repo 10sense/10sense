@@ -1,4 +1,5 @@
 import type { GpsFix, PeerRow } from '@shared/zod/services/ntpd.dto'
+import { bool, defineModel, text as textField } from '@/lib/modelSchema'
 
 export type Peer = PeerRow
 
@@ -53,3 +54,15 @@ export function gpsInfo(fix: GpsFix): GpsInfo | null {
   if (inUse || inView) info.satellites = { inView, inUse }
   return info
 }
+
+/** A time server's form (the plugin's `ntp_servers`, upstream's table on services_ntpd.php). */
+export const serverModel = defineModel({
+  host: textField(),
+  prefer: bool(),
+  pool: bool(),
+  iburst: bool(),
+  noselect: bool(),
+})
+
+/** A host of the NTP pool project is a pool whatever is stored, as upstream. */
+export const isPoolHost = (host: string) => /\.pool\.ntp\.org$/.test(host)

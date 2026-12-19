@@ -1456,9 +1456,7 @@
         "empty": "There are no pfsync nodes.",
         "errors": {
           "load": "Could not load the pfsync nodes."
-        },
-        "no": "No",
-        "yes": "Yes"
+        }
       },
       "status": {
         "caption": "CARP status",
@@ -5719,8 +5717,89 @@
     },
     "network_time": {
       "document_titles": {
+        "gps": "GPS · Network Time",
         "gps_status": "GPS status · Network Time",
+        "pps": "PPS · Network Time",
+        "servers": "Time servers · Network Time",
+        "settings": "Settings · Network Time",
         "status": "Status · Network Time"
+      },
+      "errors": {
+        "status": "Could not read whether ntpd runs."
+      },
+      "gps": {
+        "checksum": {
+          "empty": "Enter a command string to get its checksum.",
+          "help": "Enter the text between \"$\" and \"*\" of a NMEA command string.",
+          "label": "NMEA checksum calculator",
+          "result": "Checksum: {checksum}"
+        },
+        "fields": {
+          "flag1": {
+            "label": "Enable PPS signal processing (default: enabled)"
+          },
+          "flag2": {
+            "label": "Enable falling edge PPS signal processing (default: rising edge)"
+          },
+          "flag3": {
+            "label": "Enable kernel PPS clock discipline (default: enabled)"
+          },
+          "flag4": {
+            "label": "Obscure location in timestamp (default: unobscured)"
+          },
+          "fudge1": {
+            "help": "Fudge time 1 is used to specify the GPS PPS signal offset (default: 0.0).",
+            "label": "Fudge time 1 (seconds)"
+          },
+          "fudge2": {
+            "help": "Fudge time 2 is used to specify the GPS time offset (default: 0.0).",
+            "label": "Fudge time 2 (seconds)"
+          },
+          "initcmd": {
+            "help": "Commands entered here will be sent to the GPS during initialization. Please read and understand your GPS documentation before making any changes here.",
+            "label": "GPS initialization commands"
+          },
+          "nmea": {
+            "help": "By default NTP will listen for all supported NMEA sentences. Here one or more sentences to listen for may be specified.",
+            "label": "NMEA sentences"
+          },
+          "noselect": {
+            "label": "NTP should not use this clock, it will be displayed for reference only (default: disabled)"
+          },
+          "port": {
+            "help": "All serial ports are listed, be sure to pick the port with the GPS attached.",
+            "label": "Serial port"
+          },
+          "prefer": {
+            "label": "NTP should prefer this clock (default: enabled)"
+          },
+          "refid": {
+            "help": "(1 to 4 characters) This may be used to change the GPS Clock ID (default: GPS).",
+            "label": "Clock ID"
+          },
+          "speed": {
+            "help": "A higher baud rate is generally only helpful if the GPS is sending too many sentences. It is recommended to configure the GPS to send only one sentence at a baud rate of 4800 or 9600.",
+            "label": "Serial port baud rate"
+          },
+          "stratum": {
+            "help": "(0-16) This may be used to change the GPS Clock stratum (default: 0). This may be useful if, for some reason, you want ntpd to prefer a different clock.",
+            "label": "Stratum"
+          },
+          "subsec": {
+            "label": "Log the sub-second fraction of the received time stamp (default: not logged)"
+          },
+          "type": {
+            "help": "A predefined configuration, which fills in the fields below. Select Generic if your GPS is not listed. The predefined configurations assume your GPS has already been set to NMEA mode.",
+            "label": "GPS"
+          }
+        },
+        "notice": "A GPS connected via a serial port may be used as a reference clock for NTP. If the GPS also supports PPS and is properly configured, and connected, that GPS may also be used as a Pulse Per Second clock reference. A USB GPS may work, but is not recommended due to USB bus timing issues. For the best results, NTP should have at least three sources of time.",
+        "sections": {
+          "flags": "Flags",
+          "flags_description": "Normally there should be no need to change these options from the defaults.",
+          "gps": "GPS",
+          "initialization": "GPS initialization"
+        }
       },
       "gps_status": {
         "altitude": "Altitude",
@@ -5737,6 +5816,182 @@
         "satellites_in_use": "in use {count}",
         "satellites_in_view": "in view {count}",
         "title": "GPS information"
+      },
+      "pps": {
+        "fields": {
+          "flag2": {
+            "label": "Enable falling edge PPS signal processing (default: rising edge)"
+          },
+          "flag3": {
+            "label": "Enable kernel PPS clock discipline (default: disabled)"
+          },
+          "flag4": {
+            "label": "Record a timestamp once for each second, useful for constructing Allan deviation plots (default: disabled)"
+          },
+          "fudge1": {
+            "help": "Fudge time is used to specify the PPS signal offset from the actual second such as the transmission delay between the transmitter and the receiver (default: 0.0).",
+            "label": "Fudge time (seconds)"
+          },
+          "port": {
+            "help": "All serial ports are listed, be sure to pick the port with the PPS source attached.",
+            "label": "Serial port"
+          },
+          "refid": {
+            "help": "(1 to 4 characters) This may be used to change the PPS Clock ID (default: PPS).",
+            "label": "Clock ID"
+          },
+          "stratum": {
+            "help": "(0-16) This may be used to change the PPS Clock stratum (default: 0). This may be useful if, for some reason, you want ntpd to prefer a different clock and just monitor this source.",
+            "label": "Stratum"
+          }
+        },
+        "notice": "Devices with a Pulse Per Second output such as radios that receive a time signal from DCF77 (DE), JJY (JP), MSF (GB) or WWVB (US) may be used as a PPS reference for NTP. A serial GPS may also be used, but the serial GPS driver would usually be the better option. A PPS signal only provides a reference to the change of a second, so at least one other source to number the seconds is required. At least 3 additional time sources should be configured to reliably supply the time of each PPS pulse.",
+        "sections": {
+          "flags": "Flags",
+          "flags_description": "Normally there should be no need to change these options from the defaults.",
+          "pps": "PPS"
+        }
+      },
+      "servers": {
+        "add": "Add server",
+        "caption": "Time servers",
+        "columns": {
+          "host": "Network",
+          "iburst": "Iburst",
+          "noselect": "Do not use",
+          "pool": "Pool",
+          "prefer": "Prefer"
+        },
+        "empty": "There are no time servers: NTP is disabled.",
+        "errors": {
+          "load": "Could not load the time servers.",
+          "load_one": "Could not load the time server.",
+          "rejected": "The firewall did not save the time server.",
+          "remove": "Could not remove {host}.",
+          "save": "Could not save the time server."
+        },
+        "fields": {
+          "host": {
+            "help": "The host name or IP address of a time server, or of a pool of them.",
+            "label": "Network"
+          },
+          "iburst": {
+            "help": "Faster clock synchronisation on startup, at the expense of the peer.",
+            "label": "Iburst"
+          },
+          "noselect": {
+            "help": "NTP should not use this server for time, but stats for this server will be collected and displayed.",
+            "label": "Do not use"
+          },
+          "pool": {
+            "help": "This entry is a pool hostname: NTP resolves it and uses multiple servers from it.",
+            "label": "Pool"
+          },
+          "prefer": {
+            "help": "NTP should favor the use of this server more than all others.",
+            "label": "Prefer"
+          }
+        },
+        "notice": "For best results three to five servers should be configured here. When no servers are specified NTP will be completely disabled.",
+        "notify": {
+          "created": "Added {name}.",
+          "removed": "Removed {host}.",
+          "saved": "Saved {name}."
+        },
+        "pool_host": "A pool.ntp.org host is always used as a pool.",
+        "remove": {
+          "label": "Remove server",
+          "message": "NTP restarts without it. Without any server, NTP is disabled.",
+          "title": "Remove {host}?"
+        },
+        "sections": {
+          "server": "Time server"
+        },
+        "title_one": "Time server"
+      },
+      "settings": {
+        "fields": {
+          "clientmode": {
+            "help": "Quit NTP server immediately after time synchronisation.",
+            "label": "Client mode"
+          },
+          "clockstats": {
+            "label": "Enable logging of reference clock statistics"
+          },
+          "custom_options": {
+            "help": "Enter any additional options you would like to add to the network time configuration here, separated by a space or newline. This option will be removed in the future due to being insecure by nature. In the meantime only full administrators are allowed to change this setting.",
+            "label": "Custom options"
+          },
+          "interface": {
+            "help": "Interfaces to listen on and send outgoing queries.",
+            "label": "Interfaces",
+            "placeholder": "All (recommended)"
+          },
+          "kod": {
+            "label": "Enable Kiss-o'-death packets"
+          },
+          "leapsec": {
+            "help": "The leap second file as text.",
+            "label": "Leap second configuration"
+          },
+          "limited": {
+            "label": "Enable rate limiting"
+          },
+          "logpeer": {
+            "label": "Enable logging of peer messages"
+          },
+          "logsys": {
+            "label": "Enable logging of system messages"
+          },
+          "loopstats": {
+            "label": "Enable logging of clock discipline statistics"
+          },
+          "maxclock": {
+            "help": "(2-99) Specify the maximum number of servers retained by the server discovery schemes. The default is 10, which should typically be changed. This should be an odd number (to most effectively outvote falsetickers) typically two or three more than minclock (1), plus the number of pool entries. The pool entries must be added as maxclock, but not minclock, which also counts the pool entries themselves. For example, tos maxclock 11 with four pool lines would keep 7 associations.",
+            "label": "Maxclock",
+            "placeholder": "10"
+          },
+          "nomodify": {
+            "label": "Deny state modifications (i.e. run time configuration) by ntpq and ntpdc"
+          },
+          "nopeer": {
+            "label": "Deny packets that attempt a peer association"
+          },
+          "noquery": {
+            "label": "Disable ntpq and ntpdc queries"
+          },
+          "noserve": {
+            "label": "Disable all except ntpq and ntpdc queries"
+          },
+          "notrap": {
+            "label": "Deny mode 6 control message trap service"
+          },
+          "orphan": {
+            "help": "(0-15) Orphan mode allows the system clock to be used when no other clocks are available. The number here specifies the stratum reported during orphan mode and should normally be set to a number high enough to insure that any other servers available to clients are preferred over this server.",
+            "label": "Orphan mode",
+            "placeholder": "12"
+          },
+          "peerstats": {
+            "label": "Enable logging of NTP peer statistics"
+          },
+          "statsgraph": {
+            "help": "Enable RRD graphs of NTP statistics.",
+            "label": "NTP graphs"
+          }
+        },
+        "leap_file": "Or read a leap second file",
+        "sections": {
+          "advanced": "Advanced",
+          "general": "General",
+          "leap_seconds": "Leap seconds",
+          "leap_seconds_description": "A leap second file allows NTP to advertise an upcoming leap second addition or subtraction. Normally this is only useful if this server is a stratum 1 time server.",
+          "restrictions": "Access restrictions",
+          "restrictions_description": "These options control access to NTP.",
+          "statistics": "Statistics logging",
+          "statistics_description": "These options will create persistent daily log files in /var/log/ntp.",
+          "syslog": "Syslog logging",
+          "syslog_description": "These options enable additional messages from NTP to be written to the System Log."
+        }
       },
       "status": {
         "caption": "Time servers",
@@ -5761,7 +6016,11 @@
         "title_one": "Time server"
       },
       "tabs": {
+        "gps": "GPS",
         "gps_status": "GPS status",
+        "pps": "PPS",
+        "servers": "Time servers",
+        "settings": "Settings",
         "status": "Status"
       },
       "title": "Network Time",

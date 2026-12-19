@@ -1,5 +1,4 @@
 import type { MockSection } from '../types'
-import { networkTimeTabs } from './networkTime'
 import {
   mdiBookAccount,
   mdiClockOutline,
@@ -43,18 +42,8 @@ export const servicesSection: MockSection = {
         { id: 'kea-ddns', label: 'Kea DDNS Agent', icon: mdiSignatureFreehand, implemented: true },
         // Real: features/services/monit.
         { id: 'monit', label: 'Monit', icon: mdiHeartPulse, implemented: true },
-        // Real: the Status and GPS status tabs, features/services/ntpd. The others are
-        // mock-ups (networkTime.ts), which have no tab in the real page until built.
-        {
-          id: 'network-time',
-          label: 'Network Time',
-          icon: mdiClockOutline,
-          tabs: [
-            { id: 'status', label: 'Status', implemented: true },
-            { id: 'gps-status', label: 'GPS status', implemented: true },
-            ...networkTimeTabs,
-          ],
-        },
+        // Real: features/services/ntpd.
+        { id: 'network-time', label: 'Network Time', icon: mdiClockOutline, implemented: true },
         // Real: features/services/radvd.
         {
           id: 'router-advertisements',

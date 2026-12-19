@@ -14,6 +14,7 @@ import { useDnsmasqServiceStore } from '../dnsmasq/stores/service'
 import { useIdsServiceStore } from '../ids/stores/service'
 import { useKeaServiceStore } from '../kea/stores/service'
 import { useMonitServiceStore } from '../monit/stores/service'
+import { useNtpdServiceStore } from '../ntpd/stores/service'
 import { useRadvdServiceStore } from '../radvd/stores/service'
 import { useUnboundServiceStore } from '../unbound/stores/service'
 
@@ -30,6 +31,7 @@ const controls: Partial<Record<ServicePageId, () => ServiceControlSlice>> = {
   ids: () => useIdsServiceStore().control,
   routerAdvertisements: () => useRadvdServiceStore().control,
   monit: () => useMonitServiceStore().control,
+  networkTime: () => useNtpdServiceStore().control,
 }
 // A route's page is fixed: the frame is a new one for another page.
 const control = controls[props.page]?.()

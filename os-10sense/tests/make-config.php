@@ -10,6 +10,7 @@ $users = [
     'readonly' => 'page-all,user-config-readonly',
     'outsider' => 'page-system-generalsetup',
     'restorer' => 'page-10sense-settings,page-diagnostics-backup-restore',
+    'ntp' => 'page-10sense-settings,page-services-ntpd',
 ];
 $userXml = '';
 $uid = 2000;
@@ -41,6 +42,7 @@ echo <<<XML
       <interfaces>lan</interfaces>
     </webgui>
     <ssh><enabled>enabled</enabled><port>22</port></ssh>
+    <timeservers>0.opnsense.pool.ntp.org time.example.com</timeservers>
     <group><name>admins</name><gid>1999</gid></group>
     {$userXml}
   </system>
@@ -48,6 +50,14 @@ echo <<<XML
     <lan><enable>1</enable><descr>LAN</descr><if>em0</if></lan>
     <wan><enable>1</enable><descr>WAN</descr><if>em1</if></wan>
   </interfaces>
+  <ntpd>
+    <prefer>time.example.com</prefer>
+    <iburst>0.opnsense.pool.ntp.org time.example.com</iburst>
+    <kod>1</kod>
+    <interface>lan</interface>
+    <leapsec>IyBsZWFwCg==</leapsec>
+    <gps><type>U-Blox</type><nmea>3</nmea><speed>16</speed><flag1>on</flag1><initcmd>JFBVQlgsNDAsR0dBLDEsMSwxLDEsMCwwKjVB</initcmd></gps>
+  </ntpd>
   <cert><refid>cert1</refid><descr>Web GUI certificate</descr></cert>
 </opnsense>
 

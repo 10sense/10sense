@@ -38,6 +38,9 @@ class Pending
             'service restart powerd',
             'service restart kernel',
         ],
+        /* services_ntpd.php, services_ntpd_gps.php and services_ntpd_pps.php */
+        'ntpd' => ['service restart ntpd'],
+        'cron' => ['cron restart'],
         /* last: it drops the connection the request came in on, after a delay */
         'webgui' => ['webgui restart 3'],
     ];

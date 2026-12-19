@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import CheckMark from '@/features/app/components/table/CheckMark.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabbedPage from '../../components/TabbedPage.vue'
 import { usePfsyncStore } from '../stores/pfsync'
-import { mdiCheck } from '@mdi/js'
 
 /** The nodes pfsync shares state with, this firewall among them. */
 const { list } = usePfsyncStore()
@@ -39,16 +39,7 @@ onMounted(() => void list.load())
         </template>
         <template #row="{ row }">
           <th scope="row">{{ row.hostId }}</th>
-          <td>
-            <v-icon
-              v-if="row.self"
-              :icon="mdiCheck"
-              aria-hidden="true"
-            />
-            <span class="d-sr-only">{{
-              row.self ? $t('interfaces.vips.pfsync.yes') : $t('interfaces.vips.pfsync.no')
-            }}</span>
-          </td>
+          <td><CheckMark :checked="row.self" /></td>
         </template>
       </ListTable>
     </TableContainer>

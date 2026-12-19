@@ -180,13 +180,17 @@ export const servicePages = {
       { labelKey: 'services.monit.tabs.logs', to: servicesPaths.monitLogs },
     ],
   },
-  /** Status only: its settings are still a mock-up (features/mock/services/networkTime.ts). */
+  /** Upstream's Network Time pages; each tab applies on save. */
   networkTime: {
     titleKey: 'services.network_time.title',
     viewsKey: 'services.network_time.views',
     tabs: [
       { labelKey: 'services.network_time.tabs.status', to: servicesPaths.networkTimeStatus },
       { labelKey: 'services.network_time.tabs.gps_status', to: servicesPaths.networkTimeGpsStatus },
+      { labelKey: 'services.network_time.tabs.servers', to: servicesPaths.networkTimeServers },
+      { labelKey: 'services.network_time.tabs.settings', to: servicesPaths.networkTimeSettings },
+      { labelKey: 'services.network_time.tabs.gps', to: servicesPaths.networkTimeGps },
+      { labelKey: 'services.network_time.tabs.pps', to: servicesPaths.networkTimePps },
     ],
   },
 } satisfies Record<string, ServicePageDef>

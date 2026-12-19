@@ -108,6 +108,28 @@ class Options
                 ];
             case 'sudo':
                 return ['' => gettext('Disallow'), '1' => gettext('Ask password'), '2' => gettext('No password')];
+            case 'serial_ports':
+                /* what services_ntpd_gps.php and services_ntpd_pps.php list, without probing */
+                $ports = array_map(fn($path) => substr($path, 5), glob('/dev/cua?[0-9]{,.[0-9]}', GLOB_BRACE) ?: []);
+                return ['' => gettext('none')] + array_combine($ports, $ports);
+            case 'gps_types':
+                /* services_ntpd_gps.php: the original "Default", "Generic", then the receivers */
+                return [
+                    'Generic' => gettext('Generic'),
+                    'Default' => gettext('Default'),
+                    'Garmin' => gettext('Garmin'),
+                    'MediaTek' => 'MediaTek',
+                    'SiRF' => gettext('SiRF'),
+                    'U-Blox' => gettext('U-Blox'),
+                    'SureGPS' => gettext('SureGPS'),
+                    'Custom' => gettext('Custom'),
+                ];
+            case 'gps_speeds':
+                /* the mode bits of ntpd's NMEA driver, by baud rate */
+                return ['0' => '4800', '16' => '9600', '32' => '19200', '48' => '38400', '64' => '57600', '80' => '115200'];
+            case 'nmea_sentences':
+                /* none of them means all */
+                return ['1' => 'RMC', '2' => 'GGA', '4' => 'GLL', '8' => gettext('ZDA or ZDG')];
         }
         throw new \LogicException("Unknown option list {$name}");
     }

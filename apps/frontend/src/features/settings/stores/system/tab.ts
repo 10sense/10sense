@@ -116,8 +116,12 @@ export function systemTab<const F extends Fields>(
           state.missing = isAxiosError(error) && error.response?.status === 404
           throw error
         }
-        state.missing = false
-        const values = schema.parse(SystemSettingsSchema.parse(answer).settings[page]?.[tab])
+        const served = SystemSettingsSchema.parse(answer).settings[page]?.[tab]
+        // An older plugin serves the endpoint, but not this tab yet: it has no API for it either.
+        // (So does a user without the privilege of any of its fields, whom set refuses anyway.)
+        state.missing = served === undefined
+        if (state.missing) throw new Error(`The plugin does not serve settings.${page}.${tab}`)
+        const values = schema.parse(served)
         const present = entries.filter(([name]) => values[name] !== undefined)
         const form = Object.fromEntries(
           present.map(([name, kind]) => [name, toValue(kind, values[name])])
