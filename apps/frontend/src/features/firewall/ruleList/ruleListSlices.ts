@@ -24,13 +24,14 @@ import {
 //   rules it moves consecutive numbers before the target, in the order it is
 //   given them (at most 50), and moves others up where there is no room.
 // - `toggle_rule` and `toggle_rule_log` take several uuids, comma separated,
-//   when the state is given.
+//   when the state is given; Destination NAT's `toggle_rule` takes one, and
+//   sets `disabled`.
 // - The CSV export keys rules by uuid (`@uuid`) and categories by name; the
 //   import updates the rules it knows and adds the others.
 // - Apply reloads the whole filter: there is no rollback.
 
 /** The pages of rules, by their API controller (`/firewall/<endpoint>/`). */
-export type RuleEndpoint = 'source_nat' | 'one_to_one' | 'npt'
+export type RuleEndpoint = 'source_nat' | 'd_nat' | 'one_to_one' | 'npt'
 
 export interface RuleCategory {
   id: string
@@ -63,14 +64,17 @@ export interface Rule {
 export const shownValue = (rule: Rule, key: string) =>
   rule.fields[`%${key}`] || rule.fields[key] || ''
 
-function toRule(row: RuleSearchRow, descriptionKey: string): Rule {
+/** The flag that turns a rule on or off: `enabled`, or (Destination NAT) `disabled`. */
+export type RuleToggle = 'enabled' | 'disabled'
+
+function toRule(row: RuleSearchRow, descriptionKey: string, toggle: RuleToggle): Rule {
   const fields = Object.fromEntries(
     Object.entries(row).flatMap(([key, value]) => (typeof value === 'string' ? [[key, value]] : []))
   )
   return {
     id: row.uuid,
     automatic: !row.uuid.includes('-'),
-    enabled: row.enabled !== '0',
+    enabled: toggle === 'disabled' ? row.disabled !== '1' : row.enabled !== '0',
     log: row.log === '1',
     sequence: Number(row.sequence) || 0,
     priority: Number(row.prio_group) || 0,
@@ -110,6 +114,7 @@ export interface RuleListOptions {
  */
 export function ruleListSlices(options: RuleListOptions) {
   const { endpoint, descriptionKey = 'description' } = options
+  const flag: RuleToggle = endpoint === 'd_nat' ? 'disabled' : 'enabled'
   const base = `/firewall/${endpoint}` as const
 
   const apply = applySlice({
@@ -155,7 +160,7 @@ export function ruleListSlices(options: RuleListOptions) {
       loadFailed: msg('firewall.rule_list.errors.load'),
       async fetch() {
         const { rows } = RuleSearchSchema.parse(await postSearch(`${base}/search_rule`))
-        return rows.map((row) => toRule(row, descriptionKey))
+        return rows.map((row) => toRule(row, descriptionKey, flag))
       },
     },
     editor: {
@@ -192,7 +197,24 @@ export function ruleListSlices(options: RuleListOptions) {
 
   const reload = () => Promise.all([list.load(), categories.load()])
 
-  /** Turns rules on or off, all in one request. */
+  /** One toggle request, of `uuid` (comma separated where the endpoint takes several). */
+  const postToggle = (uuid: string, enabled: boolean) =>
+    endpoint === 'd_nat'
+      ? postJson(
+          '/firewall/d_nat/toggle_rule/{uuid}/{disabled}',
+          {},
+          { uuid, disabled: enabled ? '0' : '1' }
+        )
+      : postJson(
+          `/firewall/${endpoint}/toggle_rule/{uuid}/{enabled}`,
+          {},
+          {
+            uuid,
+            enabled: enabled ? '1' : '0',
+          }
+        )
+
+  /** Turns rules on or off: all in one request, or (Destination NAT) one each. */
   const toggle = actionSlice<[ids: string[], enabled: boolean]>({
     apply,
     failed: (ids, enabled) =>
@@ -202,14 +224,10 @@ export function ruleListSlices(options: RuleListOptions) {
     key: (ids) => ids.join(','),
     async run(ids, enabled) {
       try {
-        const { result } = RuleToggleSchema.parse(
-          await postJson(
-            `${base}/toggle_rule/{uuid}/{enabled}`,
-            {},
-            { uuid: ids.join(','), enabled: enabled ? '1' : '0' }
-          )
-        )
-        if (result === 'failed') return []
+        for (const uuid of endpoint === 'd_nat' ? ids : [ids.join(',')]) {
+          const { result } = RuleToggleSchema.parse(await postToggle(uuid, enabled))
+          if (result === 'failed') return []
+        }
       } finally {
         await list.load()
       }

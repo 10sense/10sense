@@ -1,9 +1,10 @@
-import { bool, defineModel, option, text } from '@/lib/modelSchema'
-import { ruleFields } from '../ruleList/ruleModel'
+import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { ruleOptions, ruleOrganization } from '../ruleList/ruleModel'
 
 /** A One-to-One NAT rule (Filter.xml `onetoone.rule`), in its dialog's order. */
 export const oneToOneModel = defineModel({
-  ...ruleFields,
+  ...ruleOrganization,
+  ...ruleOptions,
   interface: option(),
   type: option(),
   external: text(),
@@ -16,7 +17,8 @@ export const oneToOneModel = defineModel({
 
 /** An NPTv6 rule (Filter.xml `npt.rule`), in its dialog's order. */
 export const nptModel = defineModel({
-  ...ruleFields,
+  ...ruleOrganization,
+  ...ruleOptions,
   interface: option(),
   source_net: text(),
   destination_net: text(),
@@ -25,7 +27,8 @@ export const nptModel = defineModel({
 
 /** A Source NAT rule (Filter.xml `snatrules.rule`), in its dialog's order. */
 export const sourceNatModel = defineModel({
-  ...ruleFields,
+  ...ruleOrganization,
+  ...ruleOptions,
   nosync: bool(),
   interface: option(),
   ipprotocol: option(),
@@ -45,4 +48,35 @@ export const sourceNatModel = defineModel({
   nonat: bool(),
   tag: text(),
   tagged: text(),
+})
+
+/**
+ * A Destination NAT rule (DNat.xml `rule`), in its dialog's order. Its own
+ * names: `disabled` rather than `enabled`, `category`, `descr`, and nested
+ * source and destination.
+ */
+export const dnatModel = defineModel({
+  disabled: bool(),
+  sequence: text(),
+  category: options(),
+  descr: text(),
+  interface: options(),
+  ipprotocol: option(),
+  protocol: option(),
+  'source.not': bool(),
+  'source.network': text(),
+  'source.port': text(),
+  'destination.not': bool(),
+  'destination.network': text(),
+  'destination.port': text(),
+  target: text(),
+  'local-port': text(),
+  poolopts: option(),
+  nordr: bool(),
+  nosync: bool(),
+  natreflection: option(),
+  tag: text(),
+  tagged: text(),
+  pass: option(),
+  ...ruleOptions,
 })

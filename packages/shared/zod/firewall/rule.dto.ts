@@ -16,6 +16,8 @@ export const RuleSearchSchema = z.looseObject({
       .looseObject({
         uuid: z.string(),
         enabled: z.string().optional(),
+        /** Destination NAT's flag, instead of `enabled`. */
+        disabled: z.string().optional(),
         log: z.string().optional(),
         sequence: z.string().catch(''),
         prio_group: z.string().catch(''),

@@ -26,6 +26,9 @@ const answers: Record<string, unknown> = {
   '/firewall/source_nat/list_categories': { rows: [] },
   '/firewall/source_nat/list_network_select_options': {},
   '/firewall/source_nat/list_port_select_options': {},
+  '/firewall/d_nat/list_categories': { rows: [] },
+  '/firewall/d_nat/list_network_select_options': {},
+  '/firewall/d_nat/list_port_select_options': {},
   '/firewall/one_to_one/list_categories': { rows: [] },
   '/firewall/one_to_one/list_network_select_options': {},
   '/firewall/npt/list_categories': { rows: [] },
@@ -69,6 +72,7 @@ const pages: Record<string, Tab[]> = {
   ],
   NAT: [
     ['/firewall/nat/source-nat', 'Source NAT', 'Source NAT · NAT'],
+    ['/firewall/nat/destination-nat', 'Destination NAT', 'Destination NAT · NAT'],
     ['/firewall/nat/one-to-one', 'One-to-One', 'One-to-One · NAT'],
     ['/firewall/nat/npt', 'NPTv6', 'NPTv6 · NAT'],
   ],
@@ -88,6 +92,7 @@ const edits = {
   '/firewall/categories': 'Category',
   '/firewall/groups': 'Group',
   '/firewall/nat/source-nat': 'Source NAT rule',
+  '/firewall/nat/destination-nat': 'Destination NAT rule',
   '/firewall/nat/one-to-one': 'One-to-one rule',
   '/firewall/nat/npt': 'NPTv6 rule',
 }
@@ -98,6 +103,7 @@ const creates = {
   '/firewall/categories': 'New category',
   '/firewall/groups': 'New group',
   '/firewall/nat/source-nat': 'New source NAT rule',
+  '/firewall/nat/destination-nat': 'New destination NAT rule',
   '/firewall/nat/one-to-one': 'New one-to-one rule',
   '/firewall/nat/npt': 'New NPTv6 rule',
   '/firewall/settings/schedules': 'New schedule',

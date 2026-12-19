@@ -127,6 +127,12 @@ export const firewallRoutes: RouteRecordRaw[] = [
       detail: () => import('./nat/components/SourceNatDetail.vue'),
     }),
     ...tabRoutes({
+      path: firewallPaths.natDNat,
+      titleKey: 'firewall.nat.document_titles.d_nat',
+      view: () => import('./nat/views/DNatView.vue'),
+      detail: () => import('./nat/components/DNatDetail.vue'),
+    }),
+    ...tabRoutes({
       path: firewallPaths.natOneToOne,
       titleKey: 'firewall.nat.document_titles.one_to_one',
       view: () => import('./nat/views/OneToOneView.vue'),

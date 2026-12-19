@@ -929,7 +929,119 @@
       "title_one": "Group"
     },
     "nat": {
+      "d_nat": {
+        "add": "Add rule",
+        "applied": "Destination NAT changes applied.",
+        "caption": "Destination NAT rules",
+        "columns": {
+          "destination": "Destination",
+          "port": "Port",
+          "source": "Source"
+        },
+        "empty": "No destination NAT rules yet.",
+        "fields": {
+          "audit_userdata_note": {
+            "help": "Add a note to describe why this rule was created or changed.",
+            "label": "Note"
+          },
+          "category": {
+            "help": "Assign categories for rule organization.",
+            "label": "Categories"
+          },
+          "descr": {
+            "help": "Enter a description to identify this rule.",
+            "label": "Description"
+          },
+          "destination_network": {
+            "help": "Destination address or alias to match.",
+            "label": "Destination address"
+          },
+          "destination_not": {
+            "help": "Match everything except the specified destination.",
+            "label": "Invert destination"
+          },
+          "destination_port": {
+            "help": "Destination port or port range.",
+            "label": "Destination port"
+          },
+          "disabled": {
+            "help": "Disable this rule so it will not be used.",
+            "label": "Disabled"
+          },
+          "interface": {
+            "help": "Choose the interface(s) on which the traffic originates.",
+            "label": "Interface"
+          },
+          "ipprotocol": {
+            "help": "Select IPv4, IPv6 or both.",
+            "label": "Version"
+          },
+          "local_port": {
+            "help": "The port on the internal host to forward traffic to. For port ranges, enter the first target port; the remaining ports are calculated automatically. Use \"any\" to preserve the given destination port or port range.",
+            "label": "Redirect target port"
+          },
+          "log": {
+            "help": "Log packets matching this rule.",
+            "label": "Log"
+          },
+          "natreflection": {
+            "help": "Control NAT reflection for this rule.",
+            "label": "NAT reflection"
+          },
+          "nordr": {
+            "help": "Enabling this option will disable redirection for traffic matching this rule.",
+            "label": "No RDR (NOT)"
+          },
+          "nosync": {
+            "help": "Exclude this rule from synchronizing to HA peers.",
+            "label": "No XMLRPC sync"
+          },
+          "pass": {
+            "help": "By default, firewall rules need to be created manually, which is also the advised option. Alternatively you can use Pass, which passes traffic on the nat rule (not visible in the rules tab) or register automatic interface rules which can be overruled via rules with a higher priority. Please keep in mind the destination for the rule should match the target defined in this NAT rule.",
+            "label": "Firewall rule"
+          },
+          "poolopts": {
+            "help": "Choose how traffic is distributed when multiple target IPs are used.",
+            "label": "Pool options"
+          },
+          "protocol": {
+            "help": "Select the protocol this rule should match.",
+            "label": "Protocol"
+          },
+          "sequence": {
+            "help": "Rules are evaluated in sequence order.",
+            "label": "Sequence"
+          },
+          "source_network": {
+            "help": "Specify the source network or alias to match.",
+            "label": "Source address"
+          },
+          "source_not": {
+            "help": "Match everything except the specified source.",
+            "label": "Invert source"
+          },
+          "source_port": {
+            "help": "Source port or port range.",
+            "label": "Source port"
+          },
+          "tag": {
+            "help": "Assign a tag to packets matching this rule.",
+            "label": "Set tag"
+          },
+          "tagged": {
+            "help": "Only match packets that have this tag.",
+            "label": "Match tag"
+          },
+          "target": {
+            "help": "The internal IP address to forward traffic to.",
+            "label": "Redirect target IP"
+          }
+        },
+        "new": "New destination NAT rule",
+        "title_one": "Destination NAT rule"
+      },
       "document_titles": {
+        "d_nat": "Destination NAT · NAT",
         "npt": "NPTv6 · NAT",
         "one_to_one": "One-to-One · NAT",
         "source_nat": "Source NAT · NAT"
@@ -1180,6 +1292,7 @@
         "title_one": "Source NAT rule"
       },
       "tabs": {
+        "d_nat": "Destination NAT",
         "npt": "NPTv6",
         "one_to_one": "One-to-One",
         "source_nat": "Source NAT"

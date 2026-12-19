@@ -12,7 +12,7 @@ import type { TextBinding } from '@/features/app/composables/useRecordForm'
  * note, which is the user's. A new rule has no record yet.
  */
 const props = defineProps<{
-  /** The audit fields of the rule as loaded (`ruleFields`). */
+  /** The audit fields of the rule as loaded (`ruleOptions`). */
   record: Readonly<Record<string, unknown>> | undefined
   note: TextBinding
 }>()
