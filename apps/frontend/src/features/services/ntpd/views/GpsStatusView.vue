@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import { usePolling } from '@/features/reporting/composables/usePolling'
@@ -41,15 +41,6 @@ const facts = computed<[string, string][]>(() => {
   }
   return rows
 })
-
-// Every group starts open: the fix is to be read, folding is the user's own choice.
-const folded = ref<string[]>([])
-const opened = computed({
-  get: () => facts.value.map(([label]) => label).filter((label) => !folded.value.includes(label)),
-  set: (open) => {
-    folded.value = facts.value.map(([label]) => label).filter((label) => !open.includes(label))
-  },
-})
 </script>
 
 <template>
@@ -76,25 +67,18 @@ const opened = computed({
           >
           <v-divider />
           <v-list
-            v-model:opened="opened"
             bg-color="transparent"
-            indent="0"
             :lines="false"
           >
-            <v-list-group
+            <template
               v-for="[label, value] in facts"
               :key="label"
-              :value="label"
             >
-              <template #activator="{ props: activator }">
-                <v-list-item
-                  v-bind="activator"
-                  class="text-medium-emphasis text-label-medium"
-                  :title="label"
-                />
-              </template>
+              <v-list-subheader class="text-medium-emphasis text-label-medium">
+                {{ label }}
+              </v-list-subheader>
               <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
-            </v-list-group>
+            </template>
             <v-list-item
               v-if="facts.length === 0"
               class="text-disabled"
