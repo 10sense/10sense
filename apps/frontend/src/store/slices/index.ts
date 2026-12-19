@@ -26,3 +26,4 @@ export {
   type ServiceControlSlice,
   type ServiceControlOptions,
 } from './serviceControl'
+export { recordSlices, type RecordOptions } from './records'

@@ -18,6 +18,9 @@
       "failed_short": "Not copied",
       "unavailable": "The browser allows copying only over HTTPS. Select the text and copy it yourself."
     },
+    "color": {
+      "pick": "Pick a color"
+    },
     "connection": {
       "cause": {
         "gateway": "The connection to the firewall broke on the way: the server in between could not reach it.",
@@ -550,6 +553,114 @@
         "nat": "Network Address Translation",
         "schedules": "Schedules"
       }
+    },
+    "categories": {
+      "add": "Add category",
+      "caption": "Firewall categories",
+      "columns": {
+        "auto": "Automatic",
+        "color": "Color",
+        "name": "Name"
+      },
+      "document_title": "Categories · Firewall",
+      "empty": "No categories yet.",
+      "errors": {
+        "export": "Could not export the categories.",
+        "import": "Could not import the categories.",
+        "load": "Could not load the categories.",
+        "load_one": "Could not load the category.",
+        "rejected": "The firewall did not save the category.",
+        "remove": "Could not remove the category.",
+        "save": "Could not save the category."
+      },
+      "fields": {
+        "auto": {
+          "help": "Automatically added, will be removed when unused.",
+          "label": "Automatic"
+        },
+        "color": {
+          "help": "Pick a color to use.",
+          "label": "Color"
+        },
+        "name": {
+          "help": "Enter a name for this category.",
+          "label": "Name"
+        }
+      },
+      "import": {
+        "row_error": "Row {row}: {message}"
+      },
+      "new": "New category",
+      "notify": {
+        "created": "Added {name}.",
+        "imported": "{inserted, plural, one {Added # category} other {Added # categories}} and updated {updated, number}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
+      },
+      "remove": {
+        "label": "Remove category",
+        "message": "Are you sure you want to remove this category? This action is not reversible.",
+        "title": "Remove category?"
+      },
+      "title": "Categories",
+      "title_one": "Category"
+    },
+    "groups": {
+      "add": "Add group",
+      "apply": {
+        "applied": "Interface group changes applied."
+      },
+      "caption": "Interface groups",
+      "columns": {
+        "description": "Description",
+        "members": "Members",
+        "name": "Name",
+        "sequence": "Sequence"
+      },
+      "document_title": "Groups · Firewall",
+      "empty": "No interface groups yet.",
+      "errors": {
+        "load": "Could not load the interface groups.",
+        "load_one": "Could not load the interface group.",
+        "rejected": "The firewall did not save the interface group.",
+        "remove": "Could not remove the interface group.",
+        "save": "Could not save the interface group."
+      },
+      "fields": {
+        "descr": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "ifname": {
+          "help": "Only texts containing letters, digits and underscores with a maximum length of 15 characters are allowed and the name may not end with a digit.",
+          "label": "Name"
+        },
+        "members": {
+          "help": "Rules for WAN type interfaces in groups do not contain the reply-to mechanism upon which Multi-WAN typically relies.",
+          "label": "Members"
+        },
+        "nogroup": {
+          "help": "Prevent grouping these members in the interfaces menu section.",
+          "label": "(no) GUI groups"
+        },
+        "sequence": {
+          "help": "Priority sequence used in sorting the groups.",
+          "label": "Sequence"
+        }
+      },
+      "new": "New group",
+      "notify": {
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
+      },
+      "remove": {
+        "label": "Remove group",
+        "message": "Are you sure you want to remove this interface group? This action is not reversible.",
+        "title": "Remove group?"
+      },
+      "title": "Groups",
+      "title_one": "Group"
     },
     "nav": {
       "aliases": "Aliases",

@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { WireguardKeyPairSchema } from '@shared/zod/vpn/record.dto'
 import { InstanceSearchSchema, type InstanceSearchRow } from '@shared/zod/vpn/wireguard.dto'
 import { instanceModel } from '../models'
 import { usePeersStore } from './peers'
-import { keySlice, recordSlices } from '../../recordSlices'
+import { keySlice } from '../../keySlice'
 import { useWireguardServiceStore } from './service'
 
 export interface Instance {

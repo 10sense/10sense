@@ -31,7 +31,7 @@ const items = (group: Element) =>
   ])
 
 describe('FirewallSectionNav', () => {
-  it("lists upstream's Firewall menu in its order, Settings the only page built", async () => {
+  it("lists upstream's Firewall menu in its order, links the pages built so far", async () => {
     await open('/firewall/settings/schedules')
     const groups = wrapper.findAll('.nav-group').map((group) => ({
       heading: group.find('h2').exists() ? group.get('h2').text() : undefined,
@@ -42,8 +42,8 @@ describe('FirewallSectionNav', () => {
         heading: undefined,
         items: [
           ['Aliases', null],
-          ['Categories', null],
-          ['Groups', null],
+          ['Categories', '/firewall/categories'],
+          ['Groups', '/firewall/groups'],
           ['NAT', null],
           ['Rules', null],
           ['Shaper', null],
@@ -66,7 +66,7 @@ describe('FirewallSectionNav', () => {
   it('marks the pages not built yet as unavailable', async () => {
     await open('/firewall/settings/schedules')
     const disabled = wrapper.findAll('.v-list-item[aria-disabled="true"]')
-    expect(disabled).toHaveLength(11)
+    expect(disabled).toHaveLength(9)
   })
 
   it('marks Settings as the current page on each of its tabs', async () => {

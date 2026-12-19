@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { PreSharedKeySearchSchema } from '@shared/zod/vpn/ipsec.dto'
-import { recordSlices } from '../../recordSlices'
 import { preSharedKeyModel } from '../models'
 import { useIpsecServiceStore } from './service'
 

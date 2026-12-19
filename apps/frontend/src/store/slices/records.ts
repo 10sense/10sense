@@ -1,12 +1,13 @@
-import { actionSlice, listSlice, modelEditorSlice } from '@/store/slices'
-import type { ListOptions, ModelEditorOptions } from '@/store/slices'
-import type { ApplySlice } from '@/store/slices'
-import { msg, type Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
+import type { Message } from '@shared/i18n/message'
+import { actionSlice } from './action'
+import type { ApplySlice } from './apply'
+import { listSlice, type ListOptions } from './list'
+import { modelEditorSlice, type ModelEditorOptions } from './modelRecord'
 
 export interface RecordOptions<Row> {
-  /** The protocol's apply, which each change waits for. */
-  apply: () => ApplySlice
+  /** The apply each change waits for; without it, a change is live once saved. */
+  apply?: () => ApplySlice
   list: ListOptions<Row>
   editor: Omit<ModelEditorOptions, 'onSaved'>
   /** Posts `del_*` for the record. */
@@ -18,11 +19,11 @@ export interface RecordOptions<Row> {
 }
 
 /**
- * A list of VPN records (`search*`, `get*`, `set*`, `add*`, `del*`), each
- * change waiting for the protocol's apply. Call it inside a store's setup.
+ * A list of model records (`search*`, `get*`, `set*`, `add*`, `del*`), each
+ * change waiting for `apply` when there is one. Call it inside a store's setup.
  */
 export function recordSlices<Row>(options: RecordOptions<Row>) {
-  const apply = options.apply()
+  const apply = options.apply?.()
 
   const list = listSlice<Row>(options.list)
 
@@ -43,14 +44,4 @@ export function recordSlices<Row>(options: RecordOptions<Row>) {
   })
 
   return { list, editor, removal }
-}
-
-/** New key material, handed to `use` (e.g. to set it in the form); `args` choose the kind. */
-export function keySlice<Key, Args extends unknown[] = []>(fetch: (...args: Args) => Promise<Key>) {
-  return actionSlice<[use: (key: Key) => void, ...args: Args]>({
-    failed: msg('vpn.generator.errors.generate_key'),
-    async run(use, ...args) {
-      use(await fetch(...args))
-    },
-  })
 }

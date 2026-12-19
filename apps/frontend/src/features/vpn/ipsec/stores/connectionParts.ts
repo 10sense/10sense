@@ -1,7 +1,6 @@
 import { ref } from 'vue'
-import type { ModelEditorOptions } from '@/store/slices'
+import { recordSlices, type ModelEditorOptions, type RecordOptions } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
-import { recordSlices, type RecordOptions } from '../../recordSlices'
 import { useIpsecServiceStore } from './service'
 
 export interface PartOptions<Row> extends Omit<RecordOptions<Row>, 'apply' | 'list' | 'editor'> {

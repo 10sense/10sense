@@ -28,8 +28,8 @@ const groups = computed<NavGroupDef[]>(() => [
   {
     items: [
       { label: t('firewall.nav.aliases'), icon: mdiFormatListBulleted },
-      { label: t('firewall.nav.categories'), icon: mdiTagMultiple },
-      { label: t('firewall.nav.groups'), icon: mdiSitemap },
+      { label: t('firewall.nav.categories'), icon: mdiTagMultiple, to: firewallPaths.categories },
+      { label: t('firewall.nav.groups'), icon: mdiSitemap, to: firewallPaths.groups },
       { label: t('firewall.nav.nat'), icon: mdiSwapHorizontal },
       { label: t('firewall.nav.rules'), icon: mdiCheck },
       { label: t('firewall.nav.shaper'), icon: mdiFilter },

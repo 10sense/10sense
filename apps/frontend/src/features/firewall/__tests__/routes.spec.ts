@@ -2,7 +2,7 @@
  * The URLs of the Firewall section built so far, and what each shows. Later
  * stages of #70 add their pages here.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
@@ -11,14 +11,38 @@ import { i18next } from '@shared/i18n'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { routes } from '@/router'
 
+// The lists load nothing; a record loads blank.
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(async () => ({
+    category: { color: '', name: '', auto: '0' },
+    group: { ifname: '', members: {}, sequence: '0', nogroup: '0', descr: '' },
+  })),
+  postJson: vi.fn(async () => ({ result: 'ok' })),
+  postSearch: vi.fn(async () => ({ rows: [] })),
+}))
+
+/** Pages without tabs: their path, heading, document title and (empty) list. */
+const singles: [path: string, heading: string, documentTitle: string, empty: string][] = [
+  ['/firewall/categories', 'Categories', 'Categories · Firewall', 'No categories yet.'],
+  ['/firewall/groups', 'Groups', 'Groups · Firewall', 'No interface groups yet.'],
+]
+
 const tabs: [path: string, label: string, documentTitle: string][] = [
   ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
   ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
   ['/firewall/settings/advanced', 'Advanced', 'Advanced · Firewall settings'],
 ]
 
+/** Lists with an edit drawer, and its title. */
+const edits = {
+  '/firewall/categories': 'Category',
+  '/firewall/groups': 'Group',
+}
+
 /** Lists with a create drawer, and its title. */
 const creates = {
+  '/firewall/categories': 'New category',
+  '/firewall/groups': 'New group',
   '/firewall/settings/schedules': 'New schedule',
   '/firewall/settings/normalization': 'New scrub rule',
 }
@@ -61,14 +85,16 @@ describe('firewall routes', () => {
     const expected = [
       '/firewall',
       '/firewall/settings',
+      ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
       ...Object.keys(creates).map((list) => `${list}/create`),
+      ...Object.keys(edits).map((list) => `${list}/edit/:id`),
     ]
     expect(actual.sort()).toEqual(expected.sort())
   })
 
   it.each([
-    ['/firewall', '/firewall/settings/schedules'],
+    ['/firewall', '/firewall/categories'],
     ['/firewall/settings', '/firewall/settings/schedules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
@@ -89,6 +115,17 @@ describe('firewall routes', () => {
     expect(drawer()).toBeNull()
   })
 
+  it.each(singles)('%s shows the page "%s", without tabs', async (path, heading, title, empty) => {
+    await open(path)
+    const main = wrapper.get('main')
+    expect(main.get('h1').text()).toBe(heading)
+    expect(main.find('nav a').exists()).toBe(false)
+    expect(main.text()).toContain(empty)
+    expect(drawer()).toBeNull()
+    const key = router.resolve(path).meta.titleKey
+    expect(key && i18next.t(key)).toBe(title)
+  })
+
   it.each(tabs)('%s names the tab in the document title', (path, _, title) => {
     const key = router.resolve(path).meta.titleKey
     expect(key && i18next.t(key)).toBe(title)
@@ -98,5 +135,11 @@ describe('firewall routes', () => {
     await open(`${list}/create`)
     expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
     expect(router.resolve(`${list}/create`).meta.titleKey).toBe(router.resolve(list).meta.titleKey)
+  })
+
+  it.each(Object.entries(edits))('%s/edit/:id opens the drawer "%s"', async (list, title) => {
+    await open(`${list}/edit/0b7b1c2e-1111-4222-8333-944455556666`)
+    expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
+    expect(router.resolve(`${list}/edit/x`).meta.titleKey).toBe(router.resolve(list).meta.titleKey)
   })
 })

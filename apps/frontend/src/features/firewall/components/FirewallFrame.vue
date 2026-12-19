@@ -6,19 +6,19 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import PageFrame from '@/features/app/components/PageFrame.vue'
-import { firewallPages, type FirewallPageId } from '../pages'
+import { firewallPages, type FirewallPageDef, type FirewallPageId } from '../pages'
 
 const props = defineProps<{ page: FirewallPageId }>()
 
 const { t } = useTranslation()
-const def = computed(() => firewallPages[props.page])
+const def = computed<FirewallPageDef>(() => firewallPages[props.page])
 const tabs = computed(() => def.value.tabs.map(({ labelKey, to }) => ({ label: t(labelKey), to })))
 </script>
 
 <template>
   <PageFrame
     :title="t(def.titleKey)"
-    :views="t(def.viewsKey)"
+    :views="def.viewsKey ? t(def.viewsKey) : ''"
     :tabs="tabs"
   />
 </template>

@@ -2,18 +2,31 @@ import type { ParseKeys } from 'i18next'
 import type { SourceDecl } from '@/features/app/reconfigure/registry'
 import { firewallPaths } from './paths'
 
-interface FirewallPageDef {
+export interface FirewallPageDef {
   /** The page's heading, the same on each of its tabs. */
   titleKey: ParseKeys
   /** Accessible name of the tab bar. */
-  viewsKey: ParseKeys
+  viewsKey?: ParseKeys
   /** What a page applies: see `SourceDecl`. A page without any applies on save. */
   sources?: SourceDecl[]
   tabs: { labelKey: ParseKeys; to: string }[]
+  /** Where a page without tabs is. */
+  to?: string
 }
 
-/** The Firewall pages and their tabs, after upstream's Firewall menu. */
+/** The Firewall pages and their tabs, after upstream's Firewall menu. Pages without tabs have an empty list. */
 export const firewallPages = {
+  categories: {
+    titleKey: 'firewall.categories.title',
+    tabs: [],
+    to: firewallPaths.categories,
+  },
+  groups: {
+    titleKey: 'firewall.groups.title',
+    sources: [{ id: 'apply:groups' }],
+    tabs: [],
+    to: firewallPaths.groups,
+  },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.
   settings: {
     titleKey: 'firewall.settings.title',
