@@ -1,23 +1,3 @@
-:root {
-  --shell-top-h: 3rem;
-}
-
-/* The skip link: out of sight until it has the focus. */
-.skip-link:not(:focus) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-.skip-link:focus {
-  position: fixed;
-  top: 0.5rem;
-  left: 0.5rem;
-  z-index: 2000;
-}
-
 /* Faded: text of an inactive (e.g. disabled) item, still readable. The colours
    give 4.5:1 contrast; the strong one is for a hovered or highlighted table
    row, whose background is closer to the text. */
@@ -63,11 +43,6 @@
 /* Row cards (RowCard.vue). */
 .row-card {
   max-width: 24rem;
-}
-
-/* Toasts (lib/ToastQueue.vue): top centre, below the top bar. */
-.toast-queue {
-  margin-top: calc(var(--shell-top-h) + 0.5rem);
 }
 
 /*

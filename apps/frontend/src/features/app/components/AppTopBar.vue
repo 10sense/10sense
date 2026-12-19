@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useDefaults } from 'vuetify'
 import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '@/features/login/stores/authStore'
 import { multiMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
-import { sectionForPath, sectionKey } from '../sections'
 import { useShellStore } from '../stores/shellStore'
 import PendingIndicator from '../reconfigure/PendingIndicator.vue'
-import AppLogo from './AppLogo.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
 import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
@@ -18,10 +16,8 @@ import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
 // Its buttons are compact (plugins/vuetify.ts).
 useDefaults()
 
-const route = useRoute()
 const shell = useShellStore()
 const { dark } = storeToRefs(shell)
-const section = computed(() => sectionForPath(route.path))
 
 // Mock: a static identity, unless the firewall's login session names the user
 // (plugin mode).
@@ -39,20 +35,8 @@ async function logout() {
 </script>
 
 <template>
-  <header class="shell-top d-flex align-stretch border-b">
-    <div class="d-flex align-center px-3 border-e font-weight-semibold shell-name">
-      <AppLogo class="shell-logo" />
-    </div>
-    <div
-      v-if="section"
-      class="d-none d-md-flex align-center ga-2 px-3 border-e shell-section-tab"
-    >
-      <v-icon
-        :icon="section.icon"
-        aria-hidden="true"
-      />
-      <span>{{ $t(sectionKey(section.id, 'label')) }}</span>
-    </div>
+  <!-- The app bar's content (AppShellLayout): the bar is the header landmark. -->
+  <div class="d-flex align-self-stretch flex-grow-1">
     <div class="flex-grow-1 d-flex justify-center">
       <TopBarInstanceMenu v-if="multiMode" />
       <TopBarIdentity v-else />
@@ -110,23 +94,5 @@ async function logout() {
         </v-list>
       </v-menu>
     </div>
-  </header>
+  </div>
 </template>
-
-<style scoped>
-.shell-top {
-  height: var(--shell-top-h);
-  background: rgb(var(--v-theme-surface-light));
-}
-.shell-name {
-  min-width: 10rem;
-}
-.shell-logo {
-  height: 1.75rem;
-  width: auto;
-}
-.shell-section-tab {
-  color: rgb(var(--v-theme-primary));
-  background: rgb(var(--v-theme-surface));
-}
-</style>

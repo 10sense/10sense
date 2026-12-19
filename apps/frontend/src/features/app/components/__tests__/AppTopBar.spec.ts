@@ -74,14 +74,11 @@ describe('AppTopBar', () => {
   it.each([
     ['single', false],
     ['multi', true],
-  ])('%s: puts the app name before the identity', async (_, multi) => {
+  ])('%s: shows the identity; the logo is the rail’s', async (_, multi) => {
     mode.multi = multi
     const wrapper = await topBar()
-    const identity = multi ? 'Select an instance' : window.location.hostname
-    const html = wrapper.html()
-    const logo = html.indexOf('aria-label="OPNsense"')
-    expect(logo).toBeGreaterThanOrEqual(0)
-    expect(html.indexOf(identity, logo)).toBeGreaterThan(logo)
+    expect(wrapper.text()).toContain(multi ? 'Select an instance' : window.location.hostname)
+    expect(wrapper.find('svg[aria-label="OPNsense"]').exists()).toBe(false)
   })
 
   it('single: shows the identity and user menu, no instance menu', async () => {

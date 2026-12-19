@@ -193,6 +193,26 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(drawer()).toBeNull()
   })
 
+  it('leads with the skip link in the top bar, to the main content', async () => {
+    await open('/routing')
+    const header = wrapper.get('header')
+    const first = wrapper.get('a[href], button')
+    expect(first.attributes('href')).toBe('#main-content')
+    expect(first.text()).toBe('Skip to main content')
+    expect(header.element.contains(first.element)).toBe(true)
+    const main = wrapper.get('#main-content')
+    expect(main.element.tagName).toBe('MAIN')
+    expect(main.attributes('tabindex')).toBe('-1')
+  })
+
+  it('shows the logo in the rail, not in the top bar', async () => {
+    await open('/routing')
+    expect(
+      wrapper.find('nav[aria-label="Main navigation"] svg[aria-label="OPNsense"]').exists()
+    ).toBe(true)
+    expect(wrapper.find('header svg[aria-label="OPNsense"]').exists()).toBe(false)
+  })
+
   it('shows items without a page as disabled', async () => {
     await open('/routing/routes/static')
     const disabled = wrapper.get('[aria-disabled="true"]')
@@ -416,20 +436,33 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(document.body.textContent).not.toContain('Apply changes')
   })
 
-  it('hides and shows the section navigation with the menu button in the top bar', async () => {
+  it('collapses the section navigation into a rail with the menu button in the top bar', async () => {
     await open('/routing/routes/static')
     const nav = () => wrapper.get('nav[aria-label="Routing navigation"]')
-    const toggle = wrapper.get('button[aria-label="Hide Routing navigation"]')
+    // Vuetify's drawer is stubbed (tests/layoutStubs.ts): its props are attributes.
+    const rail = () => nav().attributes('data-rail') === 'true'
+    const toggle = wrapper.get('button[aria-label="Collapse Routing navigation"]')
     expect(toggle.attributes('aria-expanded')).toBe('true')
     expect(toggle.attributes('aria-controls')).toBe(nav().attributes('id'))
+    expect(rail()).toBe(false)
 
     await toggle.trigger('click')
     expect(toggle.attributes('aria-expanded')).toBe('false')
-    expect(toggle.attributes('aria-label')).toBe('Show Routing navigation')
-    expect(nav().attributes('data-open')).toBe('false')
+    expect(toggle.attributes('aria-label')).toBe('Expand Routing navigation')
+    // Still there, as a rail: the group headings only for screen readers.
+    expect(nav().attributes('data-open')).toBe('true')
+    expect(rail()).toBe(true)
+    expect(nav().get('h2').classes()).toContain('d-sr-only')
+
+    // Flies out while it has the focus.
+    await nav().trigger('focusin')
+    expect(nav().attributes('expanded')).toBe('true')
+    expect(nav().get('h2').classes()).not.toContain('d-sr-only')
+    await nav().trigger('focusout', { relatedTarget: null })
+    expect(nav().attributes('expanded')).toBe('false')
 
     await toggle.trigger('click')
-    expect(nav().attributes('data-open')).toBe('true')
+    expect(rail()).toBe(false)
   })
 })
 

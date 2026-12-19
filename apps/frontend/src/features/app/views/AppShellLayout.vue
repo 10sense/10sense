@@ -39,53 +39,65 @@ const sectionLabel = computed(() =>
 
 // Below md the section drawer lies over the page (Vuetify's mobile drawer): closed
 // until the menu button opens it, and again on another page or width. From md up it
-// sits beside the content, open unless the user closed it (remembered).
+// stays beside the content, full or collapsed into a rail (remembered); the menu
+// button switches between the two.
 const { mdAndUp } = useDisplay()
 const mobile = computed(() => !mdAndUp.value)
 const mobileOpen = ref(false)
 watch(mobile, () => (mobileOpen.value = false))
 const sectionOpen = computed({
-  get: () => (mobile.value ? mobileOpen.value : !shell.sectionNavHidden),
+  get: () => !mobile.value || mobileOpen.value,
   set: (open: boolean) => {
     if (mobile.value) mobileOpen.value = open
-    else shell.sectionNavHidden = !open
   },
 })
-const sectionToggleLabel = computed(() =>
-  t(sectionOpen.value ? 'app.panel.hide' : 'app.panel.show', { panel: sectionLabel.value })
-)
+const sectionRail = computed(() => !mobile.value && shell.sectionNavRail)
+// Shown in full: open on mobile, not a rail beside the content.
+const sectionFull = computed(() => (mobile.value ? mobileOpen.value : !shell.sectionNavRail))
+function toggleSection() {
+  if (mobile.value) mobileOpen.value = !mobileOpen.value
+  else shell.sectionNavRail = !shell.sectionNavRail
+}
+const sectionToggleLabel = computed(() => {
+  const [shown, hidden] = mobile.value
+    ? (['app.panel.hide', 'app.panel.show'] as const)
+    : (['app.panel.collapse', 'app.panel.expand'] as const)
+  return t(sectionFull.value ? shown : hidden, { panel: sectionLabel.value })
+})
 </script>
 
 <template>
   <ReconfigureOrchestrator>
-    <a
-      class="skip-link bg-primary rounded px-4 py-2"
-      href="#main-content"
-      >{{ $t('app.skip_to_content') }}</a
-    >
-
-    <!-- A Vuetify layout: the top bar, then the drawers from the left, and the
-       main content in the room they leave. The document scrolls. -->
+    <!-- A Vuetify layout: the rail the full height (its `order`), the top bar beside
+       it, the section drawer under the bar, and the main content in the room they
+       leave. The document scrolls. -->
     <v-app-bar
-      tag="div"
       :height="48"
+      color="surface-light"
       flat
       border="b"
     >
-      <!-- Vuetify's app bar anatomy: the drawer's button on the far left. -->
-      <template
-        v-if="hasSection && section"
-        #prepend
-      >
+      <!-- Vuetify's app bar anatomy: the drawer's button on the far left. Before it
+         the skip link, the first thing Tab reaches: out of sight until it has the
+         focus, then in the bar. -->
+      <template #prepend>
+        <v-btn
+          class="d-sr-only-focusable"
+          href="#main-content"
+          color="primary"
+          variant="flat"
+          :text="$t('app.skip_to_content')"
+        />
         <v-app-bar-nav-icon
+          v-if="hasSection && section"
           :aria-label="sectionToggleLabel"
           :title="sectionToggleLabel"
-          :aria-expanded="sectionOpen"
+          :aria-expanded="sectionFull"
           aria-controls="section-nav"
-          @click="sectionOpen = !sectionOpen"
+          @click="toggleSection"
         />
       </template>
-      <AppTopBar class="flex-grow-1" />
+      <AppTopBar />
     </v-app-bar>
     <NavRail v-if="showRail" />
     <SectionDrawer
@@ -93,6 +105,7 @@ const sectionToggleLabel = computed(() =>
       id="section-nav"
       v-model="sectionOpen"
       :mobile="mobile"
+      :rail="sectionRail"
       :label="sectionLabel"
     >
       <RouterView name="section" />
@@ -102,7 +115,10 @@ const sectionToggleLabel = computed(() =>
       tabindex="-1"
       class="shell-main"
     >
-      <div class="shell-content">
+      <v-container
+        fluid
+        class="px-6"
+      >
         <v-alert
           v-if="unauthorized"
           type="error"
@@ -112,7 +128,7 @@ const sectionToggleLabel = computed(() =>
         </v-alert>
         <SystemStatusBanner />
         <RouterView />
-      </div>
+      </v-container>
     </v-main>
     <RouterView name="detail" />
     <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
@@ -121,11 +137,10 @@ const sectionToggleLabel = computed(() =>
 </template>
 
 <style scoped>
+/* `v-main` takes the focus only as the skip link's target (tabindex -1), and a
+   click anywhere in the page would focus it too: no ring around the whole page.
+   Vuetify has no utility for the outline. */
 .shell-main:focus {
   outline: none;
-}
-/* v-main's own padding is the room the bar and drawers take. */
-.shell-content {
-  padding: 1rem 1.5rem;
 }
 </style>
