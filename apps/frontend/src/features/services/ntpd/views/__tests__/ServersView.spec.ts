@@ -51,7 +51,7 @@ describe('ServersView', () => {
       [false, false, true],
     ])
     // A noselect server is still polled, only never selected: its row is faded.
-    expect(rows.map((row) => row.classes('is-faded'))).toEqual([false, true])
+    expect(rows.map((row) => row.classes('text-medium-emphasis'))).toEqual([false, true])
     expect(rows.map((row) => row.find('th').text())).toEqual([
       '0.opnsense.pool.ntp.org',
       expect.stringMatching(/^ntp\.example\.com\s*Prefer$/),

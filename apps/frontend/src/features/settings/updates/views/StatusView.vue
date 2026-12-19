@@ -173,13 +173,11 @@ const releaseLabel = (release: FirmwareRelease) =>
   isInstalled(release)
     ? t('settings.updates.status.releases.installed', { version: release.version })
     : release.version
+const isPast = (release: FirmwareRelease) =>
+  installedAt.value >= 0 && info.changelog.indexOf(release) > installedAt.value
 /** The installed release is bold, as upstream, and the ones before it faded. */
-const releaseClass = (release: FirmwareRelease) => {
-  if (isInstalled(release)) return 'font-weight-bold'
-  return installedAt.value >= 0 && info.changelog.indexOf(release) > installedAt.value
-    ? 'is-faded'
-    : ''
-}
+const releaseClass = (release: FirmwareRelease) =>
+  isInstalled(release) ? 'font-weight-bold' : isPast(release) ? 'text-medium-emphasis' : ''
 
 const releaseDate = (release: FirmwareRelease) => {
   const day = releaseDay(release)
@@ -321,7 +319,11 @@ onMounted(() => {
           scope="row"
           :class="{ 'font-weight-regular': !isInstalled(row) }"
         >
-          <RowLink :to="to">{{ releaseLabel(row) }}</RowLink>
+          <RowLink
+            :to="to"
+            :faded="isPast(row)"
+            >{{ releaseLabel(row) }}</RowLink
+          >
         </th>
         <td>{{ releaseDate(row) }}</td>
       </template>

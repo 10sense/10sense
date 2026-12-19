@@ -1,5 +1,4 @@
 import 'vuetify/styles'
-import '@/css/data-colors.css'
 import '@/css/main.css'
 
 import { createApp } from 'vue'

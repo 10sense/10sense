@@ -7,8 +7,7 @@ export const useShellStore = defineStore('shell', () => {
   // up). Below md it overlays the page and starts closed each time, so that is not kept.
   const sectionNavRail = useLocalStorage('10sense.shell.section-nav-rail', false)
 
-  // App.vue switches Vuetify's theme with it. `data-theme` on <html> is for the app's own
-  // CSS variables (main.css, data-colors.css), which also reach what is teleported out of v-app.
+  // App.vue switches Vuetify's theme with it, and with that the theme's colours and variables.
   const dark = useDark({ attribute: 'data-theme', valueDark: 'dark', valueLight: 'light' })
 
   function toggleTheme() {

@@ -30,14 +30,14 @@ defineProps<{
       <template v-else>
         <dd
           class="text-headline-small font-weight-semibold mb-0"
-          :class="{ reloading: loading }"
+          :class="{ 'opacity-50': loading }"
         >
           {{ stat.value ?? '–' }}
         </dd>
         <dd
           v-if="stat.note"
           class="text-body-small text-medium-emphasis mb-0"
-          :class="{ reloading: loading }"
+          :class="{ 'opacity-50': loading }"
         >
           {{ stat.note }}
         </dd>

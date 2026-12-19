@@ -75,9 +75,10 @@ const outputId = `${id}-output`
     :class="{ 'border rounded pa-4 mb-3': !card.danger }"
     :aria-labelledby="isFieldset ? undefined : headingId"
   >
+    <!-- Floated, so that it sits in the frame, not on its border. -->
     <legend
       v-if="isFieldset"
-      class="text-body-large font-weight-semibold mb-3"
+      class="float-left w-100 text-body-large font-weight-semibold mb-3"
     >
       {{ card.title }}
     </legend>

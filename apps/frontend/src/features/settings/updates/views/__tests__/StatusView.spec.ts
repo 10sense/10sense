@@ -138,7 +138,7 @@ describe('Updates / Status', () => {
     ])
     expect(rows[0]!.classes()).toContain('font-weight-bold')
     expect(rows[0]!.get('th').classes()).not.toContain('font-weight-regular')
-    expect(rows.slice(1).map((tr) => tr.classes('is-faded'))).toEqual([true, true])
+    expect(rows.slice(1).map((tr) => tr.classes('text-medium-emphasis'))).toEqual([true, true])
     expect(rows[1]!.get('th').classes()).toContain('font-weight-regular')
   })
 
@@ -147,9 +147,9 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     const rows = wrapper.findAll('tbody tr')
     expect(rows.map((tr) => tr.classes())).toEqual([
-      expect.not.arrayContaining(['font-weight-bold', 'is-faded']),
+      expect.not.arrayContaining(['font-weight-bold', 'text-medium-emphasis']),
       expect.arrayContaining(['font-weight-bold']),
-      expect.arrayContaining(['is-faded']),
+      expect.arrayContaining(['text-medium-emphasis']),
     ])
     expect(rows[0]!.get('th').classes()).toContain('font-weight-regular')
     expect(rows[1]!.get('th').text()).toBe('25.7.11 (installed)')
@@ -163,13 +163,15 @@ describe('Updates / Status', () => {
       ['25.7.11', '/settings/updates/status/edit/25.7.11'],
       ['25.7.x', '/settings/updates/status/edit/25.7.x'],
     ])
-    expect(wrapper.findAll('tbody tr.clickable')).toHaveLength(3)
+    expect(wrapper.findAll('tbody tr.cursor-pointer')).toHaveLength(3)
   })
 
   it('marks and fades nothing when the installed release is not listed', async () => {
     answers['/core/firmware/info'] = { ...info, product_version: '24.1', changelog: releases }
     const { wrapper } = await mountView()
-    expect(wrapper.findAll('tbody tr.font-weight-bold, tbody tr.is-faded')).toHaveLength(0)
+    expect(
+      wrapper.findAll('tbody tr.font-weight-bold, tbody tr.text-medium-emphasis')
+    ).toHaveLength(0)
     expect(wrapper.text()).not.toContain('(installed)')
   })
 

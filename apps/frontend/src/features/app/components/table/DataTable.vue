@@ -138,9 +138,8 @@ const rowAttrsOf = (item: T) =>
     {
       class: [
         {
-          clickable: clickable(item),
-          'row-current': current(item),
-          'is-faded': props.rowEnabled?.(item) === false,
+          'cursor-pointer': clickable(item),
+          'text-medium-emphasis': props.rowEnabled?.(item) === false,
         },
         props.rowClass?.(item),
       ],

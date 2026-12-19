@@ -1,138 +1,41 @@
-/* Faded: text of an inactive (e.g. disabled) item, still readable. The colours
-   give 4.5:1 contrast; the strong one is for a hovered or highlighted table
-   row, whose background is closer to the text. */
-:root,
-[data-theme='light'] {
-  --faded-color: #737678;
-  --faded-color-strong: #646669;
-}
-[data-theme='dark'] {
-  --faded-color: #898d91;
-  --faded-color-strong: #a0a4a8;
-}
-.is-faded,
-.v-table tr.is-faded > * {
-  color: var(--faded-color);
-}
-.v-table--hover tr.is-faded:hover > *,
-.v-table tr.is-faded.row-current > * {
-  color: var(--faded-color-strong);
-}
-
-/* List tables: a click on a row opens its detail view; the row header holds
-   a link to it for keyboard and screen-reader users, styled as plain text. */
-.v-table tr.clickable {
-  cursor: pointer;
-}
-/* The open record's row (ListTable, DataTable). */
-.v-table tr.row-current {
-  background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
-}
-.row-link {
-  color: inherit;
-  text-decoration: none;
-}
-.row-link:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-primary));
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-.v-table .select-col {
-  width: 2.5rem;
-}
-/* Row cards (RowCard.vue). */
-.row-card {
-  max-width: 24rem;
-}
-
 /*
- * Filled fields keep their tint but not the resting underline; the focus
- * underline (`:after`) stays.
+ * The app's own CSS: only what Vuetify has no prop, variant, utility class or
+ * theme value for. Each rule says why it is kept.
  */
-.v-field--variant-filled .v-field__outline:before {
-  display: none;
+
+/* CSS kept: Vuetify's reset does not cover these. No browser frame around a
+   group of fields, no indent for a description. In Vuetify's reset layer, as
+   its own reset: utility classes (`border`, `pa-4`, …) win over it. */
+@layer vuetify-core.reset {
+  fieldset {
+    /* Not as wide as its content: scrolling output in a card stays in the card. */
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    padding: 0;
+  }
+  dd {
+    margin-inline-start: 0;
+  }
 }
 
-/*
- * Content that is being loaded again: it stays, dimmed. The first load shows
- * placeholders instead (`v-skeleton-loader`).
- */
-.reloading {
-  opacity: 0.5;
-  transition: opacity 0.2s;
-}
-
-/* Coloured list rows (`RowColor`). */
-.v-table tr.row-success > * {
-  background: rgba(var(--v-theme-success), 0.12);
-}
-.v-table tr.row-info > * {
-  background: rgba(var(--v-theme-info), 0.12);
-}
-.v-table tr.row-warning > * {
-  background: rgba(var(--v-theme-warning), 0.12);
-}
-.v-table tr.row-danger > * {
-  background: rgba(var(--v-theme-error), 0.12);
-}
-.v-table tr.row-error > * {
-  background: rgb(var(--v-theme-error));
-  color: rgb(var(--v-theme-on-error));
-}
-
-/* What Bootstrap's reboot reset and Vuetify's does not: no browser frame
-   around a group of fields, no indent for a description. */
-fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-legend {
-  padding: 0;
-}
-dd {
-  margin-inline-start: 0;
-}
-/* Links in text: the primary colour, not the browser's blue and purple. Only
-   links without a class (components' links, such as list items and buttons,
-   have theirs); no specificity, so that any other rule wins. In an alert the
-   text's colour, as the alert's text is tinted. */
+/* CSS kept: Vuetify has no style for links in running text (in alerts and
+   translated messages), which would be the browser's blue and purple. The
+   primary colour for links without a class (components' links have theirs),
+   at no specificity, so that any other rule wins. In an alert the text's
+   colour, as the alert's text is tinted. */
 :where(a:not([class])) {
   color: rgb(var(--v-theme-primary));
 }
 .v-alert a {
   color: inherit;
 }
-/* Checkbox, switch and radio labels at the size of the other field labels and
-   of body text, not a size larger. */
-.v-selection-control .v-label {
-  font-size: 0.875rem;
-}
-/* The scrim behind a temporary drawer and the connection dialog: darker than
-   Vuetify's 20% black, which on the dark plane hardly shows, and blurred. The
-   darkness is in the colour, not the opacity, which would fade the blur with it. */
-.v-navigation-drawer__scrim,
-.connection-dialog > .v-overlay__scrim {
-  --v-navigation-drawer-scrim-opacity: 1;
-  --v-overlay-opacity: 1;
-  background: rgb(0 0 0 / 40%);
-  backdrop-filter: blur(4px);
-}
-[data-theme='dark'] .v-navigation-drawer__scrim,
-[data-theme='dark'] .connection-dialog > .v-overlay__scrim {
-  background: rgb(0 0 0 / 60%);
-}
-/* A disabled outlined, text or tonal button keeps its colour at a quarter
-   opacity, which on the dark plane is all but invisible. Neutral instead, as
-   Vuetify does for flat buttons. */
-.v-btn--disabled:not(.v-btn--variant-flat, .v-btn--variant-elevated) {
-  opacity: 1;
-  color: rgba(var(--v-theme-on-surface), var(--v-disabled-opacity)) !important;
-}
 
-/* Utilities Vuetify has none of. */
-/* A description list in two columns, label and value (DetailList and its kin). */
+/* A description list in two columns, label and value (DetailList and its
+   kin). To go with the other fact lists' grids, which share one component. */
 .dl-grid {
   display: grid;
   grid-template-columns: 5fr 7fr;
@@ -142,7 +45,9 @@ dd {
 .dl-grid > dd {
   margin: 0;
 }
-/* A list without bullets or indent. */
+
+/* CSS kept: a list without bullets or indent. Vuetify has no list-style
+   utility, and `v-list` would change the markup and layout of these lists. */
 .list-none {
   list-style: none;
   padding-left: 0;

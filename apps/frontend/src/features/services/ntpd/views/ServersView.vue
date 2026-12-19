@@ -46,7 +46,10 @@ onMounted(() => void list.load())
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <RowLink :to="to">
+            <RowLink
+              :to="to"
+              :faded="row.noselect === '1'"
+            >
               <code>{{ row.host }}</code>
               <v-badge
                 v-if="row.prefer === '1'"

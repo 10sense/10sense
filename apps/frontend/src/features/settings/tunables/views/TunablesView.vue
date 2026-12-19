@@ -26,7 +26,7 @@ onMounted(() => void store.list.load())
         :rows="store.list.rows"
         :row-key="(row) => row.id"
         :to="(row) => editPath(settingsPaths.hardwareTunables, row.id)"
-        :row-class="(row) => ({ 'is-faded': row.isSystemDefault })"
+        :row-class="(row) => ({ 'text-medium-emphasis': row.isSystemDefault })"
         :loading="store.list.loading"
       >
         <template #header>
@@ -41,7 +41,11 @@ onMounted(() => void store.list.load())
             class="text-no-wrap"
           >
             <!-- Upstream accepts a tunable without a name; its link needs a text. -->
-            <RowLink :to="to">{{ row.tunable || '–' }}</RowLink>
+            <RowLink
+              :to="to"
+              :faded="row.isSystemDefault"
+              >{{ row.tunable || '–' }}</RowLink
+            >
             {{ ' ' }}
             <span
               v-if="row.isSystemDefault"

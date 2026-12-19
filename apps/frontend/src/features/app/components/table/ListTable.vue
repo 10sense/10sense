@@ -112,7 +112,7 @@ function handleClick(row: T, event: Event) {
       </tbody>
       <tbody
         v-else
-        :class="{ reloading: state === 'reloading' }"
+        :class="{ 'opacity-50': state === 'reloading' }"
       >
         <tr
           v-for="row in rows"
@@ -120,9 +120,8 @@ function handleClick(row: T, event: Event) {
           v-bind="rowAttrs?.(row)"
           :class="[
             {
-              clickable: clickable(row),
-              'row-current': current(row),
-              'is-faded': rowEnabled?.(row) === false,
+              'cursor-pointer': clickable(row),
+              'text-medium-emphasis': rowEnabled?.(row) === false,
             },
             rowClass?.(row),
           ]"
