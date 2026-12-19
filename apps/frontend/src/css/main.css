@@ -49,18 +49,6 @@
   transition: opacity 0.2s;
 }
 
-/* A description list in two columns, label and value (DetailList and its
-   kin). To go with the other fact lists' grids, which share one component. */
-.dl-grid {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 0.25rem;
-  margin: 0;
-}
-.dl-grid > dd {
-  margin: 0;
-}
-
 /* CSS kept: a list without bullets or indent. Vuetify has no list-style
    utility, and `v-list` would change the markup and layout of these lists. */
 .list-none {

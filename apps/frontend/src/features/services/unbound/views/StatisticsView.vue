@@ -11,6 +11,8 @@ import type { ThreadStats } from '@shared/zod/services/unbound.dto'
 import ServicePage from '../../components/ServicePage.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundStatisticsStore } from '../stores/statistics'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /** Unbound's counters, in total and per thread; refreshed on request or every 10 s. */
 const { stats } = useUnboundStatisticsStore()
@@ -129,40 +131,24 @@ const counters = computed(
         class="border rounded pa-4 mb-3"
         :aria-label="$t('services.unbound.statistics.time.title')"
       >
-        <dl class="facts mb-0">
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.unbound.statistics.time.now') }}
-            </dt>
-            <dd class="mb-0">{{ formatDateTime(stats.data.now) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.unbound.statistics.time.started') }}
-            </dt>
-            <dd class="mb-0">
-              <RelativeTime :time="stats.data.now - stats.data.uptime * 1000" />
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.unbound.statistics.time.uptime') }}
-            </dt>
-            <dd class="mb-0">{{ formatDuration(stats.data.uptime) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.unbound.statistics.time.elapsed') }}
-            </dt>
-            <dd class="mb-0">
-              {{
-                $t('services.unbound.statistics.time.elapsed_value', {
-                  duration: formatDuration(stats.data.elapsed),
-                })
-              }}
-            </dd>
-          </div>
-        </dl>
+        <FactList :columns="4">
+          <FactItem :label="$t('services.unbound.statistics.time.now')">{{
+            formatDateTime(stats.data.now)
+          }}</FactItem>
+          <FactItem :label="$t('services.unbound.statistics.time.started')">
+            <RelativeTime :time="stats.data.now - stats.data.uptime * 1000" />
+          </FactItem>
+          <FactItem :label="$t('services.unbound.statistics.time.uptime')">{{
+            formatDuration(stats.data.uptime)
+          }}</FactItem>
+          <FactItem :label="$t('services.unbound.statistics.time.elapsed')">
+            {{
+              $t('services.unbound.statistics.time.elapsed_value', {
+                duration: formatDuration(stats.data.elapsed),
+              })
+            }}
+          </FactItem>
+        </FactList>
       </section>
     </AsyncStateFeedback>
     <div
@@ -241,11 +227,3 @@ const counters = computed(
     </AsyncStateFeedback>
   </ServicePage>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem 1rem;
-}
-</style>

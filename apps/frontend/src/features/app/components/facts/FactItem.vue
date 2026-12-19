@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { inject } from 'vue'
+import { factColumnsKey } from './facts'
+
 /** One fact of a `FactList`; a faded dash when it has no value. */
 defineProps<{
   label: string
@@ -8,10 +11,11 @@ defineProps<{
   empty?: boolean
 }>()
 defineSlots<{ default?(): unknown }>()
+const columns = inject(factColumnsKey, 2)
 </script>
 
 <template>
-  <div :class="{ wide }">
+  <v-col :cols="wide ? columns : 1">
     <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
     <dd class="mb-0 text-break">
       <span
@@ -21,11 +25,5 @@ defineSlots<{ default?(): unknown }>()
       >
       <slot v-else />
     </dd>
-  </div>
+  </v-col>
 </template>
-
-<style scoped>
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

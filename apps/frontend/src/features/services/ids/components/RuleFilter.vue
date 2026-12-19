@@ -82,12 +82,10 @@ function update(keys: string[]) {
 
 <template>
   <!-- Escape closes the list, not the drawer around it. -->
-  <div
-    class="filter"
-    @keydown.esc.stop
-  >
+  <div @keydown.esc.stop>
     <v-autocomplete
       :id="id"
+      min-width="16rem"
       :model-value="current"
       :items="items"
       item-title="label"
@@ -109,9 +107,3 @@ function update(keys: string[]) {
     </v-autocomplete>
   </div>
 </template>
-
-<style scoped>
-.filter {
-  min-width: 16rem;
-}
-</style>

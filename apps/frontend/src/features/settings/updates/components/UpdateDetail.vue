@@ -158,7 +158,7 @@ async function install() {
         <h3 class="text-body-large font-weight-semibold">
           {{ $t('settings.updates.status.instructions') }}
         </h3>
-        <p class="upgrade-instructions">{{ result.instructions }}</p>
+        <p class="text-pre-wrap">{{ result.instructions }}</p>
       </template>
 
       <ReleaseNotes
@@ -205,9 +205,3 @@ async function install() {
     </template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.upgrade-instructions {
-  white-space: pre-line;
-}
-</style>

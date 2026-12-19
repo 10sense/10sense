@@ -42,10 +42,7 @@ useLoadFailure(
 
 <template>
   <!-- One place for the slot whether or not `no-api`: moving it would mount the tab again. -->
-  <v-sheet
-    :max-width="noApi ? '40rem' : undefined"
-    color="transparent"
-  >
+  <v-form-column :max-width="noApi ? undefined : 'none'">
     <ApiNotice
       v-if="noApi"
       :id="noticeId"
@@ -65,5 +62,5 @@ useLoadFailure(
         {{ $t('common.save') }}
       </v-btn>
     </div>
-  </v-sheet>
+  </v-form-column>
 </template>

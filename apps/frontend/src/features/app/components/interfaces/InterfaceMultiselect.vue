@@ -14,6 +14,8 @@ const props = defineProps<{
   placeholder?: string
   required?: boolean
   small?: boolean
+  /** A fixed width, e.g. in a toolbar, so that it does not grow with the chosen. */
+  width?: string
   /** Ids of the field's help and message. */
   describedby?: string
 }>()
@@ -40,6 +42,7 @@ const minWidth = computed(() =>
   >
     <v-autocomplete
       :id="id"
+      :width="width"
       :model-value="model"
       :items="options"
       :placeholder="placeholder"

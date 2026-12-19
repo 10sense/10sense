@@ -55,7 +55,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', fi
     :error="form.loadError"
     :retry="form.load"
   >
-    <div class="form-width">
+    <v-form-column>
       <SettingsForm
         skeleton
         :form="form"
@@ -103,12 +103,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', fi
           </template>
         </template>
       </SettingsForm>
-    </div>
+    </v-form-column>
   </ServicePage>
 </template>
-
-<style scoped>
-.form-width {
-  max-width: 40rem;
-}
-</style>

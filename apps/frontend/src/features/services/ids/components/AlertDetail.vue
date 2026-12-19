@@ -14,6 +14,8 @@ import { useIdsAlertsStore } from '../stores/alerts'
 import { useIdsRulesStore } from '../stores/rules'
 import RuleActionForm from './RuleActionForm.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /**
  * An alert, read-only, as upstream's Alert info; then the action of the rule
@@ -98,94 +100,57 @@ useLoadFailure(
     <template v-if="alert && !alerts.detail.error">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>
-        <dl class="facts mb-0">
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.timestamp') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel
-                v-if="alert.time"
-                :content="formatDateTime(alert.time)"
-                ><RelativeTime :time="alert.time"
-              /></CopyableLabel>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.action') }}
-            </dt>
-            <dd class="mb-0">
-              <v-status-chip
-                :color="severityColor(alert.action === 'blocked' ? 'danger' : 'warning')"
-                >{{ actionLabel(alert.action) }}</v-status-chip
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.alert_sid') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel>{{ alert.sid }}</CopyableLabel>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.proto') }}
-            </dt>
-            <dd class="mb-0">{{ alert.protocol || '–' }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.src_ip') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel v-if="alert.source">{{ alert.source }}</CopyableLabel>
-              <template v-else>–</template>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.src_port') }}
-            </dt>
-            <dd class="mb-0">{{ alert.sourcePort || '–' }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.dest_ip') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel v-if="alert.destination">{{ alert.destination }}</CopyableLabel>
-              <template v-else>–</template>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.dest_port') }}
-            </dt>
-            <dd class="mb-0">{{ alert.destinationPort || '–' }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.intrusion_detection.alerts.fields.in_iface') }}
-            </dt>
-            <dd class="mb-0">{{ interfaceName || '–' }}</dd>
-          </div>
-          <div
+        <FactList>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.timestamp')">
+            <CopyableLabel
+              v-if="alert.time"
+              :content="formatDateTime(alert.time)"
+              ><RelativeTime :time="alert.time"
+            /></CopyableLabel>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.action')">
+            <v-status-chip
+              :color="severityColor(alert.action === 'blocked' ? 'danger' : 'warning')"
+              >{{ actionLabel(alert.action) }}</v-status-chip
+            >
+          </FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.alert_sid')">
+            <CopyableLabel>{{ alert.sid }}</CopyableLabel>
+          </FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.proto')">{{
+            alert.protocol || '–'
+          }}</FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.src_ip')">
+            <CopyableLabel v-if="alert.source">{{ alert.source }}</CopyableLabel>
+            <template v-else>–</template>
+          </FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.src_port')">{{
+            alert.sourcePort || '–'
+          }}</FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.dest_ip')">
+            <CopyableLabel v-if="alert.destination">{{ alert.destination }}</CopyableLabel>
+            <template v-else>–</template>
+          </FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.dest_port')">{{
+            alert.destinationPort || '–'
+          }}</FactItem>
+          <FactItem :label="$t('services.intrusion_detection.alerts.fields.in_iface')">{{
+            interfaceName || '–'
+          }}</FactItem>
+          <FactItem
             v-for="[label, value] in protocolFacts"
             :key="label"
-            class="wide"
+            :label="label"
+            wide
           >
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
-            <dd class="mb-0 text-break">{{ value }}</dd>
-          </div>
-        </dl>
+            {{ value }}
+          </FactItem>
+        </FactList>
       </section>
 
       <section
@@ -236,15 +201,3 @@ useLoadFailure(
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.facts .wide {
-  grid-column: 1 / -1;
-}
-</style>

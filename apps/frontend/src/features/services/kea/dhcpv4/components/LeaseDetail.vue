@@ -16,6 +16,8 @@ import { createPath, servicesPaths } from '../../../paths'
 import { leaseStateKey, leaseTypeKey, leaseVariant } from '../leaseText'
 import { useKeaLeases4Store, type Lease4 } from '../stores/leases'
 import { mdiPlus } from '@mdi/js'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /**
  * A lease, read-only: what Kea handed out to whom, and until when. Below it, a
@@ -72,111 +74,80 @@ async function remove(lease: Lease4) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.ip') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel>{{ lease.ip }}</CopyableLabel>
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.interface') }}
-            </dt>
-            <dd class="mb-0">
-              <InterfaceBadge
-                v-if="lease.interface"
-                :name="lease.interface"
-              />
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
+        <FactList>
+          <FactItem
+            :label="$t('services.kea.dhcpv4.leases.columns.ip')"
+            wide
+          >
+            <CopyableLabel>{{ lease.ip }}</CopyableLabel>
+          </FactItem>
+          <FactItem
+            :label="$t('services.kea.dhcpv4.leases.columns.interface')"
+            wide
+          >
+            <InterfaceBadge
+              v-if="lease.interface"
+              :name="lease.interface"
+            />
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem
+            :label="$t('services.kea.dhcpv4.leases.columns.mac')"
+            wide
+          >
+            <template v-if="lease.mac">
+              <CopyableLabel>{{ lease.mac }}</CopyableLabel>
+              <div
+                v-if="lease.vendor"
+                class="text-body-small text-medium-emphasis"
               >
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.mac') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <template v-if="lease.mac">
-                <CopyableLabel>{{ lease.mac }}</CopyableLabel>
-                <div
-                  v-if="lease.vendor"
-                  class="text-body-small text-medium-emphasis"
-                >
-                  {{ lease.vendor }}
-                </div>
-              </template>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.client_id') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.start') }}
-            </dt>
-            <!-- The full date and time is what is copied. -->
-            <dd class="mb-0">
-              <CopyableLabel :content="formatDateTime(lease.start)"
-                ><RelativeTime :time="lease.start"
-              /></CopyableLabel>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.expires') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel :content="formatDateTime(lease.expires)"
-                ><RelativeTime :time="lease.expires"
-              /></CopyableLabel>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.state') }}
-            </dt>
-            <dd class="mb-0">
-              <v-status-chip :color="severityColor(leaseVariant(lease.state))">{{
-                $t(leaseStateKey(lease.state))
-              }}</v-status-chip>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.type') }}
-            </dt>
-            <dd class="mb-0">{{ $t(leaseTypeKey(lease.reserved)) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.kea.dhcpv4.leases.columns.lifetime') }}
-            </dt>
-            <dd class="mb-0">
-              {{ $t('services.kea.dhcpv4.leases.seconds', { value: lease.lifetime }) }}
-            </dd>
-          </div>
-        </dl>
+                {{ lease.vendor }}
+              </div>
+            </template>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem
+            :label="$t('services.kea.dhcpv4.leases.columns.client_id')"
+            wide
+          >
+            <CopyableLabel v-if="lease.clientId">{{ lease.clientId }}</CopyableLabel>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <!-- The full date and time is what is copied. -->
+          <FactItem :label="$t('services.kea.dhcpv4.leases.start')">
+            <CopyableLabel :content="formatDateTime(lease.start)"
+              ><RelativeTime :time="lease.start"
+            /></CopyableLabel>
+          </FactItem>
+          <FactItem :label="$t('services.kea.dhcpv4.leases.columns.expires')">
+            <CopyableLabel :content="formatDateTime(lease.expires)"
+              ><RelativeTime :time="lease.expires"
+            /></CopyableLabel>
+          </FactItem>
+          <FactItem :label="$t('services.kea.dhcpv4.leases.columns.state')">
+            <v-status-chip :color="severityColor(leaseVariant(lease.state))">{{
+              $t(leaseStateKey(lease.state))
+            }}</v-status-chip>
+          </FactItem>
+          <FactItem :label="$t('services.kea.dhcpv4.leases.columns.type')">{{
+            $t(leaseTypeKey(lease.reserved))
+          }}</FactItem>
+          <FactItem :label="$t('services.kea.dhcpv4.leases.columns.lifetime')">
+            {{ $t('services.kea.dhcpv4.leases.seconds', { value: lease.lifetime }) }}
+          </FactItem>
+        </FactList>
       </section>
 
       <div class="d-flex justify-end mb-3">
@@ -256,14 +227,3 @@ async function remove(lease: Lease4) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

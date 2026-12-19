@@ -1,5 +1,13 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
-import { VAlert, VBtn, VChip, VEmptyState, VProgressCircular, VTooltip } from 'vuetify/components'
+import {
+  VAlert,
+  VBtn,
+  VChip,
+  VEmptyState,
+  VProgressCircular,
+  VSheet,
+  VTooltip,
+} from 'vuetify/components'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { dataThemeColors } from '@/features/app/dataColors'
 import { createI18nextAdapter } from './vuetifyLocale'
@@ -98,6 +106,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VServiceGate: VAlert,
     VSpinner: VProgressCircular,
     VHelpHint: VTooltip,
+    VFormColumn: VSheet,
   },
   defaults: {
     global: { density: 'compact', ripple: false },
@@ -123,6 +132,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       maxWidth: '75%',
       class: 'mb-3 mx-auto',
     },
+    // A form's column, and what goes with it (notices, actions): a form's width, no surface.
+    VFormColumn: { maxWidth: '40rem', color: 'transparent' },
     // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
     // Work going on, inline in text or a button: as tall as the text.

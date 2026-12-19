@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import { formatBytes } from '@/lib/format'
-import FactItem from '../../components/FactItem.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
 import { vpnPaths } from '../../paths'
 import { useSadStore } from '../stores/sad'
 import KernelEntryDrawer from './KernelEntryDrawer.vue'

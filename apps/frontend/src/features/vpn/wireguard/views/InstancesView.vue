@@ -17,6 +17,8 @@ import { useInstancesStore, type Instance } from '../stores/instances'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
 import { usePeersStore, type Peer } from '../stores/peers'
 import { mdiContentPaste, mdiKey } from '@mdi/js'
+import DetailList from '@/features/app/components/facts/DetailList.vue'
+import DetailItem from '@/features/app/components/facts/DetailItem.vue'
 
 /** The instances, each heading its peers. */
 const { t } = useTranslation()
@@ -219,22 +221,20 @@ const card = useRowCard(
     >
       <p class="font-weight-semibold mb-0">{{ row.name }}</p>
       <hr class="my-2" />
-      <dl class="dl-grid">
-        <template
+      <DetailList>
+        <DetailItem
           v-for="[label, values] in details(row)"
           :key="label"
+          :label="label"
         >
-          <dt class="font-weight-regular text-medium-emphasis">{{ label }}</dt>
-          <dd class="text-break">
-            <div
-              v-for="(value, i) in values.length > 0 ? values : ['–']"
-              :key="i"
-            >
-              {{ value || '–' }}
-            </div>
-          </dd>
-        </template>
-      </dl>
+          <div
+            v-for="(value, i) in values.length > 0 ? values : ['–']"
+            :key="i"
+          >
+            {{ value || '–' }}
+          </div>
+        </DetailItem>
+      </DetailList>
     </RowCard>
 
     <PeerGeneratorModal />

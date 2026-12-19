@@ -11,6 +11,8 @@ import { reportingPaths } from '../paths'
 import { useUnboundOverviewStore } from '../stores/unboundOverview'
 import { useUnboundQueriesStore } from '../stores/unboundQueries'
 import QueryQuickAction from './QueryQuickAction.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 const props = defineProps<{ id: string }>()
 const store = useUnboundQueriesStore()
@@ -53,39 +55,25 @@ const facts = computed((): [string, string][] => {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ query.domain }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('reporting.unbound.details.columns.client') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel>{{ query.client }}</CopyableLabel>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('reporting.unbound.details.columns.time') }}
-            </dt>
-            <!-- The full date and time is what is copied. -->
-            <dd class="mb-0">
-              <CopyableLabel :content="formatDateTime(query.time)"
-                ><RelativeTime :time="query.time"
-              /></CopyableLabel>
-            </dd>
-          </div>
-          <div
+        <FactList>
+          <FactItem :label="$t('reporting.unbound.details.columns.client')">
+            <CopyableLabel>{{ query.client }}</CopyableLabel>
+          </FactItem>
+          <!-- The full date and time is what is copied. -->
+          <FactItem :label="$t('reporting.unbound.details.columns.time')">
+            <CopyableLabel :content="formatDateTime(query.time)"
+              ><RelativeTime :time="query.time"
+            /></CopyableLabel>
+          </FactItem>
+          <FactItem
             v-for="[label, value] in facts"
             :key="label"
+            :label="label"
+            :empty="!value"
           >
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ label }}</dt>
-            <dd
-              class="mb-0 text-break"
-              :class="{ 'text-disabled': !value }"
-            >
-              {{ value || '–' }}
-            </dd>
-          </div>
-        </dl>
+            {{ value }}
+          </FactItem>
+        </FactList>
       </section>
       <QueryQuickAction :query="query" />
     </template>
@@ -97,11 +85,3 @@ const facts = computed((): [string, string][] => {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-</style>

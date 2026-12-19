@@ -21,31 +21,24 @@ defineSlots<{
 </script>
 
 <template>
-  <DangerZoneSection
-    class="reset-section mt-4"
-    :title="$t('reporting.common.danger_zone')"
-  >
-    <ActionError :action="action" />
-    <template #actions>
-      <ConfirmingButton
-        color="error"
-        variant="flat"
-        size="small"
-        :title="title"
-        :message="message"
-        :confirm-label="confirmLabel"
-        :loading="action.busy"
-        :disabled="disabled"
-        @confirm="emit('confirm')"
-      >
-        <slot />
-      </ConfirmingButton>
-    </template>
-  </DangerZoneSection>
+  <v-form-column class="mt-4">
+    <DangerZoneSection :title="$t('reporting.common.danger_zone')">
+      <ActionError :action="action" />
+      <template #actions>
+        <ConfirmingButton
+          color="error"
+          variant="flat"
+          size="small"
+          :title="title"
+          :message="message"
+          :confirm-label="confirmLabel"
+          :loading="action.busy"
+          :disabled="disabled"
+          @confirm="emit('confirm')"
+        >
+          <slot />
+        </ConfirmingButton>
+      </template>
+    </DangerZoneSection>
+  </v-form-column>
 </template>
-
-<style scoped>
-.reset-section {
-  max-width: 40rem;
-}
-</style>

@@ -9,6 +9,8 @@ import { formatBytes } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { reportingPaths } from '../paths'
 import { useInsightDetailsStore, type Flow } from '../stores/insightDetails'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 const props = defineProps<{ id: string }>()
 const store = useInsightDetailsStore()
@@ -43,65 +45,53 @@ function lookUp(flow: Flow) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           {{ flow.service || $t('reporting.common.other') }}
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('reporting.insight.details.columns.source') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel>{{ flow.source }}</CopyableLabel>
-              <div v-if="names">
-                <CopyableLabel v-if="names.get(flow.source)"
-                  ><v-status-chip color="success">{{
-                    names.get(flow.source)
-                  }}</v-status-chip></CopyableLabel
-                >
-                <v-status-chip
-                  v-else
-                  color="warning"
-                  >{{ $t('reporting.insight.details.lookup.no_result') }}</v-status-chip
-                >
-              </div>
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('reporting.insight.details.columns.destination') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel>{{ flow.destination }}</CopyableLabel>
-              <div v-if="names">
-                <CopyableLabel v-if="names.get(flow.destination)"
-                  ><v-status-chip color="success">{{
-                    names.get(flow.destination)
-                  }}</v-status-chip></CopyableLabel
-                >
-                <v-status-chip
-                  v-else
-                  color="warning"
-                  >{{ $t('reporting.insight.details.lookup.no_result') }}</v-status-chip
-                >
-              </div>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('reporting.insight.details.columns.bytes') }}
-            </dt>
-            <dd class="mb-0">{{ formatBytes(flow.bytes) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('reporting.insight.details.columns.last_seen') }}
-            </dt>
-            <dd class="mb-0">
-              <RelativeTime
-                v-if="flow.lastSeen !== null"
-                :time="flow.lastSeen"
-              />
-            </dd>
-          </div>
-        </dl>
+        <FactList>
+          <FactItem
+            :label="$t('reporting.insight.details.columns.source')"
+            wide
+          >
+            <CopyableLabel>{{ flow.source }}</CopyableLabel>
+            <div v-if="names">
+              <CopyableLabel v-if="names.get(flow.source)"
+                ><v-status-chip color="success">{{
+                  names.get(flow.source)
+                }}</v-status-chip></CopyableLabel
+              >
+              <v-status-chip
+                v-else
+                color="warning"
+                >{{ $t('reporting.insight.details.lookup.no_result') }}</v-status-chip
+              >
+            </div>
+          </FactItem>
+          <FactItem
+            :label="$t('reporting.insight.details.columns.destination')"
+            wide
+          >
+            <CopyableLabel>{{ flow.destination }}</CopyableLabel>
+            <div v-if="names">
+              <CopyableLabel v-if="names.get(flow.destination)"
+                ><v-status-chip color="success">{{
+                  names.get(flow.destination)
+                }}</v-status-chip></CopyableLabel
+              >
+              <v-status-chip
+                v-else
+                color="warning"
+                >{{ $t('reporting.insight.details.lookup.no_result') }}</v-status-chip
+              >
+            </div>
+          </FactItem>
+          <FactItem :label="$t('reporting.insight.details.columns.bytes')">{{
+            formatBytes(flow.bytes)
+          }}</FactItem>
+          <FactItem :label="$t('reporting.insight.details.columns.last_seen')">
+            <RelativeTime
+              v-if="flow.lastSeen !== null"
+              :time="flow.lastSeen"
+            />
+          </FactItem>
+        </FactList>
       </section>
       <v-btn
         v-if="flow.source || flow.destination"
@@ -127,14 +117,3 @@ function lookUp(flow: Flow) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

@@ -10,8 +10,8 @@ import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { vpnPaths } from '../../paths'
 import { useWireguardStatusStore } from '../stores/wireguard'
-import FactItem from '../../components/FactItem.vue'
-import FactList from '../../components/FactList.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /** An instance or peer as `wg` sees it, read-only. */
 const props = defineProps<{ id: string }>()

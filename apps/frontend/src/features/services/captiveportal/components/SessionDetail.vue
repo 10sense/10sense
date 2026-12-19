@@ -13,6 +13,8 @@ import { formatBytes, formatDateTime } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalSessionsStore, type Session } from '../stores/sessions'
 import { useCaptivePortalZonesStore } from '../stores/zones'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /** A client's session, read-only, and disconnecting it. */
 const props = defineProps<{ id: string }>()
@@ -56,94 +58,64 @@ async function disconnect(session: Session) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ nameOf(session) }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.ip') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <div
-                v-for="address in addresses"
-                :key="address"
-              >
-                <CopyableLabel>{{ address }}</CopyableLabel>
-              </div>
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.mac') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel v-if="session.mac">{{ session.mac }}</CopyableLabel>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.zone') }}
-            </dt>
-            <dd class="mb-0">{{ zoneOf(session) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.via') }}
-            </dt>
-            <dd class="mb-0">
-              <template v-if="session.via">{{ session.via }}</template>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.bytes_in') }}
-            </dt>
-            <dd class="mb-0">{{ formatBytes(session.bytesIn) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.bytes_out') }}
-            </dt>
-            <dd class="mb-0">{{ formatBytes(session.bytesOut) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.since') }}
-            </dt>
-            <!-- The full date and time is what is copied. -->
-            <dd class="mb-0">
-              <CopyableLabel :content="formatDateTime(session.since)"
-                ><RelativeTime :time="session.since"
-              /></CopyableLabel>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.last_accessed') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel :content="formatDateTime(session.lastAccessed)"
-                ><RelativeTime :time="session.lastAccessed"
-              /></CopyableLabel>
-            </dd>
-          </div>
-          <div class="wide">
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.sessions.columns.session') }}
-            </dt>
-            <dd class="mb-0 text-break">
-              <CopyableLabel>{{ session.id }}</CopyableLabel>
-            </dd>
-          </div>
-        </dl>
+        <FactList>
+          <FactItem
+            :label="$t('services.captive_portal.sessions.columns.ip')"
+            wide
+          >
+            <div
+              v-for="address in addresses"
+              :key="address"
+            >
+              <CopyableLabel>{{ address }}</CopyableLabel>
+            </div>
+          </FactItem>
+          <FactItem
+            :label="$t('services.captive_portal.sessions.columns.mac')"
+            wide
+          >
+            <CopyableLabel v-if="session.mac">{{ session.mac }}</CopyableLabel>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem :label="$t('services.captive_portal.sessions.columns.zone')">{{
+            zoneOf(session)
+          }}</FactItem>
+          <FactItem :label="$t('services.captive_portal.sessions.columns.via')">
+            <template v-if="session.via">{{ session.via }}</template>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem :label="$t('services.captive_portal.sessions.columns.bytes_in')">{{
+            formatBytes(session.bytesIn)
+          }}</FactItem>
+          <FactItem :label="$t('services.captive_portal.sessions.columns.bytes_out')">{{
+            formatBytes(session.bytesOut)
+          }}</FactItem>
+          <!-- The full date and time is what is copied. -->
+          <FactItem :label="$t('services.captive_portal.sessions.columns.since')">
+            <CopyableLabel :content="formatDateTime(session.since)"
+              ><RelativeTime :time="session.since"
+            /></CopyableLabel>
+          </FactItem>
+          <FactItem :label="$t('services.captive_portal.sessions.columns.last_accessed')">
+            <CopyableLabel :content="formatDateTime(session.lastAccessed)"
+              ><RelativeTime :time="session.lastAccessed"
+            /></CopyableLabel>
+          </FactItem>
+          <FactItem
+            :label="$t('services.captive_portal.sessions.columns.session')"
+            wide
+          >
+            <CopyableLabel>{{ session.id }}</CopyableLabel>
+          </FactItem>
+        </FactList>
       </section>
 
       <DangerZoneSection :title="$t('services.common.danger_zone')">
@@ -177,15 +149,3 @@ async function disconnect(session: Session) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.wide {
-  grid-column: 1 / -1;
-}
-</style>

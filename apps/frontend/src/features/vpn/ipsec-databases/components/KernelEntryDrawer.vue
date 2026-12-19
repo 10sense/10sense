@@ -8,8 +8,8 @@ import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import type { ActionSlice } from '@/store/slices'
-import FactList from '../../components/FactList.vue'
-import FactItem from '../../components/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
 import type { Tunnel } from '../stores/kernelDatabase'
 
 /**

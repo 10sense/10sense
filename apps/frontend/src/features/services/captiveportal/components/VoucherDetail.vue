@@ -14,6 +14,8 @@ import { servicesPaths } from '../../paths'
 import { useCaptivePortalVouchersStore } from '../stores/vouchers'
 import { stateVariant } from '../voucherState'
 import VoucherStateText from './VoucherStateText.vue'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /** A voucher, read-only, and expiring it while it can still be used. */
 const props = defineProps<{ id: string }>()
@@ -47,77 +49,51 @@ async function expire(id: string) {
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ voucher.id }}</CopyableLabel>
         </h2>
-        <dl class="facts mb-0">
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.vouchers.columns.group') }}
-            </dt>
-            <dd class="mb-0 text-break">{{ voucher.group }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.vouchers.columns.state') }}
-            </dt>
-            <dd class="mb-0">
-              <v-status-chip :color="severityColor(stateVariant(voucher.state))"
-                ><VoucherStateText :state="voucher.state"
-              /></v-status-chip>
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.vouchers.columns.valid_from') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel
-                v-if="voucher.from"
-                :content="formatDateTime(voucher.from)"
-                ><RelativeTime :time="voucher.from"
-              /></CopyableLabel>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.vouchers.columns.valid_to') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel
-                v-if="voucher.to"
-                :content="formatDateTime(voucher.to)"
-                ><RelativeTime :time="voucher.to"
-              /></CopyableLabel>
-              <span
-                v-else
-                class="text-disabled"
-                >–</span
-              >
-            </dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.vouchers.columns.validity') }}
-            </dt>
-            <dd class="mb-0">{{ formatDuration(voucher.validity) }}</dd>
-          </div>
-          <div>
-            <dt class="text-body-small font-weight-regular text-medium-emphasis">
-              {{ $t('services.captive_portal.vouchers.columns.expires') }}
-            </dt>
-            <dd class="mb-0">
-              <CopyableLabel
-                v-if="voucher.expires"
-                :content="formatDateTime(voucher.expires)"
-                ><RelativeTime :time="voucher.expires"
-              /></CopyableLabel>
-              <template v-else>{{ $t('services.captive_portal.vouchers.never') }}</template>
-            </dd>
-          </div>
-        </dl>
+        <FactList>
+          <FactItem :label="$t('services.captive_portal.vouchers.columns.group')">{{
+            voucher.group
+          }}</FactItem>
+          <FactItem :label="$t('services.captive_portal.vouchers.columns.state')">
+            <v-status-chip :color="severityColor(stateVariant(voucher.state))"
+              ><VoucherStateText :state="voucher.state"
+            /></v-status-chip>
+          </FactItem>
+          <FactItem :label="$t('services.captive_portal.vouchers.columns.valid_from')">
+            <CopyableLabel
+              v-if="voucher.from"
+              :content="formatDateTime(voucher.from)"
+              ><RelativeTime :time="voucher.from"
+            /></CopyableLabel>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem :label="$t('services.captive_portal.vouchers.columns.valid_to')">
+            <CopyableLabel
+              v-if="voucher.to"
+              :content="formatDateTime(voucher.to)"
+              ><RelativeTime :time="voucher.to"
+            /></CopyableLabel>
+            <span
+              v-else
+              class="text-disabled"
+              >–</span
+            >
+          </FactItem>
+          <FactItem :label="$t('services.captive_portal.vouchers.columns.validity')">{{
+            formatDuration(voucher.validity)
+          }}</FactItem>
+          <FactItem :label="$t('services.captive_portal.vouchers.columns.expires')">
+            <CopyableLabel
+              v-if="voucher.expires"
+              :content="formatDateTime(voucher.expires)"
+              ><RelativeTime :time="voucher.expires"
+            /></CopyableLabel>
+            <template v-else>{{ $t('services.captive_portal.vouchers.never') }}</template>
+          </FactItem>
+        </FactList>
       </section>
 
       <DangerZoneSection
@@ -154,11 +130,3 @@ async function expire(id: string) {
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
   </DetailDrawer>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-</style>
