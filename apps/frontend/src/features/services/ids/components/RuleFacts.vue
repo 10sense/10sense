@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import type { RuleInfo } from '../stores/rules'
+import FactItem from '@/features/app/components/facts/FactItem.vue'
+import FactList from '@/features/app/components/facts/FactList.vue'
 
 /**
  * What an installed rule detects: its message, SID and revision, then its
@@ -12,76 +14,45 @@ defineProps<{ rule: RuleInfo }>()
 <template>
   <section class="border rounded pa-4 mb-3">
     <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ rule.message }}</h2>
-    <dl class="facts mb-0">
-      <div>
-        <dt class="text-body-small font-weight-regular text-medium-emphasis">
-          {{ $t('services.intrusion_detection.rules.fields.sid.label') }}
-        </dt>
-        <dd>
-          <CopyableLabel>{{ rule.sid }}</CopyableLabel>
-        </dd>
-      </div>
-      <div>
-        <dt class="text-body-small font-weight-regular text-medium-emphasis">
-          {{ $t('services.intrusion_detection.rules.fields.rev.label') }}
-        </dt>
-        <dd>
-          <template v-if="rule.revision">{{ rule.revision }}</template>
-          <span
-            v-else
-            class="text-disabled"
-            >–</span
-          >
-        </dd>
-      </div>
-      <div
+    <FactList>
+      <FactItem :label="$t('services.intrusion_detection.rules.fields.sid.label')">
+        <CopyableLabel>{{ rule.sid }}</CopyableLabel>
+      </FactItem>
+      <FactItem :label="$t('services.intrusion_detection.rules.fields.rev.label')">
+        <template v-if="rule.revision">{{ rule.revision }}</template>
+        <span
+          v-else
+          class="text-disabled"
+          >–</span
+        >
+      </FactItem>
+      <FactItem
         v-for="[name, value] in rule.metadata"
         :key="name"
-        class="wide"
+        :label="name"
+        wide
+        ><span class="text-pre-wrap">{{ value }}</span></FactItem
       >
-        <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ name }}</dt>
-        <dd class="text-break pre-line">{{ value }}</dd>
-      </div>
-      <div
+      <FactItem
         v-if="rule.references.length > 0"
-        class="wide"
+        :label="$t('services.intrusion_detection.rules.references')"
+        wide
       >
-        <dt class="text-body-small font-weight-regular text-medium-emphasis">
-          {{ $t('services.intrusion_detection.rules.references') }}
-        </dt>
-        <dd>
-          <ul class="list-none mb-0">
-            <li
-              v-for="reference in rule.references"
-              :key="reference.url"
-              class="text-break"
+        <ul class="list-none mb-0">
+          <li
+            v-for="reference in rule.references"
+            :key="reference.url"
+            class="text-break"
+          >
+            <a
+              :href="reference.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ reference.label }}</a
             >
-              <a
-                :href="reference.url"
-                target="_blank"
-                rel="noopener noreferrer"
-                >{{ reference.label }}</a
-              >
-            </li>
-          </ul>
-        </dd>
-      </div>
-    </dl>
+          </li>
+        </ul>
+      </FactItem>
+    </FactList>
   </section>
 </template>
-
-<style scoped>
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem 1rem;
-}
-
-.facts .wide {
-  grid-column: 1 / -1;
-}
-
-.pre-line {
-  white-space: pre-line;
-}
-</style>

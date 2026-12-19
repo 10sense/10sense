@@ -87,8 +87,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
   'features/reporting/components/BarChart.vue': { style: 1, why: 'Chart drawing: bar shapes.' },
   'features/reporting/components/ChartGrid.vue': { style: 1, why: PENDING },
   'features/reporting/components/DateField.vue': { style: 1, why: PENDING },
-  'features/reporting/components/FlowDetail.vue': { style: 1, why: PENDING },
-  'features/reporting/components/HealthReportDetail.vue': { style: 1, why: PENDING },
   'features/reporting/components/LiveChart.vue': {
     style: 1,
     why: 'Chart drawing: SVG strokes, fills and the tooltip.',
@@ -101,7 +99,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'Chart placeholder: the plot margins and a pulse.',
   },
-  'features/reporting/components/QueryDetail.vue': { style: 1, why: PENDING },
   'features/reporting/components/StatCards.vue': { style: 1, why: PENDING },
   'features/reporting/components/TalkerConnectionsCard.vue': {
     style: 1,
@@ -116,17 +113,7 @@ export const customCssAllowlist: Record<string, CustomCss> = {
   'features/reporting/components/TrafficTile.vue': { style: 1, why: PENDING },
   'features/reporting/views/TopTalkersView.vue': { style: 1, why: PENDING },
   'features/reporting/views/TrafficGraphView.vue': { style: 1, why: PENDING },
-  'features/services/captiveportal/components/SessionDetail.vue': { style: 1, why: PENDING },
-  'features/services/captiveportal/components/VoucherDetail.vue': { style: 1, why: PENDING },
-  'features/services/dnsmasq/components/LeaseDetail.vue': { style: 1, why: PENDING },
-  'features/services/ids/components/AlertDetail.vue': { style: 1, why: PENDING },
-  'features/services/ids/components/RuleFacts.vue': { style: 1, why: PENDING },
   'features/services/ids/components/RuleFilter.vue': { style: 1, why: PENDING },
-  'features/services/ids/components/RulesetDetail.vue': { style: 1, why: PENDING },
-  'features/services/kea/dhcpv4/components/LeaseDetail.vue': { style: 1, why: PENDING },
-  'features/services/kea/dhcpv6/components/LeaseDetail.vue': { style: 1, why: PENDING },
-  'features/services/monit/components/StatusDetail.vue': { style: 1, why: PENDING },
-  'features/services/unbound/views/StatisticsView.vue': { style: 1, why: PENDING },
   'features/settings/backup/components/BackupDetail.vue': { style: 1, deep: 2, why: PENDING },
   'features/settings/components/InfoList.vue': { style: 1, why: PENDING },
   'features/settings/components/OutputBlock.vue': {
@@ -156,8 +143,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     why: 'Truncates in the middle: Vuetify truncates only at the end.',
   },
   'features/tools/components/TraceResult.vue': { style: 1, why: PENDING },
-  'features/vpn/components/FactItem.vue': { style: 1, why: PENDING },
-  'features/vpn/components/FactList.vue': { style: 1, why: PENDING },
   'features/vpn/wireguard/components/IpField.vue': {
     style: 1,
     why: 'Domain field: address tokens with inline validation and suggestions.',
