@@ -22,7 +22,12 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
     :title="$t('vpn.ipsec_databases.spd.title_one')"
     :heading="entry ? `${entry.source} → ${entry.destination}` : ''"
     :close-to="vpnPaths.ipsecSpd"
-    :drop-title="$t('vpn.ipsec_databases.spd.drop.title')"
+    :drop-title="
+      $t('vpn.ipsec_databases.spd.drop.title', {
+        source: entry?.source ?? '',
+        destination: entry?.destination ?? '',
+      })
+    "
     :drop-message="$t('vpn.ipsec_databases.spd.drop.message')"
   >
     <template #default="{ entry: policy }">

@@ -9,7 +9,7 @@ import { createPath, editPath, vpnPaths } from '../../paths'
 import { useManualSpdsStore, type ManualSpd } from '../stores/manualSpds'
 
 /**
- * Manual SPD entries, installed on a child SA as it comes up. Those the
+ * Manual policies (manual SPD entries), installed on a child SA as it comes up. Those the
  * firewall makes from other settings are listed but not opened.
  */
 const { list } = useManualSpdsStore()
@@ -61,12 +61,22 @@ const to = (spd: ManualSpd) =>
           <td>{{ row.child || '–' }}</td>
           <td>
             {{ row.description }}
-            <v-chip
+            <v-tooltip
               v-if="row.generated"
-              size="x-small"
-              class="ms-1"
-              >{{ $t('vpn.ipsec_manual_spd.generated') }}</v-chip
+              :text="$t('vpn.ipsec_manual_spd.generated_hint')"
+              location="top"
             >
+              <template #activator="{ props: activator }">
+                <!-- Focusable, so that the hint also opens from the keyboard. -->
+                <v-chip
+                  v-bind="activator"
+                  size="x-small"
+                  class="ms-1"
+                  tabindex="0"
+                  >{{ $t('vpn.ipsec_manual_spd.generated') }}</v-chip
+                >
+              </template>
+            </v-tooltip>
           </td>
         </template>
       </ListTable>

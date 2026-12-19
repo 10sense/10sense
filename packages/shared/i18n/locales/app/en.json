@@ -9704,7 +9704,7 @@
       "key_size": "Key size",
       "new_auth_token": "Generate new auth-token.",
       "new_key": "Generate new key",
-      "new_keypair": "Generate new keypair",
+      "new_keypair": "Generate new key pair",
       "new_psk": "Generate new pre-shared key"
     },
     "generator": {
@@ -9847,7 +9847,7 @@
         "connections": "Connections · IPsec",
         "key_pairs": "Key pairs · IPsec",
         "logs": "Logs · IPsec",
-        "manual_spds": "Manual SPD · IPsec",
+        "manual_spds": "Manual policies · IPsec",
         "pools": "Pools · IPsec",
         "psks": "Pre-shared keys · IPsec",
         "settings": "Settings · IPsec",
@@ -9857,7 +9857,7 @@
         "connections": "Connections",
         "key_pairs": "Key pairs",
         "logs": "Logs",
-        "manual_spds": "Manual SPD",
+        "manual_spds": "Manual policies",
         "pools": "Pools",
         "psks": "Pre-shared keys",
         "settings": "Settings",
@@ -9884,7 +9884,7 @@
       },
       "fields": {
         "close_action": {
-          "help": "Action to perform after a CHILD_SA gets closed by the peer. The default of none does not take any action. trap installs a trap policy for the CHILD_SA (note that this is redundant if start_action includes trap). start tries to immediately re-create the CHILD_SA. close_action does not provide any guarantee that the CHILD_SA is kept alive. It acts on explicit close messages only but not on negotiation failures. Use trap policies to reliably re-create failed CHILD_SAs",
+          "help": "Action to perform after a CHILD_SA gets closed by the peer. The default of none does not take any action. trap installs a trap policy for the CHILD_SA (note that this is redundant if start_action includes trap). start tries to immediately re-create the CHILD_SA. close_action does not provide any guarantee that the CHILD_SA is kept alive. It acts on explicit close messages only but not on negotiation failures. Use trap policies to reliably re-create failed CHILD_SAs.",
           "label": "Close action"
         },
         "connection": {
@@ -9894,7 +9894,7 @@
           "label": "Description"
         },
         "dpd_action": {
-          "help": "Action to perform for this CHILD_SA on DPD timeout. The default clear closes the CHILD_SA and does not take further action. trap installs a trap policy, which will catch matching traffic and tries to re-negotiate the tunnel on-demand (note that this is redundant if start_action includes trap. restart immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA.",
+          "help": "Action to perform for this CHILD_SA on DPD timeout. The default clear closes the CHILD_SA and does not take further action. trap installs a trap policy, which will catch matching traffic and tries to re-negotiate the tunnel on-demand (note that this is redundant if start_action includes trap). restart immediately tries to re-negotiate the CHILD_SA under a fresh IKE_SA.",
           "label": "DPD action"
         },
         "enabled": {
@@ -9912,15 +9912,15 @@
           "label": "Mode"
         },
         "policies": {
-          "help": "Whether to install IPsec policies or not. Disabling this can be useful in some scenarios e.g. VTI where policies are not managed by the IKE daemon",
+          "help": "Whether to install IPsec policies or not. Disabling this can be useful in some scenarios e.g. VTI where policies are not managed by the IKE daemon.",
           "label": "Policies"
         },
         "rekey_time": {
-          "help": "Time to schedule CHILD_SA rekeying. CHILD_SA rekeying refreshes key material, optionally using a Diffie-Hellman exchange if a group is specified in the proposal. To avoid rekey collisions initiated by both ends simultaneously, a value in the range of rand_time gets subtracted to form the effective soft lifetime. By default CHILD_SA rekeying is scheduled every hour, minus rand_time",
+          "help": "Time to schedule CHILD_SA rekeying. CHILD_SA rekeying refreshes key material, optionally using a Diffie-Hellman exchange if a group is specified in the proposal. To avoid rekey collisions initiated by both ends simultaneously, a value in the range of rand_time gets subtracted to form the effective soft lifetime. By default CHILD_SA rekeying is scheduled every hour, minus rand_time.",
           "label": "Rekey time (s)"
         },
         "remote_ts": {
-          "help": "List of remote traffic selectors to include in CHILD_SA. Each selector is a CIDR subnet definition. When left empty the address will be replaced by the tunnel outer address or the virtual IP if negotiated ([dynamic])",
+          "help": "List of remote traffic selectors to include in CHILD_SA. Each selector is a CIDR subnet definition. When left empty the address will be replaced by the tunnel outer address or the virtual IP if negotiated ([dynamic]).",
           "label": "Remote"
         },
         "replay_window": {
@@ -9928,15 +9928,15 @@
           "label": "Replay window"
         },
         "reqid": {
-          "help": "This might be helpful in some scenarios, like route based tunnels (VTI), but works only if each CHILD_SA configuration is instantiated not more than once. The default uses dynamic reqids, allocated incrementally",
+          "help": "This might be helpful in some scenarios, like route based tunnels (VTI), but works only if each CHILD_SA configuration is instantiated not more than once. The default uses dynamic reqids, allocated incrementally.",
           "label": "Reqid"
         },
         "sha256_96": {
-          "help": "HMAC-SHA-256 is used with 128-bit truncation with IPsec. For compatibility with implementations that incorrectly use 96-bit truncation this option may be enabled to configure the shorter truncation length in the kernel. This is not negotiated, so this only works with peers that use the incorrect truncation length (or have this option enabled)",
-          "label": "Use sha256_96"
+          "help": "HMAC-SHA-256 is used with 128-bit truncation with IPsec. For compatibility with implementations that incorrectly use 96-bit truncation this option may be enabled to configure the shorter truncation length in the kernel. This is not negotiated, so this only works with peers that use the incorrect truncation length (or have this option enabled).",
+          "label": "SHA-256 96-bit truncation"
         },
         "start_action": {
-          "help": "Action to perform after loading the configuration. The default of none loads the connection only, which then can be manually initiated or used as a responder configuration. The value trap installs a trap policy which triggers the tunnel as soon as matching traffic has been detected. The value start initiates the connection actively. To immediately initiate a connection for which trap policies have been installed, user Trap+start.",
+          "help": "Action to perform after loading the configuration. The default of none loads the connection only, which then can be manually initiated or used as a responder configuration. The value trap installs a trap policy which triggers the tunnel as soon as matching traffic has been detected. The value start initiates the connection actively. To immediately initiate a connection for which trap policies have been installed, use Trap+start.",
           "label": "Start action"
         }
       },
@@ -9959,8 +9959,8 @@
       "caption": "{title} connections",
       "columns": {
         "description": "Description",
-        "local_addrs": "Local",
-        "remote_addrs": "Remote",
+        "local_addrs": "Local addresses",
+        "remote_addrs": "Remote addresses",
         "version": "Version"
       },
       "empty": "No connections yet.",
@@ -9973,30 +9973,30 @@
       },
       "fields": {
         "aggressive": {
-          "help": "Enables IKEv1 Aggressive Mode instead of IKEv1 Main Mode with Identity Protection. Aggressive Mode is considered less secure because the ID and HASH payloads are exchanged unprotected. This allows a passive attacker to snoop peer identities and even worse, start dictionary attacks on the Preshared Key",
+          "help": "Enables IKEv1 Aggressive Mode instead of IKEv1 Main Mode with Identity Protection. Aggressive Mode is considered less secure because the ID and HASH payloads are exchanged unprotected. This allows a passive attacker to snoop peer identities and even worse, start dictionary attacks on the Preshared Key.",
           "label": "Aggressive (deprecated)"
         },
         "description": {
           "label": "Description"
         },
         "dpd_delay": {
-          "help": "Interval to check the liveness of a peer actively using IKEv2 INFORMATIONAL exchanges or IKEv1 R_U_THERE messages. Active DPD checking is only enforced if no IKE or ESP/AH packet has been received for the configured DPD delay. Defaults to 0s",
+          "help": "Interval to check the liveness of a peer actively using IKEv2 INFORMATIONAL exchanges or IKEv1 R_U_THERE messages. Active DPD checking is only enforced if no IKE or ESP/AH packet has been received for the configured DPD delay. Defaults to 0s.",
           "label": "DPD delay (s)"
         },
         "dpd_timeout": {
-          "help": "Charon by default uses the normal retransmission mechanism and timeouts to check the liveness of a peer, as all messages are used for liveness checking. For compatibility reasons, with IKEv1 a custom interval may be specified. This option has no effect on IKEv2 connections",
-          "label": "DPD timeout (s) (deprecated)"
+          "help": "Charon by default uses the normal retransmission mechanism and timeouts to check the liveness of a peer, as all messages are used for liveness checking. For compatibility reasons, with IKEv1 a custom interval may be specified. This option has no effect on IKEv2 connections.",
+          "label": "DPD timeout (s, deprecated)"
         },
         "enabled": {
           "label": "Enabled"
         },
         "encap": {
-          "help": "To enforce UDP encapsulation of ESP packets, the IKE daemon can manipulate the NAT detection payloads. This makes the peer believe that a NAT situation exist on the transmission path, forcing it to encapsulate ESP packets in UDP. Usually this is not required but it can help to work around connectivity issues with too restrictive intermediary firewalls that block ESP packets",
+          "help": "To enforce UDP encapsulation of ESP packets, the IKE daemon can manipulate the NAT detection payloads. This makes the peer believe that a NAT situation exists on the transmission path, forcing it to encapsulate ESP packets in UDP. Usually this is not required but it can help to work around connectivity issues with too restrictive intermediary firewalls that block ESP packets.",
           "label": "UDP encapsulation"
         },
         "keyingtries": {
-          "help": "Number of retransmission sequences to perform during initial connect. Instead of giving up initiation after the first retransmission sequence with the default value of 1, additional sequences may be started according to the configured value. A value of 0 initiates a new sequence until the connection establishes or fails with a permanent error",
-          "label": "Keyingtries"
+          "help": "Number of retransmission sequences to perform during initial connect. Instead of giving up initiation after the first retransmission sequence with the default value of 1, additional sequences may be started according to the configured value. A value of 0 initiates a new sequence until the connection establishes or fails with a permanent error.",
+          "label": "Keying tries"
         },
         "local_addrs": {
           "help": "Local address[es] to use for IKE communication. Accepts single IPv4/IPv6 addresses, DNS names, CIDR subnets or IP address ranges. As an initiator, the first non-range/non-subnet is used to initiate the connection from. As a responder the local destination address must match at least to one of the specified addresses, subnets or ranges. If FQDNs are assigned, they are resolved every time a configuration lookup is done. If DNS resolution times out, the lookup is delayed for that time. When left empty %any is chosen as default.",
@@ -10007,11 +10007,11 @@
           "label": "Local port"
         },
         "mobike": {
-          "help": "Enables MOBIKE on IKEv2 connections. MOBIKE is enabled by default on IKEv2 connections and allows mobility of clients and multi-homing on servers by migrating active IPsec tunnels. Usually keeping MOBIKE enabled is unproblematic, as it is not used if the peer does not indicate support for it. However, due to the design of MOBIKE, IKEv2 always floats to UDP port 4500 starting from the second exchange. Some implementations don’t like this behavior, hence it can be disabled",
+          "help": "Enables MOBIKE on IKEv2 connections. MOBIKE is enabled by default on IKEv2 connections and allows mobility of clients and multi-homing on servers by migrating active IPsec tunnels. Usually keeping MOBIKE enabled is unproblematic, as it is not used if the peer does not indicate support for it. However, due to the design of MOBIKE, IKEv2 always floats to UDP port 4500 starting from the second exchange. Some implementations don’t like this behavior, hence it can be disabled.",
           "label": "MOBIKE"
         },
         "over_time": {
-          "help": "Hard IKE_SA lifetime if rekey/reauth does not complete, as time. To avoid having an IKE or ISAKMP connection kept alive if IKE reauthentication or rekeying fails perpetually, a maximum hard lifetime may be specified. If the IKE_SA fails to rekey or reauthenticate within the specified time, the IKE_SA gets closed. In contrast to CHILD_SA rekeying, over_time is relative in time to the rekey_time and reauth_time values, as it applies to both. The default is 10% of either rekey_time or reauth_time, whichever value is larger. [0.1 * max(rekey_time, reauth_time)]",
+          "help": "Hard IKE_SA lifetime if rekey/reauth does not complete, as time. To avoid having an IKE or ISAKMP connection kept alive if IKE reauthentication or rekeying fails perpetually, a maximum hard lifetime may be specified. If the IKE_SA fails to rekey or reauthenticate within the specified time, the IKE_SA gets closed. In contrast to CHILD_SA rekeying, over_time is relative in time to the rekey_time and reauth_time values, as it applies to both. The default is 10% of either rekey_time or reauth_time, whichever value is larger. [0.1 * max(rekey_time, reauth_time)].",
           "label": "Over time (s)"
         },
         "pools": {
@@ -10019,15 +10019,15 @@
           "label": "Pools"
         },
         "proposals": {
-          "help": "A proposal is a set of algorithms. For non-AEAD algorithms this includes IKE an encryption algorithm, an integrity algorithm, a pseudo random function (PRF) and a Diffie-Hellman key exchange group. For AEAD algorithms, instead of encryption and integrity algorithms a combined algorithm is used. With IKEv2 multiple algorithms of the same kind can be specified in a single proposal, from which one gets selected. For IKEv1 only one algorithm per kind is allowed per proposal, more algorithms get implicitly stripped. Use multiple proposals to offer different algorithm combinations with IKEv1. Algorithm keywords get separated using dashes. Multiple proposals may be separated by commas. The special value default adds a default proposal of supported algorithms considered safe and is usually a good choice for interoperability.",
+          "help": "A proposal is a set of algorithms. For non-AEAD algorithms this includes an encryption algorithm, an integrity algorithm, a pseudo random function (PRF) and a Diffie-Hellman key exchange group. For AEAD algorithms, instead of encryption and integrity algorithms a combined algorithm is used. With IKEv2 multiple algorithms of the same kind can be specified in a single proposal, from which one gets selected. For IKEv1 only one algorithm per kind is allowed per proposal, more algorithms get implicitly stripped. Use multiple proposals to offer different algorithm combinations with IKEv1. Algorithm keywords get separated using dashes. Multiple proposals may be separated by commas. The special value default adds a default proposal of supported algorithms considered safe and is usually a good choice for interoperability.",
           "label": "Proposals"
         },
         "reauth_time": {
-          "help": "Time to schedule IKE reauthentication. IKE reauthentication recreates the IKE/ISAKMP SA from scratch and re-evaluates the credentials. In asymmetric configurations (with EAP or configuration payloads) it might not be possible to actively reauthenticate as responder. The IKEv2 reauthentication lifetime negotiation can instruct the client to perform reauthentication. Reauthentication is disabled by default (0). Enabling it usually may lead to small connection interruptions as strongSwan uses a break-before-make policy with IKEv2 by default.",
+          "help": "Time to schedule IKE reauthentication. IKE reauthentication recreates the IKE/ISAKMP SA from scratch and re-evaluates the credentials. In asymmetric configurations (with EAP or configuration payloads) it might not be possible to actively reauthenticate as responder. The IKEv2 reauthentication lifetime negotiation can instruct the client to perform reauthentication. Reauthentication is disabled by default (0). Enabling it may lead to small connection interruptions as strongSwan uses a break-before-make policy with IKEv2 by default.",
           "label": "Re-auth time (s)"
         },
         "rekey_time": {
-          "help": "IKE rekeying refreshes key material using a Diffie-Hellman key exchange, but does not re-check associated credentials. It is supported with IKEv2 only. IKEv1 performs a reauthentication procedure instead. With the default value, IKE rekeying is scheduled every 4 hours minus the configured rand_time. If a reauth_time is configured, rekey_time defaults to zero, disabling rekeying. In that case set rekey_time explicitly to both enforce rekeying and reauthentication",
+          "help": "IKE rekeying refreshes key material using a Diffie-Hellman key exchange, but does not re-check associated credentials. It is supported with IKEv2 only. IKEv1 performs a reauthentication procedure instead. With the default value, IKE rekeying is scheduled every 4 hours minus the configured rand_time. If a reauth_time is configured, rekey_time defaults to zero, disabling rekeying. In that case set rekey_time explicitly to both enforce rekeying and reauthentication.",
           "label": "Rekey time (s)"
         },
         "remote_addrs": {
@@ -10043,8 +10043,8 @@
           "label": "Send certificate"
         },
         "send_certreq": {
-          "help": "Send certificate request payloads to offer trusted root CA certificates to the peer. Certificate requests help the peer to choose an appropriate certificate/private key for authentication and are enabled by default. Disabling certificate requests can be useful if too many trusted root CA certificates are installed, as each certificate request increases the size of the initial IKE packets",
-          "label": "Send cert req"
+          "help": "Send certificate request payloads to offer trusted root CA certificates to the peer. Certificate requests help the peer to choose an appropriate certificate/private key for authentication and are enabled by default. Disabling certificate requests can be useful if too many trusted root CA certificates are installed, as each certificate request increases the size of the initial IKE packets.",
+          "label": "Send certificate requests"
         },
         "unique": {
           "help": "Connection uniqueness policy to enforce. To avoid multiple connections from the same user, a uniqueness policy can be enforced.",
@@ -10078,7 +10078,7 @@
         "spd": "Security policies · IPsec databases"
       },
       "drop": {
-        "description": "Removes the entry from the kernel at once. strongSwan installs it again if the tunnel still needs it.",
+        "description": "Removes the entry from the kernel immediately. strongSwan installs it again if the tunnel still needs it.",
         "label": "Drop"
       },
       "fields": {
@@ -10092,19 +10092,19 @@
       "sad": {
         "caption": "Security association database",
         "drop": {
-          "message": "Traffic of its tunnel stops until the SA is negotiated again.",
+          "message": "The tunnel’s traffic stops until strongSwan negotiates the SA again.",
           "title": "Drop security association {spi}?"
         },
-        "empty": "No security associations.",
+        "empty": "No security associations. They appear while a tunnel is up.",
         "errors": {
           "drop": "Could not drop the security association.",
           "load": "Could not load the security associations."
         },
         "fields": {
-          "authentication": "Auth. algorithm",
+          "authentication": "Authentication",
           "bytes": "Bytes",
           "created": "Created",
-          "encryption": "Enc. algorithm",
+          "encryption": "Encryption",
           "last_used": "Last used",
           "protocol": "Protocol",
           "replay": "Replay",
@@ -10123,10 +10123,10 @@
           "out": "Out"
         },
         "drop": {
-          "message": "Its traffic no longer goes through IPsec until the policy is installed again.",
-          "title": "Drop security policy?"
+          "message": "Its traffic no longer goes through IPsec until strongSwan installs the policy again.",
+          "title": "Drop the policy {source} → {destination}?"
         },
-        "empty": "No security policies.",
+        "empty": "No security policies. They appear when a connection loads.",
         "errors": {
           "drop": "Could not drop the security policy.",
           "load": "Could not load the security policies."
@@ -10145,12 +10145,12 @@
         "title_one": "Security policy"
       },
       "tabs": {
-        "sad": "SAD",
-        "spd": "SPD"
+        "sad": "Security associations",
+        "spd": "Security policies"
       },
       "title": "IPsec databases",
       "tunnel": {
-        "child": "Child",
+        "child": "Child SA",
         "title": "Tunnel"
       },
       "views": "IPsec database views"
@@ -10161,7 +10161,7 @@
       "columns": {
         "key_fingerprint": "Fingerprint",
         "key_size": "Size",
-        "key_type": "Key Type",
+        "key_type": "Key type",
         "name": "Name"
       },
       "empty": "No key pairs yet.",
@@ -10174,20 +10174,20 @@
       },
       "fields": {
         "key_type": {
-          "help": "Select the type of the key pair. To generate a new one, select the number of bit and press the button next to the size selector.",
-          "label": "Key Type"
+          "help": "Select the type of the key pair. To generate a new pair, choose a key size and press “Generate new key pair”.",
+          "label": "Key type"
         },
         "name": {
           "help": "Enter a name for this key pair. The name should help you to identify this key pair.",
           "label": "Name"
         },
         "private_key": {
-          "help": "Paste an optional private key of the selected type in X.509 format which belongs to the public key specified above. When adding the public key of a peer, this field should not be specified as the private key remains solely with the peer. Must be pasted including the '-----BEGIN ...-----' and '-----END [...]-----' headers.",
-          "label": "Private Key"
+          "help": "Paste an optional private key of the selected type in X.509 format, belonging to the public key above. When adding the public key of a peer, leave this empty: the private key stays with the peer. Include the “-----BEGIN …-----” and “-----END …-----” lines.",
+          "label": "Private key"
         },
         "public_key": {
-          "help": "Paste a public key of the selected type in X.509 format. Must be pasted including the '-----BEGIN ...-----' and '-----END [...]-----' headers.",
-          "label": "Public Key"
+          "help": "Paste a public key of the selected type in X.509 format. Include the “-----BEGIN …-----” and “-----END …-----” lines.",
+          "label": "Public key"
         }
       },
       "new": "New key pair",
@@ -10221,7 +10221,7 @@
       },
       "fields": {
         "auth": {
-          "help": "Authentication to perform for this round, when using Pre-Shared key make sure to define one under \"VPN->IPsec->Pre-Shared Keys\"",
+          "help": "Authentication to perform for this round. For a pre-shared key, add one under VPN › IPsec › Pre-shared keys.",
           "label": "Authentication"
         },
         "certs": {
@@ -10242,12 +10242,12 @@
           "label": "Enabled"
         },
         "id": {
-          "help": "IKE identity to use for authentication round. When using certificate authentication the IKE identity must be contained in the certificate; either as the subject DN or as a subjectAltName (the identity will default to the certificate’s subject DN if not specified). Refer to https://docs.strongswan.org/docs/5.9/config/identityParsing.html for details on how identities are parsed and may be configured.",
+          "help": "IKE identity to use for this authentication round. With certificate authentication, the IKE identity must be in the certificate, either as the subject DN or as a subjectAltName (it defaults to the certificate’s subject DN).",
           "label": "ID"
         },
         "pubkeys": {
           "help": "List of raw public key candidates to use for authentication.",
-          "label": "Public Keys"
+          "label": "Public keys"
         },
         "round": {
           "help": "Numeric identifier by which authentication rounds are sorted.",
@@ -10260,7 +10260,7 @@
         "removed": "Removed the local authentication.",
         "saved": "Saved the local authentication."
       },
-      "part_title": "Local Authentication",
+      "part_title": "Local authentication",
       "remove": {
         "label": "Remove local authentication",
         "message": "Are you sure you want to remove this local authentication? This action is not reversible.",
@@ -10269,60 +10269,61 @@
       "title_one": "Local authentication"
     },
     "ipsec_manual_spd": {
-      "add": "Add manual SPD entry",
-      "caption": "{title} manual SPD entries",
+      "add": "Add manual policy",
+      "caption": "{title} manual policies",
       "columns": {
-        "child": "Connection child",
+        "child": "Child SA",
         "description": "Description",
         "destination": "Destination network",
         "reqid": "Reqid",
         "source": "Source network"
       },
-      "empty": "No manual SPD entries yet.",
+      "empty": "No manual policies yet. A manual policy adds a security policy to a child SA when it comes up.",
       "errors": {
-        "load": "Could not load the manual SPD entries.",
-        "load_one": "Could not load the manual SPD entry.",
-        "rejected": "The firewall did not save the manual SPD entry.",
-        "remove": "Could not remove the manual SPD entry.",
-        "save": "Could not save the manual SPD entry."
+        "load": "Could not load the manual policies.",
+        "load_one": "Could not load the manual policy.",
+        "rejected": "The firewall did not save the manual policy.",
+        "remove": "Could not remove the manual policy.",
+        "save": "Could not save the manual policy."
       },
       "fields": {
         "connection_child": {
-          "help": "Connection child to register this manual item on. Please note that an established tunnel needs to reconnect in order to add the entry as we use an updown event.",
-          "label": "Connection child"
+          "help": "Child SA to install this policy on. An established tunnel must reconnect before the policy takes effect.",
+          "label": "Child SA"
         },
         "description": {
           "label": "Description"
         },
         "destination": {
-          "help": "Destination network, leave empty to use the networks propagated in the child SA",
+          "help": "Destination network. Leave empty to use the networks of the child SA.",
           "label": "Destination network"
         },
         "enabled": {
           "label": "Enabled"
         },
         "reqid": {
-          "help": "Reqid to register this manual item on. Please note that an established tunnel needs to reconnect in order to add the entry as we use an updown event.",
+          "help": "Reqid to install this policy on. An established tunnel must reconnect before the policy takes effect.",
           "label": "Reqid"
         },
         "source": {
-          "help": "Source network, usually the networks you would like to accept using network address translation.",
+          "help": "Source network, usually the networks you translate with NAT.",
           "label": "Source network"
         }
       },
-      "generated": "Automatic",
-      "new": "New manual SPD entry",
+      "generated": "Generated",
+      "generated_hint": "Made by the firewall from other settings. Read only.",
+      "new": "New manual policy",
       "notify": {
-        "created": "Added the manual SPD entry.",
-        "removed": "Removed the manual SPD entry {name}.",
-        "saved": "Saved the manual SPD entry."
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
       },
       "remove": {
-        "label": "Remove manual SPD entry",
-        "message": "Are you sure you want to remove this manual SPD entry? This action is not reversible.",
-        "title": "Remove manual SPD entry?"
+        "label": "Remove manual policy",
+        "message": "Are you sure you want to remove this manual policy? This action is not reversible.",
+        "title": "Remove manual policy?"
       },
-      "title_one": "Manual SPD entry"
+      "title_one": "Manual policy"
     },
     "ipsec_pool": {
       "add": "Add pool",
@@ -10346,7 +10347,7 @@
           "label": "Network"
         },
         "dns": {
-          "help": "DNS servers to push as configuration payload (RFC4306 3.15 - Value 3 and 10). Accepts multiple IPv4/IPv6 addresses.",
+          "help": "DNS servers to push as configuration payload (RFC 4306, section 3.15, attributes 3 and 10). Accepts multiple IPv4/IPv6 addresses.",
           "label": "DNS"
         },
         "enabled": {
@@ -10374,9 +10375,9 @@
       "caption": "{title} pre-shared keys",
       "columns": {
         "description": "Description",
-        "ident": "Local Identifier",
+        "ident": "Local identifier",
         "key_type": "Type",
-        "remote_ident": "Remote Identifier"
+        "remote_ident": "Remote identifier"
       },
       "empty": "No pre-shared keys yet.",
       "errors": {
@@ -10391,18 +10392,18 @@
           "label": "Description"
         },
         "ident": {
-          "help": "This can be either an IP address, fully qualified domain name or an email address.",
-          "label": "Local Identifier"
+          "help": "An IP address, fully qualified domain name or email address.",
+          "label": "Local identifier"
         },
         "key": {
-          "label": "Pre-Shared Key"
+          "label": "Pre-shared key"
         },
         "key_type": {
           "label": "Type"
         },
         "remote_ident": {
-          "help": "(optional) This can be either an IP address, fully qualified domain name or an email address to identify the remote host.",
-          "label": "Remote Identifier"
+          "help": "An IP address, fully qualified domain name or email address that identifies the remote host.",
+          "label": "Remote identifier"
         }
       },
       "new": "New pre-shared key",
@@ -10436,12 +10437,12 @@
       },
       "fields": {
         "auth": {
-          "help": "Authentication to perform for this round",
+          "help": "Authentication to perform for this round.",
           "label": "Authentication"
         },
         "cacerts": {
           "help": "List of certificate authority candidates to use for authentication.",
-          "label": "Certificate Authorities"
+          "label": "Certificate authorities"
         },
         "certs": {
           "help": "List of certificate candidates to use for authentication.",
@@ -10455,7 +10456,7 @@
         },
         "eap_id": {
           "help": "Client EAP-Identity to use in EAP-Identity exchange and the EAP method. If set to %any the EAP-Identity method will be used to ask the client for an EAP identity.",
-          "label": "EAP Id"
+          "label": "EAP ID"
         },
         "enabled": {
           "label": "Enabled"
@@ -10465,12 +10466,12 @@
           "label": "Groups"
         },
         "id": {
-          "help": "IKE identity to use for authentication round. When using certificate authentication. The IKE identity must be contained in the certificate, either as the subject DN or as a subjectAltName (the identity will default to the certificate’s subject DN if not specified). Refer to https://docs.strongswan.org/docs/5.9/config/identityParsing.html for details on how identities are parsed and may be configured.",
-          "label": "Id"
+          "help": "IKE identity to use for this authentication round. With certificate authentication, the IKE identity must be in the certificate, either as the subject DN or as a subjectAltName (it defaults to the certificate’s subject DN).",
+          "label": "ID"
         },
         "pubkeys": {
           "help": "List of raw public key candidates to use for authentication.",
-          "label": "Public Keys"
+          "label": "Public keys"
         },
         "round": {
           "help": "Numeric identifier by which authentication rounds are sorted.",
@@ -10483,7 +10484,7 @@
         "removed": "Removed the remote authentication.",
         "saved": "Saved the remote authentication."
       },
-      "part_title": "Remote Authentication",
+      "part_title": "Remote authentication",
       "remove": {
         "label": "Remove remote authentication",
         "message": "Are you sure you want to remove this remote authentication? This action is not reversible.",
@@ -10503,20 +10504,20 @@
           "label": "Cisco Unity (deprecated)"
         },
         "charon_ignore_acquire_ts": {
-          "help": "If this is disabled the traffic selectors from the kernel’s acquire events, which are derived from the triggering packet, are prepended to the traffic selectors from the configuration for IKEv2 connection. By enabling this, such specific traffic selectors will be ignored and only the ones in the config will be sent. This always happens for IKEv1 connections as the protocol only supports one set of traffic selectors per CHILD SA",
-          "label": "Ignore acquire TS"
+          "help": "If this is disabled the traffic selectors from the kernel’s acquire events, which are derived from the triggering packet, are prepended to the traffic selectors from the configuration for IKEv2 connections. By enabling this, such specific traffic selectors will be ignored and only the ones in the config will be sent. This always happens for IKEv1 connections as the protocol only supports one set of traffic selectors per CHILD_SA.",
+          "label": "Ignore acquire traffic selectors"
         },
         "charon_ikesa_table_segments": {
           "help": "Number of exclusively locked segments in the hash table.",
           "label": "IKE SA table segments"
         },
         "charon_ikesa_table_size": {
-          "help": "Size of the IKE SA hash table",
+          "help": "Size of the IKE SA hash table.",
           "label": "IKE SA table size"
         },
         "charon_init_limit_half_open": {
           "help": "Limit new connections based on the current number of half open IKE_SAs.",
-          "label": "Init limit half open"
+          "label": "Half-open IKE SA limit"
         },
         "charon_install_routes": {
           "help": "Install routes into a separate routing table for established IPsec tunnels. If disabled a more efficient lookup for source and next-hop addresses is used.",
@@ -10527,65 +10528,67 @@
           "label": "Make before break"
         },
         "charon_max_ikev1_exchanges": {
-          "help": "Maximum number of IKEv1 phase 2 exchanges per IKE_SA to keep state about and track concurrently. When using multiple phase 2 definitions a higher value than the default (3) would be advisable to prevent re-keying issues",
+          "help": "Maximum number of IKEv1 phase 2 exchanges per IKE_SA to keep state about and track concurrently. When using multiple phase 2 definitions a higher value than the default (3) would be advisable to prevent rekeying issues.",
           "label": "Maximum IKEv1 phase 2 exchanges (deprecated)"
         },
         "charon_plugins_attr_dns": {
-          "help": "DNS server",
-          "label": "DNS"
+          "help": "DNS servers handed to clients.",
+          "label": "DNS servers"
         },
         "charon_plugins_attr_nbns": {
-          "help": "WINS server",
-          "label": "NBNS"
+          "help": "WINS servers handed to clients.",
+          "label": "WINS servers (NBNS)"
         },
         "charon_plugins_attr_split_include": {
           "help": "Comma-separated list of subnets to tunnel. The unity plugin provides a connection specific approach to assign this attribute.",
-          "label": "Split-include"
+          "label": "Split-include networks"
         },
         "charon_plugins_attr_subnet": {
-          "help": "The protected sub-networks that this edge-device protects (in CIDR notation). Usually ignored in deference to local_ts, though macOS clients will use this for routes",
+          "help": "The protected sub-networks that this edge-device protects (in CIDR notation). Usually ignored in deference to local_ts, though macOS clients will use this for routes.",
           "label": "Subnet"
         },
         "charon_plugins_attr_x_28672": {
-          "help": "Message displayed on certain clients after login",
+          "help": "Message displayed on certain clients after login.",
           "label": "Login banner"
         },
         "charon_plugins_attr_x_28673": {
-          "help": "Allow client to save XAuth password in local storage",
+          "help": "Allow client to save XAuth password in local storage.",
           "label": "Save password"
         },
         "charon_plugins_attr_x_28674": {
-          "help": "Default search domain used when resolving host names via the assigned DNS servers",
-          "label": "Default search"
+          "help": "Default search domain used when resolving host names via the assigned DNS servers.",
+          "label": "Default search domain"
         },
         "charon_plugins_attr_x_28675": {
-          "help": "If split tunneling is used clients might not install the assigned DNS servers globally. This space-separated list of domain names allows clients, such as macOS, to selectively query the assigned DNS servers. Seems Mac OS X uses only the first item in the list",
-          "label": "Split DNS name"
+          "help": "If split tunneling is used, clients might not install the assigned DNS servers globally. This space-separated list of domain names lets clients, such as macOS, query the assigned DNS servers for these domains only. macOS uses only the first domain.",
+          "label": "Split DNS domains"
         },
         "charon_plugins_attr_x_28679": {
+          "help": "Diffie-Hellman group that Cisco Unity clients use for Perfect Forward Secrecy (PFS).",
           "label": "PFS group"
         },
         "charon_plugins_eap_radius_accounting": {
-          "help": "Enable RADIUS accounting",
-          "label": "Accounting"
+          "help": "Send RADIUS accounting records.",
+          "label": "RADIUS accounting"
         },
         "charon_plugins_eap_radius_class_group": {
-          "label": "Group selection (class_group)"
+          "help": "Use the RADIUS Class attribute as the client’s group.",
+          "label": "Group from RADIUS class"
         },
         "charon_plugins_eap_radius_servers": {
-          "help": "RADIUS servers to configure",
-          "label": "Servers"
+          "help": "RADIUS servers to authenticate EAP clients against.",
+          "label": "RADIUS servers"
         },
         "charon_plugins_xauth_pam_pam_service": {
           "help": "PAM service to use for authentication.",
           "label": "PAM service"
         },
         "charon_plugins_xauth_pam_session": {
-          "help": "Open/close a PAM session for each active IKE_SA",
-          "label": "Session"
+          "help": "Open/close a PAM session for each active IKE_SA.",
+          "label": "Open PAM sessions"
         },
         "charon_plugins_xauth_pam_trim_email": {
-          "help": "If an email address is received as an XAuth username, trim it to just the username part",
+          "help": "If an email address is received as an XAuth username, trim it to just the username part.",
           "label": "Trim email"
         },
         "charon_reqid_base": {
@@ -10594,20 +10597,20 @@
           "placeholder": "1"
         },
         "charon_retransmit_base": {
-          "help": "Base of exponential backoff",
+          "help": "Base of exponential backoff.",
           "label": "Base"
         },
         "charon_retransmit_jitter": {
-          "help": "Maximum jitter in percent to apply randomly to calculated retransmission timeout (0 to disable)",
-          "label": "Jitter"
+          "help": "Maximum jitter in percent to apply randomly to calculated retransmission timeout (0 to disable).",
+          "label": "Jitter (%)"
         },
         "charon_retransmit_limit": {
-          "help": "Upper limit in seconds for calculated retransmission timeout (0 to disable)",
-          "label": "Limit"
+          "help": "Upper limit in seconds for calculated retransmission timeout (0 to disable).",
+          "label": "Limit (s)"
         },
         "charon_retransmit_timeout": {
           "help": "Timeout in seconds.",
-          "label": "Timeout"
+          "label": "Timeout (s)"
         },
         "charon_retransmit_tries": {
           "help": "Number of retransmissions to send before giving up.",
@@ -10615,7 +10618,7 @@
         },
         "charon_retry_initiate_interval": {
           "help": "Seconds between retries when the remote address cannot be resolved. Empty or 0 disables retries.",
-          "label": "Retry initiate interval"
+          "label": "Retry interval (s)"
         },
         "charon_syslog_daemon_app": {
           "label": "Applications other than daemons"
@@ -10643,7 +10646,7 @@
         },
         "charon_syslog_daemon_ike_name": {
           "help": "Prefix each log entry with the connection name and a unique numerical identifier for each IKE_SA.",
-          "label": "IKE name"
+          "label": "Log connection names"
         },
         "charon_syslog_daemon_imc": {
           "label": "Integrity Measurement Collector"
@@ -10662,7 +10665,7 @@
         },
         "charon_syslog_daemon_log_level": {
           "help": "Add the log level of each message after the subsystem (e.g. [IKE2]).",
-          "label": "Log level"
+          "label": "Log message levels"
         },
         "charon_syslog_daemon_mgr": {
           "label": "IKE_SA manager, handling synchronization for IKE_SA access"
@@ -10684,29 +10687,36 @@
           "label": "Threads"
         },
         "general_disablevpnrules": {
-          "help": "This option only applies to legacy tunnel configurations, connections do require manual firewall rules being setup.",
+          "help": "Applies only to legacy tunnels; connections need firewall rules of their own.",
           "label": "Disable legacy auto-added VPN rules"
         },
         "general_local_group": {
-          "help": "Restrict access to users in the selected local group. Please be aware that other authentication backends will refuse to authenticate when using this option.",
-          "label": "Enforce local group (XAuth) (deprecated)"
+          "help": "Restrict access to users in the selected local group. Other authentication servers then refuse to authenticate.",
+          "label": "XAuth local group (deprecated)"
         },
         "general_passthrough_networks": {
           "help": "This exempts traffic for one or more subnets from getting processed by the IPsec stack in the kernel. When sending all traffic to the remote location, you probably want to add your LAN network(s) here.",
           "label": "Passthrough networks"
         },
         "general_preferred_oldsa": {
-          "help": "By default, if several SAs match, the newest one is preferred if it's at least 30 seconds old. Select this option to always prefer old SAs over new ones.",
+          "help": "By default, if several SAs match, the newest one is preferred if it’s at least 30 seconds old. Select this option to always prefer old SAs over new ones.",
           "label": "Prefer older IPsec SAs"
         },
         "general_user_source": {
-          "help": "Select authentication methods to use, leave empty if no challenge response authentication is needed.",
-          "label": "Authentication (XAuth) (deprecated)"
+          "help": "Select the authentication servers to use. Leave empty when no challenge-response authentication is needed.",
+          "label": "XAuth authentication (deprecated)"
         }
       },
       "saved": "Saved the IPsec settings.",
+      "section_descriptions": {
+        "attr": "Network settings handed to mobile clients.",
+        "eap_radius": "Authenticate mobile clients against RADIUS servers.",
+        "log_levels": "How much strongSwan logs per subsystem.",
+        "retransmission": "How IKE resends unanswered messages.",
+        "xauth_pam": "Authenticate IKEv1 XAuth clients through PAM."
+      },
       "sections": {
-        "attr": "Attributes",
+        "attr": "Client attributes",
         "charon": "Charon",
         "cisco_unity": "Cisco Unity (deprecated)",
         "eap_radius": "EAP-RADIUS",
@@ -10719,7 +10729,7 @@
       },
       "swanctl": {
         "confirm": {
-          "message": "The file may contain sensitive data, such as pre-shared keys. Please handle it with care.",
+          "message": "The file can contain secrets, such as pre-shared keys. Store it securely.",
           "title": "Download swanctl.conf?"
         },
         "description": "The strongSwan configuration the firewall generates from these settings and the connections.",
@@ -10754,11 +10764,11 @@
           "label": "Enabled"
         },
         "local": {
-          "help": "Local tunnel address used for the outer IP header of ESP packets",
+          "help": "Local tunnel address used for the outer IP header of ESP packets.",
           "label": "Local address"
         },
         "remote": {
-          "help": "Remote tunnel address used for the outer IP header of ESP packets",
+          "help": "Remote tunnel address used for the outer IP header of ESP packets.",
           "label": "Remote address"
         },
         "reqid": {
@@ -10766,7 +10776,7 @@
           "label": "Reqid"
         },
         "skip_fw": {
-          "help": "By default inbound firewall rules only apply on the IPsec interface, outbound however passes both the virtual interface and the IPsec (enc0) interface, which makes the use of source NAT impossible. This toggle offers the option to skip the selected interface in our firewall rules which removes this inconsistency.",
+          "help": "By default, inbound firewall rules only apply on the IPsec interface, while outbound traffic passes both the virtual interface and the IPsec (enc0) interface, which makes source NAT impossible. Skip this interface in the firewall rules to remove this inconsistency.",
           "label": "Skip firewall rules"
         },
         "tunnel_local": {
@@ -10778,11 +10788,11 @@
           "label": "Tunnel secondary local address"
         },
         "tunnel_remote": {
-          "help": "Inner tunnel remote address to be used for routing purposes. The size of the subnet containing local and remote will be calculated automatically",
+          "help": "Inner tunnel remote address to be used for routing purposes. The size of the subnet containing local and remote will be calculated automatically.",
           "label": "Tunnel remote address"
         },
         "tunnel_remote2": {
-          "help": "Inner tunnel remote address to be used for routing purposes. The size of the subnet containing local and remote will be calculated automatically",
+          "help": "Inner tunnel remote address to be used for routing purposes. The size of the subnet containing local and remote will be calculated automatically.",
           "label": "Tunnel secondary remote address"
         }
       },
@@ -11346,15 +11356,15 @@
         "fields": {
           "bytes_in": "Bytes in",
           "bytes_out": "Bytes out",
-          "local_address": "Local IP",
-          "local_auth": "Local Auth",
+          "local_address": "Local address",
+          "local_auth": "Local authentication",
           "local_id": "Local ID",
           "name": "Connection",
-          "remote_address": "Remote IP",
-          "remote_auth": "Remote Auth",
+          "remote_address": "Remote address",
+          "remote_auth": "Remote authentication",
           "remote_id": "Remote ID",
           "status": "Status",
-          "time": "Time",
+          "time": "Established",
           "version": "Version"
         },
         "phase2": {
@@ -11364,10 +11374,10 @@
             "bytes_out": "Bytes out",
             "local_subnets": "Local subnets",
             "remote_subnets": "Remote subnets",
-            "spi_in": "spi-in",
-            "spi_out": "spi-out",
+            "spi_in": "SPI in",
+            "spi_out": "SPI out",
             "state": "State",
-            "time": "Time"
+            "time": "Established"
           },
           "title": "Phase 2"
         },

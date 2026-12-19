@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { mdiDownload } from '@mdi/js'
 import { onMounted, shallowRef } from 'vue'
+import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -20,11 +22,17 @@ import { useIpsecSettingsStore } from '../stores/settings'
  * for IPsec's Apply.
  */
 const { form, swanctl } = useIpsecSettingsStore()
-const { t } = useTranslation()
+const { t, i18next } = useTranslation()
 const text = useFieldText('vpn.ipsec_settings')
 onMounted(() => void form.load())
 
 const advanced = shallowRef(false)
+
+/** The sentence under a card's title, where the catalog has one. */
+function sectionDescription(id: string) {
+  const key = `vpn.ipsec_settings.section_descriptions.${id}` as ParseKeys
+  return i18next.exists(key) ? t(key) : undefined
+}
 
 /** A card shows when it has a field to show. */
 const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, string>) =>
@@ -55,6 +63,7 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
           <SettingsCard
             v-if="isShown(group, values, errors)"
             :title="text.section(group.id)"
+            :description="sectionDescription(group.id)"
           >
             <ModelFields
               :fields="group.fields"
@@ -77,6 +86,7 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
           <ActionError :action="swanctl" />
           <ConfirmingButton
             variant="tonal"
+            :prepend-icon="mdiDownload"
             :title="t('vpn.ipsec_settings.swanctl.confirm.title')"
             :message="t('vpn.ipsec_settings.swanctl.confirm.message')"
             :confirm-label="t('vpn.ipsec_settings.swanctl.download')"
