@@ -111,7 +111,7 @@ async function removeSelected() {
           :row-key="(gw) => gw.id"
           :to="managing ? undefined : detailPath"
           :on-row-click="managing ? (gw) => toggle(gw.id) : undefined"
-          :row-class="(gw) => ({ 'is-faded': gw.disabled })"
+          :row-class="(gw) => ({ 'text-medium-emphasis': gw.disabled })"
           :row-attrs="card.rowAttrs"
           :loading="store.list.loading"
         >
@@ -119,7 +119,6 @@ async function removeSelected() {
             <th
               v-if="managing"
               scope="col"
-              class="select-col"
             >
               <SelectAll :label="$t('routing.gateways.select_all')" />
             </th>
@@ -147,10 +146,7 @@ async function removeSelected() {
             <th scope="col">{{ $t('routing.gateways.columns.monitor') }}</th>
           </template>
           <template #row="{ row, to }">
-            <td
-              v-if="managing"
-              class="select-col"
-            >
+            <td v-if="managing">
               <SelectItem :item="row.id" />
             </td>
             <th

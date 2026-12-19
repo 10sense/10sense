@@ -106,6 +106,7 @@ function onHidden() {
     :z-index="3000"
     max-width="420"
     elevation="3"
+    opacity="var(--v-scrim-opacity)"
     class="connection-dialog"
     @after-leave="onHidden"
   >

@@ -26,7 +26,7 @@ onMounted(() => void store.list.load())
         :rows="store.list.rows"
         :row-key="(row) => row.id"
         :to="(row) => editPath(settingsPaths.hardwareTunables, row.id)"
-        :row-class="(row) => ({ 'is-faded': row.isSystemDefault })"
+        :row-class="(row) => ({ 'text-medium-emphasis': row.isSystemDefault })"
         :loading="store.list.loading"
       >
         <template #header>

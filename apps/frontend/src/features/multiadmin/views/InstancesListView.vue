@@ -42,7 +42,7 @@ useLoadFailure(
       :rows="instances.list.rows"
       :row-key="(r) => r.id"
       :on-row-click="openRow"
-      :row-class="(r) => ({ 'is-faded': !r.enabled })"
+      :row-class="(r) => ({ 'text-medium-emphasis': !r.enabled })"
       :loading="instances.list.loading"
       :empty-text="instances.list.error ? undefined : $t('multiadmin.instances.empty')"
     >
