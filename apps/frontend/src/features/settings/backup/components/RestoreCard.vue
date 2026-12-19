@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import StaticAction from '../../components/StaticAction.vue'
+import StaticAction from '@/features/app/components/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useRestoreStore } from '../stores/restore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'

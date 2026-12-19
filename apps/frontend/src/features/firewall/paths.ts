@@ -1,0 +1,10 @@
+/** URLs of the Firewall section: /firewall/<page>/<tab>[/create | /edit/<id>]. */
+export const firewallPaths = {
+  settings: '/firewall/settings',
+  settingsSchedules: '/firewall/settings/schedules',
+  settingsNormalization: '/firewall/settings/normalization',
+  settingsAdvanced: '/firewall/settings/advanced',
+} as const
+
+/** The drawer of a new record of a list. */
+export const createPath = (list: string) => `${list}/create`

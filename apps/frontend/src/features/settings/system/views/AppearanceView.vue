@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import StaticAction from '../../components/StaticAction.vue'
+import StaticAction from '@/features/app/components/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
