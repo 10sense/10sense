@@ -105,6 +105,28 @@ describe('DataTable', () => {
     expect(selected.value).toEqual(['2'])
   })
 
+  it('names each checkbox after its row, and says what select-all chooses', async () => {
+    const { wrapper } = await mountTable({ selecting: true })
+    const labels = () =>
+      wrapper.findAll('input[type=checkbox]').map((input) => input.attributes('aria-label'))
+    expect(labels()).toEqual(['Select all rows on this page', 'Select 1', 'Select 2'])
+    await wrapper.setProps({ selectStrategy: 'all' })
+    expect(labels()[0]).toBe('Select all rows')
+  })
+
+  it('selects the rows on every page with select-all, given the "all" strategy', async () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({ sid: String(i), msg: '' }))
+    const selected = ref<string[]>([])
+    const { wrapper } = await mountTable({
+      items: many,
+      selecting: true,
+      selectStrategy: 'all',
+      'onUpdate:selected': (ids: string[]) => (selected.value = ids),
+    })
+    await wrapper.get('thead input[type=checkbox]').trigger('click')
+    expect(selected.value).toHaveLength(30)
+  })
+
   it("asks for the firewall's page on mount and on sorting, given its total", async () => {
     const asked: unknown[] = []
     const { wrapper } = await mountTable({

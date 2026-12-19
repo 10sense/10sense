@@ -213,7 +213,9 @@
     },
     "table": {
       "no_description": "(no description)",
-      "no_matches": "Nothing matches the search or the filters."
+      "no_matches": "Nothing matches the search or the filters.",
+      "select_all": "Select all rows",
+      "select_row": "Select {name}"
     },
     "text_filter": {
       "clear": "Clear",

@@ -47,6 +47,8 @@ const props = defineProps<{
   loading?: boolean
   /** Rows can be chosen, each with a checkbox, and a click on a row chooses it. */
   selecting?: boolean
+  /** What select-all chooses: the rows on this page (by default), or on every page. */
+  selectStrategy?: 'page' | 'all'
   /** `itemsLength` only says whether there is a next page: the footer leaves the total out. */
   openTotal?: boolean
   /** The whole list, unpaged: no footer. Not with `itemsLength`. */
@@ -209,6 +211,12 @@ function onClick(
   if (target !== undefined) void router.push(target)
 }
 
+/** A row's name, for its checkbox: its row header's text, else its key. */
+function rowName(row: T): string {
+  const name = props.headers.find((column) => column.rowHeader)
+  return name ? String(valueOf(row, name)) : keyOf(row)
+}
+
 /** The slots the caller fills, but ours. */
 const cellSlots = (slots: Record<string, unknown>) =>
   Object.keys(slots).filter((name) => name.startsWith('item.'))
@@ -227,6 +235,8 @@ const cellSlots = (slots: Record<string, unknown>) =>
     :loading="loading"
     :aria-busy="loading || undefined"
     :show-select="selecting"
+    :select-strategy="selectStrategy"
+    :select-all-label="selectStrategy === 'all' ? $t('app.table.select_all') : undefined"
     :row-props="rowProps"
     v-on="navigates ? { 'click:row': onClick } : {}"
     @update:options="emit('update:options', $event)"
@@ -237,6 +247,18 @@ const cellSlots = (slots: Record<string, unknown>) =>
           caption
         }}
       </caption>
+    </template>
+    <!-- Vuetify's own checkbox, but named after its row: Vuetify names them all "Select row".
+         The click passes the event, as Vuetify's does, for shift-click ranges. -->
+    <template
+      #item.data-table-select="{ item, internalItem, index, isSelected, toggleSelect }"
+    >
+      <v-checkbox-btn
+        :aria-label="$t('app.table.select_row', { name: rowName(item) })"
+        :disabled="!internalItem.selectable"
+        :model-value="isSelected([internalItem])"
+        @click.stop="toggleSelect(internalItem, index, $event)"
+      />
     </template>
     <template
       v-for="name in cellSlots($slots)"
