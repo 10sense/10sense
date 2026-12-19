@@ -9,7 +9,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import ServiceSettingsTab from '../../components/ServiceSettingsTab.vue'
+import SystemSettingsTab from '@/features/app/components/SystemSettingsTab.vue'
 import { gpsPresetFlags, gpsPresets, nmeaChecksum } from '../gps'
 import { useNtpdSettingsStore, type GpsForm } from '../stores/settings'
 
@@ -35,10 +35,11 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
 </script>
 
 <template>
-  <ServiceSettingsTab
+  <SystemSettingsTab
     :tab="store.gps"
     id-prefix="ntpd-gps"
     :field-label="text.label"
+    :submit-label="$t('common.apply')"
   >
     <template #default="{ form, options }">
       <Notice variant="secondary">{{ $t('services.network_time.gps.notice') }}</Notice>
@@ -164,5 +165,5 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
         </p>
       </SettingsCard>
     </template>
-  </ServiceSettingsTab>
+  </SystemSettingsTab>
 </template>

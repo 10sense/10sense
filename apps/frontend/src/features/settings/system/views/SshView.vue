@@ -6,7 +6,7 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import SystemSettingsTab from '@/features/app/components/SystemSettingsTab.vue'
 import { useManagementSettingsStore } from '../stores/management'
 
 // Management access / SSH. The core API lacks these settings (legacy system_advanced_admin.php):

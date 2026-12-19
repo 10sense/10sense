@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import SystemSettingsTab from '@/features/app/components/SystemSettingsTab.vue'
 import { useHardwareSettingsStore } from '../stores/hardware'
 
 // Hardware / Storage. The core API lacks these settings (legacy system_advanced_misc.php):

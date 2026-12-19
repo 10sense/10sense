@@ -4,7 +4,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import SystemSettingsTab from '@/features/app/components/SystemSettingsTab.vue'
 import { useHardwareSettingsStore } from '../stores/hardware'
 
 // Hardware / Performance & power. The core API lacks these settings (legacy system_advanced_misc.php):

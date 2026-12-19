@@ -5,14 +5,12 @@ import { useTranslation } from 'i18next-vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
-import SelectableList from '../components/SelectableList.vue'
-import SelectAll from '../components/SelectAll.vue'
-import SelectItem from '../components/SelectItem.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import ListTable from '@/features/app/components/table/ListTable.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
+import type { DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatList } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
@@ -45,6 +43,21 @@ const familyOptions = computed<Option[]>(() => [
   {
     value: 'inet6',
     label: t('routing.routes.filter.family.options.inet6', { count: store.familyCounts.inet6 }),
+  },
+])
+
+const columns = computed((): DataColumn<StaticRoute>[] => [
+  {
+    key: 'network',
+    title: t('routing.routes.columns.network'),
+    rowHeader: true,
+    cellProps: { class: 'text-no-wrap' },
+  },
+  { key: 'gatewayLabel', title: t('routing.routes.columns.gateway') },
+  {
+    key: 'description',
+    title: t('routing.routes.columns.description'),
+    value: (r) => r.description || '–',
   },
 ])
 
@@ -116,60 +129,27 @@ async function removeSelected() {
       <ActionError :action="store.toggle" />
       <ActionError :action="store.removeMany" />
 
-      <SelectableList
-        v-slot="{ checkboxId, toggle }"
-        :selection="store.selection"
-        id-prefix="route"
+      <DataTable
+        v-model:selected="store.selection.ids"
+        :headers="columns"
+        :items="store.filtered"
+        item-value="id"
+        :caption="$t('routing.routes.caption')"
+        :to="detailPath"
+        :selecting="managing"
+        :row-enabled="(r) => !r.disabled"
+        :loading="store.list.loading"
+        virtual
       >
-        <ListTable
-          :caption="$t('routing.routes.caption')"
-          :rows="store.filtered"
-          :row-key="(r) => r.id"
-          :to="managing ? undefined : detailPath"
-          :on-row-click="managing ? (r) => toggle(r.id) : undefined"
-          :row-enabled="(r) => !r.disabled"
-          :loading="store.list.loading"
-          :empty-text="store.filtersActive ? $t('services.common.no_matches') : undefined"
-        >
-          <template #header>
-            <th
-              v-if="managing"
-              scope="col"
-            >
-              <SelectAll :label="$t('routing.routes.select_all')" />
-            </th>
-            <th scope="col">{{ $t('routing.routes.columns.network') }}</th>
-            <th scope="col">{{ $t('routing.routes.columns.gateway') }}</th>
-            <th scope="col">{{ $t('routing.routes.columns.description') }}</th>
-          </template>
-          <template #row="{ row, to }">
-            <td v-if="managing">
-              <SelectItem :item="row.id" />
-            </td>
-            <th
-              scope="row"
-              class="text-no-wrap"
-            >
-              <label
-                v-if="managing"
-                :for="checkboxId(row.id)"
-                class="mb-0"
-              >
-                <RowLink :enabled="!row.disabled">{{ row.network }}</RowLink>
-              </label>
-              <RowLink
-                :enabled="!row.disabled"
-                v-else
-                :to="to"
-              >
-                {{ row.network }}
-              </RowLink>
-            </th>
-            <td>{{ row.gatewayLabel }}</td>
-            <td>{{ row.description || '–' }}</td>
-          </template>
-        </ListTable>
-      </SelectableList>
+        <template #item.network="{ item, to }">
+          <RowLink
+            :enabled="!item.disabled"
+            :to="managing ? undefined : to"
+          >
+            {{ item.network }}
+          </RowLink>
+        </template>
+      </DataTable>
 
       <ManageBar
         :managing="managing"

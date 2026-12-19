@@ -1,18 +1,20 @@
 <script setup lang="ts" generic="Form extends object, Options">
-import PluginSettingsForm from '@/features/app/components/PluginSettingsForm.vue'
+import PluginSettingsForm from './PluginSettingsForm.vue'
 import type { SystemTab } from '@/features/app/stores/systemTab'
-import TabPage from '@/features/app/components/TabPage.vue'
+import TabPage from './TabPage.vue'
 
 /**
- * A service's settings tab served by the os-10sense plugin (`systemTab`), as
- * `SystemSettingsTab` is in Settings. Without the plugin the tab is shown
- * empty and disabled.
+ * A settings tab served by the os-10sense plugin (`systemTab`), in Settings or
+ * in a service. Without the plugin the tab is shown like any other without an
+ * API: empty and disabled.
  */
 defineProps<{
   tab: SystemTab<Form, Options>
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
   fieldLabel: (field: string) => string
+  /** The submit button's text, where Save does more (a service's Apply). */
+  submitLabel?: string
 }>()
 defineSlots<{
   /** The tab's cards. */
@@ -31,7 +33,7 @@ defineSlots<{
       :tab="tab"
       :id-prefix="idPrefix"
       :field-label="fieldLabel"
-      :submit-label="$t('common.apply')"
+      :submit-label="submitLabel"
     >
       <template #default="{ form, options, errors }">
         <slot

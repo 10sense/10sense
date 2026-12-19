@@ -4,7 +4,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import SystemSettingsTab from '@/features/app/components/SystemSettingsTab.vue'
 import { useManagementSettingsStore } from '../stores/management'
 
 // Management access / Console. The core API lacks these settings (legacy system_advanced_admin.php):

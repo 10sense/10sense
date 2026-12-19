@@ -282,7 +282,6 @@
     "save": "Save",
     "saving": "Saving…",
     "search": "Search",
-    "select_all": "Select all",
     "working": "Working…",
     "yes": "Yes"
   },
@@ -2350,7 +2349,6 @@
         "interface": "Interface",
         "monitoring": "Monitoring"
       },
-      "select_all": "Select all gateways",
       "status": {
         "disabled": "Disabled"
       },
@@ -2445,7 +2443,6 @@
         "title": "Remove \"{name}\"?",
         "title_selected": "{count, plural, one {Remove \"{name}\"?} other {Remove # routes?}}"
       },
-      "select_all": "Select all routes",
       "status": {
         "disabled": "Disabled",
         "enabled": "Enabled"
@@ -2721,7 +2718,6 @@
           "generated": "{count, plural, one {Created # voucher in {group}.} other {Created # vouchers in {group}.}} Keep the downloaded file: it holds their passwords."
         },
         "provider": "Voucher server",
-        "select_all": "Select all vouchers shown",
         "servers_link": "Go to the authentication servers.",
         "states": {
           "expired": "Expired",
@@ -3896,7 +3892,6 @@
           "saved": "Rule {sid} was saved."
         },
         "references": "References",
-        "select_all": "Select all rules on this page",
         "title_one": "Rule",
         "toggle": "Enable rule {sid}"
       },

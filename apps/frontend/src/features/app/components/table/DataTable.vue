@@ -47,6 +47,8 @@ const props = defineProps<{
   loading?: boolean
   /** Rows can be chosen, each with a checkbox, and a click on a row chooses it. */
   selecting?: boolean
+  /** Rows that can be chosen, while `selecting`: by default all; the others' checkboxes are disabled. */
+  rowSelectable?: (row: T) => boolean
   /** `itemsLength` only says whether there is a next page: the footer leaves the total out. */
   openTotal?: boolean
   /** The whole list, unpaged: no footer. Not with `itemsLength`. */
@@ -81,8 +83,11 @@ const currentId = useCurrentId()
 const keyOf = (row: T) => String(row[props.itemValue])
 const current = (row: T) =>
   props.isCurrent ? props.isCurrent(row) : keyOf(row) === currentId.value
+const selectable = (row: T) => props.rowSelectable?.(row) !== false
 const clickable = (row: T) =>
-  props.selecting || props.onRowClick !== undefined || props.to?.(row) !== undefined
+  props.selecting
+    ? selectable(row)
+    : props.onRowClick !== undefined || props.to?.(row) !== undefined
 const navigates = computed(() => props.selecting || props.onRowClick || props.to)
 
 /**
@@ -195,7 +200,7 @@ function onClick(
   }: { item: T; internalItem: never; toggleSelect: (item: never) => void }
 ) {
   if (!isRowClick(event)) return
-  if (props.selecting) return toggleSelect(internalItem)
+  if (props.selecting) return selectable(item) ? toggleSelect(internalItem) : undefined
   if (props.onRowClick) return props.onRowClick(item)
   const target = props.to?.(item)
   if (target !== undefined) void router.push(target)
@@ -219,6 +224,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
     :loading="loading"
     :aria-busy="loading || undefined"
     :show-select="selecting"
+    :item-selectable="rowSelectable"
     :row-props="rowProps"
     v-on="navigates ? { 'click:row': onClick } : {}"
     @update:options="emit('update:options', $event)"
