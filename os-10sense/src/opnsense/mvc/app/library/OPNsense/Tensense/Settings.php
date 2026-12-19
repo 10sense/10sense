@@ -129,6 +129,13 @@ class Settings
                 return $node === null || (string)$node === '' ? $field['default'] : (string)$node;
             case 'multi':
                 return str_replace($field['separator'], ',', (string)$node);
+            case 'bits':
+                $sum = (int)(string)$node;
+                $keys = array_filter(array_keys($this->options->get($field['options'])), fn($bit) => ($sum & (int)$bit) !== 0);
+                return implode(',', $keys);
+            case 'textarea':
+                $text = (string)$node;
+                return $field['base64'] ? (string)base64_decode($text) : $text;
             default:
                 return (string)$node;
         }
@@ -137,7 +144,10 @@ class Settings
     private function normalize(array $field, string $value): string
     {
         $value = trim($value);
-        if (in_array($field['type'], ['multi', 'dnsservers'])) {
+        if ($field['type'] == 'textarea') {
+            return str_replace("\r\n", "\n", $value);
+        }
+        if (in_array($field['type'], ['multi', 'bits', 'dnsservers'])) {
             return implode(',', array_filter(array_map('trim', explode(',', $value)), 'strlen'));
         }
         return $value;
@@ -145,10 +155,10 @@ class Settings
 
     private function present(array $field, string $value)
     {
-        if (!in_array($field['type'], ['select', 'multi'])) {
+        if (!in_array($field['type'], ['select', 'multi', 'bits'])) {
             return $value;
         }
-        $selected = $field['type'] == 'multi' ? explode(',', $value) : [$value];
+        $selected = $field['type'] == 'select' ? [$value] : explode(',', $value);
         $options = $this->options->get($field['options']);
         /* keep a stored value visible when the system no longer offers it */
         foreach ($selected as $key) {
@@ -172,6 +182,7 @@ class Settings
                 return array_key_exists($value, $this->options->get($field['options'])) ?
                     null : gettext('This option is not available.');
             case 'multi':
+            case 'bits':
                 $options = $this->options->get($field['options']);
                 $keys = $value === '' ? [] : explode(',', $value);
                 foreach ($keys as $key) {
@@ -179,7 +190,9 @@ class Settings
                         return sprintf(gettext('The option "%s" is not available.'), $key);
                     }
                 }
-                return $field['options'] == 'ssl_ciphers' ? $this->validateCiphers($keys) : null;
+                return ($field['options'] ?? '') == 'ssl_ciphers' ? $this->validateCiphers($keys) : null;
+            case 'textarea':
+                return null;
             case 'dnsservers':
                 $servers = $value === '' ? [] : explode(',', $value);
                 foreach ($servers as $server) {
@@ -195,12 +208,13 @@ class Settings
                 if ($value === '') {
                     return $field['required'] ? gettext('A value is required.') : null;
                 }
-                return $this->validateText($field['check'], $value);
+                return $this->validateText($field, $value);
         }
     }
 
-    private function validateText(string $check, string $value): ?string
+    private function validateText(array $field, string $value): ?string
     {
+        $check = $field['check'];
         /* the patterns of legacy is_hostname() and is_domain() */
         $hostname = '/^(?:(?:[a-z0-9_]|[a-z0-9_][a-z0-9_\-]*[a-z0-9_])\.)*(?:[a-z0-9_]|[a-z0-9_][a-z0-9_\-]*[a-z0-9_])$/iD';
         $domain = '/^(?:(?:[a-z0-9]|[a-z0-9][a-z0-9\-]*[a-z0-9])\.)*(?:[a-z0-9]|[a-z0-9][a-z0-9\-]*[a-z0-9])$/iD';
@@ -233,6 +247,17 @@ class Settings
                 return $integer(1, PHP_INT_MAX) ? null : gettext('Enter a whole number greater than 0.');
             case 'percent':
                 return $integer(0, 100) ? null : gettext('Enter a percentage from 0 to 100.');
+            case 'integer':
+                return $integer($field['min'], $field['max']) ? null :
+                    sprintf(gettext('Enter a whole number from %s to %s.'), $field['min'], $field['max']);
+            case 'seconds':
+                /* the offset ntpd's fudge time1/time2 take */
+                return is_numeric($value) && !preg_match('/[e\s]/i', $value) ? null :
+                    gettext('Enter a number of seconds, such as 0.155.');
+            case 'refid':
+                /* ntpd's refid is at most four ASCII characters */
+                return preg_match('/^[\x21-\x7e]{1,4}$/', $value) ? null :
+                    gettext('Enter 1 to 4 characters, without spaces.');
         }
         throw new \LogicException("Unknown check {$check}");
     }
@@ -268,6 +293,13 @@ class Settings
                 break;
             case 'multi':
                 $this->put($field['path'], $value === '' ? null : str_replace(',', $field['separator'], $value));
+                break;
+            case 'bits':
+                $sum = array_sum(array_map('intval', $value === '' ? [] : explode(',', $value)));
+                $this->put($field['path'], $sum === 0 ? null : (string)$sum);
+                break;
+            case 'textarea':
+                $this->put($field['path'], $value === '' ? null : ($field['base64'] ? base64_encode($value) : $value));
                 break;
             default:
                 $this->put($field['path'], $value === '' ? null : $value);

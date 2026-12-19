@@ -84,3 +84,23 @@ export const GpsSchema = z.looseObject({
     .catch({}),
 })
 export type GpsFix = z.infer<typeof GpsSchema>['gps']
+
+// /tensense/ntp_servers of the os-10sense plugin, which is not in the spec: the
+// legacy services_ntpd.php edits the time servers in a table of its own.
+
+const flag = z.enum(['0', '1'])
+
+/** A time server, addressed by its host. Its options are "0"/"1". */
+export const NtpServerSchema = z.object({
+  host: z.string(),
+  prefer: flag,
+  pool: flag,
+  iburst: flag,
+  noselect: flag,
+})
+export type NtpServer = z.infer<typeof NtpServerSchema>
+
+export const NtpServerRowsSchema = z.object({ rows: z.array(NtpServerSchema) })
+
+/** get: `{ result: "failed" }` instead, for a server that does not exist. */
+export const NtpServerGetSchema = z.object({ server: NtpServerSchema })

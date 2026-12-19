@@ -11,6 +11,8 @@ const props = defineProps<{
   help?: string
   error?: string
   switch?: boolean
+  /** Fixed, e.g. where another field decides it. */
+  disabled?: boolean
 }>()
 const model = defineModel<boolean>({ required: true })
 
@@ -25,6 +27,7 @@ const { error, describedBy } = useFieldState(props)
         :id="id"
         v-model="model"
         :label="label"
+        :disabled="disabled"
         :error="!!error"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="describedBy"
@@ -37,6 +40,7 @@ const { error, describedBy } = useFieldState(props)
         :id="id"
         v-model="model"
         :label="label"
+        :disabled="disabled"
         :error="!!error"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="describedBy"
