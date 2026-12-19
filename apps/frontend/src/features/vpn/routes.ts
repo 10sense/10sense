@@ -104,6 +104,11 @@ const openvpn = {
   staticKey: () => import('./openvpn/components/StaticKeyDetail.vue'),
 }
 
+const ipsecDatabases = {
+  sad: () => import('./ipsec-databases/components/SadDetail.vue'),
+  spd: () => import('./ipsec-databases/components/SpdDetail.vue'),
+}
+
 const status = {
   wireguard: () => import('./status/components/WireguardDetail.vue'),
   openvpnSession: () => import('./status/components/OpenvpnSessionDetail.vue'),
@@ -119,6 +124,7 @@ const ipsec = {
   preSharedKey: () => import('./ipsec/components/PreSharedKeyDetail.vue'),
   keyPair: () => import('./ipsec/components/KeyPairDetail.vue'),
   vti: () => import('./ipsec/components/VtiDetail.vue'),
+  manualSpd: () => import('./ipsec/components/ManualSpdDetail.vue'),
   actions: () => import('./ipsec/components/IpsecActions.vue'),
 }
 
@@ -363,11 +369,52 @@ export const vpnRoutes: RouteRecordRaw[] = [
         child
       )
     ),
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecManualSpds,
+        'vpn.ipsec.document_titles.manual_spds',
+        () => import('./ipsec/views/ManualSpdsView.vue'),
+        { edit: ipsec.manualSpd, create: ipsec.manualSpd },
+        {},
+        child
+      )
+    ),
+    ...withActions(
+      ipsec.actions,
+      tabRoutes(
+        vpnPaths.ipsecSettings,
+        'vpn.ipsec.document_titles.settings',
+        () => import('./ipsec/views/SettingsView.vue'),
+        {},
+        {},
+        child
+      )
+    ),
     ...tabRoutes(
       vpnPaths.ipsecLogs,
       'vpn.ipsec.document_titles.logs',
       () => import('./ipsec/views/LogsView.vue'),
       {},
+      {},
+      child
+    ),
+  ]),
+
+  pageRoutes(vpnPaths.ipsecDatabases, 'ipsecDatabases', vpnPaths.ipsecSad, [
+    ...tabRoutes(
+      vpnPaths.ipsecSad,
+      'vpn.ipsec_databases.document_titles.sad',
+      () => import('./ipsec-databases/views/SadView.vue'),
+      { edit: ipsecDatabases.sad },
+      {},
+      child
+    ),
+    ...tabRoutes(
+      vpnPaths.ipsecSpd,
+      'vpn.ipsec_databases.document_titles.spd',
+      () => import('./ipsec-databases/views/SpdView.vue'),
+      { edit: ipsecDatabases.spd },
       {},
       child
     ),

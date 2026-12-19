@@ -154,3 +154,17 @@ export function nodeOf(response: unknown, node: string): Record<string, unknown>
   const value = z.record(z.string(), z.unknown()).parse(response)[node]
   return z.record(z.string(), z.unknown()).parse(value)
 }
+
+/**
+ * Fields under one heading of a long form, as upstream's form XML groups them
+ * with `header` entries or tabs. The caller names the group by `id`.
+ */
+export interface FieldGroup {
+  id: string
+  fields: readonly ModelField[]
+  /** Starts a card of its own, with the groups after it until the next such group. */
+  card?: boolean
+}
+
+/** The fields of all groups, in order. */
+export const groupFields = (groups: readonly FieldGroup[]) => groups.flatMap((g) => g.fields)

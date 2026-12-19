@@ -9847,14 +9847,17 @@
         "connections": "Connections · IPsec",
         "key_pairs": "Key pairs · IPsec",
         "logs": "Logs · IPsec",
+        "manual_spds": "Manual SPD · IPsec",
         "pools": "Pools · IPsec",
         "psks": "Pre-shared keys · IPsec",
+        "settings": "Settings · IPsec",
         "vtis": "Virtual interfaces · IPsec"
       },
       "tabs": {
         "connections": "Connections",
         "key_pairs": "Key pairs",
         "logs": "Logs",
+        "manual_spds": "Manual SPD",
         "pools": "Pools",
         "psks": "Pre-shared keys",
         "settings": "Settings",
@@ -10068,6 +10071,90 @@
       },
       "title_one": "Connection"
     },
+    "ipsec_databases": {
+      "danger_zone": "Danger zone",
+      "document_titles": {
+        "sad": "Security associations · IPsec databases",
+        "spd": "Security policies · IPsec databases"
+      },
+      "drop": {
+        "description": "Removes the entry from the kernel at once. strongSwan installs it again if the tunnel still needs it.",
+        "label": "Drop"
+      },
+      "fields": {
+        "connection": "Connection",
+        "destination": "Destination",
+        "mode": "Mode",
+        "reqid": "Reqid",
+        "source": "Source"
+      },
+      "gone": "This entry is no longer in the kernel.",
+      "sad": {
+        "caption": "Security association database",
+        "drop": {
+          "message": "Traffic of its tunnel stops until the SA is negotiated again.",
+          "title": "Drop security association {spi}?"
+        },
+        "empty": "No security associations.",
+        "errors": {
+          "drop": "Could not drop the security association.",
+          "load": "Could not load the security associations."
+        },
+        "fields": {
+          "authentication": "Auth. algorithm",
+          "bytes": "Bytes",
+          "created": "Created",
+          "encryption": "Enc. algorithm",
+          "last_used": "Last used",
+          "protocol": "Protocol",
+          "replay": "Replay",
+          "spi": "SPI",
+          "state": "State"
+        },
+        "notify": {
+          "dropped": "Dropped the security association."
+        },
+        "title_one": "Security association"
+      },
+      "spd": {
+        "caption": "Security policy database",
+        "directions": {
+          "in": "In",
+          "out": "Out"
+        },
+        "drop": {
+          "message": "Its traffic no longer goes through IPsec until the policy is installed again.",
+          "title": "Drop security policy?"
+        },
+        "empty": "No security policies.",
+        "errors": {
+          "drop": "Could not drop the security policy.",
+          "load": "Could not load the security policies."
+        },
+        "fields": {
+          "direction": "Direction",
+          "endpoints": "Tunnel endpoints",
+          "level": "Level",
+          "protocol": "Protocol",
+          "type": "Type",
+          "upperspec": "Upper-layer protocol"
+        },
+        "notify": {
+          "dropped": "Dropped the security policy."
+        },
+        "title_one": "Security policy"
+      },
+      "tabs": {
+        "sad": "SAD",
+        "spd": "SPD"
+      },
+      "title": "IPsec databases",
+      "tunnel": {
+        "child": "Child",
+        "title": "Tunnel"
+      },
+      "views": "IPsec database views"
+    },
     "ipsec_key_pair": {
       "add": "Add key pair",
       "caption": "{title} key pairs",
@@ -10180,6 +10267,62 @@
         "title": "Remove local authentication?"
       },
       "title_one": "Local authentication"
+    },
+    "ipsec_manual_spd": {
+      "add": "Add manual SPD entry",
+      "caption": "{title} manual SPD entries",
+      "columns": {
+        "child": "Connection child",
+        "description": "Description",
+        "destination": "Destination network",
+        "reqid": "Reqid",
+        "source": "Source network"
+      },
+      "empty": "No manual SPD entries yet.",
+      "errors": {
+        "load": "Could not load the manual SPD entries.",
+        "load_one": "Could not load the manual SPD entry.",
+        "rejected": "The firewall did not save the manual SPD entry.",
+        "remove": "Could not remove the manual SPD entry.",
+        "save": "Could not save the manual SPD entry."
+      },
+      "fields": {
+        "connection_child": {
+          "help": "Connection child to register this manual item on. Please note that an established tunnel needs to reconnect in order to add the entry as we use an updown event.",
+          "label": "Connection child"
+        },
+        "description": {
+          "label": "Description"
+        },
+        "destination": {
+          "help": "Destination network, leave empty to use the networks propagated in the child SA",
+          "label": "Destination network"
+        },
+        "enabled": {
+          "label": "Enabled"
+        },
+        "reqid": {
+          "help": "Reqid to register this manual item on. Please note that an established tunnel needs to reconnect in order to add the entry as we use an updown event.",
+          "label": "Reqid"
+        },
+        "source": {
+          "help": "Source network, usually the networks you would like to accept using network address translation.",
+          "label": "Source network"
+        }
+      },
+      "generated": "Automatic",
+      "new": "New manual SPD entry",
+      "notify": {
+        "created": "Added the manual SPD entry.",
+        "removed": "Removed the manual SPD entry {name}.",
+        "saved": "Saved the manual SPD entry."
+      },
+      "remove": {
+        "label": "Remove manual SPD entry",
+        "message": "Are you sure you want to remove this manual SPD entry? This action is not reversible.",
+        "title": "Remove manual SPD entry?"
+      },
+      "title_one": "Manual SPD entry"
     },
     "ipsec_pool": {
       "add": "Add pool",
@@ -10347,6 +10490,244 @@
         "title": "Remove remote authentication?"
       },
       "title_one": "Remote authentication"
+    },
+    "ipsec_settings": {
+      "errors": {
+        "load": "Could not load the IPsec settings.",
+        "rejected": "The firewall did not save the IPsec settings.",
+        "save": "Could not save the IPsec settings."
+      },
+      "fields": {
+        "charon_cisco_unity": {
+          "help": "Send Cisco Unity vendor ID payload (IKEv1 only).",
+          "label": "Cisco Unity (deprecated)"
+        },
+        "charon_ignore_acquire_ts": {
+          "help": "If this is disabled the traffic selectors from the kernel’s acquire events, which are derived from the triggering packet, are prepended to the traffic selectors from the configuration for IKEv2 connection. By enabling this, such specific traffic selectors will be ignored and only the ones in the config will be sent. This always happens for IKEv1 connections as the protocol only supports one set of traffic selectors per CHILD SA",
+          "label": "Ignore acquire TS"
+        },
+        "charon_ikesa_table_segments": {
+          "help": "Number of exclusively locked segments in the hash table.",
+          "label": "IKE SA table segments"
+        },
+        "charon_ikesa_table_size": {
+          "help": "Size of the IKE SA hash table",
+          "label": "IKE SA table size"
+        },
+        "charon_init_limit_half_open": {
+          "help": "Limit new connections based on the current number of half open IKE_SAs.",
+          "label": "Init limit half open"
+        },
+        "charon_install_routes": {
+          "help": "Install routes into a separate routing table for established IPsec tunnels. If disabled a more efficient lookup for source and next-hop addresses is used.",
+          "label": "Install routes"
+        },
+        "charon_make_before_break": {
+          "help": "Initiate IKEv2 reauthentication with a make-before-break instead of a break-before-make scheme. Make-before-break uses overlapping IKE and CHILD SA during reauthentication by first recreating all new SAs before deleting the old ones. This behavior can be beneficial to avoid connectivity gaps during reauthentication, but requires support for overlapping SAs by the peer.",
+          "label": "Make before break"
+        },
+        "charon_max_ikev1_exchanges": {
+          "help": "Maximum number of IKEv1 phase 2 exchanges per IKE_SA to keep state about and track concurrently. When using multiple phase 2 definitions a higher value than the default (3) would be advisable to prevent re-keying issues",
+          "label": "Maximum IKEv1 phase 2 exchanges (deprecated)"
+        },
+        "charon_plugins_attr_dns": {
+          "help": "DNS server",
+          "label": "DNS"
+        },
+        "charon_plugins_attr_nbns": {
+          "help": "WINS server",
+          "label": "NBNS"
+        },
+        "charon_plugins_attr_split_include": {
+          "help": "Comma-separated list of subnets to tunnel. The unity plugin provides a connection specific approach to assign this attribute.",
+          "label": "Split-include"
+        },
+        "charon_plugins_attr_subnet": {
+          "help": "The protected sub-networks that this edge-device protects (in CIDR notation). Usually ignored in deference to local_ts, though macOS clients will use this for routes",
+          "label": "Subnet"
+        },
+        "charon_plugins_attr_x_28672": {
+          "help": "Message displayed on certain clients after login",
+          "label": "Login banner"
+        },
+        "charon_plugins_attr_x_28673": {
+          "help": "Allow client to save XAuth password in local storage",
+          "label": "Save password"
+        },
+        "charon_plugins_attr_x_28674": {
+          "help": "Default search domain used when resolving host names via the assigned DNS servers",
+          "label": "Default search"
+        },
+        "charon_plugins_attr_x_28675": {
+          "help": "If split tunneling is used clients might not install the assigned DNS servers globally. This space-separated list of domain names allows clients, such as macOS, to selectively query the assigned DNS servers. Seems Mac OS X uses only the first item in the list",
+          "label": "Split DNS name"
+        },
+        "charon_plugins_attr_x_28679": {
+          "label": "PFS group"
+        },
+        "charon_plugins_eap_radius_accounting": {
+          "help": "Enable RADIUS accounting",
+          "label": "Accounting"
+        },
+        "charon_plugins_eap_radius_class_group": {
+          "label": "Group selection (class_group)"
+        },
+        "charon_plugins_eap_radius_servers": {
+          "help": "RADIUS servers to configure",
+          "label": "Servers"
+        },
+        "charon_plugins_xauth_pam_pam_service": {
+          "help": "PAM service to use for authentication.",
+          "label": "PAM service"
+        },
+        "charon_plugins_xauth_pam_session": {
+          "help": "Open/close a PAM session for each active IKE_SA",
+          "label": "Session"
+        },
+        "charon_plugins_xauth_pam_trim_email": {
+          "help": "If an email address is received as an XAuth username, trim it to just the username part",
+          "label": "Trim email"
+        },
+        "charon_reqid_base": {
+          "help": "Value of the first reqid to be automatically assigned to a CHILD_SA.",
+          "label": "Reqid base",
+          "placeholder": "1"
+        },
+        "charon_retransmit_base": {
+          "help": "Base of exponential backoff",
+          "label": "Base"
+        },
+        "charon_retransmit_jitter": {
+          "help": "Maximum jitter in percent to apply randomly to calculated retransmission timeout (0 to disable)",
+          "label": "Jitter"
+        },
+        "charon_retransmit_limit": {
+          "help": "Upper limit in seconds for calculated retransmission timeout (0 to disable)",
+          "label": "Limit"
+        },
+        "charon_retransmit_timeout": {
+          "help": "Timeout in seconds.",
+          "label": "Timeout"
+        },
+        "charon_retransmit_tries": {
+          "help": "Number of retransmissions to send before giving up.",
+          "label": "Tries"
+        },
+        "charon_retry_initiate_interval": {
+          "help": "Seconds between retries when the remote address cannot be resolved. Empty or 0 disables retries.",
+          "label": "Retry initiate interval"
+        },
+        "charon_syslog_daemon_app": {
+          "label": "Applications other than daemons"
+        },
+        "charon_syslog_daemon_asn": {
+          "label": "Low-level encoding/decoding (ASN.1, X.509 etc.)"
+        },
+        "charon_syslog_daemon_cfg": {
+          "label": "Configuration management and plugins"
+        },
+        "charon_syslog_daemon_chd": {
+          "label": "CHILD_SA/IPsec SA"
+        },
+        "charon_syslog_daemon_dmn": {
+          "label": "Main daemon setup/cleanup/signal handling"
+        },
+        "charon_syslog_daemon_enc": {
+          "label": "Packet encoding/decoding encryption/decryption operations"
+        },
+        "charon_syslog_daemon_esp": {
+          "label": "Libipsec library messages"
+        },
+        "charon_syslog_daemon_ike": {
+          "label": "IKE_SA/ISAKMP SA"
+        },
+        "charon_syslog_daemon_ike_name": {
+          "help": "Prefix each log entry with the connection name and a unique numerical identifier for each IKE_SA.",
+          "label": "IKE name"
+        },
+        "charon_syslog_daemon_imc": {
+          "label": "Integrity Measurement Collector"
+        },
+        "charon_syslog_daemon_imv": {
+          "label": "Integrity Measurement Verifier"
+        },
+        "charon_syslog_daemon_job": {
+          "label": "Jobs queuing/processing and thread pool management"
+        },
+        "charon_syslog_daemon_knl": {
+          "label": "IPsec/Networking kernel interface"
+        },
+        "charon_syslog_daemon_lib": {
+          "label": "Libstrongswan library messages"
+        },
+        "charon_syslog_daemon_log_level": {
+          "help": "Add the log level of each message after the subsystem (e.g. [IKE2]).",
+          "label": "Log level"
+        },
+        "charon_syslog_daemon_mgr": {
+          "label": "IKE_SA manager, handling synchronization for IKE_SA access"
+        },
+        "charon_syslog_daemon_net": {
+          "label": "IKE network communication"
+        },
+        "charon_syslog_daemon_pts": {
+          "label": "Platform Trust Service"
+        },
+        "charon_syslog_daemon_tls": {
+          "label": "Libtls library messages"
+        },
+        "charon_syslog_daemon_tnc": {
+          "label": "Trusted Network Connect"
+        },
+        "charon_threads": {
+          "help": "Number of worker threads. Several of these are reserved for long running tasks in internal modules and plugins. Therefore, make sure you don’t set this value too low.",
+          "label": "Threads"
+        },
+        "general_disablevpnrules": {
+          "help": "This option only applies to legacy tunnel configurations, connections do require manual firewall rules being setup.",
+          "label": "Disable legacy auto-added VPN rules"
+        },
+        "general_local_group": {
+          "help": "Restrict access to users in the selected local group. Please be aware that other authentication backends will refuse to authenticate when using this option.",
+          "label": "Enforce local group (XAuth) (deprecated)"
+        },
+        "general_passthrough_networks": {
+          "help": "This exempts traffic for one or more subnets from getting processed by the IPsec stack in the kernel. When sending all traffic to the remote location, you probably want to add your LAN network(s) here.",
+          "label": "Passthrough networks"
+        },
+        "general_preferred_oldsa": {
+          "help": "By default, if several SAs match, the newest one is preferred if it's at least 30 seconds old. Select this option to always prefer old SAs over new ones.",
+          "label": "Prefer older IPsec SAs"
+        },
+        "general_user_source": {
+          "help": "Select authentication methods to use, leave empty if no challenge response authentication is needed.",
+          "label": "Authentication (XAuth) (deprecated)"
+        }
+      },
+      "saved": "Saved the IPsec settings.",
+      "sections": {
+        "attr": "Attributes",
+        "charon": "Charon",
+        "cisco_unity": "Cisco Unity (deprecated)",
+        "eap_radius": "EAP-RADIUS",
+        "general": "General",
+        "log_levels": "Log levels",
+        "retransmission": "Retransmission",
+        "swanctl": "swanctl.conf",
+        "syslog": "Syslog",
+        "xauth_pam": "XAuth-PAM (deprecated)"
+      },
+      "swanctl": {
+        "confirm": {
+          "message": "The file may contain sensitive data, such as pre-shared keys. Please handle it with care.",
+          "title": "Download swanctl.conf?"
+        },
+        "description": "The strongSwan configuration the firewall generates from these settings and the connections.",
+        "download": "Download",
+        "errors": {
+          "download": "Could not download swanctl.conf."
+        }
+      }
     },
     "ipsec_vti": {
       "add": "Add virtual interface",

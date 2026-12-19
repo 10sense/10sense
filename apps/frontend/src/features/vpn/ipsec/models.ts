@@ -118,3 +118,16 @@ export const vtiModel = defineModel({
   skip_fw: bool(),
   description: text(),
 })
+
+/**
+ * dialogSPD.xml: a manual SPD entry, installed when its child SA comes up.
+ * Left out, as the dialog leaves them: `protocol` (ESP by default) and `origin`.
+ */
+export const manualSpdModel = defineModel({
+  enabled: bool(),
+  reqid: text(),
+  connection_child: option(),
+  source: text(),
+  destination: text(),
+  description: text(),
+})

@@ -7,6 +7,7 @@ vi.mock('@/lib/api', () => api)
 import { useConnectionsStore } from '../connections'
 import { useKeyPairsStore } from '../keyPairs'
 import { useLocalsStore } from '../locals'
+import { useManualSpdsStore } from '../manualSpds'
 import { usePreSharedKeysStore } from '../preSharedKeys'
 import { useIpsecServiceStore } from '../service'
 
@@ -156,5 +157,49 @@ describe('IPsec stores', () => {
       size: '384',
     })
     expect(use).toHaveBeenCalledWith(expect.objectContaining({ pubkey: 'pub', privkey: 'priv' }))
+  })
+
+  it('lists manual SPD entries; those the firewall made are not editable', async () => {
+    api.getJson.mockResolvedValueOnce({
+      rows: [
+        {
+          uuid: '3b4c6a0e-1d2f-4a5b-8c9d-0e1f2a3b4c5d',
+          enabled: '1',
+          reqid: '',
+          connection_child: 'c1-child',
+          '%connection_child': 'office - lan',
+          source: '10.0.0.0/24',
+          destination: '',
+          description: 'nat',
+          origin: '',
+        },
+        { uuid: 'vti_1', enabled: '1', reqid: '7', source: '10.9.0.0/24', origin: 'vti' },
+      ],
+    })
+    const { list } = useManualSpdsStore()
+    await list.load()
+    expect(api.getJson).toHaveBeenCalledWith('/ipsec/manual_spd/search')
+    expect(list.rows).toEqual([
+      {
+        id: '3b4c6a0e-1d2f-4a5b-8c9d-0e1f2a3b4c5d',
+        enabled: true,
+        generated: false,
+        reqid: '',
+        child: 'office - lan',
+        source: '10.0.0.0/24',
+        destination: '',
+        description: 'nat',
+      },
+      {
+        id: 'vti_1',
+        enabled: true,
+        generated: true,
+        reqid: '7',
+        child: '',
+        source: '10.9.0.0/24',
+        destination: '',
+        description: '',
+      },
+    ])
   })
 })

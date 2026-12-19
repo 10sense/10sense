@@ -14,10 +14,8 @@ import {
   forwardingFields,
   settingsFields,
 } from '@/features/services/unbound/fields'
-import {
-  groupFields,
-  settingsGroups as kea4SettingsGroups,
-} from '@/features/services/kea/dhcpv4/fields'
+import { groupFields } from '@/lib/modelForm'
+import { settingsGroups as kea4SettingsGroups } from '@/features/services/kea/dhcpv4/fields'
 import * as kea6 from '@/features/services/kea/dhcpv6/fields'
 import * as kea6Models from '@/features/services/kea/dhcpv6/models'
 import { settingsGroups as keaDdnsSettingsGroups } from '@/features/services/kea/ddns/fields'
@@ -40,6 +38,7 @@ import { neighborModel } from '@/features/interfaces/neighbors/models'
 import * as wireguard from '@/features/vpn/wireguard/models'
 import * as openvpn from '@/features/vpn/openvpn/models'
 import * as ipsec from '@/features/vpn/ipsec/models'
+import { settingsGroups as ipsecSettingsGroups } from '@/features/vpn/ipsec/fields'
 
 // Keys derived from metadata (never from user data) must exist in the catalog.
 // Each test below covers one metadata source that yields keys instead of
@@ -115,6 +114,7 @@ describe('catalog coverage', () => {
       ['services.kea.dhcpv6.peers', [{ id: 'peer', fields: schemaFields(kea6Models.peerModel) }]],
       ['services.kea.dhcpv6.settings', kea6.settingsGroups],
       ['services.kea.ddns.settings', keaDdnsSettingsGroups],
+      ['vpn.ipsec_settings', ipsecSettingsGroups],
     ] as const
     const keys = forms.flatMap(([base, groups]) => [
       ...groupFields(groups).map(({ key }) => fieldKey(base, key, 'label')),
@@ -138,7 +138,7 @@ describe('catalog coverage', () => {
     const base = 'services.dnsmasq.settings'
     const keys = [
       ...records.flatMap(([form, fields]) => fields.map(({ key }) => fieldKey(form, key, 'label'))),
-      ...dnsmasq.groupFields(dnsmasq.settingsGroups).map(({ key }) => fieldKey(base, key, 'label')),
+      ...groupFields(dnsmasq.settingsGroups).map(({ key }) => fieldKey(base, key, 'label')),
       ...dnsmasq.settingsGroups.map(({ id }) => sectionLegendKey(base, id)),
     ]
     expect(missing(keys)).toEqual([])
@@ -533,6 +533,7 @@ describe('catalog coverage', () => {
         ['vpn.ipsec_psk', schemaFields(ipsec.preSharedKeyModel)],
         ['vpn.ipsec_key_pair', schemaFields(ipsec.keyPairModel)],
         ['vpn.ipsec_vti', schemaFields(ipsec.vtiModel)],
+        ['vpn.ipsec_manual_spd', schemaFields(ipsec.manualSpdModel)],
       ]
       const keys = forms.flatMap(([base, fields]) =>
         fields.map(({ key }) => fieldKey(base, key, 'label'))

@@ -25,9 +25,12 @@ export const vpnPaths = {
   ipsecPsks: '/vpn/ipsec/pre-shared-keys',
   ipsecKeyPairs: '/vpn/ipsec/key-pairs',
   ipsecVtis: '/vpn/ipsec/vti',
-  ipsecLogs: '/vpn/ipsec/logs',
-  /** Still a mock-up (features/mock/vpn.ts). */
+  ipsecManualSpds: '/vpn/ipsec/manual-spd',
   ipsecSettings: '/vpn/ipsec/settings',
+  ipsecLogs: '/vpn/ipsec/logs',
+  ipsecDatabases: '/vpn/ipsec-databases',
+  ipsecSad: '/vpn/ipsec-databases/sad',
+  ipsecSpd: '/vpn/ipsec-databases/spd',
 } as const
 
 /** The drawer of a new record of a list. */

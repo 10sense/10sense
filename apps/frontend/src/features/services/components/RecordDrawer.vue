@@ -10,9 +10,8 @@ import { shownFields } from '@/features/app/components/form/shownFields'
 import type { CustomFieldProps } from '@/features/app/components/form/customField'
 import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
 import ActionError from '@/features/app/components/ActionError.vue'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { FieldGroup, ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
 import type { ActionSlice, EditorSlice, ModelDetail } from '@/store/slices'
-import type { FieldGroup } from '../fieldGroups'
 
 /**
  * The drawer of a record of model fields: edits the record of `id`, or adds one

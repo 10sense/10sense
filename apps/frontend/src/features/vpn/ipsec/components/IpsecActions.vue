@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The buttons of the IPsec tabs that list what it is set up with: the service's switch. */
+/** The buttons of the IPsec tabs that set it up: the service’s switch. */
 import EnableSwitch from '../../components/EnableSwitch.vue'
 import { useIpsecServiceStore } from '../stores/service'
 

@@ -1,4 +1,4 @@
-import type { FieldGroup } from '../../fieldGroups'
+import type { FieldGroup } from '@/lib/modelForm'
 
 // The fields of the Kea DHCPv6 settings form, in the order of upstream's form
 // XML (controllers/OPNsense/Kea/forms/generalSettings6.xml). Keys are the
@@ -47,5 +47,3 @@ export const settingsGroups: readonly FieldGroup[] = [
     ],
   },
 ]
-
-export const groupFields = (groups: readonly FieldGroup[]) => groups.flatMap((g) => g.fields)
