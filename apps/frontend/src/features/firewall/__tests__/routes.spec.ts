@@ -19,6 +19,7 @@ const answers: Record<string, unknown> = {
   '/firewall/alias/list_countries': {},
   '/firewall/alias/list_user_groups': [],
   '/firewall/alias/list_network_aliases': [],
+  '/firewall/alias_util/aliases': [],
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -38,6 +39,12 @@ vi.mock('@/lib/api', () => ({
 const singles: [path: string, heading: string, documentTitle: string, empty: string][] = [
   ['/firewall/categories', 'Categories', 'Categories · Firewall', 'No categories yet.'],
   ['/firewall/groups', 'Groups', 'Groups · Firewall', 'No interface groups yet.'],
+  [
+    '/firewall/diagnostics/aliases',
+    'Alias tables',
+    'Alias tables · Diagnostics · Firewall',
+    'There are no alias tables.',
+  ],
 ]
 
 type Tab = [path: string, label: string, documentTitle: string]

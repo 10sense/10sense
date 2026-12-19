@@ -826,6 +826,51 @@
       "title": "Categories",
       "title_one": "Category"
     },
+    "diagnostics": {
+      "aliases": {
+        "caption": "Entries of {table}",
+        "columns": {
+          "actions": "Actions",
+          "address": "IP address"
+        },
+        "document_title": "Alias tables · Diagnostics · Firewall",
+        "empty": "{table} has no entries.",
+        "errors": {
+          "add": "Could not add {address} to {table}.",
+          "flush": "Could not flush {table}.",
+          "load": "Could not load the entries of the table.",
+          "not_an_address": "{address} is not an address.",
+          "references": "Could not look up {ip}.",
+          "remove": "Could not remove {address} from {table}.",
+          "tables": "Could not load the alias tables."
+        },
+        "flush": {
+          "label": "Flush",
+          "message": "Do you really want to flush this table?",
+          "title": "Flush {table}?"
+        },
+        "no_tables": "There are no alias tables.",
+        "notify": {
+          "added": "Added {address} to {table}.",
+          "flushed": "Flushed {table}.",
+          "removed": "Removed {address} from {table}."
+        },
+        "quick_add": {
+          "label": "Quick add address",
+          "submit": "Add the address to {table}"
+        },
+        "references": {
+          "label": "Enter an IP address to show in which aliases it is used.",
+          "none": "No matches for this IP.",
+          "open": "Find references",
+          "results": "Matching aliases",
+          "title": "Find references"
+        },
+        "remove_suffix": "{address} from {table}",
+        "table": "Table",
+        "title": "Alias tables"
+      }
+    },
     "groups": {
       "add": "Add group",
       "apply": {

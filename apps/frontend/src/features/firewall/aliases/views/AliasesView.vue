@@ -16,11 +16,11 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { formatBytes, formatNumber } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import { selectionSlice } from '@/store/slices'
 import { createPath, editPath, firewallPaths } from '../../paths'
 import TableSizeBar from '../components/TableSizeBar.vue'
-import { aliasCounters, aliasTypes } from '../models'
+import { aliasCounters, aliasTypes, counterText } from '../models'
 import { useAliasesStore, type Alias } from '../stores/aliases'
 import { useGeoipStore } from '../stores/geoip'
 import { mdiCircle, mdiShuffleVariant } from '@mdi/js'
@@ -80,7 +80,6 @@ const rows = computed(() =>
 
 /** A count, or a dash where the table is not loaded. */
 const number = (value: number | null) => (value === null ? '–' : formatNumber(value))
-const bytes = (value: number | null) => (value === null ? '–' : formatBytes(value))
 /** Upstream's timestamp without its fraction of a second. */
 const time = (value: string) => value.split('.')[0]!.replace('T', ' ')
 
@@ -114,7 +113,6 @@ const columns = computed((): DataColumn<Alias>[] => [
 const table = useColumns(columns)
 const detailPath = (row: Alias) =>
   row.system ? undefined : editPath(firewallPaths.aliasesList, row.id)
-const isBytes = (key: string) => key.endsWith('_b')
 
 const selection = selectionSlice(
   () => rows.value.filter((row) => !row.system),
@@ -254,7 +252,7 @@ async function removeSelected() {
           :key="key"
           #[`item.${key}`]="{ item }"
         >
-          {{ isBytes(key) ? bytes(item.counters[key]) : number(item.counters[key]) }}
+          {{ counterText(key, item.counters[key]) }}
         </template>
       </DataTable>
       <ManageBar

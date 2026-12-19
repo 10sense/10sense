@@ -40,7 +40,11 @@ const groups = computed<NavGroupDef[]>(() => [
   {
     heading: t('firewall.nav.diagnostics'),
     items: [
-      { label: t('firewall.nav.diagnostics_aliases'), icon: mdiTableSearch },
+      {
+        label: t('firewall.nav.diagnostics_aliases'),
+        icon: mdiTableSearch,
+        to: firewallPaths.diagnosticsAliases,
+      },
       { label: t('firewall.nav.states'), icon: mdiSwapVertical },
       { label: t('firewall.nav.sessions'), icon: mdiLanConnect },
       { label: t('firewall.nav.statistics'), icon: mdiChartBox },

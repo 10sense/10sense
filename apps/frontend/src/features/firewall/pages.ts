@@ -47,6 +47,11 @@ export const firewallPages = {
       { labelKey: 'firewall.settings.tabs.advanced', to: firewallPaths.settingsAdvanced },
     ],
   },
+  diagnosticsAliases: {
+    titleKey: 'firewall.diagnostics.aliases.title',
+    tabs: [],
+    to: firewallPaths.diagnosticsAliases,
+  },
 } as const satisfies Record<string, FirewallPageDef>
 
 export type FirewallPageId = keyof typeof firewallPages

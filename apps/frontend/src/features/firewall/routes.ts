@@ -138,4 +138,16 @@ export const firewallRoutes: RouteRecordRaw[] = [
       view: settings.advanced,
     }),
   ]),
+  pageRoutes(
+    firewallPaths.diagnosticsAliases,
+    'diagnosticsAliases',
+    firewallPaths.diagnosticsAliases,
+    [
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsAliases,
+        titleKey: 'firewall.diagnostics.aliases.document_title',
+        view: () => import('./diagnostics/views/AliasTablesView.vue'),
+      }),
+    ]
+  ),
 ]

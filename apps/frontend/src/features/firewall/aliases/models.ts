@@ -1,3 +1,4 @@
+import { formatBytes, formatNumber } from '@/lib/format'
 import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
 
 /** An alias (Alias.xml), without the counters the firewall adds to it. */
@@ -62,3 +63,9 @@ export const aliasCounters = [
   { key: 'out_pass_b', shown: false },
 ] as const
 export type AliasCounter = (typeof aliasCounters)[number]['key']
+
+/** A counter as its cell shows it: bytes for the `_b` ones; a dash where pf counts nothing. */
+export function counterText(key: AliasCounter, value: number | null): string {
+  if (value === null) return '–'
+  return key.endsWith('_b') ? formatBytes(value) : formatNumber(value)
+}

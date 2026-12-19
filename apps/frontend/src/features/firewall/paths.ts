@@ -10,6 +10,7 @@ export const firewallPaths = {
   settingsSchedules: '/firewall/settings/schedules',
   settingsNormalization: '/firewall/settings/normalization',
   settingsAdvanced: '/firewall/settings/advanced',
+  diagnosticsAliases: '/firewall/diagnostics/aliases',
 } as const
 
 /** The drawer of a new record of a list. */
