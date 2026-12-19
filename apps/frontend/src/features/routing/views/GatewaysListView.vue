@@ -47,6 +47,10 @@ const details = (gw: GatewayRow): [string, string][] => [
 ]
 const detailPath = (gw: GatewayRow) => `${routingPaths.gateways}/edit/${encodeURIComponent(gw.id)}`
 
+/** Sorts by a measurement's number ("12.3 ms", "0.0 %"); none sorts lowest. */
+const byNumber = (a: string | null, b: string | null) =>
+  (a ? parseFloat(a) : -1) - (b ? parseFloat(b) : -1)
+
 const columns = computed((): DataColumn<GatewayRow>[] => [
   {
     key: 'name',
@@ -69,12 +73,14 @@ const columns = computed((): DataColumn<GatewayRow>[] => [
     key: 'priority',
     title: t('routing.gateways.columns.priority'),
     value: (gw) => gw.priority || dash,
+    sortRaw: (a, b) => byNumber(a.priority, b.priority),
     align: 'end',
   },
   {
     key: 'rtt',
     title: t('routing.gateways.columns.rtt'),
     value: (gw) => gw.rtt ?? dash,
+    sortRaw: (a, b) => byNumber(a.rtt, b.rtt),
     align: 'end',
     cellProps: { class: 'text-no-wrap' },
   },
@@ -82,6 +88,7 @@ const columns = computed((): DataColumn<GatewayRow>[] => [
     key: 'loss',
     title: t('routing.gateways.columns.loss'),
     value: (gw) => gw.loss ?? dash,
+    sortRaw: (a, b) => byNumber(a.loss, b.loss),
     align: 'end',
   },
   {
@@ -148,6 +155,7 @@ async function removeSelected() {
         :caption="$t('routing.gateways.title')"
         :to="managing ? undefined : detailPath"
         :selecting="managing"
+        select-strategy="all"
         :item-selectable="isSelectable"
         :row-enabled="(gw) => !gw.disabled"
         :row-attrs="card.rowAttrs"

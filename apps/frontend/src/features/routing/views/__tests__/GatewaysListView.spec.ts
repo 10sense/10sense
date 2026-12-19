@@ -110,6 +110,21 @@ describe('GatewaysListView', () => {
     expect([...useGatewaysStore().selection.ids].sort()).toEqual([UUID, OTHER].sort())
   })
 
+  it('sorts round-trip times by their number', async () => {
+    const rtt = (name: string, delay: string) => ({ ...stored(name, name), delay })
+    vi.mocked(getJson).mockResolvedValue({
+      rows: [rtt('A', '9.8 ms'), rtt('B', '100.5 ms'), rtt('C', '10.2 ms')],
+    })
+    await mountList()
+    const header = [...document.body.querySelectorAll<HTMLElement>('thead th')].find((th) =>
+      th.textContent?.includes('RTT')
+    )!
+    header.querySelector<HTMLElement>('.v-data-table-header__content')!.click()
+    await flushPromises()
+    const names = bodyRows().map((tr) => tr.querySelector('a')!.textContent?.trim())
+    expect(names).toEqual(['A', 'C', 'B'])
+  })
+
   it('disables the chosen gateways', async () => {
     await mountList()
     const store = useGatewaysStore()

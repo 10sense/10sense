@@ -91,4 +91,19 @@ describe('RoutesListView', () => {
     await flushPromises()
     expect([...useStaticRoutesStore().selection.ids].sort()).toEqual(['r1', 'r2'])
   })
+
+  it('selects the routes on every page with select-all, not only the first', async () => {
+    const rows = Array.from({ length: 30 }, (_, i) => ({
+      ...routeSearch.rows[0],
+      uuid: `r${i}`,
+      network: `10.${i}.0.0/16`,
+    }))
+    vi.mocked(getJson).mockResolvedValue({ rows })
+    await mountList()
+    await manage()
+    expect(document.body.querySelectorAll('tbody tr')).toHaveLength(25)
+    document.body.querySelector<HTMLInputElement>('thead input[type=checkbox]')!.click()
+    await flushPromises()
+    expect(useStaticRoutesStore().selection.ids).toHaveLength(30)
+  })
 })

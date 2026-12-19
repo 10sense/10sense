@@ -138,6 +138,7 @@ async function removeSelected() {
         :caption="$t('routing.routes.caption')"
         :to="managing ? undefined : detailPath"
         :selecting="managing"
+        select-strategy="all"
         :row-enabled="(r) => !r.disabled"
         :loading="store.list.loading"
       >
