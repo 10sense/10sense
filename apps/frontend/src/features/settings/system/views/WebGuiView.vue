@@ -6,7 +6,7 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useManagementSettingsStore } from '../stores/management'
 
 // Management access / Web GUI. The core API lacks these settings (legacy system_advanced_admin.php):
@@ -22,7 +22,7 @@ const text = useFieldText('settings.management.web')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.web"
     id-prefix="management"
     :field-label="text.label"
@@ -137,5 +137,5 @@ const text = useFieldText('settings.management.web')
         />
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>

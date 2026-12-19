@@ -54,6 +54,12 @@ beforeEach(() => {
 })
 
 describe('GpsView', () => {
+  it('submits with Apply, which also restarts the service', async () => {
+    const wrapper = await mountView()
+    const labels = wrapper.findAll('button[type=submit]').map((b) => b.text())
+    expect(labels).toEqual(['Apply'])
+  })
+
   it('fills in the preset of the chosen GPS type, as upstream', async () => {
     const wrapper = await mountView()
     const select = wrapper.findComponent({ name: 'SelectField' })

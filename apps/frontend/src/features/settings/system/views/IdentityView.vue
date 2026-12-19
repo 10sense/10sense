@@ -4,7 +4,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import StaticAction from '../../components/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useGeneralSettingsStore } from '../stores/general'
 
 // General / Identity. The core API lacks these settings (legacy system_general.php and system_advanced_admin.php):
@@ -15,7 +15,7 @@ const text = useFieldText('settings.general.identity')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.identity"
     id-prefix="general"
     :field-label="text.label"
@@ -63,5 +63,5 @@ const text = useFieldText('settings.general.identity')
         </template>
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>

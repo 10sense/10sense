@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useGeneralSettingsStore } from '../stores/general'
 
 // General / Network & DNS. The core API lacks these settings (legacy system_general.php):
@@ -14,7 +14,7 @@ const text = useFieldText('settings.general.network')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.network"
     id-prefix="general"
     :field-label="text.label"
@@ -69,5 +69,5 @@ const text = useFieldText('settings.general.network')
         />
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>

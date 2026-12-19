@@ -5,7 +5,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import ServiceSettingsTab from '../../components/ServiceSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useNtpdSettingsStore } from '../stores/settings'
 
 /** A Pulse Per Second source as a reference clock (upstream's services_ntpd_pps.php). */
@@ -16,10 +16,11 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
 </script>
 
 <template>
-  <ServiceSettingsTab
+  <PluginSettingsTab
     :tab="store.pps"
     id-prefix="ntpd-pps"
     :field-label="text.label"
+    :submit-label="$t('common.apply')"
   >
     <template #default="{ form, options }">
       <Notice variant="secondary">{{ $t('services.network_time.pps.notice') }}</Notice>
@@ -70,5 +71,5 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
         />
       </SettingsCard>
     </template>
-  </ServiceSettingsTab>
+  </PluginSettingsTab>
 </template>

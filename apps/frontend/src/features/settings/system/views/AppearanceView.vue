@@ -3,7 +3,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import StaticAction from '../../components/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useGeneralSettingsStore } from '../stores/general'
 
 // General / Appearance. The core API lacks these settings (legacy system_general.php):
@@ -14,7 +14,7 @@ const text = useFieldText('settings.general.appearance')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.appearance"
     id-prefix="general"
     :field-label="text.label"
@@ -48,5 +48,5 @@ const text = useFieldText('settings.general.appearance')
         </template>
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>

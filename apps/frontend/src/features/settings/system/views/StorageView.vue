@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useHardwareSettingsStore } from '../stores/hardware'
 
 // Hardware / Storage. The core API lacks these settings (legacy system_advanced_misc.php):
@@ -14,7 +14,7 @@ const text = useFieldText('settings.hardware.storage')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.storage"
     id-prefix="hardware"
     :field-label="text.label"
@@ -51,5 +51,5 @@ const text = useFieldText('settings.hardware.storage')
         />
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>

@@ -4,7 +4,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useAuthPolicyStore } from '../stores/authentication'
 
 // Authentication / Policy. The core API lacks these settings (legacy system_advanced_admin.php):
@@ -15,7 +15,7 @@ const text = useFieldText('settings.authentication.policy')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.policy"
     id-prefix="authentication"
     :field-label="text.label"
@@ -55,5 +55,5 @@ const text = useFieldText('settings.authentication.policy')
         />
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>

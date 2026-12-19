@@ -4,7 +4,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SystemSettingsTab from '../../components/SystemSettingsTab.vue'
+import PluginSettingsTab from '@/features/app/components/PluginSettingsTab.vue'
 import { useHardwareSettingsStore } from '../stores/hardware'
 
 // Hardware / Performance & power. The core API lacks these settings (legacy system_advanced_misc.php):
@@ -15,7 +15,7 @@ const text = useFieldText('settings.hardware.performance')
 </script>
 
 <template>
-  <SystemSettingsTab
+  <PluginSettingsTab
     :tab="store.performance"
     id-prefix="hardware"
     :field-label="text.label"
@@ -74,5 +74,5 @@ const text = useFieldText('settings.hardware.performance')
         />
       </SettingsCard>
     </template>
-  </SystemSettingsTab>
+  </PluginSettingsTab>
 </template>
