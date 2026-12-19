@@ -124,7 +124,7 @@ const cells: Record<string, (row: Talker) => string> = {
       <InterfaceMultiselect
         id="top-talkers-interfaces"
         v-model="picked"
-        class="interfaces"
+        width="18rem"
         :options="names"
         :placeholder="$t('reporting.common.all_interfaces')"
         small
@@ -158,9 +158,3 @@ const cells: Record<string, (row: Talker) => string> = {
     </DataTable>
   </ReportingPage>
 </template>
-
-<style scoped>
-.interfaces {
-  width: 18rem;
-}
-</style>

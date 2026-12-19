@@ -60,7 +60,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     why: 'The legend floats so that the help button goes beside it.',
   },
   'features/app/components/form/RequiredMark.vue': { style: 1, why: PENDING },
-  'features/app/components/form/SearchField.vue': { style: 1, why: PENDING },
   'features/app/components/form/TextAreaField.vue': { style: 1, deep: 1, why: PENDING },
   'features/app/components/interfaces/InterfaceMultiselect.vue': { style: 1, why: PENDING },
   'features/app/components/log/LogViewer.vue': { style: 1, why: PENDING },
@@ -86,7 +85,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
   'features/power/views/PowerView.vue': { style: 1, why: PENDING },
   'features/reporting/components/BarChart.vue': { style: 1, why: 'Chart drawing: bar shapes.' },
   'features/reporting/components/ChartGrid.vue': { style: 1, why: PENDING },
-  'features/reporting/components/DateField.vue': { style: 1, why: PENDING },
   'features/reporting/components/LiveChart.vue': {
     style: 1,
     why: 'Chart drawing: SVG strokes, fills and the tooltip.',
@@ -111,9 +109,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     why: 'Chart drawing: SVG strokes, fills and the tooltip.',
   },
   'features/reporting/components/TrafficTile.vue': { style: 1, why: PENDING },
-  'features/reporting/views/TopTalkersView.vue': { style: 1, why: PENDING },
-  'features/reporting/views/TrafficGraphView.vue': { style: 1, why: PENDING },
-  'features/services/ids/components/RuleFilter.vue': { style: 1, why: PENDING },
   'features/settings/backup/components/BackupDetail.vue': { style: 1, deep: 2, why: PENDING },
   'features/settings/components/InfoList.vue': { style: 1, why: PENDING },
   'features/settings/components/OutputBlock.vue': {
@@ -135,14 +130,12 @@ export const customCssAllowlist: Record<string, CustomCss> = {
   'features/settings/updates/components/PackageNameDetails.vue': { style: 1, why: PENDING },
   'features/settings/updates/components/PluginDetail.vue': { style: 1, important: 1, why: PENDING },
   'features/settings/updates/components/ReleaseNotesText.vue': { style: 1, deep: 1, why: PENDING },
-  'features/settings/updates/components/UpdateDetail.vue': { style: 1, why: PENDING },
   'features/settings/updates/views/PluginsView.vue': { style: 1, why: PENDING },
   'features/settings/updates/views/StatusView.vue': { style: 1, important: 1, why: PENDING },
   'features/settings/users/components/MiddleTruncate.vue': {
     style: 1,
     why: 'Truncates in the middle: Vuetify truncates only at the end.',
   },
-  'features/tools/components/TraceResult.vue': { style: 1, why: PENDING },
   'features/vpn/wireguard/components/IpField.vue': {
     style: 1,
     why: 'Domain field: address tokens with inline validation and suggestions.',

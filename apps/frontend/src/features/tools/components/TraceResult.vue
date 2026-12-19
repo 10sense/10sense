@@ -26,7 +26,7 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
         </v-alert>
         <p
           v-if="result.notice"
-          class="text-medium-emphasis text-body-small notice"
+          class="text-medium-emphasis text-body-small text-pre-wrap"
         >
           {{ result.notice }}
         </p>
@@ -57,9 +57,3 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
     </ListTable>
   </div>
 </template>
-
-<style scoped>
-.notice {
-  white-space: pre-line;
-}
-</style>

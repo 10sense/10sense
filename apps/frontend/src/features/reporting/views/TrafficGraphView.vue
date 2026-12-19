@@ -92,7 +92,7 @@ const delay = computed(() => Number(interval.value) + 500)
         <InterfaceMultiselect
           id="traffic-interfaces"
           v-model="chosen"
-          class="interfaces"
+          width="16rem"
           :options="names"
           required
           small
@@ -173,9 +173,3 @@ const delay = computed(() => Number(interval.value) + 500)
     </ChartGrid>
   </ReportingPage>
 </template>
-
-<style scoped>
-.interfaces {
-  width: 16rem;
-}
-</style>

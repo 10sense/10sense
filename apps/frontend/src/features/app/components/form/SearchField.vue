@@ -12,7 +12,7 @@ const model = defineModel<string>({ required: true })
 <template>
   <v-text-field
     v-model="model"
-    class="search-field"
+    max-width="24rem"
     type="search"
     :prepend-inner-icon="mdiMagnify"
     :placeholder="label ?? $t('common.search')"
@@ -22,9 +22,3 @@ const model = defineModel<string>({ required: true })
     hide-details
   />
 </template>
-
-<style scoped>
-.search-field {
-  max-width: 24rem;
-}
-</style>
