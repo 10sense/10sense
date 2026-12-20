@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, mergeProps, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { mdiContentSave, mdiContentSavePlus, mdiDelete } from '@mdi/js'
 import { msg } from '@shared/i18n/message'
@@ -114,18 +114,25 @@ async function remove() {
       location="bottom end"
       :close-on-content-click="false"
     >
-      <template #activator="{ props: activator }">
-        <v-icon-button
-          v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
-          :icon="mdiContentSavePlus"
-          :disabled="!body || filters.length === 0 || busy"
-          :aria-label="saveLabel"
-          :title="saveLabel"
-        />
+      <template #activator="{ props: menu }">
+        <v-tooltip
+          :text="saveLabel"
+          location="top"
+        >
+          <template #activator="{ props: tooltip }">
+            <v-icon-button
+              v-bind="mergeProps(menu, tooltip, { 'aria-haspopup': 'dialog' })"
+              :icon="mdiContentSavePlus"
+              :disabled="!body || filters.length === 0 || busy"
+              :aria-label="saveLabel"
+            />
+          </template>
+        </v-tooltip>
       </template>
       <v-card
         role="dialog"
         :aria-labelledby="`${id}-save-title`"
+        width="20rem"
         class="pa-3"
       >
         <v-form @submit.prevent="saveAs">
@@ -137,7 +144,7 @@ async function remove() {
           </strong>
           <v-text-field
             v-model="name"
-            :label="$t('firewall.log_files.live.templates.name')"
+            :placeholder="$t('firewall.log_files.live.templates.name')"
             hide-details
             autofocus
             class="mb-2"
@@ -163,14 +170,21 @@ async function remove() {
         </v-form>
       </v-card>
     </v-menu>
-    <v-icon-button
-      :icon="mdiContentSave"
-      :disabled="!changed || !body || busy"
-      :loading="store.update.busy"
-      :aria-label="$t('firewall.log_files.live.templates.update')"
-      :title="$t('firewall.log_files.live.templates.update')"
-      @click="update"
-    />
+    <v-tooltip
+      :text="$t('firewall.log_files.live.templates.update')"
+      location="top"
+    >
+      <template #activator="{ props: tooltip }">
+        <v-icon-button
+          v-bind="tooltip"
+          :icon="mdiContentSave"
+          :disabled="!changed || !body || busy"
+          :loading="store.update.busy"
+          :aria-label="$t('firewall.log_files.live.templates.update')"
+          @click="update"
+        />
+      </template>
+    </v-tooltip>
     <ConfirmPopover
       :title="$t('firewall.log_files.live.templates.remove_title')"
       :message="
@@ -180,14 +194,20 @@ async function remove() {
       @confirm="remove"
     >
       <template #target="{ triggerAttrs }">
-        <v-icon-button
-          v-bind="triggerAttrs"
-          :icon="mdiDelete"
-          :disabled="!chosen || busy"
-          :loading="store.removal.busy"
-          :aria-label="$t('firewall.log_files.live.templates.remove')"
-          :title="$t('firewall.log_files.live.templates.remove')"
-        />
+        <v-tooltip
+          :text="$t('firewall.log_files.live.templates.remove')"
+          location="top"
+        >
+          <template #activator="{ props: tooltip }">
+            <v-icon-button
+              v-bind="mergeProps(triggerAttrs, tooltip)"
+              :icon="mdiDelete"
+              :disabled="!chosen || busy"
+              :loading="store.removal.busy"
+              :aria-label="$t('firewall.log_files.live.templates.remove')"
+            />
+          </template>
+        </v-tooltip>
       </template>
     </ConfirmPopover>
   </div>
