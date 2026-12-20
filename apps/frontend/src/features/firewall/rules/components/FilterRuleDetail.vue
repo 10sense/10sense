@@ -23,7 +23,8 @@ import { allRules, floatingRules, useFilterRulesStore } from '../stores/filterRu
 /**
  * Drawer of a filter rule (dialogFilterRule.xml), its sections upstream's;
  * adds one without `id`, on the interface or group of the view it is added
- * from, as upstream's. The ICMP types show for their protocol only.
+ * from, as upstream's. The ICMP types show for their protocol only; the
+ * source and destination can be several networks.
  */
 const props = defineProps<{ id?: string }>()
 
@@ -143,6 +144,7 @@ function remove(id: string) {
       <SuggestField
         v-bind="form.text('source_net')"
         :options="networkOptions"
+        multiple
       />
       <SuggestField
         v-bind="form.text('source_port')"
@@ -152,6 +154,7 @@ function remove(id: string) {
       <SuggestField
         v-bind="form.text('destination_net')"
         :options="networkOptions"
+        multiple
       />
       <SuggestField
         v-bind="form.text('destination_port')"

@@ -104,7 +104,14 @@ describe('FilterRuleDetail', () => {
     await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
     expect(field('enabled')!.checked).toBe(true)
     expect(field('description')!.value).toBe('Web')
-    expect(field('source_net')!.value).toBe('LAN net')
+    const chips = (key: string) =>
+      [
+        ...document
+          .getElementById(`firewall-rule-${key}`)!
+          .closest('.v-field')!
+          .querySelectorAll('.v-chip'),
+      ].map((chip) => chip.textContent!.trim())
+    expect(chips('source_net')).toEqual(['LAN net'])
     expect(field('destination_port')!.value).toBe('HTTPS (443)')
     for (const title of ['Filter', 'Stateful firewall', 'Source Routing']) {
       expect(text()).toContain(title)
@@ -127,6 +134,7 @@ describe('FilterRuleDetail', () => {
   })
 
   it('saves the rule as the firewall keeps it, and leaves it to apply', async () => {
+    answer = rule({ source_net: 'lan,10.0.0.0/8' })
     const { apply } = await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
     await submit()
     expect(calls()).toEqual([
@@ -139,7 +147,8 @@ describe('FilterRuleDetail', () => {
             interface: 'lan',
             action: 'pass',
             protocol: 'TCP',
-            source_net: 'lan',
+            source_net: 'lan,10.0.0.0/8',
+            destination_net: 'any',
             destination_port: 'https',
             statetype: 'keep',
           }),
