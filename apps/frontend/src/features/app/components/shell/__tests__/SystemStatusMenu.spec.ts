@@ -46,6 +46,28 @@ describe('SystemStatusMenu', () => {
     }
   })
 
+  it('shows the worst level as a silent dot outside the button, which names it', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+    })
+    await router.push('/dashboard')
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const wrapper = mount(SystemStatusMenu, {
+      global: { plugins: [pinia, router] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    const dot = wrapper.get('.v-badge__badge')
+    expect(dot.isVisible()).toBe(true)
+    // Not clipped by the button's overflow.
+    expect(wrapper.get('button').find('.v-badge__badge').exists()).toBe(false)
+    expect(dot.attributes()).toMatchObject({ role: 'presentation', 'aria-live': 'off' })
+    expect(dot.attributes('aria-label')).toBe('')
+    expect(wrapper.get('button .d-sr-only').text()).toMatch(/^Show system status \(.+ pending\)$/)
+  })
+
   it('dismisses a message from its item', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
     const menu = await openMenu()

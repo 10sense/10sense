@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -14,7 +14,7 @@ import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import FirmwareRebootModal from '../components/FirmwareRebootModal.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { editPath, settingsPaths } from '../../paths'
+import { CHECK_QUERY, editPath, settingsPaths } from '../../paths'
 import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../stores/firmwareInfo'
 import { mdiCheckCircle } from '@mdi/js'
 import { useFirmwareJobStore } from '../stores/job'
@@ -129,10 +129,31 @@ watch(
   }
 )
 
-async function check() {
+async function runCheck(start: Promise<boolean>) {
   pressed.value = true
-  if (!(await job.start('check'))) pressed.value = false
+  if (!(await start)) pressed.value = false
 }
+const check = () => runCheck(job.start('check'))
+/** Not pressed for: it starts only when no job runs (job.startIfIdle). */
+const checkIfIdle = () => runCheck(job.startIfIdle('check'))
+
+/**
+ * Opened from the top bar's notification (checkUpdatesPath): one check, as
+ * upstream's `#checkupdate`. The marker is dropped first, so a reload, Back or
+ * the address bar's link runs none.
+ */
+const route = useRoute()
+watch(
+  () => route.query[CHECK_QUERY],
+  (marker) => {
+    if (marker === undefined) return
+    const query = { ...route.query }
+    delete query[CHECK_QUERY]
+    void router.replace({ query, hash: route.hash })
+    void checkIfIdle()
+  },
+  { immediate: true }
+)
 
 /** A check found nothing to install. */
 const upToDate = computed(() => result.value?.state === 'current')

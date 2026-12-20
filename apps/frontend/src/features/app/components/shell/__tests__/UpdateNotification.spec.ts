@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -26,6 +26,17 @@ beforeEach(() => {
 })
 
 describe('UpdateNotification', () => {
+  it('names its button in a tooltip, not a title', async () => {
+    const link = (await render({ kind: 'updates', version: '26.7.10' })).get('a')
+    expect(link.attributes('title')).toBeUndefined()
+    await link.trigger('mouseenter')
+    await vi.waitFor(() =>
+      expect(document.querySelector('.v-tooltip')?.textContent).toBe(
+        'Updates to 26.7.10 are available to install'
+      )
+    )
+  })
+
   it('shows nothing without news', async () => {
     const wrapper = await render({ kind: 'none', version: '' })
     expect(wrapper.find('a').exists()).toBe(false)
@@ -37,24 +48,39 @@ describe('UpdateNotification', () => {
     [{ kind: 'upgrade', version: '27.1' }, 'Major release 27.1 is available to install'],
     [{ kind: 'upgrade', version: '' }, 'A new major release is available to install'],
   ] as const)('links %o to the update detail, with a badge', async (news, label) => {
-    const link = (await render(news)).get('a')
+    const wrapper = await render(news)
+    const link = wrapper.get('a')
     expect(link.attributes('href')).toBe('/settings/updates/status/update')
     expect(link.attributes('aria-label')).toBe(label)
-    expect(link.attributes('title')).toBe(label)
-    expect(link.get('.v-badge__badge').isVisible()).toBe(true)
+    // The dot is a polite status that says the same.
+    const dot = wrapper.get('.v-badge__badge')
+    expect(dot.isVisible()).toBe(true)
+    expect(dot.attributes('aria-label')).toBe(label)
   })
 
   it('links news of a release to the Status page, with another icon and no badge', async () => {
     const updates = (await render({ kind: 'updates', version: '26.7.10' })).get('a')
-    const link = (await render({ kind: 'release', version: '26.7.10' })).get('a')
-    expect(link.attributes('href')).toBe('/settings/updates/status')
-    expect(link.attributes('aria-label')).toBe(
-      'Release 26.7.10 is out. Check for updates to install it'
-    )
+    const wrapper = await render({ kind: 'release', version: '26.7.10' })
+    const link = wrapper.get('a')
+    expect(link.attributes('href')).toBe('/settings/updates/status?check=1')
+    expect(link.attributes('aria-label')).toBe('Release 26.7.10 is out. Check for updates now')
     // Vuetify keeps a hidden badge (v-show).
-    expect(link.find('.v-badge__badge').exists() && link.get('.v-badge__badge').isVisible()).toBe(
-      false
-    )
+    const dot = wrapper.find('.v-badge__badge')
+    expect(dot.exists() && dot.isVisible()).toBe(false)
     expect(link.get('svg path').attributes('d')).not.toBe(updates.get('svg path').attributes('d'))
+  })
+
+  it('links an unchecked status to a check, least prominent, with a third icon', async () => {
+    const updates = (await render({ kind: 'updates', version: '' })).get('a')
+    const release = (await render({ kind: 'release', version: '26.7.10' })).get('a')
+    const link = (await render({ kind: 'unchecked', version: '' })).get('a')
+    expect(link.attributes('href')).toBe('/settings/updates/status?check=1')
+    expect(link.attributes('aria-label')).toBe(
+      'Updates have not been checked for. Check for updates now'
+    )
+    expect(link.get('.v-icon').classes()).toContain('text-medium-emphasis')
+    const path = link.get('svg path').attributes('d')
+    expect(path).not.toBe(updates.get('svg path').attributes('d'))
+    expect(path).not.toBe(release.get('svg path').attributes('d'))
   })
 })

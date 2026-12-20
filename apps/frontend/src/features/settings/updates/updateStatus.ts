@@ -262,9 +262,11 @@ export async function readUpdateStatus(options?: RequestOptions): Promise<Update
 /**
  * What a status offers, by precedence: a major release or updates to install
  * now (what the last check found), else news of a newer release that the check
- * does not know yet, else nothing.
+ * does not know yet, else that no check result is there to tell (`unchecked`:
+ * never checked since boot, interrupted or flushed), else nothing. A failed
+ * check is nothing: the Status page says why.
  */
-export type UpdateNewsKind = 'upgrade' | 'updates' | 'release' | 'none'
+export type UpdateNewsKind = 'upgrade' | 'updates' | 'release' | 'unchecked' | 'none'
 
 export interface UpdateNews {
   kind: UpdateNewsKind
@@ -280,5 +282,6 @@ export function updateNews(status: UpdateStatus | null): UpdateNews {
   if (status.state === 'upgrade' || status.state === 'updates') {
     return { kind: status.state, version: status.version }
   }
-  return status.release ? { kind: 'release', version: status.release } : NO_UPDATE_NEWS
+  if (status.release) return { kind: 'release', version: status.release }
+  return status.state === 'unchecked' ? { kind: 'unchecked', version: '' } : NO_UPDATE_NEWS
 }

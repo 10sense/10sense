@@ -7,7 +7,7 @@ import { readUpdateStatus, updateNews } from '../updateStatus'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
 
 /** The captured answer (26.7.7 installed, 26.7.10 in the release list), with product fields changed. */
-function withProduct(answer: { product: object }, product: Record<string, unknown>) {
+function withProduct<T extends { product: object }>(answer: T, product: Record<string, unknown>) {
   return { ...answer, product: { ...answer.product, ...product } }
 }
 
@@ -83,17 +83,30 @@ describe('updateNews', () => {
     })
   })
 
+  it('says that no check result is there, when there is no news of a release', async () => {
+    const latest = { product_latest: '26.7.7' }
+    expect(updateNews(await read(withProduct(none, latest)))).toEqual({
+      kind: 'unchecked',
+      version: '',
+    })
+    // News of a release goes first.
+    expect(updateNews(await read(none)).kind).toBe('release')
+  })
+
   it('offers nothing otherwise', async () => {
     const latest = { product_latest: '26.7.7' }
     expect(updateNews(await read(withProduct(current, latest)))).toEqual({
       kind: 'none',
       version: '',
     })
-    expect(updateNews(await read(withProduct(none, latest)))).toEqual({ kind: 'none', version: '' })
     expect(
       updateNews(await read(withProduct(current, { product_id: 'opnsense-devel' }))).kind
     ).toBe('none')
+    // A failed check: the Status page says why.
     expect(updateNews(await read({ status: 'error', status_msg: 'aborted' })).kind).toBe('none')
+    expect(updateNews(await read(withProduct({ ...current, status: 'error' }, latest))).kind).toBe(
+      'none'
+    )
     expect(updateNews(null).kind).toBe('none')
   })
 })

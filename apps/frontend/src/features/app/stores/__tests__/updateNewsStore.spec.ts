@@ -96,7 +96,10 @@ describe('useUpdateNewsStore', () => {
     const old = store.poll()
     job.$patch({ status: 'done' })
     // The job's end asks again: a new read, not the one under way.
-    const after = { ...none, product: { ...none.product, product_latest: '26.7.7' } }
+    const after = {
+      ...none,
+      product: { ...none.product, product_check: { last_check: 'now' }, product_latest: '26.7.7' },
+    }
     vi.mocked(getJson).mockResolvedValue(after)
     const fresh = store.poll()
     expect(fresh).not.toBe(old)

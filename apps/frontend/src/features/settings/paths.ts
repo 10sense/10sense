@@ -52,6 +52,18 @@ export const settingsPaths = {
   crashReports: '/settings/crash-reports',
 } as const
 
+/** The query parameter that has the Status page of Updates run an update check once. */
+export const CHECK_QUERY = 'check'
+
+/**
+ * The Status page of Updates, which runs an update check when it is opened
+ * this way (the top bar's notification), as upstream's `#checkupdate`.
+ */
+export const checkUpdatesPath = {
+  path: settingsPaths.updatesStatus,
+  query: { [CHECK_QUERY]: '1' },
+}
+
 /**
  * URL of a record's drawer over its list. Not every id is a UUID (package and
  * file names, for example), so it is encoded into one path segment.
