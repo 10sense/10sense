@@ -73,6 +73,17 @@ export const firewallPages = {
       { labelKey: 'firewall.shaper.tabs.status', to: firewallPaths.shaperStatus },
     ],
   },
+  // Upstream's Firewall › Log Files: the firewall's log files, and charts of the filter log.
+  logFiles: {
+    titleKey: 'firewall.log_files.title',
+    viewsKey: 'firewall.log_files.views',
+    tabs: [
+      { labelKey: 'firewall.log_files.tabs.general', to: firewallPaths.logFilesGeneral },
+      { labelKey: 'firewall.log_files.tabs.live', to: firewallPaths.logFilesLive },
+      { labelKey: 'firewall.log_files.tabs.overview', to: firewallPaths.logFilesOverview },
+      { labelKey: 'firewall.log_files.tabs.plain', to: firewallPaths.logFilesPlain },
+    ],
+  },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.
   settings: {
     titleKey: 'firewall.settings.title',

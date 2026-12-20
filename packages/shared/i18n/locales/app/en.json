@@ -928,6 +928,135 @@
       "title": "Groups",
       "title_one": "Group"
     },
+    "log_files": {
+      "document_titles": {
+        "general": "General · Log files",
+        "live": "Live view · Log files",
+        "overview": "Overview · Log files",
+        "plain": "Plain view · Log files"
+      },
+      "live": {
+        "active_filters": "Active filters",
+        "add_filter": "Add filter",
+        "auto_refresh": "Auto-refresh",
+        "caption": "Filter log entries, newest first",
+        "columns": {
+          "action": "Action",
+          "dir": "Direction",
+          "dst": "Destination",
+          "interface": "Interface",
+          "label": "Label",
+          "protoname": "Protocol",
+          "src": "Source",
+          "time": "Time"
+        },
+        "detail": {
+          "gone": "This entry is no longer among those kept.",
+          "open_rule": "Open the rule",
+          "title": "Log entry"
+        },
+        "dir": {
+          "in": "In",
+          "out": "Out"
+        },
+        "empty": "The filter log has no entries yet.",
+        "errors": {
+          "interfaces": "Could not load the interface names.",
+          "load": "Could not load the filter log."
+        },
+        "field": "Field",
+        "fields": {
+          "action": "Action",
+          "addr": "Address (source or destination)",
+          "dir": "Direction",
+          "dst": "Destination",
+          "dsthostname": "Destination hostname",
+          "dstport": "Destination port",
+          "interface": "Interface",
+          "label": "Label",
+          "port": "Port (source or destination)",
+          "protoname": "Protocol",
+          "rid": "Rule ID",
+          "src": "Source",
+          "srchostname": "Source hostname",
+          "srcport": "Source port",
+          "tcpflags": "TCP flags",
+          "timestamp": "Time"
+        },
+        "filter_chip": "{field} {operator} {value}",
+        "filters": "Filters",
+        "history": "Keep the newest",
+        "history_size": "{size} entries",
+        "lookup": "Show host names",
+        "lookup_help": "Replaces addresses with their reverse-DNS names in the newest 200 rows. Search and filters also match the names.",
+        "match": "Match",
+        "match_all": "all",
+        "match_any": "any",
+        "match_of": "of:",
+        "operator": "Comparison",
+        "operators": {
+          "contains": "contains",
+          "is": "is",
+          "is_not": "is not",
+          "not_contains": "does not contain"
+        },
+        "refresh_options": "Auto-refresh options",
+        "remove_filter": "Remove filter {filter}",
+        "templates": {
+          "comma": "A template cannot keep a value with a comma",
+          "errors": {
+            "add": "Could not save the template {name}.",
+            "load": "Could not load the filter templates.",
+            "remove": "Could not remove the template {name}.",
+            "update": "Could not update the template {name}."
+          },
+          "name": "Name",
+          "none": "No template",
+          "notify": {
+            "added": "Template {name} saved.",
+            "removed": "Template {name} removed.",
+            "updated": "Template {name} updated."
+          },
+          "remove": "Remove the chosen template",
+          "remove_message": "Remove the template {name}? Its filters stay as they are.",
+          "remove_title": "Remove template",
+          "save_as": "Save as template",
+          "template": "Template",
+          "title": "Filter templates",
+          "unread_one": "{count} filter of this template is not one this view can show, and was left out.",
+          "unread_other": "{count} filters of this template are not ones this view can show, and were left out.",
+          "update": "Update the chosen template with these filters"
+        },
+        "value": "Value"
+      },
+      "overview": {
+        "caption": "The newest filter log entries by {group}, the most common first",
+        "chart": "{group} in the newest filter log entries",
+        "count": "#",
+        "empty": "The filter log has no entries yet.",
+        "errors": {
+          "load": "Could not load the filter log overview."
+        },
+        "groupings": "Count by",
+        "groups": {
+          "action": "Actions",
+          "dst": "Destination IPs",
+          "dstport": "Destination ports",
+          "interface": "Interfaces",
+          "protoname": "Protocols",
+          "src": "Source IPs",
+          "srcport": "Source ports"
+        }
+      },
+      "tabs": {
+        "general": "General",
+        "live": "Live view",
+        "overview": "Overview",
+        "plain": "Plain view"
+      },
+      "title": "Log files",
+      "views": "Log file views"
+    },
     "nat": {
       "d_nat": {
         "add": "Add rule",

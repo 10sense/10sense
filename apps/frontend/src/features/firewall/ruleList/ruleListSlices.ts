@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import type { ModelRules } from '@shared/api/modelRules'
 import { getJson, postJson, postSearch, type SearchParams } from '@/lib/api'
+import { StatusResultSchema } from '@shared/zod/common.dto'
 import type { ModelField } from '@/lib/modelForm'
 import type { SourceId } from '@/features/app/stores/reconfigureStore'
 import {
@@ -168,7 +169,12 @@ export function ruleListSlices(options: RuleListOptions) {
   const apply = applySlice({
     applied: options.apply.applied,
     id: options.apply.id,
-    run: () => postJson(`${base}/apply`),
+    // `filter reload` answers as configd does, "OK\n" (FilterBaseController
+    // `apply`): the apply's own "ok" once trimmed, else what the firewall said.
+    async run() {
+      const { status } = StatusResultSchema.parse(await postJson(`${base}/apply`))
+      return { status: status.trim().toLowerCase() === 'ok' ? 'ok' : status.trim() }
+    },
   })
 
   const categories = dataSlice<RuleCategoryUsage[]>({

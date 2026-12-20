@@ -1,0 +1,23 @@
+/** Filter log entries as `diagnostics/firewall/log` gives them, newest first. */
+export const entry = (digest: string, fields: Record<string, string> = {}) => ({
+  rulenr: '78',
+  rid: 'ea75bdef55a489950fd0ba32a09d7278',
+  interface: 'vtnet0',
+  reason: 'match',
+  action: 'pass',
+  dir: 'out',
+  ipversion: '4',
+  protonum: '17',
+  protoname: 'udp',
+  length: '76',
+  src: '10.0.0.3',
+  dst: '192.0.2.10',
+  srcport: '123',
+  dstport: '123',
+  label: 'let out anything from firewall host itself',
+  __timestamp__: '2026-12-10T21:16:28',
+  __host__: 'firewall.example',
+  __digest__: digest,
+  __spec__: ['rulenr', 'rid'],
+  ...fields,
+})

@@ -2,7 +2,8 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { dataSlice, listSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { fetchTop, lookUpNames } from './insight'
+import { lookUpNames } from '@/lib/reverseLookup'
+import { fetchTop } from './insight'
 
 export interface Flow {
   id: string
