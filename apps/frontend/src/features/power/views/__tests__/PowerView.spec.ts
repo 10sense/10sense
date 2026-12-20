@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import AppDialog from '@/features/app/components/AppDialog.vue'
 import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { postJson } from '@/lib/api'
+import { bus } from '@/lib/bus'
 import PowerView from '../PowerView.vue'
 
 vi.mock('@/lib/api', () => ({ postJson: vi.fn(), recheck: vi.fn() }))
@@ -12,10 +14,24 @@ enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   setActivePinia(createPinia())
+  bus.all.clear()
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
 })
 
-const mountView = () => mount(PowerView, { attachTo: document.body })
+let router: Router
+
+beforeEach(async () => {
+  router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/power', component: PowerView },
+      { path: '/dashboard', name: 'Dashboard', component: { template: '<div />' } },
+    ],
+  })
+  await router.push('/power')
+})
+
+const mountView = () => mount(PowerView, { attachTo: document.body, global: { plugins: [router] } })
 
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]')
 const dialogButton = (label: string) =>
@@ -58,6 +74,14 @@ describe('PowerView', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
+  it('stops listening once it is gone', async () => {
+    mountView().unmount()
+    const push = vi.spyOn(router, 'push')
+    bus.emit('instance:up')
+    await flushPromises()
+    expect(push).not.toHaveBeenCalled()
+  })
+
   it('closes the modal when the request fails', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'failed' })
     const wrapper = mountView()
@@ -66,4 +90,26 @@ describe('PowerView', () => {
     await flushPromises()
     await vi.waitFor(() => expect(wrapper.findComponent(AppDialog).props('modelValue')).toBe(false))
   })
+
+  it.each(['Shut down', 'Restart'])(
+    '%s: closes the modal and goes to the dashboard once the firewall is back',
+    async (label) => {
+      const wrapper = mountView()
+      await ask(wrapper, label)
+      dialogButton(label)!.click()
+      await flushPromises()
+      const connection = useConnectionStore()
+      expect(connection.downtimeExpected).toBe(true)
+
+      bus.emit('instance:up')
+      await vi.waitFor(() =>
+        expect(wrapper.findAllComponents(AppDialog).map((d) => d.props('modelValue'))).toEqual([
+          false,
+          false,
+        ])
+      )
+      expect(connection.downtimeExpected).toBe(false)
+      await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('Dashboard'))
+    }
+  )
 })

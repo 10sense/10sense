@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, reactive, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import AppDialog from '@/features/app/components/AppDialog.vue'
 import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
+import { bus } from '@/lib/bus'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
 import { mdiPower, mdiRefresh } from '@mdi/js'
@@ -55,15 +57,18 @@ async function confirm(action: PowerAction) {
   await sent
 }
 
-watch(
-  () => power.send.busy,
-  (busy) => {
-    if (!busy && !power.accepted) {
-      open.halt = false
-      open.reboot = false
-    }
-  }
-)
+// Back to the dashboard once the firewall is.
+const router = useRouter()
+const toDashboard = () => void router.push({ name: 'Dashboard' })
+bus.on('instance:up', toDashboard)
+onScopeDispose(() => bus.off('instance:up', toDashboard))
+
+// Closed when the request fails, or once the firewall is back.
+watch(working, (now) => {
+  if (now) return
+  open.halt = false
+  open.reboot = false
+})
 </script>
 
 <template>
