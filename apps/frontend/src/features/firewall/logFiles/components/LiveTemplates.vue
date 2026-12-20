@@ -123,7 +123,8 @@ async function remove() {
             <v-icon-button
               v-bind="mergeProps(menu, tooltip, { 'aria-haspopup': 'dialog' })"
               :icon="mdiContentSavePlus"
-              :disabled="!body || filters.length === 0 || busy"
+              :disabled="!body || filters.length === 0 || (chosen !== null && !changed) || busy"
+              :loading="store.add.busy"
               :aria-label="saveLabel"
             />
           </template>

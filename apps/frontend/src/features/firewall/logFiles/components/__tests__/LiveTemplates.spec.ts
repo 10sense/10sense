@@ -58,6 +58,8 @@ describe('LiveTemplates', () => {
     await wrapper.setProps({ filters: blocked, any: true })
     const update = 'Update the chosen template with these filters'
     expect(button(wrapper, update).attributes('disabled')).toBeDefined()
+    // Saved as it is, it would only be a copy.
+    expect(button(wrapper, 'Save as template').attributes('disabled')).toBeDefined()
 
     await wrapper.setProps({ any: false })
     vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
