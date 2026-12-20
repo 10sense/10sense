@@ -181,6 +181,41 @@ describe('RulesView', () => {
     expect(wrapper.find('[role="note"]').exists()).toBe(false)
   })
 
+  it('moves rules only among their priority group, by drag or "Move here"', async () => {
+    const floating = (uuid: string, description: string) =>
+      row(uuid, { description, sort_order: '200000.0000100', prio_group: '200000' })
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: [
+        floating('f-1', 'Float one'),
+        floating('f-2', 'Float two'),
+        row('i-1', { description: 'Web' }),
+      ],
+    })
+    const { wrapper } = await mountView('/firewall/rules/all-rules')
+    const named = (name: string) =>
+      ruleRows(wrapper).find((tr) => tr.get('[role="rowheader"]').text() === name)!
+
+    await named('Float two').get('[draggable="true"]').trigger('dragstart')
+    await named('Web').trigger('dragover')
+    expect(named('Web').classes()).not.toContain('row-info')
+    await named('Web').trigger('drop')
+    await named('Float one').trigger('dragover')
+    expect(named('Float one').classes()).toContain('row-info')
+    await named('Float one').trigger('drop')
+    await flushPromises()
+    expect(postJson).toHaveBeenCalledOnce()
+    expect(postJson).toHaveBeenCalledWith(
+      '/firewall/filter/move_rule_before/{selected_uuids}/{target_uuid}',
+      {},
+      { selected_uuids: 'f-2', target_uuid: 'f-1' }
+    )
+
+    await button(wrapper, 'Manage').trigger('click')
+    await named('Float two').get('input[type="checkbox"]').trigger('click')
+    expect(named('Float one').text()).toContain('Move here')
+    expect(named('Web').text()).not.toContain('Move here')
+  })
+
   it('in inspect mode, lists the statistics, and refreshes them', async () => {
     const { wrapper } = await mountView()
     vi.mocked(postSearch).mockResolvedValue({

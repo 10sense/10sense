@@ -19,7 +19,7 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import { selectionSlice } from '@/store/slices'
 import { createPath, editPath } from '../paths'
 import { groupRules, type RuleBucket } from './ruleGroups'
-import { ruleName, type Rule, type RuleListSlices } from './ruleListSlices'
+import { movesBefore, ruleName, type Rule, type RuleListSlices } from './ruleListSlices'
 import { useRuleDrag } from './useRuleDrag'
 
 /**
@@ -133,8 +133,16 @@ const chosenParams = computed(() => ({
   name: selection.rows[0] ? ruleName(selection.rows[0]) : '',
 }))
 
+/** The rules by id, for what can move where. */
+const byId = computed(() => new Map(list.rows.map((rule) => [rule.id, rule])))
+const accepts = (ids: readonly string[], target: Rule) =>
+  movesBefore(
+    ids.flatMap((id) => byId.value.get(id) ?? []),
+    target
+  )
+
 const drag = useRuleDrag<Rule>({
-  movable,
+  accepts,
   dragged: (rule) => (chosen.value.includes(rule.id) ? chosen.value : [rule.id]),
   drop: (ids, target) => void move.run(ids, target),
 })
@@ -241,7 +249,7 @@ function reload() {
       </template>
       <template #item.move="{ item }">
         <v-btn
-          v-if="managing && chosen.length > 0 && movable(item) && !chosen.includes(item.id)"
+          v-if="managing && chosen.length > 0 && accepts(chosen, item)"
           variant="text"
           size="small"
           class="pa-0"

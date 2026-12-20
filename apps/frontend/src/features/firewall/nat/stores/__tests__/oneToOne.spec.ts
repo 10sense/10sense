@@ -91,6 +91,19 @@ describe('one-to-one store', () => {
     expect(api.postSearch).toHaveBeenCalled()
   })
 
+  it('moves more rules than the firewall takes at once in turns, in order', async () => {
+    api.postSearch.mockResolvedValue({ rows: [] })
+    api.postJson.mockResolvedValue({ status: 'ok' })
+    const { move } = useOneToOneStore()
+    const ids = Array.from({ length: 120 }, (_, i) => `r${i}`)
+    expect(await move.run(ids, { id: 't', description: 'Target', sequence: 5 } as never)).toBe(true)
+    expect(api.postJson.mock.calls.map(([, , params]) => params)).toEqual([
+      { selected_uuids: ids.slice(0, 50).join(','), target_uuid: 't' },
+      { selected_uuids: ids.slice(50, 100).join(','), target_uuid: 't' },
+      { selected_uuids: ids.slice(100).join(','), target_uuid: 't' },
+    ])
+  })
+
   it('removes rules one at a time and stops at the first refused', async () => {
     api.postSearch.mockResolvedValue({ rows: [] })
     api.getJson.mockResolvedValue({ rows: [] })

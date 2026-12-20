@@ -22,7 +22,8 @@ import {
 // Upstream notes:
 // - Rules are ordered by `sequence`, with gaps. `move_rule_before` gives the
 //   rules it moves consecutive numbers before the target, in the order it is
-//   given them (at most 50), and moves others up where there is no room.
+//   given them (at most `moveLimit`), and moves others up where there is no
+//   room.
 // - `toggle_rule` and `toggle_rule_log` take several uuids, comma separated,
 //   when the state is given; Destination NAT's `toggle_rule` takes one, and
 //   sets `disabled`.
@@ -64,6 +65,12 @@ export interface Rule {
   sequence: number
   /** The first digit of `sort_order` (or `prio_group`): the rule's bucket (`ruleBuckets`). */
   rank: number
+  /**
+   * The rule's priority group (`prio_group`, filter rules): rules move only
+   * among their own group, as `move_rule_before` refuses others. '' where there
+   * are none (NAT).
+   */
+  prioGroup: string
   categories: RuleCategory[]
   description: string
   /** The fields as the firewall lists them: values, and option labels as `%<field>`; flags '1' or '0'. */
@@ -100,6 +107,7 @@ function toRule(row: RuleSearchRow, descriptionKey: string, toggle: RuleToggle):
     log: row.log === '1',
     sequence: Number(row.sequence) || 0,
     rank: Number.isNaN(rank) ? 4 : rank,
+    prioGroup: row.prio_group,
     categories: row.category_colors.map(({ uuid, name, color }) => ({
       id: uuid,
       name,
@@ -112,6 +120,14 @@ function toRule(row: RuleSearchRow, descriptionKey: string, toggle: RuleToggle):
     }),
   }
 }
+
+/** The most rules `move_rule_before` moves at once. */
+export const moveLimit = 50
+
+/** Whether `rules` can be moved before `target`: in its priority group, not among them. */
+export const movesBefore = (rules: readonly Rule[], target: Rule) =>
+  !target.automatic &&
+  rules.every((rule) => rule.id !== target.id && rule.prioGroup === target.prioGroup)
 
 /** A rule's name in a sentence: its description, else its sequence number. */
 export const ruleName = (rule: Pick<Rule, 'description' | 'sequence'>) =>
@@ -286,7 +302,11 @@ export function ruleListSlices(options: RuleListOptions) {
     },
   })
 
-  /** Moves rules before another, in the order given (the order they were chosen in). */
+  /**
+   * Moves rules before another, in the order given (the order they were chosen
+   * in). More than `moveLimit` go in turns, each before the target: after the
+   * ones before them.
+   */
   const move = actionSlice<[ids: string[], before: Rule]>({
     apply,
     failed: (ids, before) =>
@@ -295,13 +315,16 @@ export function ruleListSlices(options: RuleListOptions) {
       msg('firewall.rule_list.notify.moved', { count: ids.length, name: ruleName(before) }),
     async run(ids, before) {
       try {
-        RuleStatusSchema.parse(
-          await postJson(
-            `${base}/move_rule_before/{selected_uuids}/{target_uuid}`,
-            {},
-            { selected_uuids: ids.join(','), target_uuid: before.id }
+        for (let start = 0; start < ids.length; start += moveLimit) {
+          const batch = ids.slice(start, start + moveLimit)
+          RuleStatusSchema.parse(
+            await postJson(
+              `${base}/move_rule_before/{selected_uuids}/{target_uuid}`,
+              {},
+              { selected_uuids: batch.join(','), target_uuid: before.id }
+            )
           )
-        )
+        }
       } finally {
         await list.load()
       }
