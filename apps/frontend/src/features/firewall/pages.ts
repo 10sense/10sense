@@ -1,7 +1,8 @@
 import type { ParseKeys } from 'i18next'
 import type { SourceDecl } from '@/features/app/reconfigure/registry'
 import { statisticsSections } from './diagnostics/statistics'
-import { firewallPaths, statisticsPath } from './paths'
+import { migrationKinds } from './migration/migration'
+import { firewallPaths, migrationPath, statisticsPath } from './paths'
 
 export interface FirewallPageDef {
   /** The page's heading, the same on each of its tabs. */
@@ -17,6 +18,16 @@ export interface FirewallPageDef {
 
 /** The Firewall pages and their tabs, after upstream's Firewall menu. Pages without tabs have an empty list. */
 export const firewallPages = {
+  // Upstream shows it, and its tabs, only while legacy rules are left: here
+  // the menu item only, the tabs say when none are.
+  migration: {
+    titleKey: 'firewall.migration.title',
+    viewsKey: 'firewall.migration.views',
+    tabs: migrationKinds.map((kind) => ({
+      labelKey: `firewall.migration.tabs.${kind}` as const,
+      to: migrationPath(kind),
+    })),
+  },
   aliases: {
     titleKey: 'firewall.aliases.title',
     viewsKey: 'firewall.aliases.views',

@@ -4,7 +4,9 @@ import { framePerPage } from '@/features/app/composables/pageFrame'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { FirewallPageId } from './pages'
 import { statisticsSections } from './diagnostics/statistics'
-import { firewallPaths, statisticsPath } from './paths'
+import { migrationKinds } from './migration/migration'
+import { useMigrationStore } from './migration/stores/migration'
+import { firewallPaths, migrationPath, statisticsPath } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
 
@@ -12,6 +14,7 @@ const section = () => import('./components/FirewallSectionNav.vue')
 const filterRule = () => import('./rules/components/FilterRuleDetail.vue')
 const sessions = () => import('./diagnostics/views/SessionsView.vue')
 const statistics = () => import('./diagnostics/views/StatisticsView.vue')
+const migration = () => import('./migration/views/MigrationView.vue')
 
 const settings = {
   schedules: () => import('./settings/views/SchedulesView.vue'),
@@ -67,12 +70,12 @@ function tabRoutes({
  * A page of tabs: its frame (`FirewallFrame`, the title and tabs) is the
  * route and stays mounted from tab to tab; the tabs (`tabRoutes`) are its
  * children. `first` is where the page itself goes: the page itself, on a page
- * without tabs.
+ * without tabs; a function picks the tab when the page is opened.
  */
 function pageRoutes(
   path: string,
   page: FirewallPageId,
-  first: string,
+  first: string | (() => string),
   children: RouteRecordRaw[]
 ): RouteRecordRaw {
   return {
@@ -89,6 +92,19 @@ function pageRoutes(
 
 export const firewallRoutes: RouteRecordRaw[] = [
   { path: 'firewall', redirect: firewallPaths.aliases },
+  // One view for both tabs, each its kind. The page opens on the first with
+  // legacy rules left, as upstream's.
+  pageRoutes(
+    firewallPaths.migration,
+    'migration',
+    () => migrationPath(useMigrationStore().pending[0] ?? 'rules'),
+    migrationKinds.map((kind) => ({
+      path: migrationPath(kind),
+      component: migration,
+      props: { kind },
+      meta: { titleKey: `firewall.migration.document_titles.${kind}` as const },
+    }))
+  ),
   pageRoutes(firewallPaths.aliases, 'aliases', firewallPaths.aliasesList, [
     ...tabRoutes({
       path: firewallPaths.aliasesList,

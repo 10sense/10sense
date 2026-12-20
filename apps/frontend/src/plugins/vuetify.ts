@@ -172,6 +172,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     },
     // Modal dialogs: a confirmation's width; the content scrolls, the title and buttons stay.
     AppDialog: { VDialog: { maxWidth: 500, scrollable: true } },
+    // Tells a result: narrower, as the connection-lost dialog is.
+    ResultDialog: { VDialog: { maxWidth: 420 } },
     // On is the primary colour (Vuetify leaves on and off told apart by position only).
     VSwitch: { color: 'primary', hideDetails: false },
     VCheckbox: { color: 'primary', hideDetails: false },

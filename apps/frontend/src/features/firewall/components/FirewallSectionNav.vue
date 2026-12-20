@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SectionNav from '@/features/app/components/SectionNav.vue'
 import type { NavGroupDef } from '@/features/app/nav'
+import { useMigrationStore } from '../migration/stores/migration'
 import { firewallPaths } from '../paths'
 import {
   mdiChartBox,
   mdiCheck,
   mdiCog,
+  mdiCogs,
   mdiEye,
   mdiFilter,
   mdiFormatListBulleted,
@@ -20,13 +22,20 @@ import {
 } from '@mdi/js'
 
 const { t } = useTranslation()
+const migration = useMigrationStore()
+
+// Upstream shows the Migration assistant only while legacy rules are left: the
+// counts load with the section. One that fails leaves the item out.
+onMounted(() => void migration.loadCounts())
 
 // Upstream's Firewall menu, in its order (by `order`, then name). Items
-// without `to` are not built yet and render disabled. The Migration assistant
-// is missing: upstream shows it only while legacy rules exist.
+// without `to` are not built yet and render disabled.
 const groups = computed<NavGroupDef[]>(() => [
   {
     items: [
+      ...(migration.pending.length > 0
+        ? [{ label: t('firewall.nav.migration'), icon: mdiCogs, to: firewallPaths.migration }]
+        : []),
       { label: t('firewall.nav.aliases'), icon: mdiFormatListBulleted, to: firewallPaths.aliases },
       { label: t('firewall.nav.categories'), icon: mdiTagMultiple, to: firewallPaths.categories },
       { label: t('firewall.nav.groups'), icon: mdiSitemap, to: firewallPaths.groups },

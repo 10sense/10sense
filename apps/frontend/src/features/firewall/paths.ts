@@ -1,5 +1,6 @@
 /** URLs of the Firewall section: /firewall/<page>[/<tab>][/create | /edit/<id>]. */
 export const firewallPaths = {
+  migration: '/firewall/migration',
   aliases: '/firewall/aliases',
   aliasesList: '/firewall/aliases/list',
   aliasesGeoip: '/firewall/aliases/geoip',
@@ -57,6 +58,8 @@ export const sessionPath = (session: string) =>
   editPath(firewallPaths.diagnosticsSessions, encodeURIComponent(session))
 export const sessionRulePath = (session: string, rule: string) =>
   `${sessionPath(session)}/rule/${rule}`
+/** A tab of the migration assistant: one kind of legacy rules (`MigrationKind`). */
+export const migrationPath = (kind: string) => `${firewallPaths.migration}/${kind}`
 /** A tab of Statistics: one section of pf's (`StatisticsSection`). */
 export const statisticsPath = (section: string) =>
   `${firewallPaths.diagnosticsStatistics}/${section}`

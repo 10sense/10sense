@@ -1,9 +1,26 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import FirewallSectionNav from '../FirewallSectionNav.vue'
 
+/** Legacy rules left, by count endpoint. */
+const counts = vi.hoisted(() => ({ rules: 0, outbound: 0 }))
+vi.mock('@/lib/api', async (actual) => ({
+  ...(await actual<typeof import('@/lib/api')>()),
+  getJson: vi.fn(async (path: string) => ({
+    status: 'ok',
+    count: path.endsWith('count_rules') ? counts.rules : counts.outbound,
+  })),
+}))
+
 let wrapper: VueWrapper
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  counts.rules = 0
+  counts.outbound = 0
+})
 
 async function open(path: string) {
   const router = createRouter({
@@ -12,6 +29,7 @@ async function open(path: string) {
   })
   await router.push(path)
   wrapper = mount(FirewallSectionNav, { global: { plugins: [router] } })
+  await flushPromises()
 }
 
 afterEach(() => wrapper.unmount())
@@ -60,6 +78,18 @@ describe('FirewallSectionNav', () => {
           ['Statistics', '/firewall/diagnostics/statistics'],
         ],
       },
+    ])
+  })
+
+  it('shows the Migration assistant first while legacy rules are left', async () => {
+    counts.outbound = 3
+    await open('/firewall/migration/outbound')
+    expect(items(wrapper.get('.nav-group').element)[0]).toEqual([
+      'Migration assistant',
+      '/firewall/migration',
+    ])
+    expect(wrapper.findAll('[aria-current="page"]').map((item) => item.text())).toEqual([
+      'Migration assistant',
     ])
   })
 
