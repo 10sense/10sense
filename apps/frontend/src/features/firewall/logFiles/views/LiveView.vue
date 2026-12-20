@@ -247,6 +247,7 @@ const to = (row: LiveEntry) => ({
                 id="firewall-live-lookup"
                 :prepend-icon="mdiDns"
                 :active="lookup"
+                :loading="lookup && store.hosts.busy"
                 :aria-pressed="lookup ? 'true' : 'false'"
                 aria-describedby="firewall-live-lookup-help"
                 variant="text"
