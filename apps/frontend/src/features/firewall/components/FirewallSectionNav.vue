@@ -31,7 +31,7 @@ const groups = computed<NavGroupDef[]>(() => [
       { label: t('firewall.nav.categories'), icon: mdiTagMultiple, to: firewallPaths.categories },
       { label: t('firewall.nav.groups'), icon: mdiSitemap, to: firewallPaths.groups },
       { label: t('firewall.nav.nat'), icon: mdiSwapHorizontal, to: firewallPaths.nat },
-      { label: t('firewall.nav.rules'), icon: mdiCheck },
+      { label: t('firewall.nav.rules'), icon: mdiCheck, to: firewallPaths.rules },
       { label: t('firewall.nav.shaper'), icon: mdiFilter },
       { label: t('firewall.nav.settings'), icon: mdiCog, to: firewallPaths.settings },
       { label: t('firewall.nav.log_files'), icon: mdiEye },

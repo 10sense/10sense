@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends object">
-import { computed, mergeProps } from 'vue'
+import { computed, mergeProps, ref, watch } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useDefaults } from 'vuetify'
 import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/components'
@@ -15,7 +15,7 @@ import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
  * firewall pages and sorts it (`v-data-table-server`): `items` is one page,
  * and `update:options` asks for the next. Without, `items` is the whole list;
  * `virtual` shows it all, unpaged (`v-data-table-virtual`), for short lists.
- * `groupBy` groups the rows, all open at first, each under its head: the row
+ * `groupBy` groups the rows, open at first but for `groupClosed`'s, each under its head: the row
  * `groupHead` picks, drawn with the cells of any other row as the group's
  * header row, with the toggle that opens and closes it. The other rows' names
  * are indented under it. A group with no rows but its head shows `group-empty`.
@@ -64,6 +64,8 @@ const props = defineProps<{
   groupHead?: (row: T) => boolean
   /** Names a group's toggle for screen readers: by default, after the head's row header. */
   groupLabel?: (head: T | undefined, value: unknown) => string
+  /** The groups that start closed, by value (e.g. the firewall's own rules). */
+  groupClosed?: (value: unknown) => boolean
 }>()
 /** The chosen rows' keys (`itemValue`), while `selecting`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
@@ -134,8 +136,32 @@ const paging = computed(() =>
         pageText: props.openTotal ? '$vuetify.dataFooter.pageTextOpen' : undefined,
       }
 )
+/**
+ * The open groups, by value (Vuetify's `opened`, its ids our `groupKey`): a
+ * group that appears opens, unless `groupClosed`; one that goes is forgotten,
+ * so it is as new when it comes back. Vuetify's `openAll` would open them all.
+ */
+const opened = ref<string[]>([])
+const groupValues = computed(() =>
+  props.groupBy ? [...new Set(props.items.map((row) => String(row[props.groupBy as keyof T])))] : []
+)
+watch(
+  groupValues,
+  (now, before = []) => {
+    const added = now.filter((value) => !before.includes(value) && !props.groupClosed?.(value))
+    opened.value = [...opened.value.filter((value) => now.includes(value)), ...added]
+  },
+  { immediate: true }
+)
 const grouping = computed(() =>
-  props.groupBy ? { groupBy: [{ key: props.groupBy, order: 'asc' as const }], openAll: true } : {}
+  props.groupBy
+    ? {
+        groupBy: [{ key: props.groupBy, order: 'asc' as const }],
+        groupKey: ({ value }: { value: unknown }) => String(value),
+        opened: opened.value,
+        'onUpdate:opened': (ids: string[]) => (opened.value = ids),
+      }
+    : {}
 )
 
 const isHead = (row: T) => props.groupBy !== undefined && props.groupHead?.(row) === true

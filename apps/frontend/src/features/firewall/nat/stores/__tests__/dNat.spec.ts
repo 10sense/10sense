@@ -30,11 +30,11 @@ describe('destination NAT store', () => {
     })
     const { list } = useDNatStore()
     await list.load()
-    expect(api.postSearch).toHaveBeenCalledWith('/firewall/d_nat/search_rule')
+    expect(api.postSearch).toHaveBeenCalledWith('/firewall/d_nat/search_rule', undefined)
     expect(list.rows).toMatchObject([
       { id: 'a-1', enabled: true, description: 'Web' },
       { id: 'a-2', enabled: false, description: '' },
-      { id: 'automatic_pf_1', enabled: true, automatic: true, priority: 100000 },
+      { id: 'automatic_pf_1', enabled: true, automatic: true, rank: 1 },
     ])
   })
 

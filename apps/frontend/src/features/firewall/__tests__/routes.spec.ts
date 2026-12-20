@@ -33,6 +33,12 @@ const answers: Record<string, unknown> = {
   '/firewall/one_to_one/list_network_select_options': {},
   '/firewall/npt/list_categories': { rows: [] },
   '/firewall/npt/list_network_select_options': {},
+  '/firewall/filter/list_categories': { rows: [] },
+  '/firewall/filter/list_network_select_options': {},
+  '/firewall/filter/list_port_select_options': {},
+  '/firewall/filter/get_interface_list': {
+    interfaces: { label: 'Interfaces', items: [{ value: 'lan', label: 'LAN', type: 'interface' }] },
+  },
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -150,6 +156,11 @@ describe('firewall routes', () => {
       '/firewall/aliases',
       '/firewall/nat',
       '/firewall/settings',
+      // The rules of a view, and their drawers (see "Rules").
+      '/firewall/rules',
+      '/firewall/rules/:view',
+      '/firewall/rules/:view/create',
+      '/firewall/rules/:view/edit/:id',
       ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
       ...Object.keys(creates).map((list) => `${list}/create`),
@@ -163,6 +174,7 @@ describe('firewall routes', () => {
     ['/firewall/aliases', '/firewall/aliases/list'],
     ['/firewall/nat', '/firewall/nat/source-nat'],
     ['/firewall/settings', '/firewall/settings/schedules'],
+    ['/firewall/rules', '/firewall/rules/all-rules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)
@@ -208,5 +220,28 @@ describe('firewall routes', () => {
     await open(`${list}/edit/0b7b1c2e-1111-4222-8333-944455556666`)
     expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
     expect(router.resolve(`${list}/edit/x`).meta.titleKey).toBe(router.resolve(list).meta.titleKey)
+  })
+})
+
+describe('firewall routes: Rules', () => {
+  it('shows the rules of the view in the URL, without tabs', async () => {
+    await open('/firewall/rules/lan')
+    const main = wrapper.get('main')
+    expect(main.get('h1').text()).toBe('Rules')
+    expect(main.find('nav a').exists()).toBe(false)
+    expect(main.text()).toContain('No rules yet.')
+    const key = router.resolve('/firewall/rules/lan').meta.titleKey
+    expect(key && i18next.t(key)).toBe('Rules · Firewall')
+  })
+
+  it.each([
+    ['/firewall/rules/lan/create', 'New rule'],
+    ['/firewall/rules/lan/edit/0b7b1c2e-1111-4222-8333-944455556666', 'Rule'],
+  ])('%s opens the drawer "%s"', async (path, title) => {
+    await open(path)
+    expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
+    expect(router.resolve(path).meta.titleKey).toBe(
+      router.resolve('/firewall/rules/lan').meta.titleKey
+    )
   })
 })

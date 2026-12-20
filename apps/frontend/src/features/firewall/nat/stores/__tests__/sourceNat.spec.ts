@@ -57,7 +57,7 @@ describe('source NAT store', () => {
     })
     expect(store.listedMode).toBe('hybrid')
     expect(store.apply.pending).toBe(true)
-    expect(api.postSearch).toHaveBeenCalledWith('/firewall/source_nat/search_rule')
+    expect(api.postSearch).toHaveBeenCalledWith('/firewall/source_nat/search_rule', undefined)
   })
 
   it('lists the generated rules as automatic', async () => {
@@ -78,7 +78,7 @@ describe('source NAT store', () => {
     })
     const { list } = useSourceNatStore()
     await list.load()
-    expect(list.rows).toMatchObject([{ id: 'automatic_wan', automatic: true, priority: 500000 }])
+    expect(list.rows).toMatchObject([{ id: 'automatic_wan', automatic: true, rank: 5 }])
   })
 
   it('offers the port aliases and well-known ports, with any first', async () => {

@@ -73,6 +73,12 @@ const groupTitles = (wrapper: Wrapper) =>
   wrapper.findAll('tr.group-head th[scope="row"]').map((th) => th.text())
 const ruleRows = (wrapper: Wrapper) =>
   wrapper.findAll('tbody tr').filter((tr) => tr.find('[role="rowheader"]').exists())
+/** Opens the groups that start closed (the generated and defunct rules'), after checking they do. */
+async function openClosed(wrapper: Wrapper, count: number) {
+  const closed = wrapper.findAll('tr.group-head button[aria-expanded="false"]')
+  expect(closed).toHaveLength(count)
+  for (const button of closed) await button.trigger('click')
+}
 const button = (wrapper: Wrapper, text: string) =>
   wrapper.findAll('button').find((b) => b.text().startsWith(text))!
 
@@ -80,7 +86,8 @@ describe('OneToOneView', () => {
   it("lists the rules in upstream's columns, under their buckets", async () => {
     const { wrapper } = await mountView()
     expect(wrapper.get('caption').text()).toBe('One-to-one NAT rules')
-    expect(groupTitles(wrapper)).toEqual(['Rules', 'Rules on missing interfaces'])
+    expect(groupTitles(wrapper)).toEqual(['Interface rules', 'Rules on missing interfaces'])
+    await openClosed(wrapper, 1)
     const cells = ruleRows(wrapper).map((tr) =>
       [...tr.element.querySelectorAll('td, th')].slice(4).map((c) => c.textContent!.trim())
     )
@@ -110,7 +117,11 @@ describe('OneToOneView', () => {
   it('groups runs of rules by category when asked', async () => {
     const { wrapper } = await mountView()
     await wrapper.get('#firewall-one-to-one-group-by-category').setValue(true)
-    expect(groupTitles(wrapper)).toEqual(['Rules: Servers', 'Rules', 'Rules on missing interfaces'])
+    expect(groupTitles(wrapper)).toEqual([
+      'Interface rules: Servers',
+      'Interface rules',
+      'Rules on missing interfaces',
+    ])
     expect(localStorage.getItem('10sense.firewall.firewall-one-to-one.group-by-category')).toBe(
       'true'
     )

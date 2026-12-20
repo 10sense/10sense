@@ -1,23 +1,28 @@
 import type { RuleCategory } from './ruleListSlices'
 
 /**
- * The buckets of a rule list (`prio_group`), in the order the firewall
- * evaluates them, as upstream's `ruleTypeMap` (nat_rule.volt): generated rules
- * before and after the configured ones, and the rules whose interface is gone,
- * which the firewall skips.
+ * The buckets of a rule list by rank, the first digit of a rule's `sort_order`
+ * (its `prio_group`), in the order the firewall evaluates them, as upstream's
+ * `ruleTypeMap` (filter_rule.volt, nat_rule.volt): generated rules before and
+ * after the configured ones (floating, then group, then interface rules), and
+ * the rules whose interface is gone, which the firewall skips.
  */
-export const rulePriorities = {
-  100000: 'automatic',
-  400000: 'interface',
-  500000: 'automatic',
-  600000: 'defunct',
+export const ruleBuckets = {
+  0: 'automatic',
+  1: 'automatic',
+  2: 'floating',
+  3: 'group',
+  4: 'interface',
+  5: 'automatic',
+  6: 'defunct',
 } as const
-export type RuleBucket = (typeof rulePriorities)[keyof typeof rulePriorities]
+export type RuleBucket = (typeof ruleBuckets)[keyof typeof ruleBuckets]
 
 /** What a group of a rule list needs to know about a rule. */
 export interface GroupedRule {
   automatic: boolean
-  priority: number
+  /** The first digit of its `sort_order` (`ruleBuckets`). */
+  rank: number
   categories: RuleCategory[]
 }
 
@@ -27,9 +32,9 @@ export interface RuleGroup {
   categories: RuleCategory[]
 }
 
-/** A rule's bucket; one the firewall does not name is with the configured rules. */
-export const bucketOf = (priority: number): RuleBucket =>
-  rulePriorities[priority as keyof typeof rulePriorities] ?? 'interface'
+/** A rule's bucket by its rank; one the firewall does not name is with the interface rules. */
+export const bucketOf = (rank: number): RuleBucket =>
+  ruleBuckets[rank as keyof typeof ruleBuckets] ?? 'interface'
 
 /**
  * Groups the rules in their order: by bucket, and, `byCategory`, by each run
@@ -49,14 +54,14 @@ export function groupRules<Rule extends GroupedRule>(
   let run = 0
   let last = ''
   for (const rule of rules) {
-    const bucket = bucketOf(rule.priority)
+    const bucket = bucketOf(rule.rank)
     const names = byCategory && !rule.automatic ? rule.categories.map((c) => c.name).join(',') : ''
-    const label = `${rule.priority}|${names}`
+    const label = `${rule.rank}|${names}`
     if (label !== last) run++
     last = label
     // Zero-padded, so that the keys sort as the rules come; a run between two
     // others keeps its place.
-    const key = `${String(rule.priority).padStart(7, '0')}:${String(run).padStart(6, '0')}`
+    const key = `${rule.rank}:${String(run).padStart(6, '0')}`
     keyOf.set(rule, key)
     if (!groups.has(key)) groups.set(key, { bucket, categories: names ? rule.categories : [] })
   }

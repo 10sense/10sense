@@ -85,6 +85,12 @@ async function mountView() {
 type Wrapper = Awaited<ReturnType<typeof mountView>>
 const ruleRows = (wrapper: Wrapper) =>
   wrapper.findAll('tbody tr').filter((tr) => tr.find('[role="rowheader"]').exists())
+/** Opens the groups that start closed (the generated and defunct rules'), after checking they do. */
+async function openClosed(wrapper: Wrapper, count: number) {
+  const closed = wrapper.findAll('tr.group-head button[aria-expanded="false"]')
+  expect(closed).toHaveLength(count)
+  for (const button of closed) await button.trigger('click')
+}
 
 describe('DNatView', () => {
   it("lists the anti-lockout rules first, then the port forwards, in upstream's columns", async () => {
@@ -92,8 +98,9 @@ describe('DNatView', () => {
     expect(wrapper.get('caption').text()).toBe('Destination NAT rules')
     expect(wrapper.findAll('tr.group-head th[scope="row"]').map((th) => th.text())).toEqual([
       'Automatic rules',
-      'Rules',
+      'Interface rules',
     ])
+    await openClosed(wrapper, 1)
     const cells = ruleRows(wrapper).map((tr) =>
       [...tr.element.querySelectorAll('td, th')].slice(4).map((c) => c.textContent!.trim())
     )

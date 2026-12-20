@@ -36,7 +36,7 @@ describe('one-to-one store', () => {
     })
     const { list } = useOneToOneStore()
     await list.load()
-    expect(api.postSearch).toHaveBeenCalledWith('/firewall/one_to_one/search_rule')
+    expect(api.postSearch).toHaveBeenCalledWith('/firewall/one_to_one/search_rule', undefined)
     expect(list.rows).toMatchObject([
       {
         id: uuid,
@@ -44,12 +44,12 @@ describe('one-to-one store', () => {
         enabled: true,
         log: false,
         sequence: 10,
-        priority: 400000,
+        rank: 4,
         description: 'Web',
         categories: [{ id: 'c1', name: 'Servers', color: 'ff0000' }],
         fields: { interface: 'wan', '%interface': 'WAN' },
       },
-      { id: 'auto1', automatic: true, priority: 100000, categories: [] },
+      { id: 'auto1', automatic: true, rank: 1, categories: [] },
     ])
   })
 
