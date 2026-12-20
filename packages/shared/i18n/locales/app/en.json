@@ -1634,14 +1634,14 @@
     "halt": {
       "button": "Shut down",
       "confirm": "Are you sure you want to power off the system?",
-      "error": "Could not shut down the firewall.",
+      "error": "Could not shut down.",
       "progress": "The firewall is shutting down.",
       "title": "Shut down the firewall"
     },
     "reboot": {
       "button": "Restart",
       "confirm": "Are you sure you want to reboot the system?",
-      "error": "Could not restart the firewall.",
+      "error": "Could not restart.",
       "progress": "The firewall is rebooting.",
       "title": "Reboot the firewall"
     }
