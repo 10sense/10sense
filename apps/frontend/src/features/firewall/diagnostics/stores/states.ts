@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { postJson, toSearchParams } from '@/lib/api'
 import { actionSlice, pagedSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -14,7 +14,8 @@ import { toEndpoint, type Endpoint } from '../connection'
 //   prints it; the rule is a filter of its own.
 // - Dropping a state ends its connection; the client can open a new one.
 // - "Kill states" drops every state the search and the rule match, on all
-//   pages; without either it drops nothing.
+//   pages; without either it drops nothing. Ours kills by the search and the
+//   rule of the page shown, not by a search still being typed.
 // - The resets empty pf's tables at once; nothing is applied later.
 
 export interface PfState {
@@ -65,16 +66,29 @@ export const useStatesStore = defineStore('firewall/diagnostics/states', () => {
   /** The rule's label that each state shown was made by; the view takes it from the URL. */
   const rule = ref('')
 
+  /**
+   * The search and the rule of the page shown: what a kill drops. The search
+   * is ahead of it while typed (the view asks for its page once typing stops).
+   */
+  const shown = ref({ search: '', rule: '' })
+  /** Whether the page shown is searched, or by a rule: only then is there a kill. */
+  const filtered = computed(() => shown.value.search !== '' || shown.value.rule !== '')
+  /** The fetches so far: the newest one's answer is the page shown, as `pagedSlice`'s. */
+  let fetches = 0
+
   /** The page of the states that the table asks for (`DataTable`'s `update:options`). */
   const states = pagedSlice<PfState>({
     loadFailed: msg('firewall.diagnostics.states.errors.load'),
     async fetch(query) {
+      const call = ++fetches
+      const filters = { search: search.value.trim(), rule: rule.value }
       const { rows, total } = StatesSchema.parse(
         await postJson('/diagnostics/firewall/query_states', {
           ...toSearchParams({ ...query, search: search.value }),
-          ...(rule.value ? { ruleid: rule.value } : {}),
+          ...(filters.rule ? { ruleid: filters.rule } : {}),
         })
       )
+      if (call === fetches) shown.value = filters
       return { total, rows: rows.map(toState) }
     },
   })
@@ -108,7 +122,7 @@ export const useStatesStore = defineStore('firewall/diagnostics/states', () => {
 
   /** How many states the last kill dropped, for its notification. */
   let killed = 0
-  /** Drops every state the search and the rule match. */
+  /** Drops every state the search and the rule of the page shown match. */
   const kill = actionSlice<[]>({
     failed: msg('firewall.diagnostics.states.errors.kill'),
     done: () => msg('firewall.diagnostics.states.notify.dropped', { count: killed }),
@@ -116,8 +130,8 @@ export const useStatesStore = defineStore('firewall/diagnostics/states', () => {
       try {
         const answer = KillStatesSchema.parse(
           await postJson('/diagnostics/firewall/kill_states', {
-            filter: search.value.trim(),
-            ...(rule.value ? { ruleid: rule.value } : {}),
+            filter: shown.value.search,
+            ...(shown.value.rule ? { ruleid: shown.value.rule } : {}),
           })
         )
         if (answer.result !== 'ok') return []
@@ -139,5 +153,5 @@ export const useStatesStore = defineStore('firewall/diagnostics/states', () => {
     run: async () => void (await postJson('/diagnostics/firewall/flush_sources', {})),
   })
 
-  return { search, rule, states, removal, removeMany, kill, flushStates, flushSources }
+  return { search, rule, filtered, states, removal, removeMany, kill, flushStates, flushSources }
 })

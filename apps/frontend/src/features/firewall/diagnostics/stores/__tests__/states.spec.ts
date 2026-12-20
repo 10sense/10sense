@@ -118,6 +118,8 @@ describe('states store', () => {
     const store = useStatesStore()
     store.search = ' 10.0.0.1 '
     store.rule = 'abc'
+    await store.states.load({ page: 1, itemsPerPage: 25, sortBy: [] })
+    expect(store.filtered).toBe(true)
     const notified = vi.fn()
     bus.on('notify', notified)
     expect(await store.kill.run()).toBe(true)
@@ -127,6 +129,18 @@ describe('states store', () => {
       ruleid: 'abc',
     })
     expect(rendered(notified.mock.calls[0]![0].message)).toBe('Dropped 4 states.')
+  })
+
+  it('kills by the search of the page shown, not one still being typed', async () => {
+    const store = useStatesStore()
+    expect(store.filtered).toBe(false)
+    store.search = '10.0.0.5'
+    await store.states.load({ page: 1, itemsPerPage: 25, sortBy: [] })
+    store.search = '10.0'
+    await store.kill.run()
+    expect(api.postJson).toHaveBeenCalledWith('/diagnostics/firewall/kill_states', {
+      filter: '10.0.0.5',
+    })
   })
 
   it('fails a kill the firewall refuses', async () => {

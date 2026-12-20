@@ -27,7 +27,7 @@ import { useStatesStore, type PfState } from '../stores/states'
  */
 const store = useStatesStore()
 const { t } = useTranslation()
-const { rule, page, filtered, empty } = usePagedFilters(store, store.states)
+const { rule, page, empty } = usePagedFilters(store, store.states)
 
 const columns = computed((): DataColumn<PfState>[] => [
   // The firewall's fields: the keys a sort sends.
@@ -88,7 +88,7 @@ async function dropSelected() {
     <TableContainer :empty="empty">
       <template #empty>{{ $t('firewall.diagnostics.states.empty') }}</template>
       <template
-        v-if="filtered"
+        v-if="store.filtered"
         #actions
       >
         <ConfirmingButton
