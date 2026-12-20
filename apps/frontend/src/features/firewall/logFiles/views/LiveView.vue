@@ -17,6 +17,7 @@ import { editPath, firewallPaths } from '../../paths'
 import LiveFilters from '../components/LiveFilters.vue'
 import {
   actionColor,
+  actionRowColor,
   entryFields,
   filterText,
   hostPort,
@@ -147,6 +148,12 @@ const columns = computed((): DataColumn<LiveEntry>[] => [
 ])
 const table = useColumns(columns)
 
+/** Each row tinted by its action, as upstream's: passed, translated (NAT), blocked. */
+const rowClass = (row: LiveEntry) => {
+  const color = actionRowColor(row.fields.action)
+  return color ? `row-${color}` : ''
+}
+
 const empty = computed(() => (store.loaded ? store.entries.length === 0 : null))
 const to = (row: LiveEntry) => ({
   path: editPath(firewallPaths.logFilesLive, row.id),
@@ -262,6 +269,7 @@ const to = (row: LiveEntry) => ({
         item-value="id"
         :caption="$t('firewall.log_files.live.caption')"
         :to="to"
+        :row-class="rowClass"
       >
         <template #item.time="{ value, to: link }">
           <RowLink :to="link">{{ value }}</RowLink>

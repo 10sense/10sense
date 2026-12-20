@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { FirewallLogEntrySchema } from '@shared/zod/firewall/log.dto'
 import {
   actionColor,
+  actionRowColor,
   entryFields,
   filterText,
   hostPort,
@@ -95,6 +96,15 @@ describe('actionColor', () => {
       'success',
       'info',
       'error',
+      undefined,
+    ])
+  })
+
+  it('tints the rows the same way, a blocked one in the row tint for danger', () => {
+    expect(['pass', 'binat', 'block', 'other'].map(actionRowColor)).toEqual([
+      'success',
+      'info',
+      'danger',
       undefined,
     ])
   })

@@ -1,3 +1,4 @@
+import type { RowColor } from '@/features/app/components/table/status'
 import type { FirewallLogEntry } from '@shared/zod/firewall/log.dto'
 
 /** A filter log entry as the Live View shows it. */
@@ -48,6 +49,12 @@ export function actionColor(action: string | undefined) {
   if (action === 'pass') return 'success'
   if (action === 'block') return 'error'
   return action === 'nat' || action === 'rdr' || action === 'binat' ? 'info' : undefined
+}
+
+/** An entry's row tint, by its action as upstream colours its rows; none for others. */
+export function actionRowColor(action: string | undefined): RowColor | undefined {
+  const color = actionColor(action)
+  return color === 'error' ? 'danger' : color
 }
 
 /** What a filter can look at, as upstream's Live View offers it. */

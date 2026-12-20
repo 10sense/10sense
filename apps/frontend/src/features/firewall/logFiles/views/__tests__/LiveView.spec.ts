@@ -79,6 +79,8 @@ describe('LiveView', () => {
       'Default deny',
     ])
     expect(first!.find('[aria-label="In"]').exists()).toBe(true)
+    // Tinted by action, as upstream's rows: the block red, the passes green.
+    expect(first!.classes()).toContain('row-danger')
     expect(labels(wrapper)).toEqual(['Default deny', 'Allow LAN', expect.stringMatching(/let out/)])
   })
 
