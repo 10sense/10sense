@@ -3,7 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
+import { bus } from '@/lib/bus'
 import { postJson, postSearch } from '@/lib/api'
+import { rendered } from '@/tests/messages'
 import type { LiveFilter } from '../../liveFilter'
 import LiveTemplates from '../LiveTemplates.vue'
 
@@ -110,7 +112,13 @@ describe('LiveTemplates', () => {
       rows: [{ uuid: 't1', name: 'Old', filters: 'action=block,src or dst~10', or: '0' }],
     })
     const wrapper = await mountTemplates()
+    const notified = vi.fn()
+    bus.on('notify', notified)
     await choose(wrapper, 't1')
+    bus.off('notify', notified)
+    expect(rendered(notified.mock.calls[0]?.[0].message)).toBe(
+      '1 filter of this template is not one this view can show, and was left out.'
+    )
     await wrapper.setProps({
       filters: [...blocked, { field: 'dstport', operator: '=', value: '443' }],
     })

@@ -1023,8 +1023,7 @@
           "save_as": "Save as template",
           "template": "Template",
           "title": "Filter templates",
-          "unread_one": "{count} filter of this template is not one this view can show, and was left out.",
-          "unread_other": "{count} filters of this template are not ones this view can show, and were left out.",
+          "unread": "{count, plural, one {# filter of this template is not one this view can show, and was left out.} other {# filters of this template are not ones this view can show, and were left out.}}",
           "update": "Update the chosen template with these filters"
         },
         "value": "Value"
