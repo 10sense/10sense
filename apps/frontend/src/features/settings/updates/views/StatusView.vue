@@ -12,11 +12,11 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import FirmwareRebootModal from '../components/FirmwareRebootModal.vue'
+import UpToDate from '../components/UpToDate.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../stores/firmwareInfo'
-import { mdiCheckCircle } from '@mdi/js'
 import { useFirmwareJobStore } from '../stores/job'
 import { useUpdateCheck } from '../composables/useUpdateCheck'
 import { useFirmwareOptionsStore } from '../stores/firmwareOptions'
@@ -146,13 +146,12 @@ const hideJob = computed(
   () => checkWentWell.value || job.action === 'update' || job.action === 'upgrade'
 )
 
-/** Opens the drawer of what the check found, which installs it. */
-const showLabel = computed(() =>
-  result.value?.state === 'upgrade'
-    ? t('settings.updates.status.actions.upgrade_available')
-    : result.value?.state === 'updates'
-      ? t('settings.updates.status.actions.update_available')
-      : ''
+/**
+ * The check found something to install: Details opens the drawer that installs
+ * it, and another check is not offered until then.
+ */
+const hasOffer = computed(
+  () => result.value?.state === 'updates' || result.value?.state === 'upgrade'
 )
 
 /** Where the installed release is in the list, newest first; -1 when it is not. */
@@ -237,47 +236,41 @@ onMounted(() => {
               <dd class="mb-2">{{ result.licensedUntil }}</dd>
             </template>
           </InfoList>
+          <div
+            role="status"
+            :class="{ 'opacity-50': stale }"
+          >
+            <Notice
+              v-if="errorText"
+              variant="danger"
+            >
+              {{ errorText }}
+            </Notice>
+          </div>
           <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
             <v-btn
               variant="outlined"
               size="small"
               :loading="checking"
-              :disabled="job.busy"
+              :disabled="job.busy || hasOffer"
               @click="check"
             >
               {{ $t('settings.updates.status.check') }}
             </v-btn>
-            <p
-              v-if="upToDate"
-              class="mb-0"
-              :class="{ 'opacity-50': stale }"
-            >
-              <v-icon
-                :icon="mdiCheckCircle"
-                class="text-success me-2"
-                aria-hidden="true"
-              />{{ $t('settings.updates.status.up_to_date') }}
-            </p>
-          </div>
-          <div
-            role="status"
-            :class="{ 'opacity-50': stale }"
-          >
             <v-btn
-              v-if="showLabel"
+              v-if="hasOffer"
               color="primary"
               variant="flat"
               size="small"
+              :class="{ 'opacity-50': stale }"
               :to="settingsPaths.updatesStatusUpdate"
             >
-              {{ showLabel }}
+              {{ $t('common.details') }}
             </v-btn>
-            <Notice
-              v-else-if="errorText"
-              variant="danger"
-            >
-              {{ errorText }}
-            </Notice>
+            <UpToDate
+              v-if="upToDate"
+              :class="{ 'opacity-50': stale }"
+            />
           </div>
         </template>
       </SettingsCard>

@@ -145,11 +145,15 @@ describe('UpdateNotification', () => {
     expect(busy.find('.v-progress-circular').exists()).toBe(true)
   })
 
-  it('says why the last check failed, and offers another', async () => {
+  it('says why the last check failed, and offers another or the Firmware settings', async () => {
     const { menu } = await openMenu({ kind: 'error', version: '', message: text('aborted') })
     expect(menu().text()).toContain('The last check for updates failed')
     expect(menu().text()).toContain('aborted')
-    expect(actions(menu())[0]!.text()).toBe('Check for updates')
+    const [check, settings] = actions(menu())
+    expect(check!.text()).toBe('Check for updates')
+    expect(settings!.element.tagName).toBe('A')
+    expect(settings!.text()).toBe('Settings')
+    expect(settings!.attributes('href')).toBe('/settings/updates/settings')
   })
 
   it('links to Firmware, not a check, while a job runs that it did not start', async () => {

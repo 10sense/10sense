@@ -237,10 +237,10 @@ describe('Updates / Status', () => {
     const showButton = (wrapper: Wrapper, label: string) =>
       wrapper.findAll('a.v-btn').find((a) => a.text() === label)
 
-    it('shows Update available as a button alone, linked to the drawer of the update', async () => {
+    it('shows Details as a button alone, linked to the drawer of the update', async () => {
       answers['/core/firmware/status'] = updates
       const { wrapper } = await mountView()
-      const link = showButton(wrapper, 'Update available')!
+      const link = showButton(wrapper, 'Details...')!
       expect(link.attributes('href')).toBe('/settings/updates/status/update')
       // No alert around it, and not the firewall's words.
       expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
@@ -249,24 +249,22 @@ describe('Updates / Status', () => {
       expect(wrapper.text()).not.toContain('Update to')
     })
 
-    it('says Upgrade available for a major upgrade', async () => {
+    it('links a major upgrade to the drawer the same way', async () => {
       answers['/core/firmware/status'] = { ...updates, status: 'upgrade' }
       const { wrapper } = await mountView()
-      expect(showButton(wrapper, 'Upgrade available')!.attributes('href')).toBe(
+      expect(showButton(wrapper, 'Details...')!.attributes('href')).toBe(
         '/settings/updates/status/update'
       )
     })
 
-    it('puts the button below the check', async () => {
+    it('puts the button beside the check, which waits until the update is installed', async () => {
       answers['/core/firmware/status'] = updates
       const { wrapper } = await mountView()
-      const following = (a: Element, b: Element) =>
-        (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-      const version = wrapper.get('.settings-card dd').element
-      const check = checkButton(wrapper).element
-      const link = showButton(wrapper, 'Update available')!.element
-      expect(following(version, check)).toBe(true)
-      expect(following(check, link)).toBe(true)
+      const check = checkButton(wrapper)
+      const link = showButton(wrapper, 'Details...')!
+      expect(link.element.parentElement).toBe(check.element.parentElement)
+      expect(check.element.nextElementSibling).toBe(link.element)
+      expect(check.attributes('disabled')).toBeDefined()
     })
   })
 
@@ -352,16 +350,16 @@ describe('Updates / Status', () => {
       expect(faded()).toEqual([])
       job.status = 'running'
       await flushPromises()
-      // The mirror and the button.
-      expect(faded()).toHaveLength(2)
-      expect(faded()[1]).toBe('Update available')
+      // The mirror and the button (and the status region, empty here).
+      expect(faded().filter(Boolean)).toHaveLength(2)
+      expect(faded()).toContain('Details...')
     })
 
     it('shows no old result after a check that was given up and a failed read', async () => {
       const { errors } = recordToasts()
       answers['/core/firmware/status'] = updates
       const { wrapper, job } = await mountView()
-      expect(wrapper.text()).toContain('Update available')
+      expect(wrapper.text()).toContain('Details...')
       job.status = 'running'
       await flushPromises()
       vi.mocked(getJson).mockImplementation(async (path) => {
@@ -372,7 +370,7 @@ describe('Updates / Status', () => {
       job.error = [msg('settings.updates.job.errors.start')]
       await flushPromises()
       expect(errors().join(' ')).toContain('Could not read the result of the update check.')
-      expect(wrapper.text()).not.toContain('Update available')
+      expect(wrapper.text()).not.toContain('Details...')
     })
 
     it('says once that the result could not be read, and reads it again when the firewall answers', async () => {
@@ -463,7 +461,7 @@ describe('Updates / Status', () => {
       await flushPromises()
       expect(wrapper.vm.$router.currentRoute.value.path).toBe('/settings/updates/status/update')
       // The button stays.
-      expect(wrapper.findAll('a.v-btn').map((a) => a.text())).toContain('Update available')
+      expect(wrapper.findAll('a.v-btn').map((a) => a.text())).toContain('Details...')
     })
 
     it('opens nothing when a check finds no update', async () => {

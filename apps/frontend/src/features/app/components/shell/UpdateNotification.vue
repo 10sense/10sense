@@ -1,14 +1,9 @@
 <script setup lang="ts">
 import { computed, mergeProps, ref, useId, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import {
-  mdiCheckCircle,
-  mdiCloudCheckOutline,
-  mdiCloudQuestionOutline,
-  mdiNewBox,
-  mdiUpdate,
-} from '@mdi/js'
+import { mdiCloudCheckOutline, mdiCloudQuestionOutline, mdiNewBox, mdiUpdate } from '@mdi/js'
 import { settingsPaths } from '@/features/settings/paths'
+import UpToDate from '@/features/settings/updates/components/UpToDate.vue'
 import { useUpdateCheck } from '@/features/settings/updates/composables/useUpdateCheck'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
 import { useMessage } from '@/lib/useMessage'
@@ -146,16 +141,7 @@ watch(
         {{ $t('app.update_notification.title') }}
       </v-card-title>
       <v-card-text>
-        <p
-          v-if="kind === 'current'"
-          class="mb-0"
-        >
-          <v-icon
-            :icon="mdiCheckCircle"
-            class="text-success me-2"
-            aria-hidden="true"
-          />{{ $t('settings.updates.status.up_to_date') }}
-        </p>
+        <UpToDate v-if="kind === 'current'" />
         <template v-else>
           <p class="mb-3">{{ menuText }}</p>
           <p
@@ -164,53 +150,65 @@ watch(
           >
             {{ errorText }}
           </p>
-          <v-btn
-            v-if="install"
-            color="primary"
-            variant="flat"
-            size="small"
-            :to="settingsPaths.updatesStatusUpdate"
-            @click="open = false"
-          >
-            {{ $t('app.update_notification.details') }}
-          </v-btn>
-          <v-btn
-            v-else-if="kind === 'release'"
-            variant="text"
-            size="small"
-            :to="settingsPaths.updatesStatus"
-            @click="open = false"
-          >
-            {{ $t('app.update_notification.open_firmware') }}
-          </v-btn>
-          <!-- A link, not a disabled button: Firmware shows the job that runs. -->
-          <v-btn
-            v-else-if="busyElsewhere"
-            variant="outlined"
-            size="small"
-            :to="settingsPaths.updatesStatus"
-            @click="open = false"
-          >
-            <template #prepend>
-              <v-progress-circular
-                indeterminate
-                size="16"
-                width="2"
-                aria-hidden="true"
-              />
-            </template>
-            {{ busyLabel }}
-          </v-btn>
-          <v-btn
-            v-else
-            variant="outlined"
-            size="small"
-            :loading="checking"
-            :disabled="checking"
-            @click="check"
-          >
-            {{ $t('settings.updates.status.check') }}
-          </v-btn>
+          <div class="d-flex flex-wrap ga-2">
+            <v-btn
+              v-if="install"
+              color="primary"
+              variant="flat"
+              size="small"
+              :to="settingsPaths.updatesStatusUpdate"
+              @click="open = false"
+            >
+              {{ $t('common.details') }}
+            </v-btn>
+            <v-btn
+              v-else-if="kind === 'release'"
+              variant="text"
+              size="small"
+              :to="settingsPaths.updatesStatus"
+              @click="open = false"
+            >
+              {{ $t('app.update_notification.open_firmware') }}
+            </v-btn>
+            <!-- A link, not a disabled button: Firmware shows the job that runs. -->
+            <v-btn
+              v-else-if="busyElsewhere"
+              variant="outlined"
+              size="small"
+              :to="settingsPaths.updatesStatus"
+              @click="open = false"
+            >
+              <template #prepend>
+                <v-progress-circular
+                  indeterminate
+                  size="16"
+                  width="2"
+                  aria-hidden="true"
+                />
+              </template>
+              {{ busyLabel }}
+            </v-btn>
+            <v-btn
+              v-else
+              variant="outlined"
+              size="small"
+              :loading="checking"
+              :disabled="checking"
+              @click="check"
+            >
+              {{ $t('settings.updates.status.check') }}
+            </v-btn>
+            <!-- A failed check is mostly the mirror's: its settings are where to look. -->
+            <v-btn
+              v-if="kind === 'error'"
+              variant="text"
+              size="small"
+              :to="settingsPaths.updatesSettings"
+              @click="open = false"
+            >
+              {{ $t('app.update_notification.settings') }}
+            </v-btn>
+          </div>
         </template>
       </v-card-text>
     </v-card>

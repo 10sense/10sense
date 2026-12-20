@@ -7,6 +7,7 @@ import {
   type UpdateAvailability,
 } from '@/features/settings/updates/updateStatus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
+import { useFirmwareStatusStore } from '@/features/settings/updates/stores/firmwareStatus'
 
 /**
  * How often the firewall's update status is read in the background (ms). Its
@@ -41,6 +42,20 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
   // Sync: a poll in the same tick as the job's start or end already counts as after it.
   watch(jobRuns, () => latest++, { flush: 'sync' })
 
+  /**
+   * What the Updates page's store reads is taken as it lands, instead of being
+   * read again: it is the newer answer, so a background read under way is out of date.
+   */
+  const page = useFirmwareStatusStore()
+  watch(
+    () => page.status,
+    (status) => {
+      if (!status || jobRuns()) return
+      latest++
+      availability.value = updateAvailability(status)
+    }
+  )
+
   async function read(call: number) {
     try {
       // Neither waits through an outage nor starts one: the health module watches for those.
@@ -62,5 +77,8 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
     return done
   }
 
-  return { availability, poll }
+  /** The Updates page's store reads the status after each job: no read of our own is needed then. */
+  const pageTracks = () => page.tracked
+
+  return { availability, poll, pageTracks }
 })

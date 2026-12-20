@@ -22,10 +22,10 @@ export const useFirmwareStatusStore = defineStore('settings/firmwareStatus', () 
   const error = ref<Message[] | null>(null)
 
   let latest = 0
-  /** Someone has asked for the status: only then is it kept up to date. */
-  let asked = false
+  /** Someone has asked for the status: only then is it kept up to date, also after each job. */
+  const tracked = ref(false)
   async function load() {
-    asked = true
+    tracked.value = true
     const call = ++latest
     loading.value = true
     try {
@@ -58,9 +58,9 @@ export const useFirmwareStatusStore = defineStore('settings/firmwareStatus', () 
   watch(
     () => job.busy,
     (busy, was) => {
-      if (was && !busy && asked) void load()
+      if (was && !busy && tracked.value) void load()
     }
   )
 
-  return { status, loading, error, load }
+  return { status, loading, error, tracked, load }
 })

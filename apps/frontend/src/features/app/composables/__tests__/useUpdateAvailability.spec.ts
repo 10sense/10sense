@@ -138,4 +138,17 @@ describe('useUpdateAvailability', () => {
     await vi.advanceTimersByTimeAsync(0)
     expect(store.poll).toHaveBeenCalledTimes(2)
   })
+
+  it('reads nothing of its own when a job ends while the Updates page reads it then', async () => {
+    const store = useUpdateAvailabilityStore()
+    vi.spyOn(store, 'pageTracks').mockReturnValue(true)
+    const job = useFirmwareJobStore()
+    mount(Host)
+    job.$patch({ status: 'running' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.poll).toHaveBeenCalledOnce()
+    job.$patch({ status: 'done' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(store.poll).toHaveBeenCalledOnce()
+  })
 })

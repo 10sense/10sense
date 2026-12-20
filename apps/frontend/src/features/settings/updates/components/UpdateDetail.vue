@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -16,6 +16,7 @@ import ContentPlaceholder from './ContentPlaceholder.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import PackageChangeTable from './PackageChangeTable.vue'
 import ReleaseNotes from './ReleaseNotes.vue'
+import UpToDate from './UpToDate.vue'
 
 /**
  * What the last check found to install, and the button that installs it. The
@@ -36,8 +37,24 @@ const result = computed(() => update.status)
 const isUpgrade = computed(() => result.value?.state === 'upgrade')
 const hasOffer = computed(() => result.value?.state === 'updates' || isUpgrade.value)
 
+/** An update started here ended well: the drawer says so under its output, not that nothing was found. */
+const finished = computed(() => job.action === 'update' && job.status === 'done' && !job.error)
+/** The version the update started here installs, as the check named it. */
+const installing = ref('')
+/**
+ * Nothing is left to install. The firewall deletes the check result when an
+ * update starts (upstream's `firmware flush`), so the status no longer says
+ * so; the installed version does, read again when the job ends: it is the one
+ * the check offered. A status of a later check says it too.
+ */
+const upToDate = computed(
+  () =>
+    result.value?.state === 'current' ||
+    (!!installing.value && !info.loading && info.productVersion === installing.value)
+)
+
 const state = computed(() => {
-  if (hasOffer.value) return undefined
+  if (hasOffer.value || finished.value) return undefined
   // A failed first read: the page's alert says it, with its Retry.
   if (!update.status) return update.error ? undefined : 'loading'
   return 'empty'
@@ -127,6 +144,7 @@ const notesOf = computed(() =>
 
 // The drawer stays: the job's output shows under the button that started it.
 async function install() {
+  installing.value = offer.value.action === 'update' ? (result.value?.version ?? '') : ''
   await job.start(offer.value.action)
 }
 </script>
@@ -200,6 +218,10 @@ async function install() {
       :dismissed="job.action === 'check'"
       class="mt-3"
     />
+    <template v-if="finished">
+      <p class="mb-2">{{ $t('settings.updates.status.detail.finished') }}</p>
+      <UpToDate v-if="upToDate" />
+    </template>
 
     <template #footer="{ close }">
       <DrawerFooter @close="close" />

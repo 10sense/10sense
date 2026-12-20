@@ -118,4 +118,22 @@ describe('useUpdateAvailabilityStore', () => {
     expect(page.loading).toBe(false)
     expect(page.status).toBeNull()
   })
+
+  it('takes what the Updates page reads instead of reading it again, over a read under way', async () => {
+    let answerOld!: (value: unknown) => void
+    vi.mocked(getJson).mockImplementationOnce(() => new Promise((resolve) => (answerOld = resolve)))
+    const store = useUpdateAvailabilityStore()
+    const old = store.poll()
+    expect(store.pageTracks()).toBe(false)
+
+    vi.mocked(getJson).mockResolvedValue(updates)
+    const page = useFirmwareStatusStore()
+    await page.load()
+    expect(store.pageTracks()).toBe(true)
+    expect(store.availability.kind).toBe('updates')
+
+    answerOld(none)
+    await old
+    expect(store.availability.kind).toBe('updates')
+  })
 })
