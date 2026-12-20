@@ -92,7 +92,8 @@ async function dropSelected() {
         #actions
       >
         <ConfirmingButton
-          variant="outline-danger"
+          color="error"
+          variant="outlined"
           :title="$t('firewall.diagnostics.states.kill.title')"
           :message="$t('firewall.diagnostics.states.kill.message')"
           :confirm-label="$t('firewall.diagnostics.states.kill.label')"

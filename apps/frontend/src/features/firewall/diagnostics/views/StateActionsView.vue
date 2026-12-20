@@ -20,7 +20,8 @@ const { flushStates, flushSources } = useStatesStore()
         <template #notice><ActionError :action="flushStates" /></template>
         <template #actions>
           <ConfirmingButton
-            variant="outline-danger"
+            color="error"
+            variant="outlined"
             :title="$t('firewall.diagnostics.states.actions.states.title')"
             :message="$t('firewall.diagnostics.states.actions.states.confirm')"
             :confirm-label="$t('firewall.diagnostics.states.actions.reset')"
@@ -39,7 +40,8 @@ const { flushStates, flushSources } = useStatesStore()
         <template #notice><ActionError :action="flushSources" /></template>
         <template #actions>
           <ConfirmingButton
-            variant="outline-danger"
+            color="error"
+            variant="outlined"
             :title="$t('firewall.diagnostics.states.actions.sources.title')"
             :message="$t('firewall.diagnostics.states.actions.sources.confirm')"
             :confirm-label="$t('firewall.diagnostics.states.actions.reset')"
