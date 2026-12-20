@@ -353,27 +353,6 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
     }
   }
 
-  /**
-   * Starts `action` only when the firewall says that no job runs: for a job
-   * that nobody pressed for (the Status page opened from the top bar, as
-   * upstream's `#checkupdate`). A job that runs, or a firewall that does not
-   * answer, starts none and no error: what runs is followed as on any page
-   * open. Resolves to whether the firewall was asked to.
-   */
-  async function startIfIdle(action: FirewallAction): Promise<boolean> {
-    if (busy.value || posting) return false
-    let locked: boolean
-    try {
-      locked = await isLocked()
-    } catch {
-      return false
-    }
-    if (!locked) return start(action)
-    // It may have started after the page asked: follow it.
-    void attach()
-    return false
-  }
-
   async function post(path: PostPath, name: string | undefined): Promise<boolean> {
     // In this order: a job that starts in between is then in `before`, and not
     // taken for the one asked for.
@@ -647,7 +626,6 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
     busy,
     reconnecting,
     start,
-    startIfIdle,
     follow,
     dismiss,
     onFinished,

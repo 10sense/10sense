@@ -104,11 +104,11 @@ describe('useUpdateAvailabilityStore', () => {
     const fresh = store.poll()
     expect(fresh).not.toBe(old)
     await fresh
-    expect(store.availability).toEqual({ kind: 'none', version: '' })
+    expect(store.availability).toEqual({ kind: 'current', version: '' })
 
     answerOld(updates)
     await old
-    expect(store.availability).toEqual({ kind: 'none', version: '' })
+    expect(store.availability).toEqual({ kind: 'current', version: '' })
   })
 
   it('leaves the Updates page alone', async () => {

@@ -93,22 +93,33 @@ describe('updateAvailability', () => {
     expect(updateAvailability(await read(none)).kind).toBe('release')
   })
 
-  it('offers nothing otherwise', async () => {
+  it('says that the check found nothing to install', async () => {
     const latest = { product_latest: '26.7.7' }
     expect(updateAvailability(await read(withProduct(current, latest)))).toEqual({
-      kind: 'none',
+      kind: 'current',
       version: '',
     })
     expect(
       updateAvailability(await read(withProduct(current, { product_id: 'opnsense-devel' }))).kind
-    ).toBe('none')
-    // A failed check: the Status page says why.
-    expect(updateAvailability(await read({ status: 'error', status_msg: 'aborted' })).kind).toBe(
-      'none'
+    ).toBe('current')
+  })
+
+  it('says that the check failed, with the reason', async () => {
+    const latest = { product_latest: '26.7.7' }
+    const failed = await read(
+      withProduct({ ...current, status: 'error', status_msg: 'aborted' }, latest)
     )
-    expect(
-      updateAvailability(await read(withProduct({ ...current, status: 'error' }, latest))).kind
-    ).toBe('none')
-    expect(updateAvailability(null).kind).toBe('none')
+    expect(updateAvailability(failed)).toEqual({
+      kind: 'error',
+      version: '',
+      message: failed.message,
+    })
+    expect(updateAvailability(await read({ status: 'error', status_msg: 'aborted' })).kind).toBe(
+      'error'
+    )
+  })
+
+  it('offers nothing while no status is known', () => {
+    expect(updateAvailability(null)).toEqual({ kind: 'none', version: '' })
   })
 })

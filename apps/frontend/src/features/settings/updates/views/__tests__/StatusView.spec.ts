@@ -224,49 +224,6 @@ describe('Updates / Status', () => {
       expect(button.attributes('disabled')).toBeUndefined()
     })
 
-    describe('opened from the top bar', () => {
-      const checks = () =>
-        vi.mocked(postJson).mock.calls.filter(([p]) => p === '/core/firmware/check').length
-
-      it('runs one check, and drops the marker so that a reload runs none', async () => {
-        const { router, job } = await mountView('/settings/updates/status?check=1')
-        expect(checks()).toBe(1)
-        expect(job.action).toBe('check')
-        expect(router.currentRoute.value.fullPath).toBe('/settings/updates/status')
-
-        // The page opened again at its address now, as a reload does.
-        await mountView(router.currentRoute.value.fullPath)
-        expect(checks()).toBe(1)
-      })
-
-      it('runs one when the notification is followed while the page is open', async () => {
-        const { router } = await mountView()
-        expect(checks()).toBe(0)
-        await router.push('/settings/updates/status?check=1')
-        await flushPromises()
-        expect(checks()).toBe(1)
-        expect(router.currentRoute.value.query).toEqual({})
-      })
-
-      it('runs none while a job runs, and shows that job without an error', async () => {
-        answers['/core/firmware/running'] = { status: 'busy' }
-        const { job } = await mountView('/settings/updates/status?check=1')
-        expect(checks()).toBe(0)
-        expect(job.error).toBeNull()
-        expect(job.status).toBe('running')
-      })
-
-      it('runs none when the firewall cannot say whether a job runs', async () => {
-        vi.mocked(getJson).mockImplementation(async (path) => {
-          if (path === '/core/firmware/running') throw new Error('Network Error')
-          return answers[path as string] ?? nothingRuns
-        })
-        const { job } = await mountView('/settings/updates/status?check=1')
-        expect(checks()).toBe(0)
-        expect(job.error).toBeNull()
-      })
-    })
-
     it('frees the button at once when the check was refused', async () => {
       const { wrapper, job } = await mountView()
       vi.spyOn(job, 'start').mockResolvedValue(false)
