@@ -19,6 +19,8 @@ import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
  * `groupHead` picks, drawn with the cells of any other row as the group's
  * header row, with the toggle that opens and closes it. The other rows' names
  * are indented under it. A group with no rows but its head shows `group-empty`.
+ * A group without a head is headed by its title (`group-title`, by default
+ * its value) across the row.
  * Appearance comes from the `DataTable` defaults (`plugins/vuetify.ts`); this
  * holds the behaviour every list shares: row navigation, the open row,
  * choosing rows, the row header, loading and "no matches".
@@ -73,6 +75,8 @@ defineSlots<{
   [cell: `item.${string}`]: (props: CellScope) => unknown
   /** Under a group with no rows but its head, while open. */
   'group-empty'?: (props: { head: T | undefined }) => unknown
+  /** The title of a group without a head; by default its value. */
+  'group-title'?: (props: { value: unknown }) => unknown
 }>()
 
 useDefaults()
@@ -162,6 +166,9 @@ const headOf = (group: RowGroup<T>) => group.items.find(({ raw }) => isHead(raw)
 const restOf = (group: RowGroup<T>) => group.items.filter(({ raw }) => !isHead(raw))
 
 const header = (key: string | null) => props.headers.find((column) => column.key === key)
+/** Where a group without a head's title starts: after the group toggle, to the end. */
+const titleIndex = (shown: readonly { key: string | null }[]) =>
+  shown.findIndex((column) => column.key === 'data-table-group') + 1
 /** A head's cell as Vuetify would show it: the column's `value`, or the field. */
 function valueOf(row: T, column: DataColumn<T>): unknown {
   const { value } = column
@@ -284,7 +291,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
           @click="onHeadClick($event, group)"
         >
           <template
-            v-for="column in shown"
+            v-for="(column, index) in shown"
             :key="column.key ?? ''"
           >
             <td
@@ -300,6 +307,20 @@ const cellSlots = (slots: Record<string, unknown>) =>
                 @click="toggleGroup(group)"
               />
             </td>
+            <template v-else-if="!headOf(group)">
+              <th
+                v-if="index === titleIndex(shown)"
+                scope="row"
+                :colspan="shown.length - index"
+              >
+                <slot
+                  name="group-title"
+                  :value="group.value"
+                  >{{ group.value }}</slot
+                >
+              </th>
+              <td v-else-if="index < titleIndex(shown)" />
+            </template>
             <template v-else-if="header(column.key)">
               <th
                 v-if="header(column.key)!.rowHeader"

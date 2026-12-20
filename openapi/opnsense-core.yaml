@@ -12786,7 +12786,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/add_rule:
+  /firewall/d_nat/add_rule:
     post:
       tags:
       - Firewall
@@ -12794,7 +12794,7 @@ paths:
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: addRuleAction
       x-opnsense-model-path: rule
-      operationId: firewall_dnat_add_rule
+      operationId: firewall_d_nat_add_rule
       requestBody:
         content:
           application/json:
@@ -12817,14 +12817,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/apply:
+  /firewall/d_nat/apply:
     post:
       tags:
       - Firewall
       summary: apply
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: applyAction
-      operationId: firewall_dnat_apply
+      operationId: firewall_d_nat_apply
       responses:
         '200':
           description: Successful response
@@ -12836,14 +12836,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/del_rule/{uuid}:
+  /firewall/d_nat/del_rule/{uuid}:
     post:
       tags:
       - Firewall
       summary: del rule
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: delRuleAction
-      operationId: firewall_dnat_del_rule
+      operationId: firewall_d_nat_del_rule
       parameters:
       - name: uuid
         in: path
@@ -12862,26 +12862,26 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/download_rules:
+  /firewall/d_nat/download_rules:
     get:
       tags:
       - Firewall
       summary: download rules
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: downloadRulesAction
-      operationId: firewall_dnat_download_rules
+      operationId: firewall_d_nat_download_rules
       responses:
         '200':
-          description: Successful response
+          description: CSV export
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
+                type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/get:
+  /firewall/d_nat/get:
     get:
       tags:
       - Firewall
@@ -12889,7 +12889,7 @@ paths:
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: getAction
       x-opnsense-inherited-from: OPNsense\Base\ApiMutableModelControllerBase
-      operationId: firewall_dnat_get
+      operationId: firewall_d_nat_get
       responses:
         '200':
           description: Current settings
@@ -12904,7 +12904,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/get_rule:
+  /firewall/d_nat/get_rule:
     get:
       tags:
       - Firewall
@@ -12912,7 +12912,7 @@ paths:
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: getRuleAction
       x-opnsense-model-path: rule
-      operationId: firewall_dnat_get_rule_0
+      operationId: firewall_d_nat_get_rule_0
       parameters:
       - name: fetchmode
         in: query
@@ -12931,7 +12931,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/get_rule/{uuid}:
+  /firewall/d_nat/get_rule/{uuid}:
     get:
       tags:
       - Firewall
@@ -12939,7 +12939,7 @@ paths:
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: getRuleAction
       x-opnsense-model-path: rule
-      operationId: firewall_dnat_get_rule
+      operationId: firewall_d_nat_get_rule
       parameters:
       - name: uuid
         in: path
@@ -12964,14 +12964,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/list_categories:
+  /firewall/d_nat/list_categories:
     get:
       tags:
       - Firewall
       summary: list categories and usage
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: listCategoriesAction
-      operationId: firewall_dnat_list_categories
+      operationId: firewall_d_nat_list_categories
       responses:
         '200':
           description: Successful response
@@ -12983,14 +12983,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/list_network_select_options:
+  /firewall/d_nat/list_network_select_options:
     get:
       tags:
       - Firewall
       summary: list of available network options
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: listNetworkSelectOptionsAction
-      operationId: firewall_dnat_list_network_select_options
+      operationId: firewall_d_nat_list_network_select_options
       responses:
         '200':
           description: Successful response
@@ -13002,14 +13002,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/list_port_select_options:
+  /firewall/d_nat/list_port_select_options:
     get:
       tags:
       - Firewall
       summary: list of available port options
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: listPortSelectOptionsAction
-      operationId: firewall_dnat_list_port_select_options
+      operationId: firewall_d_nat_list_port_select_options
       responses:
         '200':
           description: Successful response
@@ -13021,14 +13021,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/move_rule_before/{selected_uuids}/{target_uuid}:
-    get:
+  /firewall/d_nat/move_rule_before/{selected_uuids}/{target_uuid}:
+    post:
       tags:
       - Firewall
       summary: move rule before
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: moveRuleBeforeAction
-      operationId: firewall_dnat_move_rule_before
+      operationId: firewall_d_nat_move_rule_before
       parameters:
       - name: selected_uuids
         in: path
@@ -13051,14 +13051,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/search_rule:
+  /firewall/d_nat/search_rule:
     get:
       tags:
       - Firewall
       summary: search rule
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: searchRuleAction
-      operationId: firewall_dnat_search_rule_get
+      operationId: firewall_d_nat_search_rule_get
       parameters:
       - name: current
         in: query
@@ -13093,7 +13093,7 @@ paths:
       summary: search rule
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: searchRuleAction
-      operationId: firewall_dnat_search_rule_post
+      operationId: firewall_d_nat_search_rule_post
       requestBody:
         content:
           application/json:
@@ -13131,7 +13131,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/set:
+  /firewall/d_nat/set:
     post:
       tags:
       - Firewall
@@ -13139,7 +13139,7 @@ paths:
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: setAction
       x-opnsense-inherited-from: OPNsense\Base\ApiMutableModelControllerBase
-      operationId: firewall_dnat_set
+      operationId: firewall_d_nat_set
       requestBody:
         content:
           application/json:
@@ -13160,7 +13160,7 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/set_rule/{uuid}:
+  /firewall/d_nat/set_rule/{uuid}:
     post:
       tags:
       - Firewall
@@ -13168,7 +13168,7 @@ paths:
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: setRuleAction
       x-opnsense-model-path: rule
-      operationId: firewall_dnat_set_rule
+      operationId: firewall_d_nat_set_rule
       requestBody:
         content:
           application/json:
@@ -13198,14 +13198,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/toggle_rule/{uuid}:
+  /firewall/d_nat/toggle_rule/{uuid}:
     post:
       tags:
       - Firewall
       summary: opposite toggle (disable instead of enable)
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: toggleRuleAction
-      operationId: firewall_dnat_toggle_rule_1
+      operationId: firewall_d_nat_toggle_rule_1
       parameters:
       - name: uuid
         in: path
@@ -13224,14 +13224,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/toggle_rule/{uuid}/{disabled}:
+  /firewall/d_nat/toggle_rule/{uuid}/{disabled}:
     post:
       tags:
       - Firewall
       summary: opposite toggle (disable instead of enable)
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: toggleRuleAction
-      operationId: firewall_dnat_toggle_rule
+      operationId: firewall_d_nat_toggle_rule
       parameters:
       - name: uuid
         in: path
@@ -13255,14 +13255,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/toggle_rule_log/{uuid}/{log}:
-    get:
+  /firewall/d_nat/toggle_rule_log/{uuid}/{log}:
+    post:
       tags:
       - Firewall
       summary: toggle rule log
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: toggleRuleLogAction
-      operationId: firewall_dnat_toggle_rule_log
+      operationId: firewall_d_nat_toggle_rule_log
       parameters:
       - name: uuid
         in: path
@@ -13286,14 +13286,22 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /firewall/dnat/upload_rules:
-    get:
+  /firewall/d_nat/upload_rules:
+    post:
       tags:
       - Firewall
       summary: upload rules
       x-opnsense-controller: OPNsense\Firewall\Api\DNatController
       x-opnsense-action: uploadRulesAction
-      operationId: firewall_dnat_upload_rules
+      operationId: firewall_d_nat_upload_rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload: {}
+        required: false
       responses:
         '200':
           description: Successful response
@@ -13391,11 +13399,11 @@ paths:
       operationId: firewall_filter_download_rules
       responses:
         '200':
-          description: Successful response
+          description: CSV export
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
+                type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -13579,7 +13587,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/filter/move_rule_before/{selected_uuids}/{target_uuid}:
-    get:
+    post:
       tags:
       - Firewall
       summary: move rule before
@@ -13821,7 +13829,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/filter/toggle_rule_log/{uuid}/{log}:
-    get:
+    post:
       tags:
       - Firewall
       summary: toggle rule log
@@ -13852,13 +13860,21 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/filter/upload_rules:
-    get:
+    post:
       tags:
       - Firewall
       summary: upload rules
       x-opnsense-controller: OPNsense\Firewall\Api\FilterController
       x-opnsense-action: uploadRulesAction
       operationId: firewall_filter_upload_rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload: {}
+        required: false
       responses:
         '200':
           description: Successful response
@@ -14400,11 +14416,11 @@ paths:
       operationId: firewall_npt_download_rules
       responses:
         '200':
-          description: Successful response
+          description: CSV export
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
+                type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -14550,7 +14566,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/npt/move_rule_before/{selected_uuids}/{target_uuid}:
-    get:
+    post:
       tags:
       - Firewall
       summary: move rule before
@@ -14800,7 +14816,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/npt/toggle_rule_log/{uuid}/{log}:
-    get:
+    post:
       tags:
       - Firewall
       summary: toggle rule log
@@ -14831,13 +14847,21 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/npt/upload_rules:
-    get:
+    post:
       tags:
       - Firewall
       summary: upload rules
       x-opnsense-controller: OPNsense\Firewall\Api\NptController
       x-opnsense-action: uploadRulesAction
       operationId: firewall_npt_upload_rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload: {}
+        required: false
       responses:
         '200':
           description: Successful response
@@ -14935,11 +14959,11 @@ paths:
       operationId: firewall_one_to_one_download_rules
       responses:
         '200':
-          description: Successful response
+          description: CSV export
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
+                type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -15085,7 +15109,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/one_to_one/move_rule_before/{selected_uuids}/{target_uuid}:
-    get:
+    post:
       tags:
       - Firewall
       summary: move rule before
@@ -15335,7 +15359,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/one_to_one/toggle_rule_log/{uuid}/{log}:
-    get:
+    post:
       tags:
       - Firewall
       summary: toggle rule log
@@ -15366,13 +15390,21 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/one_to_one/upload_rules:
-    get:
+    post:
       tags:
       - Firewall
       summary: upload rules
       x-opnsense-controller: OPNsense\Firewall\Api\OneToOneController
       x-opnsense-action: uploadRulesAction
       operationId: firewall_one_to_one_upload_rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload: {}
+        required: false
       responses:
         '200':
           description: Successful response
@@ -15470,11 +15502,11 @@ paths:
       operationId: firewall_source_nat_download_rules
       responses:
         '200':
-          description: Successful response
+          description: CSV export
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
+                type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -15616,7 +15648,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/source_nat/move_rule_before/{selected_uuids}/{target_uuid}:
-    get:
+    post:
       tags:
       - Firewall
       summary: move rule before
@@ -15848,7 +15880,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/source_nat/toggle_rule_log/{uuid}/{log}:
-    get:
+    post:
       tags:
       - Firewall
       summary: toggle rule log
@@ -15879,13 +15911,21 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
   /firewall/source_nat/upload_rules:
-    get:
+    post:
       tags:
       - Firewall
       summary: upload rules
       x-opnsense-controller: OPNsense\Firewall\Api\SourceNatController
       x-opnsense-action: uploadRulesAction
       operationId: firewall_source_nat_upload_rules
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payload: {}
+        required: false
       responses:
         '200':
           description: Successful response

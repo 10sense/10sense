@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useTranslation } from 'i18next-vue'
+import CheckField from '@/features/app/components/form/CheckField.vue'
+import SelectField from '@/features/app/components/form/SelectField.vue'
+import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
+import FormCard from '@/features/app/components/record/FormCard.vue'
+import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { firewallPaths } from '../../paths'
+import RuleAudit from '../../ruleList/RuleAudit.vue'
+import { ruleName } from '../../ruleList/ruleListSlices'
+import { nptModel } from '../models'
+import { useNptStore } from '../stores/npt'
+
+/** Drawer of an NPTv6 rule (dialogNptRule.xml); adds one without `id`. */
+const props = defineProps<{ id?: string }>()
+
+const { t } = useTranslation()
+const { editor, removal } = useNptStore()
+
+const form = useRecordForm({
+  schema: nptModel,
+  editor,
+  id: () => props.id,
+  closeTo: firewallPaths.natNpt,
+  idPrefix: 'firewall-npt',
+  textBase: 'firewall.nat.npt',
+})
+
+/** The rule as loaded or last saved. */
+const name = computed(() =>
+  form.saved
+    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
+    : ''
+)
+
+function remove(id: string) {
+  void form.closeAfter(() => removal.run(id, name.value))
+}
+</script>
+
+<template>
+  <RecordForm
+    :form="form"
+    :title="id ? t('firewall.nat.npt.title_one') : t('firewall.nat.npt.new')"
+  >
+    <FormCard :title="t('firewall.rule_list.sections.organization')">
+      <AdvancedSwitch
+        :id="form.id('advanced')"
+        v-model="form.advanced"
+      />
+      <CheckField v-bind="form.check('enabled')" />
+      <TextField
+        v-if="form.revealed('sequence')"
+        v-bind="form.text('sequence')"
+        inputmode="numeric"
+      />
+      <TagSelectField v-bind="form.multi('categories')" />
+      <TextField v-bind="form.text('description')" />
+    </FormCard>
+
+    <FormCard :title="t('firewall.rule_list.sections.interface')">
+      <SelectField v-bind="form.select('interface')" />
+    </FormCard>
+
+    <FormCard :title="t('firewall.rule_list.sections.mapping')">
+      <TextField v-bind="form.text('source_net')" />
+      <TextField v-bind="form.text('destination_net')" />
+      <SelectField v-bind="form.select('trackif')" />
+    </FormCard>
+
+    <FormCard :title="t('firewall.rule_list.sections.options')">
+      <CheckField v-bind="form.check('log')" />
+    </FormCard>
+
+    <RuleAudit
+      :record="form.saved"
+      :note="form.text('audit.userdata.note')"
+    />
+
+    <RecordRemoval
+      v-if="id"
+      :id="form.id('danger')"
+      :action="removal"
+      :title="t('firewall.rule_list.remove.title')"
+      :message="t('firewall.rule_list.remove.message')"
+      :label="t('firewall.rule_list.remove.label')"
+      @confirm="remove(id)"
+    />
+  </RecordForm>
+</template>

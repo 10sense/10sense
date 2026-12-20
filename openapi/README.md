@@ -30,7 +30,7 @@ Generate it from the release tag the test firewall runs (currently 26.7.11), not
 
 ## How it is derived
 
-- **Paths:** routes follow `OPNsense\Mvc\Router`: `/api/<module>/<controller>/<action>/<params...>`, in snake_case. Required action arguments become path parameters. Optional trailing arguments produce extra path variants, for example `get_item` and `get_item/{uuid}`.
+- **Paths:** routes follow `OPNsense\Mvc\Router`: `/api/<module>/<controller>/<action>/<params...>`, in snake_case. The router turns a URL segment back into a class name by capitalising the first letter of each `_`-separated part, so in a controller's segment every capital starts a part: `DNatController` is `d_nat`, not `dnat`, which would look for `DnatController` and fail on a case-sensitive filesystem. Action names need no such care, because PHP matches methods case-insensitively. Required action arguments become path parameters. Optional trailing arguments produce extra path variants, for example `get_item` and `get_item/{uuid}`.
 - **Typed operations:** calls to `searchBase`, `getBase`, `addBase`, `setBase`, `delBase` and `toggleBase`, plus the inherited `get`/`set` actions, use request and response schemas built from the model XML. Read schemas mirror `getNodes()`, where option fields are `OptionList` objects. Write schemas mirror `setNodes()`, where everything is a string.
 - **Service actions:** inherited start, stop, restart, reconfigure and status actions are typed.
 - **Custom actions:**

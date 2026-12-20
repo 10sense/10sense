@@ -9,6 +9,7 @@ import { batchKey } from '@/store/slices'
 import { ErrorCodeSchema } from '@shared/zod/multiadmin/instance.dto'
 import { errorKey } from '@/lib/multiadminErrors'
 import * as routing from '@/features/routing/models'
+import * as nat from '@/features/firewall/nat/models'
 import {
   defaultAclFields,
   forwardingFields,
@@ -62,6 +63,20 @@ describe('catalog coverage', () => {
     ]
     const keys = forms.flatMap(([base, fields]) =>
       fields.map(({ key }) => fieldKey(base, key, 'label'))
+    )
+    expect(missing(keys)).toEqual([])
+  })
+
+  it('has the label of every NAT rule field', () => {
+    const forms: [string, readonly { key: string; readonly?: boolean }[]][] = [
+      ['firewall.nat.source_nat', schemaFields(nat.sourceNatModel)],
+      ['firewall.nat.d_nat', schemaFields(nat.dnatModel)],
+      ['firewall.nat.one_to_one', schemaFields(nat.oneToOneModel)],
+      ['firewall.nat.npt', schemaFields(nat.nptModel)],
+    ]
+    // The audit's read-only fields are labelled by RuleAudit, not as fields.
+    const keys = forms.flatMap(([base, fields]) =>
+      fields.filter(({ readonly }) => !readonly).map(({ key }) => fieldKey(base, key, 'label'))
     )
     expect(missing(keys)).toEqual([])
   })

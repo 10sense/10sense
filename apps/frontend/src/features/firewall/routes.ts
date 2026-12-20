@@ -119,6 +119,32 @@ export const firewallRoutes: RouteRecordRaw[] = [
       detail: () => import('./groups/components/GroupDetail.vue'),
     }),
   ]),
+  pageRoutes(firewallPaths.nat, 'nat', firewallPaths.natSourceNat, [
+    ...tabRoutes({
+      path: firewallPaths.natSourceNat,
+      titleKey: 'firewall.nat.document_titles.source_nat',
+      view: () => import('./nat/views/SourceNatView.vue'),
+      detail: () => import('./nat/components/SourceNatDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.natDNat,
+      titleKey: 'firewall.nat.document_titles.d_nat',
+      view: () => import('./nat/views/DNatView.vue'),
+      detail: () => import('./nat/components/DNatDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.natOneToOne,
+      titleKey: 'firewall.nat.document_titles.one_to_one',
+      view: () => import('./nat/views/OneToOneView.vue'),
+      detail: () => import('./nat/components/OneToOneDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.natNpt,
+      titleKey: 'firewall.nat.document_titles.npt',
+      view: () => import('./nat/views/NptView.vue'),
+      detail: () => import('./nat/components/NptDetail.vue'),
+    }),
+  ]),
   pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
     ...tabRoutes({
       path: firewallPaths.settingsSchedules,

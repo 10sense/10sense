@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { h, ref } from 'vue'
+import { h, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import DataTable from '../DataTable.vue'
@@ -214,5 +214,68 @@ describe('DataTable, grouped', () => {
     await wrapper.findAll('tr.group-head')[1]!.get('td:last-child').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/lines/b')
+  })
+})
+
+describe('DataTable, grouped without heads', () => {
+  type Line = { id: string; group: string; name: string; port: string }
+  const lines: Line[] = [
+    { id: 'a', group: 'g1', name: 'alpha', port: '1' },
+    { id: 'b', group: 'g1', name: 'beta', port: '2' },
+    { id: 'c', group: 'g2', name: 'gamma', port: '3' },
+  ]
+  const columns: DataColumn<Line>[] = [
+    { key: 'name', title: 'Name', rowHeader: true },
+    { key: 'port', title: 'Port' },
+  ]
+
+  async function mountGrouped(
+    slots: { 'group-title'?: (props: { value: unknown }) => VNode } = {}
+  ) {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
+    })
+    await router.push('/lines')
+    const wrapper = mount(DataTable<Line>, {
+      props: {
+        headers: columns,
+        items: lines,
+        itemValue: 'id',
+        caption: 'Lines',
+        groupBy: 'group',
+        groupLabel: (_: Line | undefined, key: unknown) => `Group ${String(key)}`,
+      },
+      slots,
+      global: { plugins: [router] },
+      attachTo: document.body,
+    })
+    await flushPromises()
+    return wrapper
+  }
+
+  it('heads each group with its title across the row, after the toggle', async () => {
+    const wrapper = await mountGrouped({
+      'group-title': ({ value }: { value: unknown }) => h('i', `Title ${String(value)}`),
+    })
+    const heads = wrapper.findAll('tr.group-head')
+    expect(heads.map((tr) => tr.get('th[scope="row"]').text())).toEqual(['Title g1', 'Title g2'])
+    const title = heads[0]!.get('th[scope="row"]')
+    expect(title.attributes('colspan')).toBe(String(columns.length))
+    expect(heads[0]!.get('button').attributes('aria-label')).toBe('Group g1')
+    // Every row is its own: none is hidden as a head.
+    expect(wrapper.findAll('tbody [role="rowheader"]').map((th) => th.text())).toEqual([
+      'alpha',
+      'beta',
+      'gamma',
+    ])
+  })
+
+  it('titles a group by its value by default', async () => {
+    const wrapper = await mountGrouped()
+    expect(wrapper.findAll('tr.group-head th[scope="row"]').map((th) => th.text())).toEqual([
+      'g1',
+      'g2',
+    ])
   })
 })

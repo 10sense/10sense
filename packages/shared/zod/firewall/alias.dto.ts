@@ -39,18 +39,6 @@ export const AliasSearchSchema = z.looseObject({
 })
 export type AliasSearchRow = z.infer<typeof AliasSearchSchema>['rows'][number]
 
-/** `list_categories`: every category, with the number of aliases in it. */
-export const AliasCategoriesSchema = z.looseObject({
-  rows: z.array(
-    z.looseObject({
-      uuid: z.string(),
-      name: z.string(),
-      color: z.string().catch(''),
-      used: z.number().catch(0),
-    })
-  ),
-})
-
 /** `get_table_size`: the entries of all tables, and pf's limit. */
 export const TableSizeSchema = z.looseObject({
   size: z.number(),

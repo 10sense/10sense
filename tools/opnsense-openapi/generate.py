@@ -567,6 +567,18 @@ def snake(name):
     return s.lower()
 
 
+def controller_url(name):
+    """
+    The URL segment the Router turns back into this controller's class: it
+    capitalises the first letter of each '_'-separated part and nothing else
+    (Router.php: ucwords($element, '_')), so every capital starts a part, e.g.
+    DNat -> d_nat, not dnat (which would load DnatController, not found on a
+    case-sensitive filesystem). Actions keep `snake`: PHP matches methods
+    case-insensitively.
+    """
+    return re.sub(r'(?<!^)([A-Z])', r'_\1', name).lower()
+
+
 CALL_RE = re.compile(r'\$this->(\w+)\s*\(')
 REQ_RE = re.compile(r'\$this->request->(get|getPost|hasPost|getQuery|has|hasQuery)\s*\(')
 
@@ -626,8 +638,11 @@ class Analyzer:
             return bodies
         for cm in CALL_RE.finditer(m.code_body):
             name = cm.group(1)
-            if name in seen or name.endswith('Base') or name in ('getModel', 'save', 'validate'):
+            if name in seen or name in ('getModel', 'save', 'validate'):
                 continue
+            # The framework's helpers (searchBase, setBase, ...) are typed
+            # elsewhere; a module's own (FilterBaseController's
+            # moveRuleBeforeBase, ...) hold what its actions check.
             hm = self.method(chain, name)
             if hm is None or hm.cls.fqcn.startswith('OPNsense\\Base\\'):
                 continue
@@ -677,7 +692,7 @@ class Analyzer:
         for c in api_ctrls:
             rel = os.path.relpath(c.path, self.ctrl_root).split(os.sep)
             module_dir, ctrl = rel[1], c.name[:-len('Controller')]
-            module_url, ctrl_url = module_dir.lower(), snake(ctrl)
+            module_url, ctrl_url = module_dir.lower(), controller_url(ctrl)
             chain = self.chain(c)
             self.stats['controllers'] += 1
             tag = module_dir

@@ -37,6 +37,23 @@ export const firewallPages = {
     tabs: [],
     to: firewallPaths.groups,
   },
+  // Upstream's Firewall › NAT.
+  nat: {
+    titleKey: 'firewall.nat.title',
+    viewsKey: 'firewall.nat.views',
+    sources: [
+      { id: 'apply:source_nat', labelKey: 'firewall.nat.tabs.source_nat' },
+      { id: 'apply:d_nat', labelKey: 'firewall.nat.tabs.d_nat' },
+      { id: 'apply:one_to_one', labelKey: 'firewall.nat.tabs.one_to_one' },
+      { id: 'apply:npt', labelKey: 'firewall.nat.tabs.npt' },
+    ],
+    tabs: [
+      { labelKey: 'firewall.nat.tabs.source_nat', to: firewallPaths.natSourceNat },
+      { labelKey: 'firewall.nat.tabs.d_nat', to: firewallPaths.natDNat },
+      { labelKey: 'firewall.nat.tabs.one_to_one', to: firewallPaths.natOneToOne },
+      { labelKey: 'firewall.nat.tabs.npt', to: firewallPaths.natNpt },
+    ],
+  },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.
   settings: {
     titleKey: 'firewall.settings.title',

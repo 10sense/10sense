@@ -1,0 +1,149 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { getJson, postJson, postSearch } from '@/lib/api'
+import SourceNatView from '../SourceNatView.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+let mode = 'automatic'
+const generated = (uuid: string, fields: Record<string, unknown>) => ({
+  uuid,
+  enabled: '1',
+  interface: 'wan',
+  '%interface': '',
+  ipprotocol: 'inet',
+  '%ipprotocol': 'IPv4',
+  protocol: 'any',
+  source_net: 'lan,127.0.0.0/8',
+  is_automatic: true,
+  prio_group: '500000',
+  category_colors: [],
+  ...fields,
+})
+
+beforeEach(() => {
+  localStorage.clear()
+  mode = 'automatic'
+  vi.mocked(postSearch)
+    .mockReset()
+    .mockImplementation(async () => ({
+      rows:
+        mode === 'automatic'
+          ? [
+              generated('automatic_isakmp_wan', {
+                sequence: '1',
+                destination_port: '500',
+                staticnatport: '1',
+                description: 'Auto created rule for ISAKMP',
+              }),
+              generated('automatic_wan', { sequence: '2', description: 'Auto created rule' }),
+            ]
+          : [],
+    }))
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) => {
+      switch (path) {
+        case '/firewall/source_nat/get':
+          return {
+            filter: {
+              general: {
+                snat_mode: Object.fromEntries(
+                  ['automatic', 'hybrid', 'advanced', 'disabled'].map((key) => [
+                    key,
+                    { value: key, selected: key === mode ? 1 : 0 },
+                  ])
+                ),
+              },
+            },
+          }
+        case '/firewall/source_nat/list_network_select_options':
+          return { networks: { label: 'Networks', items: { any: 'any', lan: 'LAN network' } } }
+        case '/firewall/source_nat/list_port_select_options':
+          return { ports: { label: 'Ports', items: { '': 'any', isakmp: 'ISAKMP (500)' } } }
+        default:
+          return { rows: [] }
+      }
+    })
+  vi.mocked(postJson).mockReset()
+})
+
+async function mountView() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push('/firewall/nat/source-nat')
+  const wrapper = mount(SourceNatView, {
+    global: { plugins: [createPinia(), router] },
+    attachTo: document.body,
+  })
+  await flushPromises()
+  return wrapper
+}
+type Wrapper = Awaited<ReturnType<typeof mountView>>
+
+const ruleRows = (wrapper: Wrapper) =>
+  wrapper.findAll('tbody tr').filter((tr) => tr.find('[role="rowheader"]').exists())
+const has = (wrapper: Wrapper, text: string) =>
+  wrapper.findAll('a, button').some((el) => el.text() === text)
+
+describe('SourceNatView', () => {
+  it('lists the generated rules in automatic mode, read only, in upstream’s columns', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.get('caption').text()).toBe('Source NAT rules')
+    expect(wrapper.find('tr.group-head').text()).toContain('Automatic rules')
+    const cells = ruleRows(wrapper).map((tr) =>
+      [...tr.element.querySelectorAll('td, th')].slice(4).map((c) => c.textContent!.trim())
+    )
+    expect(cells).toEqual([
+      [
+        'wan',
+        'IPv4',
+        'any',
+        'LAN network, 127.0.0.0/8',
+        'any',
+        '',
+        '500',
+        'Interface address',
+        'any',
+        'Auto created rule for ISAKMP',
+      ],
+      [
+        'wan',
+        'IPv4',
+        'any',
+        'LAN network, 127.0.0.0/8',
+        'any',
+        '',
+        'any',
+        'Interface address',
+        'any',
+        'Auto created rule',
+      ],
+    ])
+    expect(ruleRows(wrapper)[0]!.find('a').exists()).toBe(false)
+    expect(has(wrapper, 'Add rule')).toBe(false)
+    expect(has(wrapper, 'Manage')).toBe(false)
+  })
+
+  it('offers to add and manage rules in manual mode', async () => {
+    mode = 'advanced'
+    const wrapper = await mountView()
+    expect(wrapper.text()).toContain('No source NAT rules yet.')
+    const add = wrapper.findAll('a').find((a) => a.text() === 'Add rule')
+    expect(add?.attributes('href')).toBe('/firewall/nat/source-nat/create')
+  })
+
+  it('says that source NAT is off, with no list, when disabled', async () => {
+    mode = 'disabled'
+    const wrapper = await mountView()
+    expect(wrapper.get('[role="note"]').text()).toContain('Source NAT is disabled')
+    expect(wrapper.find('table').exists()).toBe(false)
+    // The mode can still be changed.
+    expect(wrapper.find('#firewall-source-nat-mode-snat_mode').exists()).toBe(true)
+  })
+})
