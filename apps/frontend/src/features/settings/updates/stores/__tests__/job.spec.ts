@@ -132,6 +132,46 @@ describe('update and upgrade', () => {
   })
 })
 
+describe('startIfIdle', () => {
+  it('starts the job when no job runs', async () => {
+    const { job, unfollow } = followed()
+    await wait()
+    firewall.job = () => begin('CHECK FOR UPDATES')
+    expect(await job.startIfIdle('check')).toBe(true)
+    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/firmware/check', {}, undefined, {
+      retry: false,
+    })
+    finish()
+    await wait()
+    expect(job.status).toBe('done')
+    unfollow()
+  })
+
+  it('starts none while a job runs, and follows that one without an error', async () => {
+    const { job, unfollow } = followed()
+    await wait()
+    // It starts after the page asked whether one runs.
+    begin('INSTALL')
+    expect(await job.startIfIdle('check')).toBe(false)
+    await wait()
+    expect(postJson).not.toHaveBeenCalled()
+    expect(job.status).toBe('running')
+    expect(job.error).toBeNull()
+    finish()
+    await wait()
+    unfollow()
+  })
+
+  it('starts none, and says nothing, when the firewall does not answer', async () => {
+    const job = useFirmwareJobStore()
+    firewall.up = false
+    expect(await job.startIfIdle('check')).toBe(false)
+    expect(postJson).not.toHaveBeenCalled()
+    expect(job.error).toBeNull()
+    expect(job.status).toBe('idle')
+  })
+})
+
 /** A followed store with an installation that the firewall runs. */
 async function installing() {
   const { job, unfollow } = followed()

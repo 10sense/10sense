@@ -13,6 +13,7 @@ import NavRail from '../components/shell/NavRail.vue'
 import SectionDrawer from '../components/shell/SectionDrawer.vue'
 import SystemStatusBanner from '../components/shell/SystemStatusBanner.vue'
 import { useHealthcheck } from '../composables/useHealthcheck'
+import { useUpdateAvailability } from '../composables/useUpdateAvailability'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
@@ -28,8 +29,12 @@ const { unauthorized } = storeToRefs(useAppStore())
 const { downtimeExpected } = storeToRefs(useConnectionStore())
 const shell = useShellStore()
 const { t } = useTranslation()
-// One firewall: watch whether it answers, and whether it is back after a reboot.
-if (!multiMode) useHealthcheck()
+// One firewall: watch whether it answers, and whether it is back after a reboot,
+// and what its update status offers.
+if (!multiMode) {
+  useHealthcheck()
+  useUpdateAvailability()
+}
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(
   () => route.path !== instancesPath && !route.path.startsWith(`${instancesPath}/`)

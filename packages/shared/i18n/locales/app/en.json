@@ -237,6 +237,14 @@
       "password": "Password",
       "user_menu": "User menu"
     },
+    "update_notification": {
+      "release": "Release {version} is out. Check for updates now",
+      "unchecked": "Updates have not been checked for. Check for updates now",
+      "updates": "Updates are available to install",
+      "updates_version": "Updates to {version} are available to install",
+      "upgrade": "A new major release is available to install",
+      "upgrade_version": "Major release {version} is available to install"
+    },
     "validation": {
       "all_or_none": "Fill in this field and the related fields, or leave them all empty.",
       "at_least": "Enter {min, number} or more.",

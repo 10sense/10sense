@@ -32,27 +32,35 @@ const level = computed(() => {
     @update:model-value="(open: boolean) => open && store.load()"
   >
     <template #activator="{ props: activator }">
-      <v-btn
-        v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
-        variant="text"
-        size="small"
-        icon
+      <!-- Around the button, not its icon: the button's overflow would clip the dot.
+           Vuetify makes the dot a status region named "Badge" (these attributes go to it,
+           not to the wrapper); the button's own text says the level, so the dot says nothing. -->
+      <v-badge
+        :model-value="level !== null"
+        :color="level ? STATUS_LEVELS[level].color : undefined"
+        dot
+        role="presentation"
+        aria-live="off"
+        aria-label=""
       >
-        <v-badge
-          :model-value="level !== null"
-          :color="level ? STATUS_LEVELS[level].color : undefined"
-          dot
-          aria-hidden="true"
+        <v-btn
+          v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
+          variant="text"
+          size="small"
+          icon
         >
-          <v-icon :icon="mdiClipboardList" />
-        </v-badge>
-        <span class="d-sr-only">
-          <template v-if="level">{{
-            $t('app.system_status.show_level', { level: level.toLowerCase() })
-          }}</template>
-          <template v-else>{{ $t('app.system_status.show') }}</template>
-        </span>
-      </v-btn>
+          <v-icon
+            :icon="mdiClipboardList"
+            aria-hidden="true"
+          />
+          <span class="d-sr-only">
+            <template v-if="level">{{
+              $t('app.system_status.show_level', { level: level.toLowerCase() })
+            }}</template>
+            <template v-else>{{ $t('app.system_status.show') }}</template>
+          </span>
+        </v-btn>
+      </v-badge>
     </template>
 
     <v-card

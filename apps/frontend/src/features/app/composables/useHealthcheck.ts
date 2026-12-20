@@ -1,6 +1,5 @@
-import { computed, watch } from 'vue'
-import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
 import { HEALTH_INTERVAL, REBOOT_INTERVAL, useHealthStore } from '../stores/healthStore'
+import { useBackgroundPoll } from './useBackgroundPoll'
 
 /**
  * Polls the firewall's health (see useHealthStore) while the calling component
@@ -10,24 +9,13 @@ import { HEALTH_INTERVAL, REBOOT_INTERVAL, useHealthStore } from '../stores/heal
  */
 export function useHealthcheck(): void {
   const health = useHealthStore()
-  const visibility = useDocumentVisibility()
-
-  // useTimeoutPoll waits for each round to finish, so slow polls never pile up.
-  const poll = useTimeoutPoll(
+  useBackgroundPoll(
     () => health.poll(),
     () => (health.rebootPending ? REBOOT_INTERVAL : HEALTH_INTERVAL),
-    { immediate: false, immediateCallback: true }
-  )
-
-  const active = computed(() => visibility.value === 'visible' || health.rebootPending)
-  watch(
-    [active, () => health.rebootPending],
-    ([on, pending], [, wasPending]) => {
-      if (!on) return poll.pause()
+    {
+      whileHidden: () => health.rebootPending,
       // A new reboot is followed at once, not after the 30 seconds under way.
-      if (pending && !wasPending) poll.pause()
-      poll.resume()
-    },
-    { immediate: true }
+      restartWhen: () => health.rebootPending,
+    }
   )
 }
