@@ -41,10 +41,16 @@ const operator = ref<Operator>('~')
 const value = ref('')
 
 const fieldOptions = computed(() =>
-  filterFields.map((name) => ({ value: name, label: t(`firewall.log_files.live.fields.${fieldKey(name)}`) }))
+  filterFields.map((name) => ({
+    value: name,
+    label: t(`firewall.log_files.live.fields.${fieldKey(name)}`),
+  }))
 )
 const operatorOptions = computed(() =>
-  operators.map((name) => ({ value: name, label: t(`firewall.log_files.live.operators.${operatorKeys[name]}`) }))
+  operators.map((name) => ({
+    value: name,
+    label: t(`firewall.log_files.live.operators.${operatorKeys[name]}`),
+  }))
 )
 const interfaceOptions = computed(() =>
   Object.entries(props.interfaces).map(([device, name]) => ({ value: device, label: name }))
