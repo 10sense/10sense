@@ -72,9 +72,23 @@ describe('one-to-one store', () => {
     )
     expect(apply.pending).toBe(true)
 
-    api.postJson.mockResolvedValueOnce({ status: 'ok' })
+    // As the firewall answers: configd's "OK", with its newline.
+    api.postJson.mockResolvedValueOnce({ status: 'OK\n' })
     await apply.apply()
     expect(api.postJson).toHaveBeenLastCalledWith('/firewall/one_to_one/apply')
+    expect(apply.pending).toBe(false)
+    expect(apply.error).toBeNull()
+  })
+
+  it('stays pending when the firewall does not apply', async () => {
+    api.postSearch.mockResolvedValue({ rows: [] })
+    const { apply, toggle } = useOneToOneStore()
+    api.postJson.mockResolvedValueOnce({ result: 'Enabled', changed: true })
+    await toggle.run(['a'], true)
+    api.postJson.mockResolvedValueOnce({ status: 'error' })
+    await apply.apply()
+    expect(apply.pending).toBe(true)
+    expect(apply.error?.[0]).toEqual({ key: 'errors.apply_status', params: { status: 'error' } })
   })
 
   it('moves rules before another in the order they were chosen', async () => {
