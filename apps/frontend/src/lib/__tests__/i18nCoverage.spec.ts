@@ -11,6 +11,7 @@ import { errorKey } from '@/lib/multiadminErrors'
 import * as routing from '@/features/routing/models'
 import * as nat from '@/features/firewall/nat/models'
 import { filterModel } from '@/features/firewall/rules/models'
+import * as shaper from '@/features/firewall/shaper/models'
 import {
   defaultAclFields,
   forwardingFields,
@@ -68,13 +69,16 @@ describe('catalog coverage', () => {
     expect(missing(keys)).toEqual([])
   })
 
-  it('has the label of every filter and NAT rule field', () => {
+  it('has the label of every filter, NAT and shaper field', () => {
     const forms: [string, readonly { key: string; readonly?: boolean }[]][] = [
       ['firewall.nat.source_nat', schemaFields(nat.sourceNatModel)],
       ['firewall.nat.d_nat', schemaFields(nat.dnatModel)],
       ['firewall.nat.one_to_one', schemaFields(nat.oneToOneModel)],
       ['firewall.nat.npt', schemaFields(nat.nptModel)],
       ['firewall.rules', schemaFields(filterModel)],
+      ['firewall.shaper.pipes', schemaFields(shaper.pipeModel)],
+      ['firewall.shaper.queues', schemaFields(shaper.queueModel)],
+      ['firewall.shaper.rules', schemaFields(shaper.shaperRuleModel)],
     ]
     // The audit's read-only fields are labelled by RuleAudit, not as fields.
     const keys = forms.flatMap(([base, fields]) =>

@@ -80,9 +80,12 @@ const filtered = computed(() =>
   )
 )
 
-/** The rules as rows of their groups (`groupRules`). */
+/**
+ * The rules as rows of their groups (`groupRules`), grouped as the whole list
+ * is: a search or a filter leaves each group its key, and so open or closed.
+ */
 type Row = Rule & { group: string }
-const grouping = computed(() => groupRules(filtered.value, byCategory.value))
+const grouping = computed(() => groupRules(list.rows, byCategory.value))
 const rows = computed<Row[]>(() =>
   filtered.value.map((rule) => ({ ...rule, group: grouping.value.keyOf.get(rule)! }))
 )
@@ -195,7 +198,11 @@ function reload() {
           :label="$t('firewall.rule_list.group_by_category')"
         />
         <slot name="toggles" />
-        <template #tools>
+        <!-- Upstream's CSV is the configured rules: none to add or show when readonly. -->
+        <template
+          v-if="!readonly"
+          #tools
+        >
           <ImportExport
             :importer="rules.importCsv"
             :exporter="rules.exportCsv"

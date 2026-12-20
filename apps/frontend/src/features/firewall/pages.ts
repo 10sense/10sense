@@ -61,6 +61,18 @@ export const firewallPages = {
     tabs: [],
     to: firewallPaths.rules,
   },
+  // Upstream's Firewall › Shaper: pipes, queues and rules, one apply.
+  shaper: {
+    titleKey: 'firewall.shaper.title',
+    viewsKey: 'firewall.shaper.views',
+    sources: [{ id: 'apply:shaper' }],
+    tabs: [
+      { labelKey: 'firewall.shaper.tabs.pipes', to: firewallPaths.shaperPipes },
+      { labelKey: 'firewall.shaper.tabs.queues', to: firewallPaths.shaperQueues },
+      { labelKey: 'firewall.shaper.tabs.rules', to: firewallPaths.shaperRules },
+      { labelKey: 'firewall.shaper.tabs.status', to: firewallPaths.shaperStatus },
+    ],
+  },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.
   settings: {
     titleKey: 'firewall.settings.title',

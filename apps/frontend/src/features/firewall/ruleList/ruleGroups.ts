@@ -43,7 +43,11 @@ export const bucketOf = (rank: number): RuleBucket =>
  * Generated rules and rules without a category are not grouped by category.
  *
  * Returns each rule's group key, which sorts in the rules' order (a
- * `DataTable` sorts its groups by key), and the groups by key.
+ * `DataTable` sorts its groups by key), and the groups by key. A key is its
+ * rank and where its first rule is, so it stays its group's: group the whole
+ * list and show only some of its rules (a search, a filter), and a group
+ * keeps its key, and whether it is open (`DataTable` remembers that by key).
+ * A bucket's first run has the same key by category or not.
  */
 export function groupRules<Rule extends GroupedRule>(
   rules: readonly Rule[],
@@ -51,17 +55,15 @@ export function groupRules<Rule extends GroupedRule>(
 ): { keyOf: Map<Rule, string>; groups: Map<string, RuleGroup> } {
   const keyOf = new Map<Rule, string>()
   const groups = new Map<string, RuleGroup>()
-  let run = 0
+  let key = ''
   let last = ''
-  for (const rule of rules) {
+  for (const [index, rule] of rules.entries()) {
     const bucket = bucketOf(rule.rank)
     const names = byCategory && !rule.automatic ? rule.categories.map((c) => c.name).join(',') : ''
     const label = `${rule.rank}|${names}`
-    if (label !== last) run++
+    // Zero-padded, so that the keys sort as the rules come.
+    if (label !== last) key = `${rule.rank}:${String(index).padStart(6, '0')}`
     last = label
-    // Zero-padded, so that the keys sort as the rules come; a run between two
-    // others keeps its place.
-    const key = `${rule.rank}:${String(run).padStart(6, '0')}`
     keyOf.set(rule, key)
     if (!groups.has(key)) groups.set(key, { bucket, categories: names ? rule.categories : [] })
   }

@@ -1,11 +1,8 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { bus } from '@/lib/bus'
-import { downloadFailure, downloadFile } from '@/lib/download'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { CsvImportResultSchema } from '@shared/zod/common.dto'
 import { CategorySearchSchema, type CategorySearchRow } from '@shared/zod/firewall/category.dto'
 import { categoryModel } from '../models'
 
@@ -69,40 +66,19 @@ export const useCategoriesStore = defineStore('firewall/categories', () => {
     removed: (name) => msg('firewall.categories.notify.removed', { name }),
   })
 
-  /** Downloads the categories as CSV (name and colour, `;` separated). */
-  const exportCsv = actionSlice<[]>({
-    failed: msg('firewall.categories.errors.export'),
-    failure: downloadFailure,
-    async run() {
-      await downloadFile('/firewall/category/download', undefined, {
-        fallbackName: 'categories.csv',
-      })
-    },
-  })
-
   /**
-   * Adds and updates categories from CSV, as exported (keyed by name). The
-   * firewall saves the rows it accepts and names the others.
+   * The categories as CSV (name and colour, `;` separated), and back: keyed by
+   * name.
    */
-  const importCsv = actionSlice<[payload: string]>({
-    failed: msg('firewall.categories.errors.import'),
-    async run(payload) {
-      const result = CsvImportResultSchema.parse(
-        await postJson('/firewall/category/upload', { payload })
-      )
-      if (result.inserted + result.updated > 0) await list.load()
-      const rejected = result.validations.map(({ sequence, message }) =>
-        msg('firewall.categories.import.row_error', { row: Number(sequence) + 1, message })
-      )
-      if (rejected.length > 0) return rejected
-      bus.emit('notify', {
-        severity: 'success',
-        message: msg('firewall.categories.notify.imported', {
-          inserted: result.inserted,
-          updated: result.updated,
-        }),
-      })
-    },
+  const { exportCsv, importCsv } = csvSlices({
+    download: '/firewall/category/download',
+    upload: '/firewall/category/upload',
+    fallbackName: 'categories.csv',
+    exportFailed: msg('firewall.categories.errors.export'),
+    importFailed: msg('firewall.categories.errors.import'),
+    rowError: (row, message) => msg('firewall.categories.import.row_error', { row, message }),
+    imported: (counts) => msg('firewall.categories.notify.imported', counts),
+    reload: () => list.load(),
   })
 
   return { list, editor, removal, exportCsv, importCsv }

@@ -1,13 +1,18 @@
 import type { ParseKeys } from 'i18next'
 import type { ModelRules } from '@shared/api/modelRules'
 import { getJson, postJson, postSearch, type SearchParams } from '@/lib/api'
-import { bus } from '@/lib/bus'
-import { downloadFailure, downloadFile } from '@/lib/download'
 import type { ModelField } from '@/lib/modelForm'
 import type { SourceId } from '@/features/app/stores/reconfigureStore'
-import { actionSlice, applySlice, dataSlice, modelCheck, recordSlices } from '@/store/slices'
+import {
+  actionSlice,
+  applySlice,
+  csvSlices,
+  dataSlice,
+  modelCheck,
+  recordSlices,
+} from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { CsvImportResultSchema, SaveResultSchema } from '@shared/zod/common.dto'
+import { SaveResultSchema } from '@shared/zod/common.dto'
 import { CategoryUsageSchema } from '@shared/zod/firewall/category.dto'
 import type { Option } from '@shared/zod/common.dto'
 import {
@@ -367,41 +372,17 @@ export function ruleListSlices(options: RuleListOptions) {
     },
   })
 
-  /** Downloads the rules as CSV. */
-  const exportCsv = actionSlice<[]>({
-    failed: msg('firewall.rule_list.errors.export'),
-    failure: downloadFailure,
-    async run() {
-      await downloadFile(`${base}/download_rules`, undefined, { fallbackName: options.exportName })
-    },
-  })
-
-  /**
-   * Adds and updates rules from CSV, as exported (by uuid). The firewall saves
-   * the rows it accepts and names the others.
-   */
-  const importCsv = actionSlice<[payload: string]>({
-    failed: msg('firewall.rule_list.errors.import'),
-    async run(payload) {
-      const result = CsvImportResultSchema.parse(
-        await postJson(`${base}/upload_rules`, { payload })
-      )
-      if (result.inserted + result.updated > 0) {
-        await reload()
-        apply.mark()
-      }
-      const rejected = result.validations.map(({ sequence, message }) =>
-        msg('firewall.rule_list.import.row_error', { row: Number(sequence) + 1, message })
-      )
-      if (rejected.length > 0) return rejected
-      bus.emit('notify', {
-        severity: 'success',
-        message: msg('firewall.rule_list.notify.imported', {
-          inserted: result.inserted,
-          updated: result.updated,
-        }),
-      })
-    },
+  /** The rules as CSV, and back: by uuid. */
+  const { exportCsv, importCsv } = csvSlices({
+    download: `${base}/download_rules`,
+    upload: `${base}/upload_rules`,
+    fallbackName: options.exportName,
+    exportFailed: msg('firewall.rule_list.errors.export'),
+    importFailed: msg('firewall.rule_list.errors.import'),
+    rowError: (row, message) => msg('firewall.rule_list.import.row_error', { row, message }),
+    imported: (counts) => msg('firewall.rule_list.notify.imported', counts),
+    reload,
+    apply,
   })
 
   return {

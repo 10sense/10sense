@@ -153,6 +153,31 @@ export const firewallRoutes: RouteRecordRaw[] = [
       detail: () => import('./rules/components/FilterRuleDetail.vue'),
     }),
   ]),
+  pageRoutes(firewallPaths.shaper, 'shaper', firewallPaths.shaperPipes, [
+    ...tabRoutes({
+      path: firewallPaths.shaperPipes,
+      titleKey: 'firewall.shaper.document_titles.pipes',
+      view: () => import('./shaper/views/PipesView.vue'),
+      detail: () => import('./shaper/components/PipeDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.shaperQueues,
+      titleKey: 'firewall.shaper.document_titles.queues',
+      view: () => import('./shaper/views/QueuesView.vue'),
+      detail: () => import('./shaper/components/QueueDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.shaperRules,
+      titleKey: 'firewall.shaper.document_titles.rules',
+      view: () => import('./shaper/views/ShaperRulesView.vue'),
+      detail: () => import('./shaper/components/ShaperRuleDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.shaperStatus,
+      titleKey: 'firewall.shaper.document_titles.status',
+      view: () => import('./shaper/views/StatusView.vue'),
+    }),
+  ]),
   pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
     ...tabRoutes({
       path: firewallPaths.settingsSchedules,
