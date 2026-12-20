@@ -27,9 +27,9 @@ const { t } = useTranslation()
 const groups = computed<NavGroupDef[]>(() => [
   {
     items: [
-      { label: t('firewall.nav.aliases'), icon: mdiFormatListBulleted },
-      { label: t('firewall.nav.categories'), icon: mdiTagMultiple },
-      { label: t('firewall.nav.groups'), icon: mdiSitemap },
+      { label: t('firewall.nav.aliases'), icon: mdiFormatListBulleted, to: firewallPaths.aliases },
+      { label: t('firewall.nav.categories'), icon: mdiTagMultiple, to: firewallPaths.categories },
+      { label: t('firewall.nav.groups'), icon: mdiSitemap, to: firewallPaths.groups },
       { label: t('firewall.nav.nat'), icon: mdiSwapHorizontal },
       { label: t('firewall.nav.rules'), icon: mdiCheck },
       { label: t('firewall.nav.shaper'), icon: mdiFilter },
@@ -40,7 +40,11 @@ const groups = computed<NavGroupDef[]>(() => [
   {
     heading: t('firewall.nav.diagnostics'),
     items: [
-      { label: t('firewall.nav.diagnostics_aliases'), icon: mdiTableSearch },
+      {
+        label: t('firewall.nav.diagnostics_aliases'),
+        icon: mdiTableSearch,
+        to: firewallPaths.diagnosticsAliases,
+      },
       { label: t('firewall.nav.states'), icon: mdiSwapVertical },
       { label: t('firewall.nav.sessions'), icon: mdiLanConnect },
       { label: t('firewall.nav.statistics'), icon: mdiChartBox },

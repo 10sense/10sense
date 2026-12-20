@@ -1,4 +1,5 @@
 import type { ParseKeys } from 'i18next'
+import { firewallPages } from '@/features/firewall/pages'
 import { overviewPage, tabbedPages } from '@/features/interfaces/pages'
 import { routingPages } from '@/features/routing/pages'
 import { servicePages } from '@/features/services/pages'
@@ -52,6 +53,7 @@ const sectionPages: Record<string, Record<string, PageDef>> = {
   interfaces: { overview: overviewPage, ...tabbedPages },
   settings: settingsPages,
   vpn: vpnPages,
+  firewall: firewallPages,
 }
 
 /** The pages that declare sources, by key. */

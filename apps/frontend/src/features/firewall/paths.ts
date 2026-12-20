@@ -1,10 +1,19 @@
-/** URLs of the Firewall section: /firewall/<page>/<tab>[/create | /edit/<id>]. */
+/** URLs of the Firewall section: /firewall/<page>[/<tab>][/create | /edit/<id>]. */
 export const firewallPaths = {
+  aliases: '/firewall/aliases',
+  aliasesList: '/firewall/aliases/list',
+  aliasesGeoip: '/firewall/aliases/geoip',
+  aliasesActions: '/firewall/aliases/actions',
+  categories: '/firewall/categories',
+  groups: '/firewall/groups',
   settings: '/firewall/settings',
   settingsSchedules: '/firewall/settings/schedules',
   settingsNormalization: '/firewall/settings/normalization',
   settingsAdvanced: '/firewall/settings/advanced',
+  diagnosticsAliases: '/firewall/diagnostics/aliases',
 } as const
 
 /** The drawer of a new record of a list. */
 export const createPath = (list: string) => `${list}/create`
+/** The drawer of a record of a list. */
+export const editPath = (list: string, id: string) => `${list}/edit/${id}`

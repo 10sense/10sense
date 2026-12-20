@@ -1,4 +1,5 @@
 export { listSlice, type ListSlice, type ListOptions } from './list'
+export { pagedSlice, type PagedSlice, type PageQuery } from './paged'
 export { dataSlice, type DataSlice, type DataOptions } from './data'
 export { editorSlice, type EditorSlice, type EditorOptions, type FieldMessages } from './editor'
 export { actionSlice, type ActionSlice, type ActionOptions } from './action'
@@ -26,3 +27,4 @@ export {
   type ServiceControlSlice,
   type ServiceControlOptions,
 } from './serviceControl'
+export { recordSlices, type RecordOptions } from './records'

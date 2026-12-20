@@ -9,7 +9,7 @@ import {
   RuleInfoSchema,
   RuleMetadataSchema,
 } from '@shared/zod/services/ids.dto'
-import { pagedSlice, type PageQuery } from './paged'
+import { pagedSlice, type PageQuery } from '@/store/slices'
 import { useIdsServiceStore } from './service'
 
 export interface InstalledRule {

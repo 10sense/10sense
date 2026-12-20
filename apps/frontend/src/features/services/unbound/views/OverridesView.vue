@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { DataTableSortItem as SortItem } from 'vuetify'
-import CsvImportExport from '../../components/CsvImportExport.vue'
+import ImportExport from '@/features/app/components/table/ImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -157,7 +157,7 @@ const value = (row: HostOverride) =>
         >
           <SearchField v-model="search" />
           <template #tools>
-            <CsvImportExport
+            <ImportExport
               v-if="hasCsv"
               :importer="store.importCsv"
               :exporter="store.exportCsv"

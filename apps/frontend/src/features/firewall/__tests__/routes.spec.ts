@@ -2,7 +2,7 @@
  * The URLs of the Firewall section built so far, and what each shows. Later
  * stages of #70 add their pages here.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia } from 'pinia'
@@ -11,14 +11,73 @@ import { i18next } from '@shared/i18n'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { routes } from '@/router'
 
-const tabs: [path: string, label: string, documentTitle: string][] = [
-  ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
-  ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
-  ['/firewall/settings/advanced', 'Advanced', 'Advanced · Firewall settings'],
+// The lists load nothing; a record loads blank.
+const answers: Record<string, unknown> = {
+  '/firewall/alias/list_categories': { rows: [] },
+  '/firewall/alias/get_table_size': { size: 100, used: 0 },
+  '/firewall/alias/get_geo_ip': { alias: { geoip: { url: '', usages: 0, address_count: 0 } } },
+  '/firewall/alias/list_countries': {},
+  '/firewall/alias/list_user_groups': [],
+  '/firewall/alias/list_network_aliases': [],
+  '/firewall/alias_util/aliases': [],
+}
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(async (path: string) =>
+    path in answers
+      ? answers[path]
+      : {
+          category: { color: '', name: '', auto: '0' },
+          group: { ifname: '', members: {}, sequence: '0', nogroup: '0', descr: '' },
+          alias: { enabled: '1', name: '', type: {}, content: {}, description: '' },
+        }
+  ),
+  postJson: vi.fn(async () => ({ result: 'ok' })),
+  postSearch: vi.fn(async () => ({ rows: [] })),
+}))
+
+/** Pages without tabs: their path, heading, document title and (empty) list. */
+const singles: [path: string, heading: string, documentTitle: string, empty: string][] = [
+  ['/firewall/categories', 'Categories', 'Categories · Firewall', 'No categories yet.'],
+  ['/firewall/groups', 'Groups', 'Groups · Firewall', 'No interface groups yet.'],
+  [
+    '/firewall/diagnostics/aliases',
+    'Alias tables',
+    'Alias tables · Diagnostics · Firewall',
+    'There are no alias tables.',
+  ],
 ]
+
+type Tab = [path: string, label: string, documentTitle: string]
+
+/** Pages of tabs, by heading. */
+const pages: Record<string, Tab[]> = {
+  Aliases: [
+    ['/firewall/aliases/list', 'Aliases', 'Aliases · Firewall'],
+    ['/firewall/aliases/geoip', 'GeoIP settings', 'GeoIP settings · Firewall aliases'],
+    ['/firewall/aliases/actions', 'Actions', 'Actions · Firewall aliases'],
+  ],
+  Settings: [
+    ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
+    ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
+    ['/firewall/settings/advanced', 'Advanced', 'Advanced · Firewall settings'],
+  ],
+}
+const tabs = Object.entries(pages).flatMap(([heading, list]) =>
+  list.map((tab) => [...tab, heading] as const)
+)
+
+/** Lists with an edit drawer, and its title. */
+const edits = {
+  '/firewall/aliases/list': 'Alias',
+  '/firewall/categories': 'Category',
+  '/firewall/groups': 'Group',
+}
 
 /** Lists with a create drawer, and its title. */
 const creates = {
+  '/firewall/aliases/list': 'New alias',
+  '/firewall/categories': 'New category',
+  '/firewall/groups': 'New group',
   '/firewall/settings/schedules': 'New schedule',
   '/firewall/settings/normalization': 'New scrub rule',
 }
@@ -60,33 +119,48 @@ describe('firewall routes', () => {
     )
     const expected = [
       '/firewall',
+      '/firewall/aliases',
       '/firewall/settings',
+      ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
       ...Object.keys(creates).map((list) => `${list}/create`),
+      ...Object.keys(edits).map((list) => `${list}/edit/:id`),
     ]
     expect(actual.sort()).toEqual(expected.sort())
   })
 
   it.each([
-    ['/firewall', '/firewall/settings/schedules'],
+    ['/firewall', '/firewall/aliases/list'],
+    ['/firewall/aliases', '/firewall/aliases/list'],
     ['/firewall/settings', '/firewall/settings/schedules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)
   })
 
-  it.each(tabs)('%s shows the Settings page and its tabs', async (path) => {
+  it.each(tabs)('%s shows the page and its tabs', async (path, _, __, heading) => {
     await open(path)
     const main = wrapper.get('main')
     expect(wrapper.find('#section [role="list"]').exists()).toBe(true)
-    expect(main.get('h1').text()).toBe('Settings')
+    expect(main.get('h1').text()).toBe(heading)
     const links = main.findAll('nav a')
     expect(links.map((a) => [a.attributes('href'), a.text()])).toEqual(
-      tabs.map(([tab, label]) => [tab, label])
+      pages[heading]!.map(([tab, label]) => [tab, label])
     )
     const current = links.filter((a) => a.attributes('aria-current') === 'page')
     expect(current.map((a) => a.attributes('href'))).toEqual([path])
     expect(drawer()).toBeNull()
+  })
+
+  it.each(singles)('%s shows the page "%s", without tabs', async (path, heading, title, empty) => {
+    await open(path)
+    const main = wrapper.get('main')
+    expect(main.get('h1').text()).toBe(heading)
+    expect(main.find('nav a').exists()).toBe(false)
+    expect(main.text()).toContain(empty)
+    expect(drawer()).toBeNull()
+    const key = router.resolve(path).meta.titleKey
+    expect(key && i18next.t(key)).toBe(title)
   })
 
   it.each(tabs)('%s names the tab in the document title', (path, _, title) => {
@@ -98,5 +172,11 @@ describe('firewall routes', () => {
     await open(`${list}/create`)
     expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
     expect(router.resolve(`${list}/create`).meta.titleKey).toBe(router.resolve(list).meta.titleKey)
+  })
+
+  it.each(Object.entries(edits))('%s/edit/:id opens the drawer "%s"', async (list, title) => {
+    await open(`${list}/edit/0b7b1c2e-1111-4222-8333-944455556666`)
+    expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
+    expect(router.resolve(`${list}/edit/x`).meta.titleKey).toBe(router.resolve(list).meta.titleKey)
   })
 })

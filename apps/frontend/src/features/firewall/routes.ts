@@ -1,8 +1,11 @@
-import type { RouteRecordRaw } from 'vue-router'
+import type { ParseKeys } from 'i18next'
+import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { FirewallPageId } from './pages'
 import { firewallPaths } from './paths'
+
+type LazyComponent = () => Promise<RouteComponent>
 
 const section = () => import('./components/FirewallSectionNav.vue')
 
@@ -14,59 +17,137 @@ const settings = {
   advanced: () => import('./settings/views/AdvancedView.vue'),
 }
 
-const frame = (page: FirewallPageId) =>
-  framePerPage(() => import('./components/FirewallFrame.vue'), { page })
+interface TabRoutes {
+  path: string
+  /** Title of the browser tab. */
+  titleKey: ParseKeys
+  view: LazyComponent
+  /** The drawer on `<path>/create`. */
+  create?: LazyComponent
+  /** The drawer on `<path>/edit/:id`. */
+  edit?: LazyComponent
+  /** One drawer for both. */
+  detail?: LazyComponent
+}
+
+/**
+ * The records of one tab, under its page's route (`pageRoutes`): the tab
+ * itself and its drawers (detail). A tab and its drawers share the tab's
+ * component, so opening the drawer doesn't remount the list.
+ */
+function tabRoutes({
+  path,
+  titleKey,
+  view,
+  detail,
+  create = detail,
+  edit = detail,
+}: TabRoutes): RouteRecordRaw[] {
+  const meta = { titleKey }
+  const records: RouteRecordRaw[] = [{ path, component: view, meta }]
+  if (create) {
+    records.push({ path: `${path}/create`, components: { default: view, detail: create }, meta })
+  }
+  if (edit) {
+    records.push({
+      path: `${path}/edit/:id`,
+      components: { default: view, detail: edit },
+      props: { detail: true },
+      meta,
+    })
+  }
+  return records
+}
 
 /**
  * A page of tabs: its frame (`FirewallFrame`, the title and tabs) is the
- * route and stays mounted from tab to tab; the tabs are its children, each
- * naming the shell's other regions (detail = the drawer). A tab and its
- * drawers share the tab's component, so opening the drawer doesn't remount
- * the list.
+ * route and stays mounted from tab to tab; the tabs (`tabRoutes`) are its
+ * children. `first` is where the page itself goes: the page itself, on a page
+ * without tabs.
  */
 function pageRoutes(
   path: string,
   page: FirewallPageId,
-  redirect: string,
+  first: string,
   children: RouteRecordRaw[]
 ): RouteRecordRaw {
   return {
     path,
-    components: { section, default: frame(page) },
+    components: {
+      section,
+      default: framePerPage(() => import('./components/FirewallFrame.vue'), { page }),
+    },
     meta: { page: pageKey('firewall', page) },
-    redirect,
+    ...(first !== path && { redirect: first }),
     children,
   }
 }
 
 export const firewallRoutes: RouteRecordRaw[] = [
-  // The first page that is built; upstream's first is Aliases.
-  { path: 'firewall', redirect: firewallPaths.settings },
-  pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
-    {
-      path: 'schedules',
-      component: settings.schedules,
-      meta: { titleKey: 'firewall.settings.document_titles.schedules' },
-    },
-    {
-      path: 'schedules/create',
-      components: { default: settings.schedules, detail: settings.schedule },
-      meta: { titleKey: 'firewall.settings.document_titles.schedules' },
-    },
-    {
-      path: 'normalization',
-      component: settings.normalization,
-      meta: { titleKey: 'firewall.settings.document_titles.normalization' },
-    },
-    {
-      path: 'normalization/create',
-      components: { default: settings.normalization, detail: settings.scrubRule },
-      meta: { titleKey: 'firewall.settings.document_titles.normalization' },
-    },
-    {
-      path: 'advanced',
-      component: settings.advanced,
-      meta: { titleKey: 'firewall.settings.document_titles.advanced' },
-    },
+  { path: 'firewall', redirect: firewallPaths.aliases },
+  pageRoutes(firewallPaths.aliases, 'aliases', firewallPaths.aliasesList, [
+    ...tabRoutes({
+      path: firewallPaths.aliasesList,
+      titleKey: 'firewall.aliases.document_titles.aliases',
+      view: () => import('./aliases/views/AliasesView.vue'),
+      detail: () => import('./aliases/components/AliasDetail.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.aliasesGeoip,
+      titleKey: 'firewall.aliases.document_titles.geoip',
+      view: () => import('./aliases/views/GeoipView.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.aliasesActions,
+      titleKey: 'firewall.aliases.document_titles.actions',
+      view: () => import('./aliases/views/ActionsView.vue'),
+    }),
   ]),
+  pageRoutes(firewallPaths.categories, 'categories', firewallPaths.categories, [
+    ...tabRoutes({
+      path: firewallPaths.categories,
+      titleKey: 'firewall.categories.document_title',
+      view: () => import('./categories/views/CategoriesView.vue'),
+      detail: () => import('./categories/components/CategoryDetail.vue'),
+    }),
+  ]),
+  pageRoutes(firewallPaths.groups, 'groups', firewallPaths.groups, [
+    ...tabRoutes({
+      path: firewallPaths.groups,
+      titleKey: 'firewall.groups.document_title',
+      view: () => import('./groups/views/GroupsView.vue'),
+      detail: () => import('./groups/components/GroupDetail.vue'),
+    }),
+  ]),
+  pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
+    ...tabRoutes({
+      path: firewallPaths.settingsSchedules,
+      titleKey: 'firewall.settings.document_titles.schedules',
+      view: settings.schedules,
+      create: settings.schedule,
+    }),
+    ...tabRoutes({
+      path: firewallPaths.settingsNormalization,
+      titleKey: 'firewall.settings.document_titles.normalization',
+      view: settings.normalization,
+      create: settings.scrubRule,
+    }),
+    ...tabRoutes({
+      path: firewallPaths.settingsAdvanced,
+      titleKey: 'firewall.settings.document_titles.advanced',
+      view: settings.advanced,
+    }),
+  ]),
+  pageRoutes(
+    firewallPaths.diagnosticsAliases,
+    'diagnosticsAliases',
+    firewallPaths.diagnosticsAliases,
+    [
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsAliases,
+        titleKey: 'firewall.diagnostics.aliases.document_title',
+        view: () => import('./diagnostics/views/AliasTablesView.vue'),
+      }),
+    ]
+  ),
 ]

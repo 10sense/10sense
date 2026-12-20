@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { OverrideSearchSchema, type OverrideSearchRow } from '@shared/zod/vpn/openvpn.dto'
-import { recordSlices } from '../../recordSlices'
 import { overrideModel } from '../models'
 import { useOpenvpnServiceStore } from './service'
 

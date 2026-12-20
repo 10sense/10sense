@@ -50,6 +50,8 @@ export interface ModelField {
    * checked is `on`, unchecked `off`.
    */
   option?: { on: string; off: string }
+  /** What joins the values of a `tags` field, a comma by default; e.g. `'\n'` (AliasContentField). */
+  separator?: string
   /**
    * Where the help points for more, as a link under it: its text is the
    * catalog's `help_link`. Upstream links there from the help text.
@@ -76,9 +78,9 @@ function valueAt(node: unknown, path: string): unknown {
   return value
 }
 
-/** Several values: an OptionList of what is chosen, or a CSV string. */
-function listOf(raw: unknown): string[] {
-  if (typeof raw === 'string') return raw.split(',').filter(Boolean)
+/** Several values: an OptionList of what is chosen, or a string joined by `separator`. */
+function listOf(raw: unknown, separator = ','): string[] {
+  if (typeof raw === 'string') return raw.split(separator).filter(Boolean)
   if (raw === undefined || raw === null) return []
   return selectedListOf(OptionListSchema.parse(raw))
 }
@@ -87,7 +89,7 @@ function listOf(raw: unknown): string[] {
 export function readModel(node: unknown, fields: readonly ModelField[]): ModelData {
   const values: ModelValues = {}
   const options: ModelOptions = {}
-  for (const { key, kind, optional, option } of fields) {
+  for (const { key, kind, optional, option, separator } of fields) {
     const raw = valueAt(node, key)
     if (optional && raw === undefined) continue
     switch (kind) {
@@ -113,7 +115,7 @@ export function readModel(node: unknown, fields: readonly ModelField[]): ModelDa
         break
       }
       case 'tags':
-        values[key] = listOf(raw)
+        values[key] = listOf(raw, separator)
         break
       default:
         values[key] = typeof raw === 'string' ? raw : ''
@@ -123,10 +125,16 @@ export function readModel(node: unknown, fields: readonly ModelField[]): ModelDa
 }
 
 /** The fields as a `set` endpoint takes them: nested by key, booleans "0"/"1", lists as CSV. */
-/** A value as the firewall receives it: a boolean as `1`/`0` (or the option's), a list joined by commas. */
-export function wireValue(value: ModelValue, { option }: Pick<ModelField, 'option'>): string {
+/**
+ * A value as the firewall receives it: a boolean as `1`/`0` (or the option's),
+ * a list joined by commas (or its `separator`).
+ */
+export function wireValue(
+  value: ModelValue,
+  { option, separator = ',' }: Pick<ModelField, 'option' | 'separator'>
+): string {
   const [on, off] = option ? [option.on, option.off] : ['1', '0']
-  return typeof value === 'boolean' ? (value ? on : off) : [value].flat().join(',')
+  return typeof value === 'boolean' ? (value ? on : off) : [value].flat().join(separator)
 }
 
 export function writeModel(

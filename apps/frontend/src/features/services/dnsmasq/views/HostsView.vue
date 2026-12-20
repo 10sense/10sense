@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import CsvImportExport from '../../components/CsvImportExport.vue'
+import ImportExport from '@/features/app/components/table/ImportExport.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -87,7 +87,7 @@ const table = useColumns(columns)
             no-interfaces
           />
           <template #tools>
-            <CsvImportExport
+            <ImportExport
               :importer="store.importCsv"
               :exporter="store.exportCsv"
               :no-export="list.rows.length === 0"

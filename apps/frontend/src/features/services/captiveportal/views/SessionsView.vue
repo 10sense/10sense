@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -11,7 +12,6 @@ import { formatBytes, formatDateTime } from '@/lib/format'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import CaptivePortalGate from '../components/CaptivePortalGate.vue'
-import ZoneFilter from '../components/ZoneFilter.vue'
 import { useCaptivePortalSessionsStore, type Session } from '../stores/sessions'
 import { useCaptivePortalZonesStore } from '../stores/zones'
 
@@ -105,10 +105,11 @@ const table = useColumns(columns)
             class="d-sr-only"
             >{{ $t('services.captive_portal.sessions.zone_filter') }}</label
           >
-          <ZoneFilter
+          <OptionsSelect
             id="captive-portal-sessions-zones"
             v-model="picked"
             :options="zoneOptions"
+            :placeholder="$t('services.captive_portal.sessions.all_zones')"
           />
         </TableToolbar>
       </template>

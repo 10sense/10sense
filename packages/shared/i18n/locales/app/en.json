@@ -18,6 +18,9 @@
       "failed_short": "Not copied",
       "unavailable": "The browser allows copying only over HTTPS. Select the text and copy it yourself."
     },
+    "color": {
+      "pick": "Pick a color"
+    },
     "connection": {
       "cause": {
         "gateway": "The connection to the firewall broke on the way: the server in between could not reach it.",
@@ -72,6 +75,10 @@
       },
       "remove": "Remove {token}",
       "suggestions": "{label} suggestions"
+    },
+    "json": {
+      "export": "Export as JSON",
+      "import": "Import JSON"
     },
     "log": {
       "all_severities": "All severities",
@@ -550,6 +557,376 @@
         "nat": "Network Address Translation",
         "schedules": "Schedules"
       }
+    },
+    "aliases": {
+      "actions": {
+        "bogons": "Bogons",
+        "errors": {
+          "bogons": "Could not update the bogons.",
+          "geoip": "Could not update GeoIP."
+        },
+        "geoip": "GeoIP",
+        "notify": {
+          "bogons": "Updated the bogons.",
+          "geoip": "Updated GeoIP."
+        },
+        "update_bogons": "Update bogons",
+        "update_geoip": "Update GeoIP"
+      },
+      "add": "Add alias",
+      "apply": {
+        "applied": "Alias changes applied."
+      },
+      "caption": "Firewall aliases",
+      "columns": {
+        "content": "Content",
+        "description": "Description",
+        "enabled": "Enabled",
+        "eval_match": "Matched",
+        "eval_nomatch": "Unmatched",
+        "expire": "Expire",
+        "in_block_b": "In block bytes",
+        "in_block_p": "In block packets",
+        "in_pass_b": "In pass bytes",
+        "in_pass_p": "In pass packets",
+        "loaded": "Loaded",
+        "name": "Name",
+        "out_block_b": "Out block bytes",
+        "out_block_p": "Out block packets",
+        "out_pass_b": "Out pass bytes",
+        "out_pass_p": "Out pass packets",
+        "type": "Type",
+        "updated": "Last updated"
+      },
+      "countries": {
+        "all": "All",
+        "all_in": "Select all countries of {region}",
+        "chosen": "{count} of {total} selected",
+        "none": "None",
+        "none_in": "Clear the countries of {region}"
+      },
+      "document_titles": {
+        "actions": "Actions · Firewall aliases",
+        "aliases": "Aliases · Firewall",
+        "geoip": "GeoIP settings · Firewall aliases"
+      },
+      "dynamic": "dynamic",
+      "empty": "No aliases yet.",
+      "errors": {
+        "categories": "Could not load the categories.",
+        "countries": "Could not load the countries.",
+        "disable": "{count, plural, one {Could not disable the alias.} other {Could not disable the aliases.}}",
+        "enable": "{count, plural, one {Could not enable the alias.} other {Could not enable the aliases.}}",
+        "export": "Could not export the aliases.",
+        "import": "Could not import the aliases.",
+        "load": "Could not load the aliases.",
+        "load_one": "Could not load the alias.",
+        "network_aliases": "Could not load the aliases to choose from.",
+        "rejected": "The firewall did not save the alias.",
+        "remove": "Could not remove the alias.",
+        "remove_many": "{count, plural, one {Could not remove the alias.} other {Could not remove the aliases.}}",
+        "save": "Could not save the alias.",
+        "table_size": "Could not load the table entries.",
+        "user_groups": "Could not load the user groups."
+      },
+      "export_selected": "Export",
+      "fields": {
+        "authtype": {
+          "help": "If the remote server enforces authorization, you can specify the authorization type here.",
+          "label": "Authorization"
+        },
+        "categories": {
+          "help": "For grouping purposes you may select multiple groups here to organize items.",
+          "label": "Categories"
+        },
+        "content": {
+          "label": "Content"
+        },
+        "counters": {
+          "help": "Maintain a set of counters for each table entry",
+          "label": "Statistics"
+        },
+        "description": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "enabled": {
+          "help": "Enable this alias",
+          "label": "Enabled"
+        },
+        "expire": {
+          "help": "Time in seconds after which addresses are purged from the alias when not being used.",
+          "label": "Expire"
+        },
+        "interface": {
+          "help": "Select the interface for the V6 dynamic IP",
+          "label": "Interface"
+        },
+        "name": {
+          "help": "The name must start with a letter or single underscore, be less than 32 characters and only consist of alphanumeric characters or underscores. Aliases can be nested using this name.",
+          "label": "Name"
+        },
+        "password": {
+          "label": "Password",
+          "token": "API token"
+        },
+        "path_expression": {
+          "help": "Simplified expression to select a field inside a container, a dot [.] is used as field separator (e.g. container.fieldname). Expressions using the jq language are also supported.",
+          "label": "Path expression"
+        },
+        "proto": {
+          "label": "Protocol"
+        },
+        "type": {
+          "label": "Type"
+        },
+        "updatefreq": {
+          "help": "The frequency that the list will be refreshed, in days + hours, so 1 day and 8 hours means the alias will be refreshed after 32 hours. When empty the types defaults will be used, which could also be single shot.",
+          "label": "Refresh frequency"
+        },
+        "username": {
+          "header": "HTTP header",
+          "label": "Username"
+        }
+      },
+      "filter": {
+        "all_categories": "All categories",
+        "all_types": "All types",
+        "category": "Category",
+        "type": "Type"
+      },
+      "geoip": {
+        "errors": {
+          "load": "Could not load the GeoIP settings.",
+          "rejected": "The firewall did not save the GeoIP settings.",
+          "save": "Could not save the GeoIP settings."
+        },
+        "fields": {
+          "address_count": {
+            "help": "Total number of entries in downloaded set.",
+            "label": "Total number of ranges"
+          },
+          "timestamp": {
+            "help": "Last updated timestamp. This is the time the vendor created the lists.",
+            "label": "Last updated"
+          },
+          "url": {
+            "help": "Location to fetch geoip address ranges from. Refer to the OPNsense documentation for further details",
+            "label": "URL"
+          }
+        },
+        "saved": "Saved the GeoIP settings.",
+        "title": "GeoIP"
+      },
+      "geoip_unsourced": "GeoIP aliases have no address ranges to match until a source is set.",
+      "geoip_unsourced_link": "Set the source in GeoIP settings",
+      "import": {
+        "field_error": "{field}: {message}",
+        "no_aliases": "The file holds no aliases.",
+        "none": "None of the aliases were imported.",
+        "not_json": "The file is not JSON."
+      },
+      "new": "New alias",
+      "notify": {
+        "created": "Added {name}.",
+        "imported": "Imported the aliases.",
+        "removed": "Removed {name}.",
+        "removed_many": "{count, plural, one {Removed # alias.} other {Removed # aliases.}}",
+        "saved": "Saved {name}."
+      },
+      "refresh": {
+        "days": "days",
+        "hours": "hours"
+      },
+      "remove": {
+        "label": "Remove alias",
+        "message": "Are you sure you want to remove this alias? This action is not reversible.",
+        "message_selected": "{count, plural, one {Are you sure you want to remove \"{name}\"? This action is not reversible.} other {Are you sure you want to remove # aliases? This action is not reversible.}}",
+        "title": "Remove alias?",
+        "title_selected": "{count, plural, one {Remove \"{name}\"?} other {Remove # aliases?}}"
+      },
+      "table_size": {
+        "label": "Table entries",
+        "text": "{percent}% ({used} of {size})"
+      },
+      "tabs": {
+        "actions": "Actions",
+        "aliases": "Aliases",
+        "geoip": "GeoIP settings"
+      },
+      "title": "Aliases",
+      "title_one": "Alias",
+      "toggle": "Enable alias {name}",
+      "types": {
+        "asn": "BGP ASN",
+        "authgroup": "(OpenVPN) user groups",
+        "dynipv6host": "Dynamic IPv6 Host",
+        "external": "External (advanced)",
+        "geoip": "GeoIP",
+        "host": "Host(s)",
+        "internal": "Internal (automatic)",
+        "mac": "MAC address",
+        "network": "Network(s)",
+        "networkgroup": "Network group",
+        "port": "Port(s)",
+        "url": "URL (IPs)",
+        "urljson": "URL Table in JSON format (IPs)",
+        "urltable": "URL Table (IPs)"
+      },
+      "views": "Alias views"
+    },
+    "categories": {
+      "add": "Add category",
+      "caption": "Firewall categories",
+      "columns": {
+        "auto": "Automatic",
+        "color": "Color",
+        "name": "Name"
+      },
+      "document_title": "Categories · Firewall",
+      "empty": "No categories yet.",
+      "errors": {
+        "export": "Could not export the categories.",
+        "import": "Could not import the categories.",
+        "load": "Could not load the categories.",
+        "load_one": "Could not load the category.",
+        "rejected": "The firewall did not save the category.",
+        "remove": "Could not remove the category.",
+        "save": "Could not save the category."
+      },
+      "fields": {
+        "auto": {
+          "help": "Automatically added, will be removed when unused.",
+          "label": "Automatic"
+        },
+        "color": {
+          "help": "Pick a color to use.",
+          "label": "Color"
+        },
+        "name": {
+          "help": "Enter a name for this category.",
+          "label": "Name"
+        }
+      },
+      "import": {
+        "row_error": "Row {row}: {message}"
+      },
+      "new": "New category",
+      "notify": {
+        "created": "Added {name}.",
+        "imported": "{inserted, plural, one {Added # category} other {Added # categories}} and updated {updated, number}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
+      },
+      "remove": {
+        "label": "Remove category",
+        "message": "Are you sure you want to remove this category? This action is not reversible.",
+        "title": "Remove category?"
+      },
+      "title": "Categories",
+      "title_one": "Category"
+    },
+    "diagnostics": {
+      "aliases": {
+        "caption": "Entries of {table}",
+        "columns": {
+          "actions": "Actions",
+          "address": "IP address"
+        },
+        "document_title": "Alias tables · Diagnostics · Firewall",
+        "empty": "{table} has no entries.",
+        "errors": {
+          "add": "Could not add {address} to {table}.",
+          "flush": "Could not flush {table}.",
+          "load": "Could not load the entries of the table.",
+          "not_an_address": "{address} is not an address.",
+          "references": "Could not look up {ip}.",
+          "remove": "Could not remove {address} from {table}.",
+          "tables": "Could not load the alias tables."
+        },
+        "flush": {
+          "label": "Flush",
+          "message": "Do you really want to flush this table?",
+          "title": "Flush {table}?"
+        },
+        "no_tables": "There are no alias tables.",
+        "notify": {
+          "added": "Added {address} to {table}.",
+          "flushed": "Flushed {table}.",
+          "removed": "Removed {address} from {table}."
+        },
+        "quick_add": {
+          "label": "Quick add address",
+          "submit": "Add the address to {table}"
+        },
+        "references": {
+          "label": "Enter an IP address to show in which aliases it is used.",
+          "none": "No matches for this IP.",
+          "open": "Find references",
+          "results": "Matching aliases",
+          "title": "Find references"
+        },
+        "remove_suffix": "{address} from {table}",
+        "table": "Table",
+        "title": "Alias tables"
+      }
+    },
+    "groups": {
+      "add": "Add group",
+      "apply": {
+        "applied": "Interface group changes applied."
+      },
+      "caption": "Interface groups",
+      "columns": {
+        "description": "Description",
+        "members": "Members",
+        "name": "Name",
+        "sequence": "Sequence"
+      },
+      "document_title": "Groups · Firewall",
+      "empty": "No interface groups yet.",
+      "errors": {
+        "load": "Could not load the interface groups.",
+        "load_one": "Could not load the interface group.",
+        "rejected": "The firewall did not save the interface group.",
+        "remove": "Could not remove the interface group.",
+        "save": "Could not save the interface group."
+      },
+      "fields": {
+        "descr": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "ifname": {
+          "help": "Only texts containing letters, digits and underscores with a maximum length of 15 characters are allowed and the name may not end with a digit.",
+          "label": "Name"
+        },
+        "members": {
+          "help": "Rules for WAN type interfaces in groups do not contain the reply-to mechanism upon which Multi-WAN typically relies.",
+          "label": "Members"
+        },
+        "nogroup": {
+          "help": "Prevent grouping these members in the interfaces menu section.",
+          "label": "(no) GUI groups"
+        },
+        "sequence": {
+          "help": "Priority sequence used in sorting the groups.",
+          "label": "Sequence"
+        }
+      },
+      "new": "New group",
+      "notify": {
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
+      },
+      "remove": {
+        "label": "Remove group",
+        "message": "Are you sure you want to remove this interface group? This action is not reversible.",
+        "title": "Remove group?"
+      },
+      "title": "Groups",
+      "title_one": "Group"
     },
     "nav": {
       "aliases": "Aliases",
