@@ -78,9 +78,21 @@ export const filterFields = [
 ] as const
 export type FilterField = (typeof filterFields)[number]
 
+/** A field's catalog key: upstream's own fields are `__name__`, keys are snake_case. */
+export type FieldKey<F extends FilterField = FilterField> = F extends `__${infer K}__` ? K : F
+export const fieldKey = <F extends FilterField>(field: F) =>
+  field.replace(/^__|__$/g, '') as FieldKey<F>
+
 /** Upstream's: contains (a pattern), is, does not contain, is not. */
 export const operators = ['~', '=', '!~', '!='] as const
 export type Operator = (typeof operators)[number]
+/** An operator's catalog key. */
+export const operatorKeys = {
+  '~': 'contains',
+  '=': 'is',
+  '!~': 'not_contains',
+  '!=': 'is_not',
+} as const satisfies Record<Operator, string>
 
 export interface LiveFilter {
   field: FilterField

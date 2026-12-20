@@ -6,8 +6,10 @@ import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import {
+  fieldKey,
   filterFields,
   filterText,
+  operatorKeys,
   operators,
   type FilterField as Field,
   type LiveFilter,
@@ -39,10 +41,10 @@ const operator = ref<Operator>('~')
 const value = ref('')
 
 const fieldOptions = computed(() =>
-  filterFields.map((name) => ({ value: name, label: t(`firewall.log_files.live.fields.${name}`) }))
+  filterFields.map((name) => ({ value: name, label: t(`firewall.log_files.live.fields.${fieldKey(name)}`) }))
 )
 const operatorOptions = computed(() =>
-  operators.map((name) => ({ value: name, label: t(`firewall.log_files.live.operators.${name}`) }))
+  operators.map((name) => ({ value: name, label: t(`firewall.log_files.live.operators.${operatorKeys[name]}`) }))
 )
 const interfaceOptions = computed(() =>
   Object.entries(props.interfaces).map(([device, name]) => ({ value: device, label: name }))
@@ -60,8 +62,8 @@ const shown = ({ field, value }: LiveFilter) =>
   field === 'interface' ? (props.interfaces[value] ?? value) : value
 const chipText = (filter: LiveFilter) =>
   t('firewall.log_files.live.filter_chip', {
-    field: t(`firewall.log_files.live.fields.${filter.field}`),
-    operator: t(`firewall.log_files.live.operators.${filter.operator}`),
+    field: t(`firewall.log_files.live.fields.${fieldKey(filter.field)}`),
+    operator: t(`firewall.log_files.live.operators.${operatorKeys[filter.operator]}`),
     value: shown(filter),
   })
 

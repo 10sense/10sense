@@ -966,22 +966,22 @@
         },
         "field": "Field",
         "fields": {
-          "__addr__": "Address (source or destination)",
-          "__port__": "Port (source or destination)",
-          "__timestamp__": "Time",
           "action": "Action",
+          "addr": "Address (source or destination)",
           "dir": "Direction",
           "dst": "Destination",
           "dsthostname": "Destination hostname",
           "dstport": "Destination port",
           "interface": "Interface",
           "label": "Label",
+          "port": "Port (source or destination)",
           "protoname": "Protocol",
           "rid": "Rule ID",
           "src": "Source",
           "srchostname": "Source hostname",
           "srcport": "Source port",
-          "tcpflags": "TCP flags"
+          "tcpflags": "TCP flags",
+          "timestamp": "Time"
         },
         "filter_chip": "{field} {operator} {value}",
         "filters": "Filters",
@@ -995,10 +995,10 @@
         "match_of": "of:",
         "operator": "Comparison",
         "operators": {
-          "!=": "is not",
-          "!~": "does not contain",
-          "=": "is",
-          "~": "contains"
+          "contains": "contains",
+          "is": "is",
+          "is_not": "is not",
+          "not_contains": "does not contain"
         },
         "refresh_options": "Auto-refresh options",
         "remove_filter": "Remove filter {filter}",
