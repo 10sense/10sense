@@ -1,24 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { storeToRefs } from 'pinia'
 import { useDefaults } from 'vuetify'
-import { mdiAccount, mdiCircleHalfFull, mdiKey, mdiLogout } from '@mdi/js'
+import { mdiAccount, mdiKey, mdiLogout } from '@mdi/js'
 import { useAuthStore } from '../../stores/authStore'
 import { multiMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
-import { useShellStore } from '../../stores/shellStore'
 import PendingIndicator from '../../reconfigure/PendingIndicator.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
+import ThemeSwitcher from './ThemeSwitcher.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
 import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
 import UpdateNotification from './UpdateNotification.vue'
 
 // Its buttons are compact (plugins/vuetify.ts).
 useDefaults()
-
-const shell = useShellStore()
-const { dark } = storeToRefs(shell)
 
 // Mock: a static identity, unless the firewall's login session names the user
 // (plugin mode).
@@ -47,16 +43,7 @@ async function logout() {
       <!-- Multi-admin polls no update status (AppShellLayout). -->
       <UpdateNotification v-if="!multiMode" />
       <SystemStatusMenu />
-      <v-btn
-        class="border-0"
-        variant="outlined"
-        size="small"
-        :aria-pressed="dark"
-        :aria-label="$t('app.top_bar.dark_theme')"
-        :title="$t('app.top_bar.dark_theme')"
-        @click="shell.toggleTheme()"
-        :icon="mdiCircleHalfFull"
-      />
+      <ThemeSwitcher />
       <!-- Multi-admin has no firewall session, so there is no user. -->
       <v-menu
         v-if="!multiMode"
