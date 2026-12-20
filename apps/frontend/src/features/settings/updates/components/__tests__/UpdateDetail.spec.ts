@@ -3,12 +3,14 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
+import { text as text_ } from '@shared/i18n/message'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
 import updates from '@/tests/fixtures/settings/core-firmware-status.handmade.json'
 import StatusView from '../../views/StatusView.vue'
 import { useFirmwareJobStore } from '../../stores/job'
+import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
 import UpdateDetail from '../UpdateDetail.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -383,6 +385,78 @@ describe('Updates / Status / update drawer', () => {
     await press('Upgrade to 27.1')
     expect(start).not.toHaveBeenCalled()
     expect(document.body.textContent).toContain('reboot multiple times for this upgrade')
+  })
+
+  describe('after an update that ended well', () => {
+    const current = { ...none, product: { ...none.product, product_check: { last_check: 'now' } } }
+
+    async function updated() {
+      const opened = await open({ ...updates, status_reboot: '0' })
+      const { job } = opened
+      job.action = 'update'
+      job.status = 'running'
+      job.log = 'Nothing to do.\n***DONE***'
+      await flushPromises()
+      answers['/core/firmware/status'] = current
+      job.status = 'done'
+      await flushPromises()
+      return opened
+    }
+
+    it('says so under the output, and that the system is up to date', async () => {
+      await updated()
+      expect(text()).not.toContain('The last check found nothing to install.')
+      const output = drawer().querySelector('pre')!
+      const finished = [...drawer().querySelectorAll('p')].find(
+        (p) => p.textContent?.trim() === 'The update finished successfully.'
+      )!
+      expect(output.compareDocumentPosition(finished) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+        0
+      )
+      expect(finished.nextElementSibling?.textContent?.trim()).toBe('The system is up to date.')
+      expect(drawer().querySelector('.text-success')).not.toBeNull()
+    })
+
+    it('says that the system is up to date when the update installed the version offered', async () => {
+      const { job } = await open({ ...updates, status_reboot: '0' })
+      vi.mocked(job.start).mockImplementation(async () => {
+        job.action = 'update'
+        job.status = 'running'
+        return true
+      })
+      await press('Update to 26.7.8')
+      // The firewall has deleted the check result: the status says nothing was checked.
+      answers['/core/firmware/status'] = none
+      answers['/core/firmware/info'] = { ...info, product_version: '26.7.8' }
+      job.status = 'done'
+      await useFirmwareInfoStore().reload()
+      await flushPromises()
+      expect(text()).toContain('The update finished successfully.')
+      expect(text()).toContain('The system is up to date.')
+    })
+
+    it('does not say so when another version is installed', async () => {
+      const { job } = await open({ ...updates, status_reboot: '0' })
+      vi.mocked(job.start).mockImplementation(async () => {
+        job.action = 'update'
+        job.status = 'running'
+        return true
+      })
+      await press('Update to 26.7.8')
+      answers['/core/firmware/status'] = none
+      job.status = 'done'
+      await useFirmwareInfoStore().reload()
+      await flushPromises()
+      expect(text()).toContain('The update finished successfully.')
+      expect(text()).not.toContain('The system is up to date.')
+    })
+
+    it('says neither after an update that failed', async () => {
+      const { job } = await updated()
+      job.error = [text_('failed')]
+      await flushPromises()
+      expect(text()).not.toContain('The update finished successfully.')
+    })
   })
 
   it('says so when the last check found nothing to install', async () => {

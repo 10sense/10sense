@@ -14,7 +14,8 @@ import { useBackgroundPoll } from './useBackgroundPoll'
  * hidden and while the health module finds the firewall away: unreachable,
  * booting, or about to reboot. Reads again when that ends, when the firewall is
  * back after a reboot (`instance:up`), and when a firmware job ends, as an
- * update or a check changes what there is to install. The app shell calls it
+ * update or a check changes what there is to install, unless the Updates
+ * page's store reads it then (the store takes that answer). The app shell calls it
  * once, in single-firewall builds only.
  */
 export function useUpdateAvailability(): void {
@@ -32,7 +33,8 @@ export function useUpdateAvailability(): void {
   watch(
     () => job.busy,
     (busy, was) => {
-      if (was && !busy) restart()
+      // The Updates page's store reads it then, and this store takes its answer.
+      if (was && !busy && !store.pageTracks()) restart()
     }
   )
 }

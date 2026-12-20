@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -12,12 +12,13 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import FirmwareRebootModal from '../components/FirmwareRebootModal.vue'
+import UpToDate from '../components/UpToDate.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { CHECK_QUERY, editPath, settingsPaths } from '../../paths'
+import { editPath, settingsPaths } from '../../paths'
 import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../stores/firmwareInfo'
-import { mdiCheckCircle } from '@mdi/js'
 import { useFirmwareJobStore } from '../stores/job'
+import { useUpdateCheck } from '../composables/useUpdateCheck'
 import { useFirmwareOptionsStore } from '../stores/firmwareOptions'
 import { useFirmwareStatusStore } from '../stores/firmwareStatus'
 import type { MirrorState } from '../updateStatus'
@@ -85,13 +86,7 @@ const errorText = computed(() =>
 )
 
 /** The check that was pressed, to show its button at work while the job runs. */
-const pressed = ref(false)
-watch(
-  () => job.busy,
-  (busy) => {
-    if (!busy) pressed.value = false
-  }
-)
+const { check, checking } = useUpdateCheck()
 /**
  * Back from the reboot of an update: the drawer of what it installed is done
  * with, and a new check reads the installed version and what is left to do.
@@ -129,32 +124,6 @@ watch(
   }
 )
 
-async function runCheck(start: Promise<boolean>) {
-  pressed.value = true
-  if (!(await start)) pressed.value = false
-}
-const check = () => runCheck(job.start('check'))
-/** Not pressed for: it starts only when no job runs (job.startIfIdle). */
-const checkIfIdle = () => runCheck(job.startIfIdle('check'))
-
-/**
- * Opened from the top bar's notification (checkUpdatesPath): one check, as
- * upstream's `#checkupdate`. The marker is dropped first, so a reload, Back or
- * the address bar's link runs none.
- */
-const route = useRoute()
-watch(
-  () => route.query[CHECK_QUERY],
-  (marker) => {
-    if (marker === undefined) return
-    const query = { ...route.query }
-    delete query[CHECK_QUERY]
-    void router.replace({ query, hash: route.hash })
-    void checkIfIdle()
-  },
-  { immediate: true }
-)
-
 /** A check found nothing to install. */
 const upToDate = computed(() => result.value?.state === 'current')
 
@@ -177,13 +146,12 @@ const hideJob = computed(
   () => checkWentWell.value || job.action === 'update' || job.action === 'upgrade'
 )
 
-/** Opens the drawer of what the check found, which installs it. */
-const showLabel = computed(() =>
-  result.value?.state === 'upgrade'
-    ? t('settings.updates.status.actions.upgrade_available')
-    : result.value?.state === 'updates'
-      ? t('settings.updates.status.actions.update_available')
-      : ''
+/**
+ * The check found something to install: Details opens the drawer that installs
+ * it, and another check is not offered until then.
+ */
+const hasOffer = computed(
+  () => result.value?.state === 'updates' || result.value?.state === 'upgrade'
 )
 
 /** Where the installed release is in the list, newest first; -1 when it is not. */
@@ -268,47 +236,41 @@ onMounted(() => {
               <dd class="mb-2">{{ result.licensedUntil }}</dd>
             </template>
           </InfoList>
-          <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
-            <v-btn
-              variant="outlined"
-              size="small"
-              :loading="pressed && job.busy"
-              :disabled="job.busy"
-              @click="check"
-            >
-              {{ $t('settings.updates.status.check') }}
-            </v-btn>
-            <p
-              v-if="upToDate"
-              class="mb-0"
-              :class="{ 'opacity-50': stale }"
-            >
-              <v-icon
-                :icon="mdiCheckCircle"
-                class="text-success me-2"
-                aria-hidden="true"
-              />{{ $t('settings.updates.status.up_to_date') }}
-            </p>
-          </div>
           <div
             role="status"
             :class="{ 'opacity-50': stale }"
           >
-            <v-btn
-              v-if="showLabel"
-              color="primary"
-              variant="flat"
-              size="small"
-              :to="settingsPaths.updatesStatusUpdate"
-            >
-              {{ showLabel }}
-            </v-btn>
             <Notice
-              v-else-if="errorText"
+              v-if="errorText"
               variant="danger"
             >
               {{ errorText }}
             </Notice>
+          </div>
+          <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
+            <v-btn
+              variant="outlined"
+              size="small"
+              :loading="checking"
+              :disabled="job.busy || hasOffer"
+              @click="check"
+            >
+              {{ $t('settings.updates.status.check') }}
+            </v-btn>
+            <v-btn
+              v-if="hasOffer"
+              color="primary"
+              variant="flat"
+              size="small"
+              :class="{ 'opacity-50': stale }"
+              :to="settingsPaths.updatesStatusUpdate"
+            >
+              {{ $t('common.details') }}
+            </v-btn>
+            <UpToDate
+              v-if="upToDate"
+              :class="{ 'opacity-50': stale }"
+            />
           </div>
         </template>
       </SettingsCard>

@@ -263,25 +263,36 @@ export async function readUpdateStatus(options?: RequestOptions): Promise<Update
  * What a status offers, by precedence: a major release or updates to install
  * now (what the last check found), else a newer release that the check
  * does not know yet, else that no check result is there to tell (`unchecked`:
- * never checked since boot, interrupted or flushed), else nothing. A failed
- * check is nothing: the Status page says why.
+ * never checked since boot, interrupted or flushed), else what the check
+ * found: a failure (`error`) or nothing to install (`current`). `none` while
+ * no status is known.
  */
-export type UpdateAvailabilityKind = 'upgrade' | 'updates' | 'release' | 'unchecked' | 'none'
+export type UpdateAvailabilityKind =
+  | 'upgrade'
+  | 'updates'
+  | 'release'
+  | 'unchecked'
+  | 'error'
+  | 'current'
+  | 'none'
 
 export interface UpdateAvailability {
   kind: UpdateAvailabilityKind
-  /** The version it is about; empty when it has none to name, or for `none`. */
+  /** The version it is about; empty when it has none to name. */
   version: string
+  /** Why the check failed, for `error` only. */
+  message?: Message
 }
 
 export const NOTHING_AVAILABLE: UpdateAvailability = { kind: 'none', version: '' }
 
-/** What `status` offers; nothing while no status is known. */
+/** What `status` offers; `none` while no status is known. */
 export function updateAvailability(status: UpdateStatus | null): UpdateAvailability {
   if (!status) return NOTHING_AVAILABLE
   if (status.state === 'upgrade' || status.state === 'updates') {
     return { kind: status.state, version: status.version }
   }
   if (status.release) return { kind: 'release', version: status.release }
-  return status.state === 'unchecked' ? { kind: 'unchecked', version: '' } : NOTHING_AVAILABLE
+  if (status.state === 'error') return { kind: 'error', version: '', message: status.message }
+  return { kind: status.state, version: '' }
 }

@@ -238,8 +238,15 @@
       "user_menu": "User menu"
     },
     "update_notification": {
-      "release": "Release {version} is out. Check for updates now",
-      "unchecked": "Updates have not been checked for. Check for updates now",
+      "busy": "A firmware job is running",
+      "current": "The firmware is up to date",
+      "error": "The last check for updates failed",
+      "open_firmware": "Open Firmware",
+      "release": "Release {version} is out",
+      "settings": "Settings",
+      "title": "Firmware updates",
+      "unchecked": "Updates have not been checked for",
+      "unknown": "The update status is not known yet",
       "updates": "Updates are available to install",
       "updates_version": "Updates to {version} are available to install",
       "upgrade": "A new major release is available to install",
@@ -278,6 +285,7 @@
     "clear_filters": "Clear filters",
     "close": "Close",
     "columns": "Columns",
+    "details": "Details...",
     "disable": "Disable",
     "done": "Done",
     "enable": "Enable",
@@ -9118,10 +9126,8 @@
       "status": {
         "actions": {
           "update": "Update",
-          "update_available": "Update available",
           "update_to": "Update to {version}",
           "upgrade": "Upgrade",
-          "upgrade_available": "Upgrade available",
           "upgrade_to": "Upgrade to {version}"
         },
         "check": "Check for updates",
@@ -9156,6 +9162,7 @@
           },
           "download_size": "The total download size is {size}.",
           "empty": "The last check found nothing to install.",
+          "finished": "The update finished successfully.",
           "notes": {
             "errors": {
               "load": "Could not load the release notes."
