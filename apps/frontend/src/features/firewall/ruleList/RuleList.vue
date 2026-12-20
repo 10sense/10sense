@@ -195,7 +195,11 @@ function reload() {
           :label="$t('firewall.rule_list.group_by_category')"
         />
         <slot name="toggles" />
-        <template #tools>
+        <!-- Upstream's CSV is the configured rules: none to add or show when readonly. -->
+        <template
+          v-if="!readonly"
+          #tools
+        >
           <ImportExport
             :importer="rules.importCsv"
             :exporter="rules.exportCsv"
