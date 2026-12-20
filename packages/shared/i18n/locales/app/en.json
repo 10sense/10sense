@@ -928,6 +928,39 @@
       "title": "Groups",
       "title_one": "Group"
     },
+    "log_files": {
+      "document_titles": {
+        "general": "General · Log files",
+        "overview": "Overview · Log files",
+        "plain": "Plain view · Log files"
+      },
+      "overview": {
+        "caption": "The newest filter log entries by {group}, the most common first",
+        "chart": "{group} in the newest filter log entries",
+        "count": "#",
+        "empty": "The filter log has no entries yet.",
+        "errors": {
+          "load": "Could not load the filter log overview."
+        },
+        "groupings": "Count by",
+        "groups": {
+          "action": "Actions",
+          "dst": "Destination IPs",
+          "dstport": "Destination ports",
+          "interface": "Interfaces",
+          "protoname": "Protocols",
+          "src": "Source IPs",
+          "srcport": "Source ports"
+        }
+      },
+      "tabs": {
+        "general": "General",
+        "overview": "Overview",
+        "plain": "Plain view"
+      },
+      "title": "Log files",
+      "views": "Log file views"
+    },
     "nat": {
       "d_nat": {
         "add": "Add rule",

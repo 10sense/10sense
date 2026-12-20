@@ -40,6 +40,7 @@ const answers: Record<string, unknown> = {
     interfaces: { label: 'Interfaces', items: [{ value: 'lan', label: 'LAN', type: 'interface' }] },
   },
   '/trafficshaper/service/statistics': { status: 'ok', items: [] },
+  '/diagnostics/firewall/stats': [],
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -90,6 +91,11 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/shaper/queues', 'Queues', 'Queues · Shaper'],
     ['/firewall/shaper/rules', 'Rules', 'Rules · Shaper'],
     ['/firewall/shaper/status', 'Status', 'Status · Shaper'],
+  ],
+  'Log files': [
+    ['/firewall/log-files/general', 'General', 'General · Log files'],
+    ['/firewall/log-files/overview', 'Overview', 'Overview · Log files'],
+    ['/firewall/log-files/plain', 'Plain view', 'Plain view · Log files'],
   ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
@@ -171,6 +177,7 @@ describe('firewall routes', () => {
       '/firewall/aliases',
       '/firewall/nat',
       '/firewall/shaper',
+      '/firewall/log-files',
       '/firewall/settings',
       // The rules of a view, and their drawers (see "Rules").
       '/firewall/rules',
@@ -192,6 +199,7 @@ describe('firewall routes', () => {
     ['/firewall/settings', '/firewall/settings/schedules'],
     ['/firewall/rules', '/firewall/rules/all-rules'],
     ['/firewall/shaper', '/firewall/shaper/pipes'],
+    ['/firewall/log-files', '/firewall/log-files/general'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)

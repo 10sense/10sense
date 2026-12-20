@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { getJson } from '@/lib/api'
+import DonutChart from '@/features/app/components/charts/DonutChart.vue'
+import { useLogOverviewStore } from '../../stores/overview'
+import OverviewView from '../OverviewView.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+const answers: Record<string, unknown> = {
+  action: [
+    { label: 'pass', value: 4903 },
+    { label: 'block', value: 97 },
+  ],
+  // A port comes as a number.
+  dstport: [
+    { label: 443, value: 80 },
+    { label: 'other', value: 20 },
+  ],
+}
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (_, __, query) => answers[query!.group_by!] ?? [])
+})
+
+async function mountView(path = '/firewall/log-files/overview') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push(path)
+  const wrapper = mount(OverviewView, {
+    attachTo: document.body,
+    global: { plugins: [createPinia(), router], stubs: { DonutChart: true } },
+  })
+  await flushPromises()
+  return { wrapper, router }
+}
+
+const rows = (wrapper: Awaited<ReturnType<typeof mountView>>['wrapper']) =>
+  wrapper.findAll('tbody tr').map((tr) => tr.findAll('th, td').map((cell) => cell.text()))
+
+describe('OverviewView', () => {
+  it('counts the filter log by action at first, as a donut and a table', async () => {
+    const { wrapper } = await mountView()
+    expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/stats', undefined, {
+      group_by: 'action',
+    })
+    const chart = wrapper.getComponent(DonutChart)
+    expect(chart.props()).toEqual({
+      label: 'Actions in the newest filter log entries',
+      slices: answers.action,
+    })
+    expect(wrapper.get('thead').text()).toBe('Actions#')
+    expect(rows(wrapper)).toEqual([
+      ['pass', '4,903'],
+      ['block', '97'],
+    ])
+  })
+
+  it('counts by the tab chosen, which the URL keeps', async () => {
+    const { wrapper, router } = await mountView()
+    expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
+      'Actions',
+      'Interfaces',
+      'Protocols',
+      'Source IPs',
+      'Destination IPs',
+      'Source ports',
+      'Destination ports',
+    ])
+    await wrapper.findAll('[role="tab"]')[6]!.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.group).toBe('dstport')
+    expect(rows(wrapper)).toEqual([
+      ['443', '80'],
+      ['other', '20'],
+    ])
+
+    const again = await mountView('/firewall/log-files/overview?group=dstport')
+    expect(again.wrapper.get('thead').text()).toBe('Destination ports#')
+  })
+
+  it('says so when the log is empty, and not when it failed', async () => {
+    const { wrapper } = await mountView('/firewall/log-files/overview?group=interface')
+    expect(wrapper.text()).toContain('The filter log has no entries yet.')
+
+    vi.mocked(getJson).mockRejectedValue(new Error('down'))
+    const failed = await mountView('/firewall/log-files/overview?group=src')
+    expect(useLogOverviewStore().counts.error?.[0]).toEqual({
+      key: 'firewall.log_files.overview.errors.load',
+    })
+    expect(failed.wrapper.text()).not.toContain('no entries')
+  })
+})

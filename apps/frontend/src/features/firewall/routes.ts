@@ -178,6 +178,23 @@ export const firewallRoutes: RouteRecordRaw[] = [
       view: () => import('./shaper/views/StatusView.vue'),
     }),
   ]),
+  pageRoutes(firewallPaths.logFiles, 'logFiles', firewallPaths.logFilesGeneral, [
+    ...tabRoutes({
+      path: firewallPaths.logFilesGeneral,
+      titleKey: 'firewall.log_files.document_titles.general',
+      view: () => import('./logFiles/views/GeneralView.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.logFilesOverview,
+      titleKey: 'firewall.log_files.document_titles.overview',
+      view: () => import('./logFiles/views/OverviewView.vue'),
+    }),
+    ...tabRoutes({
+      path: firewallPaths.logFilesPlain,
+      titleKey: 'firewall.log_files.document_titles.plain',
+      view: () => import('./logFiles/views/PlainView.vue'),
+    }),
+  ]),
   pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
     ...tabRoutes({
       path: firewallPaths.settingsSchedules,
