@@ -1002,6 +1002,31 @@
         },
         "refresh_options": "Auto-refresh options",
         "remove_filter": "Remove filter {filter}",
+        "templates": {
+          "comma": "A template cannot keep a value with a comma",
+          "errors": {
+            "add": "Could not save the template {name}.",
+            "load": "Could not load the filter templates.",
+            "remove": "Could not remove the template {name}.",
+            "update": "Could not update the template {name}."
+          },
+          "name": "Name",
+          "none": "No template",
+          "notify": {
+            "added": "Template {name} saved.",
+            "removed": "Template {name} removed.",
+            "updated": "Template {name} updated."
+          },
+          "remove": "Remove the chosen template",
+          "remove_message": "Remove the template {name}? Its filters stay as they are.",
+          "remove_title": "Remove template",
+          "save_as": "Save as template",
+          "template": "Template",
+          "title": "Filter templates",
+          "unread_one": "{count} filter of this template is not one this view can show, and was left out.",
+          "unread_other": "{count} filters of this template are not ones this view can show, and were left out.",
+          "update": "Update the chosen template with these filters"
+        },
         "value": "Value"
       },
       "overview": {

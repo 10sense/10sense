@@ -5,11 +5,14 @@ import {
   actionRowColor,
   entryFields,
   filterText,
+  fromTemplate,
   hostPort,
   parseFilter,
   passes,
+  sameFilters,
   shows,
   toLiveEntry,
+  toTemplate,
   type LiveFilter,
 } from '../liveFilter'
 import { entry } from './fixtures'
@@ -107,5 +110,35 @@ describe('actionColor', () => {
       'danger',
       undefined,
     ])
+  })
+})
+
+describe('templates', () => {
+  const filters = [
+    { field: 'action', operator: '=', value: 'block' },
+    { field: 'src', operator: '~', value: '10.0.0' },
+  ] as const
+
+  it('keeps the filters as texts separated by commas, and match any as `or`', () => {
+    expect(toTemplate([...filters], true)).toEqual({ filters: 'action=block,src~10.0.0', or: '1' })
+    expect(toTemplate([], false)).toEqual({ filters: '', or: '0' })
+  })
+
+  it('refuses a value with a comma, which the firewall would split', () => {
+    expect(toTemplate([{ field: 'src', operator: '~', value: '\\d{1,3}' }], false)).toBeNull()
+  })
+
+  it('reads them back, with upstream older interface_name, counting what it cannot read', () => {
+    expect(fromTemplate('action=block,src~10.0.0')).toEqual({ filters, unread: 0 })
+    expect(fromTemplate('interface_name=vtnet0,src or dst~10.0.0')).toEqual({
+      filters: [{ field: 'interface', operator: '=', value: 'vtnet0' }],
+      unread: 1,
+    })
+    expect(fromTemplate('')).toEqual({ filters: [], unread: 0 })
+  })
+
+  it('compares sets of filters in any order', () => {
+    expect(sameFilters([...filters], [...filters].reverse())).toBe(true)
+    expect(sameFilters([...filters], filters.slice(0, 1))).toBe(false)
   })
 })

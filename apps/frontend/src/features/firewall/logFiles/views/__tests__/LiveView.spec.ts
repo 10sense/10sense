@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { getJson } from '@/lib/api'
+import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
+import { getJson, postSearch } from '@/lib/api'
 import { entry } from '../../__tests__/fixtures'
 import LiveView from '../LiveView.vue'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
 
 const log = [
@@ -23,6 +24,11 @@ const log = [
 
 beforeEach(() => {
   document.body.innerHTML = ''
+  vi.mocked(postSearch)
+    .mockReset()
+    .mockResolvedValue({
+      rows: [{ uuid: 't1', name: 'LAN out', filters: 'interface=vtnet1,action=pass', or: '1' }],
+    })
   vi.mocked(getJson)
     .mockReset()
     .mockImplementation(async (path) =>
@@ -115,6 +121,20 @@ describe('LiveView', () => {
     const { wrapper } = await mountView('/firewall/log-files/live?filter=action%3Dblock')
     const link = wrapper.get('tbody tr a')
     expect(link.attributes('href')).toBe('/firewall/log-files/live/edit/d3?filter=action=block')
+  })
+
+  it('applies a template’s filters and Match any to the URL at once', async () => {
+    const { wrapper, router } = await mountView('/firewall/log-files/live?filter=action%3Dblock')
+    const picker = wrapper
+      .findAllComponents(OptionSelect)
+      .find((select) => select.props('id') === 'firewall-live-template')!
+    picker.vm.$emit('update:modelValue', 't1')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({
+      filter: ['interface=vtnet1', 'action=pass'],
+      any: '1',
+    })
+    expect(labels(wrapper)).toEqual(['Allow LAN', expect.stringMatching(/let out/)])
   })
 
   it('keeps as many entries as chosen in the auto-refresh menu', async () => {

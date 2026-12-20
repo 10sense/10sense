@@ -153,3 +153,41 @@ export function parseFilter(text: string): LiveFilter | null {
   if (!filterFields.includes(field as FilterField)) return null
   return { field: field as FilterField, operator: operator as Operator, value: value ?? '' }
 }
+
+/** The filters of a template, as the firewall keeps them (`Lvtemplate`). */
+export interface TemplateBody {
+  filters: string
+  /** `1` for match any. */
+  or: '0' | '1'
+}
+
+/**
+ * Filters as a template keeps them: their texts, separated by commas. Null
+ * when a value holds a comma, which the firewall would split it at.
+ */
+export function toTemplate(filters: readonly LiveFilter[], any: boolean): TemplateBody | null {
+  if (filters.some(({ value }) => value.includes(','))) return null
+  return { filters: filters.map(filterText).join(','), or: any ? '1' : '0' }
+}
+
+/**
+ * A template's filters, read as upstream reads them: its older
+ * `interface_name` is `interface`. `unread` counts the filters that are none
+ * of ours, such as upstream's combined fields (`src or dst~10.0.0`).
+ */
+export function fromTemplate(text: string): { filters: LiveFilter[]; unread: number } {
+  const filters: LiveFilter[] = []
+  let unread = 0
+  for (const item of text.split(',').filter(Boolean)) {
+    const filter = parseFilter(item.replace(/^interface_name(?=!=|!~|=|~)/, 'interface'))
+    if (filter) filters.push(filter)
+    else unread++
+  }
+  return { filters, unread }
+}
+
+/** Whether two sets of filters are the same, in any order. */
+export function sameFilters(a: readonly LiveFilter[], b: readonly LiveFilter[]): boolean {
+  const texts = new Set(a.map(filterText))
+  return a.length === b.length && b.every((filter) => texts.has(filterText(filter)))
+}

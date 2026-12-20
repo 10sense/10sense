@@ -26,6 +26,10 @@ const props = defineProps<{
 }>()
 const filters = defineModel<LiveFilter[]>('filters', { required: true })
 const any = defineModel<boolean>('any', { required: true })
+defineSlots<{
+  /** At the right end of the builder's row. */
+  end?(): unknown
+}>()
 
 const { t } = useTranslation()
 const id = 'firewall-live-filter'
@@ -138,6 +142,12 @@ function pickField(name: string) {
         :text="$t('firewall.log_files.live.add_filter')"
         @click="add"
       />
+      <template
+        v-if="$slots.end"
+        #end
+      >
+        <slot name="end" />
+      </template>
     </FilterBar>
     <div
       v-if="filters.length > 0"

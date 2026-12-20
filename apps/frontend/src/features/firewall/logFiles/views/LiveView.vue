@@ -15,6 +15,7 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import { formatDateTime, formatNumber } from '@/lib/format'
 import { editPath, firewallPaths } from '../../paths'
 import LiveFilters from '../components/LiveFilters.vue'
+import LiveTemplates from '../components/LiveTemplates.vue'
 import {
   actionColor,
   actionRowColor,
@@ -64,6 +65,12 @@ const any = computed<boolean>({
   get: () => route.query.any === '1',
   set: (value) => void router.replace({ query: { ...route.query, any: value ? '1' : undefined } }),
 })
+/** A template's filters: in one replace, as a second would start from the old query. */
+function applyTemplate(value: LiveFilter[], matchAny: boolean) {
+  void router.replace({
+    query: { ...route.query, filter: value.map(filterText), any: matchAny ? '1' : undefined },
+  })
+}
 const search = ref('')
 const lookup = ref(false)
 
@@ -170,7 +177,15 @@ const to = (row: LiveEntry) => ({
       v-model:filters="filters"
       v-model:any="any"
       :interfaces="interfaces"
-    />
+    >
+      <template #end>
+        <LiveTemplates
+          :filters="filters"
+          :any="any"
+          @apply="applyTemplate"
+        />
+      </template>
+    </LiveFilters>
     <TableContainer :empty="empty">
       <template #empty>{{ $t('firewall.log_files.live.empty') }}</template>
       <template #toolbar>
