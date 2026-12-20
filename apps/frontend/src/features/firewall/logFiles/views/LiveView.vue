@@ -1,0 +1,236 @@
+<script setup lang="ts">
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
+import { useTranslation } from 'i18next-vue'
+import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
+import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
+import TabPage from '@/features/app/components/TabPage.vue'
+import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
+import SearchField from '@/features/app/components/form/SearchField.vue'
+import DataTable from '@/features/app/components/table/DataTable.vue'
+import RowLink from '@/features/app/components/table/RowLink.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
+import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
+import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
+import { formatDateTime, formatNumber } from '@/lib/format'
+import { editPath, firewallPaths } from '../../paths'
+import LiveFilters from '../components/LiveFilters.vue'
+import {
+  actionColor,
+  entryFields,
+  filterText,
+  hostPort,
+  parseFilter,
+  shows,
+  type LiveEntry,
+  type LiveFilter,
+} from '../liveFilter'
+import { historySizes, useLiveLogStore, type HistorySize } from '../stores/liveLog'
+
+/**
+ * Upstream's Firewall › Log Files › Live View: the filter log as it grows,
+ * newest first, polled while the page is in view and Auto-refresh is on. The
+ * filters are in the URL (`?filter=src~10.0.0&any=1`), so a view of the log
+ * can be shared; a row opens its entry in the drawer.
+ */
+const store = useLiveLogStore()
+const route = useRoute()
+const router = useRouter()
+const { t } = useTranslation()
+
+onMounted(() => {
+  void (store.loaded ? store.poll() : store.load())
+  if (store.interfaces.data === null) void store.interfaces.load()
+})
+
+// Upstream polls every second; every two still reads as live, at half the load.
+const autoRefresh = ref(true)
+const visibility = useDocumentVisibility()
+const { pause, resume } = useIntervalFn(() => void store.poll(), 2000, { immediate: false })
+watch(
+  () => autoRefresh.value && visibility.value === 'visible',
+  (on) => (on ? resume() : pause()),
+  { immediate: true }
+)
+
+const list = (value: LocationQueryValue | LocationQueryValue[] | undefined) =>
+  (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === 'string')
+const filters = computed<LiveFilter[]>({
+  get: () => list(route.query.filter).flatMap((text) => parseFilter(text) ?? []),
+  set: (value) => void router.replace({ query: { ...route.query, filter: value.map(filterText) } }),
+})
+const any = computed<boolean>({
+  get: () => route.query.any === '1',
+  set: (value) => void router.replace({ query: { ...route.query, any: value ? '1' : undefined } }),
+})
+const search = ref('')
+const lookup = ref(false)
+
+const interfaces = computed(() => store.interfaces.data ?? {})
+const names = computed(() => (lookup.value ? store.hosts.names : null))
+
+/** The entries shown: those the search and the filters let through. */
+const rows = computed(() =>
+  store.entries.filter((entry) =>
+    shows(entryFields(entry, names.value), filters.value, any.value, search.value)
+  )
+)
+
+// Names for the addresses of the newest rows shown, each looked up once.
+const LOOKUP_ROWS = 200
+watch(
+  () => (lookup.value ? rows.value.slice(0, LOOKUP_ROWS) : []),
+  (shown) =>
+    void store.hosts.lookUp(shown.flatMap(({ fields }) => [fields.src ?? '', fields.dst ?? '']))
+)
+
+/** An address as shown: its host name with the lookup on, once there is one. */
+const address = (entry: LiveEntry, side: 'src' | 'dst') => {
+  const name = names.value?.get(entry.fields[side] ?? '')
+  return hostPort(entry, side, name || undefined)
+}
+
+const columns = computed((): DataColumn<LiveEntry>[] => [
+  {
+    key: 'time',
+    title: t('firewall.log_files.live.columns.time'),
+    value: (row) =>
+      Number.isNaN(row.time) ? (row.fields.__timestamp__ ?? '') : formatDateTime(row.time),
+    rowHeader: true,
+    sortable: false,
+    cellProps: { class: 'font-weight-regular text-no-wrap' },
+  },
+  {
+    key: 'interface',
+    title: t('firewall.log_files.live.columns.interface'),
+    value: (row) => interfaces.value[row.fields.interface ?? ''] ?? row.fields.interface ?? '',
+    sortable: false,
+  },
+  {
+    key: 'dir',
+    title: t('firewall.log_files.live.columns.dir'),
+    value: (row) => row.fields.dir ?? '',
+    sortable: false,
+  },
+  {
+    key: 'protoname',
+    title: t('firewall.log_files.live.columns.protoname'),
+    value: (row) => (row.fields.protoname ?? '').toUpperCase(),
+    sortable: false,
+  },
+  {
+    key: 'src',
+    title: t('firewall.log_files.live.columns.src'),
+    value: (row) => address(row, 'src'),
+    sortable: false,
+    cellProps: { class: 'text-mono text-no-wrap' },
+  },
+  {
+    key: 'dst',
+    title: t('firewall.log_files.live.columns.dst'),
+    value: (row) => address(row, 'dst'),
+    sortable: false,
+    cellProps: { class: 'text-mono text-no-wrap' },
+  },
+  {
+    key: 'action',
+    title: t('firewall.log_files.live.columns.action'),
+    value: (row) => row.fields.action ?? '',
+    sortable: false,
+  },
+  {
+    key: 'label',
+    title: t('firewall.log_files.live.columns.label'),
+    value: (row) => row.fields.label ?? '',
+    sortable: false,
+  },
+])
+const table = useColumns(columns)
+
+const historyOptions = historySizes.map((size) => ({
+  value: String(size),
+  label: t('firewall.log_files.live.history_size', { size: formatNumber(size) }),
+}))
+
+const empty = computed(() => (store.loaded ? store.entries.length === 0 : null))
+const to = (row: LiveEntry) => ({
+  path: editPath(firewallPaths.logFilesLive, row.id),
+  query: route.query,
+})
+</script>
+
+<template>
+  <TabPage
+    :error="store.error"
+    :retry="store.load"
+  >
+    <LiveFilters
+      v-model:filters="filters"
+      v-model:any="any"
+      :interfaces="interfaces"
+    />
+    <TableContainer :empty="empty">
+      <template #empty>{{ $t('firewall.log_files.live.empty') }}</template>
+      <template #toolbar>
+        <TableToolbar
+          :table="table"
+          refreshable
+          :loading="store.loading"
+          @refresh="store.poll()"
+        >
+          <SearchField v-model="search" />
+          <v-switch
+            id="firewall-live-auto-refresh"
+            v-model="autoRefresh"
+            hide-details
+            :label="$t('firewall.log_files.live.auto_refresh')"
+          />
+          <v-switch
+            id="firewall-live-lookup"
+            v-model="lookup"
+            hide-details
+            :label="$t('firewall.log_files.live.lookup')"
+          />
+          <label
+            for="firewall-live-history"
+            class="d-sr-only"
+            >{{ $t('firewall.log_files.live.history') }}</label
+          >
+          <OptionSelect
+            id="firewall-live-history"
+            :model-value="String(store.historySize)"
+            :options="historyOptions"
+            small
+            @update:model-value="(size) => store.setHistorySize(Number(size) as HistorySize)"
+          />
+        </TableToolbar>
+      </template>
+      <DataTable
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
+        :caption="$t('firewall.log_files.live.caption')"
+        :to="to"
+      >
+        <template #item.time="{ value, to: link }">
+          <RowLink :to="link">{{ value }}</RowLink>
+        </template>
+        <template #item.dir="{ item: row }">
+          <v-icon
+            :icon="row.fields.dir === 'in' ? mdiArrowRight : mdiArrowLeft"
+            size="small"
+            :aria-label="
+              $t(`firewall.log_files.live.dir.${row.fields.dir === 'in' ? 'in' : 'out'}`)
+            "
+            aria-hidden="false"
+          />
+        </template>
+        <template #item.action="{ item: row }">
+          <v-status-chip :color="actionColor(row.fields.action)">{{
+            row.fields.action
+          }}</v-status-chip>
+        </template>
+      </DataTable>
+    </TableContainer>
+  </TabPage>
+</template>

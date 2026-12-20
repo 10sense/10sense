@@ -41,6 +41,8 @@ const answers: Record<string, unknown> = {
   },
   '/trafficshaper/service/statistics': { status: 'ok', items: [] },
   '/diagnostics/firewall/stats': [],
+  '/diagnostics/firewall/log': [],
+  '/diagnostics/interface/get_interface_names': {},
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -94,6 +96,7 @@ const pages: Record<string, Tab[]> = {
   ],
   'Log files': [
     ['/firewall/log-files/general', 'General', 'General · Log files'],
+    ['/firewall/log-files/live', 'Live view', 'Live view · Log files'],
     ['/firewall/log-files/overview', 'Overview', 'Overview · Log files'],
     ['/firewall/log-files/plain', 'Plain view', 'Plain view · Log files'],
   ],
@@ -119,6 +122,7 @@ const edits = {
   '/firewall/shaper/pipes': 'Pipe',
   '/firewall/shaper/queues': 'Queue',
   '/firewall/shaper/rules': 'Rule',
+  '/firewall/log-files/live': 'Log entry',
 }
 
 /** Lists with a create drawer, and its title. */
@@ -199,7 +203,7 @@ describe('firewall routes', () => {
     ['/firewall/settings', '/firewall/settings/schedules'],
     ['/firewall/rules', '/firewall/rules/all-rules'],
     ['/firewall/shaper', '/firewall/shaper/pipes'],
-    ['/firewall/log-files', '/firewall/log-files/general'],
+    ['/firewall/log-files', '/firewall/log-files/live'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)

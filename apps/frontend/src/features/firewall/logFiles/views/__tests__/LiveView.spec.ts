@@ -1,0 +1,129 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { getJson } from '@/lib/api'
+import { entry } from '../../__tests__/fixtures'
+import LiveView from '../LiveView.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+const log = [
+  entry('d3', {
+    action: 'block',
+    dir: 'in',
+    protoname: 'tcp',
+    label: 'Default deny',
+    dstport: '22',
+  }),
+  entry('d2', { interface: 'vtnet1', src: '10.0.0.7', label: 'Allow LAN' }),
+  entry('d1'),
+]
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) =>
+      path === '/diagnostics/interface/get_interface_names' ? { vtnet0: 'WAN', vtnet1: 'LAN' } : log
+    )
+})
+afterEach(() => vi.useRealTimers())
+
+async function mountView(path = '/firewall/log-files/live') {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push(path)
+  const wrapper = mount(LiveView, {
+    attachTo: document.body,
+    global: { plugins: [createPinia(), router] },
+  })
+  await flushPromises()
+  return { wrapper, router }
+}
+type Wrapper = Awaited<ReturnType<typeof mountView>>['wrapper']
+
+/** The entries' labels, in their order (not the "no matches" row). */
+const labels = (wrapper: Wrapper) =>
+  wrapper
+    .findAll('tbody tr')
+    .filter((tr) => tr.find('[role="rowheader"]').exists())
+    .map((tr) => tr.findAll('td').at(-1)?.text())
+
+describe('LiveView', () => {
+  it('lists the newest entries first, in upstream’s columns', async () => {
+    const { wrapper } = await mountView()
+    expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/log', undefined, { limit: '1000' })
+    expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
+      'Time',
+      'Interface',
+      'Direction',
+      'Protocol',
+      'Source',
+      'Destination',
+      'Action',
+      'Label',
+    ])
+    const [first] = wrapper.findAll('tbody tr')
+    expect(first!.findAll('td').map((cell) => cell.text())).toEqual([
+      expect.stringMatching(/\S/),
+      'WAN',
+      '',
+      'TCP',
+      '10.0.0.3:123',
+      '192.0.2.10:22',
+      'block',
+      'Default deny',
+    ])
+    expect(first!.find('[aria-label="In"]').exists()).toBe(true)
+    expect(labels(wrapper)).toEqual(['Default deny', 'Allow LAN', expect.stringMatching(/let out/)])
+  })
+
+  it('filters by the URL’s filters, and by the builder’s, which it adds there', async () => {
+    const { wrapper, router } = await mountView('/firewall/log-files/live?filter=action%3Dpass')
+    expect(labels(wrapper)).toEqual(['Allow LAN', expect.stringMatching(/let out/)])
+    expect(wrapper.get('[role="listitem"]').text()).toBe('Action is “pass”')
+
+    await wrapper.get('#firewall-live-filter-value').setValue('LAN')
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Add filter')!
+      .trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.filter).toEqual(['action=pass', 'action~LAN'])
+    expect(labels(wrapper)).toEqual([])
+
+    await wrapper.get('#firewall-live-any').setValue(true)
+    await flushPromises()
+    expect(router.currentRoute.value.query.any).toBe('1')
+    expect(labels(wrapper)).toHaveLength(2)
+
+    await wrapper.get('[aria-label="Remove filter Action is “pass”"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query.filter).toEqual(['action~LAN'])
+  })
+
+  it('opens an entry in the drawer, keeping the filters', async () => {
+    const { wrapper } = await mountView('/firewall/log-files/live?filter=action%3Dblock')
+    const link = wrapper.get('tbody tr a')
+    expect(link.attributes('href')).toBe('/firewall/log-files/live/edit/d3?filter=action=block')
+  })
+
+  it('asks for what came since the newest every two seconds, until paused', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const { wrapper } = await mountView()
+    vi.mocked(getJson).mockClear()
+    vi.advanceTimersByTime(2000)
+    await flushPromises()
+    expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/log', undefined, { digest: 'd3' })
+
+    await wrapper.get('#firewall-live-auto-refresh').setValue(false)
+    vi.mocked(getJson).mockClear()
+    vi.advanceTimersByTime(6000)
+    await flushPromises()
+    expect(getJson).not.toHaveBeenCalled()
+  })
+})

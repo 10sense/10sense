@@ -1,8 +1,7 @@
-import { reactive } from 'vue'
 import { defineStore } from 'pinia'
 import { postSearch } from '@/lib/api'
 import { listSlice } from '@/store/slices'
-import { lookUpNames } from '@/features/reporting/stores/insight'
+import { hostNames } from '@/lib/reverseLookup'
 import { msg } from '@shared/i18n/message'
 import { HostSearchSchema, type HostRow } from '@shared/zod/interfaces/hostwatch.dto'
 
@@ -37,9 +36,6 @@ function toHost(row: HostRow): Host {
   }
 }
 
-/** Upstream asks for the names of this many addresses at a time. */
-const BATCH = 50
-
 /** The hosts hostwatch discovered (ServiceController `search`), read-only. */
 export const useHostwatchHostsStore = defineStore('interfaces/hostwatch/hosts', () => {
   const list = listSlice<Host>({
@@ -50,25 +46,8 @@ export const useHostwatchHostsStore = defineStore('interfaces/hostwatch/hosts', 
     },
   })
 
-  /**
-   * Host names by address, from reverse DNS: null while the lookup runs, ''
-   * for an address without one. Kept across reloads, as upstream.
-   */
-  const names = reactive(new Map<string, string | null>())
-
-  /** Looks up the names of the addresses not looked up yet. A failed lookup leaves them nameless. */
-  async function lookUp(addresses: readonly string[]) {
-    const unknown = [...new Set(addresses)].filter((address) => address && !names.has(address))
-    for (const address of unknown) names.set(address, null)
-    const batches: string[][] = []
-    for (let i = 0; i < unknown.length; i += BATCH) batches.push(unknown.slice(i, i + BATCH))
-    await Promise.all(
-      batches.map(async (batch) => {
-        const found = await lookUpNames(batch).catch(() => new Map<string, string>())
-        for (const address of batch) names.set(address, found.get(address) ?? '')
-      })
-    )
-  }
+  /** Host names by address, from reverse DNS; kept across reloads, as upstream. */
+  const { names, lookUp } = hostNames()
 
   return { list, names, lookUp }
 })

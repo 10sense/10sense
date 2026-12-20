@@ -26,6 +26,7 @@ export const firewallPaths = {
   settingsAdvanced: '/firewall/settings/advanced',
   logFiles: '/firewall/log-files',
   logFilesGeneral: '/firewall/log-files/general',
+  logFilesLive: '/firewall/log-files/live',
   logFilesOverview: '/firewall/log-files/overview',
   logFilesPlain: '/firewall/log-files/plain',
   diagnosticsAliases: '/firewall/diagnostics/aliases',

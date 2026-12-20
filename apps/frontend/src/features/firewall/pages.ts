@@ -79,6 +79,7 @@ export const firewallPages = {
     viewsKey: 'firewall.log_files.views',
     tabs: [
       { labelKey: 'firewall.log_files.tabs.general', to: firewallPaths.logFilesGeneral },
+      { labelKey: 'firewall.log_files.tabs.live', to: firewallPaths.logFilesLive },
       { labelKey: 'firewall.log_files.tabs.overview', to: firewallPaths.logFilesOverview },
       { labelKey: 'firewall.log_files.tabs.plain', to: firewallPaths.logFilesPlain },
     ],

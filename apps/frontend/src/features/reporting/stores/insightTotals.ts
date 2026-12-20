@@ -3,7 +3,8 @@ import { getJson } from '@/lib/api'
 import { dataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { InsightSeriesSchema } from '@shared/zod/reporting/insight.dto'
-import { fetchTop, lookUpNames } from './insight'
+import { lookUpNames } from '@/lib/reverseLookup'
+import { fetchTop } from './insight'
 
 /** Upstream's ranges: their length and resolution in seconds. */
 export const insightRanges = {

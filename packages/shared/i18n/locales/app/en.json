@@ -931,8 +931,73 @@
     "log_files": {
       "document_titles": {
         "general": "General · Log files",
+        "live": "Live view · Log files",
         "overview": "Overview · Log files",
         "plain": "Plain view · Log files"
+      },
+      "live": {
+        "active_filters": "Active filters",
+        "add_filter": "Add filter",
+        "any": "Show entries that match any filter (or)",
+        "auto_refresh": "Auto-refresh",
+        "caption": "Filter log entries, newest first",
+        "columns": {
+          "action": "Action",
+          "dir": "Direction",
+          "dst": "Destination",
+          "interface": "Interface",
+          "label": "Label",
+          "protoname": "Protocol",
+          "src": "Source",
+          "time": "Time"
+        },
+        "detail": {
+          "gone": "This entry is no longer among those kept.",
+          "open_rule": "Open the rule",
+          "title": "Log entry"
+        },
+        "dir": {
+          "in": "In",
+          "out": "Out"
+        },
+        "empty": "The filter log has no entries yet.",
+        "errors": {
+          "interfaces": "Could not load the interface names.",
+          "load": "Could not load the filter log."
+        },
+        "field": "Field",
+        "fields": {
+          "__addr__": "Address (source or destination)",
+          "__port__": "Port (source or destination)",
+          "__timestamp__": "Time",
+          "action": "Action",
+          "dir": "Direction",
+          "dst": "Destination",
+          "dsthostname": "Destination hostname",
+          "dstport": "Destination port",
+          "interface": "Interface",
+          "label": "Label",
+          "protoname": "Protocol",
+          "rid": "Rule ID",
+          "src": "Source",
+          "srchostname": "Source hostname",
+          "srcport": "Source port",
+          "tcpflags": "TCP flags"
+        },
+        "filter_chip": "{field} {operator} “{value}”",
+        "filters": "Filters",
+        "history": "Entries kept",
+        "history_size": "Keep {size}",
+        "lookup": "Look up hostnames",
+        "operator": "Comparison",
+        "operators": {
+          "!=": "is not",
+          "!~": "does not contain",
+          "=": "is",
+          "~": "contains"
+        },
+        "remove_filter": "Remove filter {filter}",
+        "value": "Value"
       },
       "overview": {
         "caption": "The newest filter log entries by {group}, the most common first",
@@ -955,6 +1020,7 @@
       },
       "tabs": {
         "general": "General",
+        "live": "Live view",
         "overview": "Overview",
         "plain": "Plain view"
       },
