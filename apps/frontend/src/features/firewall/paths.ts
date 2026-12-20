@@ -11,12 +11,19 @@ export const firewallPaths = {
   natDNat: '/firewall/nat/destination-nat',
   natOneToOne: '/firewall/nat/one-to-one',
   natNpt: '/firewall/nat/npt',
+  rules: '/firewall/rules',
+  /** The rules of one view (`rulesPath`): its drawers are under it. */
+  rulesView: '/firewall/rules/:view',
+  rulesAll: '/firewall/rules/all-rules',
   settings: '/firewall/settings',
   settingsSchedules: '/firewall/settings/schedules',
   settingsNormalization: '/firewall/settings/normalization',
   settingsAdvanced: '/firewall/settings/advanced',
   diagnosticsAliases: '/firewall/diagnostics/aliases',
 } as const
+
+/** The rules of a view: `all-rules`, `floating-rules`, or an interface's or group's key. */
+export const rulesPath = (view: string) => `${firewallPaths.rules}/${encodeURIComponent(view)}`
 
 /** The drawer of a new record of a list. */
 export const createPath = (list: string) => `${list}/create`

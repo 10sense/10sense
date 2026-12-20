@@ -54,6 +54,13 @@ export const firewallPages = {
       { labelKey: 'firewall.nat.tabs.npt', to: firewallPaths.natNpt },
     ],
   },
+  // Upstream's Firewall › Rules: one page, its interfaces a selector in it.
+  rules: {
+    titleKey: 'firewall.rules.title',
+    sources: [{ id: 'apply:filter' }],
+    tabs: [],
+    to: firewallPaths.rules,
+  },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.
   settings: {
     titleKey: 'firewall.settings.title',

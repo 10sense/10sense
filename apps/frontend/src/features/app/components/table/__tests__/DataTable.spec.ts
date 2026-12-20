@@ -230,7 +230,8 @@ describe('DataTable, grouped without heads', () => {
   ]
 
   async function mountGrouped(
-    slots: { 'group-title'?: (props: { value: unknown }) => VNode } = {}
+    slots: { 'group-title'?: (props: { value: unknown }) => VNode } = {},
+    props: { groupClosed?: (value: unknown) => boolean; items?: Line[] } = {}
   ) {
     const router = createRouter({
       history: createMemoryHistory(),
@@ -245,6 +246,7 @@ describe('DataTable, grouped without heads', () => {
         caption: 'Lines',
         groupBy: 'group',
         groupLabel: (_: Line | undefined, key: unknown) => `Group ${String(key)}`,
+        ...props,
       },
       slots,
       global: { plugins: [router] },
@@ -253,6 +255,19 @@ describe('DataTable, grouped without heads', () => {
     await flushPromises()
     return wrapper
   }
+
+  it('starts the groups `groupClosed` names closed, and a group that comes back as new', async () => {
+    const wrapper = await mountGrouped({}, { groupClosed: (value) => value === 'g2' })
+    const expanded = () =>
+      wrapper.findAll('tr.group-head button').map((button) => button.attributes('aria-expanded'))
+    expect(expanded()).toEqual(['true', 'false'])
+    expect(wrapper.text()).not.toContain('gamma')
+    await wrapper.findAll('tr.group-head button')[1]!.trigger('click')
+    expect(wrapper.text()).toContain('gamma')
+    await wrapper.setProps({ items: lines.slice(0, 2) })
+    await wrapper.setProps({ items: lines })
+    expect(expanded()).toEqual(['true', 'false'])
+  })
 
   it('heads each group with its title across the row, after the toggle', async () => {
     const wrapper = await mountGrouped({

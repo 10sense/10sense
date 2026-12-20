@@ -5,8 +5,8 @@ interface Draggable {
 }
 
 export interface RuleDragOptions<Rule extends Draggable> {
-  /** A rule that can be moved, and that rules can be moved before. */
-  movable(rule: Rule): boolean
+  /** Whether the rules `ids` can be moved before `target`. */
+  accepts(ids: readonly string[], target: Rule): boolean
   /** The rules a drag from `rule`'s handle moves, in the order they go in. */
   dragged(rule: Rule): string[]
   /** Moves `ids` before `target`. */
@@ -31,8 +31,7 @@ export function useRuleDrag<Rule extends Draggable>(options: RuleDragOptions<Rul
     over.value = null
   }
 
-  const accepts = (rule: Rule) =>
-    dragging.value.length > 0 && options.movable(rule) && !dragging.value.includes(rule.id)
+  const accepts = (rule: Rule) => dragging.value.length > 0 && options.accepts(dragging.value, rule)
 
   function handleAttrs(rule: Rule) {
     return {

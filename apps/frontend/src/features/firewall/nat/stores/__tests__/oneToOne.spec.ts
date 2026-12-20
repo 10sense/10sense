@@ -36,7 +36,7 @@ describe('one-to-one store', () => {
     })
     const { list } = useOneToOneStore()
     await list.load()
-    expect(api.postSearch).toHaveBeenCalledWith('/firewall/one_to_one/search_rule')
+    expect(api.postSearch).toHaveBeenCalledWith('/firewall/one_to_one/search_rule', undefined)
     expect(list.rows).toMatchObject([
       {
         id: uuid,
@@ -44,12 +44,12 @@ describe('one-to-one store', () => {
         enabled: true,
         log: false,
         sequence: 10,
-        priority: 400000,
+        rank: 4,
         description: 'Web',
         categories: [{ id: 'c1', name: 'Servers', color: 'ff0000' }],
         fields: { interface: 'wan', '%interface': 'WAN' },
       },
-      { id: 'auto1', automatic: true, priority: 100000, categories: [] },
+      { id: 'auto1', automatic: true, rank: 1, categories: [] },
     ])
   })
 
@@ -91,15 +91,42 @@ describe('one-to-one store', () => {
     expect(api.postSearch).toHaveBeenCalled()
   })
 
+  it('moves more rules than the firewall takes at once in turns, in order', async () => {
+    api.postSearch.mockResolvedValue({ rows: [] })
+    api.postJson.mockResolvedValue({ status: 'ok' })
+    const { move } = useOneToOneStore()
+    const ids = Array.from({ length: 120 }, (_, i) => `r${i}`)
+    expect(await move.run(ids, { id: 't', description: 'Target', sequence: 5 } as never)).toBe(true)
+    expect(api.postJson.mock.calls.map(([, , params]) => params)).toEqual([
+      { selected_uuids: ids.slice(0, 50).join(','), target_uuid: 't' },
+      { selected_uuids: ids.slice(50, 100).join(','), target_uuid: 't' },
+      { selected_uuids: ids.slice(100).join(','), target_uuid: 't' },
+    ])
+  })
+
   it('removes rules one at a time and stops at the first refused', async () => {
     api.postSearch.mockResolvedValue({ rows: [] })
     api.getJson.mockResolvedValue({ rows: [] })
-    const { removeMany } = useOneToOneStore()
+    const { apply, removeMany } = useOneToOneStore()
     api.postJson.mockResolvedValueOnce({ result: 'deleted' }).mockResolvedValueOnce({
       result: 'not found',
     })
     expect(await removeMany.run(['a', 'b', 'c'])).toBe(false)
     expect(api.postJson.mock.calls.map((call) => call[2])).toEqual([{ uuid: 'a' }, { uuid: 'b' }])
+    // The one removed waits for the apply.
+    expect(apply.pending).toBe(true)
+  })
+
+  it('leaves the batches moved to apply when a later one fails', async () => {
+    api.postSearch.mockResolvedValue({ rows: [] })
+    api.postJson.mockResolvedValueOnce({ status: 'ok' }).mockRejectedValueOnce(new Error('down'))
+    const { apply, move } = useOneToOneStore()
+    const ids = Array.from({ length: 60 }, (_, i) => `r${i}`)
+    expect(await move.run(ids, { id: 't', description: 'Target', sequence: 5 } as never)).toBe(
+      false
+    )
+    expect(api.postJson).toHaveBeenCalledTimes(2)
+    expect(apply.pending).toBe(true)
   })
 
   it('imports CSV and names the rows the firewall refused', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useSlots } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { useLocalStorage } from '@vueuse/core'
@@ -18,8 +18,8 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { selectionSlice } from '@/store/slices'
 import { createPath, editPath } from '../paths'
-import { groupRules } from './ruleGroups'
-import { ruleName, type Rule, type RuleListSlices } from './ruleListSlices'
+import { groupRules, type RuleBucket } from './ruleGroups'
+import { movesBefore, ruleName, type Rule, type RuleListSlices } from './ruleListSlices'
 import { useRuleDrag } from './useRuleDrag'
 
 /**
@@ -29,7 +29,12 @@ import { useRuleDrag } from './useRuleDrag'
  * its handle onto the rule it goes before, or, in manage mode, with "Move
  * here" on that rule, which moves the chosen rules in the order they were
  * chosen. Manage mode also turns rules or their logging on and off, and
- * removes them. Generated rules are read only.
+ * removes them. Generated rules are read only, and their groups start closed,
+ * as do the defunct rules', as upstream's.
+ *
+ * Slots: `filters`, before the search (the filter rules' view); `toggles`,
+ * after the grouping switch (inspect mode); `item.<key>`, the cells of the
+ * page's own columns with markup.
  */
 const props = defineProps<{
   /** The page's state (`ruleListSlices`). */
@@ -48,6 +53,8 @@ const props = defineProps<{
 }>()
 
 const { t } = useTranslation()
+/** The page's cell slots, passed on to the table. */
+const cellSlots = Object.keys(useSlots()).filter((name) => name.startsWith('item.'))
 const route = useRoute()
 const router = useRouter()
 const { list, categories, toggle, toggleLog, move, removeMany } = props.rules
@@ -80,6 +87,11 @@ const rows = computed<Row[]>(() =>
   filtered.value.map((rule) => ({ ...rule, group: grouping.value.keyOf.get(rule)! }))
 )
 const groupOf = (key: unknown) => grouping.value.groups.get(String(key))
+const closedBuckets: readonly RuleBucket[] = ['automatic', 'defunct']
+const groupClosed = (key: unknown) => {
+  const group = groupOf(key)
+  return group !== undefined && closedBuckets.includes(group.bucket)
+}
 const groupTitle = (key: unknown) => {
   const group = groupOf(key)
   if (!group) return String(key)
@@ -121,8 +133,16 @@ const chosenParams = computed(() => ({
   name: selection.rows[0] ? ruleName(selection.rows[0]) : '',
 }))
 
+/** The rules by id, for what can move where. */
+const byId = computed(() => new Map(list.rows.map((rule) => [rule.id, rule])))
+const accepts = (ids: readonly string[], target: Rule) =>
+  movesBefore(
+    ids.flatMap((id) => byId.value.get(id) ?? []),
+    target
+  )
+
 const drag = useRuleDrag<Rule>({
-  movable,
+  accepts,
   dragged: (rule) => (chosen.value.includes(rule.id) ? chosen.value : [rule.id]),
   drop: (ids, target) => void move.run(ids, target),
 })
@@ -153,6 +173,7 @@ function reload() {
         :loading="list.loading"
         @refresh="reload"
       >
+        <slot name="filters" />
         <SearchField v-model="search" />
         <template v-if="categoryOptions.length > 0">
           <label
@@ -173,6 +194,7 @@ function reload() {
           hide-details
           :label="$t('firewall.rule_list.group_by_category')"
         />
+        <slot name="toggles" />
         <template #tools>
           <ImportExport
             :importer="rules.importCsv"
@@ -200,8 +222,19 @@ function reload() {
       :loading="list.loading"
       group-by="group"
       :group-label="(_, key) => groupTitle(key)"
+      :group-closed="groupClosed"
       virtual
     >
+      <template
+        v-for="slot in cellSlots"
+        #[slot]="scope"
+        :key="slot"
+      >
+        <slot
+          :name="slot"
+          v-bind="scope"
+        />
+      </template>
       <template #group-title="{ value }">
         {{ groupTitle(value) }}
         <v-icon
@@ -216,7 +249,7 @@ function reload() {
       </template>
       <template #item.move="{ item }">
         <v-btn
-          v-if="managing && chosen.length > 0 && movable(item) && !chosen.includes(item.id)"
+          v-if="managing && chosen.length > 0 && accepts(chosen, item)"
           variant="text"
           size="small"
           class="pa-0"
@@ -274,6 +307,7 @@ function reload() {
           class="ms-1"
           :aria-label="category.name"
           role="img"
+          aria-hidden="false"
         />
       </template>
     </DataTable>

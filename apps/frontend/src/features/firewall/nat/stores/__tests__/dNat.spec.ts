@@ -30,11 +30,11 @@ describe('destination NAT store', () => {
     })
     const { list } = useDNatStore()
     await list.load()
-    expect(api.postSearch).toHaveBeenCalledWith('/firewall/d_nat/search_rule')
+    expect(api.postSearch).toHaveBeenCalledWith('/firewall/d_nat/search_rule', undefined)
     expect(list.rows).toMatchObject([
       { id: 'a-1', enabled: true, description: 'Web' },
       { id: 'a-2', enabled: false, description: '' },
-      { id: 'automatic_pf_1', enabled: true, automatic: true, priority: 100000 },
+      { id: 'automatic_pf_1', enabled: true, automatic: true, rank: 1 },
     ])
   })
 
@@ -54,11 +54,21 @@ describe('destination NAT store', () => {
   })
 
   it('turns a rule off as disabled = 1, and stops at one the firewall does not know', async () => {
-    const { toggle } = useDNatStore()
+    const { apply, toggle } = useDNatStore()
     api.postJson.mockResolvedValueOnce({ result: 'failed' })
     expect(await toggle.run(['gone', 'a-2'], false)).toBe(false)
     expect(api.postJson.mock.calls).toEqual([
       ['/firewall/d_nat/toggle_rule/{uuid}/{disabled}', {}, { uuid: 'gone', disabled: '1' }],
     ])
+    expect(apply.pending).toBe(false)
+  })
+
+  it('leaves the rules toggled to apply when a later one is refused', async () => {
+    const { apply, toggle } = useDNatStore()
+    api.postJson
+      .mockResolvedValueOnce({ result: 'Disabled', changed: true })
+      .mockResolvedValueOnce({ result: 'failed' })
+    expect(await toggle.run(['a-1', 'gone'], false)).toBe(false)
+    expect(apply.pending).toBe(true)
   })
 })

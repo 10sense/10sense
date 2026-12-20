@@ -150,6 +150,7 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
       }),
     key: (ids) => ids.join(','),
     async run(ids, enabled) {
+      let toggled = 0
       try {
         for (const uuid of ids) {
           await postJson(
@@ -160,8 +161,11 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
               enabled: enabled ? '1' : '0',
             }
           )
+          toggled++
         }
       } finally {
+        // Stopped part way: the ones toggled wait for the apply all the same.
+        if (toggled > 0 && toggled < ids.length) apply.mark()
         await list.load()
       }
     },

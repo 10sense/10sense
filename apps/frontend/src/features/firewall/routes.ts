@@ -145,6 +145,14 @@ export const firewallRoutes: RouteRecordRaw[] = [
       detail: () => import('./nat/components/NptDetail.vue'),
     }),
   ]),
+  pageRoutes(firewallPaths.rules, 'rules', firewallPaths.rulesAll, [
+    ...tabRoutes({
+      path: firewallPaths.rulesView,
+      titleKey: 'firewall.rules.document_title',
+      view: () => import('./rules/views/RulesView.vue'),
+      detail: () => import('./rules/components/FilterRuleDetail.vue'),
+    }),
+  ]),
   pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
     ...tabRoutes({
       path: firewallPaths.settingsSchedules,

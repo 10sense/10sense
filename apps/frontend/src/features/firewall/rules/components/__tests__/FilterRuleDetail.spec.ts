@@ -1,0 +1,177 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { getJson, postJson, postSearch } from '@/lib/api'
+import { useFilterRulesStore } from '../../stores/filterRules'
+import FilterRuleDetail from '../FilterRuleDetail.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+const calls = () => vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+const option = (selected: string[], values: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(values).map(([value, label]) => [
+      value,
+      { value: label, selected: selected.includes(value) ? 1 : 0 },
+    ])
+  )
+
+const rule = (fields: Record<string, unknown> = {}) => ({
+  enabled: '1',
+  sequence: '100',
+  categories: option([], { c1: 'Servers' }),
+  nosync: '0',
+  description: 'Web',
+  interfacenot: '0',
+  interface: option(['lan'], { lan: 'LAN', wan: 'WAN', wireguard: 'WireGuard (Group)' }),
+  'received-on-not': '0',
+  'received-on': option([], { lan: 'LAN', wan: 'WAN' }),
+  quick: '1',
+  action: option(['pass'], { pass: 'Pass', block: 'Block', reject: 'Reject' }),
+  allowopts: '0',
+  direction: option(['in'], { in: 'In', out: 'Out', any: 'Both' }),
+  ipprotocol: option(['inet'], { inet: 'IPv4', inet6: 'IPv6', inet46: 'any' }),
+  protocol: option(['TCP'], { any: 'any', TCP: 'TCP', ICMP: 'ICMP', 'IPV6-ICMP': 'IPV6-ICMP' }),
+  icmptype: option([], { echoreq: 'Echo Request' }),
+  icmp6type: option([], { '128': 'Echo Request' }),
+  source_not: '0',
+  source_net: 'lan',
+  source_port: '',
+  destination_not: '0',
+  destination_net: 'any',
+  destination_port: 'https',
+  log: '0',
+  statetype: option(['keep'], { keep: 'keep state', none: 'no state' }),
+  gateway: option([''], { '': 'None', WAN_DHCP: 'WAN_DHCP - 10.11.70.1' }),
+  tag: '',
+  audit: { userdata: { note: '' } },
+  ...fields,
+})
+
+let answer = rule()
+beforeEach(() => {
+  document.body.innerHTML = ''
+  localStorage.clear()
+  answer = rule()
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) => {
+      if (String(path).endsWith('list_network_select_options'))
+        return { networks: { label: 'Networks', items: { lan: 'LAN net', any: 'any' } } }
+      if (String(path).endsWith('list_port_select_options'))
+        return { ports: { label: 'Ports', items: { '': 'any', https: 'HTTPS (443)' } } }
+      return { rule: answer }
+    })
+  vi.mocked(postJson)
+    .mockReset()
+    .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : { result: 'saved' }))
+  vi.mocked(postSearch).mockReset().mockResolvedValue({ rows: [] })
+})
+
+async function openDrawer(path: string, id?: string) {
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/firewall/rules/:view/:rest(.*)*', component: { template: '<div />' } },
+      { path: '/:p(.*)*', component: { template: '<div />' } },
+    ],
+  })
+  await router.push(path)
+  mount(FilterRuleDetail, {
+    props: { id },
+    attachTo: document.body,
+    global: { plugins: [pinia, router] },
+  })
+  await flushPromises()
+  return { apply: useFilterRulesStore().apply }
+}
+
+const field = (name: string) =>
+  document.getElementById(`firewall-rule-${name}`) as HTMLInputElement | null
+const text = () => document.body.textContent ?? ''
+const submit = async () => {
+  document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+  await flushPromises()
+}
+
+describe('FilterRuleDetail', () => {
+  it('shows a rule in upstream’s sections, the advanced ones only in advanced mode', async () => {
+    await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    expect(field('enabled')!.checked).toBe(true)
+    expect(field('description')!.value).toBe('Web')
+    const chips = (key: string) =>
+      [
+        ...document
+          .getElementById(`firewall-rule-${key}`)!
+          .closest('.v-field')!
+          .querySelectorAll('.v-chip'),
+      ].map((chip) => chip.textContent!.trim())
+    expect(chips('source_net')).toEqual(['LAN net'])
+    expect(field('destination_port')!.value).toBe('HTTPS (443)')
+    for (const title of ['Filter', 'Stateful firewall', 'Source Routing']) {
+      expect(text()).toContain(title)
+    }
+    expect(field('sequence')).toBeNull()
+    expect(text()).not.toContain('Traffic shaping')
+
+    field('advanced')!.click()
+    await flushPromises()
+    expect(field('sequence')!.value).toBe('100')
+    expect(text()).toContain('State timeouts')
+    expect(text()).toContain('Internal tagging')
+  })
+
+  it('shows the ICMP types for their protocol only', async () => {
+    answer = rule({ protocol: option(['ICMP'], { TCP: 'TCP', ICMP: 'ICMP' }) })
+    await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    expect(field('icmptype')).not.toBeNull()
+    expect(field('icmp6type')).toBeNull()
+  })
+
+  it('saves the rule as the firewall keeps it, and leaves it to apply', async () => {
+    answer = rule({ source_net: 'lan,10.0.0.0/8' })
+    const { apply } = await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    await submit()
+    expect(calls()).toEqual([
+      [
+        '/firewall/filter/set_rule/{uuid}',
+        {
+          rule: expect.objectContaining({
+            enabled: '1',
+            description: 'Web',
+            interface: 'lan',
+            action: 'pass',
+            protocol: 'TCP',
+            source_net: 'lan,10.0.0.0/8',
+            destination_net: 'any',
+            destination_port: 'https',
+            statetype: 'keep',
+          }),
+        },
+        { uuid: 'r1' },
+      ],
+    ])
+    expect(apply.pending).toBe(true)
+  })
+
+  it('adds a rule on the interface of the view it is added from', async () => {
+    answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
+    await openDrawer('/firewall/rules/wan/create')
+    expect(text()).toContain('New rule')
+    await submit()
+    expect(calls()[0]![0]).toBe('/firewall/filter/add_rule')
+    expect(calls()[0]![1]).toMatchObject({ rule: { interface: 'wan' } })
+  })
+
+  it('adds a floating rule on no interface', async () => {
+    answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
+    await openDrawer('/firewall/rules/floating-rules/create')
+    await submit()
+    expect(calls()[0]![1]).toMatchObject({ rule: { interface: '' } })
+  })
+})

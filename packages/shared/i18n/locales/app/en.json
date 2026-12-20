@@ -1357,7 +1357,9 @@
       "buckets": {
         "automatic": "Automatic rules",
         "defunct": "Rules on missing interfaces",
-        "interface": "Rules"
+        "floating": "Floating rules",
+        "group": "Group rules",
+        "interface": "Interface rules"
       },
       "columns": {
         "description": "Description",
@@ -1423,6 +1425,288 @@
         "translation": "Translation"
       },
       "toggle": "Enable rule {name}"
+    },
+    "rules": {
+      "add": "Add rule",
+      "advanced_off": "Advanced mode disabled",
+      "advanced_on": "Advanced mode enabled",
+      "applied": "Firewall rule changes applied.",
+      "caption": "Firewall rules",
+      "columns": {
+        "icons": "Icons",
+        "port": "Port",
+        "statistics": "Statistics"
+      },
+      "document_title": "Rules · Firewall",
+      "empty": "No rules yet.",
+      "errors": {
+        "stats": "Could not refresh the statistics.",
+        "views": "Could not load the interfaces."
+      },
+      "fields": {
+        "action": {
+          "help": "Choose what to do with packets that match the criteria specified below. Hint: the difference between block and reject is that with reject, a packet (TCP RST or ICMP port unreachable for UDP) is returned to the sender, whereas with block the packet is dropped silently. In either case, the original packet is discarded.",
+          "label": "Action"
+        },
+        "adaptiveend": {
+          "help": "When reaching this number of state entries, all timeout values become zero, effectively purging all state entries immediately. This value is used to define the scale factor, it should not actually be reached (set a lower state limit).",
+          "label": "Adaptive Timeouts [end]"
+        },
+        "adaptivestart": {
+          "help": "When the number of state entries exceeds this value, adaptive scaling begins. All timeout values are scaled linearly with factor (adaptive.end - number of states) / (adaptive.end - adaptive.start).",
+          "label": "Adaptive Timeouts [start]"
+        },
+        "allowopts": {
+          "help": "This allows packets with IP options to pass. Otherwise they are blocked by default.",
+          "label": "Allow options"
+        },
+        "audit_userdata_note": {
+          "help": "Add a note to describe why this rule was created or changed.",
+          "label": "Note"
+        },
+        "categories": {
+          "help": "For grouping purposes you may select multiple groups here to organize items.",
+          "label": "Categories"
+        },
+        "description": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "destination_net": {
+          "label": "Destination"
+        },
+        "destination_not": {
+          "help": "Use this option to invert the sense of the match.",
+          "label": "Invert Destination"
+        },
+        "destination_port": {
+          "help": "Destination port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+          "label": "Destination Port"
+        },
+        "direction": {
+          "help": "Direction of the traffic. The default policy is to filter inbound traffic, which sets the policy to the interface originally receiving the traffic.",
+          "label": "Direction"
+        },
+        "disablereplyto": {
+          "help": "Explicit disable reply-to for this rule",
+          "label": "Disable reply-to"
+        },
+        "divert_to": {
+          "help": "Send packets matching this rule to the service specified, when the service is not running, packets will be dropped",
+          "label": "Divert-to"
+        },
+        "enabled": {
+          "help": "Enable this rule",
+          "label": "Enabled"
+        },
+        "gateway": {
+          "help": "Leave as 'default' to use the system routing table. Or choose a gateway to utilize policy based routing.",
+          "label": "Gateway"
+        },
+        "icmp6type": {
+          "label": "ICMPv6 type"
+        },
+        "icmptype": {
+          "label": "ICMP type"
+        },
+        "interface": {
+          "help": "Only match packets on the selected rule interfaces or groups.",
+          "label": "Interface (rule)"
+        },
+        "interfacenot": {
+          "help": "Match packets on all but the selected rule interface.",
+          "label": "Invert interface (rule)"
+        },
+        "ipprotocol": {
+          "label": "Version"
+        },
+        "log": {
+          "help": "Log packets that are handled by this rule",
+          "label": "Log"
+        },
+        "max": {
+          "help": "Limits the number of concurrent states the rule may create. When this limit is reached, further packets that would create state are dropped until existing states time out.",
+          "label": "Max states"
+        },
+        "max_pkt_rate_number": {
+          "help": "Maximum number of packets allowed during the configured time interval.",
+          "label": "Max packet rate [packets]"
+        },
+        "max_pkt_rate_seconds": {
+          "help": "Time interval in seconds over which the maximum packet rate is measured.",
+          "label": "Max packet rate [seconds]"
+        },
+        "max_src_conn": {
+          "help": "Limit the maximum number of simultaneous TCP connections which have completed the 3-way handshake that a single host can make.",
+          "label": "Max source connections"
+        },
+        "max_src_conn_rate": {
+          "help": "Maximum new connections per host, measured over time.",
+          "label": "Max new connections [c]"
+        },
+        "max_src_conn_rates": {
+          "help": "Time interval (seconds) to measure the number of connections",
+          "label": "Max new connections [s]"
+        },
+        "max_src_nodes": {
+          "help": "Limits the maximum number of source addresses which can simultaneously have state table entries.",
+          "label": "Max source nodes"
+        },
+        "max_src_states": {
+          "help": "Limits the maximum number of simultaneous state entries that a single source address can create with this rule.",
+          "label": "Max source states"
+        },
+        "nopfsync": {
+          "help": "This prevents states created by this rule to be synced with pfsync.",
+          "label": "NO pfsync"
+        },
+        "nosync": {
+          "help": "Exclude this item from the HA synchronization process. An already existing item with the same UUID on the synchronization target will not be altered or deleted as long as this is active.",
+          "label": "No XMLRPC Sync"
+        },
+        "overload": {
+          "help": "Overload table used when max new connections per time interval has been reached. The default virusprot table comes with a default block rule in floating rules, alternatively specify your own table here",
+          "label": "Overload table"
+        },
+        "prio": {
+          "help": "Only match packets which have the given queueing priority assigned.",
+          "label": "Match priority"
+        },
+        "protocol": {
+          "label": "Protocol"
+        },
+        "quick": {
+          "help": "If a packet matches a rule specifying quick, then that rule is considered the last matching rule and the specified action is taken. When a rule does not have quick enabled, the last matching rule wins.",
+          "label": "Quick"
+        },
+        "received_on": {
+          "help": "Only match packets that were initially received on the selected interfaces or groups. This is mostly relevant for out direction rules when creating a security zone ruleset.",
+          "label": "Interface (origin)"
+        },
+        "received_on_not": {
+          "help": "Match packets that were not received on the selected interface.",
+          "label": "Invert interface (origin)"
+        },
+        "replyto": {
+          "help": "Determines how packets route back in the opposite direction (replies), when set to default, packets on WAN type interfaces reply to their connected gateway on the interface (unless globally disabled). A specific gateway may be chosen as well here. This setting is only relevant in the context of a state, for stateless rules there is no defined opposite direction.",
+          "label": "Reply-to"
+        },
+        "sched": {
+          "label": "Schedule"
+        },
+        "sequence": {
+          "help": "The order in which rules are being processed. Please note that this is not a unique identifier, the system will automatically recalculate the ruleset when rule positions are changed with the available \"Move rule before this rule\" button.",
+          "label": "Sequence"
+        },
+        "set_prio": {
+          "help": "Packets matching this rule will be assigned a specific queueing priority. If the packet is transmitted on a vlan(4) interface, the queueing priority will be written as the priority code point in the 802.1Q VLAN header",
+          "label": "Set priority"
+        },
+        "set_prio_low": {
+          "help": "Used in combination with set priority, packets which have a TOS of lowdelay and TCP ACKs with no data payload will be assigned this priority when offered.",
+          "label": "Set priority [low-delay]"
+        },
+        "shaper1": {
+          "help": "Shape packets using the selected pipe or queue in the rule direction.",
+          "label": "Traffic shaper"
+        },
+        "shaper2": {
+          "help": "Shape packets using the selected pipe or queue in the reverse rule direction.",
+          "label": "Traffic shaper [reverse]"
+        },
+        "source_net": {
+          "label": "Source"
+        },
+        "source_not": {
+          "help": "Use this option to invert the sense of the match.",
+          "label": "Invert Source"
+        },
+        "source_port": {
+          "help": "Source port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+          "label": "Source Port"
+        },
+        "state_policy": {
+          "help": "Choose how states created by this rule are treated, default (as defined in advanced), floating in which case states are valid on all interfaces or interface bound. Interface bound states are more secure, floating more flexible",
+          "label": "State policy"
+        },
+        "statetimeout": {
+          "help": "The state timeout in seconds of fully established TCP.",
+          "label": "TCP established"
+        },
+        "statetype": {
+          "help": "State tracking mechanism to use, default is full stateful tracking, sloppy ignores sequence numbers, use none for stateless rules.",
+          "label": "State type"
+        },
+        "tag": {
+          "help": "Packets matching this rule will be tagged with the specified string. The tag acts as an internal marker that can be used to identify these packets later on. This can be used, for example, to provide trust between interfaces and to determine if packets have been processed by translation rules. Tags are \"sticky\", meaning that the packet will be tagged even if the rule is not the last matching rule. Further matching rules can replace the tag with a new one but will not remove a previously applied tag. A packet is only ever assigned one tag at a time.",
+          "label": "Set local tag"
+        },
+        "tagged": {
+          "help": "Used to specify that packets must already be tagged with the given tag in order to match the rule.",
+          "label": "Match local tag"
+        },
+        "tcpflags1": {
+          "help": "Use this to choose TCP flags that must be set this rule to match.",
+          "label": "TCP flags"
+        },
+        "tcpflags2": {
+          "help": "Use this to choose TCP flags that must be cleared for this rule to match.",
+          "label": "TCP flags [out of]"
+        },
+        "tcpflags_any": {
+          "help": "Use this to choose TCP flags that must be cleared for this rule to match.",
+          "label": "TCP flags any"
+        },
+        "tos": {
+          "label": "Match TOS / DSCP"
+        },
+        "udp_first": {
+          "help": "The state timeout in seconds after the first UDP packet.",
+          "label": "UDP first"
+        },
+        "udp_multiple": {
+          "help": "The state timeout in seconds if the source host sends more than one UDP packet but the destination host has never sent one back.",
+          "label": "UDP multiple"
+        },
+        "udp_single": {
+          "help": "The state timeout in seconds if both hosts have sent UDP packets.",
+          "label": "UDP single"
+        }
+      },
+      "first_match": "First match",
+      "inspect": "Inspect",
+      "kinds": {
+        "automatic": "Automatically generated rules",
+        "defunct": "Defunct rules that are not processed",
+        "floating": "Floating rule",
+        "group": "Group rule",
+        "interface": "Interface rule"
+      },
+      "last_match": "Last match",
+      "legacy": "Legacy rule: move it with the migration assistant.",
+      "new": "New rule",
+      "refresh_stats": "Refresh statistics",
+      "sections": {
+        "filter": "Filter",
+        "priority": "Priority",
+        "rate_limiting": "Rate limiting",
+        "source_routing": "Source Routing",
+        "state_limits": "State limits",
+        "state_timeouts": "State timeouts",
+        "stateful": "Stateful firewall",
+        "tagging": "Internal tagging",
+        "traffic_shaping": "Traffic shaping"
+      },
+      "statistics": {
+        "bytes": "{shown}",
+        "evaluations": "{count, plural, one {{shown} evaluation} other {{shown} evaluations}}",
+        "packets": "{count, plural, one {{shown} packet} other {{shown} packets}}",
+        "states": "{count, plural, one {{shown} state} other {{shown} states}}"
+      },
+      "title": "Rules",
+      "title_one": "Rule",
+      "unruled": "No {name} rules have been defined. All incoming connections on this interface will be blocked until you add a pass rule. Exceptions for automatically generated, group or floating rules may apply.",
+      "view": "Interface"
     },
     "schedules": {
       "add": "Add schedule",

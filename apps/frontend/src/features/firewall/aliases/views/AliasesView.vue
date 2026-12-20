@@ -233,6 +233,7 @@ async function removeSelected() {
             class="ms-1"
             :aria-label="category.name"
             role="img"
+            aria-hidden="false"
           />
         </template>
         <template #item.content="{ item }">

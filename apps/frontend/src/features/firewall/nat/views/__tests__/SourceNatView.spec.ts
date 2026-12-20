@@ -88,6 +88,12 @@ type Wrapper = Awaited<ReturnType<typeof mountView>>
 
 const ruleRows = (wrapper: Wrapper) =>
   wrapper.findAll('tbody tr').filter((tr) => tr.find('[role="rowheader"]').exists())
+/** Opens the groups that start closed (the generated and defunct rules'), after checking they do. */
+async function openClosed(wrapper: Wrapper, count: number) {
+  const closed = wrapper.findAll('tr.group-head button[aria-expanded="false"]')
+  expect(closed).toHaveLength(count)
+  for (const button of closed) await button.trigger('click')
+}
 const has = (wrapper: Wrapper, text: string) =>
   wrapper.findAll('a, button').some((el) => el.text() === text)
 
@@ -96,6 +102,7 @@ describe('SourceNatView', () => {
     const wrapper = await mountView()
     expect(wrapper.get('caption').text()).toBe('Source NAT rules')
     expect(wrapper.find('tr.group-head').text()).toContain('Automatic rules')
+    await openClosed(wrapper, 1)
     const cells = ruleRows(wrapper).map((tr) =>
       [...tr.element.querySelectorAll('td, th')].slice(4).map((c) => c.textContent!.trim())
     )
