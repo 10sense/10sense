@@ -249,7 +249,7 @@ function toStatus(raw: unknown): UpdateStatus {
 const STATUS = '/core/firmware/status' as GetPath
 
 /**
- * The result of the last update check and the release list's news (GET
+ * The result of the last update check and the newest release in the changelog (GET
  * core/firmware/status). Only reads what the firewall has: it never starts a
  * check. Rejects when the firewall does not answer or its answer is not one.
  */
@@ -261,27 +261,27 @@ export async function readUpdateStatus(options?: RequestOptions): Promise<Update
 
 /**
  * What a status offers, by precedence: a major release or updates to install
- * now (what the last check found), else news of a newer release that the check
+ * now (what the last check found), else a newer release that the check
  * does not know yet, else that no check result is there to tell (`unchecked`:
  * never checked since boot, interrupted or flushed), else nothing. A failed
  * check is nothing: the Status page says why.
  */
-export type UpdateNewsKind = 'upgrade' | 'updates' | 'release' | 'unchecked' | 'none'
+export type UpdateAvailabilityKind = 'upgrade' | 'updates' | 'release' | 'unchecked' | 'none'
 
-export interface UpdateNews {
-  kind: UpdateNewsKind
+export interface UpdateAvailability {
+  kind: UpdateAvailabilityKind
   /** The version it is about; empty when it has none to name, or for `none`. */
   version: string
 }
 
-export const NO_UPDATE_NEWS: UpdateNews = { kind: 'none', version: '' }
+export const NOTHING_AVAILABLE: UpdateAvailability = { kind: 'none', version: '' }
 
 /** What `status` offers; nothing while no status is known. */
-export function updateNews(status: UpdateStatus | null): UpdateNews {
-  if (!status) return NO_UPDATE_NEWS
+export function updateAvailability(status: UpdateStatus | null): UpdateAvailability {
+  if (!status) return NOTHING_AVAILABLE
   if (status.state === 'upgrade' || status.state === 'updates') {
     return { kind: status.state, version: status.version }
   }
   if (status.release) return { kind: 'release', version: status.release }
-  return status.state === 'unchecked' ? { kind: 'unchecked', version: '' } : NO_UPDATE_NEWS
+  return status.state === 'unchecked' ? { kind: 'unchecked', version: '' } : NOTHING_AVAILABLE
 }

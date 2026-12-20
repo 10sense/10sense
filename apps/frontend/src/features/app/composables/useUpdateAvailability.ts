@@ -2,11 +2,14 @@ import { onScopeDispose, watch } from 'vue'
 import { bus } from '@/lib/bus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
 import { useHealthStore } from '../stores/healthStore'
-import { UPDATE_NEWS_INTERVAL, useUpdateNewsStore } from '../stores/updateNewsStore'
+import {
+  UPDATE_AVAILABILITY_INTERVAL,
+  useUpdateAvailabilityStore,
+} from '../stores/updateAvailabilityStore'
 import { useBackgroundPoll } from './useBackgroundPoll'
 
 /**
- * Polls the firewall's update status (see useUpdateNewsStore) while the calling
+ * Polls the firewall's update status (see useUpdateAvailabilityStore) while the calling
  * component lives: at once, then every 15 minutes. Paused while the tab is
  * hidden and while the health module finds the firewall away: unreachable,
  * booting, or about to reboot. Reads again when that ends, when the firewall is
@@ -14,12 +17,12 @@ import { useBackgroundPoll } from './useBackgroundPoll'
  * update or a check changes what there is to install. The app shell calls it
  * once, in single-firewall builds only.
  */
-export function useUpdateNews(): void {
-  const news = useUpdateNewsStore()
+export function useUpdateAvailability(): void {
+  const store = useUpdateAvailabilityStore()
   const health = useHealthStore()
   const job = useFirmwareJobStore()
 
-  const { restart } = useBackgroundPoll(() => news.poll(), UPDATE_NEWS_INTERVAL, {
+  const { restart } = useBackgroundPoll(() => store.poll(), UPDATE_AVAILABILITY_INTERVAL, {
     enabled: () =>
       health.isReachable !== false && health.isSystemBooted !== false && !health.rebootPending,
   })

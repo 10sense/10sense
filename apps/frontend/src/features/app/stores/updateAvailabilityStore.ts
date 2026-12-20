@@ -1,10 +1,10 @@
 import { shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'
 import {
-  NO_UPDATE_NEWS,
+  NOTHING_AVAILABLE,
   readUpdateStatus,
-  updateNews,
-  type UpdateNews,
+  updateAvailability,
+  type UpdateAvailability,
 } from '@/features/settings/updates/updateStatus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
 
@@ -13,23 +13,23 @@ import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
  * check result changes when a check runs (the firewall's cron job), its
  * release list once a day.
  */
-export const UPDATE_NEWS_INTERVAL = 15 * 60_000
+export const UPDATE_AVAILABILITY_INTERVAL = 15 * 60_000
 
 /**
- * What the firewall's update status offers, for the top bar (useUpdateNews
+ * What the firewall's update status offers, for the top bar (useUpdateAvailability
  * polls it from the app shell; multi-admin never creates this store). Reads
  * what Settings > Updates reads, through the same code, but keeps its own
  * copy: a background read never touches the Updates page's loading state.
  *
  * Quiet: a read that fails, or an answer that is not one, changes nothing.
- * The news only changes when the firewall answers.
+ * What is available only changes when the firewall answers.
  *
- * As the Updates page's store: while a firmware job runs the news is kept (a
+ * As the Updates page's store: while a firmware job runs, what is available is kept (a
  * check deletes the firewall's result as it starts), and a read that began
  * before the job ended is out of date, so it changes nothing.
  */
-export const useUpdateNewsStore = defineStore('updateNews', () => {
-  const news = shallowRef<UpdateNews>(NO_UPDATE_NEWS)
+export const useUpdateAvailabilityStore = defineStore('updateAvailability', () => {
+  const availability = shallowRef<UpdateAvailability>(NOTHING_AVAILABLE)
 
   /** A new number makes the reads in flight out of date. */
   let latest = 0
@@ -44,8 +44,8 @@ export const useUpdateNewsStore = defineStore('updateNews', () => {
   async function read(call: number) {
     try {
       // Neither waits through an outage nor starts one: the health module watches for those.
-      const next = updateNews(await readUpdateStatus({ retry: false }))
-      if (call === latest && !jobRuns()) news.value = next
+      const next = updateAvailability(await readUpdateStatus({ retry: false }))
+      if (call === latest && !jobRuns()) availability.value = next
     } catch {
       // What was shown stays until the firewall answers.
     }
@@ -62,5 +62,5 @@ export const useUpdateNewsStore = defineStore('updateNews', () => {
     return done
   }
 
-  return { news, poll }
+  return { availability, poll }
 })

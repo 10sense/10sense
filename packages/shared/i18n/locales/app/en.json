@@ -237,7 +237,7 @@
       "password": "Password",
       "user_menu": "User menu"
     },
-    "update_news": {
+    "update_notification": {
       "release": "Release {version} is out. Check for updates now",
       "unchecked": "Updates have not been checked for. Check for updates now",
       "updates": "Updates are available to install",

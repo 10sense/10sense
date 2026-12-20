@@ -7,8 +7,8 @@ import { getJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
 import { useHealthStore } from '../../stores/healthStore'
-import { useUpdateNewsStore } from '../../stores/updateNewsStore'
-import { useUpdateNews } from '../useUpdateNews'
+import { useUpdateAvailabilityStore } from '../../stores/updateAvailabilityStore'
+import { useUpdateAvailability } from '../useUpdateAvailability'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -23,7 +23,7 @@ function setVisibility(state: DocumentVisibilityState) {
 
 const Host = defineComponent({
   setup() {
-    useUpdateNews()
+    useUpdateAvailability()
     return () => null
   },
 })
@@ -34,55 +34,55 @@ beforeEach(() => {
   bus.all.clear()
   visibility = 'visible'
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
-  vi.spyOn(useUpdateNewsStore(), 'poll').mockResolvedValue()
+  vi.spyOn(useUpdateAvailabilityStore(), 'poll').mockResolvedValue()
 })
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
-describe('useUpdateNews', () => {
+describe('useUpdateAvailability', () => {
   it('reads at once, then every 15 minutes, until its component goes', async () => {
-    const news = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     const wrapper = mount(Host)
-    expect(news.poll).toHaveBeenCalledOnce()
+    expect(store.poll).toHaveBeenCalledOnce()
     await vi.advanceTimersByTimeAsync(MINUTES_15 - 1)
-    expect(news.poll).toHaveBeenCalledOnce()
+    expect(store.poll).toHaveBeenCalledOnce()
     await vi.advanceTimersByTimeAsync(1)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
 
     wrapper.unmount()
     bus.emit('instance:up')
     await vi.advanceTimersByTimeAsync(2 * MINUTES_15)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
   })
 
   it('pauses while the tab is hidden, and reads at once when it is shown', async () => {
-    const news = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     mount(Host)
     setVisibility('hidden')
     await vi.advanceTimersByTimeAsync(2 * MINUTES_15)
-    expect(news.poll).toHaveBeenCalledOnce()
+    expect(store.poll).toHaveBeenCalledOnce()
 
     setVisibility('visible')
     await vi.advanceTimersByTimeAsync(0)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
   })
 
   it.each([
     ['unreachable', { isReachable: false }],
     ['booting', { isSystemBooted: false }],
   ])('pauses while the firewall is %s, and reads at once when it is back', async (_, away) => {
-    const news = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     const health = useHealthStore()
     health.$patch(away)
     mount(Host)
     await vi.advanceTimersByTimeAsync(2 * MINUTES_15)
-    expect(news.poll).not.toHaveBeenCalled()
+    expect(store.poll).not.toHaveBeenCalled()
 
     health.$patch({ isReachable: true, isSystemBooted: true })
     await vi.advanceTimersByTimeAsync(0)
-    expect(news.poll).toHaveBeenCalledOnce()
+    expect(store.poll).toHaveBeenCalledOnce()
   })
 
   it('pauses during a reboot, and reads once when the firewall is up again', async () => {
@@ -96,7 +96,7 @@ describe('useUpdateNews', () => {
       }
       throw new Error(`unexpected ${path}`)
     })
-    const news = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     const health = useHealthStore()
     const instanceUp = vi.fn()
     bus.on('instance:up', instanceUp)
@@ -105,37 +105,37 @@ describe('useUpdateNews', () => {
     up = false
     await health.poll()
     await vi.advanceTimersByTimeAsync(2 * MINUTES_15)
-    expect(news.poll).toHaveBeenCalledOnce()
+    expect(store.poll).toHaveBeenCalledOnce()
 
     up = true
     await health.poll()
     expect(instanceUp).toHaveBeenCalledOnce()
     await vi.advanceTimersByTimeAsync(0)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
   })
 
   it('reads at once when the firewall is up after a reboot, and starts the interval over', async () => {
-    const news = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     mount(Host)
     await vi.advanceTimersByTimeAsync(MINUTES_15 / 2)
     bus.emit('instance:up')
     await vi.advanceTimersByTimeAsync(0)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
     await vi.advanceTimersByTimeAsync(MINUTES_15 - 1)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
     await vi.advanceTimersByTimeAsync(1)
-    expect(news.poll).toHaveBeenCalledTimes(3)
+    expect(store.poll).toHaveBeenCalledTimes(3)
   })
 
   it('reads at once when a firmware job ends', async () => {
-    const news = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     const job = useFirmwareJobStore()
     mount(Host)
     job.$patch({ status: 'running' })
     await vi.advanceTimersByTimeAsync(0)
-    expect(news.poll).toHaveBeenCalledOnce()
+    expect(store.poll).toHaveBeenCalledOnce()
     job.$patch({ status: 'done' })
     await vi.advanceTimersByTimeAsync(0)
-    expect(news.poll).toHaveBeenCalledTimes(2)
+    expect(store.poll).toHaveBeenCalledTimes(2)
   })
 })

@@ -13,7 +13,7 @@ import NavRail from '../components/shell/NavRail.vue'
 import SectionDrawer from '../components/shell/SectionDrawer.vue'
 import SystemStatusBanner from '../components/shell/SystemStatusBanner.vue'
 import { useHealthcheck } from '../composables/useHealthcheck'
-import { useUpdateNews } from '../composables/useUpdateNews'
+import { useUpdateAvailability } from '../composables/useUpdateAvailability'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
@@ -33,7 +33,7 @@ const { t } = useTranslation()
 // and what its update status offers.
 if (!multiMode) {
   useHealthcheck()
-  useUpdateNews()
+  useUpdateAvailability()
 }
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(

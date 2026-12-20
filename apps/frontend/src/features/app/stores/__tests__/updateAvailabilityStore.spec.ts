@@ -6,7 +6,7 @@ import none from '@/tests/fixtures/settings/core-firmware-status.json'
 import updates from '@/tests/fixtures/settings/core-firmware-status.handmade.json'
 import { useFirmwareStatusStore } from '@/features/settings/updates/stores/firmwareStatus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
-import { useUpdateNewsStore } from '../updateNewsStore'
+import { useUpdateAvailabilityStore } from '../updateAvailabilityStore'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -16,63 +16,63 @@ beforeEach(() => {
   vi.mocked(getJson).mockReset()
 })
 
-describe('useUpdateNewsStore', () => {
-  it('has no news before the first answer', () => {
-    expect(useUpdateNewsStore().news).toEqual({ kind: 'none', version: '' })
+describe('useUpdateAvailabilityStore', () => {
+  it('has nothing available before the first answer', () => {
+    expect(useUpdateAvailabilityStore().availability).toEqual({ kind: 'none', version: '' })
   })
 
   it('reads the update status without waiting through an outage', async () => {
     vi.mocked(getJson).mockResolvedValue(updates)
-    const store = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     await store.poll()
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/core/firmware/status', undefined, undefined, {
       retry: false,
     })
-    expect(store.news.kind).toBe('updates')
+    expect(store.availability.kind).toBe('updates')
   })
 
   it('keeps what it showed, quietly, when a read fails or the answer is not one', async () => {
     const notify = vi.fn()
     bus.on('notify', notify)
     vi.mocked(getJson).mockResolvedValue(updates)
-    const store = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     await store.poll()
-    const shown = store.news
+    const shown = store.availability
 
     vi.mocked(getJson).mockRejectedValue(new Error('Network Error'))
     await expect(store.poll()).resolves.toBeUndefined()
     vi.mocked(getJson).mockResolvedValue({ unexpected: true })
     await store.poll()
-    expect(store.news).toBe(shown)
+    expect(store.availability).toBe(shown)
     expect(notify).not.toHaveBeenCalled()
   })
 
-  it('changes the news when the firewall answers', async () => {
+  it('changes what is available when the firewall answers', async () => {
     vi.mocked(getJson).mockResolvedValue(updates)
-    const store = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     await store.poll()
     vi.mocked(getJson).mockResolvedValue(none)
     await store.poll()
-    expect(store.news).toEqual({ kind: 'release', version: '26.7.10' })
+    expect(store.availability).toEqual({ kind: 'release', version: '26.7.10' })
   })
 
   it('sends one read at a time', async () => {
     let answer!: (value: unknown) => void
     vi.mocked(getJson).mockImplementation(() => new Promise((resolve) => (answer = resolve)))
-    const store = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     const first = store.poll()
     const second = store.poll()
     expect(getJson).toHaveBeenCalledOnce()
     answer(updates)
     await Promise.all([first, second])
-    expect(store.news.kind).toBe('updates')
+    expect(store.availability.kind).toBe('updates')
   })
 
-  it('keeps the news while a firmware job runs', async () => {
+  it('keeps what is available while a firmware job runs', async () => {
     vi.mocked(getJson).mockResolvedValue(updates)
-    const store = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     await store.poll()
-    const shown = store.news
+    const shown = store.availability
 
     const job = useFirmwareJobStore()
     for (const status of ['running', 'rebooting'] as const) {
@@ -80,13 +80,13 @@ describe('useUpdateNewsStore', () => {
       // What a check that has just started leaves: no result.
       vi.mocked(getJson).mockResolvedValue(none)
       await store.poll()
-      expect(store.news).toBe(shown)
+      expect(store.availability).toBe(shown)
     }
   })
 
   it('drops a read that began before a firmware job ended, and reads afresh', async () => {
     vi.mocked(getJson).mockResolvedValue(updates)
-    const store = useUpdateNewsStore()
+    const store = useUpdateAvailabilityStore()
     await store.poll()
     const job = useFirmwareJobStore()
     job.$patch({ status: 'running' })
@@ -104,17 +104,17 @@ describe('useUpdateNewsStore', () => {
     const fresh = store.poll()
     expect(fresh).not.toBe(old)
     await fresh
-    expect(store.news).toEqual({ kind: 'none', version: '' })
+    expect(store.availability).toEqual({ kind: 'none', version: '' })
 
     answerOld(updates)
     await old
-    expect(store.news).toEqual({ kind: 'none', version: '' })
+    expect(store.availability).toEqual({ kind: 'none', version: '' })
   })
 
   it('leaves the Updates page alone', async () => {
     vi.mocked(getJson).mockImplementation(() => new Promise(() => {}))
     const page = useFirmwareStatusStore()
-    void useUpdateNewsStore().poll()
+    void useUpdateAvailabilityStore().poll()
     expect(page.loading).toBe(false)
     expect(page.status).toBeNull()
   })

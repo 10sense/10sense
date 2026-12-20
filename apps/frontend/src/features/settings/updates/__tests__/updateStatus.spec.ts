@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getJson } from '@/lib/api'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
 import updates from '@/tests/fixtures/settings/core-firmware-status.handmade.json'
-import { readUpdateStatus, updateNews } from '../updateStatus'
+import { readUpdateStatus, updateAvailability } from '../updateStatus'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
 
@@ -63,50 +63,52 @@ describe('readUpdateStatus', () => {
   })
 })
 
-describe('updateNews', () => {
+describe('updateAvailability', () => {
   it('offers a major release first, with its version', async () => {
-    expect(updateNews(await read(upgrade))).toEqual({ kind: 'upgrade', version: '27.1' })
+    expect(updateAvailability(await read(upgrade))).toEqual({ kind: 'upgrade', version: '27.1' })
   })
 
-  it('offers updates found by the check over news of a release', async () => {
+  it('offers updates found by the check over a newer release', async () => {
     const status = await read(updates)
     expect(status.release).not.toBe('')
-    expect(updateNews(status)).toEqual({ kind: 'updates', version: status.version })
+    expect(updateAvailability(status)).toEqual({ kind: 'updates', version: status.version })
   })
 
-  it('offers news of a release when the check found nothing, or none is known', async () => {
-    expect(updateNews(await read(current))).toEqual({ kind: 'release', version: '26.7.10' })
-    expect(updateNews(await read(none))).toEqual({ kind: 'release', version: '26.7.10' })
-    expect(updateNews(await read({ ...current, status: 'error' }))).toEqual({
+  it('offers a newer release when the check found nothing, or none is known', async () => {
+    expect(updateAvailability(await read(current))).toEqual({ kind: 'release', version: '26.7.10' })
+    expect(updateAvailability(await read(none))).toEqual({ kind: 'release', version: '26.7.10' })
+    expect(updateAvailability(await read({ ...current, status: 'error' }))).toEqual({
       kind: 'release',
       version: '26.7.10',
     })
   })
 
-  it('says that no check result is there, when there is no news of a release', async () => {
+  it('says that no check result is there, when there is no newer release', async () => {
     const latest = { product_latest: '26.7.7' }
-    expect(updateNews(await read(withProduct(none, latest)))).toEqual({
+    expect(updateAvailability(await read(withProduct(none, latest)))).toEqual({
       kind: 'unchecked',
       version: '',
     })
-    // News of a release goes first.
-    expect(updateNews(await read(none)).kind).toBe('release')
+    // A newer release goes first.
+    expect(updateAvailability(await read(none)).kind).toBe('release')
   })
 
   it('offers nothing otherwise', async () => {
     const latest = { product_latest: '26.7.7' }
-    expect(updateNews(await read(withProduct(current, latest)))).toEqual({
+    expect(updateAvailability(await read(withProduct(current, latest)))).toEqual({
       kind: 'none',
       version: '',
     })
     expect(
-      updateNews(await read(withProduct(current, { product_id: 'opnsense-devel' }))).kind
+      updateAvailability(await read(withProduct(current, { product_id: 'opnsense-devel' }))).kind
     ).toBe('none')
     // A failed check: the Status page says why.
-    expect(updateNews(await read({ status: 'error', status_msg: 'aborted' })).kind).toBe('none')
-    expect(updateNews(await read(withProduct({ ...current, status: 'error' }, latest))).kind).toBe(
+    expect(updateAvailability(await read({ status: 'error', status_msg: 'aborted' })).kind).toBe(
       'none'
     )
-    expect(updateNews(null).kind).toBe('none')
+    expect(
+      updateAvailability(await read(withProduct({ ...current, status: 'error' }, latest))).kind
+    ).toBe('none')
+    expect(updateAvailability(null).kind).toBe('none')
   })
 })

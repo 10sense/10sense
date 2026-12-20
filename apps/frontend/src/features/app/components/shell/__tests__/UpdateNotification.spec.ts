@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import type { UpdateNews } from '@/features/settings/updates/updateStatus'
-import { useUpdateNewsStore } from '../../../stores/updateNewsStore'
+import type { UpdateAvailability } from '@/features/settings/updates/updateStatus'
+import { useUpdateAvailabilityStore } from '../../../stores/updateAvailabilityStore'
 import UpdateNotification from '../UpdateNotification.vue'
 
-async function render(news: UpdateNews) {
+async function render(availability: UpdateAvailability) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
@@ -14,7 +14,7 @@ async function render(news: UpdateNews) {
   await router.push('/dashboard')
   const pinia = createPinia()
   setActivePinia(pinia)
-  useUpdateNewsStore().news = news
+  useUpdateAvailabilityStore().availability = availability
   return mount(UpdateNotification, {
     global: { plugins: [pinia, router] },
     attachTo: document.body,
@@ -37,7 +37,7 @@ describe('UpdateNotification', () => {
     )
   })
 
-  it('shows nothing without news', async () => {
+  it('shows nothing when nothing is available', async () => {
     const wrapper = await render({ kind: 'none', version: '' })
     expect(wrapper.find('a').exists()).toBe(false)
   })
@@ -47,8 +47,8 @@ describe('UpdateNotification', () => {
     [{ kind: 'updates', version: '' }, 'Updates are available to install'],
     [{ kind: 'upgrade', version: '27.1' }, 'Major release 27.1 is available to install'],
     [{ kind: 'upgrade', version: '' }, 'A new major release is available to install'],
-  ] as const)('links %o to the update detail, with a badge', async (news, label) => {
-    const wrapper = await render(news)
+  ] as const)('links %o to the update detail, with a badge', async (availability, label) => {
+    const wrapper = await render(availability)
     const link = wrapper.get('a')
     expect(link.attributes('href')).toBe('/settings/updates/status/update')
     expect(link.attributes('aria-label')).toBe(label)
@@ -58,7 +58,7 @@ describe('UpdateNotification', () => {
     expect(dot.attributes('aria-label')).toBe(label)
   })
 
-  it('links news of a release to the Status page, with another icon and no badge', async () => {
+  it('links a newer release to the Status page, with another icon and no badge', async () => {
     const updates = (await render({ kind: 'updates', version: '26.7.10' })).get('a')
     const wrapper = await render({ kind: 'release', version: '26.7.10' })
     const link = wrapper.get('a')
