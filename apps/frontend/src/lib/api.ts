@@ -42,6 +42,7 @@ type PluginPostPath =
   | '/tensense/ntp_servers/del/{host}'
   | '/tensense/ntp_servers/validate'
   | '/tensense/ntp_servers/validate/{host}'
+  | '/tensense/firmware/release'
   // Checks a record as set_*/add_* of the target controller would, saving nothing.
   | '/tensense/model/validate/{module}/{controller}/{path}'
   | '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'

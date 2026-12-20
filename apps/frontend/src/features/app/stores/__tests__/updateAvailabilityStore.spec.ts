@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { getJson } from '@/lib/api'
+import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
 import updates from '@/tests/fixtures/settings/core-firmware-status.handmade.json'
@@ -14,7 +14,11 @@ beforeEach(() => {
   setActivePinia(createPinia())
   bus.all.clear()
   vi.mocked(getJson).mockReset()
+  vi.mocked(postJson).mockReset()
 })
+
+/** No check result, and a release list that knows no newer release. */
+const unchecked = { ...none, product: { ...none.product, product_latest: '26.7.7' } }
 
 describe('useUpdateAvailabilityStore', () => {
   it('has nothing available before the first answer', () => {
@@ -109,6 +113,71 @@ describe('useUpdateAvailabilityStore', () => {
     answerOld(updates)
     await old
     expect(store.availability).toEqual({ kind: 'none', version: '' })
+  })
+
+  describe('the release list', () => {
+    const REFRESH = ['/tensense/firmware/release', {}, undefined, { retry: false, timeout: 75_000 }]
+
+    it('asks the firewall once to refresh it, and reads again when it did', async () => {
+      vi.mocked(getJson).mockResolvedValueOnce(unchecked).mockResolvedValue(none)
+      vi.mocked(postJson).mockResolvedValue({ result: 'fetched', latest: '26.7.10' })
+      const store = useUpdateAvailabilityStore()
+      await store.poll()
+      expect(postJson).toHaveBeenCalledExactlyOnceWith(...REFRESH)
+      await vi.waitFor(() => expect(getJson).toHaveBeenCalledTimes(2))
+      await vi.waitFor(() =>
+        expect(store.availability).toEqual({ kind: 'release', version: '26.7.10' })
+      )
+
+      await store.poll()
+      expect(postJson).toHaveBeenCalledOnce()
+    })
+
+    it.each(['fresh', 'busy', 'failed'])(
+      'reads nothing more when it answers %s',
+      async (result) => {
+        vi.mocked(getJson).mockResolvedValue(unchecked)
+        vi.mocked(postJson).mockResolvedValue({ result })
+        const store = useUpdateAvailabilityStore()
+        await store.poll()
+        await vi.waitFor(() => expect(postJson).toHaveBeenCalledOnce())
+        await Promise.resolve()
+        expect(getJson).toHaveBeenCalledOnce()
+        expect(store.availability).toEqual({ kind: 'unchecked', version: '' })
+      }
+    )
+
+    it('does not ask when the first answer already offers something', async () => {
+      vi.mocked(getJson).mockResolvedValueOnce(updates).mockResolvedValue(unchecked)
+      const store = useUpdateAvailabilityStore()
+      await store.poll()
+      await store.poll()
+      expect(postJson).not.toHaveBeenCalled()
+    })
+
+    it('asks after the first answer, not after a read that failed', async () => {
+      vi.mocked(getJson)
+        .mockRejectedValueOnce(new Error('Network Error'))
+        .mockResolvedValue(unchecked)
+      vi.mocked(postJson).mockResolvedValue({ result: 'fresh' })
+      const store = useUpdateAvailabilityStore()
+      await store.poll()
+      expect(postJson).not.toHaveBeenCalled()
+      await store.poll()
+      expect(postJson).toHaveBeenCalledExactlyOnceWith(...REFRESH)
+    })
+
+    it('stays quiet when the firewall has no such endpoint', async () => {
+      const notify = vi.fn()
+      bus.on('notify', notify)
+      vi.mocked(getJson).mockResolvedValue(unchecked)
+      vi.mocked(postJson).mockRejectedValue(new Error('Request failed with status code 404'))
+      const store = useUpdateAvailabilityStore()
+      await store.poll()
+      await vi.waitFor(() => expect(postJson).toHaveBeenCalledOnce())
+      expect(store.availability).toEqual({ kind: 'unchecked', version: '' })
+      expect(notify).not.toHaveBeenCalled()
+    })
   })
 
   it('leaves the Updates page alone', async () => {

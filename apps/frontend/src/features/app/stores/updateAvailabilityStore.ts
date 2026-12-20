@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import {
   NOTHING_AVAILABLE,
   readUpdateStatus,
+  refreshReleaseList,
   updateAvailability,
   type UpdateAvailability,
 } from '@/features/settings/updates/updateStatus'
@@ -27,6 +28,12 @@ export const UPDATE_AVAILABILITY_INTERVAL = 15 * 60_000
  * As the Updates page's store: while a firmware job runs, what is available is kept (a
  * check deletes the firewall's result as it starts), and a read that began
  * before the job ended is out of date, so it changes nothing.
+ *
+ * The release list the status reads its `release` from is refreshed by the
+ * firewall's update check and a daily cron job only, so it may be a day old.
+ * When the first answer has nothing more to offer (`unchecked` or `none`), the
+ * firewall is asked once to refresh it (it does so at most every 6 hours, whoever
+ * asks), and the status is read again when it did. Quiet too, and not waited for.
  */
 export const useUpdateAvailabilityStore = defineStore('updateAvailability', () => {
   const availability = shallowRef<UpdateAvailability>(NOTHING_AVAILABLE)
@@ -35,6 +42,8 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
   let latest = 0
   /** A read under way: a second one waits for it instead of overlapping, while it is not out of date. */
   let running: { call: number; done: Promise<void> } | null = null
+  /** Whether the release list has been asked for since the app started. */
+  let releaseAsked = false
 
   const job = useFirmwareJobStore()
   const jobRuns = () => job.status === 'running' || job.status === 'rebooting'
@@ -45,9 +54,23 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
     try {
       // Neither waits through an outage nor starts one: the health module watches for those.
       const next = updateAvailability(await readUpdateStatus({ retry: false }))
-      if (call === latest && !jobRuns()) availability.value = next
+      if (call === latest && !jobRuns()) {
+        availability.value = next
+        if (!releaseAsked) {
+          releaseAsked = true
+          if (next.kind === 'unchecked' || next.kind === 'none') void refreshRelease()
+        }
+      }
     } catch {
       // What was shown stays until the firewall answers.
+    }
+  }
+
+  async function refreshRelease() {
+    try {
+      if ((await refreshReleaseList()) === 'fetched') await poll()
+    } catch {
+      // A firewall without the plugin, or one that did not answer: the daily list stays.
     }
   }
 

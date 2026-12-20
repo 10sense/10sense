@@ -250,6 +250,7 @@ require __DIR__ . '/test-crash-report.php';
 require __DIR__ . '/test-download.php';
 require __DIR__ . '/test-restore.php';
 require __DIR__ . '/test-auth-servers.php';
+require __DIR__ . '/test-firmware.php';
 require __DIR__ . '/test-noroot.php';
 
 echo $failures == 0 ? "\nall passed\n" : "\n{$failures} failed\n";

@@ -5,6 +5,8 @@ mkdir -p /usr/local/opnsense/contrib /conf/backup /var/lib/php/tmp /var/lib/php/
 cp -R /core/. /usr/local/opnsense/
 cp -R /core-contrib/. /usr/local/opnsense/contrib/
 if [ -d /plugin/src/opnsense ]; then cp -R /plugin/src/opnsense/. /usr/local/opnsense/; fi
+# stand-ins for the firmware scripts that release.sh runs, which need a mirror
+cp /plugin/tests/firmware/* /usr/local/opnsense/scripts/firmware/
 php /plugin/tests/make-config.php > /conf/config.xml
 # the web GUI user of "Strict security", with what boot hands it (rc.subr.d/php)
 adduser -S -D -H -u 789 -s /bin/sh wwwonly

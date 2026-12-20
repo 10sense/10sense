@@ -2,7 +2,8 @@
 
 /*
  * Stands in for configd: answers option queries with fixed data, logs every command
- * and reports success. While /tmp/configd.fail exists, actions fail.
+ * and reports success. While /tmp/configd.fail exists, actions fail. A few run the
+ * plugin's own script, as configd would.
  */
 $server = stream_socket_server('unix:///var/run/configd.socket');
 /* as configd's: any local user may connect, actions limit themselves with allowed_groups */
@@ -38,6 +39,9 @@ while (true) {
         $reply = file_exists('/tmp/configd.fail') ? 'Execute error' : "OK\n";
         if ($command === '10sense backup rrd' && !file_exists('/tmp/configd.fail')) {
             $reply = "\t<rrddata>\n\t\t<rrddatafile/>\n\t</rrddata>\n";
+        }
+        if ($command === '10sense firmware release' && !file_exists('/tmp/configd.fail')) {
+            $reply = (string)shell_exec('/usr/local/opnsense/scripts/OPNsense/Tensense/release.sh');
         }
         if ($command === '10sense restore finish' && !file_exists('/tmp/configd.fail')) {
             $reply = json_encode(['interface_mismatch' => file_exists('/tmp/mismatch')]);

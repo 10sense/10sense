@@ -9,6 +9,7 @@
             <pattern>api/tensense/auth_servers/*</pattern>
             <pattern>api/tensense/auth_tester/*</pattern>
             <pattern>api/tensense/ntp_servers/*</pattern>
+            <pattern>api/tensense/firmware/*</pattern>
         </patterns>
     </page-10sense-settings>
     <page-10sense-model>

@@ -67,6 +67,16 @@ There is no reboot when interfaces are missing (`interface_mismatch`), or when t
 
 `submit` sends the report to crash.opnsense.org and deletes it. A development deployment cannot send.
 
+## Release list
+
+`POST /api/tensense/firmware/release` refreshes the release list (core's changelog feed), from which `GET /api/core/firmware/status` takes `product_latest`, without an update check. It answers `{"result": "fetched"|"fresh"|"busy"|"failed", "latest": "…"}`. `latest` is what core's `latest.php` makes of the list: the newest release of the installed series, or the installed version.
+
+- It runs core's own fetch (`launcher.sh -S -u changelog fetch`), the same one as the daily cron job and the update check: a signed `changelog.txz` from the mirror, re-downloaded only when it has changed. It does not use pkg and takes no firmware lock.
+- The firewall fetches at most once in 6 hours (`fresh`), counted from the last fetch that worked: a failed one is tried again on the next request. The time is kept in `/tmp`, so the first request after a reboot fetches.
+- `busy`: another refresh is running, or a firmware job, which may be fetching the list itself.
+- It only sees a newer release of the installed series. Hotfixes (`_1`, `p1`), a new major release and plugin updates take an update check.
+- It waits for the fetch, so it may take a minute. The script is `scripts/OPNsense/Tensense/release.sh`, run through configd (`configctl 10sense firmware release`).
+
 ## Session
 
 `GET /api/tensense/session/get` answers `{"username": "…", "csrf": "…", "password_change_required": "0"|"1"}` for the signed-in GUI user, for the frontend to use the GUI session instead of an API key. `csrf` is what POST, PUT and DELETE requests of that session need in the `X-CSRFToken` header; core has no endpoint that returns it.
@@ -103,6 +113,7 @@ The URL needs the plugin's privilege, *System: Settings API (10sense)*. Each fie
 | `hardware` | System: Advanced: Miscellaneous |
 | `backup`, and `/api/tensense/backup/*` | System: Configuration: Backups |
 | `/api/tensense/crash_reporter/*` | System: Crash Reporter |
+| `/api/tensense/firmware/*` | System: Firmware |
 
 `get` leaves out what the user may not access. *All pages* covers everything. Users with *Deny config write* can neither save nor apply.
 

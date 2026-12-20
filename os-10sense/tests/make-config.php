@@ -11,6 +11,7 @@ $users = [
     'outsider' => 'page-system-generalsetup',
     'restorer' => 'page-10sense-settings,page-diagnostics-backup-restore',
     'ntp' => 'page-10sense-settings,page-services-ntpd',
+    'updater' => 'page-10sense-settings,page-system-firmware-manualupdate',
 ];
 $userXml = '';
 $uid = 2000;

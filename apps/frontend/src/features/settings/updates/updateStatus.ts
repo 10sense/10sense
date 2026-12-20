@@ -6,7 +6,11 @@ import {
   type CheckPackage,
   type FirmwareStatus,
 } from '@shared/zod/settings/updates/firmwareStatus.dto'
-import { getJson, type GetPath, type RequestOptions } from '@/lib/api'
+import {
+  ReleaseRefreshSchema,
+  type ReleaseRefresh,
+} from '@shared/zod/settings/updates/firmwareRelease.dto'
+import { getJson, postJson, type GetPath, type RequestOptions } from '@/lib/api'
 
 /**
  * - `unchecked`: no check result is on the firewall. Never ran, was interrupted
@@ -257,6 +261,24 @@ export async function readUpdateStatus(options?: RequestOptions): Promise<Update
   return toStatus(
     await (options ? getJson(STATUS, undefined, undefined, options) : getJson(STATUS))
   )
+}
+
+/** The firewall waits for the fetch: two mirror requests of up to 30 s each. */
+const RELEASE_REFRESH_TIMEOUT = 75_000
+
+/**
+ * Asks the firewall to refresh its release list, which the status's `release`
+ * comes from, without an update check (POST tensense/firmware/release, of the
+ * os-10sense plugin). The firewall fetches at most once in 6 hours, whoever
+ * asks. Never waits through an outage. Rejects when the firewall does not
+ * answer, or has no such endpoint.
+ */
+export async function refreshReleaseList(): Promise<ReleaseRefresh['result']> {
+  const answer = await postJson('/tensense/firmware/release', {}, undefined, {
+    retry: false,
+    timeout: RELEASE_REFRESH_TIMEOUT,
+  })
+  return ReleaseRefreshSchema.parse(answer).result
 }
 
 /**
