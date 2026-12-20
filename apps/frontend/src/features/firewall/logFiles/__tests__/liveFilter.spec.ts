@@ -7,6 +7,7 @@ import {
   filterText,
   fromTemplate,
   hostPort,
+  lookupCandidates,
   parseFilter,
   passes,
   sameFilters,
@@ -129,16 +130,52 @@ describe('templates', () => {
   })
 
   it('reads them back, with upstream older interface_name, counting what it cannot read', () => {
-    expect(fromTemplate('action=block,src~10.0.0')).toEqual({ filters, unread: 0 })
+    expect(fromTemplate('action=block,src~10.0.0')).toEqual({ filters, unread: [] })
     expect(fromTemplate('interface_name=vtnet0,src or dst~10.0.0')).toEqual({
       filters: [{ field: 'interface', operator: '=', value: 'vtnet0' }],
-      unread: 1,
+      unread: ['src or dst~10.0.0'],
     })
-    expect(fromTemplate('')).toEqual({ filters: [], unread: 0 })
+    expect(fromTemplate('')).toEqual({ filters: [], unread: [] })
+  })
+
+  it('writes back the texts of filters it could not read', () => {
+    expect(toTemplate([...filters], false, ['src or dst~10'])).toEqual({
+      filters: 'action=block,src~10.0.0,src or dst~10',
+      or: '0',
+    })
   })
 
   it('compares sets of filters in any order', () => {
     expect(sameFilters([...filters], [...filters].reverse())).toBe(true)
     expect(sameFilters([...filters], filters.slice(0, 1))).toBe(false)
+  })
+})
+
+describe('lookupCandidates', () => {
+  const entries = ['a', 'b', 'c'].map((id, i) =>
+    toLiveEntry(FirewallLogEntrySchema.parse(entryOf(id, i)))
+  )
+  function entryOf(id: string, i: number) {
+    return {
+      __digest__: id,
+      __timestamp__: '2026-12-10T10:00:00',
+      action: i === 0 ? 'block' : 'pass',
+      src: `10.0.0.${i}`,
+      dst: '192.0.2.1',
+    }
+  }
+  const ids = (list: readonly { id: string }[]) => list.map(({ id }) => id)
+  const named = { field: 'srchostname', operator: '~', value: 'router' } as const
+  const passed = { field: 'action', operator: '=', value: 'pass' } as const
+
+  it('takes the entries that pass the filters a name cannot change', () => {
+    expect(ids(lookupCandidates(entries, [named], false))).toEqual(['a', 'b', 'c'])
+    expect(ids(lookupCandidates(entries, [named, passed], false))).toEqual(['b', 'c'])
+    expect(ids(lookupCandidates(entries, [passed], false))).toEqual(['b', 'c'])
+  })
+
+  it('takes all of them when matching any, and a name could pass one', () => {
+    expect(ids(lookupCandidates(entries, [named, passed], true))).toEqual(['a', 'b', 'c'])
+    expect(ids(lookupCandidates(entries, [passed], true))).toEqual(['b', 'c'])
   })
 })

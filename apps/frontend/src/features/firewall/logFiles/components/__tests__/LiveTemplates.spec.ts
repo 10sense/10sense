@@ -82,6 +82,25 @@ describe('LiveTemplates', () => {
     )
   })
 
+  it('keeps in the template the filters it could not read, on update', async () => {
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: [{ uuid: 't1', name: 'Old', filters: 'action=block,src or dst~10', or: '0' }],
+    })
+    const wrapper = await mountTemplates()
+    await choose(wrapper, 't1')
+    await wrapper.setProps({
+      filters: [...blocked, { field: 'dstport', operator: '=', value: '443' }],
+    })
+    vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
+    await button(wrapper, 'Update the chosen template with these filters').trigger('click')
+    await flushPromises()
+    expect(postJson).toHaveBeenCalledWith(
+      '/diagnostics/lvtemplate/set_item/{uuid}',
+      { template: { name: 'Old', filters: 'action=block,dstport=443,src or dst~10', or: '0' } },
+      { uuid: 't1' }
+    )
+  })
+
   it('saves the filters as a new template under a name, and chooses it', async () => {
     const wrapper = await mountTemplates(blocked)
     await button(wrapper, 'Save as template').trigger('click')

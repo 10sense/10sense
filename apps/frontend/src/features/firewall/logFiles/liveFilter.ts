@@ -142,6 +142,25 @@ export function shows(
     : filters.every((filter) => passes(fields, filter))
 }
 
+/** The fields that hold host names, known only once they are looked up. */
+const nameFields: ReadonlySet<FilterField> = new Set(['srchostname', 'dsthostname'])
+
+/**
+ * The entries whose host names are worth looking up: those that could show
+ * once the names are known. The search and the filters on names are left
+ * out, as a name could pass them; with `any`, a name could pass any entry.
+ * Without either, these are the entries shown.
+ */
+export function lookupCandidates(
+  entries: readonly LiveEntry[],
+  filters: readonly LiveFilter[],
+  any: boolean
+): readonly LiveEntry[] {
+  const known = filters.filter(({ field }) => !nameFields.has(field))
+  if (any && known.length < filters.length) return entries
+  return entries.filter((entry) => shows(entry.fields, known, any, ''))
+}
+
 /** A filter as text, as upstream keeps it: `src~10.0.0`. */
 export const filterText = ({ field, operator, value }: LiveFilter) => `${field}${operator}${value}`
 
@@ -165,23 +184,29 @@ export interface TemplateBody {
  * Filters as a template keeps them: their texts, separated by commas. Null
  * when a value holds a comma, which the firewall would split it at.
  */
-export function toTemplate(filters: readonly LiveFilter[], any: boolean): TemplateBody | null {
+export function toTemplate(
+  filters: readonly LiveFilter[],
+  any: boolean,
+  /** Texts of filters that are none of ours, kept as they are. */
+  kept: readonly string[] = []
+): TemplateBody | null {
   if (filters.some(({ value }) => value.includes(','))) return null
-  return { filters: filters.map(filterText).join(','), or: any ? '1' : '0' }
+  return { filters: [...filters.map(filterText), ...kept].join(','), or: any ? '1' : '0' }
 }
 
 /**
  * A template's filters, read as upstream reads them: its older
- * `interface_name` is `interface`. `unread` counts the filters that are none
- * of ours, such as upstream's combined fields (`src or dst~10.0.0`).
+ * `interface_name` is `interface`. `unread` holds the texts of the filters
+ * that are none of ours, such as upstream's combined fields
+ * (`src or dst~10.0.0`), so that an update keeps them.
  */
-export function fromTemplate(text: string): { filters: LiveFilter[]; unread: number } {
+export function fromTemplate(text: string): { filters: LiveFilter[]; unread: string[] } {
   const filters: LiveFilter[] = []
-  let unread = 0
+  const unread: string[] = []
   for (const item of text.split(',').filter(Boolean)) {
     const filter = parseFilter(item.replace(/^interface_name(?=!=|!~|=|~)/, 'interface'))
     if (filter) filters.push(filter)
-    else unread++
+    else unread.push(item)
   }
   return { filters, unread }
 }

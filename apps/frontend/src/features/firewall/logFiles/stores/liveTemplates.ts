@@ -14,8 +14,8 @@ export interface LiveTemplate {
   filters: LiveFilter[]
   /** Match any of the filters, rather than all. */
   any: boolean
-  /** How many of its filters are none of ours, and are left out. */
-  unread: number
+  /** The texts of its filters that are none of ours: left out, and kept on update. */
+  unread: string[]
 }
 
 /** Why the firewall did not save a template, after the sentence for the failure. */

@@ -26,7 +26,7 @@ describe('useLiveTemplatesStore', () => {
         id: 't1',
         name: 'Blocked',
         any: false,
-        unread: 0,
+        unread: [],
         filters: [
           { field: 'action', operator: '=', value: 'block' },
           { field: 'src', operator: '~', value: '10.0.0' },
@@ -36,7 +36,7 @@ describe('useLiveTemplatesStore', () => {
         id: 't2',
         name: 'Old',
         any: true,
-        unread: 1,
+        unread: ['src or dst~10'],
         filters: [{ field: 'interface', operator: '=', value: 'vtnet0' }],
       },
     ])

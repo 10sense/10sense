@@ -10,6 +10,9 @@ interface FakeChart {
   data: ChartConfiguration<'doughnut'>['data']
   update: ReturnType<typeof vi.fn>
   destroy: ReturnType<typeof vi.fn>
+  /** The positions of the slices hidden in the legend, as Chart.js keeps them. */
+  hidden: Set<number>
+  toggleDataVisibility(index: number): void
 }
 vi.mock('chart.js', () => {
   class Chart {
@@ -18,6 +21,13 @@ vi.mock('chart.js', () => {
     options: unknown
     update = vi.fn()
     destroy = vi.fn()
+    hidden = new Set<number>()
+    getDataVisibility(index: number) {
+      return !this.hidden.has(index)
+    }
+    toggleDataVisibility(index: number) {
+      if (!this.hidden.delete(index)) this.hidden.add(index)
+    }
     constructor(
       _: HTMLCanvasElement,
       public config: ChartConfiguration<'doughnut'>
@@ -69,5 +79,20 @@ describe('DonutChart', () => {
     expect(chart?.update).toHaveBeenCalledOnce()
     wrapper.unmount()
     expect(chart?.destroy).toHaveBeenCalledOnce()
+  })
+
+  it('keeps a slice hidden in the legend by its label, not its place', async () => {
+    const wrapper = mount(DonutChart, { props: { label: 'Actions', slices } })
+    const [chart] = charts
+    chart!.toggleDataVisibility(1) // block
+    await wrapper.setProps({ slices: [...slices].reverse() })
+    expect([...chart!.hidden]).toEqual([0])
+    await wrapper.setProps({
+      slices: [
+        { label: 'vtnet0', value: 1 },
+        { label: 'vtnet1', value: 2 },
+      ],
+    })
+    expect(chart!.hidden.size).toBe(0)
   })
 })

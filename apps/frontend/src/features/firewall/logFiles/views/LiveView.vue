@@ -22,6 +22,7 @@ import {
   entryFields,
   filterText,
   hostPort,
+  lookupCandidates,
   parseFilter,
   shows,
   type LiveEntry,
@@ -84,10 +85,14 @@ const rows = computed(() =>
   )
 )
 
-// Names for the addresses of the newest rows shown, each looked up once.
+// Names for the addresses of the newest rows that could show, each looked up
+// once: not only those shown, or a filter on a name would never pass any.
 const LOOKUP_ROWS = 200
 watch(
-  () => (lookup.value ? rows.value.slice(0, LOOKUP_ROWS) : []),
+  () =>
+    lookup.value
+      ? lookupCandidates(store.entries, filters.value, any.value).slice(0, LOOKUP_ROWS)
+      : [],
   (shown) =>
     void store.hosts.lookUp(shown.flatMap(({ fields }) => [fields.src ?? '', fields.dst ?? '']))
 )

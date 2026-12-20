@@ -75,6 +75,21 @@ describe('useLiveLogStore', () => {
     expect(ids()).toEqual(['z'])
   })
 
+  it('does not poll while a load runs, which brings those entries already', async () => {
+    const store = useLiveLogStore()
+    vi.mocked(getJson).mockResolvedValue([entry('a')])
+    await store.load()
+
+    let answer!: (value: unknown) => void
+    vi.mocked(getJson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+    const loading = store.load()
+    await store.poll()
+    expect(getJson).toHaveBeenCalledTimes(2)
+    answer([entry('b'), entry('a')])
+    await loading
+    expect(ids()).toEqual(['b', 'a'])
+  })
+
   it('reports a failed read, and keeps what it had', async () => {
     const store = useLiveLogStore()
     vi.mocked(getJson).mockResolvedValue([entry('a')])

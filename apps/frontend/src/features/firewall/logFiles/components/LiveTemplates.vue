@@ -44,10 +44,10 @@ function choose(value: string) {
   const template = chosen.value
   if (!template) return emit('apply', [], false)
   emit('apply', template.filters, template.any)
-  if (template.unread > 0)
+  if (template.unread.length > 0)
     bus.emit('notify', {
       severity: 'warning',
-      message: msg('firewall.log_files.live.templates.unread', { count: template.unread }),
+      message: msg('firewall.log_files.live.templates.unread', { count: template.unread.length }),
     })
 }
 
@@ -78,8 +78,11 @@ async function saveAs() {
   chosenId.value = store.added ?? ''
 }
 
+/** The filters this view could not read stay in the template. */
 function update() {
-  if (chosen.value && body.value) void store.update.run(chosen.value, body.value)
+  const template = chosen.value
+  const kept = template && toTemplate(props.filters, props.any, template.unread)
+  if (template && kept) void store.update.run(template, kept)
 }
 
 async function remove() {

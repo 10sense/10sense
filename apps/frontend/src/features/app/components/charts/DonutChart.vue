@@ -109,12 +109,28 @@ onBeforeUnmount(() => {
   chart = null
 })
 
+/**
+ * Shows again the slices hidden in the legend, but those whose labels are
+ * still there: Chart.js keeps them hidden by position, which new labels
+ * would give to other slices.
+ */
+function keepHidden(current: Chart<'doughnut'>, labels: readonly unknown[]) {
+  const hidden = new Set(current.data.labels?.filter((_, i) => !current.getDataVisibility(i)))
+  current.data.labels?.forEach((_, i) => {
+    if (!current.getDataVisibility(i)) current.toggleDataVisibility(i)
+  })
+  labels.forEach((label, i) => {
+    if (hidden.has(label)) current.toggleDataVisibility(i)
+  })
+}
+
 // New numbers move the slices; a new theme only recolours them.
 watch(
   () => props.slices,
   () => {
     if (!chart) return
     const { data } = config()
+    keepHidden(chart, data.labels ?? [])
     chart.data.labels = data.labels
     chart.data.datasets[0]!.data = data.datasets[0]!.data
     chart.data.datasets[0]!.backgroundColor = data.datasets[0]!.backgroundColor
