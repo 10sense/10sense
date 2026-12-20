@@ -45,6 +45,8 @@ const answers: Record<string, unknown> = {
   '/diagnostics/interface/get_interface_names': {},
   '/diagnostics/firewall/list_rule_ids': { items: [] },
   '/diagnostics/firewall/pf_statistics/{section}': {},
+  '/firewall/migration/count_rules': { status: 'ok', count: 2 },
+  '/firewall/migration/count_outbound': { status: 'ok', count: 0 },
 }
 vi.mock('@/lib/api', async (actual) => ({
   ...(await actual<typeof import('@/lib/api')>()),
@@ -90,6 +92,18 @@ type Tab = [path: string, label: string, documentTitle: string]
 
 /** Pages of tabs, by heading. */
 const pages: Record<string, Tab[]> = {
+  'Migration assistant': [
+    [
+      '/firewall/migration/rules',
+      'Firewall rules',
+      'Firewall rules · Migration assistant · Firewall',
+    ],
+    [
+      '/firewall/migration/outbound',
+      'Outbound NAT rules',
+      'Outbound NAT rules · Migration assistant · Firewall',
+    ],
+  ],
   Aliases: [
     ['/firewall/aliases/list', 'Aliases', 'Aliases · Firewall'],
     ['/firewall/aliases/geoip', 'GeoIP settings', 'GeoIP settings · Firewall aliases'],
@@ -214,6 +228,7 @@ describe('firewall routes', () => {
       '/firewall/settings',
       '/firewall/diagnostics/states',
       '/firewall/diagnostics/statistics',
+      '/firewall/migration',
       // The rules of a view, and their drawers (see "Rules").
       '/firewall/rules',
       '/firewall/rules/:view',
@@ -239,6 +254,8 @@ describe('firewall routes', () => {
     ['/firewall/log-files', '/firewall/log-files/live'],
     ['/firewall/diagnostics/states', '/firewall/diagnostics/states/list'],
     ['/firewall/diagnostics/statistics', '/firewall/diagnostics/statistics/info'],
+    // The first tab with legacy rules left.
+    ['/firewall/migration', '/firewall/migration/rules'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)
