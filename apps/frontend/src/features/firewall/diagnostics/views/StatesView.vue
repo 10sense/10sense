@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { watchDebounced } from '@vueuse/core'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
@@ -17,7 +16,7 @@ import { ruleEditPath } from '../../paths'
 import EndpointText from '../components/EndpointText.vue'
 import RuleFilter from '../components/RuleFilter.vue'
 import { endpointText } from '../connection'
-import { useRuleQuery } from '../ruleQuery'
+import { usePagedFilters } from '../pagedFilters'
 import { useStatesStore, type PfState } from '../stores/states'
 
 /**
@@ -28,30 +27,7 @@ import { useStatesStore, type PfState } from '../stores/states'
  */
 const store = useStatesStore()
 const { t } = useTranslation()
-const rule = useRuleQuery()
-
-// The table asks for the page it shows (`update:options`): another rule or
-// search starts again on the first page.
-const page = ref(1)
-const restart = () => (page.value === 1 ? void store.states.reload() : (page.value = 1))
-watch(
-  rule,
-  (label, before) => {
-    store.rule = label
-    if (before !== undefined) restart()
-  },
-  { immediate: true }
-)
-watchDebounced(() => store.search, restart, { debounce: 400 })
-
-/** Without a search or a rule, a kill would drop nothing: upstream hides it. */
-const filtered = computed(() => store.search.trim() !== '' || rule.value !== '')
-
-/** A search or a rule without matches keeps the table, and its filters. */
-const empty = computed(() => {
-  const { empty } = store.states
-  return filtered.value && empty !== null ? false : empty
-})
+const { rule, page, filtered, empty } = usePagedFilters(store, store.states)
 
 const columns = computed((): DataColumn<PfState>[] => [
   // The firewall's fields: the keys a sort sends.

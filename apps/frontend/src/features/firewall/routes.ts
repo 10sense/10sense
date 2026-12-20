@@ -250,4 +250,16 @@ export const firewallRoutes: RouteRecordRaw[] = [
       }),
     ]
   ),
+  pageRoutes(
+    firewallPaths.diagnosticsSessions,
+    'diagnosticsSessions',
+    firewallPaths.diagnosticsSessions,
+    [
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsSessions,
+        titleKey: 'firewall.diagnostics.sessions.document_title',
+        view: () => import('./diagnostics/views/SessionsView.vue'),
+      }),
+    ]
+  ),
 ]

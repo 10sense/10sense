@@ -45,3 +45,34 @@ export const KillStatesSchema = z.looseObject({
   result: z.string(),
   dropped_states: z.number().optional(),
 })
+
+const count = z.number().catch(0)
+
+/**
+ * `query_pf_top`: a page of pf's sessions, as pftop shows them; `total` counts
+ * all that match. `label` and `descr` are the rule's, absent for a rule
+ * without a label. Ages and expiries are in seconds.
+ */
+export const SessionsSchema = z.looseObject({
+  total: z.number().catch(0),
+  rows: z.array(
+    z.looseObject({
+      dir: text,
+      proto: text,
+      src_addr: part,
+      src_port: part,
+      gw_addr: part,
+      gw_port: part,
+      dst_addr: part,
+      dst_port: part,
+      state: text,
+      age: count,
+      expire: count,
+      pkts: count,
+      bytes: count,
+      avg: count,
+      label: text.optional().catch(''),
+      descr: text.optional().catch(''),
+    })
+  ),
+})

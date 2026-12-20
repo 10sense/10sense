@@ -875,6 +875,30 @@
         "error": "Could not load the running rules.",
         "label": "Rule"
       },
+      "sessions": {
+        "caption": "pf sessions",
+        "columns": {
+          "age": "Age (sec)",
+          "avg": "Avg",
+          "bytes": "Bytes",
+          "destination": "Destination",
+          "dir": "Dir",
+          "expire": "Expires (sec)",
+          "gateway": "Gateway",
+          "pkts": "Pkts",
+          "proto": "Proto",
+          "rule": "Rule",
+          "source": "Source",
+          "state": "State"
+        },
+        "document_title": "Sessions · Diagnostics · Firewall",
+        "empty": "There are no sessions.",
+        "errors": {
+          "load": "Could not load the sessions."
+        },
+        "search": "Search by address, network or text",
+        "title": "Sessions"
+      },
       "states": {
         "actions": {
           "reset": "Reset",

@@ -114,6 +114,12 @@ export const firewallPages = {
       },
     ],
   },
+  // Upstream's Diagnostics › Sessions: pftop's view of the states.
+  diagnosticsSessions: {
+    titleKey: 'firewall.diagnostics.sessions.title',
+    tabs: [],
+    to: firewallPaths.diagnosticsSessions,
+  },
 } as const satisfies Record<string, FirewallPageDef>
 
 export type FirewallPageId = keyof typeof firewallPages

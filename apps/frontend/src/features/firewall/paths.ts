@@ -33,6 +33,7 @@ export const firewallPaths = {
   diagnosticsStates: '/firewall/diagnostics/states',
   diagnosticsStatesList: '/firewall/diagnostics/states/list',
   diagnosticsStatesActions: '/firewall/diagnostics/states/actions',
+  diagnosticsSessions: '/firewall/diagnostics/sessions',
 } as const
 
 /** The rules of a view: `all-rules`, `floating-rules`, or an interface's or group's key. */

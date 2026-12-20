@@ -45,7 +45,8 @@ const answers: Record<string, unknown> = {
   '/diagnostics/interface/get_interface_names': {},
   '/diagnostics/firewall/list_rule_ids': { items: [] },
 }
-vi.mock('@/lib/api', () => ({
+vi.mock('@/lib/api', async (actual) => ({
+  ...(await actual<typeof import('@/lib/api')>()),
   getJson: vi.fn(async (path: string) =>
     path in answers
       ? answers[path]
@@ -59,7 +60,9 @@ vi.mock('@/lib/api', () => ({
         }
   ),
   postJson: vi.fn(async (path: string) =>
-    path === '/diagnostics/firewall/query_states' ? { total: 0, rows: [] } : { result: 'ok' }
+    path === '/diagnostics/firewall/query_states' || path === '/diagnostics/firewall/query_pf_top'
+      ? { total: 0, rows: [] }
+      : { result: 'ok' }
   ),
   postSearch: vi.fn(async () => ({ rows: [] })),
 }))
@@ -73,6 +76,12 @@ const singles: [path: string, heading: string, documentTitle: string, empty: str
     'Alias tables',
     'Alias tables · Diagnostics · Firewall',
     'There are no alias tables.',
+  ],
+  [
+    '/firewall/diagnostics/sessions',
+    'Sessions',
+    'Sessions · Diagnostics · Firewall',
+    'There are no sessions.',
   ],
 ]
 

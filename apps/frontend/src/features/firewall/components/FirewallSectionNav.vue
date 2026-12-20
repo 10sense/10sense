@@ -50,7 +50,11 @@ const groups = computed<NavGroupDef[]>(() => [
         icon: mdiSwapVertical,
         to: firewallPaths.diagnosticsStates,
       },
-      { label: t('firewall.nav.sessions'), icon: mdiLanConnect },
+      {
+        label: t('firewall.nav.sessions'),
+        icon: mdiLanConnect,
+        to: firewallPaths.diagnosticsSessions,
+      },
       { label: t('firewall.nav.statistics'), icon: mdiChartBox },
     ],
   },
