@@ -139,6 +139,7 @@ const edits = {
   '/firewall/shaper/queues': 'Queue',
   '/firewall/shaper/rules': 'Rule',
   '/firewall/log-files/live': 'Log entry',
+  '/firewall/diagnostics/sessions': 'Session',
 }
 
 /** Lists with a create drawer, and its title. */

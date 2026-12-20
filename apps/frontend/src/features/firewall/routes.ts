@@ -259,6 +259,8 @@ export const firewallRoutes: RouteRecordRaw[] = [
         path: firewallPaths.diagnosticsSessions,
         titleKey: 'firewall.diagnostics.sessions.document_title',
         view: () => import('./diagnostics/views/SessionsView.vue'),
+        // A session is read, not edited: the drawer is on `/edit/:id` as Live view's are.
+        edit: () => import('./diagnostics/components/SessionDetail.vue'),
       }),
     ]
   ),

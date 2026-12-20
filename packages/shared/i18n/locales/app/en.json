@@ -891,6 +891,26 @@
           "source": "Source",
           "state": "State"
         },
+        "detail": {
+          "fields": {
+            "age": "Age",
+            "avg": "Average",
+            "bytes": "Bytes",
+            "destination": "Destination",
+            "dir": "Direction",
+            "expire": "Expires in",
+            "gateway": "Gateway",
+            "pkts": "Packets",
+            "proto": "Protocol",
+            "rule": "Rule",
+            "source": "Source",
+            "state": "State"
+          },
+          "gone": "This session is no longer listed: it has ended, or is on another page.",
+          "heading": "{source} → {destination}",
+          "rate": "{bytes}/s",
+          "title": "Session"
+        },
         "document_title": "Sessions · Diagnostics · Firewall",
         "empty": "There are no sessions.",
         "errors": {

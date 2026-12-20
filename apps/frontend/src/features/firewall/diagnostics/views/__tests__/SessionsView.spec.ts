@@ -60,7 +60,7 @@ async function mountView(path = '/firewall/diagnostics/sessions') {
 }
 
 describe('SessionsView', () => {
-  it("lists the sessions in upstream's columns, Gateway and Avg hidden", async () => {
+  it("lists the sessions in upstream's columns, the counts and Gateway hidden", async () => {
     const wrapper = await mountView('/firewall/diagnostics/sessions?rule=r1')
     expect(postJson).toHaveBeenCalledWith('/diagnostics/firewall/query_pf_top', {
       current: 1,
@@ -73,10 +73,6 @@ describe('SessionsView', () => {
       'Source',
       'Destination',
       'State',
-      'Age (sec)',
-      'Expires (sec)',
-      'Pkts',
-      'Bytes',
       'Rule',
     ])
     const row = wrapper.get('tbody tr')
@@ -86,14 +82,19 @@ describe('SessionsView', () => {
       '10.0.0.2:5000',
       '2001:db8::1:[443]',
       'ESTABLISHED:ESTABLISHED',
-      '7,668',
-      '86,399',
-      '1,200',
-      '2 KiB',
       'Allow LAN',
     ])
     expect(row.get('[aria-label="In"]').exists()).toBe(true)
-    expect(row.get('a').attributes('href')).toBe(`/firewall/rules/all-rules/edit/${uuid}`)
+    expect(row.findAll('a').at(-1)!.attributes('href')).toBe(
+      `/firewall/rules/all-rules/edit/${uuid}`
+    )
+  })
+
+  it('opens a session in its drawer, keeping the query', async () => {
+    const wrapper = await mountView('/firewall/diagnostics/sessions?rule=r1')
+    expect(wrapper.get('tbody tr a').attributes('href')).toBe(
+      `/firewall/diagnostics/sessions/edit/${encodeURIComponent('tcp~in~10.0.0.2~5000~2001:db8::1~443')}?rule=r1`
+    )
   })
 
   it('names its search after what the firewall matches', async () => {

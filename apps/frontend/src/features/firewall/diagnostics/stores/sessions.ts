@@ -15,8 +15,10 @@ import { toEndpoint, type Endpoint } from '../connection'
 //   the session's text.
 
 export interface Session {
-  /** pftop has no id: the row's place, on its page. */
+  /** The row's place, on its page: two rows can be one connection. */
   key: string
+  /** What its drawer finds it by (`sessionId`). */
+  id: string
   /** "in" or "out". */
   dir: string
   proto: string
@@ -34,6 +36,21 @@ export interface Session {
   avg: number
   /** The rule's pf label (see `ruleEditPath`), and its description: empty without one. */
   rule: { label: string; descr: string }
+}
+
+/**
+ * A session as one URL segment: "proto~dir~address~port~address~port", what
+ * its drawer finds it by among the rows shown.
+ */
+export function sessionId({
+  proto,
+  dir,
+  source,
+  destination,
+}: Pick<Session, 'proto' | 'dir' | 'source' | 'destination'>): string {
+  return [proto, dir, source?.address, source?.port, destination?.address, destination?.port]
+    .map((part) => part ?? '')
+    .join('~')
 }
 
 export const useSessionsStore = defineStore('firewall/diagnostics/sessions', () => {
@@ -55,21 +72,26 @@ export const useSessionsStore = defineStore('firewall/diagnostics/sessions', () 
       const offset = (query.page - 1) * query.itemsPerPage
       return {
         total,
-        rows: rows.map((row, index) => ({
-          key: String(offset + index),
-          dir: row.dir,
-          proto: row.proto,
-          source: toEndpoint(row.src_addr, row.src_port),
-          gateway: toEndpoint(row.gw_addr, row.gw_port),
-          destination: toEndpoint(row.dst_addr, row.dst_port),
-          state: row.state,
-          age: row.age,
-          expire: row.expire,
-          pkts: row.pkts,
-          bytes: row.bytes,
-          avg: row.avg,
-          rule: { label: row.label ?? '', descr: row.descr ?? '' },
-        })),
+        rows: rows.map((row, index): Session => {
+          const source = toEndpoint(row.src_addr, row.src_port)
+          const destination = toEndpoint(row.dst_addr, row.dst_port)
+          return {
+            key: String(offset + index),
+            id: sessionId({ proto: row.proto, dir: row.dir, source, destination }),
+            dir: row.dir,
+            proto: row.proto,
+            source,
+            gateway: toEndpoint(row.gw_addr, row.gw_port),
+            destination,
+            state: row.state,
+            age: row.age,
+            expire: row.expire,
+            pkts: row.pkts,
+            bytes: row.bytes,
+            avg: row.avg,
+            rule: { label: row.label ?? '', descr: row.descr ?? '' },
+          }
+        }),
       }
     },
   })

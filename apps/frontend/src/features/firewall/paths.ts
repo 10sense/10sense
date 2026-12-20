@@ -51,3 +51,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
  */
 export const ruleEditPath = (label: string) =>
   UUID.test(label) ? editPath(firewallPaths.rulesAll, label) : null
+/** The drawer of a session (`sessionId`). */
+export const sessionPath = (session: string) =>
+  editPath(firewallPaths.diagnosticsSessions, encodeURIComponent(session))
