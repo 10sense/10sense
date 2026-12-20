@@ -28,3 +28,4 @@ export {
   type ServiceControlOptions,
 } from './serviceControl'
 export { recordSlices, type RecordOptions } from './records'
+export { csvSlices, type CsvOptions } from './csv'

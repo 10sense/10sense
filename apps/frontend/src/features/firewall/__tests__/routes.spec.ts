@@ -49,6 +49,8 @@ vi.mock('@/lib/api', () => ({
           group: { ifname: '', members: {}, sequence: '0', nogroup: '0', descr: '' },
           alias: { enabled: '1', name: '', type: {}, content: {}, description: '' },
           rule: { enabled: '1', sequence: '1', description: '' },
+          pipe: { enabled: '1', bandwidth: '', description: '' },
+          queue: { enabled: '1', weight: '100', description: '' },
         }
   ),
   postJson: vi.fn(async () => ({ result: 'ok' })),
@@ -82,6 +84,11 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/nat/one-to-one', 'One-to-One', 'One-to-One · NAT'],
     ['/firewall/nat/npt', 'NPTv6', 'NPTv6 · NAT'],
   ],
+  Shaper: [
+    ['/firewall/shaper/pipes', 'Pipes', 'Pipes · Shaper'],
+    ['/firewall/shaper/queues', 'Queues', 'Queues · Shaper'],
+    ['/firewall/shaper/rules', 'Rules', 'Rules · Shaper'],
+  ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
     ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
@@ -101,6 +108,9 @@ const edits = {
   '/firewall/nat/destination-nat': 'Destination NAT rule',
   '/firewall/nat/one-to-one': 'One-to-one rule',
   '/firewall/nat/npt': 'NPTv6 rule',
+  '/firewall/shaper/pipes': 'Pipe',
+  '/firewall/shaper/queues': 'Queue',
+  '/firewall/shaper/rules': 'Rule',
 }
 
 /** Lists with a create drawer, and its title. */
@@ -112,6 +122,9 @@ const creates = {
   '/firewall/nat/destination-nat': 'New destination NAT rule',
   '/firewall/nat/one-to-one': 'New one-to-one rule',
   '/firewall/nat/npt': 'New NPTv6 rule',
+  '/firewall/shaper/pipes': 'New pipe',
+  '/firewall/shaper/queues': 'New queue',
+  '/firewall/shaper/rules': 'New rule',
   '/firewall/settings/schedules': 'New schedule',
   '/firewall/settings/normalization': 'New scrub rule',
 }
@@ -155,6 +168,7 @@ describe('firewall routes', () => {
       '/firewall',
       '/firewall/aliases',
       '/firewall/nat',
+      '/firewall/shaper',
       '/firewall/settings',
       // The rules of a view, and their drawers (see "Rules").
       '/firewall/rules',
@@ -175,6 +189,7 @@ describe('firewall routes', () => {
     ['/firewall/nat', '/firewall/nat/source-nat'],
     ['/firewall/settings', '/firewall/settings/schedules'],
     ['/firewall/rules', '/firewall/rules/all-rules'],
+    ['/firewall/shaper', '/firewall/shaper/pipes'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)

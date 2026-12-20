@@ -1877,6 +1877,303 @@
       },
       "title": "Settings",
       "views": "Settings views"
+    },
+    "shaper": {
+      "applied": "Traffic shaper changes applied.",
+      "document_titles": {
+        "pipes": "Pipes · Shaper",
+        "queues": "Queues · Shaper",
+        "rules": "Rules · Shaper"
+      },
+      "errors": {
+        "reset": "Could not reset the traffic shaper.",
+        "reset_status": "ipfw answered: {status}"
+      },
+      "import": {
+        "row_error": "Row {row}: {message}"
+      },
+      "notify": {
+        "reset": "Flushed and reloaded the traffic shaper."
+      },
+      "pipes": {
+        "add": "Add pipe",
+        "caption": "Traffic shaper pipes",
+        "empty": "No pipes yet.",
+        "errors": {
+          "disable": "Could not disable the pipe.",
+          "enable": "Could not enable the pipe.",
+          "export": "Could not export the pipes.",
+          "import": "Could not import the pipes.",
+          "load": "Could not load the pipes.",
+          "load_one": "Could not load the pipe.",
+          "rejected": "The firewall did not save the pipe.",
+          "remove": "Could not remove the pipe.",
+          "save": "Could not save the pipe."
+        },
+        "fields": {
+          "bandwidth": {
+            "help": "Total bandwidth for this pipe",
+            "label": "Bandwidth"
+          },
+          "bandwidth_metric": {
+            "label": "Bandwidth Metric"
+          },
+          "buckets": {
+            "help": "Specifies the size of the hash table used for storing the various dynamic pipes configured with the mask setting",
+            "label": "Buckets"
+          },
+          "codel_ecn_enable": {
+            "help": "Explicit Congestion Notification",
+            "label": "(FQ-)CoDel ECN"
+          },
+          "codel_enable": {
+            "help": "Enable CoDel active queue management",
+            "label": "Enable CoDel"
+          },
+          "codel_interval": {
+            "help": "Interval before dropping packets (in ms), leave empty for default",
+            "label": "(FQ-)CoDel interval"
+          },
+          "codel_target": {
+            "help": "Minimum acceptable persistent queue delay (in ms), leave empty for default",
+            "label": "(FQ-)CoDel target"
+          },
+          "delay": {
+            "help": "Add delay in ms to this pipe.",
+            "label": "Delay"
+          },
+          "description": {
+            "help": "Description to identify this pipe.",
+            "label": "Description"
+          },
+          "enabled": {
+            "help": "Enable this pipe and its related queues and rules",
+            "label": "Enabled"
+          },
+          "fqcodel_flows": {
+            "help": "The number of flow queues that are created and managed, leave empty for defaults",
+            "label": "FQ-CoDel flows"
+          },
+          "fqcodel_limit": {
+            "help": "The hard size limit of all queues managed by this instance, leave empty for defaults",
+            "label": "FQ-CoDel limit"
+          },
+          "fqcodel_quantum": {
+            "help": "The number of bytes a queue can serve before being moved to the tail of old queues list (bytes), leave empty for defaults",
+            "label": "FQ-CoDel quantum"
+          },
+          "mask": {
+            "help": "Dynamic pipe creation by source or destination address.\nChoose destination to give every IP in destination field of rules the specified bandwidth. A pipe with 1Mbit e.g. would let 3 clients lend 1Mbit each so 3Mbit max. Normally this is used for download pipes.\nChoose source to give every IP in the source field of rules the specified bandwidth. Normally this is used for upload pipes.\nLeave this value empty if you want to create a pipe with a fixed bandwidth.",
+            "label": "Mask"
+          },
+          "pie_enable": {
+            "help": "Enable PIE active queue management",
+            "label": "Enable PIE"
+          },
+          "queue": {
+            "help": "number of dynamic queues, leave empty for default",
+            "label": "Queue"
+          },
+          "scheduler": {
+            "help": "Specify the scheduling algorithm to use",
+            "label": "Scheduler type"
+          }
+        },
+        "new": "New pipe",
+        "notify": {
+          "created": "Added {name}.",
+          "imported": "{inserted, plural, one {Added # pipe} other {Added # pipes}} and updated {updated, number}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
+        },
+        "remove": {
+          "label": "Remove pipe",
+          "message": "Are you sure you want to remove this pipe? This action is not reversible.",
+          "title": "Remove pipe?"
+        },
+        "title_one": "Pipe",
+        "toggle": "Enable pipe {name}"
+      },
+      "queues": {
+        "add": "Add queue",
+        "caption": "Traffic shaper queues",
+        "empty": "No queues yet.",
+        "errors": {
+          "disable": "Could not disable the queue.",
+          "enable": "Could not enable the queue.",
+          "export": "Could not export the queues.",
+          "import": "Could not import the queues.",
+          "load": "Could not load the queues.",
+          "load_one": "Could not load the queue.",
+          "rejected": "The firewall did not save the queue.",
+          "remove": "Could not remove the queue.",
+          "save": "Could not save the queue."
+        },
+        "fields": {
+          "buckets": {
+            "help": "Specifies the size of the hash table used for storing the various dynamic queues configured with the mask setting",
+            "label": "Buckets"
+          },
+          "codel_ecn_enable": {
+            "help": "Explicit Congestion Notification",
+            "label": "(FQ-)CoDel ECN"
+          },
+          "codel_enable": {
+            "help": "Enable CoDel active queue management",
+            "label": "Enable CoDel"
+          },
+          "codel_interval": {
+            "help": "Interval before dropping packets (in ms), leave empty for default",
+            "label": "(FQ-)CoDel interval"
+          },
+          "codel_target": {
+            "help": "Minimum acceptable persistent queue delay (in ms), leave empty for default",
+            "label": "(FQ-)CoDel target"
+          },
+          "description": {
+            "help": "Description to identify this queue.",
+            "label": "Description"
+          },
+          "enabled": {
+            "help": "Enable this queue and its related rules",
+            "label": "Enabled"
+          },
+          "mask": {
+            "help": "Dynamic queue creation by source or destination address.\nChoose destination to evenly share every IP in destination field of rules the specified bandwidth. A pipe with 1Mbit e.g. would let 4 clients lend 250Kbit each. Normally this is used for download queues.\nChoose source to evenly share every IP in the source field of rules the specified bandwidth. Normally this is used for upload queues.\nLeave this value empty if you want to specify multiple queues with different weights.",
+            "label": "Mask"
+          },
+          "pie_enable": {
+            "help": "Enable PIE active queue management",
+            "label": "Enable PIE"
+          },
+          "pipe": {
+            "help": "connected pipe for this queue",
+            "label": "Pipe"
+          },
+          "weight": {
+            "help": "Weight of this queue (1..100), used to prioritize within a pipe. (1 is low, 100 is high)",
+            "label": "Weight"
+          }
+        },
+        "new": "New queue",
+        "notify": {
+          "created": "Added {name}.",
+          "imported": "{inserted, plural, one {Added # queue} other {Added # queues}} and updated {updated, number}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
+        },
+        "remove": {
+          "label": "Remove queue",
+          "message": "Are you sure you want to remove this queue? This action is not reversible.",
+          "title": "Remove queue?"
+        },
+        "title_one": "Queue",
+        "toggle": "Enable queue {name}"
+      },
+      "reset": {
+        "label": "Reset",
+        "message": "Are you sure you want to flush and reload all? this might have impact on other services using the same technology underneath (such as Captive portal)",
+        "title": "Flush?"
+      },
+      "rules": {
+        "add": "Add rule",
+        "caption": "Traffic shaper rules",
+        "empty": "No rules yet.",
+        "errors": {
+          "disable": "Could not disable the rule.",
+          "enable": "Could not enable the rule.",
+          "load": "Could not load the rules.",
+          "load_one": "Could not load the rule.",
+          "rejected": "The firewall did not save the rule.",
+          "remove": "Could not remove the rule.",
+          "save": "Could not save the rule."
+        },
+        "fields": {
+          "description": {
+            "help": "Description to identify this rule.",
+            "label": "Description"
+          },
+          "destination": {
+            "help": "destination ip or network, examples 10.0.0.0/24, 10.0.0.1",
+            "label": "Destination"
+          },
+          "destination_not": {
+            "help": "invert destination (not)",
+            "label": "Invert destination"
+          },
+          "direction": {
+            "help": "matches incoming or outgoing packets or both (default)",
+            "label": "Direction"
+          },
+          "dscp": {
+            "help": "Match against one or multiple DSCP values.",
+            "label": "DSCP"
+          },
+          "dst_port": {
+            "help": "Destination port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+            "label": "Dst-port"
+          },
+          "enabled": {
+            "help": "enable this rule",
+            "label": "Enabled"
+          },
+          "interface": {
+            "label": "Interface"
+          },
+          "interface2": {
+            "help": "secondary interface, matches packets traveling to/from interface (1) to/from interface (2). can be combined with direction.",
+            "label": "Interface 2"
+          },
+          "iplen": {
+            "help": "Specifies the maximum size of packets to match in bytes",
+            "label": "Max Packet Length"
+          },
+          "proto": {
+            "help": "Select the applicable protocol",
+            "label": "Protocol"
+          },
+          "sequence": {
+            "help": "order in which the rule will be evaluated (lowest first)",
+            "label": "Sequence"
+          },
+          "source": {
+            "help": "source ip or network, examples 10.0.0.0/24, 10.0.0.1",
+            "label": "Source"
+          },
+          "source_not": {
+            "help": "invert source (not)",
+            "label": "Invert source"
+          },
+          "src_port": {
+            "help": "Source port number or well known name (imap, imaps, http, https, ...), for ranges use a dash",
+            "label": "Src-port"
+          },
+          "target": {
+            "help": "target pipe or queue",
+            "label": "Target"
+          }
+        },
+        "new": "New rule",
+        "notify": {
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
+        },
+        "remove": {
+          "label": "Remove rule",
+          "message": "Are you sure you want to remove this rule? This action is not reversible.",
+          "title": "Remove rule?"
+        },
+        "title_one": "Rule",
+        "toggle": "Enable rule {name}"
+      },
+      "tabs": {
+        "pipes": "Pipes",
+        "queues": "Queues",
+        "rules": "Rules"
+      },
+      "title": "Shaper",
+      "views": "Shaper views"
     }
   },
   "interfaces": {
