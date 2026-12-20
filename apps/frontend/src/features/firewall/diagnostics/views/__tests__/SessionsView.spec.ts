@@ -84,7 +84,7 @@ describe('SessionsView', () => {
       'ESTABLISHED:ESTABLISHED',
       'Allow LAN',
     ])
-    expect(row.get('[aria-label="In"]').exists()).toBe(true)
+    expect(row.find('[aria-label="In"]').exists()).toBe(true)
     expect(row.findAll('a').at(-1)!.attributes('href')).toBe(
       `/firewall/rules/all-rules/edit/${uuid}`
     )

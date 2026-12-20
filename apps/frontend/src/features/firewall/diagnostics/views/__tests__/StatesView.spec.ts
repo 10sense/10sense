@@ -124,10 +124,10 @@ describe('StatesView', () => {
       'ESTABLISHED:ESTABLISHED',
       'Allow LAN',
     ])
-    expect(lan!.get('[aria-label="In"]').exists()).toBe(true)
+    expect(lan!.find('[aria-label="In"]').exists()).toBe(true)
     expect(lan!.get('a').attributes('href')).toBe(`/firewall/rules/all-rules/edit/${uuid}`)
     expect(wan!.find('a').exists()).toBe(false)
-    expect(wan!.get('[aria-label="Out"]').exists()).toBe(true)
+    expect(wan!.find('[aria-label="Out"]').exists()).toBe(true)
   })
 
   it('filters by the rule of the URL, and puts another in it', async () => {
