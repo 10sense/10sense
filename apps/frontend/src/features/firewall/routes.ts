@@ -172,6 +172,11 @@ export const firewallRoutes: RouteRecordRaw[] = [
       view: () => import('./shaper/views/ShaperRulesView.vue'),
       detail: () => import('./shaper/components/ShaperRuleDetail.vue'),
     }),
+    ...tabRoutes({
+      path: firewallPaths.shaperStatus,
+      titleKey: 'firewall.shaper.document_titles.status',
+      view: () => import('./shaper/views/StatusView.vue'),
+    }),
   ]),
   pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
     ...tabRoutes({

@@ -1883,7 +1883,8 @@
       "document_titles": {
         "pipes": "Pipes · Shaper",
         "queues": "Queues · Shaper",
-        "rules": "Rules · Shaper"
+        "rules": "Rules · Shaper",
+        "status": "Status · Shaper"
       },
       "errors": {
         "reset": "Could not reset the traffic shaper.",
@@ -2167,10 +2168,47 @@
         "title_one": "Rule",
         "toggle": "Enable rule {name}"
       },
+      "status": {
+        "caption": "What dummynet runs: each pipe, its queues and the rules that feed them, with their traffic",
+        "columns": {
+          "accessed": "Accessed",
+          "bandwidth": "Bandwidth",
+          "bytes": "Bytes",
+          "description": "Description",
+          "kind": "Kind",
+          "number": "#",
+          "packets": "Packets"
+        },
+        "delay": "Delay (ms): {delay}",
+        "empty": "No pipes are running.",
+        "errors": {
+          "load": "Could not load the shaper status."
+        },
+        "flows": {
+          "bytes": "Bytes",
+          "caption": "Current activity of {number}",
+          "destination": "Destination",
+          "dropped_bytes": "Dropped bytes",
+          "dropped_packets": "Dropped packets",
+          "packets": "Packets",
+          "proto": "Proto",
+          "source": "Source"
+        },
+        "kinds": {
+          "pipe": "Pipe",
+          "queue": "Queue",
+          "rule": "Rule",
+          "unknown": "Queues of no pipe"
+        },
+        "legend": "Legend",
+        "show_flows": "Show active flows",
+        "show_rules": "Show rules"
+      },
       "tabs": {
         "pipes": "Pipes",
         "queues": "Queues",
-        "rules": "Rules"
+        "rules": "Rules",
+        "status": "Status"
       },
       "title": "Shaper",
       "views": "Shaper views"

@@ -70,6 +70,7 @@ export const firewallPages = {
       { labelKey: 'firewall.shaper.tabs.pipes', to: firewallPaths.shaperPipes },
       { labelKey: 'firewall.shaper.tabs.queues', to: firewallPaths.shaperQueues },
       { labelKey: 'firewall.shaper.tabs.rules', to: firewallPaths.shaperRules },
+      { labelKey: 'firewall.shaper.tabs.status', to: firewallPaths.shaperStatus },
     ],
   },
   // Upstream's Firewall › Settings: three legacy pages, none with an API.

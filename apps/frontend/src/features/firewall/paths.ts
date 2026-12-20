@@ -19,6 +19,7 @@ export const firewallPaths = {
   shaperPipes: '/firewall/shaper/pipes',
   shaperQueues: '/firewall/shaper/queues',
   shaperRules: '/firewall/shaper/rules',
+  shaperStatus: '/firewall/shaper/status',
   settings: '/firewall/settings',
   settingsSchedules: '/firewall/settings/schedules',
   settingsNormalization: '/firewall/settings/normalization',

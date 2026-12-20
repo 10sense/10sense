@@ -39,6 +39,7 @@ const answers: Record<string, unknown> = {
   '/firewall/filter/get_interface_list': {
     interfaces: { label: 'Interfaces', items: [{ value: 'lan', label: 'LAN', type: 'interface' }] },
   },
+  '/trafficshaper/service/statistics': { status: 'ok', items: [] },
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -88,6 +89,7 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/shaper/pipes', 'Pipes', 'Pipes · Shaper'],
     ['/firewall/shaper/queues', 'Queues', 'Queues · Shaper'],
     ['/firewall/shaper/rules', 'Rules', 'Rules · Shaper'],
+    ['/firewall/shaper/status', 'Status', 'Status · Shaper'],
   ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
