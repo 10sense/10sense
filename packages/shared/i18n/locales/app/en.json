@@ -374,6 +374,400 @@
     "field": "{field}: {message}",
     "unauthorized": "The firewall rejected the request. Log in, or check the API key and its privileges."
   },
+  "firewall": {
+    "advanced": {
+      "fields": {
+        "adaptiveend": {
+          "help": "When reaching this number of state entries, all timeout values become zero, effectively purging all state entries immediately. This value is used to define the scale factor, it should not actually be reached (set a lower state limit, see below).\nNote: Leave this blank for the default (0).",
+          "label": "Adaptive timeouts end"
+        },
+        "adaptivestart": {
+          "help": "Timeouts for states can be scaled adaptively as the number of state table entries grows.\nWhen the number of state entries exceeds this value, adaptive scaling begins. All timeout values are scaled linearly with factor (adaptive.end - number of states) / (adaptive.end - adaptive.start).\nNote: Leave this blank for the default (0).",
+          "label": "Adaptive timeouts start"
+        },
+        "aliasesresolveinterval": {
+          "help": "Interval, in seconds, that will be used to resolve hostnames configured on aliases.\nNote: Leave this blank for the default (300s).",
+          "label": "Aliases resolve interval"
+        },
+        "bogonsinterval": {
+          "help": "The frequency of updating the lists of IP addresses that are reserved (but not RFC 1918) or not yet assigned by IANA.",
+          "label": "Update frequency",
+          "options": {
+            "daily": "Daily",
+            "monthly": "Monthly",
+            "weekly": "Weekly"
+          }
+        },
+        "bypassstaticroutes": {
+          "help": "Bypass firewall rules for traffic on the same interface\nThis option only applies if you have defined one or more static routes. If it is enabled, traffic that enters and leaves through the same interface will not be checked by the firewall. This may be desirable in some situations where multiple subnets are connected to the same interface.",
+          "label": "Static route filtering"
+        },
+        "checkaliasesurlcert": {
+          "help": "Verify HTTPS certificates when downloading alias URLs\nMake sure the certificate is valid for all HTTPS addresses on aliases. If it's not valid or is revoked, do not download it.",
+          "label": "Check certificate of aliases URLs"
+        },
+        "disablefilter": {
+          "help": "Disable all packet filtering.\nWarning: This will convert into a routing-only platform!\nWarning: This will also turn off NAT! If you only want to disable NAT, and not firewall rules, visit the Source NAT page.",
+          "label": "Disable firewall"
+        },
+        "disablereplyto": {
+          "help": "Disable reply-to on WAN rules\nWith Multi-WAN you generally want to ensure traffic leaves the same interface it arrives on, hence reply-to is added automatically by default. When using bridging, you must disable this behavior if the WAN gateway IP is different from the gateway IP of the hosts behind the bridged interface.",
+          "label": "Disable reply-to"
+        },
+        "enablebinatreflection": {
+          "help": "Enables the automatic creation of additional NAT redirect rules for access to 1:1 mappings of your external IP addresses from within your internal networks.\nIndividual rules may be configured to override this system setting on a per-rule basis.",
+          "label": "Reflection for 1:1"
+        },
+        "enablenatreflectionhelper": {
+          "help": "Automatically create source NAT rules to assist NAT rules, so that it directs traffic back out to the same subnet it originated from.",
+          "label": "Automatic source NAT for reflection"
+        },
+        "keepcounters": {
+          "help": "Preserve rule counters across rule updates. Usually rule counters are reset to zero on every update of the ruleset.\nWhen this is set the system will try to match the counters to the still existing rules on filter reloads.",
+          "label": "Keep counters"
+        },
+        "lb_use_sticky": {
+          "help": "Use sticky connections\nSuccessive connections will be redirected to the servers in a round-robin manner with connections from the same source being sent to the same gateway. This 'sticky connection' will exist as long as there are states that refer to this connection. Once the states expire, so will the sticky connection. Further connections from that host will be redirected to the next gateway in the round-robin.",
+          "label": "Sticky connections"
+        },
+        "logbogons": {
+          "help": "Log packets blocked by 'Block Bogon Networks' rules",
+          "label": "Bogon networks"
+        },
+        "logdefaultblock": {
+          "help": "Log packets matched from the default block rules\nPackets that are blocked by the implicit default block rule will not be logged if you uncheck this option. Per-rule logging options are still respected.",
+          "label": "Default block"
+        },
+        "logdefaultpass": {
+          "help": "Log packets matched from the default pass rules\nPackets that are allowed by the implicit default pass rule will be logged if you check this option. Per-rule logging options are still respected.",
+          "label": "Default pass"
+        },
+        "logoutboundnat": {
+          "help": "Log packets matched by automatic source NAT rules",
+          "label": "Source NAT"
+        },
+        "logprivatenets": {
+          "help": "Log packets blocked by 'Block Private Networks' rules",
+          "label": "Private networks"
+        },
+        "maximumfrags": {
+          "help": "Sets the maximum number of entries in the memory pool used for fragment reassembly.\nNote: Leave this blank for the default.",
+          "label": "Firewall maximum fragments"
+        },
+        "maximumstates": {
+          "help": "Maximum number of connections to hold in the firewall state table.\nNote: Leave this blank for the default.",
+          "label": "Firewall maximum states"
+        },
+        "maximumtableentries": {
+          "help": "Maximum number of table entries for systems such as aliases, sshlockout, bogons, etc, combined.\nNote: Leave this blank for the default.",
+          "label": "Firewall maximum table entries"
+        },
+        "natreflection": {
+          "help": "When enabled, this automatically creates additional NAT redirect rules for access to port forwards on your external IP addresses from within your internal networks.\nIndividual rules may be configured to override this system setting on a per-rule basis.",
+          "label": "Reflection for destination NAT"
+        },
+        "no_ipv6_rfc4890_req": {
+          "help": "When selected, no automatic RFC4890 requirement rules will be created, blocking IPv6 without additional rules configured.",
+          "label": "Disable RFC4890 requirement rules"
+        },
+        "no_port0_block": {
+          "help": "When selected, no automatic rule blocking port 0 will be created.",
+          "label": "Disable port 0 block"
+        },
+        "no_sshlockout": {
+          "help": "When selected, no automatic rule blocking failed login attempts will be created. You can still specify your own rule using the sshlockout table",
+          "label": "Disable sshlockout"
+        },
+        "no_virusprot": {
+          "help": "When selected, no automatic rule blocking rate limited sessions will be created. You can still specify your own rule using the virusprot table",
+          "label": "Disable rate limit rule"
+        },
+        "noantilockout": {
+          "help": "Disable administration anti-lockout rule\nWhen this is unchecked, access to the web GUI or SSH on the LAN interface (WAN without one) is always permitted, regardless of the user-defined firewall rule set. Check this box to disable the automatically added rule, so access is controlled only by the user-defined firewall rules. Ensure you have a firewall rule in place that allows you in, or you will lock yourself out.",
+          "label": "Disable anti-lockout"
+        },
+        "optimization": {
+          "help": "Select the type of state table optimization to use\nnormal: As the name says, it is the normal optimization algorithm\nhigh-latency: Used for high latency links, such as satellite links. Expires idle connections later than default\naggressive: Expires idle connections quicker. More efficient use of CPU and memory but can drop legitimate idle connections\nconservative: Tries to avoid dropping any legitimate idle connections at the expense of increased memory usage and CPU utilization.",
+          "label": "Firewall optimization"
+        },
+        "pf_disable_force_gw": {
+          "help": "Disable automatic rules which force local services to use the assigned interface gateway.\nOutgoing packets from this firewall on an interface which has a gateway will normally use the specified gateway for that interface. When this option is set the route will be selected by the system routing table instead.",
+          "label": "Disable force gateway"
+        },
+        "pf_share_forward": {
+          "help": "Use shared forwarding between packet filter, traffic shaper and captive portal\nUsing policy routing in the packet filter rules causes packets to skip processing for the traffic shaper and captive portal tasks. Using this option enables the sharing of such forwarding decisions between all components to accommodate complex setups.",
+          "label": "Shared forwarding"
+        },
+        "pfdebug": {
+          "help": "Set the level of verbosity for various conditions",
+          "label": "Debug",
+          "options": {
+            "loud": "Generate debug messages for common conditions (loud)",
+            "misc": "Generate debug messages for various errors (misc)",
+            "none": "Do not generate debug messages (none)",
+            "urgent": "Generate debug messages only for serious errors (urgent)"
+          }
+        },
+        "schedule_states": {
+          "help": "By default schedules clear the states of existing connections when the expiration time has come. This option overrides that behavior by not clearing states for existing connections.",
+          "label": "Schedule states"
+        },
+        "skip_rules_gw_down": {
+          "help": "Skip rules when gateway is down\nBy default, when a rule has a specific gateway set, and this gateway is down, rule is created and traffic is sent to default gateway. This option overrides that behavior and the rule is not created when gateway is down",
+          "label": "Skip rules"
+        },
+        "srctrack": {
+          "help": "Set the source tracking timeout for sticky connections in seconds. By default this is 0, so source tracking is removed as soon as the state expires. Setting this timeout higher will cause the source/destination relationship to persist for longer periods of time.",
+          "label": "Source tracking timeout"
+        },
+        "state_policy": {
+          "help": "Set behaviour for keeping states, by default states are floating, but when this option is set they should match the interface.\nThe default option (unchecked) matches states regardless of the interface, which is in most setups the best choice.",
+          "label": "Bind states to interface"
+        },
+        "syncookies": {
+          "help": "When syncookies are active, the firewall will answer each incoming TCP SYN with a syncookie SYN ACK for all state tracked connections without allocating any resources. TCP connections bound to stateless rules will be silently dropped for implementational reasons.",
+          "label": "Enable syncookies",
+          "options": {
+            "adaptive": "adaptive",
+            "always": "always",
+            "never": "never (default)"
+          }
+        },
+        "syncookies_adaptend": {
+          "label": "State table usage end (%)"
+        },
+        "syncookies_adaptstart": {
+          "label": "State table usage start (%)"
+        }
+      },
+      "sections": {
+        "anti_ddos": "Anti DDOS",
+        "bogons": "Bogon networks",
+        "gateway_monitoring": "Gateway monitoring",
+        "logging": "Logging",
+        "miscellaneous": "Miscellaneous",
+        "multi_wan": "Multi-WAN",
+        "nat": "Network Address Translation",
+        "schedules": "Schedules"
+      }
+    },
+    "nav": {
+      "aliases": "Aliases",
+      "categories": "Categories",
+      "diagnostics": "Diagnostics",
+      "diagnostics_aliases": "Aliases",
+      "groups": "Groups",
+      "log_files": "Log files",
+      "nat": "NAT",
+      "rules": "Rules",
+      "sessions": "Sessions",
+      "settings": "Settings",
+      "shaper": "Shaper",
+      "states": "States",
+      "statistics": "Statistics"
+    },
+    "normalization": {
+      "fields": {
+        "scrub_interface_disable": {
+          "help": "Disable all default interface scrubbing rules, mss clamping will also be disabled when you check this. Detailed settings specified below will still be used.",
+          "label": "Disable interface scrub"
+        },
+        "scrubnodf": {
+          "help": "This allows for communications with hosts that generate fragmented packets with the don't fragment (DF) bit set. Linux NFS is known to do this. This will cause the filter to not drop such packets but instead clear the don't fragment bit.",
+          "label": "IP Do-Not-Fragment"
+        },
+        "scrubrnid": {
+          "help": "Replaces the IP identification field of packets with random values to compensate for operating systems that use predictable values. This option only applies to packets that are not fragmented after the optional packet reassembly.",
+          "label": "IP random ID"
+        }
+      },
+      "rules": {
+        "add": "Add rule",
+        "caption": "Scrub rules",
+        "columns": {
+          "description": "Description",
+          "destination": "Destination",
+          "interfaces": "Interfaces",
+          "source": "Source"
+        },
+        "empty": "There are no scrub rules yet."
+      },
+      "sections": {
+        "general": "General settings",
+        "rules": "Detailed settings"
+      }
+    },
+    "schedules": {
+      "add": "Add schedule",
+      "add_time": "Add time",
+      "caption": "Schedules",
+      "clear_selection": "Clear selection",
+      "columns": {
+        "description": "Description",
+        "name": "Name",
+        "ranges": "Time ranges"
+      },
+      "days": {
+        "fri": "Fri",
+        "mon": "Mon",
+        "sat": "Sat",
+        "sun": "Sun",
+        "thu": "Thu",
+        "tue": "Tue",
+        "wed": "Wed"
+      },
+      "empty": "There are no schedules yet.",
+      "fields": {
+        "days": {
+          "label": "Days"
+        },
+        "description": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "month": {
+          "label": "Month"
+        },
+        "name": {
+          "label": "Name"
+        },
+        "range_description": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Time range description"
+        },
+        "start": {
+          "help": "Select the time range for the day(s) selected on the Month(s) above. A full day is 0:00-23:59.",
+          "label": "Start time"
+        },
+        "stop": {
+          "label": "Stop time"
+        }
+      },
+      "months": {
+        "april": "April",
+        "august": "August",
+        "december": "December",
+        "february": "February",
+        "january": "January",
+        "july": "July",
+        "june": "June",
+        "march": "March",
+        "may": "May",
+        "november": "November",
+        "october": "October",
+        "september": "September"
+      },
+      "new": "New schedule",
+      "ranges": {
+        "caption": "Configured ranges",
+        "columns": {
+          "days": "Days",
+          "description": "Description",
+          "start": "Start time",
+          "stop": "Stop time"
+        },
+        "empty": "No time ranges yet."
+      },
+      "sections": {
+        "information": "Schedule information",
+        "repeat": "Schedule repeat"
+      }
+    },
+    "scrub_rule": {
+      "directions": {
+        "any": "Any",
+        "in": "In",
+        "out": "Out"
+      },
+      "fields": {
+        "descr": {
+          "help": "You may enter a description here for your reference (not parsed).",
+          "label": "Description"
+        },
+        "direction": {
+          "label": "Direction"
+        },
+        "disabled": {
+          "help": "Disable this rule\nSet this option to disable this rule without removing it from the list.",
+          "label": "Disabled"
+        },
+        "dst": {
+          "label": "Destination"
+        },
+        "dstnot": {
+          "help": "Use this option to invert the sense of the match.",
+          "label": "Invert destination"
+        },
+        "dstport": {
+          "help": "Specify the port or port range for the destination of the packet for this mapping. To specify a range, use from:to (example 81:85).",
+          "label": "Destination port"
+        },
+        "interface": {
+          "help": "Choose on which interface packets must come in to match this rule.",
+          "label": "Interface"
+        },
+        "max_mss": {
+          "help": "Enforces a maximum MSS for matching TCP packets.",
+          "label": "Max MSS"
+        },
+        "min_ttl": {
+          "help": "Enforces a minimum TTL for matching IP packets.",
+          "label": "Minimum TTL"
+        },
+        "no_df": {
+          "help": "Clears the dont-fragment bit from a matching IP packet.",
+          "label": "Do not fragment"
+        },
+        "noscrub": {
+          "help": "Enabling this option will disable scrub (normalization) for traffic matching this rule.",
+          "label": "No scrub (NOT)"
+        },
+        "protocol": {
+          "help": "Choose which IP protocol this rule should match.",
+          "label": "Protocol"
+        },
+        "random_id": {
+          "help": "Replaces the IP identification field with random values to compensate for predictable values generated by many hosts. This option only applies to packets that are not fragmented after the optional fragment reassembly.",
+          "label": "Random ID"
+        },
+        "set_tos": {
+          "label": "TOS / DSCP",
+          "unchanged": "Do not change"
+        },
+        "src": {
+          "label": "Source"
+        },
+        "srcnot": {
+          "help": "Use this option to invert the sense of the match.",
+          "label": "Invert source"
+        },
+        "srcport": {
+          "help": "Specify the port or port range for the destination of the packet for this mapping. To specify a range, use from:to (example 81:85).",
+          "label": "Source port"
+        }
+      },
+      "new": "New scrub rule",
+      "sections": {
+        "normalizations": "Normalizations",
+        "rule": "Scrub rule"
+      }
+    },
+    "settings": {
+      "document_titles": {
+        "advanced": "Advanced · Firewall settings",
+        "normalization": "Normalization · Firewall settings",
+        "schedules": "Schedules · Firewall settings"
+      },
+      "sample_rows": "These rows are samples, not the firewall's own: OPNsense has no API to read them.",
+      "tabs": {
+        "advanced": "Advanced",
+        "normalization": "Normalization",
+        "schedules": "Schedules"
+      },
+      "title": "Settings",
+      "views": "Settings views"
+    }
+  },
   "interfaces": {
     "assignment": {
       "add": "Assign interface",

@@ -9,6 +9,7 @@ import { mockRoutes } from '@/features/mock/routes'
 // leave the mock. Their real content (e.g. VPN forms) is in the catalog.
 import { mockSections } from '@/features/mock/sections'
 import { reportingRoutes } from '@/features/reporting/routes'
+import { firewallRoutes } from '@/features/firewall/routes'
 import { interfacesRoutes } from '@/features/interfaces/routes'
 import { routingRoutes } from '@/features/routing/routes'
 import { servicesRoutes } from '@/features/services/routes'
@@ -34,6 +35,7 @@ const builtSections = [
   'dashboard',
   'reporting',
   'routing',
+  'firewall',
   'settings',
   'power',
   ...mockSections.map((s) => s.id),
@@ -73,6 +75,7 @@ export const buildRoutes = (multi: boolean): RouteRecordRaw[] => [
       ...reportingRoutes,
       ...interfacesRoutes,
       ...routingRoutes,
+      ...firewallRoutes,
       ...settingsRoutes,
       ...servicesRoutes,
       ...vpnRoutes,

@@ -1,4 +1,3 @@
-import { firewallSection } from './firewall'
 import { interfacesSection } from './interfaces'
 import { servicesSection } from './services'
 import type { MockSection } from './types'
@@ -14,7 +13,6 @@ const page = (id: string, label: string, icon: string) => ({ id, label, icon })
 
 export const mockSections: MockSection[] = [
   interfacesSection,
-  firewallSection,
   vpnSection,
   servicesSection,
   {

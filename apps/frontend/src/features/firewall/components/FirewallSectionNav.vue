@@ -1,0 +1,54 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useTranslation } from 'i18next-vue'
+import SectionNav from '@/features/app/components/SectionNav.vue'
+import type { NavGroupDef } from '@/features/app/nav'
+import { firewallPaths } from '../paths'
+import {
+  mdiChartBox,
+  mdiCheck,
+  mdiCog,
+  mdiEye,
+  mdiFilter,
+  mdiFormatListBulleted,
+  mdiLanConnect,
+  mdiSitemap,
+  mdiSwapHorizontal,
+  mdiSwapVertical,
+  mdiTableSearch,
+  mdiTagMultiple,
+} from '@mdi/js'
+
+const { t } = useTranslation()
+
+// Upstream's Firewall menu, in its order (by `order`, then name). Items
+// without `to` are not built yet and render disabled. The Migration assistant
+// is missing: upstream shows it only while legacy rules exist.
+const groups = computed<NavGroupDef[]>(() => [
+  {
+    items: [
+      { label: t('firewall.nav.aliases'), icon: mdiFormatListBulleted },
+      { label: t('firewall.nav.categories'), icon: mdiTagMultiple },
+      { label: t('firewall.nav.groups'), icon: mdiSitemap },
+      { label: t('firewall.nav.nat'), icon: mdiSwapHorizontal },
+      { label: t('firewall.nav.rules'), icon: mdiCheck },
+      { label: t('firewall.nav.shaper'), icon: mdiFilter },
+      { label: t('firewall.nav.settings'), icon: mdiCog, to: firewallPaths.settings },
+      { label: t('firewall.nav.log_files'), icon: mdiEye },
+    ],
+  },
+  {
+    heading: t('firewall.nav.diagnostics'),
+    items: [
+      { label: t('firewall.nav.diagnostics_aliases'), icon: mdiTableSearch },
+      { label: t('firewall.nav.states'), icon: mdiSwapVertical },
+      { label: t('firewall.nav.sessions'), icon: mdiLanConnect },
+      { label: t('firewall.nav.statistics'), icon: mdiChartBox },
+    ],
+  },
+])
+</script>
+
+<template>
+  <SectionNav :groups="groups" />
+</template>
