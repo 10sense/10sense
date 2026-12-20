@@ -19,7 +19,8 @@ import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../store
 import { mdiCheckCircle } from '@mdi/js'
 import { useFirmwareJobStore } from '../stores/job'
 import { useFirmwareOptionsStore } from '../stores/firmwareOptions'
-import { useFirmwareStatusStore, type MirrorState } from '../stores/firmwareStatus'
+import { useFirmwareStatusStore } from '../stores/firmwareStatus'
+import type { MirrorState } from '../updateStatus'
 
 const { t } = useTranslation()
 const { render } = useMessage()

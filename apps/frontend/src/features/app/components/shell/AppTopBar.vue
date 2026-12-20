@@ -12,6 +12,7 @@ import PendingIndicator from '../../reconfigure/PendingIndicator.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
 import TopBarIdentity from './TopBarIdentity.vue'
 import TopBarInstanceMenu from './TopBarInstanceMenu.vue'
+import UpdateNotification from './UpdateNotification.vue'
 
 // Its buttons are compact (plugins/vuetify.ts).
 useDefaults()
@@ -43,6 +44,8 @@ async function logout() {
     </div>
     <div class="d-flex align-center ga-2 px-3">
       <PendingIndicator />
+      <!-- Multi-admin polls no update status (AppShellLayout). -->
+      <UpdateNotification v-if="!multiMode" />
       <SystemStatusMenu />
       <v-btn
         class="border-0"

@@ -79,6 +79,15 @@ export const FirmwareStatusSchema = z.object({
        * its `== null` treats that as no check, so this is read with `ProductCheckSchema`.
        */
       product_check: z.unknown().optional(),
+      /** The product package, e.g. `opnsense`; `-devel` names a development product. */
+      product_id: z.string().optional(),
+      /** The installed version, with its patch suffix, e.g. `26.7.9_2`. */
+      product_version: z.string().optional(),
+      /**
+       * The newest release of the installed series in the firewall's release list
+       * (refreshed daily), or the installed version when it knows none newer.
+       */
+      product_latest: z.string().optional(),
       /** The repository URL in use: the mirror, the ABI path, maybe `${SUBSCRIPTION}`. */
       product_mirror: z.string().optional(),
       /**

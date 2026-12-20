@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CollapsibleSection from './CollapsibleSection.vue'
-import type { PackageChange } from '../stores/firmwareStatus'
+import type { PackageChange } from '../updateStatus'
 import PackageNameDetails from './PackageNameDetails.vue'
 
 /**
