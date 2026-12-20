@@ -112,6 +112,19 @@ describe('DNatView', () => {
     ])
   })
 
+  it('keeps a group open or closed while a search hides the groups before it', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.find('[aria-label="Import CSV"]').exists()).toBe(true)
+    const interfaceHead = () =>
+      wrapper.findAll('tr.group-head').find((tr) => tr.text().includes('Interface rules'))!
+    await interfaceHead().get('button[aria-expanded="true"]').trigger('click')
+    expect(interfaceHead().find('button[aria-expanded="false"]').exists()).toBe(true)
+
+    await wrapper.get('input[type="search"]').setValue('Mail')
+    expect(wrapper.text()).not.toContain('Automatic rules')
+    expect(interfaceHead().find('button[aria-expanded="false"]').exists()).toBe(true)
+  })
+
   it('shows a disabled rule as off, and turns it on as disabled = 0', async () => {
     const wrapper = await mountView()
     const toggle = wrapper.get<HTMLInputElement>('input[aria-label="Enable rule Mail"]')
