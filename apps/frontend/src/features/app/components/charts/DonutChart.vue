@@ -85,7 +85,7 @@ function config(): ChartConfiguration<'doughnut'> {
     options: {
       // As upstream's: a third of the radius is the hole, the legend beside it.
       cutout: '35%',
-      aspectRatio: 2.5,
+      aspectRatio: 1.5,
       animation: motion.value === 'reduce' ? false : { duration: 350 },
       font: { family },
       plugins: {

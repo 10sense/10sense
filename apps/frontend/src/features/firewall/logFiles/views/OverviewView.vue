@@ -64,45 +64,55 @@ const title = computed(() => t(`firewall.log_files.overview.groups.${group.value
             $t('firewall.log_files.overview.empty')
           }}</EmptyListCard>
         </template>
-        <div>
-          <DonutChart
-            class="mb-4"
-            :label="$t('firewall.log_files.overview.chart', { group: title })"
-            :slices="counts.data ?? []"
-          />
-          <v-table class="mb-0">
-            <caption class="d-sr-only">
-              {{
-                $t('firewall.log_files.overview.caption', { group: title })
-              }}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">{{ title }}</th>
-                <th
-                  scope="col"
-                  class="text-end"
+        <!-- The chart and its numbers side by side, half each; one above the other when narrow. -->
+        <v-row>
+          <v-col
+            cols="12"
+            md="6"
+          >
+            <DonutChart
+              :label="$t('firewall.log_files.overview.chart', { group: title })"
+              :slices="counts.data ?? []"
+            />
+          </v-col>
+          <v-col
+            cols="12"
+            md="6"
+          >
+            <v-table class="mb-0">
+              <caption class="d-sr-only">
+                {{
+                  $t('firewall.log_files.overview.caption', { group: title })
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ title }}</th>
+                  <th
+                    scope="col"
+                    class="text-end"
+                  >
+                    {{ $t('firewall.log_files.overview.count') }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, index) in counts.data"
+                  :key="index"
                 >
-                  {{ $t('firewall.log_files.overview.count') }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="(row, index) in counts.data"
-                :key="index"
-              >
-                <th
-                  scope="row"
-                  class="font-weight-regular text-break"
-                >
-                  {{ row.label }}
-                </th>
-                <td class="text-end">{{ formatNumber(row.value) }}</td>
-              </tr>
-            </tbody>
-          </v-table>
-        </div>
+                  <th
+                    scope="row"
+                    class="font-weight-regular text-break"
+                  >
+                    {{ row.label }}
+                  </th>
+                  <td class="text-end">{{ formatNumber(row.value) }}</td>
+                </tr>
+              </tbody>
+            </v-table>
+          </v-col>
+        </v-row>
       </AsyncStateFeedback>
     </section>
   </TabPage>
