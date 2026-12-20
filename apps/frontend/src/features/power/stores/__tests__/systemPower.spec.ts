@@ -1,19 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { reloadTo } from '@/lib/reload'
+import { bus } from '@/lib/bus'
 import { useSystemPowerStore } from '../systemPower'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
-vi.mock('@/lib/reload', () => ({ reloadTo: vi.fn() }))
 
 beforeEach(() => {
   setActivePinia(createPinia())
+  bus.all.clear()
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
   vi.mocked(getJson)
     .mockReset()
     .mockResolvedValue({ uptime: '00:01:00', loadavg: '0.1', datetime: 'now', config: 'then' })
-  vi.mocked(reloadTo).mockReset()
 })
 afterEach(() => vi.useRealTimers())
 
@@ -25,24 +24,29 @@ describe('system power', () => {
     expect(store.accepted).toBe(action)
   })
 
-  it.each(['halt', 'reboot'] as const)(
-    '%s: loads the app afresh once the firewall is back',
-    async (action) => {
-      vi.useFakeTimers()
-      await useSystemPowerStore().send.run(action)
-      await vi.advanceTimersByTimeAsync(44_999)
-      expect(reloadTo).not.toHaveBeenCalled()
-      await vi.advanceTimersByTimeAsync(1)
-      expect(reloadTo).toHaveBeenCalledExactlyOnceWith('/')
-    }
-  )
+  it.each(['halt', 'reboot'] as const)('%s: announces the reboot', async (action) => {
+    const reboots = vi.fn()
+    bus.on('instance:reboot', reboots)
+    await useSystemPowerStore().send.run(action)
+    expect(reboots).toHaveBeenCalledOnce()
+  })
 
-  it('does not load the app afresh when the firewall refuses', async () => {
-    vi.useFakeTimers()
+  it('announces no reboot when the firewall refuses', async () => {
+    const reboots = vi.fn()
+    bus.on('instance:reboot', reboots)
     vi.mocked(postJson).mockResolvedValue({ status: 'failed' })
     await useSystemPowerStore().send.run('reboot')
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(reloadTo).not.toHaveBeenCalled()
+    expect(reboots).not.toHaveBeenCalled()
+  })
+
+  it('is ready for another action once the firewall is back', async () => {
+    const store = useSystemPowerStore()
+    await store.send.run('reboot')
+    bus.emit('instance:up')
+    expect(store.accepted).toBeUndefined()
+    await store.send.run('halt')
+    expect(postJson).toHaveBeenCalledTimes(2)
+    expect(store.accepted).toBe('halt')
   })
 
   it('sends nothing more once the firewall agreed', async () => {

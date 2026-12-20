@@ -1,38 +1,28 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
+import { useHealthStore } from '../../../stores/healthStore'
 import TopBarIdentity from '../TopBarIdentity.vue'
 
-const request = vi.fn()
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), recheck: vi.fn() }))
 
-beforeEach(() => {
-  vi.useFakeTimers()
-  vi.stubGlobal('fetch', request)
-  setActivePinia(createPinia())
-})
-afterEach(() => {
-  vi.useRealTimers()
-  vi.unstubAllGlobals()
-  request.mockReset()
-})
+beforeEach(() => setActivePinia(createPinia()))
 
 describe('TopBarIdentity', () => {
-  it('names the browser host and checks it with HEAD every 30 seconds', async () => {
-    request.mockResolvedValue({ ok: true })
+  it('names the browser host and shows whether the health check reaches the firewall', async () => {
+    const health = useHealthStore()
     const wrapper = mount(TopBarIdentity)
-    await flushPromises()
     expect(wrapper.text()).toContain(window.location.hostname)
-    expect(wrapper.text()).toContain('(connected)')
-    expect(request.mock.calls[0]![1]).toMatchObject({ method: 'HEAD' })
+    expect(wrapper.text()).toContain('(checking connection)')
 
-    request.mockRejectedValue(new TypeError('network'))
-    await vi.advanceTimersByTimeAsync(30_000)
-    expect(request).toHaveBeenCalledTimes(2)
+    health.isReachable = true
+    await nextTick()
+    expect(wrapper.text()).toContain('(connected)')
+
+    health.isReachable = false
+    await nextTick()
     expect(wrapper.text()).toContain('(disconnected)')
     expect(wrapper.get('.status-dot').classes()).toContain('text-error')
-
-    wrapper.unmount()
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(request).toHaveBeenCalledTimes(2)
   })
 })

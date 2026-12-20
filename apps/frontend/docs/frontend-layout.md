@@ -93,6 +93,6 @@ feature are relative.
 - Imports that break rule 3. Each should move the shared code to
   `features/app`:
   - `reporting/composables/usePolling`: used by `services/monit` and `services/ntpd`.
-  - `power/stores/instancePoller` and `power/components/BootStatusIndicator.vue`: used by `settings/backup` and `settings/updates`.
+  - `power/components/BootStatusIndicator.vue`: used by `settings/updates`.
   - `routing/gatewayStatus`: used by `dashboard`.
   - `reporting/stores/insight`: used by `interfaces/hostwatch`.

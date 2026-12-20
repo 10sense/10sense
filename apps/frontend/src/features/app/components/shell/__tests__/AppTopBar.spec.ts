@@ -20,7 +20,6 @@ vi.mock('@/lib/multiadminApi', () => ({
 }))
 vi.mock('@/lib/reload', () => ({ reloadTo: vi.fn() }))
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
-vi.mock('@/lib/connection', () => ({ isFirewallReachable: vi.fn() }))
 
 const fw = (id: string, name: string, enabled = true) => ({
   id,

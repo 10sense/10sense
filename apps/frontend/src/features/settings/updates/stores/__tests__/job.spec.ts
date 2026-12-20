@@ -3,6 +3,7 @@ import { effectScope } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { bus } from '@/lib/bus'
 import { rendersAs } from '@/tests/messages'
 import fixture from '@/tests/fixtures/settings/core-firmware-upgradestatus.json'
 import {
@@ -1007,6 +1008,15 @@ describe('firmware job: lost connection', () => {
 })
 
 describe('firmware job: reboot', () => {
+  it('announces the reboot once', async () => {
+    const reboots = vi.fn()
+    bus.on('instance:reboot', reboots)
+    onTestFinished(() => bus.off('instance:reboot', reboots))
+    await rebooting()
+    await wait(3)
+    expect(reboots).toHaveBeenCalledOnce()
+  })
+
   it('is over when the firewall answers again and its log is gone', async () => {
     const job = await rebooting()
     const finished = vi.fn()

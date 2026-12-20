@@ -5,12 +5,14 @@ import { storeToRefs } from 'pinia'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import { instancesPath } from '@/features/multiadmin/paths'
+import { multiMode } from '@/lib/mode'
 import ReconfigureOrchestrator from '../reconfigure/ReconfigureOrchestrator.vue'
 import AppTopBar from '../components/shell/AppTopBar.vue'
 import ConnectionLostOverlay from '../components/shell/ConnectionLostOverlay.vue'
 import NavRail from '../components/shell/NavRail.vue'
 import SectionDrawer from '../components/shell/SectionDrawer.vue'
 import SystemStatusBanner from '../components/shell/SystemStatusBanner.vue'
+import { useHealthcheck } from '../composables/useHealthcheck'
 import { sectionForPath, sectionKey } from '../sections'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
@@ -26,6 +28,8 @@ const { unauthorized } = storeToRefs(useAppStore())
 const { downtimeExpected } = storeToRefs(useConnectionStore())
 const shell = useShellStore()
 const { t } = useTranslation()
+// One firewall: watch whether it answers, and whether it is back after a reboot.
+if (!multiMode) useHealthcheck()
 // The rail leads to one firewall's pages; managing instances is not one of them.
 const showRail = computed(
   () => route.path !== instancesPath && !route.path.startsWith(`${instancesPath}/`)

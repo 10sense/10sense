@@ -6,6 +6,7 @@ import { fieldErrors, optionsOf, type Option } from '@shared/zod/common.dto'
 import { RestoreAreasSchema, RestoreResultSchema } from '@shared/zod/settings/backup/restore.dto'
 import { getJson, postJson } from '@/lib/api'
 import { failure } from '@/lib/apiErrors'
+import { bus } from '@/lib/bus'
 import { actionSlice } from '@/store/slices'
 
 /** The firewall migrates the restored configuration before it answers. */
@@ -91,6 +92,7 @@ export const useRestoreStore = defineStore('settings/backup/restore', () => {
         rebooting: result.rebooting === '1',
         rebootPostponed: reboot.value && result.interface_mismatch === '1',
       }
+      if (outcome.value.rebooting) bus.emit('instance:reboot')
       // The next restore needs a fresh choice.
       file.value = null
       password.value = ''

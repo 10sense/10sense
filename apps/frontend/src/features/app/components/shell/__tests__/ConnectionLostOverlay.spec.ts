@@ -4,10 +4,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { recheck } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useConnectionStore } from '../../../stores/connectionStore'
+import { useHealthStore } from '../../../stores/healthStore'
 import ConnectionLostOverlay from '../ConnectionLostOverlay.vue'
 
-vi.mock('@/lib/api', () => ({ recheck: vi.fn() }))
-vi.mock('@/lib/connection', () => ({ isFirewallReachable: vi.fn().mockResolvedValue(true) }))
+// The health check that `api:restored` starts finds the firewall up.
+vi.mock('@/lib/api', () => ({
+  recheck: vi.fn(),
+  getJson: vi.fn().mockResolvedValue({ metadata: { system: {} } }),
+}))
 
 enableAutoUnmount(afterEach)
 
@@ -22,7 +26,8 @@ afterEach(() => vi.useRealTimers())
 describe('connectionStore', () => {
   it('follows the outage that the API client reports', async () => {
     const connection = useConnectionStore()
-    await connection.check()
+    expect(connection.state).toBe('unknown')
+    useHealthStore().isReachable = true
     expect(connection.state).toBe('online')
 
     bus.emit('api:unreachable', { cause: 'timeout' })
