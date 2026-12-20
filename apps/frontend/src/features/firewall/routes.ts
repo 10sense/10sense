@@ -1,5 +1,5 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { FirewallPageId } from './pages'
@@ -8,6 +8,8 @@ import { firewallPaths } from './paths'
 type LazyComponent = () => Promise<RouteComponent>
 
 const section = () => import('./components/FirewallSectionNav.vue')
+const filterRule = () => import('./rules/components/FilterRuleDetail.vue')
+const sessions = () => import('./diagnostics/views/SessionsView.vue')
 
 const settings = {
   schedules: () => import('./settings/views/SchedulesView.vue'),
@@ -150,7 +152,7 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.rulesView,
       titleKey: 'firewall.rules.document_title',
       view: () => import('./rules/views/RulesView.vue'),
-      detail: () => import('./rules/components/FilterRuleDetail.vue'),
+      detail: filterRule,
     }),
   ]),
   pageRoutes(firewallPaths.shaper, 'shaper', firewallPaths.shaperPipes, [
@@ -258,10 +260,23 @@ export const firewallRoutes: RouteRecordRaw[] = [
       ...tabRoutes({
         path: firewallPaths.diagnosticsSessions,
         titleKey: 'firewall.diagnostics.sessions.document_title',
-        view: () => import('./diagnostics/views/SessionsView.vue'),
+        view: sessions,
         // A session is read, not edited: the drawer is on `/edit/:id` as Live view's are.
         edit: () => import('./diagnostics/components/SessionDetail.vue'),
       }),
+      // Its rule, in Rules' drawer over the list: it closes back to the
+      // session's, with the list's query.
+      {
+        path: `${firewallPaths.diagnosticsSessions}/edit/:id/rule/:rule`,
+        components: { default: sessions, detail: filterRule },
+        props: {
+          detail: (route: RouteLocationNormalized) => ({
+            id: route.params.rule,
+            closeTo: route.fullPath.replace(/\/rule\/[^/?#]+/, ''),
+          }),
+        },
+        meta: { titleKey: 'firewall.diagnostics.sessions.document_title' },
+      },
     ]
   ),
 ]

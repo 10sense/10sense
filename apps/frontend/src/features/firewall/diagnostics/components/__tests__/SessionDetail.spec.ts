@@ -14,6 +14,26 @@ enableAutoUnmount(afterEach)
 
 const SESSION = 'udp~out~10.11.70.103~30558~10.99.99.99~514'
 
+const row = {
+  proto: 'udp',
+  dir: 'out',
+  src_addr: '10.11.70.103',
+  src_port: '30558',
+  dst_addr: '10.99.99.99',
+  dst_port: '514',
+  gw_addr: '10.11.70.1',
+  gw_port: '514',
+  state: 'SINGLE:NO_TRAFFIC',
+  age: 3725,
+  expire: 30,
+  pkts: 45885,
+  bytes: 2048,
+  avg: 1024,
+  rule: '80',
+  label: 'ea75bdef55a489950fd0ba32a09d7278',
+  descr: 'let out anything from firewall host itself',
+}
+
 beforeEach(async () => {
   document.body.innerHTML = ''
   setActivePinia(createPinia())
@@ -21,27 +41,7 @@ beforeEach(async () => {
     .mockReset()
     .mockResolvedValue({
       total: 1,
-      rows: [
-        {
-          proto: 'udp',
-          dir: 'out',
-          src_addr: '10.11.70.103',
-          src_port: '30558',
-          dst_addr: '10.99.99.99',
-          dst_port: '514',
-          gw_addr: '10.11.70.1',
-          gw_port: '514',
-          state: 'SINGLE:NO_TRAFFIC',
-          age: 3725,
-          expire: 30,
-          pkts: 45885,
-          bytes: 2048,
-          avg: 1024,
-          rule: '80',
-          label: 'ea75bdef55a489950fd0ba32a09d7278',
-          descr: 'let out anything from firewall host itself',
-        },
-      ],
+      rows: [row],
     })
   await useSessionsStore().sessions.load({ page: 1, itemsPerPage: 25, sortBy: [] })
 })
@@ -69,17 +69,17 @@ const facts = () =>
   ])
 
 describe('SessionDetail', () => {
-  it('shows every field of the session, in upstream’s order', async () => {
+  it('shows every field of the session, its ends first', async () => {
     await mountDrawer()
     expect(drawer().querySelector('section h2')?.textContent?.trim()).toBe(
       '10.11.70.103:30558 → 10.99.99.99:514'
     )
     expect(facts()).toEqual([
+      ['Source', expect.stringContaining('10.11.70.103:30558')],
+      ['Destination', expect.stringContaining('10.99.99.99:514')],
+      ['Gateway', '10.11.70.1:514'],
       ['Direction', 'Out'],
       ['Protocol', 'udp'],
-      ['Source', '10.11.70.103:30558'],
-      ['Gateway', '10.11.70.1:514'],
-      ['Destination', '10.99.99.99:514'],
       ['State', 'SINGLE:NO_TRAFFIC'],
       ['Age', expect.stringMatching(/^1h.*2m$/)],
       ['Expires in', '30s'],
@@ -90,12 +90,48 @@ describe('SessionDetail', () => {
     ])
   })
 
-  it('has nothing to act on: its state is States’ business', async () => {
+  it('copies the ends; its state is States’ business, nothing to act on here', async () => {
     await mountDrawer()
-    const labels = [...drawer().querySelectorAll('a, button')].map((b) => b.textContent?.trim())
-    expect(labels.filter((label) => label && label !== 'Close')).toEqual([])
+    const labels = [...drawer().querySelectorAll('a, button')]
+      .map((b) => b.textContent?.trim())
+      .filter((label) => label && label !== 'Close')
+    expect(labels).toEqual([
+      expect.stringContaining('10.11.70.103:30558'),
+      expect.stringContaining('10.99.99.99:514'),
+      'Edit rule',
+    ])
     // The list's own load only: no lookup of the state.
     expect(postJson).toHaveBeenCalledTimes(1)
+  })
+
+  it("doesn't edit a rule of the firewall's own", async () => {
+    await mountDrawer()
+    const edit = [...drawer().querySelectorAll('a, button')].find(
+      (b) => b.textContent?.trim() === 'Edit rule'
+    )!
+    expect(edit.classList).toContain('v-btn--disabled')
+    edit.parentElement!.dispatchEvent(new MouseEvent('mouseenter'))
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(document.querySelector('[role="tooltip"]')?.textContent).toContain(
+      "This session's rule is one of the firewall's own"
+    )
+  })
+
+  it('opens a rule made here over the list, closing back to the session', async () => {
+    const rule = '0b7b1c2e-1111-4222-8333-944455556666'
+    vi.mocked(postJson).mockResolvedValue({
+      total: 1,
+      rows: [{ ...row, label: rule }],
+    })
+    await useSessionsStore().sessions.reload()
+    await mountDrawer()
+    const edit = [...drawer().querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Edit rule'
+    )
+    expect(edit?.getAttribute('href')).toBe(
+      `/firewall/diagnostics/sessions/edit/${encodeURIComponent(SESSION)}/rule/${rule}?rule=r1`
+    )
   })
 
   it('says so when the session is no longer listed', async () => {

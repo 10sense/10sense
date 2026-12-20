@@ -892,6 +892,8 @@
           "state": "State"
         },
         "detail": {
+          "edit_rule": "Edit rule",
+          "edit_rule_disabled": "This session's rule is one of the firewall's own, or pftop doesn't name it: it has no page in Rules.",
           "fields": {
             "age": "Age",
             "avg": "Average",

@@ -114,9 +114,11 @@ export const firewallPages = {
       },
     ],
   },
-  // Upstream's Diagnostics › Sessions: pftop's view of the states.
+  // Upstream's Diagnostics › Sessions: pftop's view of the states. A
+  // session's rule can be edited here, so the rules' apply is here too.
   diagnosticsSessions: {
     titleKey: 'firewall.diagnostics.sessions.title',
+    sources: [{ id: 'apply:filter' }],
     tabs: [],
     to: firewallPaths.diagnosticsSessions,
   },

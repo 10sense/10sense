@@ -206,6 +206,8 @@ describe('firewall routes', () => {
       '/firewall/rules/:view',
       '/firewall/rules/:view/create',
       '/firewall/rules/:view/edit/:id',
+      // A session's rule, over Sessions (see "Sessions").
+      '/firewall/diagnostics/sessions/edit/:id/rule/:rule',
       ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
       ...Object.keys(creates).map((list) => `${list}/create`),
@@ -291,5 +293,24 @@ describe('firewall routes: Rules', () => {
     expect(router.resolve(path).meta.titleKey).toBe(
       router.resolve('/firewall/rules/lan').meta.titleKey
     )
+  })
+})
+
+describe('firewall routes: Sessions', () => {
+  it("opens a session's rule in Rules' drawer over the list, closing back to the session", async () => {
+    const session = '/firewall/diagnostics/sessions/edit/tcp~in~10.0.0.2~5000~10.0.0.1~443'
+    const path = `${session}/rule/0b7b1c2e-1111-4222-8333-944455556666?rule=r1`
+    await open(path)
+    expect(wrapper.get('main h1').text()).toBe('Sessions')
+    expect(drawer()?.querySelector('h2')?.textContent).toBe('Rule')
+    expect(router.resolve(path).meta.titleKey).toBe(
+      router.resolve('/firewall/diagnostics/sessions').meta.titleKey
+    )
+    const detail = router.currentRoute.value.matched.at(-1)!
+    const props = detail.props.detail as (route: typeof router.currentRoute.value) => unknown
+    expect(props(router.currentRoute.value)).toEqual({
+      id: '0b7b1c2e-1111-4222-8333-944455556666',
+      closeTo: `${session}?rule=r1`,
+    })
   })
 })
