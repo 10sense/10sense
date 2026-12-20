@@ -134,6 +134,16 @@ describe('aliases store', () => {
     expect(api.postJson).toHaveBeenLastCalledWith('/firewall/alias/reconfigure')
   })
 
+  it('leaves the aliases toggled to apply when a later one fails', async () => {
+    const { apply, toggle } = useAliasesStore()
+    api.postJson
+      .mockResolvedValueOnce({ result: 'Enabled', changed: true })
+      .mockRejectedValueOnce(new Error('down'))
+    expect(await toggle.run(['a1', 'a2', 'a3'], true)).toBe(false)
+    expect(api.postJson).toHaveBeenCalledTimes(2)
+    expect(apply.pending).toBe(true)
+  })
+
   it('removes several aliases in one request', async () => {
     const { apply, removeMany } = useAliasesStore()
     api.postJson.mockResolvedValueOnce({ result: 'deleted' })

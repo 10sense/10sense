@@ -259,6 +259,14 @@ export function ruleListSlices(options: RuleListOptions) {
           }
         )
 
+  /**
+   * After a run of several requests that stopped part way: what went through is
+   * saved, and waits for the apply. (A whole run is marked by its action.)
+   */
+  const markPartial = (done: number, of: number) => {
+    if (done > 0 && done < of) apply.mark()
+  }
+
   /** Turns rules on or off: all in one request, or (Destination NAT) one each. */
   const toggle = actionSlice<[ids: string[], enabled: boolean]>({
     apply,
@@ -268,12 +276,16 @@ export function ruleListSlices(options: RuleListOptions) {
       }),
     key: (ids) => ids.join(','),
     async run(ids, enabled) {
+      const requests = endpoint === 'd_nat' ? ids : [ids.join(',')]
+      let sent = 0
       try {
-        for (const uuid of endpoint === 'd_nat' ? ids : [ids.join(',')]) {
+        for (const uuid of requests) {
           const { result } = RuleToggleSchema.parse(await postToggle(uuid, enabled))
           if (result === 'failed') return []
+          sent++
         }
       } finally {
+        markPartial(sent, requests.length)
         await list.load()
       }
     },
@@ -314,9 +326,10 @@ export function ruleListSlices(options: RuleListOptions) {
     done: (ids, before) =>
       msg('firewall.rule_list.notify.moved', { count: ids.length, name: ruleName(before) }),
     async run(ids, before) {
+      let moved = 0
       try {
-        for (let start = 0; start < ids.length; start += moveLimit) {
-          const batch = ids.slice(start, start + moveLimit)
+        for (; moved < ids.length; moved += moveLimit) {
+          const batch = ids.slice(moved, moved + moveLimit)
           RuleStatusSchema.parse(
             await postJson(
               `${base}/move_rule_before/{selected_uuids}/{target_uuid}`,
@@ -326,6 +339,7 @@ export function ruleListSlices(options: RuleListOptions) {
           )
         }
       } finally {
+        markPartial(Math.min(moved, ids.length), ids.length)
         await list.load()
       }
     },
@@ -337,14 +351,17 @@ export function ruleListSlices(options: RuleListOptions) {
     failed: (ids) => msg('firewall.rule_list.errors.remove_many', { count: ids.length }),
     done: (ids) => msg('firewall.rule_list.notify.removed_many', { count: ids.length }),
     async run(ids) {
+      let removed = 0
       try {
         for (const uuid of ids) {
           const { result } = SaveResultSchema.parse(
             await postJson(`${base}/del_rule/{uuid}`, {}, { uuid })
           )
           if (result !== 'deleted') return []
+          removed++
         }
       } finally {
+        markPartial(removed, ids.length)
         await reload()
       }
     },
