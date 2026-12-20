@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, mergeProps, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { mdiContentSave, mdiContentSavePlus, mdiDelete } from '@mdi/js'
 import { msg } from '@shared/i18n/message'
@@ -26,6 +26,8 @@ const emit = defineEmits<{ apply: [filters: LiveFilter[], any: boolean] }>()
 
 const store = useLiveTemplatesStore()
 const { t } = useTranslation()
+// The tooltips hang on a span around each button: a disabled button takes no
+// pointer, and would not say why it is off.
 const id = 'firewall-live-template'
 
 onMounted(() => void store.list.load())
@@ -55,15 +57,23 @@ function choose(value: string) {
 const body = computed(() => toTemplate(props.filters, props.any))
 const busy = computed(() => store.add.busy || store.update.busy || store.removal.busy)
 
-const saveLabel = computed(() =>
-  props.filters.length > 0 && !body.value
-    ? t('firewall.log_files.live.templates.comma')
-    : t('firewall.log_files.live.templates.save_as')
-)
+/** A button's label, or why the filters cannot be kept: a value holds a comma. */
+const label = (text: string) =>
+  props.filters.length > 0 && !body.value ? t('firewall.log_files.live.templates.comma') : text
+const saveLabel = computed(() => label(t('firewall.log_files.live.templates.save_as')))
+const updateLabel = computed(() => label(t('firewall.log_files.live.templates.update')))
+
 const changed = computed(
   () =>
     chosen.value !== null &&
     (chosen.value.any !== props.any || !sameFilters(chosen.value.filters, props.filters))
+)
+/** The chosen template could take the filters: changed, and not left without any. */
+const updatable = computed(
+  () =>
+    changed.value &&
+    body.value !== null &&
+    (props.filters.length > 0 || (chosen.value?.unread.length ?? 0) > 0)
 )
 
 const naming = ref(false)
@@ -120,13 +130,15 @@ async function remove() {
           location="top"
         >
           <template #activator="{ props: tooltip }">
-            <v-icon-button
-              v-bind="mergeProps(menu, tooltip, { 'aria-haspopup': 'dialog' })"
-              :icon="mdiContentSavePlus"
-              :disabled="!body || filters.length === 0 || (chosen !== null && !changed) || busy"
-              :loading="store.add.busy"
-              :aria-label="saveLabel"
-            />
+            <span v-bind="tooltip">
+              <v-icon-button
+                v-bind="{ ...menu, 'aria-haspopup': 'dialog' }"
+                :icon="mdiContentSavePlus"
+                :disabled="!body || filters.length === 0 || (chosen !== null && !changed) || busy"
+                :loading="store.add.busy"
+                :aria-label="saveLabel"
+              />
+            </span>
           </template>
         </v-tooltip>
       </template>
@@ -172,18 +184,19 @@ async function remove() {
       </v-card>
     </v-menu>
     <v-tooltip
-      :text="$t('firewall.log_files.live.templates.update')"
+      :text="updateLabel"
       location="top"
     >
       <template #activator="{ props: tooltip }">
-        <v-icon-button
-          v-bind="tooltip"
-          :icon="mdiContentSave"
-          :disabled="!changed || !body || busy"
-          :loading="store.update.busy"
-          :aria-label="$t('firewall.log_files.live.templates.update')"
-          @click="update"
-        />
+        <span v-bind="tooltip">
+          <v-icon-button
+            :icon="mdiContentSave"
+            :disabled="!updatable || busy"
+            :loading="store.update.busy"
+            :aria-label="updateLabel"
+            @click="update"
+          />
+        </span>
       </template>
     </v-tooltip>
     <ConfirmPopover
@@ -200,13 +213,15 @@ async function remove() {
           location="top"
         >
           <template #activator="{ props: tooltip }">
-            <v-icon-button
-              v-bind="mergeProps(triggerAttrs, tooltip)"
-              :icon="mdiDelete"
-              :disabled="!chosen || busy"
-              :loading="store.removal.busy"
-              :aria-label="$t('firewall.log_files.live.templates.remove')"
-            />
+            <span v-bind="tooltip">
+              <v-icon-button
+                v-bind="triggerAttrs"
+                :icon="mdiDelete"
+                :disabled="!chosen || busy"
+                :loading="store.removal.busy"
+                :aria-label="$t('firewall.log_files.live.templates.remove')"
+              />
+            </span>
           </template>
         </v-tooltip>
       </template>

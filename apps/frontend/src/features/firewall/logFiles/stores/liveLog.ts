@@ -53,12 +53,13 @@ export const useLiveLogStore = defineStore('firewall/log-files/live', () => {
 
   /**
    * The entries since the newest, before it; one poll at a time, and none
-   * while a load runs: it would add what the load brings again.
+   * while a load runs: it would add what the load brings again, or start
+   * another load that drops the one running.
    */
   async function poll() {
+    if (polling || loading.value) return
     const newest = entries.value[0]?.id
     if (!loaded.value || newest === undefined) return load()
-    if (polling || loading.value) return
     polling = true
     const call = generation
     try {

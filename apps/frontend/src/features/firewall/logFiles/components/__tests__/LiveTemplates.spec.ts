@@ -84,6 +84,27 @@ describe('LiveTemplates', () => {
     )
   })
 
+  it('does not update a template to no filters, which the firewall refuses', async () => {
+    const wrapper = await mountTemplates()
+    await choose(wrapper, 't1')
+    await wrapper.setProps({ filters: [], any: true })
+    expect(
+      button(wrapper, 'Update the chosen template with these filters').attributes('disabled')
+    ).toBeDefined()
+  })
+
+  it('says why on hover, around the button that is off for a comma', async () => {
+    const wrapper = await mountTemplates([{ field: 'src', operator: '~', value: '1,2' }])
+    const off = wrapper.findAll('[aria-label="A template cannot keep a value with a comma"]')
+    expect(off).toHaveLength(2)
+    for (const btn of off) {
+      expect(btn.attributes('disabled')).toBeDefined()
+      // The tooltip's activator, which a disabled button would not be.
+      expect(btn.element.parentElement?.tagName).toBe('SPAN')
+      expect(btn.element.parentElement?.getAttribute('aria-describedby')).toBeTruthy()
+    }
+  })
+
   it('keeps in the template the filters it could not read, on update', async () => {
     vi.mocked(postSearch).mockResolvedValue({
       rows: [{ uuid: 't1', name: 'Old', filters: 'action=block,src or dst~10', or: '0' }],
