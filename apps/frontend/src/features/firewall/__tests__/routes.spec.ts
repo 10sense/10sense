@@ -43,6 +43,7 @@ const answers: Record<string, unknown> = {
   '/diagnostics/firewall/stats': [],
   '/diagnostics/firewall/log': [],
   '/diagnostics/interface/get_interface_names': {},
+  '/diagnostics/firewall/list_rule_ids': { items: [] },
 }
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(async (path: string) =>
@@ -57,7 +58,9 @@ vi.mock('@/lib/api', () => ({
           queue: { enabled: '1', weight: '100', description: '' },
         }
   ),
-  postJson: vi.fn(async () => ({ result: 'ok' })),
+  postJson: vi.fn(async (path: string) =>
+    path === '/diagnostics/firewall/query_states' ? { total: 0, rows: [] } : { result: 'ok' }
+  ),
   postSearch: vi.fn(async () => ({ rows: [] })),
 }))
 
@@ -99,6 +102,10 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/log-files/live', 'Live view', 'Live view · Log files'],
     ['/firewall/log-files/overview', 'Overview', 'Overview · Log files'],
     ['/firewall/log-files/plain', 'Plain view', 'Plain view · Log files'],
+  ],
+  States: [
+    ['/firewall/diagnostics/states/list', 'States', 'States · Diagnostics · Firewall'],
+    ['/firewall/diagnostics/states/actions', 'Actions', 'State actions · Diagnostics · Firewall'],
   ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
@@ -183,6 +190,7 @@ describe('firewall routes', () => {
       '/firewall/shaper',
       '/firewall/log-files',
       '/firewall/settings',
+      '/firewall/diagnostics/states',
       // The rules of a view, and their drawers (see "Rules").
       '/firewall/rules',
       '/firewall/rules/:view',
@@ -204,6 +212,7 @@ describe('firewall routes', () => {
     ['/firewall/rules', '/firewall/rules/all-rules'],
     ['/firewall/shaper', '/firewall/shaper/pipes'],
     ['/firewall/log-files', '/firewall/log-files/live'],
+    ['/firewall/diagnostics/states', '/firewall/diagnostics/states/list'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)

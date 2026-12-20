@@ -99,6 +99,21 @@ export const firewallPages = {
     tabs: [],
     to: firewallPaths.diagnosticsAliases,
   },
+  // Upstream's Diagnostics › States: the states, and resets of pf's tables.
+  diagnosticsStates: {
+    titleKey: 'firewall.diagnostics.states.title',
+    viewsKey: 'firewall.diagnostics.states.views',
+    tabs: [
+      {
+        labelKey: 'firewall.diagnostics.states.tabs.states',
+        to: firewallPaths.diagnosticsStatesList,
+      },
+      {
+        labelKey: 'firewall.diagnostics.states.tabs.actions',
+        to: firewallPaths.diagnosticsStatesActions,
+      },
+    ],
+  },
 } as const satisfies Record<string, FirewallPageDef>
 
 export type FirewallPageId = keyof typeof firewallPages

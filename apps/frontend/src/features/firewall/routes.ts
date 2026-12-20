@@ -233,4 +233,21 @@ export const firewallRoutes: RouteRecordRaw[] = [
       }),
     ]
   ),
+  pageRoutes(
+    firewallPaths.diagnosticsStates,
+    'diagnosticsStates',
+    firewallPaths.diagnosticsStatesList,
+    [
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsStatesList,
+        titleKey: 'firewall.diagnostics.states.document_titles.states',
+        view: () => import('./diagnostics/views/StatesView.vue'),
+      }),
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsStatesActions,
+        titleKey: 'firewall.diagnostics.states.document_titles.actions',
+        view: () => import('./diagnostics/views/StateActionsView.vue'),
+      }),
+    ]
+  ),
 ]
