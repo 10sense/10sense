@@ -44,10 +44,11 @@ export const bucketOf = (rank: number): RuleBucket =>
  *
  * Returns each rule's group key, which sorts in the rules' order (a
  * `DataTable` sorts its groups by key), and the groups by key. A key is its
- * rank and where its first rule is, so it stays its group's: group the whole
- * list and show only some of its rules (a search, a filter), and a group
- * keeps its key, and whether it is open (`DataTable` remembers that by key).
- * A bucket's first run has the same key by category or not.
+ * rank and which of the rank's runs it is, so it stays its group's: group the
+ * whole list and show only some of its rules (a search, a filter), or add,
+ * drop or move a rule within its run or in another bucket, and a group keeps
+ * its key, and whether it is open (`DataTable` remembers that by key). A
+ * bucket's first run has the same key by category or not.
  */
 export function groupRules<Rule extends GroupedRule>(
   rules: readonly Rule[],
@@ -57,12 +58,18 @@ export function groupRules<Rule extends GroupedRule>(
   const groups = new Map<string, RuleGroup>()
   let key = ''
   let last = ''
-  for (const [index, rule] of rules.entries()) {
+  /** The runs so far of each rank. */
+  const runs = new Map<number, number>()
+  for (const rule of rules) {
     const bucket = bucketOf(rule.rank)
     const names = byCategory && !rule.automatic ? rule.categories.map((c) => c.name).join(',') : ''
     const label = `${rule.rank}|${names}`
-    // Zero-padded, so that the keys sort as the rules come.
-    if (label !== last) key = `${rule.rank}:${String(index).padStart(6, '0')}`
+    if (label !== last) {
+      const run = runs.get(rule.rank) ?? 0
+      runs.set(rule.rank, run + 1)
+      // Zero-padded, so that the keys sort as the rules come.
+      key = `${rule.rank}:${String(run).padStart(6, '0')}`
+    }
     last = label
     keyOf.set(rule, key)
     if (!groups.has(key)) groups.set(key, { bucket, categories: names ? rule.categories : [] })
