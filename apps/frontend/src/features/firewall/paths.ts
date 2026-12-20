@@ -34,6 +34,7 @@ export const firewallPaths = {
   diagnosticsStatesList: '/firewall/diagnostics/states/list',
   diagnosticsStatesActions: '/firewall/diagnostics/states/actions',
   diagnosticsSessions: '/firewall/diagnostics/sessions',
+  diagnosticsStatistics: '/firewall/diagnostics/statistics',
 } as const
 
 /** The rules of a view: `all-rules`, `floating-rules`, or an interface's or group's key. */
@@ -56,3 +57,6 @@ export const sessionPath = (session: string) =>
   editPath(firewallPaths.diagnosticsSessions, encodeURIComponent(session))
 export const sessionRulePath = (session: string, rule: string) =>
   `${sessionPath(session)}/rule/${rule}`
+/** A tab of Statistics: one section of pf's (`StatisticsSection`). */
+export const statisticsPath = (section: string) =>
+  `${firewallPaths.diagnosticsStatistics}/${section}`

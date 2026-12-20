@@ -44,6 +44,7 @@ const answers: Record<string, unknown> = {
   '/diagnostics/firewall/log': [],
   '/diagnostics/interface/get_interface_names': {},
   '/diagnostics/firewall/list_rule_ids': { items: [] },
+  '/diagnostics/firewall/pf_statistics/{section}': {},
 }
 vi.mock('@/lib/api', async (actual) => ({
   ...(await actual<typeof import('@/lib/api')>()),
@@ -115,6 +116,17 @@ const pages: Record<string, Tab[]> = {
   States: [
     ['/firewall/diagnostics/states/list', 'States', 'States · Diagnostics · Firewall'],
     ['/firewall/diagnostics/states/actions', 'Actions', 'State actions · Diagnostics · Firewall'],
+  ],
+  Statistics: [
+    ['/firewall/diagnostics/statistics/info', 'Info', 'Info · Statistics · Firewall'],
+    ['/firewall/diagnostics/statistics/memory', 'Memory', 'Memory · Statistics · Firewall'],
+    ['/firewall/diagnostics/statistics/timeouts', 'Timeouts', 'Timeouts · Statistics · Firewall'],
+    [
+      '/firewall/diagnostics/statistics/interfaces',
+      'Interfaces',
+      'Interfaces · Statistics · Firewall',
+    ],
+    ['/firewall/diagnostics/statistics/rules', 'Rules', 'Rules · Statistics · Firewall'],
   ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
@@ -201,6 +213,7 @@ describe('firewall routes', () => {
       '/firewall/log-files',
       '/firewall/settings',
       '/firewall/diagnostics/states',
+      '/firewall/diagnostics/statistics',
       // The rules of a view, and their drawers (see "Rules").
       '/firewall/rules',
       '/firewall/rules/:view',
@@ -225,6 +238,7 @@ describe('firewall routes', () => {
     ['/firewall/shaper', '/firewall/shaper/pipes'],
     ['/firewall/log-files', '/firewall/log-files/live'],
     ['/firewall/diagnostics/states', '/firewall/diagnostics/states/list'],
+    ['/firewall/diagnostics/statistics', '/firewall/diagnostics/statistics/info'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)

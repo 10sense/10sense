@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import type { SourceDecl } from '@/features/app/reconfigure/registry'
-import { firewallPaths } from './paths'
+import { statisticsSections } from './diagnostics/statistics'
+import { firewallPaths, statisticsPath } from './paths'
 
 export interface FirewallPageDef {
   /** The page's heading, the same on each of its tabs. */
@@ -121,6 +122,15 @@ export const firewallPages = {
     sources: [{ id: 'apply:filter' }],
     tabs: [],
     to: firewallPaths.diagnosticsSessions,
+  },
+  // Upstream's Diagnostics › Statistics: pf's statistics, a section a tab.
+  diagnosticsStatistics: {
+    titleKey: 'firewall.diagnostics.statistics.title',
+    viewsKey: 'firewall.diagnostics.statistics.views',
+    tabs: statisticsSections.map((section) => ({
+      labelKey: `firewall.diagnostics.statistics.tabs.${section}` as const,
+      to: statisticsPath(section),
+    })),
   },
 } as const satisfies Record<string, FirewallPageDef>
 

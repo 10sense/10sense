@@ -3,13 +3,15 @@ import type { RouteComponent, RouteLocationNormalized, RouteRecordRaw } from 'vu
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { FirewallPageId } from './pages'
-import { firewallPaths } from './paths'
+import { statisticsSections } from './diagnostics/statistics'
+import { firewallPaths, statisticsPath } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
 
 const section = () => import('./components/FirewallSectionNav.vue')
 const filterRule = () => import('./rules/components/FilterRuleDetail.vue')
 const sessions = () => import('./diagnostics/views/SessionsView.vue')
+const statistics = () => import('./diagnostics/views/StatisticsView.vue')
 
 const settings = {
   schedules: () => import('./settings/views/SchedulesView.vue'),
@@ -278,5 +280,17 @@ export const firewallRoutes: RouteRecordRaw[] = [
         meta: { titleKey: 'firewall.diagnostics.sessions.document_title' },
       },
     ]
+  ),
+  // One view for the five tabs, each its section.
+  pageRoutes(
+    firewallPaths.diagnosticsStatistics,
+    'diagnosticsStatistics',
+    statisticsPath('info'),
+    statisticsSections.map((section) => ({
+      path: statisticsPath(section),
+      component: statistics,
+      props: { section },
+      meta: { titleKey: `firewall.diagnostics.statistics.document_titles.${section}` as const },
+    }))
   ),
 ]

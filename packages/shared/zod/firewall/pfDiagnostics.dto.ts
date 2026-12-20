@@ -76,3 +76,9 @@ export const SessionsSchema = z.looseObject({
     })
   ),
 })
+
+/**
+ * `pf_statistics/{section}`: the section under its own name, e.g. `{ info: … }`;
+ * the rest is pfctl's, names and values nested as deep as it goes.
+ */
+export const StatisticsSchema = z.record(z.string(), z.unknown())

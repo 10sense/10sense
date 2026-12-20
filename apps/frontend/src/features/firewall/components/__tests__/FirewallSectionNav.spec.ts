@@ -57,16 +57,15 @@ describe('FirewallSectionNav', () => {
           ['Aliases', '/firewall/diagnostics/aliases'],
           ['States', '/firewall/diagnostics/states'],
           ['Sessions', '/firewall/diagnostics/sessions'],
-          ['Statistics', null],
+          ['Statistics', '/firewall/diagnostics/statistics'],
         ],
       },
     ])
   })
 
-  it('marks the pages not built yet as unavailable', async () => {
+  it('has no page left unavailable', async () => {
     await open('/firewall/settings/schedules')
-    const disabled = wrapper.findAll('.v-list-item[aria-disabled="true"]')
-    expect(disabled).toHaveLength(1)
+    expect(wrapper.findAll('.v-list-item[aria-disabled="true"]')).toHaveLength(0)
   })
 
   it('marks Settings as the current page on each of its tabs', async () => {

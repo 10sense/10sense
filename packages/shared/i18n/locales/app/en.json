@@ -985,6 +985,29 @@
         },
         "title": "States",
         "views": "State views"
+      },
+      "statistics": {
+        "document_titles": {
+          "info": "Info · Statistics · Firewall",
+          "interfaces": "Interfaces · Statistics · Firewall",
+          "memory": "Memory · Statistics · Firewall",
+          "rules": "Rules · Statistics · Firewall",
+          "timeouts": "Timeouts · Statistics · Firewall"
+        },
+        "errors": {
+          "load": "Could not load pf's statistics."
+        },
+        "no_match": "Nothing matches the search.",
+        "search": "Search by name or value",
+        "tabs": {
+          "info": "Info",
+          "interfaces": "Interfaces",
+          "memory": "Memory",
+          "rules": "Rules",
+          "timeouts": "Timeouts"
+        },
+        "title": "Statistics",
+        "views": "Statistics views"
       }
     },
     "direction": {
