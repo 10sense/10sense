@@ -26,7 +26,11 @@ import { allRules, floatingRules, useFilterRulesStore } from '../stores/filterRu
  * from, as upstream's. The ICMP types show for their protocol only; the
  * source and destination can be several networks.
  */
-const props = defineProps<{ id?: string }>()
+const props = defineProps<{
+  id?: string
+  /** Where it closes to: by default the Rules view it is open over. */
+  closeTo?: string
+}>()
 
 const { t } = useTranslation()
 const route = useRoute()
@@ -40,7 +44,7 @@ onMounted(() => {
 const view = computed(() =>
   typeof route.params.view === 'string' && route.params.view ? route.params.view : allRules
 )
-const closeTo = computed(() => rulesPath(view.value))
+const closeTo = computed(() => props.closeTo ?? rulesPath(view.value))
 
 const form = useRecordForm({
   schema: filterModel,

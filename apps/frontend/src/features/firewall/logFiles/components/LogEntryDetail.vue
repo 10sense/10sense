@@ -6,7 +6,7 @@ import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
-import { editPath, firewallPaths } from '../../paths'
+import { firewallPaths, ruleEditPath } from '../../paths'
 import { useLiveLogStore } from '../stores/liveLog'
 
 /**
@@ -34,11 +34,7 @@ const facts = computed(() =>
     })
 )
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const rule = computed(() => {
-  const rid = entry.value?.fields.rid ?? ''
-  return UUID.test(rid) ? editPath(firewallPaths.rulesAll, rid) : null
-})
+const rule = computed(() => ruleEditPath(entry.value?.fields.rid ?? ''))
 
 // Back to the list as it was: its filters are in the query.
 const closeTo = computed(

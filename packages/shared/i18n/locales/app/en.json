@@ -869,7 +869,150 @@
         "remove_suffix": "{address} from {table}",
         "table": "Table",
         "title": "Alias tables"
+      },
+      "rule_filter": {
+        "all": "All rules",
+        "error": "Could not load the running rules.",
+        "label": "Rule"
+      },
+      "sessions": {
+        "caption": "pf sessions",
+        "columns": {
+          "age": "Age (sec)",
+          "avg": "Avg",
+          "bytes": "Bytes",
+          "destination": "Destination",
+          "dir": "Dir",
+          "expire": "Expires (sec)",
+          "gateway": "Gateway",
+          "pkts": "Pkts",
+          "proto": "Proto",
+          "rule": "Rule",
+          "source": "Source",
+          "state": "State"
+        },
+        "detail": {
+          "edit_rule": "Edit rule",
+          "edit_rule_disabled": "This session's rule is one of the firewall's own, or pftop doesn't name it: it has no page in Rules.",
+          "fields": {
+            "age": "Age",
+            "avg": "Average",
+            "bytes": "Bytes",
+            "destination": "Destination",
+            "dir": "Direction",
+            "expire": "Expires in",
+            "gateway": "Gateway",
+            "pkts": "Packets",
+            "proto": "Protocol",
+            "rule": "Rule",
+            "source": "Source",
+            "state": "State"
+          },
+          "gone": "This session is no longer listed: it has ended, or is on another page.",
+          "heading": "{source} → {destination}",
+          "rate": "{bytes}/s",
+          "title": "Session"
+        },
+        "document_title": "Sessions · Diagnostics · Firewall",
+        "empty": "There are no sessions.",
+        "errors": {
+          "load": "Could not load the sessions."
+        },
+        "search": "Search by address, network or text",
+        "title": "Sessions"
+      },
+      "states": {
+        "actions": {
+          "reset": "Reset",
+          "sources": {
+            "confirm": "Every client loses its sticky source/destination association.",
+            "description": "Resetting the source tracking table will remove all source/destination associations. This means that the \"sticky\" source/destination association will be cleared for all clients. This does not clear active connection states, only source tracking.",
+            "title": "Reset source tracking"
+          },
+          "states": {
+            "confirm": "Every open connection breaks, including this page's. If the page seems to hang, reload it.",
+            "description": "Resetting the state tables will remove all entries from the corresponding tables. This means that all open connections will be broken and will have to be re-established. This may be necessary after making substantial changes to the firewall and/or NAT rules, especially if there are IP protocol mappings (e.g. for PPTP or IPv6) with open connections. The firewall will normally leave the state tables intact when changing rules.",
+            "title": "Reset state table"
+          }
+        },
+        "caption": "pf states",
+        "columns": {
+          "actions": "Actions",
+          "destination": "Destination",
+          "direction": "Dir",
+          "gateway": "Gateway",
+          "interface": "Int",
+          "nat": "Nat",
+          "proto": "Proto",
+          "rule": "Rule",
+          "source": "Source",
+          "state": "State"
+        },
+        "document_titles": {
+          "actions": "State actions · Diagnostics · Firewall",
+          "states": "States · Diagnostics · Firewall"
+        },
+        "drop": {
+          "label": "Drop",
+          "message": "The connection from {source} ends; its client can open a new one.",
+          "message_selected": "{count, plural, one {Its connection ends; its client can open a new one.} other {Their connections end; their clients can open new ones.}}",
+          "suffix": "the state from {source} to {destination}",
+          "title": "Drop this state?",
+          "title_selected": "{count, plural, one {Drop # state?} other {Drop # states?}}"
+        },
+        "empty": "There are no states.",
+        "errors": {
+          "drop": "Could not drop the state.",
+          "drop_selected": "Could not drop the chosen states.",
+          "flush_sources": "Could not reset source tracking.",
+          "flush_states": "Could not reset the state table.",
+          "kill": "Could not kill the matching states.",
+          "load": "Could not load the states."
+        },
+        "kill": {
+          "label": "Kill matching states",
+          "message": "Every state that matches the search and the rule is dropped, on all pages.",
+          "title": "Kill all matching states?"
+        },
+        "notify": {
+          "dropped": "{count, plural, one {Dropped # state.} other {Dropped # states.}}",
+          "flushed_sources": "Reset source tracking.",
+          "flushed_states": "Reset the state table."
+        },
+        "tabs": {
+          "actions": "Actions",
+          "states": "States"
+        },
+        "title": "States",
+        "views": "State views"
+      },
+      "statistics": {
+        "document_titles": {
+          "info": "Info · Statistics · Firewall",
+          "interfaces": "Interfaces · Statistics · Firewall",
+          "memory": "Memory · Statistics · Firewall",
+          "rules": "Rules · Statistics · Firewall",
+          "timeouts": "Timeouts · Statistics · Firewall"
+        },
+        "errors": {
+          "load": "Could not load pf's statistics."
+        },
+        "no_match": "Nothing matches the search.",
+        "search": "Search by name or value",
+        "tabs": {
+          "info": "Info",
+          "interfaces": "Interfaces",
+          "memory": "Memory",
+          "rules": "Rules",
+          "timeouts": "Timeouts"
+        },
+        "title": "Statistics",
+        "views": "Statistics views"
       }
+    },
+    "direction": {
+      "in": "In",
+      "out": "Out"
     },
     "groups": {
       "add": "Add group",
@@ -955,10 +1098,6 @@
           "open_rule": "Open the rule",
           "title": "Log entry"
         },
-        "dir": {
-          "in": "In",
-          "out": "Out"
-        },
         "empty": "The filter log has no entries yet.",
         "errors": {
           "interfaces": "Could not load the interface names.",
@@ -1023,8 +1162,7 @@
           "save_as": "Save as template",
           "template": "Template",
           "title": "Filter templates",
-          "unread_one": "{count} filter of this template is not one this view can show, and was left out.",
-          "unread_other": "{count} filters of this template are not ones this view can show, and were left out.",
+          "unread": "{count, plural, one {# filter of this template is not one this view can show, and was left out.} other {# filters of this template are not ones this view can show, and were left out.}}",
           "update": "Update the chosen template with these filters"
         },
         "value": "Value"

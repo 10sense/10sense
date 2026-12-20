@@ -21,7 +21,7 @@ const props = defineProps<{
   description?: string
   /** The firewall has no API for this card: disables it and says so. */
   disabled?: boolean
-  /** Holds destructive actions. Give those the `outline-danger` variant. */
+  /** Holds destructive actions. Give those `color="error"` and `variant="outlined"`. */
   danger?: boolean
 }>()
 defineSlots<{
@@ -33,7 +33,7 @@ defineSlots<{
   notice?(): unknown
   /** Read-only content, e.g. an `InfoList`. */
   info?(): unknown
-  /** Buttons, with the `outline-secondary` variant. */
+  /** Buttons, e.g. `variant="outlined"`. */
   actions?(): unknown
 }>()
 

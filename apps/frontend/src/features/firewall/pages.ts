@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import type { SourceDecl } from '@/features/app/reconfigure/registry'
-import { firewallPaths } from './paths'
+import { statisticsSections } from './diagnostics/statistics'
+import { firewallPaths, statisticsPath } from './paths'
 
 export interface FirewallPageDef {
   /** The page's heading, the same on each of its tabs. */
@@ -98,6 +99,38 @@ export const firewallPages = {
     titleKey: 'firewall.diagnostics.aliases.title',
     tabs: [],
     to: firewallPaths.diagnosticsAliases,
+  },
+  // Upstream's Diagnostics › States: the states, and resets of pf's tables.
+  diagnosticsStates: {
+    titleKey: 'firewall.diagnostics.states.title',
+    viewsKey: 'firewall.diagnostics.states.views',
+    tabs: [
+      {
+        labelKey: 'firewall.diagnostics.states.tabs.states',
+        to: firewallPaths.diagnosticsStatesList,
+      },
+      {
+        labelKey: 'firewall.diagnostics.states.tabs.actions',
+        to: firewallPaths.diagnosticsStatesActions,
+      },
+    ],
+  },
+  // Upstream's Diagnostics › Sessions: pftop's view of the states. A
+  // session's rule can be edited here, so the rules' apply is here too.
+  diagnosticsSessions: {
+    titleKey: 'firewall.diagnostics.sessions.title',
+    sources: [{ id: 'apply:filter' }],
+    tabs: [],
+    to: firewallPaths.diagnosticsSessions,
+  },
+  // Upstream's Diagnostics › Statistics: pf's statistics, a section a tab.
+  diagnosticsStatistics: {
+    titleKey: 'firewall.diagnostics.statistics.title',
+    viewsKey: 'firewall.diagnostics.statistics.views',
+    tabs: statisticsSections.map((section) => ({
+      labelKey: `firewall.diagnostics.statistics.tabs.${section}` as const,
+      to: statisticsPath(section),
+    })),
   },
 } as const satisfies Record<string, FirewallPageDef>
 

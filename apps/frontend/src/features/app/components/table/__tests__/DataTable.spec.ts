@@ -231,7 +231,11 @@ describe('DataTable, grouped without heads', () => {
 
   async function mountGrouped(
     slots: { 'group-title'?: (props: { value: unknown }) => VNode } = {},
-    props: { groupClosed?: (value: unknown) => boolean; items?: Line[] } = {}
+    props: {
+      groupClosed?: (value: unknown) => boolean
+      items?: Line[]
+      groupValues?: string[]
+    } = {}
   ) {
     const router = createRouter({
       history: createMemoryHistory(),
@@ -267,6 +271,22 @@ describe('DataTable, grouped without heads', () => {
     await wrapper.setProps({ items: lines.slice(0, 2) })
     await wrapper.setProps({ items: lines })
     expect(expanded()).toEqual(['true', 'false'])
+  })
+
+  it('keeps a group open or closed while only `groupValues` holds it', async () => {
+    const wrapper = await mountGrouped(
+      {},
+      { groupClosed: (value) => value === 'g2', groupValues: ['g1', 'g2'] }
+    )
+    const expanded = () =>
+      wrapper.findAll('tr.group-head button').map((button) => button.attributes('aria-expanded'))
+    await wrapper.findAll('tr.group-head button')[1]!.trigger('click')
+    await wrapper.findAll('tr.group-head button')[0]!.trigger('click')
+    expect(expanded()).toEqual(['false', 'true'])
+    // A search shows no row of either, then all again.
+    await wrapper.setProps({ items: [] })
+    await wrapper.setProps({ items: lines })
+    expect(expanded()).toEqual(['false', 'true'])
   })
 
   it('heads each group with its title across the row, after the toggle', async () => {

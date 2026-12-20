@@ -1,13 +1,17 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { FirewallPageId } from './pages'
-import { firewallPaths } from './paths'
+import { statisticsSections } from './diagnostics/statistics'
+import { firewallPaths, statisticsPath } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
 
 const section = () => import('./components/FirewallSectionNav.vue')
+const filterRule = () => import('./rules/components/FilterRuleDetail.vue')
+const sessions = () => import('./diagnostics/views/SessionsView.vue')
+const statistics = () => import('./diagnostics/views/StatisticsView.vue')
 
 const settings = {
   schedules: () => import('./settings/views/SchedulesView.vue'),
@@ -150,7 +154,7 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.rulesView,
       titleKey: 'firewall.rules.document_title',
       view: () => import('./rules/views/RulesView.vue'),
-      detail: () => import('./rules/components/FilterRuleDetail.vue'),
+      detail: filterRule,
     }),
   ]),
   pageRoutes(firewallPaths.shaper, 'shaper', firewallPaths.shaperPipes, [
@@ -232,5 +236,61 @@ export const firewallRoutes: RouteRecordRaw[] = [
         view: () => import('./diagnostics/views/AliasTablesView.vue'),
       }),
     ]
+  ),
+  pageRoutes(
+    firewallPaths.diagnosticsStates,
+    'diagnosticsStates',
+    firewallPaths.diagnosticsStatesList,
+    [
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsStatesList,
+        titleKey: 'firewall.diagnostics.states.document_titles.states',
+        view: () => import('./diagnostics/views/StatesView.vue'),
+      }),
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsStatesActions,
+        titleKey: 'firewall.diagnostics.states.document_titles.actions',
+        view: () => import('./diagnostics/views/StateActionsView.vue'),
+      }),
+    ]
+  ),
+  pageRoutes(
+    firewallPaths.diagnosticsSessions,
+    'diagnosticsSessions',
+    firewallPaths.diagnosticsSessions,
+    [
+      ...tabRoutes({
+        path: firewallPaths.diagnosticsSessions,
+        titleKey: 'firewall.diagnostics.sessions.document_title',
+        view: sessions,
+        // A session is read, not edited: the drawer is on `/edit/:id` as Live view's are.
+        edit: () => import('./diagnostics/components/SessionDetail.vue'),
+      }),
+      // Its rule, in Rules' drawer over the list: it closes back to the
+      // session's, with the list's query.
+      {
+        path: `${firewallPaths.diagnosticsSessions}/edit/:id/rule/:rule`,
+        components: { default: sessions, detail: filterRule },
+        props: {
+          detail: (route: RouteLocationNormalized) => ({
+            id: route.params.rule,
+            closeTo: route.fullPath.replace(/\/rule\/[^/?#]+/, ''),
+          }),
+        },
+        meta: { titleKey: 'firewall.diagnostics.sessions.document_title' },
+      },
+    ]
+  ),
+  // One view for the five tabs, each its section.
+  pageRoutes(
+    firewallPaths.diagnosticsStatistics,
+    'diagnosticsStatistics',
+    statisticsPath('info'),
+    statisticsSections.map((section) => ({
+      path: statisticsPath(section),
+      component: statistics,
+      props: { section },
+      meta: { titleKey: `firewall.diagnostics.statistics.document_titles.${section}` as const },
+    }))
   ),
 ]

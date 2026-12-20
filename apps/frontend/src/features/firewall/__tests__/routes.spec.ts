@@ -43,8 +43,11 @@ const answers: Record<string, unknown> = {
   '/diagnostics/firewall/stats': [],
   '/diagnostics/firewall/log': [],
   '/diagnostics/interface/get_interface_names': {},
+  '/diagnostics/firewall/list_rule_ids': { items: [] },
+  '/diagnostics/firewall/pf_statistics/{section}': {},
 }
-vi.mock('@/lib/api', () => ({
+vi.mock('@/lib/api', async (actual) => ({
+  ...(await actual<typeof import('@/lib/api')>()),
   getJson: vi.fn(async (path: string) =>
     path in answers
       ? answers[path]
@@ -57,7 +60,11 @@ vi.mock('@/lib/api', () => ({
           queue: { enabled: '1', weight: '100', description: '' },
         }
   ),
-  postJson: vi.fn(async () => ({ result: 'ok' })),
+  postJson: vi.fn(async (path: string) =>
+    path === '/diagnostics/firewall/query_states' || path === '/diagnostics/firewall/query_pf_top'
+      ? { total: 0, rows: [] }
+      : { result: 'ok' }
+  ),
   postSearch: vi.fn(async () => ({ rows: [] })),
 }))
 
@@ -70,6 +77,12 @@ const singles: [path: string, heading: string, documentTitle: string, empty: str
     'Alias tables',
     'Alias tables · Diagnostics · Firewall',
     'There are no alias tables.',
+  ],
+  [
+    '/firewall/diagnostics/sessions',
+    'Sessions',
+    'Sessions · Diagnostics · Firewall',
+    'There are no sessions.',
   ],
 ]
 
@@ -100,6 +113,21 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/log-files/overview', 'Overview', 'Overview · Log files'],
     ['/firewall/log-files/plain', 'Plain view', 'Plain view · Log files'],
   ],
+  States: [
+    ['/firewall/diagnostics/states/list', 'States', 'States · Diagnostics · Firewall'],
+    ['/firewall/diagnostics/states/actions', 'Actions', 'State actions · Diagnostics · Firewall'],
+  ],
+  Statistics: [
+    ['/firewall/diagnostics/statistics/info', 'Info', 'Info · Statistics · Firewall'],
+    ['/firewall/diagnostics/statistics/memory', 'Memory', 'Memory · Statistics · Firewall'],
+    ['/firewall/diagnostics/statistics/timeouts', 'Timeouts', 'Timeouts · Statistics · Firewall'],
+    [
+      '/firewall/diagnostics/statistics/interfaces',
+      'Interfaces',
+      'Interfaces · Statistics · Firewall',
+    ],
+    ['/firewall/diagnostics/statistics/rules', 'Rules', 'Rules · Statistics · Firewall'],
+  ],
   Settings: [
     ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
     ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
@@ -123,6 +151,7 @@ const edits = {
   '/firewall/shaper/queues': 'Queue',
   '/firewall/shaper/rules': 'Rule',
   '/firewall/log-files/live': 'Log entry',
+  '/firewall/diagnostics/sessions': 'Session',
 }
 
 /** Lists with a create drawer, and its title. */
@@ -183,11 +212,15 @@ describe('firewall routes', () => {
       '/firewall/shaper',
       '/firewall/log-files',
       '/firewall/settings',
+      '/firewall/diagnostics/states',
+      '/firewall/diagnostics/statistics',
       // The rules of a view, and their drawers (see "Rules").
       '/firewall/rules',
       '/firewall/rules/:view',
       '/firewall/rules/:view/create',
       '/firewall/rules/:view/edit/:id',
+      // A session's rule, over Sessions (see "Sessions").
+      '/firewall/diagnostics/sessions/edit/:id/rule/:rule',
       ...singles.map(([path]) => path),
       ...tabs.map(([path]) => path),
       ...Object.keys(creates).map((list) => `${list}/create`),
@@ -204,6 +237,8 @@ describe('firewall routes', () => {
     ['/firewall/rules', '/firewall/rules/all-rules'],
     ['/firewall/shaper', '/firewall/shaper/pipes'],
     ['/firewall/log-files', '/firewall/log-files/live'],
+    ['/firewall/diagnostics/states', '/firewall/diagnostics/states/list'],
+    ['/firewall/diagnostics/statistics', '/firewall/diagnostics/statistics/info'],
   ])('%s opens %s', async (path, target) => {
     await open(path)
     expect(router.currentRoute.value.path).toBe(target)
@@ -272,5 +307,24 @@ describe('firewall routes: Rules', () => {
     expect(router.resolve(path).meta.titleKey).toBe(
       router.resolve('/firewall/rules/lan').meta.titleKey
     )
+  })
+})
+
+describe('firewall routes: Sessions', () => {
+  it("opens a session's rule in Rules' drawer over the list, closing back to the session", async () => {
+    const session = '/firewall/diagnostics/sessions/edit/tcp~in~10.0.0.2~5000~10.0.0.1~443'
+    const path = `${session}/rule/0b7b1c2e-1111-4222-8333-944455556666?rule=r1`
+    await open(path)
+    expect(wrapper.get('main h1').text()).toBe('Sessions')
+    expect(drawer()?.querySelector('h2')?.textContent).toBe('Rule')
+    expect(router.resolve(path).meta.titleKey).toBe(
+      router.resolve('/firewall/diagnostics/sessions').meta.titleKey
+    )
+    const detail = router.currentRoute.value.matched.at(-1)!
+    const props = detail.props.detail as (route: typeof router.currentRoute.value) => unknown
+    expect(props(router.currentRoute.value)).toEqual({
+      id: '0b7b1c2e-1111-4222-8333-944455556666',
+      closeTo: `${session}?rule=r1`,
+    })
   })
 })

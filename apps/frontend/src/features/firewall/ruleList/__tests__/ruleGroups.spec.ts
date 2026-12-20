@@ -40,22 +40,29 @@ describe('groupRules', () => {
     )
   })
 
-  it('keys a group by where it starts, the same by category or not', () => {
+  it('keys a group by its rank and run, the same by category or not', () => {
     const rules = [rule(1, [], true), rule(1, [], true), rule(4, [web]), rule(4, [mail])]
     const byBucket = groupRules(rules, false).keyOf
     const byCategory = groupRules(rules, true).keyOf
     expect(rules.map((r) => byBucket.get(r))).toEqual([
       '1:000000',
       '1:000000',
-      '4:000002',
-      '4:000002',
+      '4:000000',
+      '4:000000',
     ])
     expect(rules.map((r) => byCategory.get(r))).toEqual([
       '1:000000',
       '1:000000',
-      '4:000002',
-      '4:000003',
+      '4:000000',
+      '4:000001',
     ])
+  })
+
+  it('keeps the keys when a rule comes or goes within its run or in another bucket', () => {
+    const keys = (rules: GroupedRule[]) => [...groupRules(rules, true).groups.keys()]
+    const before = [rule(4, [web]), rule(4, [mail]), rule(5, [], true), rule(6)]
+    expect(keys([rule(2), ...before, rule(6)])).toEqual(['2:000000', ...keys(before)])
+    expect(keys([before[0]!, rule(4, [web]), ...before.slice(1)])).toEqual(keys(before))
   })
 
   it('without categories, keeps a bucket in one group', () => {

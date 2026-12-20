@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
-import { mdiArrowLeft, mdiArrowRight, mdiAutorenew, mdiDns, mdiMenuDown } from '@mdi/js'
+import { mdiAutorenew, mdiDns, mdiMenuDown } from '@mdi/js'
 import TabPage from '@/features/app/components/TabPage.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -13,6 +13,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime, formatNumber } from '@/lib/format'
+import DirectionIcon from '../../components/DirectionIcon.vue'
 import { editPath, firewallPaths } from '../../paths'
 import LiveFilters from '../components/LiveFilters.vue'
 import LiveTemplates from '../components/LiveTemplates.vue'
@@ -296,14 +297,7 @@ const to = (row: LiveEntry) => ({
           <RowLink :to="link">{{ value }}</RowLink>
         </template>
         <template #item.dir="{ item: row }">
-          <v-icon
-            :icon="row.fields.dir === 'in' ? mdiArrowRight : mdiArrowLeft"
-            size="small"
-            :aria-label="
-              $t(`firewall.log_files.live.dir.${row.fields.dir === 'in' ? 'in' : 'out'}`)
-            "
-            aria-hidden="false"
-          />
+          <DirectionIcon :dir="row.fields.dir ?? ''" />
         </template>
         <template #item.action="{ item: row }">
           <v-status-chip :color="actionColor(row.fields.action)">{{

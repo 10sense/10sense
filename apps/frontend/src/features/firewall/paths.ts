@@ -30,6 +30,11 @@ export const firewallPaths = {
   logFilesOverview: '/firewall/log-files/overview',
   logFilesPlain: '/firewall/log-files/plain',
   diagnosticsAliases: '/firewall/diagnostics/aliases',
+  diagnosticsStates: '/firewall/diagnostics/states',
+  diagnosticsStatesList: '/firewall/diagnostics/states/list',
+  diagnosticsStatesActions: '/firewall/diagnostics/states/actions',
+  diagnosticsSessions: '/firewall/diagnostics/sessions',
+  diagnosticsStatistics: '/firewall/diagnostics/statistics',
 } as const
 
 /** The rules of a view: `all-rules`, `floating-rules`, or an interface's or group's key. */
@@ -39,3 +44,19 @@ export const rulesPath = (view: string) => `${firewallPaths.rules}/${encodeURICo
 export const createPath = (list: string) => `${list}/create`
 /** The drawer of a record of a list. */
 export const editPath = (list: string, id: string) => `${list}/edit/${id}`
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+/**
+ * The drawer of the rule a pf label names, in Rules: a rule made here is
+ * labelled by its UUID. The firewall's own rules have no page: null.
+ */
+export const ruleEditPath = (label: string) =>
+  UUID.test(label) ? editPath(firewallPaths.rulesAll, label) : null
+/** The drawer of a session (`sessionId`): its rule's opens over it, and closes back to it. */
+export const sessionPath = (session: string) =>
+  editPath(firewallPaths.diagnosticsSessions, encodeURIComponent(session))
+export const sessionRulePath = (session: string, rule: string) =>
+  `${sessionPath(session)}/rule/${rule}`
+/** A tab of Statistics: one section of pf's (`StatisticsSection`). */
+export const statisticsPath = (section: string) =>
+  `${firewallPaths.diagnosticsStatistics}/${section}`
