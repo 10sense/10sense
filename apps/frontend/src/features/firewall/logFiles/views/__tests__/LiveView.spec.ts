@@ -58,9 +58,9 @@ describe('LiveView', () => {
     const { wrapper } = await mountView()
     expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/log', undefined, { limit: '1000' })
     expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
-      'Time',
       'Interface',
       'Direction',
+      'Time',
       'Protocol',
       'Source',
       'Destination',
@@ -69,9 +69,9 @@ describe('LiveView', () => {
     ])
     const [first] = wrapper.findAll('tbody tr')
     expect(first!.findAll('td').map((cell) => cell.text())).toEqual([
-      expect.stringMatching(/\S/),
       'WAN',
       '',
+      expect.stringMatching(/\S/),
       'TCP',
       '10.0.0.3:123',
       '192.0.2.10:22',
@@ -115,6 +115,26 @@ describe('LiveView', () => {
     expect(link.attributes('href')).toBe('/firewall/log-files/live/edit/d3?filter=action=block')
   })
 
+  it('keeps as many entries as chosen in the auto-refresh menu', async () => {
+    const { wrapper } = await mountView()
+    await wrapper.get('[aria-label="Auto-refresh options"]').trigger('click')
+    await flushPromises()
+    const menu = document.querySelector('[role="dialog"][aria-label="Auto-refresh options"]')!
+    expect(menu.textContent).toContain('Keep the newest')
+    const radios = [...menu.querySelectorAll<HTMLInputElement>('input[type="radio"]')]
+    expect(radios.map((radio) => radio.closest('.v-radio')?.textContent?.trim())).toEqual([
+      '1,000 entries',
+      '5,000 entries',
+      '10,000 entries',
+    ])
+    expect(radios[0]!.checked).toBe(true)
+    radios[1]!.click()
+    await flushPromises()
+    expect(getJson).toHaveBeenLastCalledWith('/diagnostics/firewall/log', undefined, {
+      limit: '5000',
+    })
+  })
+
   it('asks for what came since the newest every two seconds, until paused', async () => {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
     const { wrapper } = await mountView()
@@ -123,7 +143,11 @@ describe('LiveView', () => {
     await flushPromises()
     expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/log', undefined, { digest: 'd3' })
 
-    await wrapper.get('#firewall-live-auto-refresh').setValue(false)
+    const toggle = wrapper.get('#firewall-live-auto-refresh')
+    expect(toggle.attributes('aria-pressed')).toBe('true')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    expect(wrapper.get('[aria-label="Auto-refresh options"]').attributes('disabled')).toBeDefined()
     vi.mocked(getJson).mockClear()
     vi.advanceTimersByTime(6000)
     await flushPromises()

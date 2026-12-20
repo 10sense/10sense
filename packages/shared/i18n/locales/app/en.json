@@ -985,9 +985,10 @@
         },
         "filter_chip": "{field} {operator} {value}",
         "filters": "Filters",
-        "history": "Entries kept",
-        "history_size": "Keep {size}",
-        "lookup": "Look up hostnames",
+        "history": "Keep the newest",
+        "history_size": "{size} entries",
+        "lookup": "Show host names",
+        "lookup_help": "Replaces addresses with their reverse-DNS names in the newest 200 rows. Search and filters also match the names.",
         "match": "Match",
         "match_all": "all",
         "match_any": "any",
@@ -999,6 +1000,7 @@
           "=": "is",
           "~": "contains"
         },
+        "refresh_options": "Auto-refresh options",
         "remove_filter": "Remove filter {filter}",
         "value": "Value"
       },

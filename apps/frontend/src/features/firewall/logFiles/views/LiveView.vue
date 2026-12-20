@@ -3,9 +3,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
-import { mdiArrowLeft, mdiArrowRight } from '@mdi/js'
+import { mdiArrowLeft, mdiArrowRight, mdiAutorenew, mdiDns, mdiMenuDown } from '@mdi/js'
 import TabPage from '@/features/app/components/TabPage.vue'
-import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
+import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -92,15 +92,6 @@ const address = (entry: LiveEntry, side: 'src' | 'dst') => {
 
 const columns = computed((): DataColumn<LiveEntry>[] => [
   {
-    key: 'time',
-    title: t('firewall.log_files.live.columns.time'),
-    value: (row) =>
-      Number.isNaN(row.time) ? (row.fields.__timestamp__ ?? '') : formatDateTime(row.time),
-    rowHeader: true,
-    sortable: false,
-    cellProps: { class: 'font-weight-regular text-no-wrap' },
-  },
-  {
     key: 'interface',
     title: t('firewall.log_files.live.columns.interface'),
     value: (row) => interfaces.value[row.fields.interface ?? ''] ?? row.fields.interface ?? '',
@@ -111,6 +102,15 @@ const columns = computed((): DataColumn<LiveEntry>[] => [
     title: t('firewall.log_files.live.columns.dir'),
     value: (row) => row.fields.dir ?? '',
     sortable: false,
+  },
+  {
+    key: 'time',
+    title: t('firewall.log_files.live.columns.time'),
+    value: (row) =>
+      Number.isNaN(row.time) ? (row.fields.__timestamp__ ?? '') : formatDateTime(row.time),
+    rowHeader: true,
+    sortable: false,
+    cellProps: { class: 'font-weight-regular text-no-wrap' },
   },
   {
     key: 'protoname',
@@ -147,11 +147,6 @@ const columns = computed((): DataColumn<LiveEntry>[] => [
 ])
 const table = useColumns(columns)
 
-const historyOptions = historySizes.map((size) => ({
-  value: String(size),
-  label: t('firewall.log_files.live.history_size', { size: formatNumber(size) }),
-}))
-
 const empty = computed(() => (store.loaded ? store.entries.length === 0 : null))
 const to = (row: LiveEntry) => ({
   path: editPath(firewallPaths.logFilesLive, row.id),
@@ -179,30 +174,86 @@ const to = (row: LiveEntry) => ({
           @refresh="store.poll()"
         >
           <SearchField v-model="search" />
-          <v-switch
-            id="firewall-live-auto-refresh"
-            v-model="autoRefresh"
-            hide-details
-            :label="$t('firewall.log_files.live.auto_refresh')"
-          />
-          <v-switch
-            id="firewall-live-lookup"
-            v-model="lookup"
-            hide-details
-            :label="$t('firewall.log_files.live.lookup')"
-          />
-          <label
-            for="firewall-live-history"
-            class="d-sr-only"
-            >{{ $t('firewall.log_files.live.history') }}</label
-          >
-          <OptionSelect
-            id="firewall-live-history"
-            :model-value="String(store.historySize)"
-            :options="historyOptions"
-            small
-            @update:model-value="(size) => store.setHistorySize(Number(size) as HistorySize)"
-          />
+          <!-- The toggles, centred in the space between search and tools. -->
+          <div class="d-flex flex-grow-1 flex-wrap justify-center align-center ga-4">
+            <!-- Auto-refresh as a split button: the toggle, and a menu of how much
+                 of the log it keeps, which only matters while it refreshes. -->
+            <v-btn-group
+              divided
+              variant="text"
+            >
+              <v-btn
+                id="firewall-live-auto-refresh"
+                :prepend-icon="mdiAutorenew"
+                :active="autoRefresh"
+                :aria-pressed="autoRefresh ? 'true' : 'false'"
+                @click="autoRefresh = !autoRefresh"
+              >
+                {{ $t('firewall.log_files.live.auto_refresh') }}
+              </v-btn>
+              <v-menu
+                location="bottom end"
+                :close-on-content-click="false"
+                :disabled="!autoRefresh"
+              >
+                <template #activator="{ props: activator }">
+                  <!-- A plain button, not an icon one, so both halves share shape
+                       and highlight; no minimum width, just the arrow. -->
+                  <v-btn
+                    v-bind="{ ...activator, 'aria-haspopup': 'dialog' }"
+                    :active="autoRefresh"
+                    :disabled="!autoRefresh"
+                    :aria-label="$t('firewall.log_files.live.refresh_options')"
+                    :title="$t('firewall.log_files.live.refresh_options')"
+                    min-width="0"
+                    class="px-1"
+                  >
+                    <v-icon :icon="mdiMenuDown" />
+                  </v-btn>
+                </template>
+                <v-card
+                  role="dialog"
+                  :aria-label="$t('firewall.log_files.live.refresh_options')"
+                  class="pa-3"
+                >
+                  <v-radio-group
+                    :model-value="store.historySize"
+                    :label="$t('firewall.log_files.live.history')"
+                    density="comfortable"
+                    hide-details
+                    @update:model-value="(size) => store.setHistorySize(size as HistorySize)"
+                  >
+                    <v-radio
+                      v-for="size in historySizes"
+                      :key="size"
+                      :value="size"
+                      :label="
+                        $t('firewall.log_files.live.history_size', { size: formatNumber(size) })
+                      "
+                    />
+                  </v-radio-group>
+                </v-card>
+              </v-menu>
+            </v-btn-group>
+            <div class="d-flex align-center ga-1">
+              <v-btn
+                id="firewall-live-lookup"
+                :prepend-icon="mdiDns"
+                :active="lookup"
+                :aria-pressed="lookup ? 'true' : 'false'"
+                aria-describedby="firewall-live-lookup-help"
+                variant="text"
+                @click="lookup = !lookup"
+              >
+                {{ $t('firewall.log_files.live.lookup') }}
+              </v-btn>
+              <HelpTip
+                id="firewall-live-lookup-help"
+                :label="$t('firewall.log_files.live.lookup')"
+                :text="$t('firewall.log_files.live.lookup_help')"
+              />
+            </div>
+          </div>
         </TableToolbar>
       </template>
       <DataTable
