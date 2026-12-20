@@ -66,6 +66,12 @@ const props = defineProps<{
   groupLabel?: (head: T | undefined, value: unknown) => string
   /** The groups that start closed, by value (e.g. the firewall's own rules). */
   groupClosed?: (value: unknown) => boolean
+  /**
+   * Every group's value, also of the groups no row of `items` is in (e.g.
+   * hidden by a search): a group is forgotten only when it goes from these.
+   * By default, the groups of `items`.
+   */
+  groupValues?: readonly string[]
 }>()
 /** The chosen rows' keys (`itemValue`), while `selecting`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
@@ -138,12 +144,17 @@ const paging = computed(() =>
 )
 /**
  * The open groups, by value (Vuetify's `opened`, its ids our `groupKey`): a
- * group that appears opens, unless `groupClosed`; one that goes is forgotten,
- * so it is as new when it comes back. Vuetify's `openAll` would open them all.
+ * group that appears opens, unless `groupClosed`; one that goes (from
+ * `groupValues`) is forgotten, so it is as new when it comes back. Vuetify's
+ * `openAll` would open them all.
  */
 const opened = ref<string[]>([])
 const groupValues = computed(() =>
-  props.groupBy ? [...new Set(props.items.map((row) => String(row[props.groupBy as keyof T])))] : []
+  !props.groupBy
+    ? []
+    : (props.groupValues ?? [
+        ...new Set(props.items.map((row) => String(row[props.groupBy as keyof T]))),
+      ])
 )
 watch(
   groupValues,

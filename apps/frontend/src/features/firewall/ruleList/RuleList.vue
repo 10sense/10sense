@@ -89,6 +89,7 @@ const grouping = computed(() => groupRules(list.rows, byCategory.value))
 const rows = computed<Row[]>(() =>
   filtered.value.map((rule) => ({ ...rule, group: grouping.value.keyOf.get(rule)! }))
 )
+const groupValues = computed(() => [...grouping.value.groups.keys()])
 const groupOf = (key: unknown) => grouping.value.groups.get(String(key))
 const closedBuckets: readonly RuleBucket[] = ['automatic', 'defunct']
 const groupClosed = (key: unknown) => {
@@ -230,6 +231,7 @@ function reload() {
       group-by="group"
       :group-label="(_, key) => groupTitle(key)"
       :group-closed="groupClosed"
+      :group-values="groupValues"
       virtual
     >
       <template
