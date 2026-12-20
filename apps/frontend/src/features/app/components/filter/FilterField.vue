@@ -1,6 +1,9 @@
 <script setup lang="ts">
-/** A control of a `FilterBar`, with its label above it. */
-defineProps<{ id: string; label: string }>()
+/**
+ * A control of a `FilterBar`, with its label above it; with `hideLabel`, for
+ * screen readers only, when the control shows what it is.
+ */
+defineProps<{ id: string; label: string; hideLabel?: boolean }>()
 defineSlots<{ default(): unknown }>()
 </script>
 
@@ -8,7 +11,7 @@ defineSlots<{ default(): unknown }>()
   <div class="filter-field">
     <label
       :for="id"
-      class="text-body-small text-medium-emphasis d-block mb-1"
+      :class="hideLabel ? 'd-sr-only' : 'text-body-small text-medium-emphasis d-block mb-1'"
       >{{ label }}</label
     >
     <slot />

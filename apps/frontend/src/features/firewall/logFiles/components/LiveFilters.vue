@@ -16,8 +16,9 @@ import {
 
 /**
  * Upstream's filter builder of the Live View: a field, how to compare and a
- * value make a filter; the filters show as chips, each removed with its ×.
- * The entries pass all of them, or with `any` one of them.
+ * value make a filter. Below it, "Match all | any of:" and the filters as
+ * chips, each removed with its ×: the entries pass all of them, or with
+ * `any` one of them.
  */
 const props = defineProps<{
   /** Interface descriptions by device: an interface is chosen, not typed. */
@@ -43,6 +44,12 @@ const interfaceOptions = computed(() =>
   Object.entries(props.interfaces).map(([device, name]) => ({ value: device, label: name }))
 )
 const choosingInterface = computed(() => field.value === 'interface')
+
+/** All or any, as the toggle offers them. */
+const match = computed({
+  get: () => (any.value ? 'any' : 'all'),
+  set: (value: 'all' | 'any') => (any.value = value === 'any'),
+})
 
 /** What a chip says of its value: an interface's description, else the value. */
 const shown = ({ field, value }: LiveFilter) =>
@@ -81,6 +88,7 @@ function pickField(name: string) {
       <FilterField
         :id="`${id}-field`"
         :label="$t('firewall.log_files.live.field')"
+        hide-label
       >
         <OptionSelect
           :id="`${id}-field`"
@@ -92,6 +100,7 @@ function pickField(name: string) {
       <FilterField
         :id="`${id}-operator`"
         :label="$t('firewall.log_files.live.operator')"
+        hide-label
       >
         <OptionSelect
           :id="`${id}-operator`"
@@ -104,6 +113,7 @@ function pickField(name: string) {
       <FilterField
         :id="`${id}-value`"
         :label="$t('firewall.log_files.live.value')"
+        hide-label
       >
         <OptionSelect
           v-if="choosingInterface"
@@ -116,40 +126,59 @@ function pickField(name: string) {
           :id="`${id}-value`"
           v-model="value"
           hide-details
+          :placeholder="$t('firewall.log_files.live.value')"
           @keydown.enter.prevent="add"
         />
       </FilterField>
       <v-btn
         :prepend-icon="mdiFilterPlus"
+        variant="flat"
+        height="40"
         :disabled="!value.trim()"
         :text="$t('firewall.log_files.live.add_filter')"
         @click="add"
       />
-      <template #end>
-        <v-switch
-          id="firewall-live-any"
-          v-model="any"
-          hide-details
-          :label="$t('firewall.log_files.live.any')"
-        />
-      </template>
     </FilterBar>
     <div
       v-if="filters.length > 0"
       class="d-flex flex-wrap align-center ga-2 mb-3"
-      role="list"
-      :aria-label="$t('firewall.log_files.live.active_filters')"
     >
-      <v-chip
-        v-for="filter in filters"
-        :key="filterText(filter)"
-        role="listitem"
-        closable
-        :close-label="$t('firewall.log_files.live.remove_filter', { filter: chipText(filter) })"
-        @click:close="remove(filter)"
+      <span :id="`${id}-match`">{{ $t('firewall.log_files.live.match') }}</span>
+      <v-btn-toggle
+        v-model="match"
+        mandatory
+        divided
+        variant="outlined"
+        density="compact"
+        :aria-labelledby="`${id}-match`"
       >
-        {{ chipText(filter) }}
-      </v-chip>
+        <v-btn
+          v-for="mode in ['all', 'any'] as const"
+          :key="mode"
+          :value="mode"
+          :aria-pressed="match === mode"
+          :text="$t(`firewall.log_files.live.match_${mode}`)"
+          size="x-small"
+        />
+      </v-btn-toggle>
+      <span>{{ $t('firewall.log_files.live.match_of') }}</span>
+      <div
+        class="d-flex flex-wrap align-center ga-2"
+        role="list"
+        :aria-label="$t('firewall.log_files.live.active_filters')"
+      >
+        <v-chip
+          v-for="filter in filters"
+          :key="filterText(filter)"
+          role="listitem"
+          closable
+          color="info"
+          :close-label="$t('firewall.log_files.live.remove_filter', { filter: chipText(filter) })"
+          @click:close="remove(filter)"
+        >
+          {{ chipText(filter) }}
+        </v-chip>
+      </div>
     </div>
   </section>
 </template>

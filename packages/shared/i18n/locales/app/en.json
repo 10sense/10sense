@@ -938,7 +938,6 @@
       "live": {
         "active_filters": "Active filters",
         "add_filter": "Add filter",
-        "any": "Show entries that match any filter (or)",
         "auto_refresh": "Auto-refresh",
         "caption": "Filter log entries, newest first",
         "columns": {
@@ -984,11 +983,15 @@
           "srcport": "Source port",
           "tcpflags": "TCP flags"
         },
-        "filter_chip": "{field} {operator} “{value}”",
+        "filter_chip": "{field} {operator} {value}",
         "filters": "Filters",
         "history": "Entries kept",
         "history_size": "Keep {size}",
         "lookup": "Look up hostnames",
+        "match": "Match",
+        "match_all": "all",
+        "match_any": "any",
+        "match_of": "of:",
         "operator": "Comparison",
         "operators": {
           "!=": "is not",

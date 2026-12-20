@@ -85,7 +85,7 @@ describe('LiveView', () => {
   it('filters by the URL’s filters, and by the builder’s, which it adds there', async () => {
     const { wrapper, router } = await mountView('/firewall/log-files/live?filter=action%3Dpass')
     expect(labels(wrapper)).toEqual(['Allow LAN', expect.stringMatching(/let out/)])
-    expect(wrapper.get('[role="listitem"]').text()).toBe('Action is “pass”')
+    expect(wrapper.get('[role="listitem"]').text()).toBe('Action is pass')
 
     await wrapper.get('#firewall-live-filter-value').setValue('LAN')
     await wrapper
@@ -96,12 +96,15 @@ describe('LiveView', () => {
     expect(router.currentRoute.value.query.filter).toEqual(['action=pass', 'action~LAN'])
     expect(labels(wrapper)).toEqual([])
 
-    await wrapper.get('#firewall-live-any').setValue(true)
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'any')!
+      .trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query.any).toBe('1')
     expect(labels(wrapper)).toHaveLength(2)
 
-    await wrapper.get('[aria-label="Remove filter Action is “pass”"]').trigger('click')
+    await wrapper.get('[aria-label="Remove filter Action is pass"]').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query.filter).toEqual(['action~LAN'])
   })
