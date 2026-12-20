@@ -13,26 +13,30 @@ defineSlots<{ default?(): unknown; tools?(): unknown }>()
 </script>
 
 <template>
-  <v-toolbar
-    class="mb-2"
-    color="transparent"
-    density="compact"
-    height="auto"
-    flat
-  >
-    <div class="d-flex flex-wrap align-center ga-2 w-100">
-      <slot />
-      <div
-        class="ms-auto"
-        aria-hidden="true"
-      />
-      <slot name="tools" />
-      <TableTools
-        :table="table"
-        :refreshable="refreshable"
-        :loading="loading"
-        @refresh="emit('refresh')"
-      />
-    </div>
-  </v-toolbar>
+  <!-- The toolbar's content hides its overflow, which would clip the fields'
+       shadows: the row has room around them, and the toolbar reaches out by
+       as much (mx-n1), so the fields still line up with the table. -->
+  <div class="mx-n1 mb-1">
+    <v-toolbar
+      color="transparent"
+      density="compact"
+      height="auto"
+      flat
+    >
+      <div class="d-flex flex-wrap align-center ga-2 w-100 pa-1">
+        <slot />
+        <div
+          class="ms-auto"
+          aria-hidden="true"
+        />
+        <slot name="tools" />
+        <TableTools
+          :table="table"
+          :refreshable="refreshable"
+          :loading="loading"
+          @refresh="emit('refresh')"
+        />
+      </div>
+    </v-toolbar>
+  </div>
 </template>
