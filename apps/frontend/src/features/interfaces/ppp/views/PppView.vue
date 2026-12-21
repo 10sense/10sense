@@ -4,7 +4,6 @@ import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { createPath, editPath, interfacesPaths } from '../../paths'
@@ -33,13 +32,7 @@ onMounted(() => void list.load())
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.ppp.empty') }}</template>
-      <template #toolbar>
-        <TableToolbar
-          refreshable
-          :loading="list.loading"
-          @refresh="list.load()"
-        />
-      </template>
+
       <ListTable
         :caption="$t('interfaces.ppp.caption')"
         :rows="list.rows"
