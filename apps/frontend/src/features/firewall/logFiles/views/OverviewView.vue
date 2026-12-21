@@ -3,11 +3,13 @@ import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
-import DonutChart from '@/features/app/components/charts/DonutChart.vue'
+import ChartView from '@/features/app/components/charts/ChartView.vue'
+import { pie } from '@/features/app/components/charts/presets/pie'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { formatNumber } from '@/lib/format'
+import { logCountsSource } from '../adapters/logCounts'
 import { logGroupings, useLogOverviewStore, type LogGrouping } from '../stores/overview'
 
 /**
@@ -30,6 +32,7 @@ const group = computed<LogGrouping>({
 watch(group, (value) => void counts.load(value), { immediate: true })
 
 const title = computed(() => t(`firewall.log_files.overview.groups.${group.value}`))
+const option = computed(() => pie(logCountsSource(counts.data ?? [], title.value)))
 </script>
 
 <template>
@@ -70,9 +73,10 @@ const title = computed(() => t(`firewall.log_files.overview.groups.${group.value
             cols="12"
             md="6"
           >
-            <DonutChart
+            <ChartView
               :label="$t('firewall.log_files.overview.chart', { group: title })"
-              :slices="counts.data ?? []"
+              :config="option"
+              :height="300"
             />
           </v-col>
           <v-col

@@ -2,8 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
-import BarChart from '../components/BarChart.vue'
-import TimeChart from '../components/TimeChart.vue'
+import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { ranking, rankingHeight } from '@/features/app/components/charts/presets/ranking'
+import { timeChart } from '@/features/app/components/charts/presets/timeChart'
+import { isEmptyCategories } from '@/features/app/components/charts/categorySource'
+import { isEmptySource } from '@/features/app/components/charts/timeSource'
+import { insightTopSource } from '../adapters/insightTop'
+import { insightTotalsSource } from '../adapters/insightTotals'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import InterfaceSelect from '../components/InterfaceSelect.vue'
 import { formatBitrate, formatBytes, formatMeasure } from '@/lib/format'
@@ -21,6 +26,7 @@ import {
   useInsightTotalsStore,
   type InsightRange,
   type InsightSeries,
+  type InsightTop,
 } from '../stores/insightTotals'
 
 const insight = useInsightStore()
@@ -94,19 +100,41 @@ const stats = computed(() => {
   ]
 })
 
-const chartSeries = (all: InsightSeries[] = []) => {
+/** The interface chosen, or all of them in the app's order. */
+const shownSeries = (all: InsightSeries[] = []) => {
   const rank = ({ device: id }: InsightSeries) => interfaces.devices.value.indexOf(id)
   return all
     .filter(({ device: id }) => !device.value || id === device.value)
     .sort((a, b) => rank(a) - rank(b))
-    .map(({ device: id, values }) => {
-      const name = interfaces.nameOf(id)
-      return { name, values, slot: interfaces.colors.value.get(name) ?? 1 }
-    })
 }
+const directionChart = (direction: 'in' | 'out') => {
+  const data = store.series.data
+  const source = insightTotalsSource(data?.times ?? [], shownSeries(data?.[direction]), {
+    nameOf: interfaces.nameOf,
+    slotOf: (name) => interfaces.colors.value.get(name) ?? 1,
+  })
+  return {
+    option: timeChart(source, { stacked: stacked.value, format: formatBitrate }),
+    empty: isEmptySource(source),
+  }
+}
+const chartIn = computed(() => directionChart('in'))
+const chartOut = computed(() => directionChart('out'))
 
-const bars = (items: { label: string; value: number }[] = []) =>
-  items.map(({ label, value }) => ({ label: label || t('reporting.common.other'), value }))
+const topChart = (name: string, items: InsightTop['ports'] = []) => {
+  const source = insightTopSource(items, { name, other: t('reporting.common.other') })
+  return {
+    option: ranking(source),
+    height: rankingHeight(source),
+    empty: isEmptyCategories(source),
+  }
+}
+const portsChart = computed(() =>
+  topChart(t('reporting.insight.totals.charts.ports'), store.top.data?.ports)
+)
+const sourcesChart = computed(() =>
+  topChart(t('reporting.insight.totals.charts.sources'), store.top.data?.sources)
+)
 </script>
 
 <template>
@@ -161,22 +189,18 @@ const bars = (items: { label: string; value: number }[] = []) =>
       />
       <ChartGrid>
         <v-col>
-          <TimeChart
+          <ChartFrame
             :title="$t('reporting.insight.totals.charts.in')"
-            :times="store.series.data?.times ?? []"
-            :series="chartSeries(store.series.data?.in)"
-            :format="formatBitrate"
-            :stacked="stacked"
+            :config="chartIn.option"
+            :empty="chartIn.empty"
             :loading="store.series.loading"
           />
         </v-col>
         <v-col>
-          <TimeChart
+          <ChartFrame
             :title="$t('reporting.insight.totals.charts.out')"
-            :times="store.series.data?.times ?? []"
-            :series="chartSeries(store.series.data?.out)"
-            :format="formatBitrate"
-            :stacked="stacked"
+            :config="chartOut.option"
+            :empty="chartOut.empty"
             :loading="store.series.loading"
           />
         </v-col>
@@ -188,18 +212,20 @@ const bars = (items: { label: string; value: number }[] = []) =>
       />
       <ChartGrid>
         <v-col>
-          <BarChart
+          <ChartFrame
             :title="$t('reporting.insight.totals.charts.ports')"
-            :bars="bars(store.top.data?.ports)"
-            :format="formatBytes"
+            :config="portsChart.option"
+            :height="portsChart.height"
+            :empty="portsChart.empty"
             :loading="store.top.loading"
           />
         </v-col>
         <v-col>
-          <BarChart
+          <ChartFrame
             :title="$t('reporting.insight.totals.charts.sources')"
-            :bars="bars(store.top.data?.sources)"
-            :format="formatBytes"
+            :config="sourcesChart.option"
+            :height="sourcesChart.height"
+            :empty="sourcesChart.empty"
             :loading="store.top.loading"
           />
         </v-col>

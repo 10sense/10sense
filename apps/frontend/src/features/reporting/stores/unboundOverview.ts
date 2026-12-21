@@ -171,7 +171,21 @@ export const useUnboundOverviewStore = defineStore('reporting/unbound/overview',
   }
   /** The charts and totals the overview shows; nothing while the firewall keeps none. */
   const loadOverview = () => Promise.all([loadQueries(), loadClients(), loadTotals()])
-  const isOverviewLoading = computed(() => queries.loading || clients.loading || totals.loading)
+
+  /** Reading the charts again while they are live: nothing shows it as loading. */
+  const isRefreshing = ref(false)
+  async function refreshCharts() {
+    if (queries.loading || clients.loading) return
+    isRefreshing.value = true
+    try {
+      await Promise.all([loadQueries(), loadClients()])
+    } finally {
+      isRefreshing.value = false
+    }
+  }
+  const isOverviewLoading = computed(
+    () => ((queries.loading || clients.loading) && !isRefreshing.value) || totals.loading
+  )
 
   return {
     enabled,
@@ -186,6 +200,8 @@ export const useUnboundOverviewStore = defineStore('reporting/unbound/overview',
     loadClients,
     loadTotals,
     loadOverview,
+    isRefreshing,
+    refreshCharts,
     isOverviewLoading,
   }
 })

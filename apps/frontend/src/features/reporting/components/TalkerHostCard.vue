@@ -7,6 +7,7 @@ import FactList from '@/features/app/components/facts/FactList.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useInterfaceColors } from '@/features/app/components/interfaces/interfaceColors'
 import type { Talker } from '../stores/traffic'
+import { talkerSource } from '../adapters/talkerSamples'
 import TrafficTile from './TrafficTile.vue'
 import { mdiArrowDown, mdiArrowUp } from '@mdi/js'
 
@@ -17,11 +18,14 @@ const props = defineProps<{
   samples: { time: number; in: number; out: number }[]
 }>()
 
-const pointsIn = computed(() => props.samples.map((one) => ({ time: one.time, value: one.in })))
-const pointsOut = computed(() => props.samples.map((one) => ({ time: one.time, value: one.out })))
 /** The lines have the interface's colour, as on the traffic graphs. */
 const colors = useInterfaceColors()
-const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1)
+const line = computed(() => ({
+  name: props.host.interfaceName,
+  colorSlot: colors.value.get(props.host.interfaceName) ?? 1,
+}))
+const sourceIn = computed(() => talkerSource(props.samples, 'in', line.value))
+const sourceOut = computed(() => talkerSource(props.samples, 'out', line.value))
 </script>
 
 <template>
@@ -61,8 +65,7 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
           :rate="host.in"
           :max="host.maxIn"
           :total="host.totalIn"
-          :points="pointsIn"
-          :color-slot="colorSlot"
+          :source="sourceIn"
         />
       </v-col>
       <v-col cols="1">
@@ -72,8 +75,7 @@ const colorSlot = computed(() => colors.value.get(props.host.interfaceName) ?? 1
           :rate="host.out"
           :max="host.maxOut"
           :total="host.totalOut"
-          :points="pointsOut"
-          :color-slot="colorSlot"
+          :source="sourceOut"
         />
       </v-col>
     </v-row>

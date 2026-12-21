@@ -240,6 +240,24 @@ describe('Unbound statistics', () => {
     })
   })
 
+  it('reads the charts again while they are live, without the overview loading', async () => {
+    const store = useUnboundOverviewStore()
+    store.enabled.data = true
+    let answer!: (value: unknown) => void
+    const answered = new Promise((resolve) => (answer = resolve))
+    get.mockReturnValue(answered as ReturnType<typeof getJson>)
+    const refreshed = store.refreshCharts()
+    expect(store.queries.loading).toBe(true)
+    expect(store.isRefreshing).toBe(true)
+    expect(store.isOverviewLoading).toBe(false)
+    // A refresh while one runs is dropped.
+    await store.refreshCharts()
+    expect(get).toHaveBeenCalledTimes(2)
+    answer({})
+    await refreshed
+    expect(store.isRefreshing).toBe(false)
+  })
+
   it('offers what a policy does not do yet', async () => {
     const store = useUnboundQueriesStore()
     const row = { time: 1, client: 'c', type: 'A', domain: 'a.example.', status: 0 }

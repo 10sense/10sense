@@ -1,0 +1,70 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { defineComponent, h } from 'vue'
+import type { ChartConfig } from '../chartjs'
+import ChartFrame from '../ChartFrame.vue'
+
+// jsdom has no canvas: `Chart` is a stub that keeps its props.
+vi.mock('../chartjs', () => ({}))
+vi.mock('vue-chartjs', () => ({
+  Chart: defineComponent({
+    name: 'VueChart',
+    props: ['type', 'data', 'options', 'updateMode', 'datasetIdKey'],
+    setup: () => () => h('canvas'),
+  }),
+}))
+enableAutoUnmount(afterEach)
+
+const config: ChartConfig = {
+  type: 'line',
+  data: { datasets: [{ label: 'LAN', colorSlot: 1, data: [1, 2] }] },
+  options: { plugins: { legend: { display: false } } },
+}
+
+const mountFrame = (props: Partial<InstanceType<typeof ChartFrame>['$props']> = {}) =>
+  mount(ChartFrame, { props: { title: 'Traffic in', config, ...props } })
+const chart = (wrapper: ReturnType<typeof mountFrame>) =>
+  wrapper.findComponent({ name: 'VueChart' })
+
+describe('ChartFrame', () => {
+  it('draws the configuration with the datasets in their colour slots', () => {
+    const wrapper = mountFrame()
+    expect(wrapper.get('h2').text()).toBe('Traffic in')
+    const props = chart(wrapper).props()
+    expect(props.type).toBe('line')
+    expect(props.options).toBe(config.options)
+    expect(props.datasetIdKey).toBe('id')
+    expect(props.data.datasets[0]).toMatchObject({
+      id: '0',
+      borderColor: expect.stringMatching(/^#/),
+    })
+    expect(chart(wrapper).attributes()).toMatchObject({ role: 'img', 'aria-label': 'Traffic in' })
+  })
+
+  it('passes the update mode of a live chart', () => {
+    const wrapper = mountFrame({ config: { ...config, updateMode: 'quiet' } })
+    expect(chart(wrapper).props('updateMode')).toBe('quiet')
+  })
+
+  it('shows a placeholder until there is data, then fades the chart while it loads', async () => {
+    const wrapper = mountFrame({ loading: true, empty: true })
+    expect(chart(wrapper).exists()).toBe(false)
+    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
+    expect(wrapper.get('section').attributes('aria-busy')).toBe('true')
+
+    await wrapper.setProps({ empty: false })
+    expect(chart(wrapper).exists()).toBe(true)
+    expect(wrapper.find('.opacity-50').exists()).toBe(true)
+  })
+
+  it('says there is no data', () => {
+    const wrapper = mountFrame({ empty: true })
+    expect(chart(wrapper).exists()).toBe(false)
+    expect(wrapper.text()).toContain('No data.')
+  })
+
+  it('has a placeholder for a title that is not there yet, and needs no chart for it', () => {
+    const wrapper = mountFrame({ title: '', config: undefined, loading: true, empty: true })
+    expect(wrapper.get('h2').find('.v-skeleton-loader').exists()).toBe(true)
+  })
+})

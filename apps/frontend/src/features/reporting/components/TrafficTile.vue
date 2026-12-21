@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import LiveSparkline from './LiveSparkline.vue'
-import type { LiveSeries } from './chart'
+import { computed } from 'vue'
+import ChartView from '@/features/app/components/charts/ChartView.vue'
+import type { LiveSource } from '@/features/app/components/charts/liveSource'
+import { sparkline } from '@/features/app/components/charts/presets/sparkline'
 import { formatBitrate, formatBytes } from '@/lib/format'
 
 /** The traffic in one direction: the rate now, its course, and what it adds up to. */
-defineProps<{
+const props = defineProps<{
   label: string
   /** An `@mdi/js` path. */
   icon: string
@@ -13,13 +15,13 @@ defineProps<{
   max: number
   /** Bytes. */
   total: number
-  points: LiveSeries['points']
-  /** Of the line (see `dataColor`). */
-  colorSlot: number
+  /** Its course: the rates so far (see `talkerSource`). */
+  source: LiveSource
 }>()
 
 /** Longer than measuring takes, so that the line always reaches the right edge. */
 const DELAY = 5000
+const config = computed(() => sparkline(props.source, { seconds: 60, delay: DELAY }))
 </script>
 
 <template>
@@ -36,12 +38,10 @@ const DELAY = 5000
         {{ formatBitrate(rate) }}
       </p>
     </div>
-    <LiveSparkline
-      :points="points"
-      :color-slot="colorSlot"
-      :format="formatBitrate"
-      :seconds="60"
-      :delay="DELAY"
+    <ChartView
+      :label="label"
+      :config="config"
+      height="2.75rem"
     />
     <dl class="text-body-small px-3 pt-2 pb-3 mb-0">
       <div class="d-flex flex-wrap justify-space-between gc-2">
