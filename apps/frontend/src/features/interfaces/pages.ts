@@ -74,6 +74,7 @@ export const tabbedPages = {
     tabs: [
       { labelKey: 'interfaces.hostwatch.tabs.hosts', to: interfacesPaths.hostwatchHosts },
       { labelKey: 'interfaces.hostwatch.tabs.settings', to: interfacesPaths.hostwatchSettings },
+      { labelKey: 'interfaces.hostwatch.tabs.logs', to: interfacesPaths.hostwatchLogs },
     ],
   },
   neighbors: {

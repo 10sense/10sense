@@ -3145,6 +3145,9 @@
         },
         "looking_up": "Looking up the host name"
       },
+      "logs": {
+        "document_title": "Hostwatch log"
+      },
       "settings": {
         "document_title": "Hostwatch settings",
         "errors": {
@@ -3190,6 +3193,7 @@
       },
       "tabs": {
         "hosts": "Discovered hosts",
+        "logs": "Logs",
         "settings": "Settings"
       },
       "title": "Hostwatch",
