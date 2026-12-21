@@ -42,6 +42,8 @@ export const VipStatusSchema = z.looseObject({
       subnet: text,
       status: text,
       status_txt: text,
+      /** carp, or ipalias for an alias on a CARP VHID. */
+      mode: text,
     })
   ),
   /** `interface show carp`: the sysctls and maintenance mode. */

@@ -80,3 +80,16 @@ export function optionValues(options: ResolvedOptions, stored: Record<string, un
     Object.entries(options).map(([key, option]) => [key, optionValue(option, stored[key])])
   )
 }
+
+/**
+ * `optionValue` in a widget: its choices are fixed, or come from the data the
+ * widget shows (the gateways it lists).
+ */
+export function readOption(option: WidgetOption, stored: unknown, choices?: Option[]) {
+  if (option.type !== 'select' && option.type !== 'select_multiple') {
+    return optionValue({ ...option, value: option.default }, stored)
+  }
+  const known = choices ?? (Array.isArray(option.choices) ? option.choices : [])
+  const value = typeof option.default === 'function' ? option.default(known) : option.default
+  return optionValue({ ...option, choices: known, value } as ResolvedOption, stored)
+}

@@ -330,6 +330,29 @@
       "none": "Every widget is placed already.",
       "title": "Add widget"
     },
+    "carp": {
+      "alias": "(IP alias)",
+      "carp": "(CARP)",
+      "empty": "No CARP addresses are configured.",
+      "title": "CARP Status",
+      "vhid": "{name} @ VHID {vhid}"
+    },
+    "certificates": {
+      "empty": "No certificates to display.",
+      "expired": "Expired",
+      "expired_on": "Expired on {date}",
+      "expires_in": "Expires in {count, plural, one {# day} other {# days}}, {date}",
+      "options": {
+        "hidden": "Hidden certificates"
+      },
+      "title": "Certificates",
+      "valid": "Valid"
+    },
+    "dnsmasq_leases": {
+      "disabled": "Dnsmasq is currently disabled.",
+      "title": "Dnsmasq DHCP",
+      "usage": "{percent}% ({used} / {max} leases)"
+    },
     "edit": {
       "hint": "Drag and resize the widgets. The layout is saved to your OPNsense user."
     },
@@ -367,8 +390,52 @@
       "status_unknown": "unknown",
       "title": "Interfaces"
     },
+    "ipsec": {
+      "disabled": "IPsec is currently disabled."
+    },
+    "ipsec_leases": {
+      "empty": "There are currently no leases.",
+      "summary": "Users: {total} · Online: {online} · Offline: {offline}",
+      "title": "IPsec Leases"
+    },
+    "ipsec_tunnels": {
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "empty": "Phase 1 not configured",
+      "installed": "Installed",
+      "no_phase2": "No phase 2 installed",
+      "summary": "Tunnels: {total} · Online: {online} · Offline: {offline}",
+      "title": "IPsec Tunnels"
+    },
+    "kea_leases": {
+      "disabled": "Kea is currently disabled.",
+      "summary": "Active: {active} · Inactive: {inactive} · Total: {total}",
+      "title": "Kea DHCP"
+    },
     "last_updated": "Last updated {time, time, medium}",
+    "leases": {
+      "empty": "No leases found.",
+      "no_hostname": "N/A",
+      "options": {
+        "count": "Leases to show"
+      }
+    },
     "loading": "Loading",
+    "monit": {
+      "disabled": "Monit is not running.",
+      "empty": "Monit checks no services.",
+      "title": "Monit Status"
+    },
+    "openvpn_clients": {
+      "empty": "No clients connected",
+      "kill": "Kill",
+      "server": "Server {name} · Clients: {count}",
+      "title": "OpenVPN Client Connections"
+    },
+    "openvpn_servers": {
+      "empty": "Not connected to any server",
+      "title": "OpenVPN Server Connections"
+    },
     "options": {
       "failed": "Could not load the choices from the firewall.",
       "title": "{title} options"
@@ -381,6 +448,9 @@
       "title": "Restore the default layout?"
     },
     "saved": "Dashboard saved.",
+    "services": {
+      "title": "Services"
+    },
     "system_information": {
       "fields": {
         "current_time": {
@@ -407,7 +477,14 @@
       },
       "title": "System Information"
     },
-    "title": "Dashboard"
+    "title": "Dashboard",
+    "traffic": "↓ {received} | ↑ {sent}",
+    "wireguard": {
+      "disabled": "WireGuard is currently disabled.",
+      "empty": "No tunnels connected",
+      "summary": "Online: {online} · Stale: {stale} · Offline: {offline}",
+      "title": "WireGuard"
+    }
   },
   "errors": {
     "apply": "Could not apply the changes.",

@@ -5,7 +5,16 @@ import {
 } from '@shared/zod/diagnostics/system.dto'
 import { InterfacesInfoSchema } from '@shared/zod/interfaces/overview.dto'
 import { GatewaySearchSchema } from '@shared/zod/routing/gateway.dto'
-import { getJson } from '@/lib/api'
+import {
+  KeaDhcpv4GetSchema,
+  KeaDhcpv6GetSchema,
+  Lease4SearchSchema,
+  Lease6SearchSchema,
+} from '@shared/zod/services/kea.dto'
+import { DnsmasqLeaseLimitSchema, LeaseSearchSchema } from '@shared/zod/services/dnsmasq.dto'
+import { AuthoritySearchSchema } from '@shared/zod/settings/certificates/authorities.dto'
+import { CertificateSearchSchema } from '@shared/zod/settings/certificates/certificates.dto'
+import { getJson, postSearch } from '@/lib/api'
 import { gatewaySeverity, type Severity } from '@/features/routing/gatewayStatus'
 
 export type { Severity }
@@ -85,4 +94,101 @@ export function systemLoader(fresh: () => boolean) {
     information = SystemInformationSchema.parse(info)
     return { information, time: SystemTimeSchema.parse(time) }
   }
+}
+
+/** A DHCP lease as the lease widgets show it. */
+export interface DhcpLease {
+  address: string
+  /** Empty when the client sent none ('*' to dnsmasq). */
+  hostname: string
+  mac: string
+  /** Unix time. */
+  expire: number
+}
+
+export interface DhcpLeases {
+  /** The server is off: nothing else is read. */
+  disabled: boolean
+  /** The newest, at most the number asked for (per address family for Kea). */
+  leases: DhcpLease[]
+  total: number
+}
+
+const newestFirst = (count: number) => ({ rowCount: count, sort: { expire: 'desc' as const } })
+const leaseOf = (row: { address: string; hostname: string; hwaddr: string; expire: number }) => ({
+  address: row.address,
+  hostname: row.hostname === '*' ? '' : row.hostname,
+  mac: row.hwaddr,
+  expire: row.expire,
+})
+
+/** KeaLeases.js: the newest leases of both families, and the counts of all of them. */
+export async function loadKeaLeases(
+  count: number
+): Promise<DhcpLeases & { active: number; inactive: number }> {
+  const [v4, v6] = await Promise.all([getJson('/kea/dhcpv4/get'), getJson('/kea/dhcpv6/get')])
+  const on =
+    KeaDhcpv4GetSchema.parse(v4).dhcpv4.general.enabled === '1' ||
+    KeaDhcpv6GetSchema.parse(v6).dhcpv6.general.enabled === '1'
+  if (!on) return { disabled: true, leases: [], total: 0, active: 0, inactive: 0 }
+  const [leases4, leases6] = await Promise.all([
+    postSearch('/kea/leases4/search', newestFirst(count)).then((a) => Lease4SearchSchema.parse(a)),
+    postSearch('/kea/leases6/search', newestFirst(count)).then((a) => Lease6SearchSchema.parse(a)),
+  ])
+  const sum = (key: 'active' | 'inactive' | 'total') =>
+    (leases4.stats?.[key] ?? 0) + (leases6.stats?.[key] ?? 0)
+  return {
+    disabled: false,
+    leases: [...leases4.rows, ...leases6.rows].map(leaseOf).sort((a, b) => b.expire - a.expire),
+    active: sum('active'),
+    inactive: sum('inactive'),
+    total: sum('total'),
+  }
+}
+
+/** Upstream's lease limit when `dhcp.lease_max` is left empty. */
+const DNSMASQ_LEASE_MAX = 1000
+
+/** DnsmasqLeases.js: the newest leases, and how many of `dhcp.lease_max` are taken. */
+export async function loadDnsmasqLeases(count: number): Promise<DhcpLeases & { max: number }> {
+  const { dnsmasq } = DnsmasqLeaseLimitSchema.parse(await getJson('/dnsmasq/settings/get'))
+  const max = Number(dnsmasq.dhcp.lease_max) || DNSMASQ_LEASE_MAX
+  if (dnsmasq.enable !== '1') return { disabled: true, leases: [], total: 0, max }
+  const answer = LeaseSearchSchema.parse(
+    await postSearch('/dnsmasq/leases/search', newestFirst(Math.max(1, count)))
+  )
+  return {
+    disabled: false,
+    leases: answer.rows.map(leaseOf),
+    total: answer.total ?? answer.rows.length,
+    max,
+  }
+}
+
+/** An authority or certificate, by when it expires. */
+export interface Expiring {
+  id: string
+  kind: 'ca' | 'cert'
+  name: string
+  commonName: string
+  /** Unix time; null when the firewall sent none. */
+  validTo: number | null
+}
+
+/** Certificates.js: the authorities and certificates of the trust store. */
+export async function loadCertificates(): Promise<Expiring[]> {
+  const [authorities, certificates] = await Promise.all([
+    postSearch('/trust/ca/search').then((a) => AuthoritySearchSchema.parse(a)),
+    postSearch('/trust/cert/search').then((a) => CertificateSearchSchema.parse(a)),
+  ])
+  const item =
+    (kind: Expiring['kind']) =>
+    (row: { uuid: string; descr: string; commonname: string; valid_to: string }): Expiring => ({
+      id: row.uuid,
+      kind,
+      name: row.descr,
+      commonName: row.commonname,
+      validTo: Number(row.valid_to) || null,
+    })
+  return [...authorities.rows.map(item('ca')), ...certificates.rows.map(item('cert'))]
 }

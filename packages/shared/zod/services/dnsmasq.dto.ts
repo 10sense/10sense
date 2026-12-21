@@ -125,6 +125,8 @@ export const LeaseSearchSchema = z.looseObject({
       is_reserved: z.array(z.string()).catch([]),
     })
   ),
+  /** Every lease, whatever `rowCount` returned. */
+  total: z.coerce.number().optional().catch(undefined),
 })
 export type LeaseRow = z.infer<typeof LeaseSearchSchema>['rows'][number]
 
@@ -134,4 +136,12 @@ const ListItem = z.looseObject({ value: z.string(), label: z.string() })
 export const TagListSchema = z.looseObject({
   tags: z.looseObject({ items: z.array(ListItem).catch([]) }),
   interfaces: z.looseObject({ items: z.array(ListItem).catch([]) }),
+})
+
+/** settings/get, for whether dnsmasq is on and how many leases it hands out. */
+export const DnsmasqLeaseLimitSchema = z.looseObject({
+  dnsmasq: z.looseObject({
+    enable: text,
+    dhcp: z.looseObject({ lease_max: text }).catch({ lease_max: '' }),
+  }),
 })

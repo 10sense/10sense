@@ -44,11 +44,12 @@ Grid.resizeToContentCB = (el) => {
   }
 }
 
-/** As upstream's createGridItem: a saved height caps a widget that sizes to its content. */
+/** As upstream's createGridItem: the height the firewall sent caps a widget that sizes to its content. */
 function item(instance: WidgetInstance): GridStackWidget {
   const type = widgetTypes[instance.type]
   const { x, y, w, h } = store.placement(instance)
-  const capped = typeof type?.sizeToContent === 'number' && h !== undefined
+  const persisted = store.persistedHeight(instance.id)
+  const capped = typeof type?.sizeToContent === 'number' && persisted !== undefined
   const widget: GridStackWidget = {
     id: instance.id,
     x,
@@ -56,7 +57,7 @@ function item(instance: WidgetInstance): GridStackWidget {
     w: w ?? type?.w ?? MIN_W,
     h,
     minW: type?.minW ?? MIN_W,
-    sizeToContent: capped ? h : type?.sizeToContent,
+    sizeToContent: capped ? persisted : type?.sizeToContent,
     component: 'tile',
     props: { id: instance.id },
   }

@@ -3,8 +3,11 @@ import type { RouteLocationRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import { interfacesPaths } from '@/features/interfaces/paths'
 import { routingPaths } from '@/features/routing/paths'
+import { servicesPaths } from '@/features/services/paths'
+import { settingsPaths } from '@/features/settings/paths'
+import { vpnPaths } from '@/features/vpn/paths'
 import type { WidgetOptions } from './options'
-import { gatewaysOptions } from './schemas'
+import { certificatesOptions, gatewaysOptions, leasesOptions } from './schemas'
 
 /**
  * A widget type 10sense draws, under upstream's type id
@@ -44,6 +47,75 @@ export const widgetTypes: Record<string, WidgetType> = {
     route: routingPaths.gateways,
     sizeToContent: 650,
     options: gatewaysOptions,
+  },
+  services: {
+    titleKey: 'dashboard.services.title',
+    component: widget(() => import('./ServicesWidget.vue')),
+    route: servicesPaths.status,
+    sizeToContent: 650,
+  },
+  carp: {
+    titleKey: 'dashboard.carp.title',
+    component: widget(() => import('./CarpWidget.vue')),
+    route: interfacesPaths.vipStatus,
+    sizeToContent: 650,
+  },
+  ipsecleases: {
+    titleKey: 'dashboard.ipsec_leases.title',
+    component: widget(() => import('./IpsecLeasesWidget.vue')),
+    route: vpnPaths.statusIpsecLeases,
+    sizeToContent: 650,
+  },
+  ipsectunnels: {
+    titleKey: 'dashboard.ipsec_tunnels.title',
+    component: widget(() => import('./IpsecTunnelsWidget.vue')),
+    route: vpnPaths.statusIpsec,
+    sizeToContent: 650,
+  },
+  // Upstream's id, capital W and all.
+  Wireguard: {
+    titleKey: 'dashboard.wireguard.title',
+    component: widget(() => import('./WireguardWidget.vue')),
+    route: vpnPaths.statusWireguard,
+    sizeToContent: 650,
+  },
+  openvpnclients: {
+    titleKey: 'dashboard.openvpn_clients.title',
+    component: widget(() => import('./OpenvpnClientsWidget.vue')),
+    route: vpnPaths.statusOpenvpn,
+    sizeToContent: 650,
+  },
+  openvpnservers: {
+    titleKey: 'dashboard.openvpn_servers.title',
+    component: widget(() => import('./OpenvpnServersWidget.vue')),
+    route: vpnPaths.statusOpenvpn,
+    sizeToContent: 650,
+  },
+  kealeases: {
+    titleKey: 'dashboard.kea_leases.title',
+    component: widget(() => import('./KeaLeasesWidget.vue')),
+    route: servicesPaths.keaDhcpv4Leases,
+    sizeToContent: 650,
+    options: leasesOptions,
+  },
+  dnsmasqleases: {
+    titleKey: 'dashboard.dnsmasq_leases.title',
+    component: widget(() => import('./DnsmasqLeasesWidget.vue')),
+    route: servicesPaths.dnsmasqLeases,
+    sizeToContent: 650,
+    options: leasesOptions,
+  },
+  certificates: {
+    titleKey: 'dashboard.certificates.title',
+    component: widget(() => import('./CertificatesWidget.vue')),
+    route: settingsPaths.certificates,
+    sizeToContent: 650,
+    options: certificatesOptions,
+  },
+  monit: {
+    titleKey: 'dashboard.monit.title',
+    component: widget(() => import('./MonitWidget.vue')),
+    route: servicesPaths.monitStatus,
   },
 }
 

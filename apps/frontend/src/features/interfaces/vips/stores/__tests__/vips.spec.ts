@@ -137,6 +137,8 @@ describe('Virtual IP stores', () => {
         id: '1@10.0.0.2',
         interfaceName: '',
         vhid: '1 (freq. 1/0)',
+        vhidNumber: '1',
+        mode: '',
         address: '10.0.0.2',
         status: 'MASTER',
         statusText: 'MASTER',

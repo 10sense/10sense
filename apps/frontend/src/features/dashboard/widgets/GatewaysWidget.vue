@@ -5,7 +5,7 @@ import WidgetFrame from '../components/WidgetFrame.vue'
 import { useWidgetPoll } from '../composables/useWidgetPoll'
 import type { WidgetProps } from './tile'
 import { loadGateways } from './data'
-import { optionValue } from './options'
+import { readOption } from './options'
 import { gatewayChoices, gatewaysOptions } from './schemas'
 
 const props = defineProps<WidgetProps>()
@@ -16,8 +16,9 @@ const { data, error } = useWidgetPoll(loadGateways)
 const shown = computed(() => {
   if (!data.value) return []
   const choices = gatewayChoices(data.value)
-  const option = { ...gatewaysOptions.gateways, choices, value: choices.map((c) => c.value) }
-  const chosen = new Set(optionValue(option, props.config.gateways) as string[])
+  const chosen = new Set(
+    readOption(gatewaysOptions.gateways, props.config.gateways, choices) as string[]
+  )
   return data.value.filter((gateway) => chosen.has(gateway.id))
 })
 </script>

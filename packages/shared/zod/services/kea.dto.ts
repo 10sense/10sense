@@ -122,8 +122,14 @@ const LeaseRow = z.looseObject({
 })
 export type Lease4Row = z.infer<typeof LeaseRow>
 
+/** LeasesController's count of all leases, whatever the page: active is state 0. */
+const LeaseStats = z
+  .looseObject({ active: count, inactive: count, total: count })
+  .optional()
+  .catch(undefined)
+
 /** leases4/search. */
-export const Lease4SearchSchema = z.looseObject({ rows: z.array(LeaseRow) })
+export const Lease4SearchSchema = z.looseObject({ rows: z.array(LeaseRow), stats: LeaseStats })
 
 /**
  * A DHCPv6 lease, as `kea list leases6` gives it: `type` is IA_NA for an
@@ -149,7 +155,14 @@ const Lease6Row = z.looseObject({
 export type Lease6Row = z.infer<typeof Lease6Row>
 
 /** leases6/search. */
-export const Lease6SearchSchema = z.looseObject({ rows: z.array(Lease6Row) })
+export const Lease6SearchSchema = z.looseObject({ rows: z.array(Lease6Row), stats: LeaseStats })
 
 /** del_lease: `{ status: 'ok' }`, or an error with a message. */
 export const LeaseDeleteSchema = z.looseObject({ status: z.string(), message: text.optional() })
+
+/** dhcpv4/get and dhcpv6/get, for whether the family is on. */
+export const KeaGeneralSchema = z.looseObject({
+  general: z.looseObject({ enabled: text }).catch({ enabled: '' }),
+})
+export const KeaDhcpv4GetSchema = z.looseObject({ dhcpv4: KeaGeneralSchema })
+export const KeaDhcpv6GetSchema = z.looseObject({ dhcpv6: KeaGeneralSchema })
