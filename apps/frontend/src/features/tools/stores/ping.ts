@@ -2,12 +2,12 @@ import { reactive } from 'vue'
 import { getJson, postJson } from '@/lib/api'
 import { rejection } from '@shared/zod/common.dto'
 import {
-  PingActionSchema,
   PingCreateSchema,
   PingJobsSchema,
   type PingJobWire,
 } from '@shared/zod/diagnostics/ping.dto'
-import { msg, text as serverText, type Message } from '@shared/i18n/message'
+import { msg, type Message } from '@shared/i18n/message'
+import { jobCommand, type JobCommand } from '@/lib/jobs'
 import { failure } from '@/lib/apiErrors'
 import { DiagnosticsPing } from '@shared/api/generated/rules/diagnostics'
 import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
@@ -166,19 +166,15 @@ export function pingSlice(): PingSlice {
     removeJob: (id: string) => act('remove', id),
   })
 
-  async function act(action: 'start' | 'stop' | 'remove', jobid: string) {
+  async function act(action: JobCommand, jobid: string) {
     // A second click on a busy job would race the first one.
     if (state.busyIds.includes(jobid)) return
     state.busyIds.push(jobid)
     state.error = null
     try {
-      const result = PingActionSchema.parse(
-        await postJson(`/diagnostics/ping/${action}/{jobid}`, {}, { jobid })
-      )
-      if (result.status !== 'ok') {
-        state.error = result.status_msg
-          ? [serverText(result.status_msg)]
-          : [msg(actionErrors[action].rejected)]
+      const reasons = await jobCommand('/diagnostics/ping', action, jobid)
+      if (reasons) {
+        state.error = reasons.length > 0 ? reasons : [msg(actionErrors[action].rejected)]
       }
     } catch (error) {
       state.error = failure(error, msg(actionErrors[action].failed))

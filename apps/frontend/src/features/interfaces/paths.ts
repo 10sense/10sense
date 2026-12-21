@@ -19,6 +19,7 @@ export const interfacesPaths = {
   gif: '/interfaces/tunnels/gif',
   gre: '/interfaces/tunnels/gre',
   vxlan: '/interfaces/tunnels/vxlan',
+  packetCapture: '/interfaces/packet-capture',
   netstat: '/interfaces/netstat',
   settings: '/interfaces/settings',
   settingsGeneral: '/interfaces/settings/general',

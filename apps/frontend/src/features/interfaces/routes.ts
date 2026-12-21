@@ -111,6 +111,11 @@ const neighbors = {
   detail: () => import('./neighbors/components/NeighborDetail.vue'),
 }
 
+const packetCapture = {
+  list: () => import('./packetCapture/views/PacketCaptureView.vue'),
+  detail: () => import('./packetCapture/components/CaptureDetail.vue'),
+}
+
 const netstat = () => import('./netstat/views/NetstatView.vue')
 
 const settings = {
@@ -250,6 +255,15 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       'interfaces.neighbors.document_title',
       neighbors.list,
       neighbors.detail,
+      child
+    ),
+  ]),
+  pageRoutes(interfacesPaths.packetCapture, 'packetCapture', interfacesPaths.packetCapture, [
+    ...listRoutes(
+      interfacesPaths.packetCapture,
+      'interfaces.packet_capture.document_title',
+      packetCapture.list,
+      packetCapture.detail,
       child
     ),
   ]),
