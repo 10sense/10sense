@@ -45,10 +45,22 @@ describe('netstat store', () => {
     expect(sections.interfaces.data?.[0]?.title).toBe('[LAN] (vtnet0) / 10.0.0.1')
   })
 
-  it('fails on an answer that is not netstat’s', async () => {
-    api.getJson.mockResolvedValue(null)
+  it.each([null, {}, { message: 'error' }, { statistics: 'text' }])(
+    'fails on an answer that is not netstat’s: %j',
+    async (answer) => {
+      api.getJson.mockResolvedValue(answer)
+      const { sections } = useNetstatStore()
+      await sections.bpf.load()
+      expect(sections.bpf.error).not.toBeNull()
+      expect(sections.bpf.data).toBeNull()
+    }
+  )
+
+  it('loads an empty section as an empty tree', async () => {
+    api.getJson.mockResolvedValue({ statistics: [] })
     const { sections } = useNetstatStore()
-    await sections.bpf.load()
-    expect(sections.bpf.error).not.toBeNull()
+    await sections.sockets.load()
+    expect(sections.sockets.error).toBeNull()
+    expect(sections.sockets.data).toEqual([])
   })
 })

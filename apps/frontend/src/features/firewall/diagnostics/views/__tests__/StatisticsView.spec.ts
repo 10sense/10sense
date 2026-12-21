@@ -40,8 +40,7 @@ async function mountView(section = 'info') {
 const titles = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
   wrapper
     .findAll('.v-treeview-item .v-list-item-title')
-    // A closed branch keeps its children, hidden; a search hides the rest by
-    // a class, its CSS not loaded here.
+    // A search hides what doesn't match by a class, its CSS not loaded here.
     .filter((title) => title.isVisible() && !title.element.closest('.v-treeview-item--filtered'))
     .map((title) => title.text())
 

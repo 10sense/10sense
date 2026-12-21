@@ -12,7 +12,7 @@ enableAutoUnmount(afterEach)
 
 const answers: Record<string, unknown> = {
   '/diagnostics/interface/get_interface_statistics': {
-    statistics: { '[LAN] (vtnet0) / 10.0.0.1': { mtu: 1500 } },
+    statistics: { '[LAN] (vtnet0) / 10.0.0.1': { mtu: 1500, flags: { up: true } } },
   },
   '/diagnostics/interface/get_netisr_statistics': {
     statistics: { netisr: { 'max-threads': 1 } },
@@ -39,7 +39,9 @@ describe('NetstatView', () => {
       global: { plugins: [createPinia()] },
     })
     await flushPromises()
-    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1', 'mtu: 1,500'])
+    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1', 'mtu: 1,500', 'flags'])
+    // A closed branch's children are not rendered at all, hidden or not.
+    expect(wrapper.text()).not.toContain('up: true')
     expect(wrapper.get('[role="tree"]').attributes('aria-label')).toBe('Interfaces')
 
     await wrapper.setProps({ section: 'netisr' })

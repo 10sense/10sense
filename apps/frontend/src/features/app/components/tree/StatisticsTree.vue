@@ -13,6 +13,9 @@ import type { StatisticsNode } from './statisticsTree'
  * slice loads when its tab is first shown; the top of the tree opens with
  * each load. The tabs of a page share one of these: another slice is another
  * tab, its search new.
+ *
+ * Closed branches are not rendered (`items-registration="props"`): netstat's
+ * sockets alone can be thousands of branches.
  */
 const props = defineProps<{
   slice: DataSlice<StatisticsNode[], []>
@@ -75,6 +78,7 @@ watch(
         :no-data-text="t('app.statistics_tree.no_match')"
         density="compact"
         indent-lines
+        items-registration="props"
       />
     </v-sheet>
   </TabPage>
