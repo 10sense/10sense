@@ -47,3 +47,8 @@ ignoredBuiltDependencies:
   - '@scarf/scarf'
   # preinstall only checks the Node version
   - prisma
+
+overrides:
+  # Optional peers of vite. All styles are prebuilt CSS, so no Sass compiler is needed.
+  sass: '-'
+  sass-embedded: '-'
