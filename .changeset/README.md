@@ -11,6 +11,9 @@ Add a changeset for each change that should ship:
 Below 1.0: `minor` for features and user-visible changes, `patch` for fixes.
 Do not use `major`.
 
-To release: run the **Version** workflow (bumps `os-10sense/package.json`,
-`CHANGELOG.md` and the Makefile, and commits to `main`), then the **Release**
-workflow with `release` checked. See `os-10sense/README.md`.
+To release: on each push to `main` with changesets pending, the **Version**
+workflow opens or updates the Version PR, "os-10sense <version>" (branch
+`changeset-release/main`). It bumps `os-10sense/package.json`, writes
+`CHANGELOG.md` and the Makefile, and removes the changesets. Merging it starts
+the **Release** workflow, which tags and publishes that version. See
+`os-10sense/README.md`.
