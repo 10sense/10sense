@@ -1,13 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { severityColor } from '@/features/app/components/table/status'
 import WidgetFrame from '../components/WidgetFrame.vue'
 import { useWidgetPoll } from '../composables/useWidgetPoll'
 import type { WidgetProps } from './tile'
 import { loadGateways } from './data'
+import { optionValue } from './options'
+import { gatewayChoices, gatewaysOptions } from './schemas'
+
+const props = defineProps<WidgetProps>()
 
 const { data, error } = useWidgetPoll(loadGateways)
 
-defineProps<WidgetProps>()
+/** The gateways chosen in the options; all when none of them is left. */
+const shown = computed(() => {
+  if (!data.value) return []
+  const choices = gatewayChoices(data.value)
+  const option = { ...gatewaysOptions.gateways, choices, value: choices.map((c) => c.value) }
+  const chosen = new Set(optionValue(option, props.config.gateways) as string[])
+  return data.value.filter((gateway) => chosen.has(gateway.id))
+})
 </script>
 
 <template>
@@ -36,7 +48,7 @@ defineProps<WidgetProps>()
       </thead>
       <tbody>
         <tr
-          v-for="gateway in data"
+          v-for="gateway in shown"
           :key="gateway.id"
         >
           <th scope="row">

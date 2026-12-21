@@ -109,6 +109,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
   }
 
   function stopEditing() {
+    configuring.value = null
     editing.value = false
     dirty.value = false
     saved = null
@@ -166,6 +167,9 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (!source || !modules.value.get(source.type)?.multiple) return
     add(source.type, structuredClone(toRaw(source.widget) ?? {}), source.w)
   }
+
+  /** The instance whose options are open, if any. */
+  const configuring = ref<string | null>(null)
 
   function setWidgetOptions(id: string, widget: Record<string, unknown>) {
     const instance = instances.value.find((item) => item.id === id)
@@ -249,6 +253,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     add,
     remove,
     duplicate,
+    configuring,
     setWidgetOptions,
     restoreDefaults,
     save,

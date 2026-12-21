@@ -320,6 +320,7 @@
       "add": "Add widget",
       "duplicate": "Duplicate {title}",
       "edit": "Edit dashboard",
+      "options": "Options of {title}",
       "pause": "Pause",
       "remove": "Remove {title}",
       "restore": "Restore defaults",
@@ -351,6 +352,9 @@
       },
       "empty": "No Gateways configured.",
       "not_available": "N/A",
+      "options": {
+        "gateways": "Gateways to show"
+      },
       "title": "Gateways"
     },
     "interfaces": {
@@ -365,6 +369,10 @@
     },
     "last_updated": "Last updated {time, time, medium}",
     "loading": "Loading",
+    "options": {
+      "failed": "Could not load the choices from the firewall.",
+      "title": "{title} options"
+    },
     "placeholder": {
       "text": "10sense cannot show this widget yet. Its upstream code:"
     },
@@ -386,6 +394,9 @@
         },
         "name": {
           "label": "Name"
+        },
+        "updates": {
+          "label": "Updates"
         },
         "uptime": {
           "label": "Uptime"
