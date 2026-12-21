@@ -13,8 +13,8 @@ const list = '/interfaces/point-to-point'
 const ports = {
   serial: [{ value: '/dev/cuaU0', label: '/dev/cuaU0 (Modem)' }],
   interface: [
-    { value: 'em0', label: 'em0 (00:00:5e:00:53:00)' },
-    { value: 'em1', label: 'em1 (00:00:5e:00:53:01)' },
+    { value: 'em0', label: 'em0' },
+    { value: 'em1', label: 'em1' },
   ],
 }
 const dsl = {
@@ -113,13 +113,17 @@ async function choose(name: string, label: string) {
     .click()
   await flushPromises()
 }
-/** Ticks a port of the link: a check box of the ports' fieldset. */
+/** Chooses a network port of the link, or unchooses it: an option of the ports' list. */
 async function tick(label: string) {
-  const box = all('#ppp-ports input[type=checkbox]').find((control) =>
-    text((control as HTMLInputElement).labels?.[0])?.startsWith(label)
-  ) as HTMLInputElement
-  box.click()
+  await choose('ports', label)
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
   await flushPromises()
+}
+/** The network ports offered: the options of the ports' list. */
+async function portChoices() {
+  input('ports')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+  await flushPromises()
+  return all('[role=option]').map(text)
 }
 
 describe('PppDetail', () => {
@@ -132,7 +136,7 @@ describe('PppDetail', () => {
       expect.arrayContaining(['Username*(required)', 'Password*(required)', 'Service name'])
     )
     expect(labels()).not.toContain('Phone number')
-    expect(all('#ppp-ports input[type=checkbox]').length).toBe(2)
+    expect(await portChoices()).toEqual(['em0', 'em1'])
     expect(getFile).not.toHaveBeenCalled()
   })
 
@@ -158,7 +162,9 @@ describe('PppDetail', () => {
     await openDrawer()
     await choose('type', 'PPP (modem)')
     expect(sections()).toEqual(['Service provider', 'Connection'])
-    expect(all('#ppp-ports input[type=checkbox]').length).toBe(1)
+    expect(await portChoices()).toEqual(['/dev/cuaU0 (Modem)'])
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
     await vi.waitFor(() => expect(getFile).toHaveBeenCalledTimes(1))
     await choose('country', 'Germany')
     await choose('provider_list', 'Telekom')
@@ -173,8 +179,7 @@ describe('PppDetail', () => {
       path === '/tensense/ppps/ports' ? ports : { ppp: modem }
     )
     await openDrawer('ppp3')
-    const box = $<HTMLInputElement>('#ppp-ports input[type=checkbox]')!
-    expect(box.checked).toBe(true)
+    expect(text(input('ports')!.closest('.v-field'))).toContain('/dev/cuaU0 (Modem)')
     $<HTMLInputElement>('#ppp-advanced')!.click()
     await flushPromises()
     expect(input('mtu-0')!.value).toBe('1500')

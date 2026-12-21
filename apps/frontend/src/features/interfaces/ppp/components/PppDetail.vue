@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { PPP_TYPES } from '@shared/zod/interfaces/ppp.dto'
 import type { Option } from '@shared/zod/common.dto'
 import CheckField from '@/features/app/components/form/CheckField.vue'
-import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
+import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
@@ -77,6 +77,16 @@ const portOptions = computed<Option[]>(() => {
     .filter((port) => !offered.some((option) => option.value === port))
     .map((port) => ({ value: port, label: port }))
   return [...offered, ...missing]
+})
+
+/** A modem's one serial device: the list of ports, chosen as a single select. */
+const modemPort = computed(() => {
+  const { modelValue, 'onUpdate:modelValue': update, ...binding } = form.multi('ports')
+  return {
+    ...binding,
+    modelValue: modelValue[0] ?? '',
+    'onUpdate:modelValue': (port: string) => update(port === '' ? [] : [port]),
+  }
 })
 
 // A modem is on a serial device, the others on network devices: the user's switch between them
@@ -205,10 +215,19 @@ function remove(id: string) {
         v-bind="form.select('type')"
         :options="types"
       />
-      <MultiSelectField
-        v-bind="form.multi('ports')"
+      <!-- A modem is on one serial device, not on network interfaces: no interface badges. -->
+      <SelectField
+        v-if="isModem"
+        v-bind="modemPort"
         :options="portOptions"
-        :help="isModem ? text.hint('ports') : text.help('ports')"
+        :help="text.hint('ports')"
+        required
+      />
+      <InterfacesField
+        v-else
+        v-bind="form.interfaces('ports')"
+        :options="portOptions"
+        :help="text.help('ports')"
         required
       />
       <TextField v-bind="form.text('descr')" />

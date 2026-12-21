@@ -60,14 +60,13 @@ class Ppps
     public function rows(): array
     {
         $assigned = $this->assignments();
-        $labels = $this->configuredInterfaces();
+        $names = $this->portNames();
         $rows = [];
         foreach ($this->nodes() as $node) {
             $id = (string)$node->if;
             $type = (string)$node->type;
-            /* as the legacy list: an assigned interface by its description, a device as it is */
             $ports = array_map(
-                fn(string $port) => $type !== 'ppp' && isset($labels[$port]) ? $labels[$port] : $port,
+                fn(string $port) => $type !== 'ppp' && isset($names[$port]) ? $names[$port] : $port,
                 $this->split((string)$node->ports)
             );
             $rows[] = [
@@ -165,9 +164,11 @@ class Ppps
     }
 
     /**
-     * What a link can be on, as the legacy form offers it: the serial devices
-     * for a modem (PPP), and the network devices, the assigned interfaces and
-     * the VLANs for the others. The value is what is stored.
+     * What a link can be on: the serial devices for a modem (PPP), and the
+     * network devices and VLANs for the others, each once, named as
+     * portNames() does. The value, the device, is what is stored. The legacy
+     * form offers each assigned device twice, also by its interface's key;
+     * links that have such a key keep it (validate() allows a link's ports).
      *
      * @return array{serial: list<array{value: string, label: string}>, interface: list<array{value: string, label: string}>}
      */
@@ -183,27 +184,25 @@ class Ppps
 
         $interface = [];
         $ifconfig = json_decode((string)(new Backend())->configdRun('interface list ifconfig'), true);
-        foreach (is_array($ifconfig) ? $ifconfig : [] as $device => $details) {
+        foreach (array_keys(is_array($ifconfig) ? $ifconfig : []) as $device) {
             $prefixes = preg_split('/\d+/', (string)$device);
             if (count(array_intersect($prefixes, self::VIRTUAL)) > 0) {
                 continue;
             }
-            $mac = is_array($details) ? (string)($details['macaddr'] ?? '') : '';
-            $interface[(string)$device] = $mac === '' ? (string)$device : "{$device} ({$mac})";
-        }
-        foreach ($this->configuredInterfaces() as $key => $descr) {
-            $interface[$key] = "{$key} ({$descr})";
+            $interface[(string)$device] = true;
         }
         $vlans = $this->config()->vlans;
         foreach (isset($vlans->vlan) ? $vlans->vlan : [] as $vlan) {
             $device = (string)$vlan->vlanif;
             if ($device !== '') {
-                $interface[$device] = $device;
+                $interface[$device] = true;
             }
         }
+        $names = $this->portNames();
         $options = [];
-        foreach ($interface as $value => $label) {
-            $options[] = ['value' => (string)$value, 'label' => $label];
+        foreach (array_keys($interface) as $device) {
+            $device = (string)$device;
+            $options[] = ['value' => $device, 'label' => $names[$device] ?? $device];
         }
         return $this->ports = ['serial' => $serial, 'interface' => $options];
     }
@@ -486,6 +485,25 @@ class Ppps
             }
         }
         return $assigned;
+    }
+
+    /**
+     * The names of network ports that have one: an enabled interface's
+     * description, as every page names it, for its device and for its key
+     * (which a port can be, see ports()).
+     *
+     * @return array<string, string>
+     */
+    private function portNames(): array
+    {
+        $names = $this->configuredInterfaces();
+        foreach ($this->interfaces() as $key => $interface) {
+            $device = (string)$interface->if;
+            if (isset($names[(string)$key]) && $device !== '') {
+                $names[$device] ??= $names[(string)$key];
+            }
+        }
+        return $names;
     }
 
     /** @return array<string, string> the enabled interfaces that are not virtual, by key, as get_configured_interface_with_descr() */

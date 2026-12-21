@@ -3515,7 +3515,7 @@
         },
         "ports": {
           "help": "Choose two or more for a multilink (MLPPP) connection.",
-          "hint": "A modem's serial device. Multilink is not supported for a modem.",
+          "hint": "The serial device the modem is on.",
           "label": "Link interfaces"
         },
         "protocomp": {

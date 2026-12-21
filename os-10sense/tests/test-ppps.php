@@ -38,13 +38,14 @@ $dsl = pppRow('pppoe0');
 check('a link by its device', ($dsl['type'] ?? null) === 'pppoe' && ($dsl['description'] ?? null) === 'DSL uplink', $dsl);
 check('its interface', ($dsl['assigned'] ?? null) === 'opt1', $dsl);
 $vpn = pppRow('pptp2');
-check('an assigned interface as a port by its description', ($vpn['links'] ?? null) === 'em0, WAN', $vpn);
+check('ports named by their interfaces, a device and a key alike', ($vpn['links'] ?? null) === 'LAN, WAN', $vpn);
 check('a link without an interface', array_key_exists('assigned', $vpn ?? []) && $vpn['assigned'] === null, $vpn);
 
 echo "point-to-point: ports\n";
 [, $ports] = ppps('ports');
 $values = array_column($ports['interface'] ?? [], 'value');
-check('network devices, interfaces and VLANs', in_array('em0', $values) && in_array('wan', $values) && in_array('vlan0.7', $values), $values);
+check('network devices and VLANs, each once', $values === ['em0', 'em1', 'vlan0.7'], $values);
+check('a device named by its interface', array_column($ports['interface'] ?? [], 'label') === ['LAN', 'WAN', 'vlan0.7'], $ports);
 check('no virtual devices', !in_array('lo0', $values) && !in_array('pppoe0', $values), $values);
 check('no serial devices in the container', ($ports['serial'] ?? null) === [], $ports);
 
