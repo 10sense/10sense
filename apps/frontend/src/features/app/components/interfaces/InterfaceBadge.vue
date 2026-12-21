@@ -13,7 +13,7 @@ const colors = useInterfaceColors()
 // Its theme colour's background class, which sets the text's colour on it too.
 const bgClass = computed(() => {
   const slot = colors.value.get(props.name)
-  return slot ? `bg-${dataColor(slot).name}` : 'bg-surface-variant'
+  return slot ? `bg-${dataColor(slot).name}` : 'bg-surface-light'
 })
 </script>
 

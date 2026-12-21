@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
+import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -7,6 +9,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { createPath, editPath, interfacesPaths } from '../../paths'
+import { useInterfacesStore } from '@/store/interfacesStore'
 import { usePppListStore, type Ppp } from '../stores/ppps'
 
 /**
@@ -22,6 +25,10 @@ const rowPath = (row: Ppp) =>
     row.id
   )
 const text = useFieldText('interfaces.ppp')
+/** The interface on a link, by its name (WAN, not wan) and in its colour on every page. */
+const interfaces = useInterfacesStore()
+useNetworkInterfaceColors([])
+const interfaceName = (key: string) => interfaces.byId.get(key)?.name ?? key
 onMounted(() => void list.load())
 </script>
 
@@ -45,16 +52,21 @@ onMounted(() => void list.load())
           <th scope="col">{{ $t('interfaces.ppp.columns.type') }}</th>
           <th scope="col">{{ $t('interfaces.ppp.columns.links') }}</th>
           <th scope="col">{{ $t('interfaces.ppp.columns.description') }}</th>
-          <th scope="col">{{ $t('interfaces.ppp.columns.assigned') }}</th>
         </template>
         <template #row="{ row, to }">
           <th scope="row">
             <RowLink :to="to">{{ row.id }}</RowLink>
+
+            <InterfaceBadge
+              class="ms-2"
+              :name="row.assigned ? interfaceName(row.assigned) : $t('app.interfaces.unassigned')"
+            />
           </th>
-          <td>{{ text.option('type', row.type) }}</td>
+          <td>
+            {{ text.option('type', row.type) }}
+          </td>
           <td class="text-break">{{ row.links }}</td>
           <td class="text-break">{{ row.description }}</td>
-          <td>{{ row.assigned ?? '' }}</td>
         </template>
       </ListTable>
       <template #add>

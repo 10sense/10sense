@@ -60,7 +60,8 @@
     "interfaces": {
       "load_failed": "Could not load the interfaces.",
       "no_matches": "No matches.",
-      "remove": "Remove {name}"
+      "remove": "Remove {name}",
+      "unassigned": "Unassigned"
     },
     "ip_field": {
       "any_ipv4": "Any IPv4",
