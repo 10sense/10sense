@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { VCombobox } from 'vuetify/components'
+import { VCombobox } from 'vuetify/components/VCombobox'
 import SuggestField from '../SuggestField.vue'
 
 enableAutoUnmount(afterEach)

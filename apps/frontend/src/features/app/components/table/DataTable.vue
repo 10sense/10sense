@@ -2,7 +2,7 @@
 import { computed, mergeProps, ref, watch } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useDefaults } from 'vuetify'
-import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/components'
+import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/components/VDataTable'
 import type { TableOptions } from '@/lib/api'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'

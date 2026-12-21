@@ -11,6 +11,8 @@
     "type-check": "vue-tsc --build",
     "test": "vitest --run",
     "test:watch": "vitest",
+    "test:changed": "vitest --run --changed",
+    "test:branch": "vitest --run --changed $(git merge-base HEAD origin/main)",
     "lint": "eslint ."
   },
   "dependencies": {

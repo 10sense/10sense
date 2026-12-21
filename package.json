@@ -17,6 +17,8 @@
     "lint": "turbo run lint",
     "type-check": "turbo run type-check",
     "test": "turbo run test",
+    "test:changed": "pnpm -C apps/frontend run test:changed",
+    "test:branch": "pnpm -C apps/frontend run test:branch",
     "format": "prettier --write apps packages",
     "format:check": "prettier --check apps packages",
     "swagger": "node openapi/swagger.js",
