@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { usePppStore } from '../stores/ppp'
+import { usePppListStore } from '../stores/ppps'
 
 interface PppRecordForm {
   readonly saved: { password_set?: boolean } | null | undefined
@@ -11,7 +11,7 @@ interface PppRecordForm {
  * assigned to it, its stored password, and its removal, which closes the drawer.
  */
 export function usePppRecord(id: () => string | undefined, form: PppRecordForm) {
-  const { list, removal } = usePppStore()
+  const { list, removal } = usePppListStore()
   return {
     /** The interface on it, e.g. wan: it keeps its type, and it is not removed. */
     assigned: computed(() => list.rows.find((row) => row.id === id())?.assigned ?? null),

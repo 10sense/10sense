@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { usePppStore } from '../stores/ppp'
+import { usePppListStore } from '../stores/ppps'
 
 /**
  * Removes a link or a modem. One that an interface is assigned to stays: the
@@ -18,7 +18,7 @@ const props = defineProps<{
 const emit = defineEmits<{ confirm: [] }>()
 
 const { t } = useTranslation()
-const { removal } = usePppStore()
+const { removal } = usePppListStore()
 const message = computed(() =>
   props.assigned
     ? t('interfaces.ppp.remove.assigned', { name: props.assigned })

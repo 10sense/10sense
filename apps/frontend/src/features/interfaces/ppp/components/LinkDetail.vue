@@ -29,7 +29,7 @@ import {
   type LinkField,
   type PortField,
 } from '../models'
-import { usePppStore } from '../stores/ppp'
+import { useLinkStore } from '../stores/link'
 import PppRemoval from './PppRemoval.vue'
 
 /**
@@ -44,11 +44,11 @@ const { t } = useTranslation()
 const text = useFieldText('interfaces.ppp')
 /** What a port's addresses mean to PPTP and L2TP: the port's own and the server's. */
 const tunnelText = useFieldText('interfaces.ppp.tunnel')
-const { linkEditor } = usePppStore()
+const { editor } = useLinkStore()
 
 const form = useRecordForm({
   schema: linkModel,
-  editor: linkEditor,
+  editor,
   id: () => props.id,
   closeTo: interfacesPaths.pointToPoint,
   idPrefix: 'ppp',

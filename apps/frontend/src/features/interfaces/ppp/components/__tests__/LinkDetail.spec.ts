@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { usePppStore } from '../../stores/ppp'
+import { usePppListStore } from '../../stores/ppps'
 import LinkDetail from '../LinkDetail.vue'
 import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
 
@@ -146,7 +146,7 @@ describe('LinkDetail', () => {
   })
 
   it('keeps the type of a link that an interface is on, and does not remove it', async () => {
-    usePppStore().list.rows = [
+    usePppListStore().list.rows = [
       { id: 'pppoe0', type: 'pppoe', links: 'em1', description: 'DSL', assigned: 'wan' },
     ]
     await open('pppoe0')

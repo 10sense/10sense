@@ -8,14 +8,14 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { createPath, editPath, interfacesPaths } from '../../paths'
-import { usePppStore, type Ppp } from '../stores/ppp'
+import { usePppListStore, type Ppp } from '../stores/ppps'
 
 /**
  * The point-to-point links (legacy interfaces_ppps.php): PPPoE, PPTP, L2TP and
  * modems (PPP), each kind with its drawer. Interfaces › Assignments assigns an
  * interface to one.
  */
-const { list } = usePppStore()
+const { list } = usePppListStore()
 /** A modem opens its own drawer. */
 const rowPath = (row: Ppp) =>
   editPath(

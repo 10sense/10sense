@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { usePppStore, wireLink, wireModem } from '../ppp'
+import { useLinkStore, wireLink } from '../link'
+import { useModemStore, wireModem } from '../modem'
+import { usePppListStore } from '../ppps'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -51,14 +53,14 @@ describe('point-to-point links', () => {
       assigned: 'wan',
     }
     vi.mocked(getJson).mockResolvedValue({ rows: [row] })
-    const { list } = usePppStore()
+    const { list } = usePppListStore()
     await list.load()
     expect(getJson).toHaveBeenCalledWith('/tensense/ppps/search')
     expect(list.rows).toEqual([row])
   })
 
   it('starts a new link as PPPoE, with the ports the firewall offers', async () => {
-    const { linkEditor } = usePppStore()
+    const { editor: linkEditor } = useLinkStore()
     await linkEditor.open()
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/tensense/ppps/get')
     expect(linkEditor.detail?.options).toEqual({ ports })
@@ -72,7 +74,7 @@ describe('point-to-point links', () => {
   })
 
   it('reads a link: its options as check boxes, a value of each link per port', async () => {
-    const { linkEditor } = usePppStore()
+    const { editor: linkEditor } = useLinkStore()
     await linkEditor.open('pptp2')
     expect(getJson).toHaveBeenCalledWith('/tensense/ppps/get/{id}', { id: 'pptp2' })
     expect(linkEditor.detail?.form).toMatchObject({
@@ -88,12 +90,14 @@ describe('point-to-point links', () => {
   })
 
   it('saves a new link with add, and a stored one by its device', async () => {
-    const { linkEditor: editor } = usePppStore()
+    const { editor } = useLinkStore()
     await editor.open()
     await editor.save({ ...editor.detail!.form, ports: ['em1'], username: 'u', password: 'p' })
     expect(postJson).toHaveBeenCalledWith('/tensense/ppps/add', {
       ppp: expect.objectContaining({ type: 'pppoe', ports: ['em1'], username: 'u' }),
     })
+    // The list of every kind shows it.
+    expect(getJson).toHaveBeenCalledWith('/tensense/ppps/search')
 
     await editor.open('pptp2')
     await editor.save(editor.detail!.form)
@@ -105,7 +109,7 @@ describe('point-to-point links', () => {
   })
 
   it('reads a modem: its one port and its parameters as text, its serial devices', async () => {
-    const { modemEditor } = usePppStore()
+    const { editor: modemEditor } = useModemStore()
     await modemEditor.open('ppp3')
     expect(getJson).toHaveBeenCalledWith('/tensense/ppps/get_modem/{id}', { id: 'ppp3' })
     expect(modemEditor.detail?.options).toEqual({ port: serial })
@@ -113,7 +117,7 @@ describe('point-to-point links', () => {
   })
 
   it('saves a new modem with add_modem, and a stored one by its device', async () => {
-    const { modemEditor: editor } = usePppStore()
+    const { editor } = useModemStore()
     await editor.open()
     expect(editor.detail?.form).toMatchObject({ port: '', phone: '', password_clear: false })
     await editor.save({ ...editor.detail!.form, port: '/dev/cuaU0', phone: '*99#' })
@@ -131,7 +135,7 @@ describe('point-to-point links', () => {
   })
 
   it('removes a link, or says why the firewall keeps it', async () => {
-    const { removal } = usePppStore()
+    const { removal } = usePppListStore()
     vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
     vi.mocked(getJson).mockResolvedValue({ rows: [] })
     expect(await removal.run('pptp2')).toBe(true)

@@ -14,7 +14,7 @@ import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import { modemModel, portParameters, withChosen } from '../models'
 import type { PlanSettings } from '../stores/serviceProviders'
-import { usePppStore } from '../stores/ppp'
+import { useModemStore } from '../stores/modem'
 import PppRemoval from './PppRemoval.vue'
 import ProviderConfigTemplate from './ProviderConfigTemplate.vue'
 
@@ -27,11 +27,11 @@ const props = defineProps<{ id?: string }>()
 
 const { t } = useTranslation()
 const text = useFieldText('interfaces.ppp')
-const { modemEditor } = usePppStore()
+const { editor } = useModemStore()
 
 const form = useRecordForm({
   schema: modemModel,
-  editor: modemEditor,
+  editor,
   id: () => props.id,
   closeTo: interfacesPaths.pointToPoint,
   idPrefix: 'modem',
