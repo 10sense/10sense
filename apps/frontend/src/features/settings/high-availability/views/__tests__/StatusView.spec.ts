@@ -16,8 +16,6 @@ import { recordToasts } from '@/tests/toasts'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
 enableAutoUnmount(afterEach)
-// The first confirmation of a file takes seconds to open on a busy machine.
-vi.setConfig({ testTimeout: 30_000 })
 
 const list = '/settings/high-availability/status'
 

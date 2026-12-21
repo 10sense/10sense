@@ -19,8 +19,6 @@ vi.mock('@/lib/download', async (importOriginal) => ({
 }))
 
 enableAutoUnmount(afterEach)
-// The first confirmation of a file takes seconds to open on a busy machine.
-vi.setConfig({ testTimeout: 30_000 })
 
 const list = '/settings/backup/history'
 const [newest, second, third] = backupsFixture.items as [

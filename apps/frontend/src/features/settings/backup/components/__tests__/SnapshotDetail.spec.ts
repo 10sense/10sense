@@ -11,8 +11,6 @@ import SnapshotDetail from '../SnapshotDetail.vue'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
 enableAutoUnmount(afterEach)
-// The first confirmation of a file takes seconds to open on a busy machine.
-vi.setConfig({ testTimeout: 30_000 })
 
 const list = '/settings/backup/snapshots'
 const other = { ...getFixture, uuid: 'u2', name: 'before-upgrade', active: '-', note: 'Old' }

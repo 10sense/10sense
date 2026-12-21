@@ -11,7 +11,6 @@ import MemoryTypeDetail from '../MemoryTypeDetail.vue'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
 enableAutoUnmount(afterEach)
-vi.setConfig({ testTimeout: 30_000 })
 
 const list = '/settings/activity/statistics'
 
