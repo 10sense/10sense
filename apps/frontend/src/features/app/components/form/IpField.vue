@@ -71,13 +71,17 @@ const draftError = computed(() => {
   return parsed.ok ? undefined : render(parsed.message)
 })
 // Inside a form, text that is no address keeps the form invalid until it is
-// fixed, cleared or the field goes (`FormChecksContext.hold`).
+// fixed, cleared or the field goes (`FormChecksContext.hold`). The hold goes by
+// the field's id, and moves with it: a field reused at another place, such as a
+// port's after an earlier port is removed, takes a new id.
 const form = useFormContext()
 watch(
-  draftError,
-  (message) => {
+  [() => props.id, draftError],
+  ([id, message], previous) => {
     invalid.value = message !== undefined
-    form?.hold(props.id, invalid.value)
+    const before = previous?.[0]
+    if (before !== undefined && before !== id) form?.hold(before, false)
+    form?.hold(id, invalid.value)
   },
   { immediate: true }
 )

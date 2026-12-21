@@ -55,7 +55,11 @@ onMounted(() => void list.load())
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <RowLink :to="to" class="mr-2">{{ row.id }}</RowLink>
+            <RowLink
+              :to="to"
+              class="mr-2"
+              >{{ row.id }}</RowLink
+            >
 
             <InterfaceBadge
               v-if="row.assigned"
