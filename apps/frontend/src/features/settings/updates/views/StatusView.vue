@@ -191,89 +191,90 @@ onMounted(() => {
   >
     <!-- Stacked below `lg`, side by side from there where there is room. -->
     <div class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
-      <SettingsCard
-        class="status-column"
-        :title="$t('settings.updates.status.sections.status')"
-        title-hidden
-      >
-        <template #info>
-          <InfoList
-            class="installed"
-            :items="infoItems"
-          >
-            <template v-if="firstRead">
-              <dt class="text-body-small font-weight-regular text-medium-emphasis">
-                {{ $t('settings.updates.status.fields.mirror.label') }}
-              </dt>
-              <dd class="mb-2">
-                <v-skeleton-loader
-                  width="60"
-                  aria-hidden="true"
-                  type="text"
-                /><span class="d-sr-only">{{ $t('common.loading') }}</span>
-              </dd>
-            </template>
-            <template v-else-if="mirror">
-              <dt class="text-body-small font-weight-regular text-medium-emphasis">
-                {{ $t('settings.updates.status.fields.mirror.label') }}
-              </dt>
-              <dd
-                class="mb-2 text-break"
-                :class="{ 'opacity-50': stale }"
-              >
-                <StatusDot :status="mirror.status" />{{ mirror.name || mirror.url }}
-                <span
-                  v-if="mirror.name"
-                  class="d-block text-body-small text-medium-emphasis"
-                  >{{ mirror.url }}</span
+      <v-form-column class="status-column">
+        <SettingsCard
+          :title="$t('settings.updates.status.sections.status')"
+          title-hidden
+        >
+          <template #info>
+            <InfoList
+              class="installed"
+              :items="infoItems"
+            >
+              <template v-if="firstRead">
+                <dt class="text-body-small font-weight-regular text-medium-emphasis">
+                  {{ $t('settings.updates.status.fields.mirror.label') }}
+                </dt>
+                <dd class="mb-2">
+                  <v-skeleton-loader
+                    width="60"
+                    aria-hidden="true"
+                    type="text"
+                  /><span class="d-sr-only">{{ $t('common.loading') }}</span>
+                </dd>
+              </template>
+              <template v-else-if="mirror">
+                <dt class="text-body-small font-weight-regular text-medium-emphasis">
+                  {{ $t('settings.updates.status.fields.mirror.label') }}
+                </dt>
+                <dd
+                  class="mb-2 text-break"
+                  :class="{ 'opacity-50': stale }"
                 >
-              </dd>
-            </template>
-            <template v-if="result?.licensedUntil">
-              <dt class="text-body-small font-weight-regular text-medium-emphasis">
-                {{ $t('settings.updates.status.fields.licensed_until.label') }}
-              </dt>
-              <dd class="mb-2">{{ result.licensedUntil }}</dd>
-            </template>
-          </InfoList>
-          <div
-            role="status"
-            :class="{ 'opacity-50': stale }"
-          >
-            <Notice
-              v-if="errorText"
-              variant="danger"
-            >
-              {{ errorText }}
-            </Notice>
-          </div>
-          <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
-            <v-btn
-              variant="outlined"
-              size="small"
-              :loading="checking"
-              :disabled="job.busy || hasOffer"
-              @click="check"
-            >
-              {{ $t('settings.updates.status.check') }}
-            </v-btn>
-            <v-btn
-              v-if="hasOffer"
-              color="primary"
-              variant="flat"
-              size="small"
+                  <StatusDot :status="mirror.status" />{{ mirror.name || mirror.url }}
+                  <span
+                    v-if="mirror.name"
+                    class="d-block text-body-small text-medium-emphasis"
+                    >{{ mirror.url }}</span
+                  >
+                </dd>
+              </template>
+              <template v-if="result?.licensedUntil">
+                <dt class="text-body-small font-weight-regular text-medium-emphasis">
+                  {{ $t('settings.updates.status.fields.licensed_until.label') }}
+                </dt>
+                <dd class="mb-2">{{ result.licensedUntil }}</dd>
+              </template>
+            </InfoList>
+            <div
+              role="status"
               :class="{ 'opacity-50': stale }"
-              :to="settingsPaths.updatesStatusUpdate"
             >
-              {{ $t('common.details') }}
-            </v-btn>
-            <UpToDate
-              v-if="upToDate"
-              :class="{ 'opacity-50': stale }"
-            />
-          </div>
-        </template>
-      </SettingsCard>
+              <Notice
+                v-if="errorText"
+                variant="danger"
+              >
+                {{ errorText }}
+              </Notice>
+            </div>
+            <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
+              <v-btn
+                variant="outlined"
+                size="small"
+                :loading="checking"
+                :disabled="job.busy || hasOffer"
+                @click="check"
+              >
+                {{ $t('settings.updates.status.check') }}
+              </v-btn>
+              <v-btn
+                v-if="hasOffer"
+                color="primary"
+                variant="flat"
+                size="small"
+                :class="{ 'opacity-50': stale }"
+                :to="settingsPaths.updatesStatusUpdate"
+              >
+                {{ $t('common.details') }}
+              </v-btn>
+              <UpToDate
+                v-if="upToDate"
+                :class="{ 'opacity-50': stale }"
+              />
+            </div>
+          </template>
+        </SettingsCard>
+      </v-form-column>
       <!-- Always there: it follows the job that runs, and the check beside it waits for it. -->
       <FirmwareRebootModal />
       <FirmwareJobPanel

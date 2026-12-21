@@ -30,9 +30,10 @@ onMounted(() => {
     :error="retention.loadError"
     :retry="retention.load"
   >
-    <DownloadCard />
+    <v-form-column>
+      <DownloadCard />
 
-    <RestoreCard />
+      <RestoreCard />
 
     <v-form-column>
       <SettingsForm
@@ -52,8 +53,8 @@ onMounted(() => {
           </SettingsCard>
         </template>
       </SettingsForm>
-    </v-form-column>
 
-    <FactoryDefaultsCard />
+      <FactoryDefaultsCard />
+    </v-form-column>
   </TabPage>
 </template>

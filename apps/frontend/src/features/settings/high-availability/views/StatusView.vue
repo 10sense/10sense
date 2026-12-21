@@ -66,17 +66,19 @@ const isEmpty = computed(
     </Notice>
 
     <template v-if="store.peer">
-      <SettingsCard :title="$t('settings.high_availability.status.sections.versions')">
-        <template #info>
-          <InfoList
-            :items="[
-              [$t('settings.high_availability.status.versions.firmware'), store.peer.firmware],
-              [$t('settings.high_availability.status.versions.base'), store.peer.base],
-              [$t('settings.high_availability.status.versions.kernel'), store.peer.kernel],
-            ]"
-          />
-        </template>
-      </SettingsCard>
+      <v-form-column>
+        <SettingsCard :title="$t('settings.high_availability.status.sections.versions')">
+          <template #info>
+            <InfoList
+              :items="[
+                [$t('settings.high_availability.status.versions.firmware'), store.peer.firmware],
+                [$t('settings.high_availability.status.versions.base'), store.peer.base],
+                [$t('settings.high_availability.status.versions.kernel'), store.peer.kernel],
+              ]"
+            />
+          </template>
+        </SettingsCard>
+      </v-form-column>
       <Notice
         v-if="store.peer.differs"
         variant="warning"

@@ -28,26 +28,28 @@ onMounted(() => void list.load())
     :error="list.error"
     :retry="list.load"
   >
-    <SettingsCard
-      v-if="store.isLoaded"
-      :title="$t('settings.activity.statistics.sections.totals')"
-      :description="$t('settings.activity.statistics.intro')"
-    >
-      <template #info>
-        <InfoList
-          :items="[
-            [
-              $t('settings.activity.statistics.totals.types'),
-              memoryText(store.totals.types, 'bytes'),
-            ],
-            [
-              $t('settings.activity.statistics.totals.zones'),
-              memoryText(store.totals.zones, 'bytes'),
-            ],
-          ]"
-        />
-      </template>
-    </SettingsCard>
+    <v-form-column>
+      <SettingsCard
+        v-if="store.isLoaded"
+        :title="$t('settings.activity.statistics.sections.totals')"
+        :description="$t('settings.activity.statistics.intro')"
+      >
+        <template #info>
+          <InfoList
+            :items="[
+              [
+                $t('settings.activity.statistics.totals.types'),
+                memoryText(store.totals.types, 'bytes'),
+              ],
+              [
+                $t('settings.activity.statistics.totals.zones'),
+                memoryText(store.totals.zones, 'bytes'),
+              ],
+            ]"
+          />
+        </template>
+      </SettingsCard>
+    </v-form-column>
     <ListTable
       :caption="$t('settings.activity.statistics.caption')"
       :rows="list.rows"

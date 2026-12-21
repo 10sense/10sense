@@ -18,29 +18,31 @@ import { sampleScrubRules } from '../mock'
 
 <template>
   <TabPage no-api>
-    <SettingsCard :title="$t('firewall.normalization.sections.general')">
-      <CheckField
-        id="scrub-interface-disable"
-        :model-value="false"
-        :label="$t('firewall.normalization.fields.scrub_interface_disable.label')"
-        :help="$t('firewall.normalization.fields.scrub_interface_disable.help')"
-      />
-      <CheckField
-        id="scrub-nodf"
-        :model-value="false"
-        :label="$t('firewall.normalization.fields.scrubnodf.label')"
-        :help="$t('firewall.normalization.fields.scrubnodf.help')"
-      />
-      <CheckField
-        id="scrub-rnid"
-        :model-value="false"
-        :label="$t('firewall.normalization.fields.scrubrnid.label')"
-        :help="$t('firewall.normalization.fields.scrubrnid.help')"
-      />
-      <template #actions>
-        <StaticAction>{{ $t('common.save') }}</StaticAction>
-      </template>
-    </SettingsCard>
+    <v-form-column>
+      <SettingsCard :title="$t('firewall.normalization.sections.general')">
+        <CheckField
+          id="scrub-interface-disable"
+          :model-value="false"
+          :label="$t('firewall.normalization.fields.scrub_interface_disable.label')"
+          :help="$t('firewall.normalization.fields.scrub_interface_disable.help')"
+        />
+        <CheckField
+          id="scrub-nodf"
+          :model-value="false"
+          :label="$t('firewall.normalization.fields.scrubnodf.label')"
+          :help="$t('firewall.normalization.fields.scrubnodf.help')"
+        />
+        <CheckField
+          id="scrub-rnid"
+          :model-value="false"
+          :label="$t('firewall.normalization.fields.scrubrnid.label')"
+          :help="$t('firewall.normalization.fields.scrubrnid.help')"
+        />
+        <template #actions>
+          <StaticAction>{{ $t('common.save') }}</StaticAction>
+        </template>
+      </SettingsCard>
+    </v-form-column>
 
     <h2 class="text-title-large mb-2">{{ $t('firewall.normalization.sections.rules') }}</h2>
     <v-form-column>

@@ -25,17 +25,19 @@ const summary = computed(() => store.summary.join('\n'))
     :error="list.error"
     :retry="list.load"
   >
-    <SettingsCard
-      v-if="store.isLoaded"
-      :title="$t('settings.activity.processes.sections.summary')"
-    >
-      <template #info>
-        <OutputBlock
-          :label="$t('settings.activity.processes.summary_label')"
-          :text="summary"
-        />
-      </template>
-    </SettingsCard>
+    <v-form-column>
+      <SettingsCard
+        v-if="store.isLoaded"
+        :title="$t('settings.activity.processes.sections.summary')"
+      >
+        <template #info>
+          <OutputBlock
+            :label="$t('settings.activity.processes.summary_label')"
+            :text="summary"
+          />
+        </template>
+      </SettingsCard>
+    </v-form-column>
     <ListTable
       :caption="$t('settings.activity.processes.caption')"
       :rows="list.rows"
