@@ -2,11 +2,13 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
-import TimeChart from '../components/TimeChart.vue'
+import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { timeChart } from '@/features/app/components/charts/presets/timeChart'
+import { isEmptySource } from '@/features/app/components/charts/timeSource'
+import { healthChartSource } from '../adapters/healthChart'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import { formatMeasure } from '@/lib/format'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
@@ -51,22 +53,20 @@ const graph = computed(() => {
 const subjectName = computed(
   () => subjects.value.find(({ value }) => value === subject.value)?.label ?? ''
 )
-const format = (unit: string) => (value: number) =>
-  unit === '%' ? `${formatMeasure(value)}%` : `${formatMeasure(value)} ${unit}`.trim()
-
 const charts = computed(() =>
-  (graph.value?.charts ?? []).map(({ label, times, series }) => ({
-    title: label
-      ? t('reporting.health.graphs.chart_title', { subject: subjectName.value, label })
-      : subjectName.value,
-    times,
-    series: series.map(({ name, unit, values }, i) => ({
-      name,
-      slot: i + 1,
-      values,
-      format: format(unit),
-    })),
-  }))
+  (graph.value?.charts ?? []).map((chart) => {
+    const source = healthChartSource(chart)
+    return {
+      title: chart.label
+        ? t('reporting.health.graphs.chart_title', {
+            subject: subjectName.value,
+            label: chart.label,
+          })
+        : subjectName.value,
+      option: timeChart(source, { stacked: stacked.value, logarithmic: logarithmic.value }),
+      empty: isEmptySource(source),
+    }
+  })
 )
 const isEmpty = computed(
   () =>
@@ -132,10 +132,9 @@ const isEmpty = computed(
     <ChartGrid>
       <!-- Where the first chart will be; its title is not known yet either. -->
       <v-col v-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
-        <TimeChart
+        <ChartFrame
           title=""
-          :times="[]"
-          :series="[]"
+          empty
           loading
         />
       </v-col>
@@ -143,12 +142,10 @@ const isEmpty = computed(
         v-for="chart in charts"
         :key="chart.title"
       >
-        <TimeChart
+        <ChartFrame
           :title="chart.title"
-          :times="chart.times"
-          :series="chart.series"
-          :stacked="stacked && !logarithmic"
-          :logarithmic="logarithmic"
+          :config="chart.option"
+          :empty="chart.empty"
           :loading="store.graph.loading"
         />
       </v-col>

@@ -3,7 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
-import DonutChart from '@/features/app/components/charts/DonutChart.vue'
+import ChartView from '@/features/app/components/charts/ChartView.vue'
 import { useLogOverviewStore } from '../../stores/overview'
 import OverviewView from '../OverviewView.vue'
 
@@ -37,7 +37,7 @@ async function mountView(path = '/firewall/log-files/overview') {
   await router.push(path)
   const wrapper = mount(OverviewView, {
     attachTo: document.body,
-    global: { plugins: [createPinia(), router], stubs: { DonutChart: true } },
+    global: { plugins: [createPinia(), router], stubs: { ChartView: true } },
   })
   await flushPromises()
   return { wrapper, router }
@@ -52,10 +52,14 @@ describe('OverviewView', () => {
     expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/stats', undefined, {
       group_by: 'action',
     })
-    const chart = wrapper.getComponent(DonutChart)
-    expect(chart.props()).toEqual({
-      label: 'Actions in the newest filter log entries',
-      slices: answers.action,
+    const chart = wrapper.getComponent(ChartView)
+    expect(chart.props('label')).toBe('Actions in the newest filter log entries')
+    expect(chart.props('config')).toMatchObject({
+      type: 'doughnut',
+      data: {
+        labels: ['pass', 'block'],
+        datasets: [{ label: 'Actions', data: [4903, 97] }],
+      },
     })
     expect(wrapper.get('thead').text()).toBe('Actions#')
     expect(rows(wrapper)).toEqual([

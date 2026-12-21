@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import LiveChart from '../components/LiveChart.vue'
-import type { LiveSeries } from '../components/chart'
+import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { liveChart } from '@/features/app/components/charts/presets/liveChart'
+import { trafficSource } from '../adapters/trafficSamples'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
@@ -12,7 +13,7 @@ import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { usePolling } from '../composables/usePolling'
-import { useTrafficStore, type TrafficSample } from '../stores/traffic'
+import { useTrafficStore } from '../stores/traffic'
 
 const store = useTrafficStore()
 const { t } = useTranslation()
@@ -55,28 +56,41 @@ usePolling(
   () => Math.max(1000, Number(interval.value))
 )
 
-const seriesOf = (samples: TrafficSample[], direction: 'in' | 'out') =>
-  shown.value.map(
-    ({ id, name }): LiveSeries => ({
-      name,
-      slot: colors.value.get(name) ?? 1,
-      points: samples
-        .filter((sample) => sample.interfaceId === id)
-        .map((sample) => ({ time: sample.time, value: sample[direction], label: sample.address })),
-    })
-  )
-const withTraffic = (series: LiveSeries[]) =>
-  series.map((one) => ({ ...one, points: one.points.filter(({ value }) => value > 0) }))
-
-const ratesIn = computed(() => seriesOf(store.rates, 'in'))
-const ratesOut = computed(() => seriesOf(store.rates, 'out'))
-const hostsIn = computed(() => withTraffic(seriesOf(store.hostRates, 'in')))
-const hostsOut = computed(() => withTraffic(seriesOf(store.hostRates, 'out')))
-/** The next values take an interval, and the firewall's time to answer. */
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
 const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError)
+/**
+ * The lines run an interval behind, as upstream, and the firewall's answer
+ * time more (a value is stamped when it comes): the next comes before it shows.
+ */
 const delay = computed(() => Number(interval.value) + 500)
+/** As upstream: a tick every 5 s, or every interval when that is longer. */
+const step = computed(() => Math.max(5, Number(interval.value) / 1000))
+
+const interfaces = computed(() =>
+  shown.value.map(({ id, name }) => ({ id, name, colorSlot: colors.value.get(name) ?? 1 }))
+)
+const ratesChart = (direction: 'in' | 'out', scale: string) =>
+  liveChart(trafficSource(store.rates, interfaces.value, direction), {
+    seconds: 20,
+    delay: delay.value,
+    step: step.value,
+    format: formatBitrate,
+    max: maximum(scale),
+  })
+const hostsChart = (direction: 'in' | 'out') =>
+  liveChart(trafficSource(store.hostRates, interfaces.value, direction, { hosts: true }), {
+    seconds: 40,
+    // A dot needs nothing after it: it shows when measured.
+    delay: 0,
+    step: step.value,
+    format: formatBitrate,
+    dots: true,
+  })
+const ratesIn = computed(() => ratesChart('in', scaleIn.value))
+const ratesOut = computed(() => ratesChart('out', scaleOut.value))
+const hostsIn = computed(() => hostsChart('in'))
+const hostsOut = computed(() => hostsChart('out'))
 </script>
 
 <template>
@@ -134,48 +148,37 @@ const delay = computed(() => Number(interval.value) + 500)
       </FilterField>
     </FilterBar>
     <ChartGrid>
+      <!-- Until the first values, a placeholder; then the charts run, with or without traffic. -->
       <v-col>
-        <LiveChart
+        <ChartFrame
           :title="$t('reporting.traffic.graph.charts.in')"
-          :series="ratesIn"
+          :config="ratesIn"
+          :empty="isWaitingForRates"
           :loading="isWaitingForRates"
-          :format="formatBitrate"
-          :seconds="20"
-          :delay="delay"
-          :max="maximum(scaleIn)"
         />
       </v-col>
       <v-col>
-        <LiveChart
+        <ChartFrame
           :title="$t('reporting.traffic.graph.charts.out')"
-          :series="ratesOut"
+          :config="ratesOut"
+          :empty="isWaitingForRates"
           :loading="isWaitingForRates"
-          :format="formatBitrate"
-          :seconds="20"
-          :delay="delay"
-          :max="maximum(scaleOut)"
         />
       </v-col>
       <v-col>
-        <LiveChart
+        <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_in')"
-          :series="hostsIn"
+          :config="hostsIn"
+          :empty="isWaitingForHosts"
           :loading="isWaitingForHosts"
-          :format="formatBitrate"
-          :seconds="40"
-          :delay="0"
-          dots
         />
       </v-col>
       <v-col>
-        <LiveChart
+        <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_out')"
-          :series="hostsOut"
+          :config="hostsOut"
+          :empty="isWaitingForHosts"
           :loading="isWaitingForHosts"
-          :format="formatBitrate"
-          :seconds="40"
-          :delay="0"
-          dots
         />
       </v-col>
     </ChartGrid>

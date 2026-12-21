@@ -3846,6 +3846,7 @@
       "date_from": "Date from",
       "date_to": "Date to",
       "interface": "Interface",
+      "live": "Live",
       "logarithmic": "Logarithmic",
       "no_matches": "No matches.",
       "other": "Other",

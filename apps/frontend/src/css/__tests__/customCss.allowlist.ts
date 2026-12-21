@@ -120,27 +120,10 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'The buttons centred in the height below the top bar, which Vuetify has no utility for; their width, as asked in review.',
   },
-  'features/reporting/components/BarChart.vue': { style: 1, why: 'Chart drawing: bar shapes.' },
-  'features/reporting/components/LiveChart.vue': {
-    style: 1,
-    why: 'Chart drawing: SVG strokes, fills and the tooltip.',
-  },
-  'features/reporting/components/LiveSparkline.vue': {
-    style: 1,
-    why: 'Chart drawing: SVG strokes and the pointer dot.',
-  },
-  'features/reporting/components/PlotPlaceholder.vue': {
-    style: 1,
-    why: 'Chart placeholder: the plot margins and a pulse.',
-  },
   'features/reporting/components/TalkerConnectionsCard.vue': {
     style: 1,
     deep: 1,
     why: 'Fixed columns and a fade-out for connections that end.',
-  },
-  'features/reporting/components/TimeChart.vue': {
-    style: 1,
-    why: 'Chart drawing: SVG strokes, fills and the tooltip.',
   },
   'features/settings/backup/components/BackupDetail.vue': {
     style: 1,
