@@ -4,7 +4,8 @@ import { framePerPage } from '@/features/app/composables/pageFrame'
 import { mockSectionNav } from '@/features/mock/routes'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { TabbedPageId } from './pages'
-import { interfacesPaths } from './paths'
+import { netstatSections } from './netstat/netstat'
+import { interfacesPaths, netstatPath } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
 type Views = NonNullable<RouteRecordMultipleViews['components']>
@@ -109,6 +110,8 @@ const neighbors = {
   list: () => import('./neighbors/views/NeighborsView.vue'),
   detail: () => import('./neighbors/components/NeighborDetail.vue'),
 }
+
+const netstat = () => import('./netstat/views/NetstatView.vue')
 
 const settings = {
   general: () => import('./settings/views/GeneralView.vue'),
@@ -250,6 +253,18 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       child
     ),
   ]),
+  // One view for the six tabs, each its section.
+  pageRoutes(
+    interfacesPaths.netstat,
+    'netstat',
+    netstatPath(netstatSections[0]),
+    netstatSections.map((section) => ({
+      path: netstatPath(section),
+      component: netstat,
+      props: { section },
+      meta: { titleKey: `interfaces.netstat.document_titles.${section}` as const },
+    }))
+  ),
   pageRoutes(interfacesPaths.settings, 'settings', interfacesPaths.settingsGeneral, [
     viewRoute(
       interfacesPaths.settingsGeneral,

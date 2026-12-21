@@ -118,15 +118,8 @@ export const interfacesSection: MockSection = {
           create: 'New capture',
           table: table(['Interface', 'Filter', 'Status'], ['LAN', 'port 53', 'Stopped']),
         },
-        {
-          id: 'netstat',
-          label: 'Netstat',
-          icon: mdiFormatAlignLeft,
-          table: table(
-            ['Protocol', 'Local address', 'Remote address', 'State'],
-            ['tcp4', '10.11.11.1.443', '10.11.11.20.40122', 'ESTABLISHED']
-          ),
-        },
+        // Real: features/interfaces/netstat.
+        { id: 'netstat', label: 'Netstat', icon: mdiFormatAlignLeft, implemented: true },
       ],
     },
     {

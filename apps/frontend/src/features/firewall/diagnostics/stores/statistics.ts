@@ -3,12 +3,8 @@ import { getJson } from '@/lib/api'
 import { dataSlice, type DataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatisticsSchema } from '@shared/zod/firewall/pfDiagnostics.dto'
-import {
-  statisticsSections,
-  toTree,
-  type StatisticsNode,
-  type StatisticsSection,
-} from '../statistics'
+import { toTree, type StatisticsNode } from '@/features/app/components/tree/statisticsTree'
+import { statisticsSections, type StatisticsSection } from '../statistics'
 
 // pf's statistics, one section at a time (Diagnostics FirewallController
 // `pf_statistics/{section}`). Read only.

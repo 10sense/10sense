@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toTree } from '../statistics'
+import { toTree } from '../statisticsTree'
 
 describe('toTree', () => {
   it('nests names as branches, in order; a leaf is "name: value"', () => {
