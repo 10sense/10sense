@@ -33,13 +33,16 @@ const Drawer = defineComponent({
     saveError: { type: Array as PropType<DetailFormEditor['saveError']>, default: null },
     saving: { type: Boolean, default: false },
     groups: { type: Array, default: () => ['admins', 'ops'] },
+    tabs: {
+      type: Array,
+      default: () => [
+        { id: 'basic', title: 'Basic' },
+        { id: 'ssh', title: 'SSH' },
+        { id: 'api', title: 'API' },
+      ],
+    },
   },
   setup: (props) => ({
-    tabs: [
-      { id: 'basic', title: 'Basic' },
-      { id: 'ssh', title: 'SSH' },
-      { id: 'api', title: 'API' },
-    ],
     editor: (): DetailFormEditor => ({
       detail: {},
       loading: false,
@@ -128,6 +131,21 @@ describe('DrawerTabs', () => {
     await flushPromises()
     expect(selected()).toEqual(['API'])
     expect(all('[role=tab]').map((t) => t.tabIndex)).toEqual([-1, -1, 0])
+  })
+
+  it('opens the first tab when the open one goes', async () => {
+    const wrapper = await mountDrawer()
+    tab('SSH').click()
+    await flushPromises()
+    await wrapper.setProps({
+      tabs: [
+        { id: 'basic', title: 'Basic' },
+        { id: 'api', title: 'API' },
+      ],
+    })
+    await flushPromises()
+    expect(selected()).toEqual(['Basic'])
+    expect(panelOf('Basic').classList).toContain('v-window-item--active')
   })
 
   it('keeps what was typed on a tab that is not shown', async () => {

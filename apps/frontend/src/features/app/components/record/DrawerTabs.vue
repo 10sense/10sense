@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { mdiAlertCircle } from '@mdi/js'
 
 /**
@@ -10,7 +10,8 @@ import { mdiAlertCircle } from '@mdi/js'
  * The ARIA tabs pattern with manual activation: the arrow keys, Home and End
  * move the focus along the tabs, Enter or Space opens the focused one. Every
  * panel is rendered from the start (`eager`), so that the form has all its
- * fields; only the open one is shown.
+ * fields; only the open one is shown. Tabs can come and go (e.g. one per
+ * port chosen): when the open one goes, the first opens.
  */
 const props = defineProps<{
   /** The panel of a tab has the id `<idPrefix>-tab-<tab id>`. */
@@ -23,6 +24,12 @@ defineSlots<Record<string, () => unknown>>()
 
 /** The id of the open tab; the first at first. */
 const open = ref(props.tabs[0]?.id)
+watch(
+  () => props.tabs.map((tab) => tab.id),
+  (ids) => {
+    if (open.value === undefined || !ids.includes(open.value)) open.value = ids[0]
+  }
+)
 const panelId = (tab: string) => `${props.idPrefix}-tab-${tab}`
 const tabId = (tab: string) => `${panelId(tab)}-tab`
 </script>

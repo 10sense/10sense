@@ -13,7 +13,7 @@ const list = '/interfaces/point-to-point'
 const ports = {
   serial: [{ value: '/dev/cuaU0', label: '/dev/cuaU0 (Modem)' }],
   interface: [
-    { value: 'em0', label: 'em0' },
+    { value: 'em0', label: 'LAN' },
     { value: 'em1', label: 'em1' },
   ],
 }
@@ -136,24 +136,28 @@ describe('PppDetail', () => {
       expect.arrayContaining(['Username*(required)', 'Password*(required)', 'Service name'])
     )
     expect(labels()).not.toContain('Phone number')
-    expect(await portChoices()).toEqual(['em0', 'em1'])
+    expect(await portChoices()).toEqual(['LAN', 'em1'])
     expect(getFile).not.toHaveBeenCalled()
   })
 
-  it('shows the addresses of each port chosen, named by it', async () => {
+  it('shows the addresses of each port chosen on its tab, named as the port', async () => {
     await openDrawer()
-    await tick('em0')
+    await tick('LAN')
     await tick('em1')
     expect(sections()).toEqual(['Connection', 'Links'])
-    expect(labels()).toEqual(expect.arrayContaining(['Local IP (em0)', 'Remote IP (em1)']))
+    expect(all('[role=tab]').map(text)).toEqual(['LAN', 'em1'])
+    expect(labels()).toEqual(expect.arrayContaining(['Local IP', 'Remote IP']))
+    expect(input('localip-1')!.closest('[role=tabpanel]')!.getAttribute('aria-labelledby')).toBe(
+      all('[role=tab]')[1]!.id
+    )
   })
 
   it('keeps the values of a port when another is removed', async () => {
     await openDrawer()
-    await tick('em0')
+    await tick('LAN')
     await tick('em1')
     await type('localip-1', '10.0.1.1')
-    await tick('em0')
+    await tick('LAN')
     expect(input('localip-0')!.value).toBe('10.0.1.1')
     expect(input('localip-1')).toBeNull()
   })

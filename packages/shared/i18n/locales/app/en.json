@@ -3564,7 +3564,6 @@
         }
       },
       "keep_password": "Unchanged",
-      "link_field": "{field} ({port})",
       "loading_providers": "Loading…",
       "notify": {
         "created": "Added {name}.",

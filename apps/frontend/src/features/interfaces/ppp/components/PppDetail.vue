@@ -4,12 +4,12 @@ import { useTranslation } from 'i18next-vue'
 import { PPP_TYPES } from '@shared/zod/interfaces/ppp.dto'
 import type { Option } from '@shared/zod/common.dto'
 import CheckField from '@/features/app/components/form/CheckField.vue'
+import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -112,12 +112,12 @@ watch(
   }
 )
 
-/** A value of one link: the `i`th of the field's list. */
-function linkBinding(field: LinkField, i: number, port: string) {
+/** A value of one link: the `i`th of the field's list. Its tab names the port. */
+function linkBinding(field: LinkField, i: number) {
   const values = form.draft?.[field] ?? []
   return {
     id: form.id(`${field}-${i}`),
-    label: t('interfaces.ppp.link_field', { field: text.label(field), port }),
+    label: text.label(field),
     help: i === 0 ? text.help(field) : undefined,
     error: form.errors[field] as string | undefined,
     required: required(field),
@@ -130,7 +130,21 @@ function linkBinding(field: LinkField, i: number, port: string) {
   }
 }
 const prefixes = prefixLengths.map((value) => ({ value, label: `/${value}` }))
-const links = computed(() => (form.draft?.ports ?? []).map((port, i) => ({ port, i })))
+/** A link per port chosen, on its tab, titled with the port's name: WAN rather than vtnet0. */
+const links = computed(() =>
+  (form.draft?.ports ?? []).map((port, i) => ({
+    port,
+    i,
+    title: portOptions.value.find((option) => option.value === port)?.label ?? port,
+  }))
+)
+const linkTabs = computed(() => links.value.map(({ port, title }) => ({ id: port, title })))
+/** A link's message names its port; the field's own one is on each tab, so each is marked. */
+const invalidLinks = computed(() =>
+  linkFields.some((field) => form.errors[field] !== undefined)
+    ? linkTabs.value.map((tab) => tab.id)
+    : []
+)
 
 // The service provider picker of a modem: it fills in the form, and is not stored.
 const country = ref('')
@@ -298,35 +312,38 @@ function remove(id: string) {
       v-if="links.length > 0 && (!isModem || form.advanced)"
       :title="text.section('links')"
     >
-      <template
-        v-for="{ port, i } in links"
-        :key="port"
+      <DrawerTabs
+        :id-prefix="form.id('links')"
+        :tabs="linkTabs"
+        :invalid="invalidLinks"
       >
-        <FormGroup
-          v-if="links.length > 1"
-          :title="port"
-        />
-        <template v-if="!isModem">
-          <template
-            v-for="field in linkAddresses"
-            :key="field"
-          >
-            <TextField v-bind="linkBinding(field, i, port)" />
-            <SelectField
-              v-bind="linkBinding(field === 'localip' ? 'subnet' : 'remotenet', i, port)"
-              :options="prefixes"
+        <template
+          v-for="{ port, i } in links"
+          :key="port"
+          #[port]
+        >
+          <template v-if="!isModem">
+            <template
+              v-for="field in linkAddresses"
+              :key="field"
+            >
+              <TextField v-bind="linkBinding(field, i)" />
+              <SelectField
+                v-bind="linkBinding(field === 'localip' ? 'subnet' : 'remotenet', i)"
+                :options="prefixes"
+              />
+            </template>
+          </template>
+          <template v-if="form.advanced">
+            <TextField
+              v-for="field in linkParameters"
+              :key="field"
+              v-bind="linkBinding(field, i)"
+              inputmode="numeric"
             />
           </template>
         </template>
-        <template v-if="form.advanced">
-          <TextField
-            v-for="field in linkParameters"
-            :key="field"
-            v-bind="linkBinding(field, i, port)"
-            inputmode="numeric"
-          />
-        </template>
-      </template>
+      </DrawerTabs>
     </FormCard>
 
     <FormCard
