@@ -5,7 +5,7 @@ import { useLoadFailure } from '../composables/useLoadFailure'
 import DetailDrawer from './DetailDrawer.vue'
 import DisabledHint from './DisabledHint.vue'
 import StateNotice from './StateNotice.vue'
-import type { DetailFormEditor } from './detailForm'
+import type { DrawerEditor } from './editorDrawer'
 
 /**
  * Drawer scaffolding for a create/edit record: loading state, why there is
@@ -22,7 +22,7 @@ const props = withDefaults(
     title: string
     closeTo: string
     formId: string
-    editor: DetailFormEditor<D>
+    editor: DrawerEditor<D>
     /** Disables Save while the form is not ready to be saved. */
     saveDisabled?: boolean
     /** Why Save is disabled, in a popover on it. */
@@ -117,7 +117,7 @@ function submit() {
       v-else-if="editor.detail"
       :id="formId"
       ref="form"
-      class="detail-form"
+      class="editor-drawer-form"
       :readonly="editor.saving"
       @submit.prevent="submit"
     >
@@ -170,7 +170,7 @@ function submit() {
 </template>
 
 <style scoped>
-.detail-form {
+.editor-drawer-form {
   /* CSS kept: Vuetify has no scroll-margin utility. The drawer's padding, so
      that it scrolls all the way up. */
   scroll-margin-top: 1rem;

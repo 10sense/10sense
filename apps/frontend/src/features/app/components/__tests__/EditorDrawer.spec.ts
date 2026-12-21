@@ -4,9 +4,9 @@ import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { recordToasts } from '@/tests/toasts'
-import DetailForm from '../DetailForm.vue'
+import EditorDrawer from '../EditorDrawer.vue'
 import RemoveButton from '../RemoveButton.vue'
-import type { DetailFormEditor } from '../detailForm'
+import type { DrawerEditor } from '../editorDrawer'
 
 let router: Router
 beforeEach(async () => {
@@ -20,7 +20,7 @@ beforeEach(async () => {
   await router.push('/list/edit')
 })
 
-const editor = (over: Partial<DetailFormEditor<{ name: string }>> = {}) => ({
+const editor = (over: Partial<DrawerEditor<{ name: string }>> = {}) => ({
   detail: { name: 'WAN' },
   loading: false,
   loadError: null,
@@ -31,7 +31,7 @@ const editor = (over: Partial<DetailFormEditor<{ name: string }>> = {}) => ({
 })
 
 function mountForm(
-  ed: DetailFormEditor<{ name: string }>,
+  ed: DrawerEditor<{ name: string }>,
   props: {
     readOnly?: boolean
     unavailable?: string
@@ -40,7 +40,7 @@ function mountForm(
     onSubmit?: () => void
   } = {}
 ) {
-  return mount(DetailForm, {
+  return mount(EditorDrawer, {
     props: { title: 'Edit', closeTo: '/list', formId: 'f', editor: ed, ...props },
     slots: {
       default: '<template #default="{ detail }"><p id="body">{{ detail.name }}</p></template>',
@@ -52,7 +52,7 @@ function mountForm(
 
 const body = () => document.body
 
-describe('DetailForm', () => {
+describe('EditorDrawer', () => {
   it('shows a loading status instead of the form', async () => {
     const wrapper = mountForm(editor({ loading: true, detail: null }))
     await flushPromises()
@@ -187,7 +187,7 @@ describe('DetailForm', () => {
   })
 })
 
-describe('DetailForm after a save', () => {
+describe('EditorDrawer after a save', () => {
   /** The elements scrolled into view. jsdom has no scrollIntoView. */
   let scrolled: Element[]
   beforeEach(() => {

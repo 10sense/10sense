@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -77,7 +77,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="record.drawer('group-form')"
     :title="id ? t('routing.gateway_groups.edit') : t('routing.gateway_groups.new')"
   >
@@ -261,5 +261,5 @@ function remove(id: string) {
         @confirm="remove(id)"
       />
     </template>
-  </DetailForm>
+  </EditorDrawer>
 </template>

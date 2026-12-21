@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { settingsPaths } from '../../paths'
@@ -54,7 +54,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="title"
     :read-only="foreign"
@@ -90,5 +90,5 @@ function remove(id: string) {
         @confirm="remove(id)"
       />
     </template>
-  </DetailForm>
+  </EditorDrawer>
 </template>

@@ -4,7 +4,7 @@ import type { Message } from '@shared/i18n/message'
  * Structural subset of the store's EditorSlice that the drawer reads. Typed
  * here so this component does not depend on src/store/slices.
  */
-export interface DetailFormEditor<Detail extends object = object> {
+export interface DrawerEditor<Detail extends object = object> {
   detail: Detail | null
   loading: boolean
   loadError: Message[] | null
@@ -15,14 +15,14 @@ export interface DetailFormEditor<Detail extends object = object> {
 }
 
 /**
- * The props of `DetailForm` that a form's script provides, with its `submit`
+ * The props of `EditorDrawer` that a form's script provides, with its `submit`
  * handler: bound with `v-bind`, as `useModelForm().drawer`. The caller adds the
  * title and the rest.
  */
-export interface DetailFormBinding {
+export interface EditorDrawerBinding {
   closeTo: string
   formId: string
-  editor: DetailFormEditor
+  editor: DrawerEditor
   skeleton: boolean
   saveDisabled: boolean
   saveHint: string | undefined

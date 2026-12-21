@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 /**
  * Buttons for the `footer` slot of a `DetailDrawer` that does not use
- * `DetailForm` (which has its own): Cancel and Save for the form `formId`, or
+ * `EditorDrawer` (which has its own): Cancel and Save for the form `formId`, or
  * Close only when there is none.
  */
 const props = withDefaults(

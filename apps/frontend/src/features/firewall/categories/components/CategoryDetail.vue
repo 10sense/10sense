@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import ColorField from '@/features/app/components/form/ColorField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
@@ -36,7 +36,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="id ? t('firewall.categories.title_one') : t('firewall.categories.new')"
   >
@@ -55,5 +55,5 @@ function remove(id: string) {
       :label="t('firewall.categories.remove.label')"
       @confirm="remove(id)"
     />
-  </DetailForm>
+  </EditorDrawer>
 </template>

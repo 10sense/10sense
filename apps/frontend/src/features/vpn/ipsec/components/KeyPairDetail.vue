@@ -5,7 +5,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -66,7 +66,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_key_pair.title_one') : t('vpn.ipsec_key_pair.new')"
   >
@@ -110,5 +110,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_key_pair.remove.label')"
       @confirm="remove(id)"
     />
-  </DetailForm>
+  </EditorDrawer>
 </template>

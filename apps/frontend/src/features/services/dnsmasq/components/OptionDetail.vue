@@ -5,7 +5,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
@@ -49,7 +49,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="id ? t('services.dnsmasq.options.title_one') : t('services.dnsmasq.options.add')"
   >
@@ -87,5 +87,5 @@ function remove(id: string) {
       :label="t('services.dnsmasq.options.remove.label')"
       @confirm="remove(id)"
     />
-  </DetailForm>
+  </EditorDrawer>
 </template>

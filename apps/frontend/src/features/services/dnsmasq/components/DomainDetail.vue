@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -36,7 +36,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="id ? t('services.dnsmasq.domains.title_one') : t('services.dnsmasq.domains.add')"
   >
@@ -69,5 +69,5 @@ function remove(id: string) {
       :label="t('services.dnsmasq.domains.remove.label')"
       @confirm="remove(id)"
     />
-  </DetailForm>
+  </EditorDrawer>
 </template>

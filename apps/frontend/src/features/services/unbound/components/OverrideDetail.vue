@@ -7,7 +7,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import EnabledSwitch from './EnabledSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -56,7 +56,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')"
   >
@@ -107,5 +107,5 @@ function remove(id: string) {
       :label="t('services.unbound.overrides.remove.label')"
       @confirm="remove(id)"
     />
-  </DetailForm>
+  </EditorDrawer>
 </template>

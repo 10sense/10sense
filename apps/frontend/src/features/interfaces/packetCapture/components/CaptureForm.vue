@@ -7,7 +7,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { captureModel } from '../models'
@@ -39,7 +39,7 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="t('interfaces.packet_capture.add')"
     :save-label="t('interfaces.packet_capture.start')"
@@ -85,5 +85,5 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
         />
       </FormGroup>
     </FormCard>
-  </DetailForm>
+  </EditorDrawer>
 </template>

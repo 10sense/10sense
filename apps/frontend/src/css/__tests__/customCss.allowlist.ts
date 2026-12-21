@@ -41,7 +41,7 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'No focus ring on the title that takes the focus on open: Vuetify has no outline utility.',
   },
-  'features/app/components/DetailForm.vue': {
+  'features/app/components/EditorDrawer.vue': {
     style: 1,
     why: "Scrolls to below the drawer's padding: Vuetify has no scroll-margin utility.",
   },

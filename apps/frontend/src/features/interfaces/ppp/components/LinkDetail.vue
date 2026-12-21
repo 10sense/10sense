@@ -10,7 +10,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -168,7 +168,7 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     v-bind="form.drawer"
     :title="title"
   >
@@ -287,5 +287,5 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
       :assigned="assigned"
       @confirm="remove(id)"
     />
-  </DetailForm>
+  </EditorDrawer>
 </template>
