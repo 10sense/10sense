@@ -61,7 +61,7 @@ const reload = () => window.location.reload()
           class="text-body-small text-pre-wrap text-break bg-surface-light border rounded pa-2 mb-2"
         ><code>{{ COMMANDS }}</code></pre>
         <p>
-          {{ $t('app.plugin_missing.first_install') }}
+          {{ $t('app.plugin_missing.docs') }}
           <a
             :href="INSTALL_PAGE"
             target="_blank"

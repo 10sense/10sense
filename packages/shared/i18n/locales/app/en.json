@@ -144,7 +144,7 @@
       "unavailable": "Not available yet."
     },
     "plugin_missing": {
-      "first_install": "Installing it for the first time? The repository has to be set up first:",
+      "docs": "Visit the docs:",
       "install_page": "os-10sense install page",
       "reload": "Reload",
       "steps": "Install it again as root on the firewall's console, then reload this page:",
