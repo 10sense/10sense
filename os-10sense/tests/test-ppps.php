@@ -71,9 +71,14 @@ check('a link is not a modem', ppps('get_modem/pppoe0')[1] === ['result' => 'fai
 
 echo "point-to-point: validation\n";
 $result = ppps('validate', ['ppp' => ['type' => 'pptp', 'ports' => ['em0'], 'localip' => ['300.1.1.1'], 'mtu' => ['500']]])[1];
-foreach (['username', 'password', 'gateway', 'localip', 'mtu'] as $field) {
+foreach (['username', 'password', 'gateway.0', 'localip.0', 'mtu.0'] as $field) {
     check("message for {$field}", !empty($result['validations']["ppp.{$field}"]), $result);
 }
+$result = ppps('validate', ['ppp' => ['type' => 'pptp', 'ports' => ['em0', 'em1'], 'username' => 'u', 'password' => 'p',
+    'localip' => ['10.0.0.1', ''], 'gateway' => ['10.0.0.2', '10.0.1.2']]])[1];
+check("a port's message is its own, by its place", array_keys(array_filter(
+    $result['validations'] ?? [], fn($key) => str_starts_with($key, 'ppp.localip'), ARRAY_FILTER_USE_KEY)) === ['ppp.localip.1'], $result);
+check('without naming the port', !str_contains($result['validations']['ppp.localip.1'] ?? 'em1', 'em1'), $result);
 $result = ppps('validate', ['ppp' => ['type' => 'ppp', 'ports' => ['em0']]])[1];
 check('a link is no modem', !empty($result['validations']['ppp.type']), $result);
 $result = ppps('validate', ['ppp' => ['type' => 'pppoe', 'ports' => ['/dev/cuaU0'], 'username' => 'u', 'password' => 'p']])[1];
@@ -91,7 +96,7 @@ check('validating saves nothing', pppXml('pppoe1') === null);
 $result = ppps('validate_modem', ['modem' => ['port' => 'em0', 'mtu' => '500']])[1];
 check('a modem needs a serial port', !empty($result['validations']['modem.port']), $result);
 check('and a phone number', !empty($result['validations']['modem.phone']), $result);
-check("its port's parameters are checked", str_contains($result['validations']['modem.mtu'] ?? '', 'em0'), $result);
+check("its port's parameters are checked", !empty($result['validations']['modem.mtu']), $result);
 check('but no credentials', empty($result['validations']['modem.username']) && empty($result['validations']['modem.password']), $result);
 check('a link is not a modem to change', !empty(ppps('validate_modem/pppoe0', ['modem' => ['port' => 'x']])[1]['validations']['modem']));
 

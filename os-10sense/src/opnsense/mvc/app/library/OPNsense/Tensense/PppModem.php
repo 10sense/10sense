@@ -131,9 +131,8 @@ class PppModem extends PppForm
             $error('port', $required);
         } else {
             $this->checkPorts($node, [$port], 'port', $error);
-            /* their messages name the port */
-            $this->checkParameters(fn(string $field) => $this->text($input, $field), $port, $error);
         }
+        $this->checkParameters(fn(string $field) => $this->text($input, $field), $error);
         if ($this->text($input, 'phone') === '') {
             $error('phone', $required);
         }

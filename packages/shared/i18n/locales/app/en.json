@@ -3537,7 +3537,7 @@
         },
         "remotenet": {
           "help": "The prefix length of the remote IP. Used only with a remote IP.",
-          "label": "Remote subnet"
+          "label": "Subnet"
         },
         "shortseq": {
           "help": "Only meaningful when multilink is negotiated: shorter fragment headers save two bytes on every frame. Negotiated by default.",
@@ -3548,7 +3548,7 @@
         },
         "subnet": {
           "help": "The prefix length of the local IP. Used only with a local IP.",
-          "label": "Local subnet"
+          "label": "Subnet"
         },
         "tcpmssfix": {
           "help": "By default, mpd lowers the maximum segment size of TCP connections through the link so that their packets fit its MTU.",

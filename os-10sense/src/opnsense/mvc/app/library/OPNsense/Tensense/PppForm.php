@@ -164,28 +164,28 @@ abstract class PppForm
      * The parameters of one port of the link, as the legacy page checks them.
      *
      * @param callable(string): string $value a parameter of the port
+     * @param callable(string, string): void $error by the parameter's name
      */
-    protected function checkParameters(callable $value, string $port, callable $error): void
+    protected function checkParameters(callable $value, callable $error): void
     {
-        foreach (['bandwidth' => gettext('The bandwidth value for %s must be an integer.'),
-                  'mtu' => gettext('The MTU for %s must be an integer.'),
-                  'mru' => gettext('The MRU for %s must be an integer.'),
-                  'mrru' => gettext('The MRRU for %s must be an integer.')] as $field => $message) {
+        foreach (['bandwidth' => gettext('The bandwidth value must be an integer.'),
+                  'mtu' => gettext('The MTU must be an integer.'),
+                  'mru' => gettext('The MRU must be an integer.'),
+                  'mrru' => gettext('The MRRU must be an integer.')] as $field => $message) {
             $number = $value($field);
             if ($number !== '' && !ctype_digit($number)) {
-                $error($field, sprintf($message, $port));
+                $error($field, $message);
             }
         }
-        foreach (['mtu' => gettext('The MTU for %s must be greater than 576 bytes.'),
-                  'mru' => gettext('The MRU for %s must be greater than 576 bytes.')] as $field => $message) {
+        foreach (['mtu' => gettext('The MTU must be greater than 576 bytes.'),
+                  'mru' => gettext('The MRU must be greater than 576 bytes.')] as $field => $message) {
             $number = $value($field);
             if ($number !== '' && ctype_digit($number) && (int)$number < 576) {
-                $error($field, sprintf($message, $port));
+                $error($field, $message);
             }
         }
     }
 
-    /** @param list<string> $fields */
     protected function checkWholeNumbers(array $input, array $fields, callable $error): void
     {
         foreach ($fields as $field) {

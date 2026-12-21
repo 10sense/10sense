@@ -85,22 +85,24 @@ class PppLink extends PppForm
         }
         $this->checkLines($input, ['provider', 'hostuniq'], $error);
 
-        foreach ($ports as $i => $port) {
+        /* a port's messages go to its own values, `<field>.<i>` in the order of the ports */
+        foreach (array_keys($ports) as $i) {
             $value = fn(string $field) => $this->listOf($input, $field, false)[$i] ?? '';
-            foreach (['localip' => gettext('A valid local IP address must be specified for %s.'),
-                      'gateway' => gettext('A valid gateway IP address must be specified for %s.')] as $field => $message) {
+            $portError = fn(string $field, string $message) => $error("{$field}.{$i}", $message);
+            foreach (['localip' => gettext('A valid local IP address must be specified.'),
+                      'gateway' => gettext('A valid gateway IP address must be specified.')] as $field => $message) {
                 $address = $value($field);
                 if ($address === '' ? $tunnel : !Util::isIpAddress($address)) {
-                    $error($field, sprintf($message, $port));
+                    $portError($field, $message);
                 }
             }
             foreach (['subnet', 'remotenet'] as $field) {
                 $bits = $value($field);
                 if ($bits !== '' && (!ctype_digit($bits) || (int)$bits > 32)) {
-                    $error($field, sprintf(gettext('The subnet for %s must be from 0 to 32.'), $port));
+                    $portError($field, gettext('The subnet must be from 0 to 32.'));
                 }
             }
-            $this->checkParameters($value, $port, $error);
+            $this->checkParameters($value, $portError);
         }
     }
 

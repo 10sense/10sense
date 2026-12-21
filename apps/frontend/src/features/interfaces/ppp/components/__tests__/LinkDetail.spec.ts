@@ -80,12 +80,12 @@ describe('LinkDetail', () => {
   })
 
   it("shows a port's message on its empty address once the user has been at it", async () => {
-    const message = 'A valid gateway IP address must be specified for em1.'
+    const message = 'A valid gateway IP address must be specified.'
     vi.mocked(postJson).mockImplementation(async (path, body) => {
       if (!String(path).includes('validate')) return { result: 'saved' }
       const { gateway } = (body as { ppp: Record<string, string | string[]> }).ppp
       return [gateway ?? ''].flat().join('') === ''
-        ? { result: 'failed', validations: { 'ppp.gateway': message } }
+        ? { result: 'failed', validations: { 'ppp.gateway.0': message } }
         : { result: 'ok' }
     })
     await open()
@@ -106,6 +106,28 @@ describe('LinkDetail', () => {
     $<HTMLButtonElement>('[aria-label="Remove 10.0.0.1"]')!.click()
     await vi.waitFor(() => expect(field()).toContain(message))
     expect(text(all('[role=tab]')[0])).toContain('to correct')
+  })
+
+  it("shows a port's message on its own tab only", async () => {
+    const message = 'A valid local IP address must be specified.'
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).includes('validate')
+        ? { result: 'failed', validations: { 'ppp.localip.1': message } }
+        : { result: 'saved' }
+    )
+    await open()
+    await choose('type', 'PPTP')
+    await tick('LAN')
+    await tick('em1')
+    await type('localip-0', '10.0.0.1')
+    input('localip-0')!.dispatchEvent(new FocusEvent('blur'))
+    await type('localip-1', '10.0.1.1')
+    input('localip-1')!.dispatchEvent(new FocusEvent('blur'))
+    await vi.waitFor(() => expect(text(input('localip-1')!.closest('.field'))).toContain(message))
+    expect(text(input('localip-0')!.closest('.field'))).not.toContain(message)
+    const [lan, em1] = all('[role=tab]')
+    expect(text(lan)).not.toContain('to correct')
+    expect(text(em1)).toContain('to correct')
   })
 
   it('keeps the values of a port when another is removed', async () => {

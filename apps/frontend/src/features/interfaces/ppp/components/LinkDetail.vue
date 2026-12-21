@@ -93,10 +93,11 @@ watch(
  * user has been at it, and its marker says it is required until then.
  */
 const edited = reactive(new Set<string>())
+/** A port's message, which the firewall gives as `<field>.<i>`, by the port's place. */
 function portError(field: PortField, i: number) {
   const port = form.draft?.ports[i] ?? ''
   const shown = (form.draft?.[field]?.[i] ?? '') !== '' || edited.has(`${field}/${port}`)
-  return shown ? (form.errors[field] as string | undefined) : undefined
+  return shown ? (form.errors[`${field}.${i}`] as string | undefined) : undefined
 }
 
 /** A value of one port: the `i`th of the field's list. Its tab names the port. */

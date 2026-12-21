@@ -6,6 +6,14 @@ import { isSame } from './isSame'
 const isEmpty = (value: unknown) =>
   value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
 
+/** The value a message is about: a field's, or one item's of a list field, `<field>.<index>`. */
+function valueAt(values: Record<string, unknown>, key: string): unknown {
+  if (Object.hasOwn(values, key)) return values[key]
+  const item = /^(.+)\.(\d+)$/.exec(key)
+  const list = item ? values[item[1]!] : undefined
+  return Array.isArray(list) ? list[Number(item![2])] : undefined
+}
+
 /**
  * The firewall's own checks of a form (`EditorSlice.verify`): once a record
  * has loaded, then after `delay` ms without a change, the draft goes to the
@@ -26,7 +34,8 @@ const isEmpty = (value: unknown) =>
  * Save waits for it too.
  *
  * Messages on the fields `skip` names, those that do not apply to the draft,
- * count for nothing: they neither show nor keep Save disabled.
+ * count for nothing: they neither show nor keep Save disabled. A message on one
+ * item of a list field, `<field>.<index>`, is about that item's value.
  */
 export function useRemoteChecks<F extends object>(
   draft: Ref<F | null>,
@@ -81,7 +90,7 @@ export function useRemoteChecks<F extends object>(
     // typed since: only its messages are then out of date.
     if (first && of === record) {
       initial.value = answer ?? {}
-      wanted.value = Object.keys(initial.value).filter((field) => isEmpty(sent[field]))
+      wanted.value = Object.keys(initial.value).filter((field) => isEmpty(valueAt(sent, field)))
     }
     if (call !== latest) return
     checking.value = false
@@ -109,7 +118,7 @@ export function useRemoteChecks<F extends object>(
   const changed = (field: string) => {
     const now = (draft.value ?? {}) as Record<string, unknown>
     const then = (toValue(saved) ?? {}) as Record<string, unknown>
-    return !isSame(now[field], then[field])
+    return !isSame(valueAt(now, field), valueAt(then, field))
   }
 
   /** A message the field already had on load: "a value is required", in practice. */
@@ -129,8 +138,8 @@ export function useRemoteChecks<F extends object>(
     const shown: Record<string, string> = {}
     for (const [field, message] of Object.entries(applying.value)) {
       // Edited since it was checked: the message may no longer hold.
-      if (!isSame(now[field], answered.value[field])) continue
-      if (changed(field) || !isEmpty(now[field]) || !asLoaded(field, message)) {
+      if (!isSame(valueAt(now, field), valueAt(answered.value, field))) continue
+      if (changed(field) || !isEmpty(valueAt(now, field)) || !asLoaded(field, message)) {
         shown[field] = typeof message === 'string' ? message : render(message)
       }
     }
