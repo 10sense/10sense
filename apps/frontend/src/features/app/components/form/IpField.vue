@@ -3,7 +3,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import HelpTip from '@/features/app/components/form/HelpTip.vue'
+import HelpTip from './HelpTip.vue'
+import RequiredMark from './RequiredMark.vue'
 import { anyNetworks, parseIp } from './ipToken'
 
 /**
@@ -16,6 +17,8 @@ const props = withDefaults(
   defineProps<{
     id: string
     label: string
+    /** Marks the label: the field must have a value. */
+    required?: boolean
     help?: string
     error?: string
     placeholder?: string
@@ -163,8 +166,11 @@ const describedBy = computed(
       <label
         :for="id"
         class="field-label"
-        >{{ label }}</label
-      >
+        >{{ label
+        }}<RequiredMark
+          v-if="required"
+          :filled="tokens.length > 0"
+      /></label>
       <HelpTip
         v-if="help"
         :id="`${id}-help`"

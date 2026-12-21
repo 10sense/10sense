@@ -4,7 +4,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { usePppStore } from '../../stores/ppp'
 import LinkDetail from '../LinkDetail.vue'
-import { all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
+import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -79,13 +79,43 @@ describe('LinkDetail', () => {
     )
   })
 
+  it("shows a port's message on its empty address once the user has been at it", async () => {
+    const message = 'A valid gateway IP address must be specified for em1.'
+    vi.mocked(postJson).mockImplementation(async (path, body) => {
+      if (!String(path).includes('validate')) return { result: 'saved' }
+      const { gateway } = (body as { ppp: Record<string, string | string[]> }).ppp
+      return [gateway ?? ''].flat().join('') === ''
+        ? { result: 'failed', validations: { 'ppp.gateway': message } }
+        : { result: 'ok' }
+    })
+    await open()
+    await choose('type', 'PPTP')
+    await tick('em1')
+    // Its remote address is the server: no prefix length beside it.
+    expect(input('remotenet-0')).toBeNull()
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    const field = () => text(input('gateway-0')!.closest('.field'))
+    expect(field()).toContain('(required)')
+    expect(field()).not.toContain(message)
+    // Its tab is not marked yet either.
+    expect(text(all('[role=tab]')[0])).not.toContain('to correct')
+
+    await type('gateway-0', '10.0.0.1')
+    input('gateway-0')!.dispatchEvent(new FocusEvent('blur'))
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    $<HTMLButtonElement>('[aria-label="Remove 10.0.0.1"]')!.click()
+    await vi.waitFor(() => expect(field()).toContain(message))
+    expect(text(all('[role=tab]')[0])).toContain('to correct')
+  })
+
   it('keeps the values of a port when another is removed', async () => {
     await open()
     await tick('LAN')
     await tick('em1')
     await type('localip-1', '10.0.1.1')
+    input('localip-1')!.dispatchEvent(new FocusEvent('blur'))
     await tick('LAN')
-    expect(input('localip-0')!.value).toBe('10.0.1.1')
+    expect(text($('#ppp-localip-0-tokens'))).toContain('10.0.1.1')
     expect(input('localip-1')).toBeNull()
   })
 
@@ -102,6 +132,17 @@ describe('LinkDetail', () => {
     expect(body).toMatchObject({
       ppp: { type: 'pppoe', ports: ['em1'], username: 'user', password: 'secret' },
     })
+  })
+
+  it('starts a port just chosen with a host route each way, and keeps the stored ones', async () => {
+    await open()
+    await tick('em1')
+    expect(input('subnet-0')!.closest('.field')!.textContent).toContain('/32')
+    expect(input('remotenet-0')!.closest('.field')!.textContent).toContain('/32')
+    document.body.innerHTML = ''
+    await open('pppoe1')
+    // Stored without one: mpd's /0, as it is.
+    expect(input('remotenet-0')!.closest('.field')!.textContent).not.toContain('/32')
   })
 
   it('keeps the type of a link that an interface is on, and does not remove it', async () => {

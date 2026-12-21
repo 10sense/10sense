@@ -84,7 +84,8 @@ export type PortField = (typeof portFields)[number]
 /** A port's parameters, which a modem's one port has too. */
 export const portParameters = ['bandwidth', 'mtu', 'mru', 'mrru'] as const
 
-const tunnel = (type: string) => type === 'pptp' || type === 'l2tp'
+/** PPTP and L2TP: a tunnel to a server, reached through the port's own network. */
+export const isTunnel = (type: string) => type === 'pptp' || type === 'l2tp'
 
 /** The fields of PPPoE only. The others apply to every type of link. */
 export const linkApplies = {
@@ -97,9 +98,9 @@ export function linkRequires(type: string, field: LinkField, ondemand: boolean):
   switch (field) {
     case 'localip':
     case 'gateway':
-      return tunnel(type)
+      return isTunnel(type)
     case 'idletimeout':
-      return tunnel(type) && ondemand
+      return isTunnel(type) && ondemand
     default:
       return false
   }
@@ -107,6 +108,12 @@ export function linkRequires(type: string, field: LinkField, ondemand: boolean):
 
 /** What a new link starts with: PPPoE, the common case. */
 export const linkDefaults = { type: 'pppoe' satisfies LinkType } as const
+
+/**
+ * The values of a port as it is chosen: a host route each way. Upstream's
+ * lists have no empty choice and so start at /0.
+ */
+export const portDefaults: Partial<Record<PortField, string>> = { subnet: '32', remotenet: '32' }
 
 /** The ports offered, and any of `chosen` that the firewall no longer offers, e.g. a modem unplugged. */
 export function withChosen(offered: readonly Option[], chosen: readonly string[]): Option[] {

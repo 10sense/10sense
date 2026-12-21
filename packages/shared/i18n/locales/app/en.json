@@ -3459,6 +3459,7 @@
           "label": "Description"
         },
         "gateway": {
+          "help": "The address of the provider's end of the link. Optional: left empty, the link accepts the address the provider gives.",
           "label": "Remote IP"
         },
         "hostuniq": {
@@ -3474,6 +3475,7 @@
           "label": "Init string"
         },
         "localip": {
+          "help": "The address to ask the provider for, for a static one. Optional: left empty, the link takes the address the provider assigns.",
           "label": "Local IP"
         },
         "mrru": {
@@ -3534,6 +3536,7 @@
           "label": "Provider"
         },
         "remotenet": {
+          "help": "The prefix length of the remote IP. Used only with a remote IP.",
           "label": "Remote subnet"
         },
         "shortseq": {
@@ -3544,6 +3547,7 @@
           "label": "SIM PIN"
         },
         "subnet": {
+          "help": "The prefix length of the local IP. Used only with a local IP.",
           "label": "Local subnet"
         },
         "tcpmssfix": {
@@ -3590,6 +3594,19 @@
       },
       "title": "Point-to-point",
       "title_one": "Point-to-point link",
+      "tunnel": {
+        "fields": {
+          "gateway": {
+            "help": "The address of the PPTP or L2TP server to connect to."
+          },
+          "localip": {
+            "help": "The address this port gets, in the network that reaches the server."
+          },
+          "subnet": {
+            "help": "The prefix length of the local IP on this port."
+          }
+        }
+      },
       "type_assigned": "{name} is assigned to this link, so its type stays: the type names the device."
     },
     "settings": {

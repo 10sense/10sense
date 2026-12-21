@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { LINK_TYPES } from '@shared/zod/interfaces/ppp.dto'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
+import IpField from '@/features/app/components/form/IpField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
@@ -16,9 +17,11 @@ import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import {
+  isTunnel,
   linkApplies,
   linkModel,
   linkRequires,
+  portDefaults,
   portFields,
   portParameters,
   prefixLengths,
@@ -39,6 +42,8 @@ const props = defineProps<{ id?: string }>()
 
 const { t } = useTranslation()
 const text = useFieldText('interfaces.ppp')
+/** What a port's addresses mean to PPTP and L2TP: the port's own and the server's. */
+const tunnelText = useFieldText('interfaces.ppp.tunnel')
 const { linkEditor } = usePppStore()
 
 const form = useRecordForm({
@@ -64,7 +69,8 @@ const types = LINK_TYPES.map((value) => ({ value, label: text.option('type', val
 const typeLabel = computed(() => types.find((option) => option.value === type.value)?.label ?? '')
 const portOptions = computed(() => withChosen(form.options('ports'), form.draft?.ports ?? []))
 
-// Each port's values follow it when the choice of ports changes.
+// Each port's values follow it when the choice of ports changes; a port just
+// chosen starts with `portDefaults`.
 watch(
   () => form.draft?.ports,
   (ports, before) => {
@@ -74,11 +80,24 @@ watch(
       const byPort = new Map(before.map((port, i) => [port, values[i] ?? '']))
       form.set(
         field,
-        ports.map((port) => byPort.get(port) ?? '')
+        ports.map((port) => byPort.get(port) ?? portDefaults[field] ?? '')
       )
     }
   }
 )
+
+/**
+ * The ports' values the user has edited, as `<field>/<port>`. Choosing a port
+ * adds an empty value to each list, which the firewall's checks then see as a
+ * change; like any other field, an empty one shows its message only once the
+ * user has been at it, and its marker says it is required until then.
+ */
+const edited = reactive(new Set<string>())
+function portError(field: PortField, i: number) {
+  const port = form.draft?.ports[i] ?? ''
+  const shown = (form.draft?.[field]?.[i] ?? '') !== '' || edited.has(`${field}/${port}`)
+  return shown ? (form.errors[field] as string | undefined) : undefined
+}
 
 /** A value of one port: the `i`th of the field's list. Its tab names the port. */
 function portBinding(field: PortField, i: number) {
@@ -86,11 +105,12 @@ function portBinding(field: PortField, i: number) {
   return {
     id: form.id(`${field}-${i}`),
     label: text.label(field),
-    help: text.help(field),
-    error: form.errors[field] as string | undefined,
+    help: (isTunnel(type.value) && tunnelText.help(field)) || text.help(field),
+    error: portError(field, i),
     required: required(field),
     modelValue: values[i] ?? '',
     'onUpdate:modelValue': (value: string) => {
+      edited.add(`${field}/${form.draft?.ports[i] ?? ''}`)
       const next = [...values]
       next[i] = value
       form.set(field, next)
@@ -98,6 +118,14 @@ function portBinding(field: PortField, i: number) {
   }
 }
 const prefixes = prefixLengths.map((value) => ({ value, label: `/${value}` }))
+/**
+ * Each address beside its prefix length. A tunnel's remote address is the
+ * server it dials, without one: its stored value stays as it is.
+ */
+const addresses = computed<{ address: PortField; prefix?: PortField }[]>(() => [
+  { address: 'localip', prefix: 'subnet' },
+  { address: 'gateway', prefix: isTunnel(type.value) ? undefined : 'remotenet' },
+])
 
 /** A tab per port chosen, titled with the port's name: WAN rather than vtnet0. */
 const ports = computed(() =>
@@ -108,11 +136,11 @@ const ports = computed(() =>
   }))
 )
 const portTabs = computed(() => ports.value.map(({ port, title }) => ({ id: port, title })))
-/** A port's message names it; the field's one shows on each tab, so each is marked. */
+/** A tab whose fields show a message is marked. */
 const invalidPorts = computed(() =>
-  portFields.some((field) => form.errors[field] !== undefined)
-    ? portTabs.value.map((tab) => tab.id)
-    : []
+  ports.value
+    .filter(({ i }) => portFields.some((field) => portError(field, i) !== undefined))
+    .map(({ port }) => port)
 )
 
 const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as const
@@ -185,16 +213,23 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
           :key="port"
           #[port]
         >
-          <template
-            v-for="field in ['localip', 'gateway'] as const"
-            :key="field"
+          <div
+            v-for="{ address, prefix } in addresses"
+            :key="address"
+            class="d-flex ga-4"
           >
-            <TextField v-bind="portBinding(field, i)" />
-            <SelectField
-              v-bind="portBinding(field === 'localip' ? 'subnet' : 'remotenet', i)"
-              :options="prefixes"
+            <IpField
+              v-bind="portBinding(address, i)"
+              class="flex-grow-1"
+              :ipv6="false"
             />
-          </template>
+            <SelectField
+              v-if="prefix"
+              v-bind="portBinding(prefix, i)"
+              :options="prefixes"
+              width="8rem"
+            />
+          </div>
           <template v-if="form.advanced">
             <TextField
               v-for="field in portParameters"
