@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
+import { useFormContext } from '@/features/app/composables/useFormChecks'
 import HelpTip from './HelpTip.vue'
 import RequiredMark from './RequiredMark.vue'
 import { anyNetworks, parseIp } from './ipToken'
@@ -11,7 +12,8 @@ import { anyNetworks, parseIp } from './ipToken'
  * Labelled input for IP addresses or subnets, entered as tokens. Enter, Tab,
  * space, comma or leaving the field turns the typed text into a token; invalid
  * text stays in the field. The value is a comma-separated string, which is how
- * the API writes lists.
+ * the API writes lists. Text that does not parse keeps a surrounding form
+ * invalid, and is `v-model:invalid` besides.
  */
 const props = withDefaults(
   defineProps<{
@@ -68,7 +70,18 @@ const draftError = computed(() => {
   const parsed = parseIp(draft.value, props)
   return parsed.ok ? undefined : render(parsed.message)
 })
-watch(draftError, (message) => (invalid.value = message !== undefined), { immediate: true })
+// Inside a form, text that is no address keeps the form invalid until it is
+// fixed, cleared or the field goes (`FormChecksContext.hold`).
+const form = useFormContext()
+watch(
+  draftError,
+  (message) => {
+    invalid.value = message !== undefined
+    form?.hold(props.id, invalid.value)
+  },
+  { immediate: true }
+)
+onScopeDispose(() => form?.hold(props.id, false))
 
 const suggestions = computed(() =>
   props.subnets && props.offerAny

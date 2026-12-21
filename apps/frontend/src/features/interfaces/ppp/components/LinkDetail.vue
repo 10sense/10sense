@@ -137,10 +137,29 @@ const ports = computed(() =>
   }))
 )
 const portTabs = computed(() => ports.value.map(({ port, title }) => ({ id: port, title })))
-/** A tab whose fields show a message is marked. */
+/** The addresses that hold typed text that is no address, as `<field>/<port>`: Save waits. */
+const holding = reactive(new Set<string>())
+function onHolding(field: PortField, port: string, held: boolean) {
+  if (held) holding.add(`${field}/${port}`)
+  else holding.delete(`${field}/${port}`)
+}
+// A port taken away takes its fields' text with it.
+watch(
+  () => form.draft?.ports ?? [],
+  (ports) => {
+    for (const key of holding) {
+      if (!ports.includes(key.slice(key.indexOf('/') + 1))) holding.delete(key)
+    }
+  }
+)
+/** A tab whose fields show a message, or hold text that is no address, is marked. */
 const invalidPorts = computed(() =>
   ports.value
-    .filter(({ i }) => portFields.some((field) => portError(field, i) !== undefined))
+    .filter(
+      ({ port, i }) =>
+        portFields.some((field) => portError(field, i) !== undefined) ||
+        portFields.some((field) => holding.has(`${field}/${port}`))
+    )
     .map(({ port }) => port)
 )
 
@@ -223,6 +242,7 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
               v-bind="portBinding(address, i)"
               class="flex-grow-1"
               :ipv6="false"
+              @update:invalid="onHolding(address, port, $event)"
             />
             <SelectField
               v-if="prefix"

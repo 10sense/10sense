@@ -130,6 +130,18 @@ describe('LinkDetail', () => {
     expect(text(em1)).toContain('to correct')
   })
 
+  it('keeps Save disabled while an address field holds text that is no address', async () => {
+    await open('pppoe1')
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await type('localip-0', 'nonsense')
+    input('localip-0')!.dispatchEvent(new FocusEvent('blur'))
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    expect(text(all('[role=tab]')[0])).toContain('to correct')
+    await type('localip-0', '')
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    expect(text(all('[role=tab]')[0])).not.toContain('to correct')
+  })
+
   it('keeps the values of a port when another is removed', async () => {
     await open()
     await tick('LAN')
