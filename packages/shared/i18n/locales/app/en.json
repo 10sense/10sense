@@ -3495,8 +3495,8 @@
           "label": "Password"
         },
         "password_clear": {
-          "label": "Remove the password",
-          "help": "An empty password keeps the one stored. Tick this to remove it: a modem may have none."
+          "help": "An empty password keeps the one stored. Tick this to remove it: a modem may have none.",
+          "label": "Remove the password"
         },
         "password_set": {
           "label": "Password stored"
