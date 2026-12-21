@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { loopbackModel } from '../models'
 import { useLoopbackStore } from '../stores/loopback'
@@ -17,7 +17,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { list, editor, removal } = useLoopbackStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: loopbackModel,
   editor,
   id: () => props.id,
@@ -37,8 +37,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('interfaces.devices.loopback.title_one') : t('interfaces.devices.loopback.add')"
   >
     <FormCard>
@@ -59,5 +59,5 @@ function remove(id: string) {
       :label="t('interfaces.devices.loopback.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

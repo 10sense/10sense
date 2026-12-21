@@ -1,4 +1,12 @@
-import { bool, defineModel, list, option, options, text, type ModelForm } from '@/lib/modelSchema'
+import {
+  bool,
+  defineModel,
+  list,
+  option,
+  options,
+  text,
+  type ModelValuesOf,
+} from '@/lib/modelSchema'
 
 // Dnsmasq's records as the model stores them (models/OPNsense/Dnsmasq/Dnsmasq.xml),
 // each in the order of its dialog (controllers/OPNsense/Dnsmasq/forms/dialog*.xml)
@@ -56,7 +64,7 @@ export const rangeModel = defineModel({
   domain: text(),
   nosync: bool(),
 })
-export type RangeForm = ModelForm<typeof rangeModel>
+export type RangeForm = ModelValuesOf<typeof rangeModel>
 
 /** A DHCP option, sent to clients ("set") or matched to tag them ("match"). */
 export const optionModel = defineModel({
@@ -70,7 +78,7 @@ export const optionModel = defineModel({
   value: text(),
   force: bool(),
 })
-export type OptionForm = ModelForm<typeof optionModel>
+export type OptionForm = ModelValuesOf<typeof optionModel>
 
 /** A DHCP boot option. */
 export const bootModel = defineModel({

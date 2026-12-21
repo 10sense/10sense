@@ -4,10 +4,10 @@ import { useTranslation } from 'i18next-vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { destinationModel } from '../models'
 import { useDhcRelayDestinationsStore } from '../stores/destinations'
@@ -18,7 +18,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useDhcRelayDestinationsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: destinationModel,
   editor,
   id: () => props.id,
@@ -36,8 +36,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="
       id
         ? t('services.dhcp_relay.destinations.title_one')
@@ -62,5 +62,5 @@ function remove(id: string) {
       :label="t('services.dhcp_relay.destinations.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

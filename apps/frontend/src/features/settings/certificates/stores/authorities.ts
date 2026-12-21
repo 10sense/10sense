@@ -12,7 +12,7 @@ import {
 } from '@shared/zod/settings/certificates/shared.dto'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
-import type { ModelForm } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/modelSchema'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { authorityModel, newAuthorityModel } from '../models'
@@ -41,7 +41,7 @@ export interface Authority {
 }
 
 /** A new authority's form, as the drawer holds it. */
-export type AuthorityNewForm = ModelForm<typeof newAuthorityModel>
+export type AuthorityNewForm = ModelValuesOf<typeof newAuthorityModel>
 
 /** How the firewall makes the authority. */
 export type AuthorityMethod = 'internal' | 'existing' | 'ocsp'

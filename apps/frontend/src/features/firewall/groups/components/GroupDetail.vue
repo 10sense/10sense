@@ -5,9 +5,9 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
 import { groupModel } from '../models'
 import { useGroupsStore } from '../stores/groups'
@@ -18,7 +18,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useGroupsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: groupModel,
   editor,
   id: () => props.id,
@@ -36,8 +36,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('firewall.groups.title_one') : t('firewall.groups.new')"
   >
     <FormCard>
@@ -60,5 +60,5 @@ function remove(id: string) {
       :label="t('firewall.groups.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

@@ -9,9 +9,9 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { zoneModel } from '../models'
 import { useCaptivePortalZonesStore } from '../stores/zones'
@@ -25,7 +25,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useCaptivePortalZonesStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: zoneModel,
   editor,
   id: () => props.id,
@@ -45,8 +45,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="
       id ? t('services.captive_portal.zones.title_one') : t('services.captive_portal.zones.add')
     "
@@ -112,5 +112,5 @@ function remove(id: string) {
       :label="t('services.captive_portal.zones.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

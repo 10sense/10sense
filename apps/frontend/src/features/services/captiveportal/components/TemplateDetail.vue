@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import RequiredMark from '@/features/app/components/form/RequiredMark.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -44,7 +44,7 @@ const usedBy = computed(() => (props.id ? (store.usedBy.get(props.id) ?? []) : [
 /** A new template needs its file; a saved one keeps its own unless another is chosen. */
 const ready = computed(() => name.value.trim() !== '' && (!!props.id || file.value !== null))
 
-/** `DetailForm`'s view: a saved template comes from the list. */
+/** `EditorDrawer`'s view: a saved template comes from the list. */
 const editor = computed(() => ({
   detail: !props.id || template.value ? {} : null,
   loading: !!props.id && store.list.loading,
@@ -73,7 +73,7 @@ async function remove() {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     :title="
       id
         ? $t('services.captive_portal.templates.title_one')
@@ -177,5 +177,5 @@ async function remove() {
         </template>
       </DangerZoneSection>
     </template>
-  </DetailForm>
+  </EditorDrawer>
 </template>

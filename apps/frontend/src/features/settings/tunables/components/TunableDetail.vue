@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { tunableModel } from '../models'
@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const text = useFieldText('settings.hardware.tunables')
 const { editor, removal } = useTunablesStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: tunableModel,
   editor,
   id: () => props.id,
@@ -48,8 +48,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
   >
     <FormCard :title="text.section('tunable')">
@@ -79,5 +79,5 @@ function remove(id: string) {
         $t('settings.hardware.tunables.system_default')
       }}</template>
     </RecordRemoval>
-  </RecordForm>
+  </EditorDrawer>
 </template>

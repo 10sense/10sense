@@ -5,9 +5,9 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { useDhcpInterfaceOptions } from '../composables/useDhcpInterfaces'
 import { optionModel, type OptionForm } from '../models'
@@ -28,7 +28,7 @@ const { editor, removal } = useDnsmasqOptionsStore()
 const sent = (draft: OptionForm) => draft.type !== 'match'
 const matched = (draft: OptionForm) => draft.type === 'match'
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: optionModel,
   editor,
   id: () => props.id,
@@ -49,8 +49,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.dnsmasq.options.title_one') : t('services.dnsmasq.options.add')"
   >
     <FormCard>
@@ -87,5 +87,5 @@ function remove(id: string) {
       :label="t('services.dnsmasq.options.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

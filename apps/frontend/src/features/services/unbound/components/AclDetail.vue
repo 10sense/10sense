@@ -5,9 +5,9 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { aclModel } from '../models'
 import { useUnboundAclsStore } from '../stores/acls'
@@ -18,7 +18,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useUnboundAclsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: aclModel,
   editor,
   id: () => props.id,
@@ -33,8 +33,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.unbound.acls.title_one') : t('services.unbound.acls.add')"
   >
     <!-- No heading: the name is the second field. -->
@@ -55,5 +55,5 @@ function remove(id: string) {
       :label="t('services.unbound.acls.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

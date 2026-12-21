@@ -8,10 +8,10 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../../paths'
 import { useListeningInterfaceOptions } from '../../composables/useListeningInterfaces'
 import { subnetModel, type SubnetForm } from '../models'
@@ -27,7 +27,7 @@ const { editor, removal } = useKeaSubnets4Store()
 /** While "Auto collect option data" is on, the system supplies these options. */
 const typedIn = (draft: SubnetForm) => !draft.option_data_autocollect
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: subnetModel,
   editor,
   id: () => props.id,
@@ -61,8 +61,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.kea.dhcpv4.subnets.title_one') : t('services.kea.dhcpv4.subnets.add')"
   >
     <FormCard>
@@ -211,5 +211,5 @@ function remove(id: string) {
       :label="t('services.kea.dhcpv4.subnets.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

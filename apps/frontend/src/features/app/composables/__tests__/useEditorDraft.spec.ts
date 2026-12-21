@@ -6,7 +6,7 @@ import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendersAs } from '@/tests/messages'
 import { editorSlice, type EditorSlice } from '@/store/slices'
-import { useRecordDrawer } from '../useRecordDrawer'
+import { useEditorDraft } from '../useEditorDraft'
 
 enableAutoUnmount(afterEach)
 
@@ -37,7 +37,7 @@ const onSaved = vi.fn()
 let loadLazyPage: () => void
 let router: Router
 let editor: EditorSlice<Form, Detail>
-let drawer: ReturnType<typeof useRecordDrawer<Form, Detail>>
+let drawer: ReturnType<typeof useEditorDraft<Form, Detail>>
 /** Where a save goes, when not to the list (`next`). */
 let next: string | undefined
 
@@ -64,7 +64,7 @@ beforeEach(async () => {
   const Drawer = defineComponent({
     props: { id: { type: String, default: undefined } },
     setup(props) {
-      drawer = useRecordDrawer({
+      drawer = useEditorDraft({
         editor,
         id: () => props.id,
         closeTo: '/list',
@@ -113,7 +113,7 @@ function saveSlowly() {
   }
 }
 
-describe('useRecordDrawer draft', () => {
+describe('useEditorDraft draft', () => {
   it('is a copy of the loaded record', async () => {
     await openAt('/list/edit/a')
     expect(drawer.draft.value).toEqual({ name: 'name of a', host: 'h' })
@@ -165,7 +165,7 @@ describe('useRecordDrawer draft', () => {
   })
 })
 
-describe('useRecordDrawer save', () => {
+describe('useEditorDraft save', () => {
   it('saves the draft and closes the drawer', async () => {
     await openAt('/list/edit/a')
     drawer.draft.value!.name = 'EDITED'
@@ -285,7 +285,7 @@ describe('useRecordDrawer save', () => {
   })
 })
 
-describe('useRecordDrawer closeAfter', () => {
+describe('useEditorDraft closeAfter', () => {
   it('closes the drawer once the action succeeds', async () => {
     await openAt('/list/edit/a')
     await drawer.closeAfter(async () => false)
@@ -302,5 +302,38 @@ describe('useRecordDrawer closeAfter', () => {
     removed.resolve(true)
     await flushPromises()
     expect(path()).toBe('/list/edit/b')
+  })
+})
+
+describe('useEditorDraft drawer', () => {
+  it('gives the drawer its props, Save enabled for a valid draft', async () => {
+    await openAt('/list/edit/a')
+    expect(drawer.drawer('thing-form')).toMatchObject({
+      closeTo: '/list',
+      formId: 'thing-form',
+      editor,
+      skeleton: true,
+      saveDisabled: false,
+      saveHint: undefined,
+      ready: true,
+    })
+  })
+
+  it('is not ready before the draft is there', async () => {
+    const slow = deferred<Detail>()
+    read.mockReturnValueOnce(slow.promise)
+    await openAt('/list/edit/a')
+    expect(drawer.drawer('thing-form').ready).toBe(false)
+    slow.resolve(record('a'))
+    await flushPromises()
+    expect(drawer.drawer('thing-form').ready).toBe(true)
+  })
+
+  it('saves on submit', async () => {
+    await openAt('/list/edit/a')
+    drawer.drawer('thing-form').onSubmit()
+    await flushPromises()
+    expect(write).toHaveBeenCalledTimes(1)
+    expect(path()).toBe('/list')
   })
 })

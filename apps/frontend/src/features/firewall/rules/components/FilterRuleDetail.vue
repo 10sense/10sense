@@ -10,9 +10,9 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { rulesPath } from '../../paths'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
@@ -46,7 +46,7 @@ const view = computed(() =>
 )
 const closeTo = computed(() => props.closeTo ?? rulesPath(view.value))
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: filterModel,
   editor,
   id: () => props.id,
@@ -90,8 +90,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('firewall.rules.title_one') : t('firewall.rules.new')"
   >
     <FormCard :title="t('firewall.rule_list.sections.organization')">
@@ -353,5 +353,5 @@ function remove(id: string) {
       :label="t('firewall.rule_list.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

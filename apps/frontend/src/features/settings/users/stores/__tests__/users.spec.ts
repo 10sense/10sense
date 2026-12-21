@@ -4,7 +4,7 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { NewOtpSeedSchema, UserSearchSchema } from '@shared/zod/settings/users/users.dto'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { readModel } from '@/lib/modelForm'
-import { schemaFields, type ModelForm } from '@/lib/modelSchema'
+import { schemaFields, type ModelValuesOf } from '@/lib/modelSchema'
 import { bus } from '@/lib/bus'
 import { rendersAs } from '@/tests/messages'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
@@ -46,7 +46,7 @@ afterEach(() => vi.clearAllMocks())
 
 /** Opens a user (a new one without `id`) and saves it with `changes`. */
 async function save(
-  changes: Partial<ModelForm<typeof userModel>> = {},
+  changes: Partial<ModelValuesOf<typeof userModel>> = {},
   id: string | undefined = uuid
 ) {
   const store = useUsersStore()

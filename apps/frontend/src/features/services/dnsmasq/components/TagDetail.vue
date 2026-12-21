@@ -2,9 +2,9 @@
 import { useTranslation } from 'i18next-vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { tagModel } from '../models'
 import { useDnsmasqTagsStore } from '../stores/tags'
@@ -16,7 +16,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useDnsmasqTagsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: tagModel,
   editor,
   id: () => props.id,
@@ -31,8 +31,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.dnsmasq.tags.title_one') : t('services.dnsmasq.tags.add')"
   >
     <FormCard>
@@ -48,5 +48,5 @@ function remove(id: string) {
       :label="t('services.dnsmasq.tags.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

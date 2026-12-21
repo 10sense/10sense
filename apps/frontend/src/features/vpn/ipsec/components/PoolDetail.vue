@@ -5,9 +5,9 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { vpnPaths } from '../../paths'
 import { poolModel } from '../models'
 import { usePoolsStore } from '../stores/pools'
@@ -18,7 +18,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = usePoolsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: poolModel,
   editor,
   id: () => props.id,
@@ -36,8 +36,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_pool.title_one') : t('vpn.ipsec_pool.new')"
   >
     <FormCard>
@@ -59,5 +59,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_pool.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

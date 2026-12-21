@@ -2,7 +2,7 @@ import { watch } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
 import type { IssuerPrefill } from '../stores/subject'
 
-/** The part of a form that `useIssuerPrefill` reads and fills in (`useRecordForm`). */
+/** The part of a form that `useIssuerPrefill` reads and fills in (`useModelForm`). */
 export interface IssuerPrefillForm {
   readonly draft: { caref: string } | null
   options(key: 'country'): Option[]

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import type { TextBinding } from '@/features/app/composables/useRecordForm'
+import type { TextBinding } from '@/features/app/composables/useModelForm'
 import type { LinkAddresses } from '../linkAddresses'
 
 /**

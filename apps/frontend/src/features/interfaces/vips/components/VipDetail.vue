@@ -6,10 +6,10 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { vipModel } from '../models'
 import { useVipStore } from '../stores/vip'
@@ -24,7 +24,7 @@ const { editor, removal, unusedVhid } = useVipStore()
 const carp = (vip: { mode: string }) => vip.mode === 'carp'
 const shared = (vip: { mode: string }) => vip.mode === 'carp' || vip.mode === 'ipalias'
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: vipModel,
   editor,
   id: () => props.id,
@@ -54,8 +54,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('interfaces.vips.addresses.title_one') : t('interfaces.vips.addresses.add')"
   >
     <FormCard>
@@ -127,5 +127,5 @@ function remove(id: string) {
       :label="t('interfaces.vips.addresses.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

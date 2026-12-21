@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { RecordForm } from '@/features/app/composables/useRecordForm'
+import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newCertificateModel } from '../models'
 import AltNameFields from './AltNameFields.vue'
 import KeyFields from './KeyFields.vue'
@@ -13,7 +13,7 @@ import SubjectFields from './SubjectFields.vue'
  * for how long are not the request's to say. Goes below the card with the method
  * and the description.
  */
-defineProps<{ form: RecordForm<typeof newCertificateModel> }>()
+defineProps<{ form: ModelFormHandle<typeof newCertificateModel> }>()
 
 const text = useFieldText('settings.certificates.certificates')
 </script>

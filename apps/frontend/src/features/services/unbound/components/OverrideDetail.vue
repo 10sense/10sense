@@ -7,10 +7,10 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import EnabledSwitch from './EnabledSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { hostModel, type HostForm } from '../models'
 import { fqdn, useUnboundOverridesStore } from '../stores/overrides'
@@ -29,7 +29,7 @@ const types = {
 }
 const forTypes = (shown: readonly string[]) => (draft: HostForm) => shown.includes(draft.rr)
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: hostModel,
   editor,
   id: () => props.id,
@@ -56,8 +56,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')"
   >
     <RecordHeading :name="name">
@@ -107,5 +107,5 @@ function remove(id: string) {
       :label="t('services.unbound.overrides.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

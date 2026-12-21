@@ -7,10 +7,10 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { ldapPorts, ldapTemplates, appliesTo, ldapTypes, serverModel } from '../models'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
@@ -28,7 +28,7 @@ const text = useFieldText('settings.authentication.servers')
 const store = useAuthServersStore()
 const { editor, removal } = store
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: serverModel,
   editor,
   id: () => props.id,
@@ -91,8 +91,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
   >
     <FormCard :title="$t('settings.authentication.servers.sections.server')">
@@ -236,5 +236,5 @@ function remove(id: string) {
       :label="$t('settings.authentication.servers.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

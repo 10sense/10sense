@@ -6,9 +6,9 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { settingsPaths } from '../../paths'
 import { jobModel } from '../models'
 import { ownOrigin, useJobsStore } from '../stores/jobs'
@@ -23,7 +23,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useJobsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: jobModel,
   editor,
   id: () => props.id,
@@ -54,8 +54,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
     :read-only="foreign"
   >
@@ -90,5 +90,5 @@ function remove(id: string) {
         @confirm="remove(id)"
       />
     </template>
-  </RecordForm>
+  </EditorDrawer>
 </template>

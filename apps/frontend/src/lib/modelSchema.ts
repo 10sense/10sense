@@ -11,7 +11,7 @@ import type { ModelField, ModelFieldKind } from './modelForm'
  *       action: option(),
  *       networks: list(),
  *     })
- *     export type AclForm = ModelForm<typeof aclModel>
+ *     export type AclForm = ModelValuesOf<typeof aclModel>
  *     // { enabled: boolean; name: string; action: string; networks: string[] }
  */
 
@@ -71,7 +71,7 @@ type ValueOf<C> = C extends Codec<infer V> ? V : never
 type OptionalKeys<S> = { [K in keyof S]: S[K] extends Codec<unknown, true> ? K : never }[keyof S]
 
 /** The form's values: an `optional` field may be missing. */
-export type ModelForm<S extends ModelSchema> = {
+export type ModelValuesOf<S extends ModelSchema> = {
   -readonly [K in Exclude<keyof S, OptionalKeys<S>>]: ValueOf<S[K]>
 } & {
   -readonly [K in OptionalKeys<S>]?: ValueOf<S[K]>

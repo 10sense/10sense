@@ -4,9 +4,9 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { serverModel, type ServerForm } from '../models'
 import { defaultPort, serverFormName, useUnboundServersStore } from '../stores/servers'
@@ -21,7 +21,7 @@ const { editor, removal } = useUnboundServersStore()
 const tls = (draft: ServerForm) => draft.type
 const plain = (draft: ServerForm) => !draft.type
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: serverModel,
   editor,
   id: () => props.id,
@@ -43,8 +43,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.unbound.servers.title_one') : t('services.unbound.servers.add')"
   >
     <FormCard>
@@ -86,5 +86,5 @@ function remove(id: string) {
       :label="t('services.unbound.servers.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

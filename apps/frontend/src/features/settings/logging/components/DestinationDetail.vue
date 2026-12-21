@@ -6,9 +6,9 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { settingsPaths } from '../../paths'
 import { destinationModel } from '../models'
 import { destinationLabel, useSyslogDestinationsStore } from '../stores/destinations'
@@ -26,7 +26,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useSyslogDestinationsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: destinationModel,
   editor,
   id: () => props.id,
@@ -57,8 +57,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
   >
     <FormCard :title="$t('settings.logging.remote.sections.destination')">
@@ -94,5 +94,5 @@ function remove(id: string) {
       :label="$t('settings.logging.remote.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

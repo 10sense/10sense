@@ -7,9 +7,9 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
@@ -28,7 +28,7 @@ onMounted(() => {
   if (!ports.data) void ports.load()
 })
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: sourceNatModel,
   editor,
   id: () => props.id,
@@ -52,8 +52,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('firewall.nat.source_nat.title_one') : t('firewall.nat.source_nat.new')"
   >
     <FormCard :title="t('firewall.rule_list.sections.organization')">
@@ -157,5 +157,5 @@ function remove(id: string) {
       :label="t('firewall.rule_list.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

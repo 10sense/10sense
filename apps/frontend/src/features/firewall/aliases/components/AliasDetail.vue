@@ -7,9 +7,9 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
 import { aliasModel, aliasTypes, fetchedTypes, refreshedTypes } from '../models'
 import { useAliasLookupsStore } from '../stores/aliasLookups'
@@ -36,7 +36,7 @@ onMounted(() => {
 
 const fetched = (type: string) => fetchedTypes.includes(type)
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: aliasModel,
   editor,
   id: () => props.id,
@@ -100,8 +100,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('firewall.aliases.title_one') : t('firewall.aliases.new')"
   >
     <FormCard>
@@ -181,5 +181,5 @@ function remove(id: string) {
       :label="t('firewall.aliases.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

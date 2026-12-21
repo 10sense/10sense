@@ -17,7 +17,7 @@ export interface ToolFormSource {
 }
 
 /**
- * The script of a tool's form, as `SettingsForm` and `useRecordDrawer` do it:
+ * The script of a tool's form, as `SettingsForm` and `useEditorDraft` do it:
  * the draft (seeded once from the last run's form, else the defaults), the
  * firewall's messages (`useFieldErrors`) and the form's own checks as the user
  * types (`useLiveChecks`). While a check fails, `invalid` keeps submit disabled.

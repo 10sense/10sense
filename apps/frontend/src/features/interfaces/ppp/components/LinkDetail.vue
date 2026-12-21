@@ -10,10 +10,10 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import {
@@ -46,7 +46,7 @@ const text = useFieldText('interfaces.ppp')
 const tunnelText = useFieldText('interfaces.ppp.tunnel')
 const { editor } = useLinkStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: linkModel,
   editor,
   id: () => props.id,
@@ -168,8 +168,8 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
   >
     <FormCard>
@@ -287,5 +287,5 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
       :assigned="assigned"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

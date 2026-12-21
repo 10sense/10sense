@@ -7,8 +7,8 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { captureModel } from '../models'
 import { usePacketCaptureStore } from '../stores/packetCapture'
@@ -20,7 +20,7 @@ import { usePacketCaptureStore } from '../stores/packetCapture'
 const { t } = useTranslation()
 const { editor } = usePacketCaptureStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: captureModel,
   editor,
   id: () => undefined,
@@ -39,11 +39,11 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="t('interfaces.packet_capture.add')"
-    :save-label="t('interfaces.packet_capture.start')"
-    :saving-label="t('interfaces.packet_capture.starting')"
+    :submit-label="t('interfaces.packet_capture.start')"
+    :busy-label="t('interfaces.packet_capture.starting')"
   >
     <FormCard>
       <InterfacesField v-bind="form.interfaces('settings.interface')" />
@@ -85,5 +85,5 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
         />
       </FormGroup>
     </FormCard>
-  </RecordForm>
+  </EditorDrawer>
 </template>

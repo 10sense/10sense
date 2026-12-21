@@ -4,10 +4,10 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { gifModel } from '../models'
 import { useGifStore } from '../stores/gif'
@@ -20,7 +20,7 @@ const { t } = useTranslation()
 const { list, editor, removal, addresses } = useGifStore()
 onMounted(() => void addresses.load())
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: gifModel,
   editor,
   id: () => props.id,
@@ -40,8 +40,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('interfaces.tunnels.gif.title_one') : t('interfaces.tunnels.gif.add')"
   >
     <FormCard>
@@ -76,5 +76,5 @@ function remove(id: string) {
       :label="t('interfaces.tunnels.gif.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

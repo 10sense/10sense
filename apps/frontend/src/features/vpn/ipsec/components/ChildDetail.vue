@@ -8,9 +8,9 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { editPath, vpnPaths } from '../../paths'
 import { childModel } from '../models'
 import { useChildrenStore } from '../stores/children'
@@ -27,7 +27,7 @@ const store = useChildrenStore()
 store.connection = props.connection
 const { editor, removal } = store
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: childModel,
   editor,
   id: () => props.id,
@@ -45,8 +45,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_child.title_one') : t('vpn.ipsec_child.new')"
   >
     <FormCard>
@@ -100,5 +100,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_child.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

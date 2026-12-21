@@ -4,11 +4,11 @@ import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
+import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import { useMessage } from '@/lib/useMessage'
 import { memberStatus } from '../memberStatus'
 import { routingPaths } from '../paths'
@@ -29,7 +29,7 @@ const { render } = useMessage()
 const { editor, removal } = useGatewayGroupsStore()
 const gatewaysStore = useGatewaysStore()
 
-const record = useRecordDrawer({
+const record = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: routingPaths.gatewayGroups,
@@ -37,23 +37,6 @@ const record = useRecordDrawer({
 const { draft, errors } = record
 /** A field the firewall requires (`Required` in GatewayGroups.xml). */
 const required = (key: string) => record.required.value.includes(key)
-
-/** What `RecordForm` frames. */
-const form = {
-  get draft() {
-    return draft.value
-  },
-  get invalid() {
-    return record.invalid.value
-  },
-  get pending() {
-    return record.pending.value
-  },
-  editor,
-  closeTo: routingPaths.gatewayGroups,
-  id: (part: string) => `group-${part}`,
-  save: record.save,
-}
 
 // For the members' status dots.
 onMounted(() => void gatewaysStore.list.load())
@@ -94,8 +77,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="record.drawer('group-form')"
     :title="id ? t('routing.gateway_groups.edit') : t('routing.gateway_groups.new')"
   >
     <template v-if="draft && editor.detail">
@@ -270,7 +253,7 @@ function remove(id: string) {
 
       <RecordRemoval
         v-if="id"
-        :id="form.id('danger')"
+        id="group-danger"
         :action="removal"
         :title="t('routing.gateway_groups.remove.title', { name })"
         :message="t('routing.gateway_groups.remove.message', { name })"
@@ -278,5 +261,5 @@ function remove(id: string) {
         @confirm="remove(id)"
       />
     </template>
-  </RecordForm>
+  </EditorDrawer>
 </template>

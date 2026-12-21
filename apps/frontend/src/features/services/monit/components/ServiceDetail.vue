@@ -7,10 +7,10 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { serviceModel, type ServiceForm } from '../models'
 import { useMonitServicesStore } from '../stores/services'
@@ -35,7 +35,7 @@ const network = (draft: ServiceForm) => draft.type === 'network'
 const checksPath = (draft: ServiceForm) => !located(draft)
 const startable = (draft: ServiceForm) => draft.type !== 'system'
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: serviceModel,
   editor,
   id: () => props.id,
@@ -66,8 +66,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.monit.services.title_one') : t('services.monit.services.add')"
   >
     <FormCard>
@@ -145,5 +145,5 @@ function remove(id: string) {
       :label="t('services.monit.services.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

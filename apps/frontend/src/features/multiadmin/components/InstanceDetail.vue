@@ -2,7 +2,7 @@
 import { computed, onUnmounted, ref, toRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import DetailSection from './DetailSection.vue'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
@@ -117,7 +117,7 @@ async function remove() {
 </script>
 
 <template>
-  <DetailForm
+  <EditorDrawer
     :title="title"
     :close-to="instancesPath"
     form-id="instance-form"
@@ -240,5 +240,5 @@ async function remove() {
         />
       </DetailSection>
     </template>
-  </DetailForm>
+  </EditorDrawer>
 </template>

@@ -9,11 +9,11 @@ import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import ActionError from '@/features/app/components/ActionError.vue'
-import type { ModelForm } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/modelSchema'
 import { vpnPaths } from '../../paths'
 import { instanceModel } from '../models'
 import { useInstancesStore } from '../stores/instances'
@@ -27,13 +27,13 @@ const { editor, removal, authToken } = useInstancesStore()
 // As upstream's instances.volt: a row shows for its role (`role_server`) or
 // its role and device type (`role_server_tun`). Upstream gives the tunnel
 // network to tun and ovpn (DCO) servers, the bridge to tap servers.
-type Draft = ModelForm<typeof instanceModel>
+type Draft = ModelValuesOf<typeof instanceModel>
 const server = (draft: Draft) => draft.role === 'server'
 const client = (draft: Draft) => draft.role === 'client'
 const routed = (draft: Draft) => server(draft) && ['tun', 'ovpn'].includes(draft.dev_type)
 const bridged = (draft: Draft) => server(draft) && draft.dev_type === 'tap'
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: instanceModel,
   editor,
   id: () => props.id,
@@ -93,8 +93,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('vpn.openvpn_instance.title_one') : t('vpn.openvpn_instance.new')"
   >
     <FormCard>
@@ -362,5 +362,5 @@ function remove(id: string) {
       :label="t('vpn.openvpn_instance.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

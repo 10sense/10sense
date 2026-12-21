@@ -6,11 +6,11 @@ import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { settingsPaths } from '../../paths'
@@ -33,7 +33,7 @@ const textBase = 'settings.certificates.certificates'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { editor, removal, download } = useCertificatesStore()
-const form = useRecordForm({
+const form = useModelForm({
   schema: certificateModel,
   editor,
   id: () => props.id,
@@ -91,8 +91,8 @@ const fileButtons = computed(() =>
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
     :read-only="external"
   >
@@ -220,5 +220,5 @@ const fileButtons = computed(() =>
         {{ $t('settings.certificates.certificates.remove.in_use') }}
       </template>
     </RecordRemoval>
-  </RecordForm>
+  </EditorDrawer>
 </template>

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, type Component, type PropType } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
-import DetailForm from '@/features/app/components/DetailForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
-import type { DetailFormEditor } from '@/features/app/components/detailForm'
+import type { DrawerEditor } from '@/features/app/components/editorDrawer'
 import DrawerTabs from '../DrawerTabs.vue'
 
 enableAutoUnmount(afterEach)
@@ -23,14 +23,14 @@ beforeEach(async () => {
 const Drawer = defineComponent({
   // A generic component is not assignable to Component.
   components: {
-    DetailForm: DetailForm as unknown as Component,
+    EditorDrawer: EditorDrawer as unknown as Component,
     DrawerTabs,
     MultiSelectField,
     TextField,
   },
   props: {
     errors: { type: Object, default: () => ({}) },
-    saveError: { type: Array as PropType<DetailFormEditor['saveError']>, default: null },
+    saveError: { type: Array as PropType<DrawerEditor['saveError']>, default: null },
     saving: { type: Boolean, default: false },
     groups: { type: Array, default: () => ['admins', 'ops'] },
     tabs: {
@@ -43,7 +43,7 @@ const Drawer = defineComponent({
     },
   },
   setup: (props) => ({
-    editor: (): DetailFormEditor => ({
+    editor: (): DrawerEditor => ({
       detail: {},
       loading: false,
       loadError: null,
@@ -53,7 +53,7 @@ const Drawer = defineComponent({
     }),
   }),
   template: `
-    <DetailForm title="root" close-to="/list" form-id="f" :editor="editor()">
+    <EditorDrawer title="root" close-to="/list" form-id="f" :editor="editor()">
       <DrawerTabs id-prefix="user" :tabs="tabs">
         <template #basic>
           <TextField id="user-name" model-value="" label="Username" :error="errors.name" />
@@ -71,7 +71,7 @@ const Drawer = defineComponent({
         </template>
         <template #api>No keys</template>
       </DrawerTabs>
-    </DetailForm>`,
+    </EditorDrawer>`,
 })
 
 async function mountDrawer(props: Record<string, unknown> = {}) {

@@ -5,9 +5,9 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { vpnPaths } from '../../paths'
 import { manualSpdModel } from '../models'
 import { useManualSpdsStore } from '../stores/manualSpds'
@@ -18,7 +18,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useManualSpdsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: manualSpdModel,
   editor,
   id: () => props.id,
@@ -36,8 +36,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_manual_spd.title_one') : t('vpn.ipsec_manual_spd.new')"
   >
     <FormCard>
@@ -64,5 +64,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_manual_spd.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

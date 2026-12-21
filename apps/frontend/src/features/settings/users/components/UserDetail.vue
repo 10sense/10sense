@@ -7,10 +7,10 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
@@ -30,7 +30,7 @@ const { t } = useTranslation()
 const text = useFieldText('settings.users.users')
 const { editor, removal } = useUsersStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: userModel,
   editor,
   id: () => props.id,
@@ -69,8 +69,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="title"
   >
     <DrawerTabs
@@ -152,5 +152,5 @@ function remove(id: string) {
         />
       </template>
     </DrawerTabs>
-  </RecordForm>
+  </EditorDrawer>
 </template>

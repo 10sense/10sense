@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import type { SelectBinding, TextBinding } from '@/features/app/composables/useRecordForm'
+import type { SelectBinding, TextBinding } from '@/features/app/composables/useModelForm'
 
 /**
  * The fields of a subject, to create an authority or a certificate: put them in

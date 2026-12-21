@@ -3,7 +3,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { RecordForm } from '@/features/app/composables/useRecordForm'
+import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newCertificateModel } from '../models'
 import AltNameFields from './AltNameFields.vue'
 import SigningFields from './SigningFields.vue'
@@ -14,7 +14,7 @@ import SigningFields from './SigningFields.vue'
  * the key type does not matter to a signature, so neither is asked. Goes below
  * the card with the method and the description.
  */
-defineProps<{ form: RecordForm<typeof newCertificateModel> }>()
+defineProps<{ form: ModelFormHandle<typeof newCertificateModel> }>()
 
 const text = useFieldText('settings.certificates.certificates')
 </script>

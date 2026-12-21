@@ -1,4 +1,4 @@
-import type { ModelForm } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/modelSchema'
 import type { certificateModel, newCertificateModel } from '../models'
 import { epochOf, isSubjectComplete, subjectOf } from './subject'
 
@@ -17,7 +17,7 @@ export const certificateMethods: CertificateMethod[] = [
 ]
 
 /** The fields of the create drawer, as it holds them. */
-export type CertificateNewForm = ModelForm<typeof newCertificateModel>
+export type CertificateNewForm = ModelValuesOf<typeof newCertificateModel>
 
 type AltNamesForm = Pick<
   CertificateNewForm,
@@ -235,7 +235,7 @@ export function reissueOffer(record: ReissueContent): ReissueOffer {
 }
 
 /** What reissuing a certificate that exists needs, read from the drawer's record. */
-export function reissueOffered(record: ModelForm<typeof certificateModel>): ReissueOffer {
+export function reissueOffered(record: ModelValuesOf<typeof certificateModel>): ReissueOffer {
   return reissueOffer({
     hasCertificate: record.crt_payload.trim() !== '',
     hasKey: record.has_key === '1',

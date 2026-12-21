@@ -2,11 +2,11 @@ import { computed, ref, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
-import type { ModelForm, ModelSchema } from '@/lib/modelSchema'
+import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
 import type { EditorSlice, ModelDetail } from '@/store/slices'
 import { useFieldText } from './useFieldText'
-import { useRecordDrawer } from './useRecordDrawer'
+import { useEditorDraft } from './useEditorDraft'
 
 /** The keys of `F` whose value is a `V`. */
 type KeysOf<F, V> = {
@@ -55,7 +55,7 @@ export interface InterfacesBinding extends MultiBinding {
   placeholder?: string
 }
 
-export interface RecordFormOptions<S extends ModelSchema> {
+export interface ModelFormOptions<S extends ModelSchema> {
   /** The record's model, which types the form. */
   schema: S
   /** The store's editor of the record. */
@@ -71,7 +71,7 @@ export interface RecordFormOptions<S extends ModelSchema> {
    * `useFieldErrors`), e.g. a hostname of the wrong IP version, when the transport changes.
    */
   dependsOn?: {
-    [K in Exclude<keyof ModelForm<S>, 'constructor'>]?: (keyof ModelForm<S> & string)[]
+    [K in Exclude<keyof ModelValuesOf<S>, 'constructor'>]?: (keyof ModelValuesOf<S> & string)[]
   }
   /** A field's element has the id `<idPrefix>-<key>`. */
   idPrefix: string
@@ -84,7 +84,7 @@ export interface RecordFormOptions<S extends ModelSchema> {
    * entry: every object literal has one, `Object`.
    */
   applies?: {
-    [K in Exclude<keyof ModelForm<S>, 'constructor'>]?: (draft: ModelForm<S>) => boolean
+    [K in Exclude<keyof ModelValuesOf<S>, 'constructor'>]?: (draft: ModelValuesOf<S>) => boolean
   }
 }
 
@@ -92,17 +92,17 @@ export interface RecordFormOptions<S extends ModelSchema> {
  * The state of a record's form in a drawer, and the bindings of its fields.
  * The form draws its fields itself, one control per line:
  *
- *     const form = useRecordForm({ schema: aclModel, editor, … })
+ *     const form = useModelForm({ schema: aclModel, editor, … })
  *
  *     <TextField v-bind="form.text('name')" />
  *     <SelectField v-if="form.revealed('action')" v-bind="form.select('action')" />
  *
  * Each binder returns exactly the props of its control, and takes only the keys
  * whose value that control edits: a check box on a text field does not type-check.
- * Loading, saving and the live checks are `useRecordDrawer`'s.
+ * Loading, saving and the live checks are `useEditorDraft`'s.
  */
-export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<S>) {
-  type F = ModelForm<S>
+export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>) {
+  type F = ModelValuesOf<S>
   const { schema, editor, idPrefix, textBase } = options
   const conditions: Readonly<Record<string, ((draft: F) => boolean) | undefined>> =
     options.applies ?? {}
@@ -118,12 +118,12 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
       .map(([key]) => key)
   }
 
-  const record = useRecordDrawer<ModelValues, ModelDetail>({
+  const record = useEditorDraft<ModelValues, ModelDetail>({
     editor,
     id: options.id,
     closeTo: options.closeTo,
     next: options.next,
-    dependsOn: options.dependsOn as Parameters<typeof useRecordDrawer>[0]['dependsOn'],
+    dependsOn: options.dependsOn as Parameters<typeof useEditorDraft>[0]['dependsOn'],
     skip: skipped,
   })
   // The editor holds untyped values that `schema` read: typed here, once.
@@ -210,8 +210,10 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
     get pending() {
       return record.pending.value
     },
-    editor,
-    closeTo: options.closeTo,
+    /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer" :title>`. */
+    get drawer() {
+      return record.drawer(`${idPrefix}-form`)
+    },
     save: record.save,
     closeAfter: record.closeAfter,
     /** The id of an element of the form: `<idPrefix>-<part>`. */
@@ -255,4 +257,4 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
   }
 }
 
-export type RecordForm<S extends ModelSchema> = ReturnType<typeof useRecordForm<S>>
+export type ModelFormHandle<S extends ModelSchema> = ReturnType<typeof useModelForm<S>>

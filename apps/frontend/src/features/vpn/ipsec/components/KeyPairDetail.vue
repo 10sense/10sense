@@ -5,9 +5,9 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { vpnPaths } from '../../paths'
 import { keyPairModel } from '../models'
@@ -19,7 +19,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal, keyPair } = useKeyPairsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: keyPairModel,
   editor,
   id: () => props.id,
@@ -66,8 +66,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_key_pair.title_one') : t('vpn.ipsec_key_pair.new')"
   >
     <FormCard>
@@ -110,5 +110,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_key_pair.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

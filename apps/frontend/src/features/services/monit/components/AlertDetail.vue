@@ -6,10 +6,10 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { alertModel } from '../models'
 import { useMonitAlertsStore } from '../stores/alerts'
@@ -20,7 +20,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useMonitAlertsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: alertModel,
   editor,
   id: () => props.id,
@@ -38,8 +38,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.monit.alerts.title_one') : t('services.monit.alerts.add')"
   >
     <FormCard>
@@ -68,5 +68,5 @@ function remove(id: string) {
       :label="t('services.monit.alerts.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

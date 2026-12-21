@@ -9,10 +9,10 @@ import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { hostModel } from '../models'
 import { hostName, useDnsmasqHostsStore, type HostPrefill } from '../stores/hosts'
@@ -38,7 +38,7 @@ if (one('hwaddr')) prefill.hwaddr = [one('hwaddr')!]
 // Before the drawer reads the new record.
 store.prefill = prefill
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: hostModel,
   editor,
   id: () => props.id,
@@ -56,8 +56,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <EditorDrawer
+    v-bind="form.drawer"
     :title="id ? t('services.dnsmasq.hosts.title_one') : t('services.dnsmasq.hosts.add')"
   >
     <FormCard>
@@ -98,5 +98,5 @@ function remove(id: string) {
       :label="t('services.dnsmasq.hosts.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </EditorDrawer>
 </template>

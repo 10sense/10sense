@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { RecordForm } from '@/features/app/composables/useRecordForm'
+import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newAuthorityModel } from '../models'
 import { useAuthoritiesStore } from '../stores/authorities'
 import KeyFields from './KeyFields.vue'
@@ -15,7 +15,7 @@ import { useIssuerPrefill } from './useIssuerPrefill'
  * with no OCSP address of its own. Goes below the card with the method and the
  * description.
  */
-const props = defineProps<{ form: RecordForm<typeof newAuthorityModel> }>()
+const props = defineProps<{ form: ModelFormHandle<typeof newAuthorityModel> }>()
 
 const text = useFieldText('settings.certificates.authorities')
 const { issuerSubject } = useAuthoritiesStore()
