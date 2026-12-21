@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -25,6 +26,8 @@ import type { MirrorState } from '../updateStatus'
 
 const { t } = useTranslation()
 const { render } = useMessage()
+/** The status and the job panel side by side: Vuetify's `lg`, as `flex-lg-row`. */
+const { lgAndUp } = useDisplay()
 const info = useFirmwareInfoStore()
 const job = useFirmwareJobStore()
 const update = useFirmwareStatusStore()
@@ -189,9 +192,13 @@ onMounted(() => {
     :error="page.error"
     :retry="page.load"
   >
-    <!-- Stacked below `lg`, side by side from there where there is room. -->
-    <div class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
-      <v-form-column class="status-column">
+    <!-- Stacked below `lg`, at a form's width; side by side from there where there is room. -->
+    <v-form-column
+      :max-width="lgAndUp ? 'none' : undefined"
+      class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3"
+    >
+      <!-- In a row a form's width, shrinking when the panel needs the room. -->
+      <v-form-column width="100%">
         <SettingsCard
           :title="$t('settings.updates.status.sections.status')"
           title-hidden
@@ -280,9 +287,9 @@ onMounted(() => {
       <FirmwareJobPanel
         compact
         :dismissed="hideJob"
-        class="job-column"
+        class="job-column align-self-lg-stretch"
       />
-    </div>
+    </v-form-column>
     <h2 class="text-body-large font-weight-semibold mt-2 mb-2">
       {{ $t('settings.updates.status.releases.title') }}
     </h2>
@@ -319,20 +326,14 @@ onMounted(() => {
 .installed {
   margin-bottom: 0.5rem !important;
 }
-/* CSS kept, as asked in review: widths belong here, not in props. */
+/* CSS kept: no utility sets min-width, or a flex basis other than auto, 0 or 100%. */
 .job-column {
-  max-width: 40rem;
   min-width: 0;
 }
-/* Flex bases are widths only in a row. */
-@media (min-width: 992px) {
-  .status-column {
-    flex: 0 1 40rem;
-  }
+/* Vuetify's `lg`, where the row starts: a flex basis is a width only in a row. */
+@media (min-width: 1145px) {
   .job-column {
-    align-self: stretch;
     flex: 1 1 30rem;
-    max-width: none;
   }
 }
 </style>

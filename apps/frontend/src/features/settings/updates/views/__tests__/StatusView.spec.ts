@@ -98,8 +98,7 @@ describe('Updates / Status', () => {
     const panel = wrapper.findComponent(FirmwareJobPanel)
     expect(panel.props('compact')).toBe(true)
     // The status card's column, not the card: the view gives the card its width.
-    const column = wrapper.get('.status-column').element
-    expect(column.querySelector('.settings-card')).not.toBeNull()
+    const column = wrapper.get('.settings-card').element.parentElement!
     expect(panel.element.parentElement).toBe(column.parentElement)
     // Stacked below the `lg` breakpoint.
     expect([...column.parentElement!.classList]).toEqual(
