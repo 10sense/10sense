@@ -1,6 +1,7 @@
 import type { ParseKeys } from 'i18next'
 import type { SourceDecl } from '@/features/app/reconfigure/registry'
-import { interfacesPaths } from './paths'
+import { netstatSections } from './netstat/netstat'
+import { interfacesPaths, netstatPath } from './paths'
 
 interface InterfacesPageDef {
   titleKey: ParseKeys
@@ -80,6 +81,15 @@ export const tabbedPages = {
     sources: [{ id: 'apply:neighbor' }],
     tabs: [],
     to: interfacesPaths.neighbors,
+  },
+  // Upstream's Diagnostics › Netstat: netstat's statistics, a section a tab.
+  netstat: {
+    titleKey: 'interfaces.netstat.title',
+    viewsKey: 'interfaces.netstat.views',
+    tabs: netstatSections.map((section) => ({
+      labelKey: `interfaces.netstat.tabs.${section}` as const,
+      to: netstatPath(section),
+    })),
   },
   settings: {
     titleKey: 'interfaces.settings.title',

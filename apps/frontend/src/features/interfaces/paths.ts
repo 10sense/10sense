@@ -19,10 +19,14 @@ export const interfacesPaths = {
   gif: '/interfaces/tunnels/gif',
   gre: '/interfaces/tunnels/gre',
   vxlan: '/interfaces/tunnels/vxlan',
+  netstat: '/interfaces/netstat',
   settings: '/interfaces/settings',
   settingsGeneral: '/interfaces/settings/general',
   settingsIpv6: '/interfaces/settings/ipv6',
 } as const
+
+/** A tab of Netstat: one section of netstat's (`NetstatSection`). */
+export const netstatPath = (section: string) => `${interfacesPaths.netstat}/${section}`
 
 export const editPath = (list: string, id: string) => `${list}/edit/${encodeURIComponent(id)}`
 

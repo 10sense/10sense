@@ -200,6 +200,10 @@
       "stop": "Stop the service"
     },
     "skip_to_content": "Skip to main content",
+    "statistics_tree": {
+      "no_match": "Nothing matches the search.",
+      "search": "Search by name or value"
+    },
     "status_dot": {
       "label": "{status}: "
     },
@@ -997,8 +1001,6 @@
         "errors": {
           "load": "Could not load pf's statistics."
         },
-        "no_match": "Nothing matches the search.",
-        "search": "Search by name or value",
         "tabs": {
           "info": "Info",
           "interfaces": "Interfaces",
@@ -3238,6 +3240,29 @@
       },
       "title": "Neighbors",
       "title_one": "Neighbor"
+    },
+    "netstat": {
+      "document_titles": {
+        "bpf": "BPF · Netstat",
+        "interfaces": "Interfaces · Netstat",
+        "memory": "Memory · Netstat",
+        "netisr": "Netisr · Netstat",
+        "protocol": "Protocols · Netstat",
+        "sockets": "Sockets · Netstat"
+      },
+      "errors": {
+        "load": "Could not load the network statistics."
+      },
+      "tabs": {
+        "bpf": "BPF",
+        "interfaces": "Interfaces",
+        "memory": "Memory",
+        "netisr": "Netisr",
+        "protocol": "Protocols",
+        "sockets": "Sockets"
+      },
+      "title": "Netstat",
+      "views": "Netstat views"
     },
     "overview": {
       "caption": "Assigned interfaces",
