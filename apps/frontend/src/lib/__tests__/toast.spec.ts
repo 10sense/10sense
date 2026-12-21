@@ -70,4 +70,13 @@ describe('toast queue', () => {
     expect(labels).toEqual(['Dismiss notification'])
     wrapper.unmount()
   })
+
+  it('shows no close button on a success message', async () => {
+    const wrapper = mount(ToastQueue, { attachTo: document.body })
+    bus.emit('notify', { severity: 'success', message: text('All saved.') })
+    await settle()
+    expect(document.body.textContent).toContain('All saved.')
+    expect(buttonsOf('All saved.')).toEqual([])
+    wrapper.unmount()
+  })
 })
