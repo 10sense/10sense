@@ -27,10 +27,10 @@ const props = withDefaults(
     saveDisabled?: boolean
     /** Why Save is disabled, in a popover on it. */
     saveHint?: string
-    /** Save's text when the form does more than save, e.g. "Start capture"; with `savingLabel`. */
-    saveLabel?: string
+    /** Save's text when the form does more than save, e.g. "Start capture"; with `busyLabel`. */
+    submitLabel?: string
     /** Save's text while the editor saves. */
-    savingLabel?: string
+    busyLabel?: string
     /**
      * The record cannot be changed: Close instead of Cancel and Save. The caller
      * shows its values as text or disables the fields.
@@ -161,7 +161,7 @@ function submit() {
           v-bind="saveAttrs"
         >
           {{
-            editor.saving ? (savingLabel ?? $t('common.saving')) : (saveLabel ?? $t('common.save'))
+            editor.saving ? (busyLabel ?? $t('common.saving')) : (submitLabel ?? $t('common.save'))
           }}
         </v-btn>
       </DisabledHint>
