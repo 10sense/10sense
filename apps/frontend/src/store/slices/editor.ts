@@ -7,7 +7,7 @@ import { failure } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
-import { splitRejection } from './rejection'
+import { showsOn, splitRejection } from './rejection'
 
 /**
  * Messages by field: the firewall's text, shown verbatim, or a message of the
@@ -223,12 +223,12 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
       try {
         const all = fieldErrors(SaveResultSchema.parse(await verify(detail, form)), options.prefix)
         const errors = options.mapErrors ? options.mapErrors(all) : all
-        // Only the form's own fields: a message on one it does not have could
+        // Only the form's own fields and their items (`showsOn`): a message on one it does not have could
         // be neither shown nor fixed, yet would keep Save disabled (a new
         // OpenVPN instance's `vpnid`, which add_* numbers). A save still
         // reports it, in the rejected alert.
         const known = editable(form)
-        return Object.fromEntries(Object.entries(errors).filter(([key]) => key in known))
+        return Object.fromEntries(Object.entries(errors).filter(([key]) => showsOn(known, key)))
       } catch (error) {
         // A firewall without the plugin: stop asking it.
         if (isAxiosError(error) && error.response?.status === 404) delete state.verify

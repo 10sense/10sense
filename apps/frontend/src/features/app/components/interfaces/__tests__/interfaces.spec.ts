@@ -34,6 +34,6 @@ describe('the interface colours', () => {
 
   it('leave a badge grey when there are none', () => {
     const badge = mount(InterfaceBadge, { props: { name: 'LAN' } }).get('.interface-badge')
-    expect(badge.classes()).toContain('bg-surface-variant')
+    expect(badge.classes()).toContain('bg-surface-light')
   })
 })

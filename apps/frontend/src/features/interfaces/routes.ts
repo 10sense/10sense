@@ -119,6 +119,12 @@ const packetCapture = {
 
 const netstat = () => import('./netstat/views/NetstatView.vue')
 
+const ppp = {
+  list: () => import('./ppp/views/PppView.vue'),
+  link: () => import('./ppp/components/LinkDetail.vue'),
+  modem: () => import('./ppp/components/ModemDetail.vue'),
+}
+
 const settings = {
   general: () => import('./settings/views/GeneralView.vue'),
   ipv6: () => import('./settings/views/Ipv6View.vue'),
@@ -262,6 +268,24 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       'interfaces.neighbors.document_title',
       neighbors.list,
       neighbors.detail,
+      child
+    ),
+  ]),
+  // One view: the page is its only tab.
+  pageRoutes(interfacesPaths.pointToPoint, 'ppp', interfacesPaths.pointToPoint, [
+    ...listRoutes(
+      interfacesPaths.pointToPoint,
+      'interfaces.ppp.document_title',
+      ppp.list,
+      ppp.link,
+      child
+    ),
+    // A modem's drawer, over the same list.
+    ...listRoutes(
+      interfacesPaths.pointToPointModem,
+      'interfaces.ppp.document_title',
+      ppp.list,
+      ppp.modem,
       child
     ),
   ]),

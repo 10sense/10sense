@@ -24,6 +24,8 @@ const props = defineProps<{
   error?: string
   /** Shown while nothing is chosen. */
   placeholder?: string
+  /** A fixed width of the control, e.g. beside another field in a row. */
+  width?: string
 }>()
 const model = defineModel<string>({ required: true })
 const { error, required, valid, describedBy } = useFieldState(props)
@@ -62,6 +64,7 @@ const chosen = computed(() =>
         :items="options"
         item-title="label"
         item-value="value"
+        :width="width"
         :placeholder="placeholder ?? $t('app.multiselect.select')"
         :error-messages="error"
         :base-color="valid ? 'success' : undefined"

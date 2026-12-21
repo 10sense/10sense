@@ -1,21 +1,26 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import HelpTip from '@/features/app/components/form/HelpTip.vue'
+import { useFormContext } from '@/features/app/composables/useFormChecks'
+import HelpTip from './HelpTip.vue'
+import RequiredMark from './RequiredMark.vue'
 import { anyNetworks, parseIp } from './ipToken'
 
 /**
  * Labelled input for IP addresses or subnets, entered as tokens. Enter, Tab,
  * space, comma or leaving the field turns the typed text into a token; invalid
  * text stays in the field. The value is a comma-separated string, which is how
- * the API writes lists.
+ * the API writes lists. Text that does not parse keeps a surrounding form
+ * invalid, and is `v-model:invalid` besides.
  */
 const props = withDefaults(
   defineProps<{
     id: string
     label: string
+    /** Marks the label: the field must have a value. */
+    required?: boolean
     help?: string
     error?: string
     placeholder?: string
@@ -65,7 +70,22 @@ const draftError = computed(() => {
   const parsed = parseIp(draft.value, props)
   return parsed.ok ? undefined : render(parsed.message)
 })
-watch(draftError, (message) => (invalid.value = message !== undefined), { immediate: true })
+// Inside a form, text that is no address keeps the form invalid until it is
+// fixed, cleared or the field goes (`FormChecksContext.hold`). The hold goes by
+// the field's id, and moves with it: a field reused at another place, such as a
+// port's after an earlier port is removed, takes a new id.
+const form = useFormContext()
+watch(
+  [() => props.id, draftError],
+  ([id, message], previous) => {
+    invalid.value = message !== undefined
+    const before = previous?.[0]
+    if (before !== undefined && before !== id) form?.hold(before, false)
+    form?.hold(id, invalid.value)
+  },
+  { immediate: true }
+)
+onScopeDispose(() => form?.hold(props.id, false))
 
 const suggestions = computed(() =>
   props.subnets && props.offerAny
@@ -163,8 +183,11 @@ const describedBy = computed(
       <label
         :for="id"
         class="field-label"
-        >{{ label }}</label
-      >
+        >{{ label
+        }}<RequiredMark
+          v-if="required"
+          :filled="tokens.length > 0"
+      /></label>
       <HelpTip
         v-if="help"
         :id="`${id}-help`"

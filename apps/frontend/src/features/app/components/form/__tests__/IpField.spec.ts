@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { formChecksKey, type FormChecksContext } from '@/features/app/composables/useFormChecks'
 import IpField from '../IpField.vue'
 import { parseIp } from '../ipToken'
 
@@ -86,5 +87,26 @@ describe('IpField', () => {
     expect(options.map((o) => o.text())).toEqual(['Any IPv6'])
     await options[0]!.trigger('mousedown')
     expect(wrapper.props('modelValue')).toBe('0.0.0.0/0,::/0')
+  })
+
+  it('holds its form while it has text that is no address, by its id as that changes', async () => {
+    const held = new Set<string>()
+    const hold = vi.fn(
+      (id: string, isHeld: boolean) => void (isHeld ? held.add(id) : held.delete(id))
+    )
+    const wrapper = mount(IpField, {
+      props: { id: 'ip-1', label: 'Address', modelValue: '' },
+      global: { provide: { [formChecksKey as symbol]: { hold } as Partial<FormChecksContext> } },
+    })
+    await wrapper.get('input').setValue('nonsense')
+    expect([...held]).toEqual(['ip-1'])
+    // Reused at another place, e.g. a port's field after an earlier port goes.
+    await wrapper.setProps({ id: 'ip-0' })
+    expect([...held]).toEqual(['ip-0'])
+    await wrapper.get('input').setValue('')
+    expect(held.size).toBe(0)
+    await wrapper.get('input').setValue('nonsense')
+    wrapper.unmount()
+    expect(held.size).toBe(0)
   })
 })

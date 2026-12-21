@@ -176,7 +176,7 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'Truncates in the middle: Vuetify truncates only at the end.',
   },
-  'features/vpn/wireguard/components/IpField.vue': {
+  'features/app/components/form/IpField.vue': {
     style: 1,
     why: 'Domain field: address tokens with inline validation and suggestions.',
   },

@@ -19,6 +19,30 @@ export function formatNumber(value: number): string {
   return format.format(value)
 }
 
+// Region names are costly to make too: one per language.
+const regionNames = new Map<string, Intl.DisplayNames>()
+
+/**
+ * A country by its ISO 3166 code, in the language: "de" is "Germany". A code
+ * `Intl` does not know reads as itself, in capitals.
+ */
+export function formatRegion(code: string): string {
+  const language = i18next.language
+  let names = regionNames.get(language)
+  if (!names) {
+    names = new Intl.DisplayNames(language, { type: 'region', fallback: 'none' })
+    regionNames.set(language, names)
+  }
+  // `Intl` knows a code in capitals only: "de" has no name.
+  const region = code.toUpperCase()
+  try {
+    return names.of(region) ?? region
+  } catch {
+    // Not a well-formed code: `of` throws a RangeError.
+    return region
+  }
+}
+
 // `Intl` has no binary units. Their symbols are the same in every language.
 const byteUnits = ['byte', 'KiB', 'MiB', 'GiB', 'TiB'] as const
 

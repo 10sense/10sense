@@ -9,8 +9,22 @@ export interface Rejection {
 }
 
 /**
- * Sorts the messages of a rejected save. One for a field that is not a key of
- * `form` has no place next to a control: it goes to the general error, with the
+ * A message's key that has a place in `form`: one of its fields, or one item
+ * of a list field, `<field>.<index>` (a link's `localip.1`, of its second port).
+ */
+export function showsOn(form: object, key: string): boolean {
+  if (Object.hasOwn(form, key)) return true
+  const item = /^(.+)\.(\d+)$/.exec(key)
+  return (
+    item !== null &&
+    Object.hasOwn(form, item[1]!) &&
+    Array.isArray((form as Record<string, unknown>)[item[1]!])
+  )
+}
+
+/**
+ * Sorts the messages of a rejected save. One for a field that has no place in
+ * `form` (`showsOn`) has no place next to a control: it goes to the general error, with the
  * name of the field, after `rejected` ("The firewall did not save the route.").
  */
 export function splitRejection(
@@ -19,10 +33,9 @@ export function splitRejection(
   { validations = {}, messages = [] }: { validations?: Record<string, string>; messages?: string[] }
 ): Rejection {
   const shown: Record<string, string> = {}
-  const fields = new Set(Object.keys(form))
   const general = messages.map(text)
   for (const [field, message] of Object.entries(validations)) {
-    if (fields.has(field)) shown[field] = message
+    if (showsOn(form, field)) shown[field] = message
     else general.push(msg('errors.field', { field, message }))
   }
   const isGeneral = general.length > 0 || Object.keys(shown).length === 0

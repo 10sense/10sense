@@ -1,0 +1,193 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount } from '@vue/test-utils'
+import { createPinia, setActivePinia, type Pinia } from 'pinia'
+import { getJson, postJson } from '@/lib/api'
+import { usePppListStore } from '../../stores/ppps'
+import LinkDetail from '../LinkDetail.vue'
+import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+const ports = [
+  { value: 'em0', label: 'LAN' },
+  { value: 'em1', label: 'em1' },
+]
+const dsl = {
+  type: 'pppoe',
+  ports: ['em1'],
+  username: 'dsl',
+  password_set: '1',
+  provider: '',
+  descr: 'DSL',
+  localip: [''],
+  subnet: [''],
+  gateway: [''],
+  remotenet: [''],
+  mtu: ['1492'],
+}
+
+let pinia: Pinia
+const { input, type, choices, choose, closeList } = fields('ppp')
+const open = (id?: string) => openDrawer(LinkDetail, pinia, list, id)
+
+/** Chooses a port of the link, or unchooses it. */
+async function tick(label: string) {
+  await choose('ports', label)
+  await closeList()
+}
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  pinia = createPinia()
+  setActivePinia(pinia)
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) => {
+      if (path === '/tensense/ppps/search') return { rows: [] }
+      if (path === '/tensense/ppps/get') return { ports }
+      return { ppp: dsl, ports }
+    })
+  vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved', id: 'pppoe1' })
+})
+
+describe('LinkDetail', () => {
+  it("adds a PPPoE link: its network ports and its service name, no modem's fields", async () => {
+    await open()
+    expect(text(document.querySelector('.detail-drawer h2'))).toBe('Add link')
+    expect(sections()).toEqual(['Connection'])
+    // A PPPoE link needs its credentials: their labels say so.
+    expect(labels()).toEqual(
+      expect.arrayContaining(['Username*(required)', 'Password*(required)', 'Service name'])
+    )
+    expect(labels()).not.toContain('Phone number')
+    expect(await choices('type')).toEqual(['PPPoE', 'PPTP', 'L2TP'])
+    await closeList()
+    expect(await choices('ports')).toEqual(['LAN', 'em1'])
+    expect(getJson).not.toHaveBeenCalledWith('/tensense/ppps/service_providers')
+  })
+
+  it('shows the addresses of each port chosen on its tab, named as the port', async () => {
+    await open()
+    await tick('LAN')
+    await tick('em1')
+    expect(sections()).toEqual(['Connection', 'Links'])
+    expect(all('[role=tab]').map(text)).toEqual(['LAN', 'em1'])
+    expect(labels()).toEqual(expect.arrayContaining(['Local IP', 'Remote IP']))
+    expect(input('localip-1')!.closest('[role=tabpanel]')!.getAttribute('aria-labelledby')).toBe(
+      all('[role=tab]')[1]!.id
+    )
+  })
+
+  it("shows a port's message on its empty address once the user has been at it", async () => {
+    const message = 'A valid gateway IP address must be specified.'
+    vi.mocked(postJson).mockImplementation(async (path, body) => {
+      if (!String(path).includes('validate')) return { result: 'saved' }
+      const { gateway } = (body as { ppp: Record<string, string | string[]> }).ppp
+      return [gateway ?? ''].flat().join('') === ''
+        ? { result: 'failed', validations: { 'ppp.gateway.0': message } }
+        : { result: 'ok' }
+    })
+    await open()
+    await choose('type', 'PPTP')
+    await tick('em1')
+    // Its remote address is the server: no prefix length beside it.
+    expect(input('remotenet-0')).toBeNull()
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    const field = () => text(input('gateway-0')!.closest('.field'))
+    expect(field()).toContain('(required)')
+    expect(field()).not.toContain(message)
+    // Its tab is not marked yet either.
+    expect(text(all('[role=tab]')[0])).not.toContain('to correct')
+
+    await type('gateway-0', '10.0.0.1')
+    input('gateway-0')!.dispatchEvent(new FocusEvent('blur'))
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    $<HTMLButtonElement>('[aria-label="Remove 10.0.0.1"]')!.click()
+    await vi.waitFor(() => expect(field()).toContain(message))
+    expect(text(all('[role=tab]')[0])).toContain('to correct')
+  })
+
+  it("shows a port's message on its own tab only", async () => {
+    const message = 'A valid local IP address must be specified.'
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).includes('validate')
+        ? { result: 'failed', validations: { 'ppp.localip.1': message } }
+        : { result: 'saved' }
+    )
+    await open()
+    await choose('type', 'PPTP')
+    await tick('LAN')
+    await tick('em1')
+    await type('localip-0', '10.0.0.1')
+    input('localip-0')!.dispatchEvent(new FocusEvent('blur'))
+    await type('localip-1', '10.0.1.1')
+    input('localip-1')!.dispatchEvent(new FocusEvent('blur'))
+    await vi.waitFor(() => expect(text(input('localip-1')!.closest('.field'))).toContain(message))
+    expect(text(input('localip-0')!.closest('.field'))).not.toContain(message)
+    const [lan, em1] = all('[role=tab]')
+    expect(text(lan)).not.toContain('to correct')
+    expect(text(em1)).toContain('to correct')
+  })
+
+  it('keeps Save disabled while an address field holds text that is no address', async () => {
+    await open('pppoe1')
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await type('localip-0', 'nonsense')
+    input('localip-0')!.dispatchEvent(new FocusEvent('blur'))
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    expect(text(all('[role=tab]')[0])).toContain('to correct')
+    await type('localip-0', '')
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    expect(text(all('[role=tab]')[0])).not.toContain('to correct')
+  })
+
+  it('keeps the values of a port when another is removed', async () => {
+    await open()
+    await tick('LAN')
+    await tick('em1')
+    await type('localip-1', '10.0.1.1')
+    input('localip-1')!.dispatchEvent(new FocusEvent('blur'))
+    await tick('LAN')
+    expect(text($('#ppp-localip-0-tokens'))).toContain('10.0.1.1')
+    expect(input('localip-1')).toBeNull()
+  })
+
+  it('sends the link and goes back to the list', async () => {
+    const { path } = await open()
+    await tick('em1')
+    await type('username', 'user')
+    await type('password', 'secret')
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    button('Save')!.click()
+    await vi.waitFor(() => expect(path()).toBe(list))
+    const [url, body] = vi.mocked(postJson).mock.calls.at(-1)!
+    expect(url).toBe('/tensense/ppps/add')
+    expect(body).toMatchObject({
+      ppp: { type: 'pppoe', ports: ['em1'], username: 'user', password: 'secret' },
+    })
+  })
+
+  it('starts a port just chosen with a host route each way, and keeps the stored ones', async () => {
+    await open()
+    await tick('em1')
+    expect(input('subnet-0')!.closest('.field')!.textContent).toContain('/32')
+    expect(input('remotenet-0')!.closest('.field')!.textContent).toContain('/32')
+    document.body.innerHTML = ''
+    await open('pppoe1')
+    // Stored without one: mpd's /0, as it is.
+    expect(input('remotenet-0')!.closest('.field')!.textContent).not.toContain('/32')
+  })
+
+  it('keeps the type of a link that an interface is on, and does not remove it', async () => {
+    usePppListStore().list.rows = [
+      { id: 'pppoe0', type: 'pppoe', links: 'em1', description: 'DSL', assigned: 'wan' },
+    ]
+    await open('pppoe0')
+    expect(getJson).toHaveBeenCalledWith('/tensense/ppps/get/{id}', { id: 'pppoe0' })
+    expect(input('type')!.readOnly).toBe(true)
+    expect(input('type')!.value).toBe('PPPoE')
+    expect(input('password')!.placeholder).toBe('Unchanged')
+    expect(button('Remove link')!.disabled).toBe(true)
+  })
+})

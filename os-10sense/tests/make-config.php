@@ -11,6 +11,7 @@ $users = [
     'outsider' => 'page-system-generalsetup',
     'restorer' => 'page-10sense-settings,page-diagnostics-backup-restore',
     'ntp' => 'page-10sense-settings,page-services-ntpd',
+    'ppp' => 'page-10sense-settings,page-interfaces-ppps',
 ];
 $userXml = '';
 $uid = 2000;
@@ -49,7 +50,32 @@ echo <<<XML
   <interfaces>
     <lan><enable>1</enable><descr>LAN</descr><if>em0</if></lan>
     <wan><enable>1</enable><descr>WAN</descr><if>em1</if></wan>
+    <opt1><enable>1</enable><descr>DSL</descr><if>pppoe0</if></opt1>
   </interfaces>
+  <vlans>
+    <vlan uuid="00000000-0000-4000-8000-000000000001"><if>em1</if><tag>7</tag><vlanif>vlan0.7</vlanif></vlan>
+  </vlans>
+  <ppps>
+    <ppp/>
+    <ppp>
+      <ptpid>0</ptpid><type>pppoe</type><if>pppoe0</if><ports>vlan0.7</ports>
+      <username>dsl-user</username><password>c2VjcmV0</password><provider>isp</provider>
+      <descr>DSL uplink</descr><tcpmssfix>1</tcpmssfix>
+      <localip></localip><subnet></subnet><gateway></gateway><remotenet></remotenet>
+      <bandwidth></bandwidth><mtu>1492</mtu><mru></mru><mrru></mrru>
+    </ppp>
+    <ppp>
+      <ptpid>2</ptpid><type>pptp</type><if>pptp2</if><ports>em0,wan</ports>
+      <username>vpn</username><password>dnBu</password>
+      <localip>10.0.0.1,10.0.1.1</localip><subnet>24,24</subnet><gateway>10.0.0.2,10.0.1.2</gateway>
+      <remotenet>32,32</remotenet><bandwidth></bandwidth><mtu>,</mtu><mru>,</mru><mrru>,</mrru>
+    </ppp>
+    <ppp>
+      <ptpid>3</ptpid><type>ppp</type><if>ppp3</if><ports>/dev/cuaU0</ports>
+      <username>mobile</username><password>b2xk</password><phone>*99#</phone><apn>internet</apn><apnum>1</apnum>
+      <localip></localip><gateway></gateway><bandwidth></bandwidth><mtu>1500</mtu><mru></mru><mrru></mrru>
+    </ppp>
+  </ppps>
   <ntpd>
     <prefer>time.example.com</prefer>
     <iburst>0.opnsense.pool.ntp.org time.example.com</iburst>

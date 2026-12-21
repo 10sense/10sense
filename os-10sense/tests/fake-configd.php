@@ -16,6 +16,14 @@ $answers = [
         'TLS_AES_128_GCM_SHA256' => ['version' => 'TLSv1.3', 'description' => 'TLS_AES_128_GCM_SHA256'],
         'TLS_AES_256_GCM_SHA384' => ['version' => 'TLSv1.3', 'description' => 'TLS_AES_256_GCM_SHA384'],
     ],
+    /* the network devices, as interface list ifconfig: a point-to-point link's choice of ports */
+    'interface list ifconfig' => [
+        'em0' => ['macaddr' => '00:00:5e:00:53:00', 'flags' => ['up']],
+        'em1' => ['macaddr' => '00:00:5e:00:53:01', 'flags' => ['up']],
+        'lo0' => ['macaddr' => '', 'flags' => ['loopback']],
+        'pppoe0' => ['macaddr' => '', 'flags' => ['pointopoint']],
+        'vlan0.7' => ['macaddr' => '00:00:5e:00:53:01', 'flags' => ['up'], 'vlan' => ['tag' => '7']],
+    ],
     '10sense restore areas' => [
         'certs' => ['section' => 'cert,ca', 'description' => 'Certificates'],
         'aliases' => ['section' => 'OPNsense.Firewall.Alias', 'description' => 'Aliases'],

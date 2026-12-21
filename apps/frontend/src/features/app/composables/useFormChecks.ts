@@ -2,6 +2,7 @@ import {
   computed,
   inject,
   provide,
+  ref,
   toValue,
   type ComputedRef,
   type InjectionKey,
@@ -23,6 +24,12 @@ export interface FormChecksContext {
   isValid(field: string): boolean
   /** A field differs from the values as loaded or saved. */
   dirty: ComputedRef<boolean>
+  /**
+   * A field, by its id, holds text that is not yet a value it can take (an
+   * IpField's typed address that does not parse): the form is invalid until
+   * it lets go, as the text is fixed, cleared or the field goes.
+   */
+  hold(id: string, held: boolean): void
 }
 
 export const formChecksKey: InjectionKey<FormChecksContext> = Symbol('formChecks')
@@ -80,7 +87,16 @@ export function useFormChecks<F extends object>({
     )
   )
   /** A check fails, the form's or the firewall's: Save stays disabled. */
-  const invalid = computed(() => live.invalid.value || remote.invalid.value)
+  /** The ids of the fields that hold text they cannot take (`FormChecksContext.hold`). */
+  const held = ref<ReadonlySet<string>>(new Set())
+  function hold(id: string, isHeld: boolean) {
+    if (held.value.has(id) === isHeld) return
+    const next = new Set(held.value)
+    if (isHeld) next.add(id)
+    else next.delete(id)
+    held.value = next
+  }
+  const invalid = computed(() => live.invalid.value || remote.invalid.value || held.value.size > 0)
   /** A change waits for the firewall's answer: Save waits too. */
   const pending = computed(() => remote.pending.value)
   const dirty = computed(() => {
@@ -94,6 +110,7 @@ export function useFormChecks<F extends object>({
     isRequired: (field) => required.value.includes(field),
     isValid: (field) => valid.value.includes(field),
     dirty,
+    hold,
   })
 
   return {

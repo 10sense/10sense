@@ -38,6 +38,18 @@ function setup(saved: ModelValues, verify?: (form: ModelValues) => Promise<Field
 }
 
 describe('useFormChecks', () => {
+  it('is invalid while a field holds text it cannot take', () => {
+    const { checks, context } = setup({ domain: 'lab', port: '53', ips: [] })
+    expect(checks.invalid.value).toBe(false)
+    context().hold('ips', true)
+    context().hold('port', true)
+    expect(checks.invalid.value).toBe(true)
+    context().hold('ips', false)
+    expect(checks.invalid.value).toBe(true)
+    context().hold('port', false)
+    expect(checks.invalid.value).toBe(false)
+  })
+
   it("lets the form's own check win over the firewall's answer to a save", async () => {
     const { values, validations, checks, context } = setup({ domain: 'lab', port: '53', ips: [] })
     validations.value = { port: 'Rejected by the firewall.', domain: 'Taken.' }
