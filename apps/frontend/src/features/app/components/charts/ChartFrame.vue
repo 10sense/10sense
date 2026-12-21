@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import type { ChartConfig } from './chartjs'
 import ChartView from './ChartView.vue'
+import PlotPlaceholder from './PlotPlaceholder.vue'
 
 /**
  * A chart under its title, or a placeholder until there is data, or a note
@@ -34,6 +35,11 @@ const state = useLoadState(
   () => loading,
   () => !empty
 )
+/** A picture of a plot for lines and dots (and a chart not known yet); a box for the rest. */
+const plot = computed(() => {
+  const type = config?.type ?? 'line'
+  return type === 'line' || type === 'scatter' ? type : undefined
+})
 </script>
 
 <template>
@@ -57,8 +63,13 @@ const state = useLoadState(
       </h2>
       <slot name="controls" />
     </div>
+    <PlotPlaceholder
+      v-if="state === 'placeholder' && plot"
+      :height="height"
+      :dots="plot === 'scatter'"
+    />
     <v-skeleton-loader
-      v-if="state === 'placeholder'"
+      v-else-if="state === 'placeholder'"
       type="image"
       :height="height"
       aria-hidden="true"

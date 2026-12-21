@@ -3,6 +3,7 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import type { ChartConfig } from '../chartjs'
 import ChartFrame from '../ChartFrame.vue'
+import PlotPlaceholder from '../PlotPlaceholder.vue'
 
 // jsdom has no canvas: `Chart` is a stub that keeps its props.
 vi.mock('../chartjs', () => ({}))
@@ -49,12 +50,28 @@ describe('ChartFrame', () => {
   it('shows a placeholder until there is data, then fades the chart while it loads', async () => {
     const wrapper = mountFrame({ loading: true, empty: true })
     expect(chart(wrapper).exists()).toBe(false)
-    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
+    expect(wrapper.findComponent(PlotPlaceholder).props()).toMatchObject({
+      height: 220,
+      dots: false,
+    })
     expect(wrapper.get('section').attributes('aria-busy')).toBe('true')
 
     await wrapper.setProps({ empty: false })
     expect(chart(wrapper).exists()).toBe(true)
     expect(wrapper.find('.opacity-50').exists()).toBe(true)
+  })
+
+  it('pictures dots for dots, and a box for a chart without a plot', async () => {
+    const wrapper = mountFrame({
+      config: { ...config, type: 'scatter' },
+      loading: true,
+      empty: true,
+    })
+    expect(wrapper.findComponent(PlotPlaceholder).props('dots')).toBe(true)
+
+    await wrapper.setProps({ config: { ...config, type: 'bar' } })
+    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
+    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
   })
 
   it('says there is no data', () => {
@@ -66,5 +83,6 @@ describe('ChartFrame', () => {
   it('has a placeholder for a title that is not there yet, and needs no chart for it', () => {
     const wrapper = mountFrame({ title: '', config: undefined, loading: true, empty: true })
     expect(wrapper.get('h2').find('.v-skeleton-loader').exists()).toBe(true)
+    expect(wrapper.findComponent(PlotPlaceholder).props('dots')).toBe(false)
   })
 })
