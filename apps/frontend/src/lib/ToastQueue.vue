@@ -14,8 +14,10 @@ import { toastState } from './toast'
     closable
     :close-text="$t('app.toast.dismiss')"
   >
-    <template #actions="{ props }">
+    <!-- A success message times out by itself; the others keep a dismiss button. -->
+    <template #actions="{ item, props }">
       <v-btn
+        v-if="item.color !== 'success'"
         v-bind="props"
         :text="undefined"
         :icon="mdiClose"

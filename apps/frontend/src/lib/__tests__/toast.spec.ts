@@ -62,12 +62,25 @@ describe('toast queue', () => {
     wrapper.unmount()
   })
 
-  it('dismisses a message with its close button', async () => {
+  it.each(['info', 'warning', 'danger'] as const)(
+    'offers a dismiss button on a %s message',
+    async (severity) => {
+      const wrapper = mount(ToastQueue, { attachTo: document.body })
+      const message = `Dismissable ${severity}.`
+      bus.emit('notify', { severity, message: text(message) })
+      await settle()
+      const labels = buttonsOf(message).map((button) => button.getAttribute('aria-label'))
+      expect(labels).toEqual(['Dismiss notification'])
+      wrapper.unmount()
+    }
+  )
+
+  it('offers no button on a success message', async () => {
     const wrapper = mount(ToastQueue, { attachTo: document.body })
-    bus.emit('notify', { severity: 'info', message: text('Hello there.') })
+    bus.emit('notify', { severity: 'success', message: text('All saved.') })
     await settle()
-    const labels = buttonsOf('Hello there.').map((button) => button.getAttribute('aria-label'))
-    expect(labels).toEqual(['Dismiss notification'])
+    expect(document.body.textContent).toContain('All saved.')
+    expect(buttonsOf('All saved.')).toEqual([])
     wrapper.unmount()
   })
 })
