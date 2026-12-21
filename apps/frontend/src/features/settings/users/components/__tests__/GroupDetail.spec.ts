@@ -21,7 +21,11 @@ beforeEach(() => {
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
 })
 
-async function openDrawer(id?: string) {
+/**
+ * `privileges` opens the list of privileges, which starts closed: its 141 checkboxes
+ * are slow to render, so only the tests that read them open it.
+ */
+async function openDrawer(id?: string, { privileges = false } = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
@@ -33,9 +37,10 @@ async function openDrawer(id?: string) {
     global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
-  // A long list starts closed, with its checkboxes not in the document.
-  document.getElementById('group-priv-toggle')?.click()
-  await flushPromises()
+  if (privileges) {
+    document.getElementById('group-priv-toggle')!.click()
+    await flushPromises()
+  }
   return { path: () => router.currentRoute.value.path }
 }
 
@@ -76,7 +81,7 @@ async function submit() {
 describe('GroupDetail', () => {
   it('shows a group in the cards of the mock', async () => {
     vi.mocked(getJson).mockResolvedValue(systemGroup)
-    await openDrawer('a')
+    await openDrawer('a', { privileges: true })
     expect(text($('.detail-drawer h2'))).toBe('admins')
     expect(headings()).toEqual(['Group', 'Access', 'Danger zone'])
     expect(all('dl dt, dl dd').map(text)).toEqual(['Defined by', 'system', 'GID', '1999'])
@@ -124,7 +129,7 @@ describe('GroupDetail', () => {
   })
 
   it('saves what was changed, the last member and privilege included', async () => {
-    const { path } = await openDrawer('a')
+    const { path } = await openDrawer('a', { privileges: true })
     checkbox('priv', 'All pages').click()
     checkbox('member', 'root').click()
     await flushPromises()
@@ -153,7 +158,7 @@ describe('GroupDetail', () => {
         'group.source_networks': 'Bad network.',
       },
     })
-    const { path } = await openDrawer('a')
+    const { path } = await openDrawer('a', { privileges: true })
     await submit()
     expect(field('name').getAttribute('aria-invalid')).toBe('true')
     expect(describedBy(field('name'))).toContain('Bad name.')

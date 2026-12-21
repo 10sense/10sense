@@ -14,6 +14,8 @@ catalog:
   '@types/node': 24.12.3
   '@formatjs/icu-messageformat-parser': ^3.5.0
   '@vitejs/plugin-vue': 6.0.11
+  # Same version as vitest.
+  '@vitest/coverage-v8': 4.1.12
   '@vue/test-utils': 2.6.0
   '@vue/tsconfig': 0.8.1
   '@vueuse/core': 15.1.0

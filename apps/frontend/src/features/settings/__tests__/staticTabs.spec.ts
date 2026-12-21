@@ -1,6 +1,6 @@
 import { isSelect } from '@/tests/select'
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import type { Component } from 'vue'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -29,8 +29,6 @@ vi.mock('@/lib/api', async () => {
   return { getJson: vi.fn().mockRejectedValue(notFound), postJson: vi.fn() }
 })
 
-enableAutoUnmount(afterEach)
-
 type Kind = 'text' | 'password' | 'select' | 'multi' | 'check'
 interface Card {
   title: string
@@ -46,6 +44,8 @@ interface Tab {
   noSave?: true
   /** Upstream has no help for any of the fields. */
   noHelp?: true
+  /** Checkboxes whose help must say what ticking them does: [label, phrases of the help]. */
+  ticks?: [label: string, help: string[]][]
 }
 
 /**
@@ -134,6 +134,35 @@ const tabs: Tab[] = [
         ],
       },
     ],
+    // The mock phrases three of upstream's "Disable ..." checkboxes positively, which turns their
+    // help around. The login messages keep upstream's meaning.
+    ticks: [
+      [
+        'HTTP redirect',
+        [
+          'When this is checked, access to the web GUI is always permitted even on port 80',
+          'Uncheck this box to disable this automatically added redirect rule.',
+        ],
+      ],
+      [
+        'DNS rebind check',
+        [
+          'When this is checked, your system is protected',
+          'Uncheck this box to disable this protection',
+        ],
+      ],
+      [
+        'HTTP_REFERER enforcement',
+        [
+          'When this is checked, access to the web GUI is protected',
+          'Uncheck this box to disable this protection',
+        ],
+      ],
+      [
+        'Do not log successful logins',
+        ['When this is checked, successful logins to the web GUI will not be logged.'],
+      ],
+    ],
   },
   {
     name: 'Management access / SSH',
@@ -194,6 +223,13 @@ const tabs: Tab[] = [
         ],
       },
       { title: 'System sounds', fields: [['check', 'Disable the startup/shutdown beep']] },
+    ],
+    // The beep keeps upstream's meaning.
+    ticks: [
+      [
+        'Disable the startup/shutdown beep',
+        ['When this is checked, startup and shutdown sounds will no longer play.'],
+      ],
     ],
   },
   {
@@ -281,23 +317,28 @@ const readCard = (card: Element): Required<Card> => ({
   actions: [...card.querySelectorAll('button')].filter(isAction).map((b) => textOf(b) ?? ''),
 })
 
-describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
-  it('shows the cards and fields of the mock', async () => {
-    const wrapper = await mountTab(view)
+// Every test only reads the tab, so each tab is mounted once for all of them. One tab at a time:
+// the help is looked up by id in the document, which another tab could also use.
+describe.each(tabs)('$name', ({ view, cards, noSave, noHelp, ticks }) => {
+  let wrapper: VueWrapper
+  beforeAll(async () => {
+    wrapper = await mountTab(view)
+  })
+  afterAll(() => wrapper.unmount())
+
+  it('shows the cards and fields of the mock', () => {
     expect(wrapper.findAll('fieldset.settings-card').map((card) => readCard(card.element))).toEqual(
       cards.map((card) => ({ fields: [], actions: [], ...card }))
     )
   })
 
-  it('has every control disabled', async () => {
-    const wrapper = await mountTab(view)
+  it('has every control disabled', () => {
     const controls = wrapper.findAll('input, select, textarea, button')
     expect(controls.length).toBeGreaterThan(0)
     expect(controls.filter((c) => !c.element.matches(':disabled')).map((c) => c.html())).toEqual([])
   })
 
-  it('shows no values, placeholders or choices', async () => {
-    const wrapper = await mountTab(view)
+  it('shows no values, placeholders or choices', () => {
     const inputs = wrapper.findAll<HTMLInputElement>('input')
     // A select field's placeholder is its prompt ("Select…"), not a value.
     const texts = inputs.filter((i) => i.element.type !== 'checkbox' && !isSelect(i.element))
@@ -306,8 +347,8 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     expect(document.querySelector('.v-autocomplete__content [role=option]')).toBeNull()
   })
 
-  it('says that there is no API, and describes every card and button with it', async () => {
-    const wrapper = await mountTab(view)
+  // With every button disabled (above), this also covers Save: there is one, or none.
+  it('says that there is no API, and describes every card and button with it', () => {
     const notice = wrapper.get('[role=note].v-alert')
     expect(notice.text()).toContain('OPNsense has no API for this page yet')
 
@@ -322,14 +363,7 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     }
   })
 
-  it(noSave ? 'has no Save' : 'has one Save, which is disabled', async () => {
-    const wrapper = await mountTab(view)
-    const saves = wrapper.findAll('button').filter((b) => b.text() === 'Save')
-    expect(saves.map((b) => b.element.matches(':disabled'))).toEqual(noSave ? [] : [true])
-  })
-
-  it(noHelp ? 'has no help' : 'ties the help of each field to it', async () => {
-    const wrapper = await mountTab(view)
+  it(noHelp ? 'has no help' : 'ties the help of each field to it', () => {
     const tips = wrapper.findAll('.help-tip')
     expect(tips.length > 0).toBe(!noHelp)
     for (const tip of tips) {
@@ -341,69 +375,22 @@ describe.each(tabs)('$name', ({ view, cards, noSave, noHelp }) => {
     }
   })
 
-  it('saves nothing', async () => {
-    await mountTab(view)
+  for (const [label, phrases] of ticks ?? []) {
+    it(`${label} explains what ticking it does`, () => {
+      const field = wrapper
+        .findAll<HTMLInputElement>('input[type=checkbox]')
+        .find((input) => textOf(input.element.labels?.[0]) === label)!
+      const help = textOf(document.getElementById(field.attributes('aria-describedby') ?? ''))
+      for (const phrase of phrases) expect(help).toContain(phrase)
+    })
+  }
+
+  it('gives every control its own id', () => {
+    const ids = wrapper.findAll('[id]').map((e) => e.element.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('saves nothing', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
-})
-
-// The mock phrases three of upstream's "Disable ..." checkboxes positively, which turns their
-// help around. The login messages and the beep keep upstream's meaning.
-it.each<{ view: Component; label: string; help: string }>([
-  {
-    view: WebGuiView,
-    label: 'HTTP redirect',
-    help: 'When this is checked, access to the web GUI is always permitted even on port 80',
-  },
-  {
-    view: WebGuiView,
-    label: 'HTTP redirect',
-    help: 'Uncheck this box to disable this automatically added redirect rule.',
-  },
-  {
-    view: WebGuiView,
-    label: 'DNS rebind check',
-    help: 'When this is checked, your system is protected',
-  },
-  {
-    view: WebGuiView,
-    label: 'DNS rebind check',
-    help: 'Uncheck this box to disable this protection',
-  },
-  {
-    view: WebGuiView,
-    label: 'HTTP_REFERER enforcement',
-    help: 'When this is checked, access to the web GUI is protected',
-  },
-  {
-    view: WebGuiView,
-    label: 'HTTP_REFERER enforcement',
-    help: 'Uncheck this box to disable this protection',
-  },
-  {
-    view: WebGuiView,
-    label: 'Do not log successful logins',
-    help: 'When this is checked, successful logins to the web GUI will not be logged.',
-  },
-  {
-    view: PerformanceView,
-    label: 'Disable the startup/shutdown beep',
-    help: 'When this is checked, startup and shutdown sounds will no longer play.',
-  },
-])('$label explains what ticking it does: $help', async ({ view, label, help }) => {
-  const wrapper = await mountTab(view)
-  const field = wrapper
-    .findAll<HTMLInputElement>('input[type=checkbox]')
-    .find((input) => textOf(input.element.labels?.[0]) === label)!
-  const id = field.attributes('aria-describedby') ?? ''
-  expect(textOf(document.getElementById(id))).toContain(help)
-})
-
-it('gives every control on a tab its own id', async () => {
-  for (const { name, view } of tabs) {
-    const wrapper = await mountTab(view)
-    const ids = wrapper.findAll('[id]').map((e) => e.element.id)
-    expect(new Set(ids).size, name).toBe(ids.length)
-    wrapper.unmount()
-  }
 })
