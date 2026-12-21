@@ -83,6 +83,12 @@ export const tabbedPages = {
     tabs: [],
     to: interfacesPaths.neighbors,
   },
+  // Upstream's Diagnostics › Packet capture: the jobs, a new one in the drawer.
+  packetCapture: {
+    titleKey: 'interfaces.packet_capture.title',
+    tabs: [],
+    to: interfacesPaths.packetCapture,
+  },
   // Upstream's Diagnostics › Netstat: netstat's statistics, a section a tab.
   netstat: {
     titleKey: 'interfaces.netstat.title',

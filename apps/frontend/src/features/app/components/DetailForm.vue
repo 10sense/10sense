@@ -26,6 +26,10 @@ const props = defineProps<{
   saveDisabled?: boolean
   /** Why Save is disabled, in a popover on it. */
   saveHint?: string
+  /** Save's text when the form does more than save, e.g. "Start capture"; with `savingLabel`. */
+  saveLabel?: string
+  /** Save's text while the editor saves. */
+  savingLabel?: string
   /**
    * The record cannot be changed: Close instead of Cancel and Save. The caller
    * shows its values as text or disables the fields.
@@ -145,7 +149,9 @@ function submit() {
           :disabled="saveDisabled"
           v-bind="saveAttrs"
         >
-          {{ editor.saving ? $t('common.saving') : $t('common.save') }}
+          {{
+            editor.saving ? (savingLabel ?? $t('common.saving')) : (saveLabel ?? $t('common.save'))
+          }}
         </v-btn>
       </DisabledHint>
     </template>

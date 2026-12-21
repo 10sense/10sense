@@ -3287,6 +3287,128 @@
       "pending_enabled": "Enabled, not applied",
       "title": "Interfaces"
     },
+    "packet_capture": {
+      "add": "Add job",
+      "caption": "Capture jobs",
+      "choose_all": "Select all",
+      "choose_none": "Clear selection",
+      "columns": {
+        "actions": "Actions",
+        "count": "Count",
+        "filter": "Filter",
+        "interfaces": "Interfaces"
+      },
+      "document_title": "Packet capture",
+      "download": "Download",
+      "download_hint": "A ZIP archive of the job's settings and one .pcap file per interface, for Wireshark or tcpdump.",
+      "download_named": "Download the capture of {name}",
+      "empty": "There are no capture jobs.",
+      "errors": {
+        "download": "Could not download the capture.",
+        "load": "Could not load the capture jobs.",
+        "load_form": "Could not load the capture form.",
+        "remove": "Could not remove {name}.",
+        "start": "Could not start the capture.",
+        "start_rejected": "The firewall did not start the capture.",
+        "stop": "Could not stop the capture.",
+        "view": "Could not load the captured packets."
+      },
+      "fields": {
+        "settings_count": {
+          "help": "The number of packets to capture on each interface; 0 for no limit.",
+          "label": "Count"
+        },
+        "settings_description": {
+          "help": "Shown in the list of jobs.",
+          "label": "Description"
+        },
+        "settings_fam": {
+          "help": "Capture only IPv4, only IPv6 or only ARP traffic, or any.",
+          "label": "Address family"
+        },
+        "settings_host": {
+          "help": "An IP address, MAC address or subnet in CIDR notation, as source or destination. Precede it with \"not\" to exclude it, and combine several with \"and\" and \"or\", e.g. not 10.0.0.0/24 and not 11.0.0.1 or 00:0a:01:02:03:04. Leave it empty to capture all hosts.",
+          "label": "Host address"
+        },
+        "settings_interface": {
+          "help": "The interfaces to capture on.",
+          "label": "Interfaces"
+        },
+        "settings_port": {
+          "help": "A source or destination port; packets with it in either field are captured. Leave it empty to capture all ports.",
+          "label": "Port"
+        },
+        "settings_port_not": {
+          "help": "Capture the packets without this port instead.",
+          "label": "Exclude this port"
+        },
+        "settings_promiscuous": {
+          "help": "Leave this off to capture all the traffic on the interface. When it is on, only the traffic to and from the firewall is captured (upstream passes tcpdump's -p, which turns promiscuous mode off).",
+          "label": "Promiscuous"
+        },
+        "settings_protocol": {
+          "help": "The protocol to capture, or any for all of them.",
+          "label": "Protocol"
+        },
+        "settings_protocol_not": {
+          "help": "Capture all the other protocols instead.",
+          "label": "Exclude this protocol"
+        },
+        "settings_snaplen": {
+          "help": "How many bytes of each packet to capture. Leave it empty to capture whole packets.",
+          "label": "Packet length"
+        }
+      },
+      "filter": {
+        "all": "All traffic",
+        "not": "not {value}",
+        "port": "port {port}"
+      },
+      "gone": "This capture job no longer exists.",
+      "notify": {
+        "removed": "Removed {name}.",
+        "started": "Started the capture {name}."
+      },
+      "packets": {
+        "count": "{count, plural, one {# packet} other {# packets}}",
+        "detail": "Level of detail",
+        "details": {
+          "high": "High",
+          "medium": "Medium",
+          "normal": "Normal"
+        },
+        "interface": "{name} ({device})",
+        "none": "The capture has no packets.",
+        "none_yet": "No packets yet. They show here as they are captured.",
+        "route": "{src} → {dst}",
+        "title": "Packets",
+        "truncated": "Only the first 500 packets show here. Download the capture for all of them."
+      },
+      "remove": {
+        "label": "Remove job",
+        "message": "This deletes its captured packets.",
+        "title": "Remove this capture job?"
+      },
+      "remove_named": "Remove the capture of {name}",
+      "restart": "Start again",
+      "restart_hint": "Captures again, replacing the packets captured so far.",
+      "sections": {
+        "filter": "Filter",
+        "limits": "Limits"
+      },
+      "start": "Start capture",
+      "start_named": "Start the capture of {name}",
+      "starting": "Starting…",
+      "status": {
+        "running": "Running",
+        "stopped": "Stopped"
+      },
+      "stop": "Stop",
+      "stop_named": "Stop the capture of {name}",
+      "title": "Packet capture",
+      "title_one": "Capture job",
+      "unlimited": "No limit"
+    },
     "settings": {
       "duid": {
         "clear": "Clear",

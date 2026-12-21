@@ -111,13 +111,8 @@ export const interfacesSection: MockSection = {
             },
           ],
         },
-        {
-          id: 'packet-capture',
-          label: 'Packet capture',
-          icon: mdiEthernet,
-          create: 'New capture',
-          table: table(['Interface', 'Filter', 'Status'], ['LAN', 'port 53', 'Stopped']),
-        },
+        // Real: features/interfaces/packetCapture.
+        { id: 'packet-capture', label: 'Packet capture', icon: mdiEthernet, implemented: true },
         // Real: features/interfaces/netstat.
         { id: 'netstat', label: 'Netstat', icon: mdiFormatAlignLeft, implemented: true },
       ],

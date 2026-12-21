@@ -6,12 +6,6 @@ import { SaveResultSchema } from '../common.dto'
 /** `set` creates a job (without starting it) and returns its id. */
 export const PingCreateSchema = SaveResultSchema.extend({ uuid: z.string().optional() })
 
-/** start, stop and remove. */
-export const PingActionSchema = z.looseObject({
-  status: z.string(),
-  status_msg: z.string().optional(),
-})
-
 // Statistics are null until ping has reported them.
 const stat = z.union([z.string(), z.number()]).nullish()
 

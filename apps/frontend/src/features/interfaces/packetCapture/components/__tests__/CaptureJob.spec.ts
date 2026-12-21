@@ -1,0 +1,147 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { getJson, postJson } from '@/lib/api'
+import { interfacesPaths } from '../../../paths'
+import { usePacketCaptureStore } from '../../stores/packetCapture'
+import CaptureJob from '../CaptureJob.vue'
+
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), getFile: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+const job = {
+  id: 'job1',
+  status: 'stopped',
+  interface: 'vtnet0',
+  description: 'DNS replies',
+  promiscuous: '0',
+  fam: 'ip',
+  protocol_not: '0',
+  protocol: 'udp',
+  host: '10.0.0.5',
+  port_not: '0',
+  port: '53',
+  snaplen: '',
+  count: '0',
+}
+const view = (detail: string) => ({
+  status: 'ok',
+  interfaces: {
+    vtnet0: {
+      name: 'LAN',
+      rows: [
+        {
+          timestamp: '2026-12-21T14:00:00.123456',
+          esrc: 'bc:24:11:00:00:01',
+          edst: 'bc:24:11:00:00:02',
+          raw: `IP 10.0.0.5.53 > 10.0.0.2.5353: UDP (${detail})`,
+        },
+      ],
+    },
+  },
+})
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  setActivePinia(createPinia())
+  vi.mocked(postJson).mockReset()
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path, params) =>
+      path === '/diagnostics/packet_capture/search_jobs'
+        ? { rows: [job] }
+        : view(String(params?.detail))
+    )
+})
+
+async function openDrawer(id: string) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push(`${interfacesPaths.packetCapture}/edit/${id}`)
+  await usePacketCaptureStore().list.load()
+  mount(CaptureJob, { props: { id }, attachTo: document.body, global: { plugins: [router] } })
+  await flushPromises()
+  return router
+}
+
+const drawer = () => document.body.querySelector('.detail-drawer')
+const text = () => drawer()?.textContent ?? ''
+const button = (label: string) =>
+  [...(drawer()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === label)
+
+describe('CaptureJob', () => {
+  it('shows the job, its filter and its packets', async () => {
+    await openDrawer('job1')
+    expect(text()).toContain('DNS replies')
+    expect(text()).toContain('Stopped')
+    expect(text()).toContain('ip · udp · 10.0.0.5 · port 53')
+    expect(text()).toContain('No limit')
+    expect(text()).toContain('LAN (vtnet0)')
+    expect(text()).toContain('2026-12-21 14:00:00.123456')
+    expect(text()).toContain('bc:24:11:00:00:01 → bc:24:11:00:00:02')
+    expect(text()).toContain('UDP (normal)')
+  })
+
+  it('reads the packets again at another level of detail', async () => {
+    await openDrawer('job1')
+    button('High')!.click()
+    await flushPromises()
+    expect(getJson).toHaveBeenLastCalledWith('/diagnostics/packet_capture/view/{jobid}/{detail}', {
+      jobid: 'job1',
+      detail: 'high',
+    })
+    expect(text()).toContain('UDP (high)')
+  })
+
+  it('reads the packets of a running job every second, and not of a stopped one', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      const views = () =>
+        vi.mocked(getJson).mock.calls.filter(([path]) => path.includes('/view/')).length
+      await openDrawer('job1')
+      vi.advanceTimersByTime(3000)
+      await flushPromises()
+      expect(views()).toBe(1)
+
+      vi.mocked(getJson).mockImplementation(async (path, params) =>
+        path === '/diagnostics/packet_capture/search_jobs'
+          ? { rows: [{ ...job, status: 'running' }] }
+          : view(String(params?.detail))
+      )
+      await usePacketCaptureStore().list.load()
+      vi.advanceTimersByTime(1000)
+      await flushPromises()
+      vi.advanceTimersByTime(1000)
+      await flushPromises()
+      expect(views()).toBe(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('starts a stopped job again', async () => {
+    vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
+    await openDrawer('job1')
+    button('Start again')!.click()
+    await flushPromises()
+    expect(postJson).toHaveBeenCalledWith(
+      '/diagnostics/packet_capture/start/{jobid}',
+      {},
+      { jobid: 'job1' }
+    )
+  })
+
+  it('does not call a job gone when the jobs failed to load', async () => {
+    vi.mocked(getJson).mockRejectedValue(new Error('timeout'))
+    await openDrawer('job1')
+    expect(text()).not.toContain('This capture job no longer exists.')
+  })
+
+  it('says so when the job is gone', async () => {
+    await openDrawer('nope')
+    expect(text()).toContain('This capture job no longer exists.')
+  })
+})
