@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { severityColor } from '@/features/app/components/table/status'
-import { storeToRefs } from 'pinia'
-import { useDashboardStore } from '../stores/dashboardStore'
-import DashboardCard from './DashboardCard.vue'
+import WidgetFrame from '../components/WidgetFrame.vue'
+import { useWidgetPoll } from '../composables/useWidgetPoll'
+import type { WidgetProps } from './tile'
+import { loadGateways } from './data'
 
-const { gateways: data, gatewaysError: error } = storeToRefs(useDashboardStore())
+const { data, error } = useWidgetPoll(loadGateways)
+
+defineProps<WidgetProps>()
 </script>
 
 <template>
-  <DashboardCard
-    :title="$t('dashboard.gateways.title')"
+  <WidgetFrame
     :error="error"
     :loaded="data !== null"
   >
@@ -55,5 +57,5 @@ const { gateways: data, gatewaysError: error } = storeToRefs(useDashboardStore()
         </tr>
       </tbody>
     </v-table>
-  </DashboardCard>
+  </WidgetFrame>
 </template>

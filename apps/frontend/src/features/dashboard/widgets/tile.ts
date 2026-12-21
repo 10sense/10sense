@@ -1,0 +1,27 @@
+import { inject, type ComputedRef, type InjectionKey } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
+
+/** What a tile tells the frame of the widget in it (see `DashboardTile`, `WidgetFrame`). */
+export interface TileContext {
+  title: ComputedRef<string>
+  /** The 10sense page of the widget, when the user may open upstream's. */
+  link: ComputedRef<RouteLocationRaw | undefined>
+  editing: ComputedRef<boolean>
+  /** The type may be placed more than once. */
+  multiple: ComputedRef<boolean>
+  duplicate(): void
+  remove(): void
+}
+
+export const tileKey: InjectionKey<TileContext> = Symbol('dashboard-tile')
+
+export function useTile(): TileContext {
+  const tile = inject(tileKey)
+  if (!tile) throw new Error('A dashboard widget must be rendered in a DashboardTile')
+  return tile
+}
+
+/** The props of every widget component: the instance's own options, by upstream's names. */
+export interface WidgetProps {
+  config: Record<string, unknown>
+}

@@ -1,16 +1,22 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
-import { useDashboardStore } from '../stores/dashboardStore'
-import DashboardCard from './DashboardCard.vue'
+import WidgetFrame from '../components/WidgetFrame.vue'
+import { useWidgetPoll } from '../composables/useWidgetPoll'
+import type { WidgetProps } from './tile'
+import { systemLoader } from './data'
 import DetailList from '@/features/app/components/facts/DetailList.vue'
 import DetailItem from '@/features/app/components/facts/DetailItem.vue'
+import { useDashboardStore } from '../stores/dashboardStore'
 
-const { system: data, systemError: error } = storeToRefs(useDashboardStore())
+defineProps<WidgetProps>()
+
+const store = useDashboardStore()
+// Name and versions are fetched again only after the Refresh button.
+let seen = store.reloads
+const { data, error } = useWidgetPoll(systemLoader(() => seen !== (seen = store.reloads)))
 </script>
 
 <template>
-  <DashboardCard
-    :title="$t('dashboard.system_information.title')"
+  <WidgetFrame
     :error="error"
     :loaded="data !== null"
   >
@@ -49,5 +55,5 @@ const { system: data, systemError: error } = storeToRefs(useDashboardStore())
         data.time.config
       }}</DetailItem>
     </DetailList>
-  </DashboardCard>
+  </WidgetFrame>
 </template>
