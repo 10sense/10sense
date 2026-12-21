@@ -13,3 +13,19 @@ export interface DetailFormEditor<Detail extends object = object> {
   saving: boolean
   saveError: Message[] | null
 }
+
+/**
+ * The props of `DetailForm` that a form's script provides, with its `submit`
+ * handler: bound with `v-bind`, as `useModelForm().drawer`. The caller adds the
+ * title and the rest.
+ */
+export interface DetailFormBinding {
+  closeTo: string
+  formId: string
+  editor: DetailFormEditor
+  skeleton: boolean
+  saveDisabled: boolean
+  saveHint: string | undefined
+  ready: boolean
+  onSubmit: () => void
+}

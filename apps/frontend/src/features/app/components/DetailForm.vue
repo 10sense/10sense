@@ -17,32 +17,40 @@ import type { DetailFormEditor } from './detailForm'
  * The save error, if any, shows above the form; it may be out of view when the
  * user saves, so a failed save scrolls to it. Field messages show at their fields.
  */
-const props = defineProps<{
-  title: string
-  closeTo: string
-  formId: string
-  editor: DetailFormEditor<D>
-  /** Disables Save while the form is not ready to be saved. */
-  saveDisabled?: boolean
-  /** Why Save is disabled, in a popover on it. */
-  saveHint?: string
-  /** Save's text when the form does more than save, e.g. "Start capture"; with `savingLabel`. */
-  saveLabel?: string
-  /** Save's text while the editor saves. */
-  savingLabel?: string
-  /**
-   * The record cannot be changed: Close instead of Cancel and Save. The caller
-   * shows its values as text or disables the fields.
-   */
-  readOnly?: boolean
-  /** While the record loads: a placeholder card instead of "Loading…". */
-  skeleton?: boolean
-  /**
-   * Why there is nothing to edit, shown in place of the form: the record is
-   * gone, or cannot be edited here. Not a failure, which is a toast.
-   */
-  unavailable?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    title: string
+    closeTo: string
+    formId: string
+    editor: DetailFormEditor<D>
+    /** Disables Save while the form is not ready to be saved. */
+    saveDisabled?: boolean
+    /** Why Save is disabled, in a popover on it. */
+    saveHint?: string
+    /** Save's text when the form does more than save, e.g. "Start capture"; with `savingLabel`. */
+    saveLabel?: string
+    /** Save's text while the editor saves. */
+    savingLabel?: string
+    /**
+     * The record cannot be changed: Close instead of Cancel and Save. The caller
+     * shows its values as text or disables the fields.
+     */
+    readOnly?: boolean
+    /** While the record loads: a placeholder card instead of "Loading…". */
+    skeleton?: boolean
+    /**
+     * Why there is nothing to edit, shown in place of the form: the record is
+     * gone, or cannot be edited here. Not a failure, which is a toast.
+     */
+    unavailable?: string
+    /**
+     * The fields can show: false while the caller has no values for them yet,
+     * e.g. for a moment after the record has loaded, before its draft is copied.
+     */
+    ready?: boolean
+  }>(),
+  { ready: true }
+)
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
 
@@ -122,7 +130,10 @@ function submit() {
           {{ render(editor.saveError) }}
         </p>
       </v-alert>
-      <slot :detail="editor.detail as D" />
+      <slot
+        v-if="ready"
+        :detail="editor.detail as D"
+      />
     </v-form>
 
     <template #footer="{ close }">

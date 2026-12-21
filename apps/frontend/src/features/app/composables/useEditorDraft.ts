@@ -1,5 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue'
+import { useTranslation } from 'i18next-vue'
 import type { EditorSlice } from '@/store/slices'
+import type { DetailFormBinding } from '../components/detailForm'
 import { useCloseAfter } from './useCloseAfter'
 import { useFormChecks } from './useFormChecks'
 
@@ -42,6 +44,11 @@ export interface EditorDraft<Form> {
   save(): Promise<void>
   /** Closes the drawer after another action, such as a removal. See `useCloseAfter`. */
   closeAfter(action: () => Promise<boolean>): Promise<void>
+  /**
+   * The props of the drawer's `DetailForm`, its form's element id `formId`:
+   * `<DetailForm v-bind="record.drawer('thing-form')" :title>`.
+   */
+  drawer(formId: string): DetailFormBinding
 }
 
 /**
@@ -62,6 +69,7 @@ export function useEditorDraft<
   dependsOn,
   skip = () => [],
 }: EditorDraftOptions<Form, Detail>): EditorDraft<Form> {
+  const { t } = useTranslation()
   const closeAfter = useCloseAfter(closeTo)
   const draft = ref(null) as Ref<Form | null>
   // Provides the fields' state by name, and `dirty` to the drawer's guard.
@@ -106,5 +114,16 @@ export function useEditorDraft<
     pending: checks.pending,
     save,
     closeAfter,
+    drawer: (formId) => ({
+      closeTo,
+      formId,
+      editor,
+      skeleton: true,
+      saveDisabled: checks.invalid.value || checks.pending.value,
+      saveHint: checks.invalid.value ? t('app.form.invalid_hint') : undefined,
+      // draft is null for a moment after the record has loaded.
+      ready: draft.value !== null,
+      onSubmit: () => void save(),
+    }),
   }
 }

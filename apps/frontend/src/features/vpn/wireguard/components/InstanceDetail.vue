@@ -9,7 +9,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import DetailForm from '@/features/app/components/DetailForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -58,8 +58,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <DetailForm
+    v-bind="form.drawer"
     :title="id ? t('vpn.wireguard_instance.title_one') : t('vpn.wireguard_instance.new')"
   >
     <FormCard>
@@ -137,5 +137,5 @@ function remove(id: string) {
       :label="t('vpn.wireguard_instance.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </DetailForm>
 </template>

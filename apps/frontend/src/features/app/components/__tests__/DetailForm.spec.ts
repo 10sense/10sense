@@ -32,7 +32,13 @@ const editor = (over: Partial<DetailFormEditor<{ name: string }>> = {}) => ({
 
 function mountForm(
   ed: DetailFormEditor<{ name: string }>,
-  props: { readOnly?: boolean; unavailable?: string; onSubmit?: () => void } = {}
+  props: {
+    readOnly?: boolean
+    unavailable?: string
+    ready?: boolean
+    saveDisabled?: boolean
+    onSubmit?: () => void
+  } = {}
 ) {
   return mount(DetailForm, {
     props: { title: 'Edit', closeTo: '/list', formId: 'f', editor: ed, ...props },
@@ -86,6 +92,21 @@ describe('DetailForm', () => {
       .querySelector('form')!
       .dispatchEvent(new Event('submit', { cancelable: true }))
     expect(wrapper.emitted('submit')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
+  it('shows no fields until the caller has their values', async () => {
+    const wrapper = mountForm(editor(), { ready: false })
+    await flushPromises()
+    expect(body().querySelector('form')).not.toBeNull()
+    expect(body().querySelector('#body')).toBeNull()
+    wrapper.unmount()
+  })
+
+  it('disables Save while the form is not ready to be saved', async () => {
+    const wrapper = mountForm(editor(), { saveDisabled: true })
+    await flushPromises()
+    expect(body().querySelector<HTMLButtonElement>('button[type=submit]')!.disabled).toBe(true)
     wrapper.unmount()
   })
 

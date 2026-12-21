@@ -210,8 +210,10 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     get pending() {
       return record.pending.value
     },
-    editor,
-    closeTo: options.closeTo,
+    /** The props of the form's `DetailForm`: `<DetailForm v-bind="form.drawer" :title>`. */
+    get drawer() {
+      return record.drawer(`${idPrefix}-form`)
+    },
     save: record.save,
     closeAfter: record.closeAfter,
     /** The id of an element of the form: `<idPrefix>-<part>`. */

@@ -6,7 +6,7 @@ import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import DetailForm from '@/features/app/components/DetailForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -62,8 +62,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <DetailForm
+    v-bind="form.drawer"
     :title="title"
   >
     <FormCard :title="text.section('authority')">
@@ -155,5 +155,5 @@ function remove(id: string) {
         {{ $t('settings.certificates.authorities.remove.in_use') }}
       </template>
     </RecordRemoval>
-  </RecordForm>
+  </DetailForm>
 </template>

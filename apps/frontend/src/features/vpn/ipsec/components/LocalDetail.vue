@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import DetailForm from '@/features/app/components/DetailForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { editPath, vpnPaths } from '../../paths'
@@ -49,8 +49,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <DetailForm
+    v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_local.title_one') : t('vpn.ipsec_local.new')"
   >
     <FormCard>
@@ -86,5 +86,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_local.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </DetailForm>
 </template>

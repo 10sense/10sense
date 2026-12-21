@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import DetailForm from '@/features/app/components/DetailForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { vpnPaths } from '../../paths'
@@ -35,8 +35,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <DetailForm
+    v-bind="form.drawer"
     :title="id ? t('vpn.ipsec_vti.title_one') : t('vpn.ipsec_vti.new')"
   >
     <FormCard>
@@ -67,5 +67,5 @@ function remove(id: string) {
       :label="t('vpn.ipsec_vti.remove.label')"
       @confirm="remove(id)"
     />
-  </RecordForm>
+  </DetailForm>
 </template>

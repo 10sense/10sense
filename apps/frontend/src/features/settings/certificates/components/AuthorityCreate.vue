@@ -3,7 +3,7 @@ import { watch } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import DetailForm from '@/features/app/components/DetailForm.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { settingsPaths } from '../../paths'
@@ -58,8 +58,8 @@ watch(
 </script>
 
 <template>
-  <RecordForm
-    :form="form"
+  <DetailForm
+    v-bind="form.drawer"
     :title="$t('settings.certificates.authorities.add')"
   >
     <FormCard :title="text.section('authority')">
@@ -79,5 +79,5 @@ watch(
       v-else-if="form.draft?.action === 'ocsp'"
       :form="form"
     />
-  </RecordForm>
+  </DetailForm>
 </template>

@@ -24,7 +24,7 @@ import {
 
 // TODO(live-validation): stays on `DetailForm` and `useEditorDraft`, as `useModelForm` needs a
 // model editor and a revocation list is not a model record (its form holds a reason per
-// certificate). Move it to `RecordForm` with the live check of the non-MVC pages: see
+// certificate). Move it to `useModelForm` with the live check of the non-MVC pages: see
 // `stores/revocation.ts`.
 
 /**

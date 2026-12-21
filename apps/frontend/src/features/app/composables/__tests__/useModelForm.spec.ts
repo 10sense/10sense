@@ -115,6 +115,18 @@ describe('useModelForm', () => {
     expect(form.text('name').error).toBeUndefined()
   })
 
+  it('gives its drawer the form’s id, from the prefix', () => {
+    expect(form.drawer).toMatchObject({ formId: 'acl-form', ready: true })
+  })
+
+  it('disables Save in its drawer while a check fails, and says why', async () => {
+    check.mockReturnValue({ name: message('Bad.') })
+    form.text('name')['onUpdate:modelValue']('x')
+    await flushPromises()
+    expect(form.drawer.saveDisabled).toBe(true)
+    expect(form.drawer.saveHint).toEqual(expect.any(String))
+  })
+
   it('does not show a field the record lacks', () => {
     expect(form.applies('later')).toBe(false)
   })
