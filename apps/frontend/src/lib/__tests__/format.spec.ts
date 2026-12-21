@@ -1,9 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { formatBytes, formatDuration, formatNumber } from '../format'
+import { formatBytes, formatDuration, formatNumber, formatRegion } from '../format'
 
 describe('formatNumber', () => {
   it('groups as the language does', () => {
     expect(formatNumber(1204)).toBe('1,204')
+  })
+})
+
+describe('formatRegion', () => {
+  it('names a country by its code, in any case', () => {
+    expect(formatRegion('de')).toBe('Germany')
+    expect(formatRegion('DE')).toBe('Germany')
+  })
+
+  it('reads a code it does not know, or one that is not a code, as itself', () => {
+    expect(formatRegion('aa')).toBe('AA')
+    expect(formatRegion('d')).toBe('D')
   })
 })
 

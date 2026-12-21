@@ -3409,6 +3409,177 @@
       "title_one": "Capture job",
       "unlimited": "No limit"
     },
+    "ppp": {
+      "add": "Add link",
+      "caption": "Point-to-point links",
+      "columns": {
+        "assigned": "Interface",
+        "description": "Description",
+        "device": "Device",
+        "links": "Ports",
+        "type": "Type"
+      },
+      "document_title": "Point-to-point",
+      "empty": "There are no point-to-point links yet.",
+      "errors": {
+        "load": "Could not load the point-to-point links.",
+        "load_one": "Could not load the point-to-point link.",
+        "load_providers": "Could not load the list of service providers.",
+        "rejected": "The firewall did not save the point-to-point link.",
+        "remove": "Could not remove {name}.",
+        "save": "Could not save the point-to-point link."
+      },
+      "fields": {
+        "acfcomp": {
+          "help": "Address and control field compression is negotiated by default. It only applies to asynchronous links, and saves two bytes per frame.",
+          "label": "Disable ACF compression"
+        },
+        "apn": {
+          "label": "Access point name (APN)"
+        },
+        "apnum": {
+          "help": "Used only with an APN. Defaults to 1.",
+          "label": "APN number"
+        },
+        "bandwidth": {
+          "help": "Set only for multilink (MLPPP) connections, and only when the links have different bandwidths.",
+          "label": "Bandwidth"
+        },
+        "connect_timeout": {
+          "help": "How long to wait for the connection, in seconds. Defaults to 45.",
+          "label": "Connection timeout"
+        },
+        "country": {
+          "help": "Choose the country, provider and plan to fill in the phone number, the APN and the credentials. They are not stored.",
+          "label": "Country"
+        },
+        "descr": {
+          "help": "A description for your reference. It shows where interfaces are assigned.",
+          "label": "Description"
+        },
+        "gateway": {
+          "label": "Remote IP"
+        },
+        "hostuniq": {
+          "help": "Usually left empty, unless the provider asks for it.",
+          "label": "Host-Uniq"
+        },
+        "idletimeout": {
+          "help": "Brings the link down after this many seconds without traffic; 0 or empty turns it off. With dial on demand, the link then waits for traffic to dial again.",
+          "label": "Idle timeout"
+        },
+        "initstr": {
+          "help": "The modem's initialization string, without the leading \"AT\".",
+          "label": "Init string"
+        },
+        "localip": {
+          "label": "Local IP"
+        },
+        "mrru": {
+          "help": "Set only for multilink (MLPPP) connections. Negotiated by default.",
+          "label": "MRRU"
+        },
+        "mru": {
+          "help": "Negotiated by default. At least 576.",
+          "label": "MRU"
+        },
+        "mtu": {
+          "help": "Defaults to 1492. At least 576.",
+          "label": "MTU"
+        },
+        "ondemand": {
+          "help": "The link comes up when there is traffic for it. Leave it off for a link that should always be up.",
+          "label": "Dial on demand"
+        },
+        "password": {
+          "label": "Password"
+        },
+        "phone": {
+          "help": "Typically *99# for GSM networks and #777 for CDMA networks.",
+          "label": "Phone number"
+        },
+        "pin_wait": {
+          "help": "How long to wait after sending the PIN for the SIM to find the network, in seconds.",
+          "label": "SIM PIN wait"
+        },
+        "plan": {
+          "help": "Fills in the phone number, the APN, the username and the password.",
+          "label": "Plan"
+        },
+        "ports": {
+          "help": "Choose two or more for a multilink (MLPPP) connection.",
+          "hint": "A modem's serial device. Multilink is not supported for a modem.",
+          "label": "Link interfaces"
+        },
+        "protocomp": {
+          "help": "Protocol field compression is negotiated by default. It saves one byte per frame for most frames.",
+          "label": "Disable protocol compression"
+        },
+        "provider": {
+          "help": "Usually left empty, unless the provider asks for it.",
+          "label": "Service name"
+        },
+        "provider_list": {
+          "label": "Provider"
+        },
+        "remotenet": {
+          "label": "Remote subnet"
+        },
+        "shortseq": {
+          "help": "Only meaningful when multilink is negotiated: shorter fragment headers save two bytes on every frame. Negotiated by default.",
+          "label": "Disable short sequence numbers"
+        },
+        "simpin": {
+          "label": "SIM PIN"
+        },
+        "subnet": {
+          "label": "Local subnet"
+        },
+        "tcpmssfix": {
+          "help": "By default, mpd lowers the maximum segment size of TCP connections through the link so that their packets fit its MTU.",
+          "label": "Disable the TCP MSS fix"
+        },
+        "type": {
+          "label": "Link type",
+          "options": {
+            "l2tp": "L2TP",
+            "ppp": "PPP (modem)",
+            "pppoe": "PPPoE",
+            "pptp": "PPTP"
+          }
+        },
+        "username": {
+          "label": "Username"
+        },
+        "vjcomp": {
+          "help": "Van Jacobson TCP header compression is negotiated by default. It saves several bytes per TCP packet; turn it off on links that lose many packets.",
+          "label": "Disable VJ compression"
+        }
+      },
+      "keep_password": "Unchanged",
+      "link_field": "{field} ({port})",
+      "loading_providers": "Loading…",
+      "notify": {
+        "created": "Added {name}.",
+        "removed": "Removed {name}.",
+        "saved": "Saved {name}."
+      },
+      "remove": {
+        "assigned": "{name} is assigned to this link. Remove that assignment first.",
+        "label": "Remove link",
+        "message": "The link is removed at once.",
+        "title": "Remove {name}?"
+      },
+      "sections": {
+        "advanced": "Advanced",
+        "connection": "Connection",
+        "links": "Links",
+        "provider": "Service provider"
+      },
+      "title": "Point-to-point",
+      "title_one": "Point-to-point link",
+      "type_assigned": "{name} is assigned to this link, so its type stays: the type names the device."
+    },
     "settings": {
       "duid": {
         "clear": "Clear",

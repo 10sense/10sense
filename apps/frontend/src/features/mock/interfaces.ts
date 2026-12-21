@@ -45,12 +45,12 @@ export const interfacesSection: MockSection = {
         },
         // Real: features/interfaces/devices.
         { id: 'tunnels', label: 'Tunnels', icon: mdiGraphOutline, implemented: true },
+        // Real: features/interfaces/ppp.
         {
           id: 'point-to-point',
           label: 'Point-to-point',
           icon: mdiPhoneInTalk,
-          create: 'Add device',
-          table: table(['Device', 'Type', 'Ports'], ['pppoe0', 'PPPoE', 'vtnet1']),
+          implemented: true,
         },
         {
           id: 'wireless',

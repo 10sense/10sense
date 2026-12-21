@@ -83,6 +83,12 @@ export const tabbedPages = {
     tabs: [],
     to: interfacesPaths.neighbors,
   },
+  // The legacy interfaces_ppps.php: saving takes effect at once, so nothing to apply.
+  ppp: {
+    titleKey: 'interfaces.ppp.title',
+    tabs: [],
+    to: interfacesPaths.pointToPoint,
+  },
   // Upstream's Diagnostics › Packet capture: the jobs, a new one in the drawer.
   packetCapture: {
     titleKey: 'interfaces.packet_capture.title',

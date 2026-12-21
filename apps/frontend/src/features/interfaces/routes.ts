@@ -119,6 +119,11 @@ const packetCapture = {
 
 const netstat = () => import('./netstat/views/NetstatView.vue')
 
+const ppp = {
+  list: () => import('./ppp/views/PppView.vue'),
+  detail: () => import('./ppp/components/PppDetail.vue'),
+}
+
 const settings = {
   general: () => import('./settings/views/GeneralView.vue'),
   ipv6: () => import('./settings/views/Ipv6View.vue'),
@@ -262,6 +267,16 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       'interfaces.neighbors.document_title',
       neighbors.list,
       neighbors.detail,
+      child
+    ),
+  ]),
+  // One view: the page is its only tab.
+  pageRoutes(interfacesPaths.pointToPoint, 'ppp', interfacesPaths.pointToPoint, [
+    ...listRoutes(
+      interfacesPaths.pointToPoint,
+      'interfaces.ppp.document_title',
+      ppp.list,
+      ppp.detail,
       child
     ),
   ]),
