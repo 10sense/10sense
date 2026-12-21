@@ -19,7 +19,7 @@
     "test": "turbo run test",
     "test:changed": "pnpm -C apps/frontend run test:changed",
     "test:branch": "pnpm -C apps/frontend run test:branch",
-    "test:coverage": "pnpm -C apps/frontend run test:coverage",
+    "test:coverage": "turbo run test:coverage",
     "format": "prettier --write apps packages",
     "format:check": "prettier --check apps packages",
     "swagger": "node openapi/swagger.js",
