@@ -1,70 +1,83 @@
 name: Version
 
-# Applies the pending changesets: bumps os-10sense/package.json, writes
-# os-10sense/CHANGELOG.md, copies the version to PLUGIN_VERSION in
-# os-10sense/Makefile, and commits the result to main. Then run Release (with
-# `release` checked) on main to tag and publish that version.
+# Keeps the Version PR up to date. On each push to main that leaves changesets
+# pending, it opens or updates one pull request, "os-10sense <next version>",
+# on branch changeset-release/main. The PR applies the changesets: it bumps
+# os-10sense/package.json, writes os-10sense/CHANGELOG.md, copies the version
+# to PLUGIN_VERSION in os-10sense/Makefile and removes the changesets.
+# Merging it changes os-10sense/package.json on main, which starts Release
+# (release.yml) to tag and publish that version.
+#
+# The PR is made with this run's GITHUB_TOKEN, so GitHub starts no workflows
+# for it: CI does not run on the Version PR. Release runs the tests and CI on
+# the merge commit before it builds anything. This needs "Allow GitHub
+# Actions to create and approve pull requests" in the repository's Actions
+# settings.
 on:
+  push:
+    branches: [main]
+  # Recreates the PR by hand, e.g. after it was closed.
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: version
-  cancel-in-progress: false
+  # The action rebuilds the PR from main each time, so only the newest push
+  # matters.
+  cancel-in-progress: true
 
 jobs:
-  version:
+  version-pr:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      # To push changeset-release/main. The action never pushes main.
+      contents: write
+      pull-requests: write
     steps:
-      - name: Check the branch
-        run: |
-          if [ "$GITHUB_REF" != refs/heads/main ]; then
-            echo "::error::Version can only be run on main, not $GITHUB_REF"
-            exit 1
-          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          # The default changelog prefixes each entry with the commit that
+          # added its changeset, and the tag check below needs the tags.
           fetch-depth: 0
+          # The action commits through the GitHub API with its own token.
+          persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Check for pending changesets
-        run: |
-          count=$(find .changeset -name '*.md' ! -name 'README.md' | wc -l)
-          if [ "$count" -eq 0 ]; then
-            echo "::error::No pending changesets found: nothing to version."
-            exit 1
-          fi
-          echo "Found $count pending changeset(s)"
-      - name: Apply the version bump
-        run: pnpm changeset:version
-      - name: Verify PLUGIN_VERSION
-        id: v
+      # Only the root package: it holds @changesets/cli, and nothing else is
+      # needed to version.
+      - run: pnpm install --frozen-lockfile --filter 10sense
+      - name: Work out the next version
+        id: next
         run: |
           set -eu
-          node tools/plugin-version.mjs --check
-          version=$(node -p "require('./os-10sense/package.json').version")
+          pnpm exec changeset status --output "$RUNNER_TEMP/status.json"
+          version=$(node -p "(require(process.argv[1]).releases.find((r) => r.name === 'os-10sense') || {}).newVersion || ''" "$RUNNER_TEMP/status.json")
+          if [ -z "$version" ]; then
+            echo "No pending changesets: no Version PR."
+            exit 0
+          fi
           if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-            echo "::error::Tag v$version already exists."
+            echo "::error::Tag v$version already exists, but the pending changesets would release it again. Check os-10sense/package.json on main."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "### os-10sense $version" >> "$GITHUB_STEP_SUMMARY"
-      - name: Commit and push to main
-        env:
-          VERSION: ${{ steps.v.outputs.version }}
-        run: |
-          set -eu
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A .changeset os-10sense
-          git commit -m "os-10sense $VERSION"
-          git push origin HEAD:main
-          echo "Pushed os-10sense $VERSION. Next: run Release on main with \`release\` checked." >> "$GITHUB_STEP_SUMMARY"
+          echo "### Version PR: os-10sense $version" >> "$GITHUB_STEP_SUMMARY"
+      # v1 is the line for @changesets/cli 2; v2 of the action requires
+      # Changesets 3. Without a `publish` input it only versions: it never
+      # tags or releases. release.yml does that.
+      - uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        if: steps.next.outputs.version != ''
+        with:
+          version: pnpm changeset:version
+          title: os-10sense ${{ steps.next.outputs.version }}
+          commit: os-10sense ${{ steps.next.outputs.version }}
+          commitMode: github-api
+          setupGitUser: false
+          createGithubReleases: false

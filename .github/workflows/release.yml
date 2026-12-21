@@ -1,8 +1,14 @@
 name: Release
 
 on:
-  # Manual only. Without `release` it builds the package as an artifact; with
-  # it, it also creates the v<version> tag and release on the commit it ran on.
+  # Merging the Version PR (see version.yml) changes os-10sense/package.json
+  # on main, which releases the new version. A push that leaves the version
+  # on a tag that already exists builds and releases nothing.
+  push:
+    branches: [main]
+    paths: [os-10sense/package.json]
+  # By hand. Without `release` it builds the package as an artifact; with it,
+  # it also creates the v<version> tag and release on the commit it ran on.
   workflow_dispatch:
     inputs:
       version:
@@ -27,31 +33,47 @@ jobs:
   # instead of after the tests.
   test:
     needs: version
+    if: needs.version.outputs.build == 'true'
     uses: ./.github/workflows/test.yml
 
   ci:
     needs: version
+    if: needs.version.outputs.build == 'true'
     uses: ./.github/workflows/ci.yml
+    with:
+      # The package job below builds it.
+      package: false
 
+  # Decides whether this run builds (`build`) and releases (`release`), and
+  # which version.
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+      release: ${{ steps.v.outputs.release }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - id: v
         env:
+          EVENT_NAME: ${{ github.event_name }}
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_RELEASE: ${{ inputs.release }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          # A push (the merged Version PR) always means a release.
+          if [ "$EVENT_NAME" = push ]; then
+            release=true
+          else
+            release=${INPUT_RELEASE:-false}
+          fi
           # A release tags and publishes the commit this run is on, so it must
           # be reviewed code. A build without `release` may run on any branch.
-          if [ "$INPUT_RELEASE" = true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+          if [ "$release" = true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
             echo "::error::A release can only be made from main, not $GITHUB_REF"
             exit 1
           fi
@@ -63,15 +85,15 @@ jobs:
           # Makefile copy must not have drifted from it.
           package_version=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' os-10sense/package.json)
           if [ "$package_version" != "$makefile_version" ]; then
-            echo "::error::PLUGIN_VERSION $makefile_version in os-10sense/Makefile differs from os-10sense/package.json $package_version. Run the Version workflow, or node tools/plugin-version.mjs."
+            echo "::error::PLUGIN_VERSION $makefile_version in os-10sense/Makefile differs from os-10sense/package.json $package_version. Run pnpm changeset:version, or node tools/plugin-version.mjs."
             exit 1
           fi
           version=${INPUT_VERSION#v}
           if [ -z "$version" ]; then
             version=$makefile_version
           elif [ "$version" != "$makefile_version" ]; then
-            if [ "$INPUT_RELEASE" = true ]; then
-              echo "::error::Version $version differs from PLUGIN_VERSION $makefile_version in os-10sense/Makefile. Raise PLUGIN_VERSION on main, or leave the version input empty."
+            if [ "$release" = true ]; then
+              echo "::error::Version $version differs from PLUGIN_VERSION $makefile_version in os-10sense/Makefile. Leave the version input empty to release $makefile_version."
               exit 1
             fi
             echo "::warning::Test build labelled $version; PLUGIN_VERSION in os-10sense/Makefile is $makefile_version."
@@ -81,25 +103,41 @@ jobs:
             echo "::error::'$version' is not a valid package version"
             exit 1
           fi
+          build=true
           # The release job checks this again; failing here saves the tests.
-          if [ "$INPUT_RELEASE" = true ]; then
+          if [ "$release" = true ]; then
             tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$version" --jq .sha 2>/dev/null) || tagged=
             if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
-              echo "::error::v$version already points at $tagged, not $GITHUB_SHA. Raise PLUGIN_VERSION."
-              exit 1
+              if [ "$EVENT_NAME" = push ]; then
+                # package.json changed, but not its version.
+                echo "::notice::v$version is already released (on $tagged); nothing to build or release."
+                build=false
+                release=false
+              else
+                pending=$(find .changeset -name '*.md' ! -name README.md | wc -l)
+                if [ "$pending" -gt 0 ]; then
+                  echo "::error::v$version is already released (on $tagged), and $pending changesets are pending. Merge the Version PR (branch changeset-release/main); that releases the next version."
+                else
+                  echo "::error::v$version is already released (on $tagged), and no changesets are pending: there is nothing new to release."
+                fi
+                exit 1
+              fi
             fi
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
 
   package:
     needs: [version, test, ci]
+    if: needs.version.outputs.build == 'true'
     uses: ./.github/workflows/package.yml
     with:
       version: ${{ needs.version.outputs.version }}
 
   release:
     needs: [version, package]
-    if: inputs.release
+    if: needs.version.outputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -215,8 +253,8 @@ jobs:
   # may use. The installation token lasts an hour and is revoked at the end
   # of the job. Without the PUBLISHER_REPO variable the job is skipped.
   publish:
-    needs: release
-    if: inputs.release && vars.PUBLISHER_REPO != ''
+    needs: [version, release]
+    if: needs.version.outputs.release == 'true' && vars.PUBLISHER_REPO != ''
     environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 5
