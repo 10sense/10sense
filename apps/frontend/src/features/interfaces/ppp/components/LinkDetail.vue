@@ -1,0 +1,235 @@
+<script setup lang="ts">
+import { computed, watch } from 'vue'
+import { useTranslation } from 'i18next-vue'
+import { LINK_TYPES } from '@shared/zod/interfaces/ppp.dto'
+import CheckField from '@/features/app/components/form/CheckField.vue'
+import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
+import SelectField from '@/features/app/components/form/SelectField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
+import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
+import FormCard from '@/features/app/components/record/FormCard.vue'
+import RecordForm from '@/features/app/components/record/RecordForm.vue'
+import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
+import { useFieldText } from '@/features/app/composables/useFieldText'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { interfacesPaths } from '../../paths'
+import { usePppRecord } from '../composables/usePppRecord'
+import {
+  linkApplies,
+  linkModel,
+  linkRequires,
+  portFields,
+  portParameters,
+  prefixLengths,
+  withChosen,
+  type LinkField,
+  type PortField,
+} from '../models'
+import { usePppStore } from '../stores/ppp'
+import PppRemoval from './PppRemoval.vue'
+
+/**
+ * Drawer of a PPPoE, PPTP or L2TP link (legacy interfaces_ppps_edit.php); adds
+ * one without `id`. On one network port or more, each port with its own values
+ * on its tab. A link that an interface is on keeps its type: the type names
+ * the device that the interface refers to.
+ */
+const props = defineProps<{ id?: string }>()
+
+const { t } = useTranslation()
+const text = useFieldText('interfaces.ppp')
+const { linkEditor } = usePppStore()
+
+const form = useRecordForm({
+  schema: linkModel,
+  editor: linkEditor,
+  id: () => props.id,
+  closeTo: interfacesPaths.pointToPoint,
+  idPrefix: 'ppp',
+  textBase: 'interfaces.ppp',
+  applies: Object.fromEntries(
+    Object.entries(linkApplies).map(([key, holds]) => [
+      key,
+      (draft: { type: string }) => holds(draft.type),
+    ])
+  ),
+})
+const { assigned, hasPassword, remove } = usePppRecord(() => props.id, form)
+
+const type = computed(() => form.draft?.type ?? '')
+const required = (key: LinkField) => linkRequires(type.value, key, form.draft?.ondemand ?? false)
+
+const types = LINK_TYPES.map((value) => ({ value, label: text.option('type', value) }))
+const typeLabel = computed(() => types.find((option) => option.value === type.value)?.label ?? '')
+const portOptions = computed(() => withChosen(form.options('ports'), form.draft?.ports ?? []))
+
+// Each port's values follow it when the choice of ports changes.
+watch(
+  () => form.draft?.ports,
+  (ports, before) => {
+    if (!ports || !before || ports === before) return
+    for (const field of portFields) {
+      const values = form.draft?.[field] ?? []
+      const byPort = new Map(before.map((port, i) => [port, values[i] ?? '']))
+      form.set(
+        field,
+        ports.map((port) => byPort.get(port) ?? '')
+      )
+    }
+  }
+)
+
+/** A value of one port: the `i`th of the field's list. Its tab names the port. */
+function portBinding(field: PortField, i: number) {
+  const values = form.draft?.[field] ?? []
+  return {
+    id: form.id(`${field}-${i}`),
+    label: text.label(field),
+    help: text.help(field),
+    error: form.errors[field] as string | undefined,
+    required: required(field),
+    modelValue: values[i] ?? '',
+    'onUpdate:modelValue': (value: string) => {
+      const next = [...values]
+      next[i] = value
+      form.set(field, next)
+    },
+  }
+}
+const prefixes = prefixLengths.map((value) => ({ value, label: `/${value}` }))
+
+/** A tab per port chosen, titled with the port's name: WAN rather than vtnet0. */
+const ports = computed(() =>
+  (form.draft?.ports ?? []).map((port, i) => ({
+    port,
+    i,
+    title: portOptions.value.find((option) => option.value === port)?.label ?? port,
+  }))
+)
+const portTabs = computed(() => ports.value.map(({ port, title }) => ({ id: port, title })))
+/** A port's message names it; the field's one shows on each tab, so each is marked. */
+const invalidPorts = computed(() =>
+  portFields.some((field) => form.errors[field] !== undefined)
+    ? portTabs.value.map((tab) => tab.id)
+    : []
+)
+
+const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as const
+const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('interfaces.ppp.add')))
+</script>
+
+<template>
+  <RecordForm
+    :form="form"
+    :title="title"
+  >
+    <FormCard>
+      <RecordHeading
+        v-if="id"
+        :name="id"
+      />
+      <AdvancedSwitch
+        :id="form.id('advanced')"
+        v-model="form.advanced"
+      />
+      <TextField
+        v-if="assigned"
+        :id="form.id('type')"
+        :label="text.label('type')"
+        :model-value="typeLabel"
+        :help="t('interfaces.ppp.type_assigned', { name: assigned })"
+        readonly
+      />
+      <SelectField
+        v-else
+        v-bind="form.select('type')"
+        :options="types"
+      />
+      <InterfacesField
+        v-bind="form.interfaces('ports')"
+        :options="portOptions"
+        required
+      />
+      <TextField v-bind="form.text('descr')" />
+    </FormCard>
+
+    <FormCard :title="text.section('connection')">
+      <TextField
+        v-bind="form.text('username')"
+        required
+      />
+      <TextField
+        v-bind="form.text('password')"
+        type="password"
+        :required="!hasPassword"
+        :placeholder="hasPassword ? t('interfaces.ppp.keep_password') : undefined"
+      />
+      <template v-if="form.applies('provider')">
+        <TextField v-bind="form.text('provider')" />
+        <TextField v-bind="form.text('hostuniq')" />
+      </template>
+    </FormCard>
+
+    <FormCard
+      v-if="ports.length > 0"
+      :title="text.section('links')"
+    >
+      <DrawerTabs
+        :id-prefix="form.id('links')"
+        :tabs="portTabs"
+        :invalid="invalidPorts"
+      >
+        <template
+          v-for="{ port, i } in ports"
+          :key="port"
+          #[port]
+        >
+          <template
+            v-for="field in ['localip', 'gateway'] as const"
+            :key="field"
+          >
+            <TextField v-bind="portBinding(field, i)" />
+            <SelectField
+              v-bind="portBinding(field === 'localip' ? 'subnet' : 'remotenet', i)"
+              :options="prefixes"
+            />
+          </template>
+          <template v-if="form.advanced">
+            <TextField
+              v-for="field in portParameters"
+              :key="field"
+              v-bind="portBinding(field, i)"
+              inputmode="numeric"
+            />
+          </template>
+        </template>
+      </DrawerTabs>
+    </FormCard>
+
+    <FormCard
+      v-if="form.advanced"
+      :title="text.section('advanced')"
+    >
+      <CheckField v-bind="form.check('ondemand')" />
+      <TextField
+        v-bind="form.text('idletimeout')"
+        :required="required('idletimeout')"
+        inputmode="numeric"
+      />
+      <CheckField
+        v-for="key in flags"
+        :key="key"
+        v-bind="form.check(key)"
+      />
+    </FormCard>
+
+    <PppRemoval
+      v-if="id"
+      :id="id"
+      :element-id="form.id('danger')"
+      :assigned="assigned"
+      @confirm="remove(id)"
+    />
+  </RecordForm>
+</template>

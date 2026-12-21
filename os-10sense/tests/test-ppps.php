@@ -2,7 +2,8 @@
 
 /*
  * Interfaces > Point-to-point: /api/tensense/ppps/*, included by test.php. The
- * fixture is in make-config.php: pppoe0 (assigned to opt1) and pptp2 (not assigned).
+ * fixture is in make-config.php: pppoe0 (assigned to opt1), pptp2 (not assigned)
+ * and the modem ppp3.
  */
 
 function ppps(string $action, ?array $body = null, string $user = 'admin'): array
@@ -30,6 +31,7 @@ function pppXml(string $id): ?SimpleXMLElement
 echo "point-to-point: access\n";
 check('needs the privilege of the legacy page', ppps('search', null, 'general')[0] == 403);
 check('and so do changes', ppps('add', ['ppp' => []], 'general')[0] == 403);
+check("and a modem's", ppps('add_modem', ['modem' => []], 'general')[0] == 403);
 check('the privilege is enough', ppps('search', null, 'ppp')[0] == 200);
 
 echo "point-to-point: list\n";
@@ -41,14 +43,6 @@ $vpn = pppRow('pptp2');
 check('ports named by their interfaces, a device and a key alike', ($vpn['links'] ?? null) === 'LAN, WAN', $vpn);
 check('a link without an interface', array_key_exists('assigned', $vpn ?? []) && $vpn['assigned'] === null, $vpn);
 
-echo "point-to-point: ports\n";
-[, $ports] = ppps('ports');
-$values = array_column($ports['interface'] ?? [], 'value');
-check('network devices and VLANs, each once', $values === ['em0', 'em1', 'vlan0.7'], $values);
-check('a device named by its interface', array_column($ports['interface'] ?? [], 'label') === ['LAN', 'WAN', 'vlan0.7'], $ports);
-check('no virtual devices', !in_array('lo0', $values) && !in_array('pppoe0', $values), $values);
-check('no serial devices in the container', ($ports['serial'] ?? null) === [], $ports);
-
 echo "point-to-point: read\n";
 [, $body] = ppps('get/pppoe0');
 $form = $body['ppp'] ?? [];
@@ -56,9 +50,24 @@ check('the form', ($form['type'] ?? null) === 'pppoe' && ($form['ports'] ?? null
 check('the password is not read', !isset($form['password']) && ($form['password_set'] ?? null) === '1', $form);
 check('the options as "0"/"1"', ($form['tcpmssfix'] ?? null) === '1' && ($form['ondemand'] ?? null) === '0', $form);
 check('a value per port', ($form['mtu'] ?? null) === ['1492'], $form);
+check('no field of a modem', !array_key_exists('phone', $form) && !array_key_exists('port', $form), $form);
+$values = array_column($body['ports'] ?? [], 'value');
+check('what it can be on: network devices and VLANs, each once', $values === ['em0', 'em1', 'vlan0.7'], $body['ports'] ?? null);
+check('a device named by its interface', array_column($body['ports'] ?? [], 'label') === ['LAN', 'WAN', 'vlan0.7'], $body['ports'] ?? null);
 [, $body] = ppps('get/pptp2');
 check('values of several ports', ($body['ppp']['localip'] ?? null) === ['10.0.0.1', '10.0.1.1'], $body);
+[, $body] = ppps('get');
+check('a new one: what it can be on, no form', !isset($body['ppp']) && count($body['ports'] ?? []) === 3, $body);
 check('a link that does not exist', ppps('get/pppoe9')[1] === ['result' => 'failed']);
+check('a modem is not a link', ppps('get/ppp3')[1] === ['result' => 'failed']);
+
+[, $body] = ppps('get_modem/ppp3');
+$form = $body['modem'] ?? [];
+check("a modem's form", ($form['port'] ?? null) === '/dev/cuaU0' && ($form['phone'] ?? null) === '*99#' && ($form['apn'] ?? null) === 'internet', $form);
+check('its parameters, of its one port', ($form['mtu'] ?? null) === '1500' && ($form['mru'] ?? null) === '', $form);
+check('no type, no addresses', !array_key_exists('type', $form) && !array_key_exists('localip', $form), $form);
+check('no serial devices in the container', ($body['ports'] ?? null) === [], $body);
+check('a link is not a modem', ppps('get_modem/pppoe0')[1] === ['result' => 'failed']);
 
 echo "point-to-point: validation\n";
 $result = ppps('validate', ['ppp' => ['type' => 'pptp', 'ports' => ['em0'], 'localip' => ['300.1.1.1'], 'mtu' => ['500']]])[1];
@@ -66,8 +75,9 @@ foreach (['username', 'password', 'gateway', 'localip', 'mtu'] as $field) {
     check("message for {$field}", !empty($result['validations']["ppp.{$field}"]), $result);
 }
 $result = ppps('validate', ['ppp' => ['type' => 'ppp', 'ports' => ['em0']]])[1];
-check('a modem needs a serial port', !empty($result['validations']['ppp.ports']), $result);
-check('and a phone number', !empty($result['validations']['ppp.phone']), $result);
+check('a link is no modem', !empty($result['validations']['ppp.type']), $result);
+$result = ppps('validate', ['ppp' => ['type' => 'pppoe', 'ports' => ['/dev/cuaU0'], 'username' => 'u', 'password' => 'p']])[1];
+check('a link is on network devices', !empty($result['validations']['ppp.ports']), $result);
 $result = ppps('validate', ['ppp' => ['type' => 'pppoe', 'ports' => ['em1'], 'username' => 'u', 'password' => 'p', 'provider' => 'not a name']])[1];
 check('the service name is a name', !empty($result['validations']['ppp.provider']), $result);
 $result = ppps('validate', ['ppp' => ['type' => 'nonsense']])[1];
@@ -78,6 +88,12 @@ check('and its password', empty($result['validations']['ppp.password']), $result
 $result = ppps('validate', ['ppp' => ['type' => 'pppoe', 'ports' => ['em1'], 'username' => 'u', 'password' => 'p']])[1];
 check('a valid link', ($result['result'] ?? null) === 'ok', $result);
 check('validating saves nothing', pppXml('pppoe1') === null);
+$result = ppps('validate_modem', ['modem' => ['port' => 'em0', 'mtu' => '500']])[1];
+check('a modem needs a serial port', !empty($result['validations']['modem.port']), $result);
+check('and a phone number', !empty($result['validations']['modem.phone']), $result);
+check("its port's parameters are checked", str_contains($result['validations']['modem.mtu'] ?? '', 'em0'), $result);
+check('but no credentials', empty($result['validations']['modem.username']) && empty($result['validations']['modem.password']), $result);
+check('a link is not a modem to change', !empty(ppps('validate_modem/pppoe0', ['modem' => ['port' => 'x']])[1]['validations']['modem']));
 
 echo "point-to-point: write\n";
 forgetCommands();
@@ -90,7 +106,7 @@ $node = pppXml('pppoe1');
 check('as the legacy page stores it', $node !== null && (string)$node->ptpid === '1' && (string)$node->ports === 'em1' &&
     (string)$node->password === base64_encode('pass') && (string)$node->ondemand === '1' && (string)$node->mtu === '1480', $node);
 check('the options that are off have no element', $node !== null && !isset($node->tcpmssfix), $node);
-check('a field of another type is not stored', $node !== null && !isset($node->phone), $node);
+check("a modem's field is not stored", $node !== null && !isset($node->phone), $node);
 check('a link without an interface is not reconfigured', commands() === [], commands());
 
 forgetCommands();
@@ -104,21 +120,28 @@ check('the interface on it is reconfigured', commands() === ["interface ppp conf
 
 $result = ppps('set/pppoe1', ['ppp' => [
     'type' => 'l2tp', 'ports' => ['em1'], 'username' => 'new', 'localip' => ['10.2.0.1'], 'gateway' => ['10.2.0.2'],
-    'subnet' => ['30'], 'remotenet' => ['32'],
+    'subnet' => ['30'], 'remotenet' => ['32'], 'hostuniq' => 'abc',
 ]])[1];
 check('a link without an interface can change its type, which renames it', ($result['id'] ?? null) === 'l2tp1' && pppXml('pppoe1') === null, $result);
 check('and its subnets', (string)(pppXml('l2tp1')->subnet ?? '') === '30', pppXml('l2tp1'));
+check("and drops PPPoE's fields", !isset(pppXml('l2tp1')->hostuniq), pppXml('l2tp1'));
 
-echo "point-to-point: a modem's password\n";
-$modem = ['type' => 'ppp', 'ports' => ['/dev/cuaU0'], 'phone' => '*99#', 'apn' => 'internet', 'mtu' => ['1500']];
-$result = ppps('set/ppp3', ['ppp' => $modem + ['password' => '']])[1];
-check('a port the link has stays valid while its device is gone', ($result['result'] ?? null) === 'saved', $result);
-check('an empty password keeps it', (string)(pppXml('ppp3')->password ?? '') === base64_encode('old'), pppXml('ppp3'));
-$result = ppps('set/ppp3', ['ppp' => $modem + ['password' => '', 'password_clear' => '1']])[1];
+$result = ppps('add_modem', ['modem' => ['port' => 'em0', 'phone' => '*99#']])[1];
+check('a modem is added on a serial device only', ($result['result'] ?? null) === 'failed' && !empty($result['validations']['modem.port']), $result);
+
+echo "point-to-point: a modem\n";
+$modem = ['port' => '/dev/cuaU0', 'phone' => '*99#', 'apn' => 'internet', 'apnum' => '1', 'username' => 'mobile', 'mtu' => '1500'];
+$result = ppps('set_modem/ppp3', ['modem' => $modem + ['password' => '']])[1];
+check('a port the modem has stays valid while its device is gone', ($result['result'] ?? null) === 'saved' && ($result['id'] ?? null) === 'ppp3', $result);
+$node = pppXml('ppp3');
+check('stored as the legacy page does', $node !== null && (string)$node->type === 'ppp' && (string)$node->ports === '/dev/cuaU0' &&
+    (string)$node->mtu === '1500' && isset($node->localip) && (string)$node->localip === '' && !isset($node->subnet), $node);
+check('an empty password keeps it', (string)($node->password ?? '') === base64_encode('old'), $node);
+$result = ppps('set_modem/ppp3', ['modem' => $modem + ['password' => '', 'password_clear' => '1']])[1];
 check('password_clear removes it', ($result['result'] ?? null) === 'saved' && !isset(pppXml('ppp3')->password), pppXml('ppp3'));
 $result = ppps('validate/pptp2', ['ppp' => ['type' => 'pptp', 'ports' => ['em0'], 'username' => 'vpn', 'password_clear' => '1',
     'localip' => ['10.0.0.1'], 'gateway' => ['10.0.0.2']]])[1];
-check('but not of a type that requires one', ($result['result'] ?? null) === 'ok', $result);
+check('but not of a link, which requires one', ($result['result'] ?? null) === 'ok' && isset(pppXml('pptp2')->password), $result);
 
 echo "point-to-point: delete\n";
 [, $result] = ppps('del/pppoe0', []);
@@ -129,9 +152,14 @@ check('a link that does not exist', ppps('del/l2tp1', [])[1] === ['result' => 'f
 check('a read only user changes nothing', ppps('del/pptp2', [], 'readonly')[0] != 200 && pppXml('pptp2') !== null);
 
 echo "point-to-point: service providers\n";
-$context = stream_context_create(['http' => [
-    'header' => 'Authorization: Basic ' . base64_encode('admin-key:secret'),
-    'ignore_errors' => true,
-]]);
-$xml = @file_get_contents('http://127.0.0.1:8000/api/tensense/ppps/service_providers', false, $context);
-check('core\'s file, as it is', is_string($xml) && str_contains($xml, '<serviceproviders') && str_contains($xml, '<country code='), substr((string)$xml, 0, 200));
+[$status, $body] = ppps('service_providers');
+$countries = $body['countries'] ?? [];
+check("core's file, read", $status == 200 && count($countries) > 100, $status);
+check('a country by its code, in capitals', !empty($countries) && array_filter($countries, fn($c) => !preg_match('/^[A-Z]{2}$/', $c['code'])) === [], array_column($countries, 'code'));
+$providers = array_merge(...array_column($countries, 'providers'));
+$plans = array_merge(...array_column($providers, 'plans'));
+check('no country without providers, no provider without plans',
+    array_filter($countries, fn($c) => empty($c['providers'])) === [] && array_filter($providers, fn($p) => empty($p['plans']) || $p['name'] === '') === []);
+check('an access point for each GSM plan, none on CDMA',
+    array_filter($plans, fn($p) => $p['cdma'] ? $p['apn'] !== '' : $p['apn'] === '') === [] && in_array(true, array_column($plans, 'cdma'), true));
+check('each plan named', array_filter($plans, fn($p) => $p['name'] === '') === []);

@@ -8,13 +8,20 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { createPath, editPath, interfacesPaths } from '../../paths'
-import { usePppStore } from '../stores/ppp'
+import { usePppStore, type Ppp } from '../stores/ppp'
 
 /**
  * The point-to-point links (legacy interfaces_ppps.php): PPPoE, PPTP, L2TP and
- * modems (PPP). Interfaces › Assignments assigns an interface to one.
+ * modems (PPP), each kind with its drawer. Interfaces › Assignments assigns an
+ * interface to one.
  */
 const { list } = usePppStore()
+/** A modem opens its own drawer. */
+const rowPath = (row: Ppp) =>
+  editPath(
+    row.type === 'ppp' ? interfacesPaths.pointToPointModem : interfacesPaths.pointToPoint,
+    row.id
+  )
 const text = useFieldText('interfaces.ppp')
 onMounted(() => void list.load())
 </script>
@@ -37,7 +44,7 @@ onMounted(() => void list.load())
         :caption="$t('interfaces.ppp.caption')"
         :rows="list.rows"
         :row-key="(row) => row.id"
-        :to="(row) => editPath(interfacesPaths.pointToPoint, row.id)"
+        :to="rowPath"
         :loading="list.loading"
       >
         <template #header>
@@ -58,6 +65,9 @@ onMounted(() => void list.load())
         </template>
       </ListTable>
       <template #add>
+        <AddButton :to="createPath(interfacesPaths.pointToPointModem)">
+          {{ $t('interfaces.ppp.add_modem') }}
+        </AddButton>
         <AddButton :to="createPath(interfacesPaths.pointToPoint)">
           {{ $t('interfaces.ppp.add') }}
         </AddButton>

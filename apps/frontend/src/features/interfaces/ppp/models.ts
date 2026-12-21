@@ -1,37 +1,39 @@
-import type { PppType } from '@shared/zod/interfaces/ppp.dto'
+import type { LinkType } from '@shared/zod/interfaces/ppp.dto'
+import type { Option } from '@shared/zod/common.dto'
 import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
 
 /**
- * A point-to-point link, as the plugin's `ppps` gives it (see Ppps.php): the
- * legacy interfaces_ppps_edit.php's form, with `pin_wait` and
- * `connect_timeout` for its `pin-wait` and `connect-timeout`. Which of these a
- * type has is `appliesTo`.
- *
- * The values of each link (`linkFields`) are lists in the order of `ports`.
- * The password reads back empty: an empty one on a save keeps the old.
+ * What a link and a modem have alike (PppForm.php): the description, the
+ * credentials and the options of mpd. The compression and MSS options are
+ * "disable" flags. The password reads back empty: an empty one on a save keeps
+ * the old; `password_set` says whether there is one.
  */
-export const pppModel = defineModel({
-  type: option(),
-  ports: options(),
+const common = {
   descr: text(),
   username: text(),
   password: text(),
   /** Whether a password is stored: read, never written. */
   password_set: bool({ readonly: true }),
-  /** Drops the stored password; an empty one keeps it. Only a modem's is optional. */
-  password_clear: bool(),
+  ondemand: bool(),
+  idletimeout: text(),
+  vjcomp: bool(),
+  tcpmssfix: bool(),
+  shortseq: bool(),
+  acfcomp: bool(),
+  protocomp: bool(),
+}
+
+/**
+ * A PPPoE, PPTP or L2TP link (PppLink.php), on one network port or more: the
+ * values of each port (`portFields`) are lists in the order of `ports`.
+ */
+export const linkModel = defineModel({
+  type: option(),
+  ports: options(),
+  ...common,
   // PPPoE
   provider: text(),
   hostuniq: text(),
-  // A modem (PPP)
-  phone: text(),
-  apn: text(),
-  apnum: text(),
-  simpin: text(),
-  pin_wait: text(),
-  initstr: text(),
-  connect_timeout: text(),
-  // Each link: its addresses (not a modem's), then its parameters
   localip: list(),
   subnet: list(),
   gateway: list(),
@@ -40,20 +42,34 @@ export const pppModel = defineModel({
   mtu: list(),
   mru: list(),
   mrru: list(),
-  // Advanced: the options of mpd. The compression and MSS ones are "disable" flags.
-  ondemand: bool(),
-  idletimeout: text(),
-  vjcomp: bool(),
-  tcpmssfix: bool(),
-  shortseq: bool(),
-  acfcomp: bool(),
-  protocomp: bool(),
+})
+export type LinkField = keyof typeof linkModel
+
+/**
+ * A modem (PppModem.php), on one serial device: `port`, whose parameters
+ * (`bandwidth` … `mrru`) are its own. `pin_wait` and `connect_timeout` are
+ * config.xml's `pin-wait` and `connect-timeout`.
+ */
+export const modemModel = defineModel({
+  port: option(),
+  ...common,
+  /** Drops the stored password; an empty one keeps it. A modem's is optional. */
+  password_clear: bool(),
+  phone: text(),
+  apn: text(),
+  apnum: text(),
+  simpin: text(),
+  pin_wait: text(),
+  initstr: text(),
+  connect_timeout: text(),
+  bandwidth: text(),
+  mtu: text(),
+  mru: text(),
+  mrru: text(),
 })
 
-export type PppField = keyof typeof pppModel
-
 /** The values that each port of a link has, in the order of `ports`. */
-export const linkFields = [
+export const portFields = [
   'localip',
   'subnet',
   'gateway',
@@ -62,55 +78,23 @@ export const linkFields = [
   'mtu',
   'mru',
   'mrru',
-] as const satisfies readonly PppField[]
-export type LinkField = (typeof linkFields)[number]
+] as const satisfies readonly LinkField[]
+export type PortField = (typeof portFields)[number]
 
-const modem = (type: string) => type === 'ppp'
+/** A port's parameters, which a modem's one port has too. */
+export const portParameters = ['bandwidth', 'mtu', 'mru', 'mrru'] as const
+
 const tunnel = (type: string) => type === 'pptp' || type === 'l2tp'
 
-/** Where each field applies, by type. The others are not shown, checked or sent. */
-export const appliesTo: Record<PppField, (type: string) => boolean> = {
-  type: () => true,
-  ports: () => true,
-  descr: () => true,
-  username: () => true,
-  password: () => true,
-  password_set: () => true,
-  password_clear: modem,
-  provider: (type) => type === 'pppoe',
-  hostuniq: (type) => type === 'pppoe',
-  phone: modem,
-  apn: modem,
-  apnum: modem,
-  simpin: modem,
-  pin_wait: modem,
-  initstr: modem,
-  connect_timeout: modem,
-  localip: (type) => !modem(type),
-  subnet: (type) => !modem(type),
-  gateway: (type) => !modem(type),
-  remotenet: (type) => !modem(type),
-  bandwidth: () => true,
-  mtu: () => true,
-  mru: () => true,
-  mrru: () => true,
-  ondemand: () => true,
-  idletimeout: () => true,
-  vjcomp: () => true,
-  tcpmssfix: () => true,
-  shortseq: () => true,
-  acfcomp: () => true,
-  protocomp: () => true,
-}
+/** The fields of PPPoE only. The others apply to every type of link. */
+export const linkApplies = {
+  provider: (type: string) => type === 'pppoe',
+  hostuniq: (type: string) => type === 'pppoe',
+} as const satisfies Partial<Record<LinkField, (type: string) => boolean>>
 
-/** The fields the firewall requires of a type, besides `ports` (Ppps::validate). */
-export function requiredOf(type: string, field: PppField, ondemand: boolean): boolean {
+/** The fields a type of link requires, besides its ports and credentials (PppLink::validate). */
+export function linkRequires(type: string, field: LinkField, ondemand: boolean): boolean {
   switch (field) {
-    case 'phone':
-      return modem(type)
-    case 'username':
-    case 'password':
-      return !modem(type)
     case 'localip':
     case 'gateway':
       return tunnel(type)
@@ -121,8 +105,16 @@ export function requiredOf(type: string, field: PppField, ondemand: boolean): bo
   }
 }
 
-/** What a new link starts with. PPPoE, the common case; the legacy form starts with a modem. */
-export const pppDefaults = { type: 'pppoe' satisfies PppType } as const
+/** What a new link starts with: PPPoE, the common case. */
+export const linkDefaults = { type: 'pppoe' satisfies LinkType } as const
+
+/** The ports offered, and any of `chosen` that the firewall no longer offers, e.g. a modem unplugged. */
+export function withChosen(offered: readonly Option[], chosen: readonly string[]): Option[] {
+  const missing = chosen
+    .filter((port) => port !== '' && !offered.some((option) => option.value === port))
+    .map((port) => ({ value: port, label: port }))
+  return [...offered, ...missing]
+}
 
 /** The prefix lengths of a link's subnets, as the legacy form offers them. */
 export const prefixLengths: readonly string[] = Array.from({ length: 33 }, (_, i) => `${32 - i}`)

@@ -4,9 +4,12 @@ import { SaveResultSchema } from '../common.dto'
 // /tensense/ppps of the os-10sense plugin, which is not in the spec: the legacy
 // interfaces_ppps.php and interfaces_ppps_edit.php have no API (see Ppps.php).
 
-/** The link types, as the legacy form offers them: a modem (PPP), PPPoE, PPTP and L2TP. */
-export const PPP_TYPES = ['ppp', 'pppoe', 'pptp', 'l2tp'] as const
-export type PppType = (typeof PPP_TYPES)[number]
+/**
+ * The types of a link (`PppLink.php`): PPPoE, PPTP and L2TP. A modem, type
+ * `ppp`, has its own form (`PppModem.php`).
+ */
+export const LINK_TYPES = ['pppoe', 'pptp', 'l2tp'] as const
+export type LinkType = (typeof LINK_TYPES)[number]
 
 export const PppRowsSchema = z.object({
   rows: z.array(
@@ -23,23 +26,50 @@ export const PppRowsSchema = z.object({
   ),
 })
 
-const PortOptionsSchema = z.array(z.object({ value: z.string(), label: z.string() }))
-
-/** What a link can be on: the serial devices for a modem, the network devices for the others. */
-export const PppPortsSchema = z.object({
-  serial: PortOptionsSchema,
-  interface: PortOptionsSchema,
-})
-export type PppPorts = z.infer<typeof PppPortsSchema>
+/** What a link can be on: the network devices of a link, the serial devices of a modem. */
+const PortsSchema = z.array(z.object({ value: z.string(), label: z.string() }))
 
 /**
- * A link's form. A check box is "0"/"1". `ports` and the values of each link
- * (`localip` … `mrru`) are lists in the order of `ports`. The password is never
- * read: `password_set` says whether there is one.
+ * A link's form, and what it can be on; no form for a new one. A check box is
+ * "0"/"1". `ports` and the values of each port (`localip` … `mrru`) are lists
+ * in the order of `ports`. The password is never read: `password_set` says
+ * whether there is one.
  */
-export const PppSchema = z.object({
-  ppp: z.record(z.string(), z.union([z.string(), z.array(z.string())])),
+export const PppLinkSchema = z.object({
+  ppp: z.record(z.string(), z.union([z.string(), z.array(z.string())])).optional(),
+  ports: PortsSchema,
 })
+
+/** A modem's form, all of it text: its one `port`, and that port's parameters. */
+export const PppModemSchema = z.object({
+  modem: z.record(z.string(), z.string()).optional(),
+  ports: PortsSchema,
+})
+
+/** A way to connect that a provider offers: a GSM access point, or its CDMA network (no `apn`). */
+const ServicePlanSchema = z.object({
+  name: z.string(),
+  apn: z.string(),
+  username: z.string(),
+  password: z.string(),
+  cdma: z.boolean(),
+})
+
+/**
+ * The plans of core's database of mobile broadband providers, which a modem's
+ * form fills in from (PppModem::serviceProviders). A country is its ISO 3166
+ * code, in capitals.
+ */
+export const ServiceProvidersSchema = z.object({
+  countries: z.array(
+    z.object({
+      code: z.string(),
+      providers: z.array(z.object({ name: z.string(), plans: z.array(ServicePlanSchema) })),
+    })
+  ),
+})
+export type ServiceCountry = z.infer<typeof ServiceProvidersSchema>['countries'][number]
+export type ServicePlan = z.infer<typeof ServicePlanSchema>
 
 /** An answer of add, set and del: `id` is the device as saved (a new type renames it). */
 export const PppSaveSchema = SaveResultSchema.extend({

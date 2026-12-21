@@ -1,18 +1,16 @@
-import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { msg, text } from '@shared/i18n/message'
 import {
-  PppPortsSchema,
+  PppLinkSchema,
+  PppModemSchema,
   PppRowsSchema,
   PppSaveSchema,
-  PppSchema,
-  type PppPorts,
 } from '@shared/zod/interfaces/ppp.dto'
 import { getJson, postJson } from '@/lib/api'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, editorSlice, listSlice, type ModelDetail } from '@/store/slices'
-import { appliesTo, linkFields, pppDefaults, pppModel, type PppField } from '../models'
+import { linkApplies, linkDefaults, linkModel, modemModel, portFields } from '../models'
 
 export interface Ppp {
   /** The device, e.g. pppoe0. */
@@ -24,17 +22,28 @@ export interface Ppp {
   assigned: string | null
 }
 
-const fields = schemaFields(pppModel)
+type Fields = ReturnType<typeof schemaFields>
+const linkFields = schemaFields(linkModel)
+const modemFields = schemaFields(modemModel)
+
+const errors = {
+  load: msg('interfaces.ppp.errors.load_one'),
+  save: msg('interfaces.ppp.errors.save'),
+  rejected: msg('interfaces.ppp.errors.rejected'),
+}
+const notify = {
+  created: 'interfaces.ppp.notify.created',
+  saved: 'interfaces.ppp.notify.saved',
+} as const
 
 /**
- * The point-to-point links (the plugin's `ppps`: the legacy interfaces_ppps.php).
+ * The point-to-point links (the plugin's `ppps`: the legacy interfaces_ppps.php):
+ * one list, and an editor for each form, `linkEditor` for PPPoE, PPTP and L2TP
+ * and `modemEditor` for a modem. A record's `ports` option is what it can be on.
  * Saving and removing take effect at once, as on that page: saving a link that
  * an interface is on reconfigures that interface. There is no apply.
  */
 export const usePppStore = defineStore('interfaces/ppp', () => {
-  /** What a link can be on, as of the last record opened. */
-  const ports = ref<PppPorts>({ serial: [], interface: [] })
-
   const list = listSlice<Ppp>({
     loadFailed: msg('interfaces.ppp.errors.load'),
     async fetch() {
@@ -42,47 +51,55 @@ export const usePppStore = defineStore('interfaces/ppp', () => {
     },
   })
 
-  const editor = editorSlice<ModelValues, ModelDetail>({
-    errors: {
-      load: msg('interfaces.ppp.errors.load_one'),
-      save: msg('interfaces.ppp.errors.save'),
-      rejected: msg('interfaces.ppp.errors.rejected'),
-    },
-    notify: { created: 'interfaces.ppp.notify.created', saved: 'interfaces.ppp.notify.saved' },
+  const linkEditor = editorSlice<ModelValues, ModelDetail>({
+    errors,
+    notify,
     prefix: 'ppp',
     async read(id) {
-      const [offered, record] = await Promise.all([
-        getJson('/tensense/ppps/ports').then((raw) => PppPortsSchema.parse(raw)),
-        id
-          ? getJson('/tensense/ppps/get/{id}', { id }).then((raw) => PppSchema.parse(raw))
-          : undefined,
-      ])
-      ports.value = offered
-
-      const form = blank()
-      for (const { key, kind } of fields) {
-        const value = record?.ppp[key]
-        if (value === undefined) continue
-        form[key] =
-          kind === 'check'
-            ? value === '1'
-            : kind === 'text' || kind === 'select'
-              ? `${value}`
-              : [value].flat()
-      }
-      // The ports offered depend on the type: `PppDetail` narrows them.
-      return { id: id ?? null, form, options: {} }
+      const answer = PppLinkSchema.parse(
+        await (id ? getJson('/tensense/ppps/get/{id}', { id }) : getJson('/tensense/ppps/get'))
+      )
+      const form = { ...formOf(linkFields, answer.ppp), ...(!id && linkDefaults) }
+      return { id: id ?? null, form, options: { ports: answer.ports } }
     },
     write: ({ id }, form) =>
       id === null
-        ? postJson('/tensense/ppps/add', { ppp: wireForm(form) })
-        : postJson('/tensense/ppps/set/{id}', { ppp: wireForm(form) }, { id }),
+        ? postJson('/tensense/ppps/add', { ppp: wireLink(form) })
+        : postJson('/tensense/ppps/set/{id}', { ppp: wireLink(form) }, { id }),
     // What the plugin would refuse, as the user types: the same checks as a save, without saving.
     verify: ({ id }, form) =>
       id === null
-        ? postJson('/tensense/ppps/validate', { ppp: wireForm(form) })
-        : postJson('/tensense/ppps/validate/{id}', { ppp: wireForm(form) }, { id }),
+        ? postJson('/tensense/ppps/validate', { ppp: wireLink(form) })
+        : postJson('/tensense/ppps/validate/{id}', { ppp: wireLink(form) }, { id }),
     describe: (form, detail) => detail.id ?? String(form.descr || form.type || ''),
+    onSaved: () => list.load(),
+  })
+
+  const modemEditor = editorSlice<ModelValues, ModelDetail>({
+    errors,
+    notify,
+    prefix: 'modem',
+    async read(id) {
+      const answer = PppModemSchema.parse(
+        await (id
+          ? getJson('/tensense/ppps/get_modem/{id}', { id })
+          : getJson('/tensense/ppps/get_modem'))
+      )
+      return {
+        id: id ?? null,
+        form: formOf(modemFields, answer.modem),
+        options: { port: answer.ports },
+      }
+    },
+    write: ({ id }, form) =>
+      id === null
+        ? postJson('/tensense/ppps/add_modem', { modem: wireModem(form) })
+        : postJson('/tensense/ppps/set_modem/{id}', { modem: wireModem(form) }, { id }),
+    verify: ({ id }, form) =>
+      id === null
+        ? postJson('/tensense/ppps/validate_modem', { modem: wireModem(form) })
+        : postJson('/tensense/ppps/validate_modem/{id}', { modem: wireModem(form) }, { id }),
+    describe: (form, detail) => detail.id ?? String(form.descr || form.phone || ''),
     onSaved: () => list.load(),
   })
 
@@ -97,35 +114,53 @@ export const usePppStore = defineStore('interfaces/ppp', () => {
     },
   })
 
-  return { ports, list, editor, removal }
+  return { list, linkEditor, modemEditor, removal }
 })
 
-/** The values of a new link. */
-function blank(): ModelValues {
+/** A form as the plugin gives it, a check box "0"/"1"; blank for a new one. */
+function formOf(
+  fields: Fields,
+  record: Record<string, string | string[]> | undefined
+): ModelValues {
   const form: ModelValues = {}
   for (const { key, kind } of fields) {
-    form[key] = kind === 'check' ? false : kind === 'multi' || kind === 'tags' ? [] : ''
+    const value = record?.[key]
+    const multiple = kind === 'multi' || kind === 'tags'
+    if (kind === 'check') form[key] = value === '1'
+    else if (multiple) form[key] = value === undefined ? [] : [value].flat()
+    else form[key] = value === undefined ? '' : `${[value].flat()[0] ?? ''}`
   }
-  return { ...form, ...pppDefaults }
+  return form
 }
 
-/**
- * What a save sends: the fields of the form's type, a check box as "0"/"1",
- * and a value of each link for each port.
- */
-export function wireForm(form: ModelValues): Record<string, ModelValue> {
-  const type = String(form.type ?? '')
-  const ports = [form.ports ?? []].flat()
+/** What a save sends: the writable fields, a check box as "0"/"1". */
+function wireOf(fields: Fields, form: ModelValues, skip: (key: string) => boolean = () => false) {
   const body: Record<string, ModelValue> = {}
   for (const { key, readonly } of fields) {
-    if (readonly || !appliesTo[key as PppField](type)) continue
+    if (readonly || skip(key)) continue
     const value = form[key]
-    if ((linkFields as readonly string[]).includes(key)) {
-      const values = [value ?? []].flat().map(String)
-      body[key] = ports.map((_, i) => values[i] ?? '')
-    } else {
-      body[key] = typeof value === 'boolean' ? (value ? '1' : '0') : (value ?? '')
-    }
+    body[key] = typeof value === 'boolean' ? (value ? '1' : '0') : (value ?? '')
   }
   return body
+}
+
+/** A link's form: the fields of its type, and a value of each port for each port, in their order. */
+export function wireLink(form: ModelValues): Record<string, ModelValue> {
+  const type = String(form.type ?? '')
+  const body = wireOf(
+    linkFields,
+    form,
+    (key) => !(linkApplies[key as keyof typeof linkApplies]?.(type) ?? true)
+  )
+  const ports = [form.ports ?? []].flat()
+  for (const field of portFields) {
+    const values = [form[field] ?? []].flat().map(String)
+    body[field] = ports.map((_, i) => values[i] ?? '')
+  }
+  return body
+}
+
+/** A modem's form: every field is its own. */
+export function wireModem(form: ModelValues): Record<string, ModelValue> {
+  return wireOf(modemFields, form)
 }

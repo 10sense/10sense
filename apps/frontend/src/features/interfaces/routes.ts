@@ -121,7 +121,8 @@ const netstat = () => import('./netstat/views/NetstatView.vue')
 
 const ppp = {
   list: () => import('./ppp/views/PppView.vue'),
-  detail: () => import('./ppp/components/PppDetail.vue'),
+  link: () => import('./ppp/components/LinkDetail.vue'),
+  modem: () => import('./ppp/components/ModemDetail.vue'),
 }
 
 const settings = {
@@ -276,7 +277,15 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       interfacesPaths.pointToPoint,
       'interfaces.ppp.document_title',
       ppp.list,
-      ppp.detail,
+      ppp.link,
+      child
+    ),
+    // A modem's drawer, over the same list.
+    ...listRoutes(
+      interfacesPaths.pointToPointModem,
+      'interfaces.ppp.document_title',
+      ppp.list,
+      ppp.modem,
       child
     ),
   ]),

@@ -21,6 +21,7 @@ export const interfacesPaths = {
   gre: '/interfaces/tunnels/gre',
   vxlan: '/interfaces/tunnels/vxlan',
   pointToPoint: '/interfaces/point-to-point',
+  pointToPointModem: '/interfaces/point-to-point/modem',
   packetCapture: '/interfaces/packet-capture',
   netstat: '/interfaces/netstat',
   settings: '/interfaces/settings',

@@ -1,19 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { usePppStore, wireForm } from '../ppp'
+import { usePppStore, wireLink, wireModem } from '../ppp'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
-const ports = {
-  serial: [{ value: '/dev/cuaU0', label: '/dev/cuaU0 (Modem)' }],
-  interface: [
-    { value: 'em0', label: 'em0 (00:00:5e:00:53:00)' },
-    { value: 'em1', label: 'em1 (00:00:5e:00:53:01)' },
-  ],
-}
+const ports = [
+  { value: 'em0', label: 'LAN' },
+  { value: 'em1', label: 'em1' },
+]
+const serial = [{ value: '/dev/cuaU0', label: '/dev/cuaU0 (Modem)' }]
 const pptp = {
-  if: 'pptp2',
   type: 'pptp',
   ports: ['em0', 'em1'],
   username: 'vpn',
@@ -32,7 +29,15 @@ beforeEach(() => {
   setActivePinia(createPinia())
   vi.mocked(getJson)
     .mockReset()
-    .mockImplementation(async (path) => (path === '/tensense/ppps/ports' ? ports : { ppp: pptp }))
+    .mockImplementation(async (path) => {
+      if (path === '/tensense/ppps/get') return { ports }
+      if (path === '/tensense/ppps/get/{id}') return { ppp: pptp, ports }
+      if (path === '/tensense/ppps/get_modem') return { ports: serial }
+      return {
+        modem: { port: '/dev/cuaU0', phone: '*99#', mtu: '1500', password_set: '0' },
+        ports: serial,
+      }
+    })
   vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'saved', id: 'pppoe0' })
 })
 
@@ -53,11 +58,11 @@ describe('point-to-point links', () => {
   })
 
   it('starts a new link as PPPoE, with the ports the firewall offers', async () => {
-    const store = usePppStore()
-    await store.editor.open()
-    expect(getJson).toHaveBeenCalledTimes(1)
-    expect(store.ports).toEqual(ports)
-    expect(store.editor.detail?.form).toMatchObject({
+    const { linkEditor } = usePppStore()
+    await linkEditor.open()
+    expect(getJson).toHaveBeenCalledExactlyOnceWith('/tensense/ppps/get')
+    expect(linkEditor.detail?.options).toEqual({ ports })
+    expect(linkEditor.detail?.form).toMatchObject({
       type: 'pppoe',
       ports: [],
       mtu: [],
@@ -67,10 +72,10 @@ describe('point-to-point links', () => {
   })
 
   it('reads a link: its options as check boxes, a value of each link per port', async () => {
-    const { editor } = usePppStore()
-    await editor.open('pptp2')
+    const { linkEditor } = usePppStore()
+    await linkEditor.open('pptp2')
     expect(getJson).toHaveBeenCalledWith('/tensense/ppps/get/{id}', { id: 'pptp2' })
-    expect(editor.detail?.form).toMatchObject({
+    expect(linkEditor.detail?.form).toMatchObject({
       type: 'pptp',
       ports: ['em0', 'em1'],
       localip: ['10.0.0.1', '10.0.1.1'],
@@ -83,7 +88,7 @@ describe('point-to-point links', () => {
   })
 
   it('saves a new link with add, and a stored one by its device', async () => {
-    const { editor } = usePppStore()
+    const { linkEditor: editor } = usePppStore()
     await editor.open()
     await editor.save({ ...editor.detail!.form, ports: ['em1'], username: 'u', password: 'p' })
     expect(postJson).toHaveBeenCalledWith('/tensense/ppps/add', {
@@ -99,6 +104,32 @@ describe('point-to-point links', () => {
     )
   })
 
+  it('reads a modem: its one port and its parameters as text, its serial devices', async () => {
+    const { modemEditor } = usePppStore()
+    await modemEditor.open('ppp3')
+    expect(getJson).toHaveBeenCalledWith('/tensense/ppps/get_modem/{id}', { id: 'ppp3' })
+    expect(modemEditor.detail?.options).toEqual({ port: serial })
+    expect(modemEditor.detail?.form).toMatchObject({ port: '/dev/cuaU0', mtu: '1500', apn: '' })
+  })
+
+  it('saves a new modem with add_modem, and a stored one by its device', async () => {
+    const { modemEditor: editor } = usePppStore()
+    await editor.open()
+    expect(editor.detail?.form).toMatchObject({ port: '', phone: '', password_clear: false })
+    await editor.save({ ...editor.detail!.form, port: '/dev/cuaU0', phone: '*99#' })
+    expect(postJson).toHaveBeenCalledWith('/tensense/ppps/add_modem', {
+      modem: expect.objectContaining({ port: '/dev/cuaU0', phone: '*99#', password_clear: '0' }),
+    })
+
+    await editor.open('ppp3')
+    await editor.save(editor.detail!.form)
+    expect(postJson).toHaveBeenCalledWith(
+      '/tensense/ppps/set_modem/{id}',
+      { modem: expect.objectContaining({ port: '/dev/cuaU0' }) },
+      { id: 'ppp3' }
+    )
+  })
+
   it('removes a link, or says why the firewall keeps it', async () => {
     const { removal } = usePppStore()
     vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
@@ -111,39 +142,52 @@ describe('point-to-point links', () => {
   })
 })
 
-describe('wireForm', () => {
+describe('wireLink', () => {
   const form = {
     type: 'pppoe',
     ports: ['em0', 'em1'],
     descr: '',
     username: 'u',
     password: '',
+    password_set: true,
     provider: 'isp',
     hostuniq: '',
-    phone: '*99#',
-    apn: 'internet',
     localip: ['10.0.0.1'],
     mtu: ['1492', '1480', 'left over'],
     ondemand: true,
     tcpmssfix: false,
   }
 
-  it("sends only the type's fields, a check box as 0/1", () => {
-    const body = wireForm(form)
+  it("sends the type's fields, a check box as 0/1, never what is only read", () => {
+    const body = wireLink(form)
     expect(body).toMatchObject({ type: 'pppoe', provider: 'isp', ondemand: '1', tcpmssfix: '0' })
-    expect(body).not.toHaveProperty('phone')
-    expect(body).not.toHaveProperty('apn')
+    expect(body).not.toHaveProperty('password_set')
+    expect(wireLink({ ...form, type: 'pptp' })).not.toHaveProperty('provider')
   })
 
-  it('sends a value of each link for each port, in their order', () => {
-    const body = wireForm(form)
+  it('sends a value of each port for each port, in their order', () => {
+    const body = wireLink(form)
     expect(body.localip).toEqual(['10.0.0.1', ''])
     expect(body.mtu).toEqual(['1492', '1480'])
   })
+})
 
-  it("sends no addresses for a modem's link", () => {
-    const body = wireForm({ ...form, type: 'ppp', ports: ['/dev/cuaU0'] })
+describe('wireModem', () => {
+  it('sends its fields as text, a check box as 0/1, never what is only read', () => {
+    const body = wireModem({
+      port: '/dev/cuaU0',
+      phone: '*99#',
+      mtu: '1500',
+      password_set: true,
+      password_clear: true,
+    })
+    expect(body).toMatchObject({
+      port: '/dev/cuaU0',
+      phone: '*99#',
+      mtu: '1500',
+      password_clear: '1',
+    })
+    expect(body).not.toHaveProperty('password_set')
     expect(body).not.toHaveProperty('localip')
-    expect(body).toMatchObject({ phone: '*99#', apn: 'internet', mtu: ['1492'] })
   })
 })

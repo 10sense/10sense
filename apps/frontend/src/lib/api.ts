@@ -24,9 +24,11 @@ type PluginGetPath =
   | '/tensense/ntp_servers/search'
   | '/tensense/ntp_servers/get/{host}'
   | '/tensense/ppps/search'
-  | '/tensense/ppps/ports'
   | '/tensense/ppps/service_providers'
+  | '/tensense/ppps/get'
   | '/tensense/ppps/get/{id}'
+  | '/tensense/ppps/get_modem'
+  | '/tensense/ppps/get_modem/{id}'
 type PluginPostPath =
   | '/tensense/settings/set'
   | '/tensense/settings/validate'
@@ -51,6 +53,10 @@ type PluginPostPath =
   | '/tensense/ppps/del/{id}'
   | '/tensense/ppps/validate'
   | '/tensense/ppps/validate/{id}'
+  | '/tensense/ppps/add_modem'
+  | '/tensense/ppps/set_modem/{id}'
+  | '/tensense/ppps/validate_modem'
+  | '/tensense/ppps/validate_modem/{id}'
   // Checks a record as set_*/add_* of the target controller would, saving nothing.
   | '/tensense/model/validate/{module}/{controller}/{path}'
   | '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
@@ -266,6 +272,8 @@ const CHECKS = new Set<PostPath>([
   '/tensense/ntp_servers/validate/{host}',
   '/tensense/ppps/validate',
   '/tensense/ppps/validate/{id}',
+  '/tensense/ppps/validate_modem',
+  '/tensense/ppps/validate_modem/{id}',
 ])
 
 /**
