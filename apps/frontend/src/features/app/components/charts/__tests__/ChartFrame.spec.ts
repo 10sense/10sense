@@ -69,7 +69,7 @@ describe('ChartFrame', () => {
     })
     expect(wrapper.findComponent(PlotPlaceholder).props('dots')).toBe(true)
 
-    await wrapper.setProps({ config: { ...config, type: 'bar' } })
+    await wrapper.setProps({ config: { ...config, type: 'doughnut' } })
     expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
     expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
   })

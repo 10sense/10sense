@@ -3,14 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
-import { ranking, rankingHeight } from '@/features/app/components/charts/presets/ranking'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
-import { isEmptyCategories } from '@/features/app/components/charts/categorySource'
 import { isEmptySource } from '@/features/app/components/charts/timeSource'
 import { unboundClientsSource } from '../adapters/unboundClients'
-import { unboundDomainsSource } from '../adapters/unboundDomains'
 import { unboundQueriesSource } from '../adapters/unboundQueries'
 import { formatDateTime, formatNumber, formatPercent } from '@/lib/format'
+import BarChart, { type Bar } from '../components/BarChart.vue'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -111,27 +109,15 @@ const clientChart = computed(() => {
     empty: isEmptySource(source),
   }
 })
-const domainsChart = (name: string, domains: DomainCount[] = []) => {
-  const source = unboundDomainsSource(domains, {
-    name,
-    note: ({ total, percentage }) =>
-      t('reporting.unbound.overview.domain_count', {
-        total,
-        share: formatPercent(percentage / 100),
-      }),
-  })
-  return {
-    option: ranking(source),
-    height: rankingHeight(source),
-    empty: isEmptyCategories(source),
-  }
-}
-const passedChart = computed(() =>
-  domainsChart(t('reporting.unbound.overview.charts.passed'), store.totals.data?.passedDomains)
-)
-const blockedChart = computed(() =>
-  domainsChart(t('reporting.unbound.overview.charts.blocked'), store.totals.data?.blockedDomains)
-)
+const bars = (counts: DomainCount[] = []): Bar[] =>
+  counts.map(({ domain, total, percentage }) => ({
+    label: domain,
+    value: total,
+    note: t('reporting.unbound.overview.domain_count', {
+      total,
+      share: formatPercent(percentage / 100),
+    }),
+  }))
 </script>
 
 <template>
@@ -193,20 +179,18 @@ const blockedChart = computed(() =>
       />
       <ChartGrid>
         <v-col>
-          <ChartFrame
+          <BarChart
             :title="$t('reporting.unbound.overview.charts.passed')"
-            :config="passedChart.option"
-            :height="passedChart.height"
-            :empty="passedChart.empty"
+            :bars="bars(store.totals.data?.passedDomains)"
+            :format="formatNumber"
             :loading="store.totals.loading || isPending"
           />
         </v-col>
         <v-col>
-          <ChartFrame
+          <BarChart
             :title="$t('reporting.unbound.overview.charts.blocked')"
-            :config="blockedChart.option"
-            :height="blockedChart.height"
-            :empty="blockedChart.empty"
+            :bars="bars(store.totals.data?.blockedDomains)"
+            :format="formatNumber"
             :loading="store.totals.loading || isPending"
           />
         </v-col>

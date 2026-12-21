@@ -1,7 +1,5 @@
 import {
   ArcElement,
-  BarController,
-  BarElement,
   CategoryScale,
   Chart,
   DoughnutController,
@@ -58,12 +56,10 @@ export const hiddenByLabel: Plugin = {
 Chart.register(
   hiddenByLabel,
   LineController,
-  BarController,
   DoughnutController,
   ScatterController,
   LineElement,
   PointElement,
-  BarElement,
   ArcElement,
   LinearScale,
   CategoryScale,
@@ -80,7 +76,7 @@ Chart.defaults.font.size = 12
 Chart.defaults.set('plugins.datalabels', { display: false })
 
 /** The kinds of chart registered. */
-export type ChartKind = 'line' | 'bar' | 'doughnut' | 'scatter'
+export type ChartKind = 'line' | 'doughnut' | 'scatter'
 
 /** What a dataset carries for `ChartView`, besides what Chart.js reads. */
 export interface Painted {
