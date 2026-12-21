@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { interfacesPaths } from '../../../paths'
 import ModemDetail from '../ModemDetail.vue'
-import { $, button, fields, labels, list, openDrawer, sections, text } from './drawer'
+import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -41,6 +41,18 @@ let pinia: Pinia
 const { input, choices, choose, closeList } = fields('modem')
 const open = (id?: string) => openDrawer(ModemDetail, pinia, interfacesPaths.pointToPointModem, id)
 
+/** Fills the form in from a plan, through the popover of the Connection card. */
+async function fillIn(...[country, provider, plan]: [string, string, string]) {
+  button('Fill in from a provider')!.click()
+  await vi.waitFor(() => expect(getJson).toHaveBeenCalledWith(providersPath))
+  await vi.waitFor(() => expect(input('provider-country')).not.toBeNull())
+  await choose('provider-country', country)
+  await choose('provider-list', provider)
+  await choose('provider-plan', plan)
+  button('Fill in')!.click()
+  await flushPromises()
+}
+
 beforeEach(() => {
   document.body.innerHTML = ''
   pinia = createPinia()
@@ -60,7 +72,7 @@ describe('ModemDetail', () => {
   it('adds a modem: its serial device, what it dials, no type and no addresses', async () => {
     await open()
     expect(text($('.detail-drawer h2'))).toBe('Add modem')
-    expect(sections()).toEqual(['Service provider', 'Connection'])
+    expect(sections()).toEqual(['Connection'])
     expect(labels()).toEqual(expect.arrayContaining(['Phone number*(required)', 'Username']))
     expect(labels()).not.toContain('Link type')
     expect(labels()).not.toContain('Local IP')
@@ -70,13 +82,30 @@ describe('ModemDetail', () => {
 
   it("fills in a modem's form from the provider's plan", async () => {
     await open()
-    await vi.waitFor(() => expect(getJson).toHaveBeenCalledWith(providersPath))
-    await choose('country', 'Germany')
-    await choose('provider_list', 'Telekom')
-    await choose('plan', 'Internet')
+    // The providers load only when asked for.
+    expect(getJson).not.toHaveBeenCalledWith(providersPath)
+    await fillIn('Germany', 'Telekom', 'Internet')
+    // Closed: its fields go.
+    await vi.waitFor(() => expect(input('provider-country')).toBeNull())
     expect(input('phone')!.value).toBe('*99#')
     expect(input('apn')!.value).toBe('internet.telekom')
     expect(input('username')!.value).toBe('telekom')
+  })
+
+  it('leaves the form as it is when the plan is not filled in', async () => {
+    await open('ppp3')
+    button('Fill in from a provider')!.click()
+    await vi.waitFor(() => expect(input('provider-country')).not.toBeNull())
+    await choose('provider-country', 'Germany')
+    await choose('provider-list', 'Telekom')
+    await choose('provider-plan', 'Internet')
+    // The popover's own Cancel, not the drawer's.
+    all('[aria-labelledby="modem-provider-template-title"] button')
+      .find((b) => text(b) === 'Cancel')!
+      .click()
+    await vi.waitFor(() => expect(input('provider-country')).toBeNull())
+    expect(input('apn')!.value).toBe('internet')
+    expect(input('username')!.value).toBe('mobile')
   })
 
   it('opens a modem with its port and its parameters', async () => {
@@ -91,10 +120,7 @@ describe('ModemDetail', () => {
 
   it('removes its password when the plan has none', async () => {
     const { path } = await open('ppp3')
-    await vi.waitFor(() => expect(getJson).toHaveBeenCalledWith(providersPath))
-    await choose('country', 'Germany')
-    await choose('provider_list', 'Telekom')
-    await choose('plan', 'Open')
+    await fillIn('Germany', 'Telekom', 'Open')
     expect(input('password_clear')!.checked).toBe(true)
     await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
     button('Save')!.click()

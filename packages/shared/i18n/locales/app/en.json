@@ -3579,6 +3579,10 @@
         "removed": "Removed {name}.",
         "saved": "Saved {name}."
       },
+      "provider_template": {
+        "apply": "Fill in",
+        "open": "Fill in from a provider"
+      },
       "remove": {
         "assigned": "{name} is assigned to this link. Remove that assignment first.",
         "label": "Remove link",

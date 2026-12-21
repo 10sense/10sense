@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -13,9 +13,10 @@ import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import { modemModel, portParameters, withChosen } from '../models'
-import { planSettings, useServiceProvidersStore } from '../stores/serviceProviders'
+import type { PlanSettings } from '../stores/serviceProviders'
 import { usePppStore } from '../stores/ppp'
 import PppRemoval from './PppRemoval.vue'
+import ProviderConfigTemplate from './ProviderConfigTemplate.vue'
 
 /**
  * Drawer of a modem (a link of type PPP, legacy interfaces_ppps_edit.php); adds
@@ -27,7 +28,6 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const text = useFieldText('interfaces.ppp')
 const { modemEditor } = usePppStore()
-const providers = useServiceProvidersStore()
 
 const form = useRecordForm({
   schema: modemModel,
@@ -41,42 +41,15 @@ const { assigned, hasPassword, remove } = usePppRecord(() => props.id, form)
 
 const portOptions = computed(() => withChosen(form.options('port'), [form.draft?.port ?? '']))
 
-// The service provider picker: it fills in the form, and is not stored.
-const country = ref('')
-const provider = ref('')
-const plan = ref('')
-onMounted(() => void providers.load())
-const countryOptions = computed(() =>
-  providers.countries.map(({ code, name }) => ({ value: code, label: name }))
-)
-const providerOptions = computed(() =>
-  providers.providers(country.value).map((name) => ({ value: name, label: name }))
-)
-const plans = computed(() => providers.plans(country.value, provider.value))
-const planOptions = computed(() =>
-  plans.value.map((entry, i) => ({
-    value: `${i}`,
-    label: entry.cdma ? `${entry.name} (CDMA)` : `${entry.name} (${entry.apn})`,
-  }))
-)
-watch(country, () => {
-  provider.value = ''
-  plan.value = ''
-})
-watch(provider, () => {
-  plan.value = ''
-})
-watch(plan, (index) => {
-  const chosen = plans.value[Number(index)]
-  if (index === '' || !chosen) return
-  const settings = planSettings(chosen)
+/** A provider's plan fills in what to dial and the credentials. */
+function fillIn(settings: PlanSettings) {
   form.set('phone', settings.phone)
   form.set('apn', settings.apn)
   form.set('username', settings.username)
   form.set('password', settings.password)
   // A plan without a password removes the one stored, as the legacy page empties the field.
   form.set('password_clear', settings.password === '' && hasPassword.value)
-})
+}
 
 /** The options of mpd, all of them advanced as on the legacy page. */
 const modemOptions = ['apnum', 'simpin', 'pin_wait', 'initstr', 'connect_timeout'] as const
@@ -96,10 +69,7 @@ const title = computed(() =>
         v-if="id"
         :name="id"
       />
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+
       <SelectField
         v-bind="form.select('port')"
         :options="portOptions"
@@ -108,34 +78,13 @@ const title = computed(() =>
       <TextField v-bind="form.text('descr')" />
     </FormCard>
 
-    <FormCard :title="text.section('provider')">
-      <SelectField
-        :id="form.id('country')"
-        v-model="country"
-        :label="text.label('country')"
-        :help="text.help('country')"
-        :options="countryOptions"
-        :placeholder="providers.file.loading ? t('interfaces.ppp.loading_providers') : undefined"
-        :error="providers.file.error ? t('interfaces.ppp.errors.load_providers') : undefined"
-      />
-      <SelectField
-        v-if="country"
-        :id="form.id('provider_list')"
-        v-model="provider"
-        :label="text.label('provider_list')"
-        :options="providerOptions"
-      />
-      <SelectField
-        v-if="provider"
-        :id="form.id('plan')"
-        v-model="plan"
-        :label="text.label('plan')"
-        :help="text.help('plan')"
-        :options="planOptions"
-      />
-    </FormCard>
-
     <FormCard :title="text.section('connection')">
+      <div class="d-flex justify-end">
+        <ProviderConfigTemplate
+          :id-prefix="form.id('provider')"
+          @apply="fillIn"
+        />
+      </div>
       <TextField
         v-bind="form.text('phone')"
         required
@@ -153,7 +102,10 @@ const title = computed(() =>
         v-bind="form.check('password_clear')"
       />
     </FormCard>
-
+    <AdvancedSwitch
+      :id="form.id('advanced')"
+      v-model="form.advanced"
+    />
     <FormCard
       v-if="form.advanced"
       :title="text.section('parameters')"
