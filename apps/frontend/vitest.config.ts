@@ -17,5 +17,13 @@ export default defineConfig({
     include: ['src/**/__tests__/**/*.spec.ts'],
     // Vuetify's components import their CSS, which Vite has to process.
     server: { deps: { inline: ['vuetify'] } },
+    // Workers share one process; jsdom still gives each spec file its own window.
+    pool: 'threads',
+    experimental: {
+      // Keeps transformed modules on disk between runs, so a rerun only
+      // transforms what changed. Keyed on file content and the Vite config;
+      // `vitest --clearCache` drops it if a run ever looks stale.
+      fsModuleCache: true,
+    },
   },
 })

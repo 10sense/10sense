@@ -1,13 +1,13 @@
 import { createVuetify, type VuetifyOptions } from 'vuetify'
-import {
-  VAlert,
-  VBtn,
-  VChip,
-  VEmptyState,
-  VProgressCircular,
-  VSheet,
-  VTooltip,
-} from 'vuetify/components'
+// One path per component: the `vuetify/components` barrel would load every
+// component and its CSS, which each spec file pays for (setup imports this).
+import { VAlert } from 'vuetify/components/VAlert'
+import { VBtn } from 'vuetify/components/VBtn'
+import { VChip } from 'vuetify/components/VChip'
+import { VEmptyState } from 'vuetify/components/VEmptyState'
+import { VProgressCircular } from 'vuetify/components/VProgressCircular'
+import { VSheet } from 'vuetify/components/VSheet'
+import { VTooltip } from 'vuetify/components/VTooltip'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { dataThemeColors } from '@/features/app/dataColors'
 import { createI18nextAdapter } from './vuetifyLocale'

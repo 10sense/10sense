@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { VColorPicker } from 'vuetify/components'
+import { VColorPicker } from 'vuetify/components/VColorPicker'
 import ColorField from '../ColorField.vue'
 
 enableAutoUnmount(afterEach)
