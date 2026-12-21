@@ -3,15 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
-import { ranking, rankingHeight } from '@/features/app/components/charts/presets/ranking'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
-import { isEmptyCategories } from '@/features/app/components/charts/categorySource'
 import { isEmptySource } from '@/features/app/components/charts/timeSource'
-import { insightTopSource } from '../adapters/insightTop'
 import { insightTotalsSource } from '../adapters/insightTotals'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import InterfaceSelect from '../components/InterfaceSelect.vue'
 import { formatBitrate, formatBytes, formatMeasure } from '@/lib/format'
+import BarChart, { type Bar } from '../components/BarChart.vue'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
@@ -121,20 +119,8 @@ const directionChart = (direction: 'in' | 'out') => {
 const chartIn = computed(() => directionChart('in'))
 const chartOut = computed(() => directionChart('out'))
 
-const topChart = (name: string, items: InsightTop['ports'] = []) => {
-  const source = insightTopSource(items, { name, other: t('reporting.common.other') })
-  return {
-    option: ranking(source),
-    height: rankingHeight(source),
-    empty: isEmptyCategories(source),
-  }
-}
-const portsChart = computed(() =>
-  topChart(t('reporting.insight.totals.charts.ports'), store.top.data?.ports)
-)
-const sourcesChart = computed(() =>
-  topChart(t('reporting.insight.totals.charts.sources'), store.top.data?.sources)
-)
+const bars = (items: InsightTop['ports'] = []): Bar[] =>
+  items.map(({ label, value }) => ({ label: label || t('reporting.common.other'), value }))
 </script>
 
 <template>
@@ -212,20 +198,18 @@ const sourcesChart = computed(() =>
       />
       <ChartGrid>
         <v-col>
-          <ChartFrame
+          <BarChart
             :title="$t('reporting.insight.totals.charts.ports')"
-            :config="portsChart.option"
-            :height="portsChart.height"
-            :empty="portsChart.empty"
+            :bars="bars(store.top.data?.ports)"
+            :format="formatBytes"
             :loading="store.top.loading"
           />
         </v-col>
         <v-col>
-          <ChartFrame
+          <BarChart
             :title="$t('reporting.insight.totals.charts.sources')"
-            :config="sourcesChart.option"
-            :height="sourcesChart.height"
-            :empty="sourcesChart.empty"
+            :bars="bars(store.top.data?.sources)"
+            :format="formatBytes"
             :loading="store.top.loading"
           />
         </v-col>

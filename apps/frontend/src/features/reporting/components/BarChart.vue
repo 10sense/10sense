@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import { computed, useId } from 'vue'
+import { useLoadState } from '@/features/app/composables/useLoadState'
+
+/** One bar of a `BarChart`, largest first; `note` is shown instead of the value. */
+export interface Bar {
+  label: string
+  value: number
+  note?: string
+}
+
+/** A ranking: a list of bars, each with its value written out. */
+const {
+  title,
+  bars,
+  format,
+  loading = false,
+} = defineProps<{
+  title: string
+  bars: Bar[]
+  format: (value: number) => string
+  /** Placeholder bars until there are bars, then the bars dimmed. */
+  loading?: boolean
+}>()
+
+/** Of the placeholder bars, in per cent. */
+const PLACEHOLDERS = [90, 70, 55, 40, 30]
+
+const titleId = useId()
+const state = useLoadState(
+  () => loading,
+  () => bars.length > 0
+)
+const max = computed(() => Math.max(1, ...bars.map(({ value }) => value)))
+/** A sliver for the smallest values, as on a chart, so that each row has a bar. */
+const shown = (value: number) => Math.max(value, max.value / 100)
+</script>
+
+<template>
+  <section
+    class="border rounded pa-4"
+    :aria-labelledby="titleId"
+    :aria-busy="loading || undefined"
+  >
+    <h2
+      :id="titleId"
+      class="text-body-large font-weight-semibold mb-3"
+    >
+      {{ title }}
+    </h2>
+    <ol
+      v-if="state === 'placeholder'"
+      class="list-none mb-0"
+      aria-hidden="true"
+    >
+      <li
+        v-for="width in PLACEHOLDERS"
+        :key="width"
+        class="mb-2"
+      >
+        <v-skeleton-loader
+          type="text"
+          color="transparent"
+          :width="`${width}%`"
+        />
+      </li>
+    </ol>
+    <p
+      v-else-if="state === 'empty'"
+      class="text-medium-emphasis mb-0"
+    >
+      {{ $t('app.charts.no_data') }}
+    </p>
+    <ol
+      v-else
+      class="list-none mb-0"
+      :class="{ 'opacity-50': state === 'reloading' }"
+    >
+      <li
+        v-for="({ label, value, note }, i) in bars"
+        :key="i"
+        class="mb-2"
+      >
+        <div class="d-flex justify-space-between ga-3 text-body-small">
+          <span class="text-break">{{ label }}</span>
+          <span class="text-no-wrap text-medium-emphasis">{{ note ?? format(value) }}</span>
+        </div>
+        <v-progress-linear
+          :model-value="shown(value)"
+          :max="max"
+          color="data-1"
+          bg-opacity="0"
+          height="8"
+          rounded-bar
+          aria-hidden="true"
+        />
+      </li>
+    </ol>
+  </section>
+</template>

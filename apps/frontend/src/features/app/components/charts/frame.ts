@@ -40,7 +40,7 @@ export function setChartDefaults(theme: VuetifyTheme, { still = false } = {}) {
 }
 
 /**
- * A dataset in its colour slot, or its slices in theirs: the line, bar or
+ * A dataset in its colour slot, or its slices in theirs: the line or
  * dot in the colour, an area under a line (`fill`) faint in it; what is
  * written on a slice in the colour of text on it.
  */
