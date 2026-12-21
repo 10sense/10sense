@@ -62,6 +62,10 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
   },
+  'features/app/components/charts/PlotPlaceholder.vue': {
+    style: 1,
+    why: 'Chart placeholder: a pulse; Vuetify has none outside v-skeleton-loader.',
+  },
   'features/app/components/filter/FilterField.vue': {
     style: 1,
     why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
