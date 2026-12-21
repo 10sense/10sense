@@ -20,25 +20,27 @@ onMounted(() => void store.settings.load())
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
-    <SettingsForm
-      skeleton
-      :form="store.settings"
-      id-prefix="unbound"
-      :field-label="() => t('reporting.unbound.settings.fields.enabled.label')"
-    >
-      <template #default="{ form }">
-        <SettingsCard :title="$t('reporting.unbound.settings.card')">
-          <CheckField
-            id="unbound-stats"
-            v-model="form.stats"
-            switch
-            :label="$t('reporting.unbound.settings.fields.enabled.label')"
-            :help="$t('reporting.unbound.settings.fields.enabled.help')"
-            name="stats"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column>
+      <SettingsForm
+        skeleton
+        :form="store.settings"
+        id-prefix="unbound"
+        :field-label="() => t('reporting.unbound.settings.fields.enabled.label')"
+      >
+        <template #default="{ form }">
+          <SettingsCard :title="$t('reporting.unbound.settings.card')">
+            <CheckField
+              id="unbound-stats"
+              v-model="form.stats"
+              switch
+              :label="$t('reporting.unbound.settings.fields.enabled.label')"
+              :help="$t('reporting.unbound.settings.fields.enabled.help')"
+              name="stats"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
     <ResetSection
       :disabled="store.settings.loading"
       :action="store.reset"

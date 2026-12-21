@@ -24,54 +24,56 @@ onMounted(() => void settings.load())
     :error="settings.loadError"
     :retry="settings.load"
   >
-    <SettingsForm
-      :form="settings"
-      id-prefix="logging-local"
-      :field-label="text.label"
-    >
-      <template #default="{ form }">
-        <SettingsCard :title="$t('settings.logging.local.sections.local')">
-          <template #notice>
-            <ActionError :action="reset" />
-          </template>
-          <CheckField
-            id="logging-local-loglocal"
-            v-model="form.loglocal"
-            :label="text.label('loglocal')"
-            :help="text.help('loglocal')"
-            name="loglocal"
-          />
-          <TextField
-            id="logging-local-maxpreserve"
-            v-model="form.maxpreserve"
-            inputmode="numeric"
-            :label="text.label('maxpreserve')"
-            :help="text.help('maxpreserve')"
-            name="maxpreserve"
-          />
-          <TextField
-            id="logging-local-maxfilesize"
-            v-model="form.maxfilesize"
-            inputmode="numeric"
-            :label="text.label('maxfilesize')"
-            :help="text.help('maxfilesize')"
-            name="maxfilesize"
-          />
-          <template #actions>
-            <ConfirmingButton
-              variant="outlined"
-              size="small"
-              :title="$t('settings.logging.local.reset.title')"
-              :message="$t('settings.logging.local.reset.message')"
-              :confirm-label="$t('settings.logging.local.reset.proceed')"
-              :loading="reset.busy"
-              @confirm="reset.run()"
-            >
-              {{ $t('settings.logging.local.reset.label') }}
-            </ConfirmingButton>
-          </template>
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column>
+      <SettingsForm
+        :form="settings"
+        id-prefix="logging-local"
+        :field-label="text.label"
+      >
+        <template #default="{ form }">
+          <SettingsCard :title="$t('settings.logging.local.sections.local')">
+            <template #notice>
+              <ActionError :action="reset" />
+            </template>
+            <CheckField
+              id="logging-local-loglocal"
+              v-model="form.loglocal"
+              :label="text.label('loglocal')"
+              :help="text.help('loglocal')"
+              name="loglocal"
+            />
+            <TextField
+              id="logging-local-maxpreserve"
+              v-model="form.maxpreserve"
+              inputmode="numeric"
+              :label="text.label('maxpreserve')"
+              :help="text.help('maxpreserve')"
+              name="maxpreserve"
+            />
+            <TextField
+              id="logging-local-maxfilesize"
+              v-model="form.maxfilesize"
+              inputmode="numeric"
+              :label="text.label('maxfilesize')"
+              :help="text.help('maxfilesize')"
+              name="maxfilesize"
+            />
+            <template #actions>
+              <ConfirmingButton
+                variant="outlined"
+                size="small"
+                :title="$t('settings.logging.local.reset.title')"
+                :message="$t('settings.logging.local.reset.message')"
+                :confirm-label="$t('settings.logging.local.reset.proceed')"
+                :loading="reset.busy"
+                @confirm="reset.run()"
+              >
+                {{ $t('settings.logging.local.reset.label') }}
+              </ConfirmingButton>
+            </template>
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
   </TabPage>
 </template>

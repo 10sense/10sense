@@ -34,23 +34,25 @@ onMounted(() => {
 
     <RestoreCard />
 
-    <SettingsForm
-      :form="retention"
-      id-prefix="backup"
-      :field-label="retentionText.label"
-    >
-      <template #default="{ form }">
-        <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
-          <TextField
-            id="backup-count"
-            v-model="form.count"
-            :label="retentionText.label('count')"
-            :help="retentionText.help('count')"
-            name="count"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column>
+      <SettingsForm
+        :form="retention"
+        id-prefix="backup"
+        :field-label="retentionText.label"
+      >
+        <template #default="{ form }">
+          <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
+            <TextField
+              id="backup-count"
+              v-model="form.count"
+              :label="retentionText.label('count')"
+              :help="retentionText.help('count')"
+              name="count"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
 
     <FactoryDefaultsCard />
   </TabPage>

@@ -39,7 +39,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
     <UnboundGate />
     <SettingsForm
       skeleton
-      wide
       :form="form"
       id-prefix="unbound-acl"
       :field-label="fieldLabel"

@@ -44,7 +44,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
     <UnboundGate />
     <SettingsForm
       skeleton
-      wide
       :form="form"
       id-prefix="unbound-forwarding"
       :field-label="fieldLabel"

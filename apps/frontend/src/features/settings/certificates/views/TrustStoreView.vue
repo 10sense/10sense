@@ -17,29 +17,31 @@ onMounted(() => void store.settings.load())
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
-    <SettingsForm
-      :form="store.settings"
-      id-prefix="trust"
-      :field-label="text.label"
-    >
-      <template #default="{ form }">
-        <SettingsCard :title="$t('settings.certificates.trust_store.sections.trust')">
-          <CheckField
-            id="trust-store_intermediate_certs"
-            v-model="form.store_intermediate_certs"
-            :label="text.label('store_intermediate_certs')"
-            :help="text.help('store_intermediate_certs')"
-            name="store_intermediate_certs"
-          />
-          <CheckField
-            id="trust-fetch_crls"
-            v-model="form.fetch_crls"
-            :label="text.label('fetch_crls')"
-            :help="text.help('fetch_crls')"
-            name="fetch_crls"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column>
+      <SettingsForm
+        :form="store.settings"
+        id-prefix="trust"
+        :field-label="text.label"
+      >
+        <template #default="{ form }">
+          <SettingsCard :title="$t('settings.certificates.trust_store.sections.trust')">
+            <CheckField
+              id="trust-store_intermediate_certs"
+              v-model="form.store_intermediate_certs"
+              :label="text.label('store_intermediate_certs')"
+              :help="text.help('store_intermediate_certs')"
+              name="store_intermediate_certs"
+            />
+            <CheckField
+              id="trust-fetch_crls"
+              v-model="form.fetch_crls"
+              :label="text.label('fetch_crls')"
+              :help="text.help('fetch_crls')"
+              name="fetch_crls"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
   </TabPage>
 </template>

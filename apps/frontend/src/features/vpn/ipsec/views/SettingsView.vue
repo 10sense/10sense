@@ -48,58 +48,60 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
     :error="form.loadError"
     :retry="form.load"
   >
-    <SettingsForm
-      skeleton
-      :form="form"
-      id-prefix="ipsec-settings"
-      :field-label="text.label"
-    >
-      <template #default="{ form: values, options, errors, required, valid }">
-        <SettingsAdvancedSwitch
-          id="ipsec-settings-advanced"
-          v-model="advanced"
-        />
-        <template
-          v-for="group in settingsGroups"
-          :key="group.id"
-        >
-          <SettingsCard
-            v-if="isShown(group, values, errors)"
-            :title="text.section(group.id)"
-            :description="sectionDescription(group.id)"
+    <v-form-column>
+      <SettingsForm
+        skeleton
+        :form="form"
+        id-prefix="ipsec-settings"
+        :field-label="text.label"
+      >
+        <template #default="{ form: values, options, errors, required, valid }">
+          <SettingsAdvancedSwitch
+            id="ipsec-settings-advanced"
+            v-model="advanced"
+          />
+          <template
+            v-for="group in settingsGroups"
+            :key="group.id"
           >
-            <ModelFields
-              :fields="group.fields"
-              :values="values"
-              :options="options"
-              :errors="errors"
-              :required="required"
-              :valid="valid"
-              id-prefix="ipsec-settings"
-              text-base="vpn.ipsec_settings"
-              :advanced="advanced"
-              @update="(key, value) => (values[key] = value)"
-            />
+            <SettingsCard
+              v-if="isShown(group, values, errors)"
+              :title="text.section(group.id)"
+              :description="sectionDescription(group.id)"
+            >
+              <ModelFields
+                :fields="group.fields"
+                :values="values"
+                :options="options"
+                :errors="errors"
+                :required="required"
+                :valid="valid"
+                id-prefix="ipsec-settings"
+                text-base="vpn.ipsec_settings"
+                :advanced="advanced"
+                @update="(key, value) => (values[key] = value)"
+              />
+            </SettingsCard>
+          </template>
+          <SettingsCard
+            :title="text.section('swanctl')"
+            :description="t('vpn.ipsec_settings.swanctl.description')"
+          >
+            <ActionError :action="swanctl" />
+            <ConfirmingButton
+              variant="tonal"
+              :prepend-icon="mdiDownload"
+              :title="t('vpn.ipsec_settings.swanctl.confirm.title')"
+              :message="t('vpn.ipsec_settings.swanctl.confirm.message')"
+              :confirm-label="t('vpn.ipsec_settings.swanctl.download')"
+              :loading="swanctl.busy"
+              :disabled="swanctl.busy"
+              @confirm="swanctl.run()"
+              >{{ t('vpn.ipsec_settings.swanctl.download') }}</ConfirmingButton
+            >
           </SettingsCard>
         </template>
-        <SettingsCard
-          :title="text.section('swanctl')"
-          :description="t('vpn.ipsec_settings.swanctl.description')"
-        >
-          <ActionError :action="swanctl" />
-          <ConfirmingButton
-            variant="tonal"
-            :prepend-icon="mdiDownload"
-            :title="t('vpn.ipsec_settings.swanctl.confirm.title')"
-            :message="t('vpn.ipsec_settings.swanctl.confirm.message')"
-            :confirm-label="t('vpn.ipsec_settings.swanctl.download')"
-            :loading="swanctl.busy"
-            :disabled="swanctl.busy"
-            @confirm="swanctl.run()"
-            >{{ t('vpn.ipsec_settings.swanctl.download') }}</ConfirmingButton
-          >
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+      </SettingsForm>
+    </v-form-column>
   </TabPage>
 </template>

@@ -12,7 +12,8 @@ import { keepFocus } from '../composables/keepFocus'
 
 /**
  * The form of a tab that saves. A form tab puts it in the default slot of its
- * `TabPage`.
+ * `TabPage`. It fills its parent: the view sets the width, with a
+ * `v-form-column` around it for a form's width, or nothing for the page's.
  * Under the fields, next to the Save button the user just pressed: the error
  * summary, the "saved but not applied" notice and Save. The fields are blocked
  * while the form loads or saves.
@@ -24,8 +25,6 @@ const props = defineProps<{
   fieldLabel: (field: string) => string
   /** Until the values first arrive: a placeholder card instead of a spinner. */
   skeleton?: boolean
-  /** As wide as the page, e.g. above a table, instead of a form's width. */
-  wide?: boolean
   /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
   submitLabel?: string
 }>()
@@ -107,129 +106,127 @@ function applyAgain() {
 </script>
 
 <template>
-  <v-form-column :max-width="wide ? 'none' : undefined">
-    <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
-    <v-form
-      :readonly="isBlocked"
-      @submit.prevent="submit"
+  <!-- Vuetify only shows the messages (`useFormChecks`): Save goes by our checks, not v-form's. -->
+  <v-form
+    :readonly="isBlocked"
+    @submit.prevent="submit"
+  >
+    <span
+      class="d-sr-only"
+      role="status"
+      >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >
-      <span
-        class="d-sr-only"
-        role="status"
-        >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
-      >
-      <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
-      <AsyncStateFeedback
-        :loading="form.loading"
-        :has-data="values !== null"
-        :busy="form.saving"
-      >
-        <template #placeholder>
-          <PlaceholderCard
-            v-if="skeleton"
-            fields
-          />
-          <!-- Room for the fields during the first load, without a placeholder card. -->
-          <v-sheet
-            v-else
-            min-height="6rem"
-            color="transparent"
-          />
-        </template>
-        <slot
-          v-if="values"
-          :form="values"
-          :options="form.options as Options"
-          :errors="errors"
-          :required="required"
-          :valid="valid"
+    <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
+    <AsyncStateFeedback
+      :loading="form.loading"
+      :has-data="values !== null"
+      :busy="form.saving"
+    >
+      <template #placeholder>
+        <PlaceholderCard
+          v-if="skeleton"
+          fields
         />
-      </AsyncStateFeedback>
+        <!-- Room for the fields during the first load, without a placeholder card. -->
+        <v-sheet
+          v-else
+          min-height="6rem"
+          color="transparent"
+        />
+      </template>
+      <slot
+        v-if="values"
+        :form="values"
+        :options="form.options as Options"
+        :errors="errors"
+        :required="required"
+        :valid="valid"
+      />
+    </AsyncStateFeedback>
 
-      <div ref="footer">
-        <v-alert
-          v-if="hasErrors"
-          color="error"
-          class="mb-3"
+    <div ref="footer">
+      <v-alert
+        v-if="hasErrors"
+        color="error"
+        class="mb-3"
+      >
+        <p
+          v-if="saveError"
+          class="mb-0"
         >
-          <p
-            v-if="saveError"
-            class="mb-0"
+          {{ render(saveError) }}
+        </p>
+        <p
+          v-else-if="hasErrors"
+          class="mb-0"
+        >
+          {{ $t('app.detail_form.rejected') }}
+        </p>
+        <ul
+          v-if="fieldErrors.length > 0"
+          class="mt-2 mb-0 ps-3"
+        >
+          <li
+            v-for="{ id, field, message } in fieldErrors"
+            :key="field"
           >
-            {{ render(saveError) }}
-          </p>
-          <p
-            v-else-if="hasErrors"
-            class="mb-0"
-          >
-            {{ $t('app.detail_form.rejected') }}
-          </p>
-          <ul
-            v-if="fieldErrors.length > 0"
-            class="mt-2 mb-0 ps-3"
-          >
-            <li
-              v-for="{ id, field, message } in fieldErrors"
-              :key="field"
+            <a
+              class="font-weight-bold"
+              :href="`#${id}`"
+              @click.prevent="focusField(id)"
+              >{{ fieldLabel(field) }}</a
             >
-              <a
-                class="font-weight-bold"
-                :href="`#${id}`"
-                @click.prevent="focusField(id)"
-                >{{ fieldLabel(field) }}</a
-              >
-              <div>{{ message }}</div>
-            </li>
-          </ul>
-        </v-alert>
+            <div>{{ message }}</div>
+          </li>
+        </ul>
+      </v-alert>
 
-        <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
+      <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
          the upstream code? if not, remove
          
          -->
-        <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
-        <v-alert
-          v-if="form.pending"
-          color="warning"
-          role="note"
-          class="mb-3"
+      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
+      <v-alert
+        v-if="form.pending"
+        color="warning"
+        role="note"
+        class="mb-3"
+      >
+        <p class="font-weight-semibold mb-1">
+          {{
+            wasRejected
+              ? $t('settings.common.not_applied.earlier')
+              : $t('settings.common.not_applied.text')
+          }}
+        </p>
+        <p
+          v-if="form.applyError"
+          class="mb-2"
         >
-          <p class="font-weight-semibold mb-1">
-            {{
-              wasRejected
-                ? $t('settings.common.not_applied.earlier')
-                : $t('settings.common.not_applied.text')
-            }}
-          </p>
-          <p
-            v-if="form.applyError"
-            class="mb-2"
-          >
-            {{ render(form.applyError) }}
-          </p>
-          <v-btn
-            color="primary"
-            variant="flat"
-            size="small"
-            :loading="form.applying && !form.saving"
-            :disabled="(form.applying && !form.saving) || form.saving"
-            @click="applyAgain"
-          >
-            {{ $t('settings.common.not_applied.apply') }}
-          </v-btn>
-        </v-alert>
+          {{ render(form.applyError) }}
+        </p>
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
+          :loading="form.applying && !form.saving"
+          :disabled="(form.applying && !form.saving) || form.saving"
+          @click="applyAgain"
+        >
+          {{ $t('settings.common.not_applied.apply') }}
+        </v-btn>
+      </v-alert>
 
-        <div class="d-flex justify-end mb-3">
-          <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
-            <SaveButton
-              ref="saveButton"
-              v-bind="save"
-              :label="submitLabel"
-              :disabled="!values || invalid || checks.pending.value"
-            />
-          </DisabledHint>
-        </div>
+      <div class="d-flex justify-end mb-3">
+        <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
+          <SaveButton
+            ref="saveButton"
+            v-bind="save"
+            :label="submitLabel"
+            :disabled="!values || invalid || checks.pending.value"
+          />
+        </DisabledHint>
       </div>
-    </v-form>
-  </v-form-column>
+    </div>
+  </v-form>
 </template>
