@@ -19,6 +19,9 @@ export default defineConfig({
     server: { deps: { inline: ['vuetify'] } },
     // Workers share one process; jsdom still gives each spec file its own window.
     pool: 'threads',
+    // Mounting a drawer or dialog in jsdom takes seconds on a busy machine (every worker running,
+    // coverage on). The timeout only catches a hung test: the default 5 s failed passing ones.
+    testTimeout: 30_000,
     experimental: {
       // Keeps transformed modules on disk between runs, so a rerun only
       // transforms what changed. Keyed on file content and the Vite config;
@@ -32,6 +35,8 @@ export default defineConfig({
       include: ['src/**/*.{ts,vue}'],
       exclude: ['src/**/__tests__/**', 'src/tests/**', 'src/**/*.d.ts', 'src/main.ts'],
       reporter: ['text-summary', 'html'],
+      // A failing test still leaves a report: it takes a full run to make one.
+      reportOnFailure: true,
     },
   },
 })
