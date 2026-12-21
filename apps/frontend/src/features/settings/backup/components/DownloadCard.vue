@@ -1,26 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useMessage } from '@/lib/useMessage'
 import ActionError from '@/features/app/components/ActionError.vue'
-import Notice from '@/features/app/components/Notice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useBackupDownloadStore } from '../stores/download'
-import { useRestoreStore } from '../stores/restore'
 
 /**
- * The "Download backup" card, with the options of the legacy diag_backup.php.
- * They need the os-10sense plugin: without it only the plain configuration can be
- * downloaded, and another choice holds the download back.
+ * The "Download backup" card, with the options of the legacy diag_backup.php,
+ * through the os-10sense plugin.
  */
 const { render } = useMessage()
 const store = useBackupDownloadStore()
-// The restore card asks the plugin on mount, so it knows first whether it is there.
-const restore = useRestoreStore()
-
-const unsupported = computed(() => (store.missing || restore.missing) && !store.plain)
 </script>
 
 <template>
@@ -59,20 +51,11 @@ const unsupported = computed(() => (store.missing || restore.missing) && !store.
         :error="store.confirmationError ? render(store.confirmationError) : undefined"
       />
     </template>
-    <div role="status">
-      <Notice
-        v-if="unsupported"
-        variant="warning"
-      >
-        {{ $t('settings.backup.backups.download.unsupported') }}
-      </Notice>
-    </div>
     <template #actions>
       <ConfirmingButton
         color="primary"
         variant="flat"
         :loading="store.download.busy"
-        :disabled="unsupported"
         @confirm="store.download.run()"
       >
         {{ $t('settings.backup.backups.download.label') }}

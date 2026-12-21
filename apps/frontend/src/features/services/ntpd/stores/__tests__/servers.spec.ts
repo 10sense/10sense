@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { useNtpdServersStore, wireForm } from '../servers'
 
@@ -25,22 +24,6 @@ describe('time servers', () => {
     await store.list.load()
     expect(getJson).toHaveBeenCalledWith('/tensense/ntp_servers/search')
     expect(store.list.rows).toEqual([row])
-    expect(store.missing).toBe(false)
-  })
-
-  it('is missing without the plugin', async () => {
-    vi.mocked(getJson).mockRejectedValue(
-      new AxiosError('404', undefined, undefined, undefined, {
-        status: 404,
-        statusText: '',
-        headers: {},
-        data: {},
-        config: { headers: new AxiosHeaders() },
-      })
-    )
-    const store = useNtpdServersStore()
-    await store.list.load()
-    expect(store.missing).toBe(true)
   })
 
   it('starts a new server without options, and reads one by its host', async () => {

@@ -65,7 +65,7 @@ describe('GpsView', () => {
     const select = wrapper.findComponent({ name: 'SelectField' })
     select.vm.$emit('update:modelValue', 'SureGPS')
     await flushPromises()
-    expect(useNtpdSettingsStore().gps.settings.form).toMatchObject({
+    expect(useNtpdSettingsStore().gps.form).toMatchObject({
       type: 'SureGPS',
       nmea: ['1'],
       speed: '16',
@@ -78,18 +78,18 @@ describe('GpsView', () => {
       flag2: false,
       flag3: true,
     })
-    expect(useNtpdSettingsStore().gps.settings.form?.initcmd).toContain('$PMTK251,9600*17')
+    expect(useNtpdSettingsStore().gps.form?.initcmd).toContain('$PMTK251,9600*17')
   })
 
   it('keeps exactly one of prefer and do-not-use checked', async () => {
     const wrapper = await mountView()
     await wrapper.find('#ntpd-gps-noselect').setValue(true)
-    expect(useNtpdSettingsStore().gps.settings.form).toMatchObject({
+    expect(useNtpdSettingsStore().gps.form).toMatchObject({
       prefer: false,
       noselect: true,
     })
     await wrapper.find('#ntpd-gps-prefer').setValue(true)
-    expect(useNtpdSettingsStore().gps.settings.form).toMatchObject({
+    expect(useNtpdSettingsStore().gps.form).toMatchObject({
       prefer: true,
       noselect: false,
     })

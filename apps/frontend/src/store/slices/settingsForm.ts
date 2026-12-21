@@ -1,9 +1,8 @@
 import { reactive } from 'vue'
-import { isAxiosError } from 'axios'
 import type { ParseKeys } from 'i18next'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
-import { failure } from '@/lib/apiErrors'
+import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
@@ -241,8 +240,8 @@ export function settingsFormSlice<Form extends object, Options = null>(
         // nor fixed, yet would keep Save disabled. A save still reports it.
         return Object.fromEntries(Object.entries(all).filter(([key]) => key in form))
       } catch (error) {
-        // A firewall without the plugin: stop asking it.
-        if (isAxiosError(error) && error.response?.status === 404) delete state.verify
+        // No check here (`model/validate` of a controller that is not MVC), or no plugin: stop asking.
+        if (isNotFound(error)) delete state.verify
         return null
       }
     }

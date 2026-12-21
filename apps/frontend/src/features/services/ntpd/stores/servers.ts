@@ -1,6 +1,4 @@
-import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
-import { isAxiosError } from 'axios'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import {
@@ -28,21 +26,10 @@ export const useNtpdServersStore = defineStore('services/ntpd/servers', () => {
     await Promise.all([list.load(), service.status.load()])
   }
 
-  /** The firewall does not have the os-10sense plugin. */
-  const missing = shallowRef(false)
-
   const list = listSlice<NtpServer>({
     loadFailed: msg('services.network_time.servers.errors.load'),
-    async fetch() {
-      try {
-        const rows = NtpServerRowsSchema.parse(await getJson('/tensense/ntp_servers/search')).rows
-        missing.value = false
-        return rows
-      } catch (error) {
-        missing.value = isAxiosError(error) && error.response?.status === 404
-        throw error
-      }
-    },
+    fetch: async () =>
+      NtpServerRowsSchema.parse(await getJson('/tensense/ntp_servers/search')).rows,
   })
 
   const editor = editorSlice<ModelValues, ModelDetail>({
@@ -98,7 +85,7 @@ export const useNtpdServersStore = defineStore('services/ntpd/servers', () => {
     },
   })
 
-  return { missing, list, editor, removal }
+  return { list, editor, removal }
 })
 
 /** What a save sends: the host, and each option as "0"/"1" (a pool.ntp.org host is a pool). */

@@ -18,6 +18,15 @@ export function cause(error: unknown): Message {
 }
 
 /**
+ * The firewall answered 404: the endpoint does not exist there. The one place
+ * that tests for it; a store handles it only for an endpoint that may be
+ * missing (see `OPTIONAL` in ./api), the app shell for the os-10sense plugin.
+ */
+export function isNotFound(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 404
+}
+
+/**
  * The multi-admin proxy got no answer from the firewall (apps/multiadmin,
  * routes/proxy.ts). The request may still have reached it.
  */

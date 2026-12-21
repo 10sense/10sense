@@ -9,6 +9,7 @@ import { multiMode } from '@/lib/mode'
 import ReconfigureOrchestrator from '../reconfigure/ReconfigureOrchestrator.vue'
 import AppTopBar from '../components/shell/AppTopBar.vue'
 import ConnectionLostOverlay from '../components/shell/ConnectionLostOverlay.vue'
+import PluginMissingOverlay from '../components/shell/PluginMissingOverlay.vue'
 import NavRail from '../components/shell/NavRail.vue'
 import SectionDrawer from '../components/shell/SectionDrawer.vue'
 import SystemStatusBanner from '../components/shell/SystemStatusBanner.vue'
@@ -142,6 +143,7 @@ const sectionToggleLabel = computed(() => {
     <RouterView name="detail" />
     <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
     <ConnectionLostOverlay v-if="!downtimeExpected" />
+    <PluginMissingOverlay />
   </ReconfigureOrchestrator>
 </template>
 

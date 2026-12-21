@@ -1,9 +1,8 @@
 import { reactive } from 'vue'
-import { isAxiosError } from 'axios'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import type { ParseKeys } from 'i18next'
 import { msg, type Message, type MessageParams } from '@shared/i18n/message'
-import { failure } from '@/lib/apiErrors'
+import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
@@ -230,8 +229,8 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         const known = editable(form)
         return Object.fromEntries(Object.entries(errors).filter(([key]) => showsOn(known, key)))
       } catch (error) {
-        // A firewall without the plugin: stop asking it.
-        if (isAxiosError(error) && error.response?.status === 404) delete state.verify
+        // No check here (`model/validate` of a controller that is not MVC), or no plugin: stop asking.
+        if (isNotFound(error)) delete state.verify
         return null
       }
     }

@@ -11,9 +11,8 @@ import TabPage from '@/features/app/components/TabPage.vue'
 import { useFactoryDefaultsStore } from '../stores/defaults'
 import { useBackupRetentionStore } from '../stores/backupRetention'
 
-// Backup & recovery / Backups. The core API resets to factory defaults and
-// downloads the plain configuration. The download options, restoring and the number
-// of backups to keep come from the os-10sense plugin.
+// Backup & recovery / Backups. The core API resets to factory defaults; downloading,
+// restoring and the number of backups to keep come from the os-10sense plugin.
 
 const defaults = useFactoryDefaultsStore()
 
@@ -22,34 +21,21 @@ const retentionText = useFieldText('settings.backup.backups.retention')
 
 onMounted(() => {
   void defaults.load()
-  void retention.settings.load()
+  void retention.load()
 })
 </script>
 
 <template>
   <TabPage
-    :error="retention.missing ? undefined : retention.settings.loadError"
-    :retry="retention.settings.load"
+    :error="retention.loadError"
+    :retry="retention.load"
   >
     <DownloadCard />
 
     <RestoreCard />
 
-    <SettingsCard
-      v-if="retention.missing"
-      :title="$t('settings.backup.backups.sections.retention')"
-      disabled
-    >
-      <TextField
-        id="backup-count"
-        model-value=""
-        :label="retentionText.label('count')"
-        :help="retentionText.help('count')"
-      />
-    </SettingsCard>
     <SettingsForm
-      v-else
-      :form="retention.settings"
+      :form="retention"
       id-prefix="backup"
       :field-label="retentionText.label"
     >

@@ -11,9 +11,10 @@ import type { Message } from '@shared/i18n/message'
  * (`withActions`). Reports why the tab could not load. The tab passes its
  * store's state and loads it when it is mounted.
  *
- * A form tab puts a `SettingsForm` in the default slot. A static tab (the
- * firewall has no API for it, e.g. the os-10sense plugin is missing) sets
- * `no-api`, and `save` where it has a Save button, which is disabled.
+ * A form tab puts a `SettingsForm` in the default slot. A static tab (no
+ * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
+ * has a Save button, which is disabled. A missing os-10sense plugin is not a
+ * tab's concern: the app shell covers the app (PluginMissingOverlay).
  */
 const props = defineProps<{
   error?: Message[] | null

@@ -1,5 +1,3 @@
-import { reactive } from 'vue'
-import { isAxiosError } from 'axios'
 import { msg } from '@shared/i18n/message'
 import {
   optionsOf,
@@ -24,14 +22,6 @@ export type SystemForm<F extends Fields> = {
 
 export type SystemOptions<F extends Fields> = {
   -readonly [K in keyof F as F[K] extends 'select' | 'multi' ? K : never]: Option[]
-}
-
-export interface SystemTab<Form, Options> {
-  settings: SettingsFormSlice<Form, Options>
-  /** The firewall does not have the os-10sense plugin. */
-  missing: boolean
-  /** An empty form and no choices, to show the fields while `missing`. */
-  blank: { form: Form; options: Options }
 }
 
 /** `reconfigure` restarts services one after another. */
@@ -66,7 +56,7 @@ export function systemTab<const F extends Fields>(
   tab: string,
   fields: F,
   optional: (keyof F & string)[] = []
-): SystemTab<SystemForm<F>, SystemOptions<F>> {
+): SettingsFormSlice<SystemForm<F>, SystemOptions<F>> {
   type Form = SystemForm<F>
   type Options = SystemOptions<F>
   const schema = systemTabSchema(fields, optional)
@@ -90,65 +80,46 @@ export function systemTab<const F extends Fields>(
     },
   })
 
-  const state = reactive({
-    missing: false,
-    blank: {
-      form: Object.fromEntries(
-        entries.map(([name, kind]) => [name, kind === 'flag' ? false : kind === 'multi' ? [] : ''])
-      ) as Form,
-      options: Object.fromEntries(
-        entries.filter(([, kind]) => isChoice(kind)).map(([name]) => [name, []])
-      ) as unknown as Options,
+  return settingsFormSlice<Form, Options>({
+    errors: {
+      load: msg('settings.system.errors.load'),
+      save: msg('settings.system.errors.save'),
+      rejected: msg('settings.system.errors.rejected'),
     },
-    settings: settingsFormSlice<Form, Options>({
-      errors: {
-        load: msg('settings.system.errors.load'),
-        save: msg('settings.system.errors.save'),
-        rejected: msg('settings.system.errors.rejected'),
-      },
-      saved: 'settings.system.notify.saved',
-      id: `settings:system:${page}:${tab}`,
-      async read() {
-        let answer: unknown
-        try {
-          answer = await getJson('/tensense/settings/get')
-        } catch (error) {
-          state.missing = isAxiosError(error) && error.response?.status === 404
-          throw error
-        }
-        const served = SystemSettingsSchema.parse(answer).settings[page]?.[tab]
-        // An older plugin serves the endpoint, but not this tab yet: it has no API for it either.
-        // (So does a user without the privilege of any of its fields, whom set refuses anyway.)
-        state.missing = served === undefined
-        if (state.missing) throw new Error(`The plugin does not serve settings.${page}.${tab}`)
-        const values = schema.parse(served)
-        const present = entries.filter(([name]) => values[name] !== undefined)
-        const form = Object.fromEntries(
-          present.map(([name, kind]) => [name, toValue(kind, values[name])])
-        ) as Form
-        const options = Object.fromEntries(
-          present
-            .filter(([, kind]) => isChoice(kind))
-            .map(([name]) => [name, optionsOf(values[name] as OptionList)])
-        ) as unknown as Options
-        stored = wireOf(form)
-        return { form, options }
-      },
-      async write(form) {
-        const wire = wireOf(form)
-        const outcome = saveOutcome(
-          await postJson('/tensense/settings/set', changes(wire)),
-          `settings.${page}.${tab}`
-        )
-        if (outcome.saved) stored = wire
-        return outcome
-      },
-      // What a save would send, to the check that saves nothing and applies nothing.
-      verify: (form) => postJson('/tensense/settings/validate', changes(wireOf(form))),
-      prefix: `settings.${page}.${tab}`,
-      reconfigure: () =>
-        postJson('/tensense/settings/reconfigure', {}, undefined, { timeout: APPLY_TIMEOUT }),
-    }),
+    saved: 'settings.system.notify.saved',
+    id: `settings:system:${page}:${tab}`,
+    async read() {
+      const answer = await getJson('/tensense/settings/get')
+      const served = SystemSettingsSchema.parse(answer).settings[page]?.[tab]
+      // An older plugin serves the endpoint, but not this tab yet (nor does it for a user
+      // without the privilege of any of its fields): an ordinary failed load.
+      if (served === undefined) throw new Error(`The plugin does not serve settings.${page}.${tab}`)
+      const values = schema.parse(served)
+      const present = entries.filter(([name]) => values[name] !== undefined)
+      const form = Object.fromEntries(
+        present.map(([name, kind]) => [name, toValue(kind, values[name])])
+      ) as Form
+      const options = Object.fromEntries(
+        present
+          .filter(([, kind]) => isChoice(kind))
+          .map(([name]) => [name, optionsOf(values[name] as OptionList)])
+      ) as unknown as Options
+      stored = wireOf(form)
+      return { form, options }
+    },
+    async write(form) {
+      const wire = wireOf(form)
+      const outcome = saveOutcome(
+        await postJson('/tensense/settings/set', changes(wire)),
+        `settings.${page}.${tab}`
+      )
+      if (outcome.saved) stored = wire
+      return outcome
+    },
+    // What a save would send, to the check that saves nothing and applies nothing.
+    verify: (form) => postJson('/tensense/settings/validate', changes(wireOf(form))),
+    prefix: `settings.${page}.${tab}`,
+    reconfigure: () =>
+      postJson('/tensense/settings/reconfigure', {}, undefined, { timeout: APPLY_TIMEOUT }),
   })
-  return state as unknown as SystemTab<Form, Options>
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ApiNotice from '../ApiNotice.vue'
 
-type Level = 'tab' | 'card' | 'control'
+type Level = 'tab' | 'card'
 
 const mountNotice = (props: { level: Level; id?: string }, slot?: string) =>
   mount(ApiNotice, {
@@ -17,28 +17,19 @@ describe('ApiNotice', () => {
       'OPNsense has no API for this page yet, so its settings cannot be shown or changed here.',
     ],
     ['card', 'OPNsense has no API for this yet, so it cannot be shown or changed here.'],
-    ['control', 'OPNsense has no API for this yet.'],
   ])('says at %s level that there is no API', (level, text) => {
     const wrapper = mountNotice({ level })
     expect(wrapper.text()).toBe(text)
     expect(wrapper.isVisible()).toBe(true)
   })
 
-  it.each<Level>(['tab', 'card', 'control'])(
-    'is not announced as an alert at %s level',
-    (level) => {
-      const wrapper = mountNotice({ level })
-      expect(wrapper.html()).not.toContain('role="alert"')
-      expect(wrapper.html()).not.toContain('aria-live="assertive"')
-    }
-  )
-
-  it('adds no live region and no tab stop next to a control', () => {
-    const wrapper = mountNotice({ level: 'control' })
-    expect(wrapper.find('[role], [aria-live], [tabindex]').exists()).toBe(false)
+  it.each<Level>(['tab', 'card'])('is not announced as an alert at %s level', (level) => {
+    const wrapper = mountNotice({ level })
+    expect(wrapper.html()).not.toContain('role="alert"')
+    expect(wrapper.html()).not.toContain('aria-live="assertive"')
   })
 
-  it.each<Level>(['tab', 'card', 'control'])(
+  it.each<Level>(['tab', 'card'])(
     'can describe a disabled control by its id at %s level',
     (level) => {
       const wrapper = mount(

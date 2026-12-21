@@ -69,4 +69,27 @@ describe('useLoadFailure', () => {
     bus.emit('api:restored')
     expect(retry).toHaveBeenCalledOnce()
   })
+
+  it('leaves a missing plugin to its overlay, until the reload', async () => {
+    // Fresh modules: the flag lasts for the life of the page.
+    vi.resetModules()
+    const fresh = await import('@/lib/bus')
+    const { useLoadFailure: freshUse } = await import('../useLoadFailure')
+    const shown: Notification[] = []
+    fresh.bus.on('notify', (notification) => void shown.push(notification))
+    const error = ref<Message[] | null>(null)
+    const scope = effectScope()
+    scope.run(() => freshUse(error))
+
+    fresh.bus.emit('plugin:missing')
+    error.value = failed
+    await nextTick()
+    fresh.bus.emit('api:restored')
+    error.value = null
+    await nextTick()
+    error.value = [...failed]
+    await nextTick()
+    expect(shown).toEqual([])
+    scope.stop()
+  })
 })

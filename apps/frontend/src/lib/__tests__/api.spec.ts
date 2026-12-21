@@ -1,6 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failure } from '../apiErrors'
+import { bus } from '../bus'
 import { msg, text } from '@shared/i18n/message'
 
 // The real axios client, with only its transport replaced.
@@ -51,6 +52,44 @@ describe('getJson', () => {
   it('keeps the default timeout when the options leave it out', async () => {
     await api.getJson('/core/hasync_status/services', undefined, undefined, {})
     expect(request().timeout).toBe(15000)
+  })
+})
+
+describe('plugin:missing', () => {
+  const missing = vi.fn()
+  beforeAll(() => bus.on('plugin:missing', missing))
+  beforeEach(() => {
+    missing.mockReset()
+    transport.mockReturnValue({ status: 404 })
+  })
+
+  it('is raised by a plugin read that answers 404, which still fails', async () => {
+    await expect(api.getJson('/tensense/settings/get')).rejects.toBeInstanceOf(AxiosError)
+    expect(missing).toHaveBeenCalledOnce()
+  })
+
+  it('is raised by a plugin write that answers 404, which still fails', async () => {
+    await expect(api.postJson('/tensense/settings/set', {})).rejects.toBeInstanceOf(AxiosError)
+    expect(missing).toHaveBeenCalledOnce()
+  })
+
+  it('is not raised by an optional plugin endpoint, whose caller handles the 404', async () => {
+    const params = { module: 'trust', controller: 'crl', path: 'x' }
+    await expect(
+      api.postJson('/tensense/model/validate/{module}/{controller}/{path}', {}, params)
+    ).rejects.toBeInstanceOf(AxiosError)
+    expect(missing).not.toHaveBeenCalled()
+  })
+
+  it('is not raised by a core endpoint that answers 404', async () => {
+    await expect(api.getJson('/routes/routes/ecmp_enabled')).rejects.toBeInstanceOf(AxiosError)
+    expect(missing).not.toHaveBeenCalled()
+  })
+
+  it('is not raised by a plugin endpoint that fails otherwise', async () => {
+    transport.mockReturnValue({ status: 500 })
+    await expect(api.getJson('/tensense/settings/get')).rejects.toBeInstanceOf(AxiosError)
+    expect(missing).not.toHaveBeenCalled()
   })
 })
 
