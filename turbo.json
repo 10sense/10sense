@@ -22,6 +22,10 @@
     "test": {
       "dependsOn": ["generate", "^generate", "^test"]
     },
+    "test:coverage": {
+      "dependsOn": ["generate", "^generate"],
+      "cache": false
+    },
     "lint": {
       "dependsOn": ["^lint"]
     }
