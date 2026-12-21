@@ -6,6 +6,8 @@ import { z } from 'zod'
 export const SystemInformationSchema = z.object({
   name: z.string(),
   versions: z.array(z.string()),
+  /** A sentence: updates are pending, or a check is due. */
+  updates: z.string().optional(),
 })
 
 export const SystemTimeSchema = z.object({

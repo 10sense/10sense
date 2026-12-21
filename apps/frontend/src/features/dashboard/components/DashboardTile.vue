@@ -32,6 +32,8 @@ provide(tileKey, {
   link: computed(() => (module.value?.link ? type.value?.route : undefined)),
   editing: computed(() => store.editing),
   multiple: computed(() => !!module.value?.multiple && !!type.value),
+  configurable: computed(() => !!type.value?.options),
+  configure: () => (store.configuring = props.id),
   duplicate: () => store.duplicate(props.id),
   remove: () => store.remove(props.id),
 })

@@ -6,6 +6,7 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { useDashboardStore } from '../stores/dashboardStore'
 import DashboardGrid from '../components/DashboardGrid.vue'
 import AddWidgetDialog from '../components/AddWidgetDialog.vue'
+import WidgetOptionsDialog from '../components/WidgetOptionsDialog.vue'
 
 const store = useDashboardStore()
 const { paused, lastUpdated, editing, dirty, loaded } = storeToRefs(store)
@@ -121,4 +122,5 @@ onBeforeUnmount(() => {
   <DashboardGrid v-else />
 
   <AddWidgetDialog v-model="adding" />
+  <WidgetOptionsDialog />
 </template>

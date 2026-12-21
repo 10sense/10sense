@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { mdiClose, mdiContentCopy } from '@mdi/js'
+import { mdiClose, mdiContentCopy, mdiTune } from '@mdi/js'
 import type { ResourceError } from '../composables/useResource'
 import { useTile } from '../widgets/tile'
 
@@ -15,7 +15,7 @@ withDefaults(defineProps<{ error?: ResourceError | null; loaded?: boolean }>(), 
 })
 defineSlots<{ default(): unknown }>()
 
-const { title, link, editing, multiple, duplicate, remove } = useTile()
+const { title, link, editing, multiple, configurable, configure, duplicate, remove } = useTile()
 const titleId = useId()
 </script>
 
@@ -37,6 +37,14 @@ const titleId = useId()
         <template v-else>{{ title }}</template>
       </h2>
       <template v-if="editing">
+        <v-btn
+          v-if="configurable"
+          :icon="mdiTune"
+          :aria-label="$t('dashboard.actions.options', { title })"
+          variant="text"
+          size="small"
+          @click="configure"
+        />
         <v-btn
           v-if="multiple"
           :icon="mdiContentCopy"

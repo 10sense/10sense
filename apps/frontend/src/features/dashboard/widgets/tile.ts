@@ -9,6 +9,9 @@ export interface TileContext {
   editing: ComputedRef<boolean>
   /** The type may be placed more than once. */
   multiple: ComputedRef<boolean>
+  /** The type has options to set. */
+  configurable: ComputedRef<boolean>
+  configure(): void
   duplicate(): void
   remove(): void
 }
