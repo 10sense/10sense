@@ -317,12 +317,28 @@
   },
   "dashboard": {
     "actions": {
+      "add": "Add widget",
+      "duplicate": "Duplicate {title}",
+      "edit": "Edit dashboard",
       "pause": "Pause",
+      "remove": "Remove {title}",
+      "restore": "Restore defaults",
       "resume": "Resume"
     },
+    "add": {
+      "none": "Every widget is placed already.",
+      "title": "Add widget"
+    },
+    "edit": {
+      "hint": "Drag and resize the widgets. The layout is saved to your OPNsense user."
+    },
+    "empty": "No widgets on the dashboard. Edit the dashboard to add some.",
     "errors": {
+      "defaults": "Could not load the default layout.",
       "denied": "The API key may not read this.",
-      "load": "Could not load data from the firewall."
+      "layout": "Could not load the dashboard.",
+      "load": "Could not load data from the firewall.",
+      "save": "Could not save the dashboard."
     },
     "gateways": {
       "active": "(active)",
@@ -349,6 +365,14 @@
     },
     "last_updated": "Last updated {time, time, medium}",
     "loading": "Loading",
+    "placeholder": {
+      "text": "10sense cannot show this widget yet. Its upstream code:"
+    },
+    "restore": {
+      "message": "The default widgets replace the current ones. Nothing is stored until you save.",
+      "title": "Restore the default layout?"
+    },
+    "saved": "Dashboard saved.",
     "system_information": {
       "fields": {
         "current_time": {

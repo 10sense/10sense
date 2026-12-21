@@ -1,77 +1,124 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
-import { useAppStore } from '@/features/app/stores/appStore'
+import { mdiPause, mdiPencil, mdiPlay, mdiPlus, mdiRefresh } from '@mdi/js'
+import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { useDashboardStore } from '../stores/dashboardStore'
-import SystemCard from '../components/SystemCard.vue'
-import InterfacesCard from '../components/InterfacesCard.vue'
-import GatewaysCard from '../components/GatewaysCard.vue'
-import { mdiPause, mdiPlay, mdiRefresh } from '@mdi/js'
-
-// The default tick of upstream's dashboard widgets.
-const POLL_INTERVAL_MS = 10_000
+import DashboardGrid from '../components/DashboardGrid.vue'
+import AddWidgetDialog from '../components/AddWidgetDialog.vue'
 
 const store = useDashboardStore()
-const { paused, lastUpdated } = storeToRefs(store)
-const { unauthorized } = storeToRefs(useAppStore())
-const visibility = useDocumentVisibility()
+const { paused, lastUpdated, editing, dirty, loaded } = storeToRefs(store)
+const adding = ref(false)
 
-// useTimeoutPoll waits for each round to finish, so slow requests never pile up.
-const poll = useTimeoutPoll(() => store.refresh(), POLL_INTERVAL_MS, {
-  immediate: false,
-  immediateCallback: true,
+if (!loaded.value) void store.load()
+
+// A draft left on another page would come back half done.
+onBeforeUnmount(() => {
+  if (editing.value) store.cancelEditing()
 })
-
-const polling = computed(
-  () => !paused.value && !unauthorized.value && visibility.value === 'visible'
-)
-watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate: true })
 </script>
 
 <template>
   <div class="d-flex flex-wrap align-center ga-2 mb-3">
     <h1 class="text-headline-medium mb-0 me-auto">{{ $t('dashboard.title') }}</h1>
-    <span
-      v-if="lastUpdated"
-      class="text-medium-emphasis text-body-small"
-    >
-      {{ $t('dashboard.last_updated', { time: lastUpdated }) }}
-    </span>
-    <v-btn
-      variant="tonal"
-      @click="paused = !paused"
-    >
-      <v-icon
-        :icon="paused ? mdiPlay : mdiPause"
-        class="me-2"
-        aria-hidden="true"
-      />
-      {{ paused ? $t('dashboard.actions.resume') : $t('dashboard.actions.pause') }}
-    </v-btn>
-    <v-btn
-      color="primary"
-      variant="flat"
-      @click="store.reload()"
-    >
-      <v-icon
-        :icon="mdiRefresh"
-        class="me-2"
-        aria-hidden="true"
-      />
-      {{ $t('common.refresh') }}
-    </v-btn>
+    <template v-if="editing">
+      <span class="text-medium-emphasis text-body-small">{{ $t('dashboard.edit.hint') }}</span>
+      <v-btn
+        variant="tonal"
+        @click="adding = true"
+      >
+        <v-icon
+          :icon="mdiPlus"
+          class="me-2"
+          aria-hidden="true"
+        />
+        {{ $t('dashboard.actions.add') }}
+      </v-btn>
+      <ConfirmingButton
+        variant="tonal"
+        :title="$t('dashboard.restore.title')"
+        :message="$t('dashboard.restore.message')"
+        :loading="store.restoreDefaults.busy"
+        @confirm="store.restoreDefaults.run()"
+      >
+        {{ $t('dashboard.actions.restore') }}
+      </ConfirmingButton>
+      <v-btn
+        variant="text"
+        @click="store.cancelEditing()"
+      >
+        {{ $t('common.cancel') }}
+      </v-btn>
+      <v-btn
+        color="primary"
+        variant="flat"
+        :disabled="!dirty"
+        :loading="store.save.busy"
+        @click="store.save.run()"
+      >
+        {{ $t('common.save') }}
+      </v-btn>
+    </template>
+    <template v-else>
+      <span
+        v-if="lastUpdated"
+        class="text-medium-emphasis text-body-small"
+      >
+        {{ $t('dashboard.last_updated', { time: lastUpdated }) }}
+      </span>
+      <v-btn
+        variant="tonal"
+        @click="paused = !paused"
+      >
+        <v-icon
+          :icon="paused ? mdiPlay : mdiPause"
+          class="me-2"
+          aria-hidden="true"
+        />
+        {{ paused ? $t('dashboard.actions.resume') : $t('dashboard.actions.pause') }}
+      </v-btn>
+      <v-btn
+        variant="tonal"
+        :disabled="!loaded"
+        @click="store.startEditing()"
+      >
+        <v-icon
+          :icon="mdiPencil"
+          class="me-2"
+          aria-hidden="true"
+        />
+        {{ $t('dashboard.actions.edit') }}
+      </v-btn>
+      <v-btn
+        color="primary"
+        variant="flat"
+        @click="loaded ? store.reload() : store.load()"
+      >
+        <v-icon
+          :icon="mdiRefresh"
+          class="me-2"
+          aria-hidden="true"
+        />
+        {{ $t('common.refresh') }}
+      </v-btn>
+    </template>
   </div>
 
-  <v-row>
-    <v-col cols="5">
-      <SystemCard />
-    </v-col>
-    <v-col cols="7">
-      <GatewaysCard />
-    </v-col>
-    <v-col cols="12">
-      <InterfacesCard />
-    </v-col>
-  </v-row>
+  <v-alert
+    v-if="store.dashboard.error && !loaded"
+    color="error"
+    class="mb-3"
+  >
+    {{ $t('dashboard.errors.layout') }}
+  </v-alert>
+  <p
+    v-else-if="!loaded"
+    class="mb-0"
+  >
+    {{ $t('dashboard.loading') }}
+  </p>
+  <DashboardGrid v-else />
+
+  <AddWidgetDialog v-model="adding" />
 </template>
