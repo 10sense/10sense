@@ -104,6 +104,7 @@ const vips = {
 const hostwatch = {
   settings: () => import('./hostwatch/views/SettingsView.vue'),
   hosts: () => import('./hostwatch/views/HostsView.vue'),
+  logs: () => import('./hostwatch/views/LogsView.vue'),
 }
 
 const neighbors = {
@@ -240,6 +241,12 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       interfacesPaths.hostwatchHosts,
       'interfaces.hostwatch.hosts.document_title',
       hostwatch.hosts,
+      child
+    ),
+    viewRoute(
+      interfacesPaths.hostwatchLogs,
+      'interfaces.hostwatch.logs.document_title',
+      hostwatch.logs,
       child
     ),
   ]),

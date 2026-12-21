@@ -8,6 +8,7 @@ export const interfacesPaths = {
   hostwatch: '/interfaces/hostwatch',
   hostwatchSettings: '/interfaces/hostwatch/settings',
   hostwatchHosts: '/interfaces/hostwatch/hosts',
+  hostwatchLogs: '/interfaces/hostwatch/logs',
   neighbors: '/interfaces/neighbors',
   virtualDevices: '/interfaces/virtual-devices',
   vlan: '/interfaces/virtual-devices/vlan',
