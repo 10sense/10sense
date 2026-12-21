@@ -56,6 +56,7 @@ echo <<<XML
     <vlan uuid="00000000-0000-4000-8000-000000000001"><if>em1</if><tag>7</tag><vlanif>vlan0.7</vlanif></vlan>
   </vlans>
   <ppps>
+    <ppp/>
     <ppp>
       <ptpid>0</ptpid><type>pppoe</type><if>pppoe0</if><ports>vlan0.7</ports>
       <username>dsl-user</username><password>c2VjcmV0</password><provider>isp</provider>

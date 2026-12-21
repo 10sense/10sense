@@ -33,6 +33,7 @@ check('and so do changes', ppps('add', ['ppp' => []], 'general')[0] == 403);
 check('the privilege is enough', ppps('search', null, 'ppp')[0] == 200);
 
 echo "point-to-point: list\n";
+check('an empty <ppp/> is no link', !in_array('', array_column(ppps('search')[1]['rows'] ?? [], 'id'), true));
 $dsl = pppRow('pppoe0');
 check('a link by its device', ($dsl['type'] ?? null) === 'pppoe' && ($dsl['description'] ?? null) === 'DSL uplink', $dsl);
 check('its interface', ($dsl['assigned'] ?? null) === 'opt1', $dsl);

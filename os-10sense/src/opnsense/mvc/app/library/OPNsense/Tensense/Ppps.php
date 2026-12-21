@@ -410,11 +410,22 @@ class Ppps
         return $type === 'ppp' && $this->flag($input, 'password_clear');
     }
 
-    /** @return iterable<SimpleXMLElement> */
-    private function nodes(): iterable
+    /**
+     * The links. A configuration can hold an empty `<ppp/>`, as a default one
+     * does: it is no link, and is left alone.
+     *
+     * @return list<SimpleXMLElement>
+     */
+    private function nodes(): array
     {
         $ppps = $this->config()->ppps;
-        return isset($ppps->ppp) ? $ppps->ppp : [];
+        $nodes = [];
+        foreach (isset($ppps->ppp) ? $ppps->ppp : [] as $node) {
+            if ((string)$node->if !== '') {
+                $nodes[] = $node;
+            }
+        }
+        return $nodes;
     }
 
     private function find(string $id): ?SimpleXMLElement
