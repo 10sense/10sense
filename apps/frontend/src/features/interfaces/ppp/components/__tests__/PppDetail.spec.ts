@@ -31,10 +31,23 @@ const dsl = {
   remotenet: [''],
   mtu: ['1492'],
 }
+const modem = {
+  if: 'ppp3',
+  type: 'ppp',
+  ports: ['/dev/cuaU0'],
+  username: 'mobile',
+  password_set: '1',
+  phone: '*99#',
+  apn: 'internet',
+  localip: [''],
+  gateway: [''],
+  mtu: ['1500'],
+}
 const providers = `<serviceproviders>
   <country code="de"><provider><name>Telekom</name><gsm>
     <apn value="internet.telekom"><usage type="internet"/><name>Internet</name>
       <username>telekom</username><password>tm</password></apn>
+    <apn value="open.telekom"><usage type="internet"/><name>Open</name></apn>
   </gsm></provider></country>
 </serviceproviders>`
 
@@ -153,6 +166,37 @@ describe('PppDetail', () => {
     expect(input('phone')!.value).toBe('*99#')
     expect(input('apn')!.value).toBe('internet.telekom')
     expect(input('username')!.value).toBe('telekom')
+  })
+
+  it("opens a modem's link with its ports and their values", async () => {
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      path === '/tensense/ppps/ports' ? ports : { ppp: modem }
+    )
+    await openDrawer('ppp3')
+    const box = $<HTMLInputElement>('#ppp-ports input[type=checkbox]')!
+    expect(box.checked).toBe(true)
+    $<HTMLInputElement>('#ppp-advanced')!.click()
+    await flushPromises()
+    expect(input('mtu-0')!.value).toBe('1500')
+  })
+
+  it("removes a modem's password when the plan has none", async () => {
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      path === '/tensense/ppps/ports' ? ports : { ppp: modem }
+    )
+    await openDrawer('ppp3')
+    await vi.waitFor(() => expect(getFile).toHaveBeenCalledTimes(1))
+    await choose('country', 'Germany')
+    await choose('provider_list', 'Telekom')
+    await choose('plan', 'Open')
+    expect(input('password_clear')!.checked).toBe(true)
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    button('Save')!.click()
+    await flushPromises()
+    const [url, body] = vi.mocked(postJson).mock.calls.at(-1)!
+    expect(url).toBe('/tensense/ppps/set/{id}')
+    expect(body).toMatchObject({ ppp: { password: '', password_clear: '1', apn: 'open.telekom' } })
+    expect(JSON.stringify(body)).not.toContain('password_set')
   })
 
   it('sends the link and goes back to the list', async () => {

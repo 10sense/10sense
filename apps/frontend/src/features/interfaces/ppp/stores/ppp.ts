@@ -117,8 +117,8 @@ export function wireForm(form: ModelValues): Record<string, ModelValue> {
   const type = String(form.type ?? '')
   const ports = [form.ports ?? []].flat()
   const body: Record<string, ModelValue> = {}
-  for (const { key } of fields) {
-    if (!appliesTo[key as PppField](type)) continue
+  for (const { key, readonly } of fields) {
+    if (readonly || !appliesTo[key as PppField](type)) continue
     const value = form[key]
     if ((linkFields as readonly string[]).includes(key)) {
       const values = [value ?? []].flat().map(String)

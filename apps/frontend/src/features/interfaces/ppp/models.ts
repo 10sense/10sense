@@ -16,6 +16,10 @@ export const pppModel = defineModel({
   descr: text(),
   username: text(),
   password: text(),
+  /** Whether a password is stored: read, never written. */
+  password_set: bool({ readonly: true }),
+  /** Drops the stored password; an empty one keeps it. Only a modem's is optional. */
+  password_clear: bool(),
   // PPPoE
   provider: text(),
   hostuniq: text(),
@@ -71,6 +75,8 @@ export const appliesTo: Record<PppField, (type: string) => boolean> = {
   descr: () => true,
   username: () => true,
   password: () => true,
+  password_set: () => true,
+  password_clear: modem,
   provider: (type) => type === 'pppoe',
   hostuniq: (type) => type === 'pppoe',
   phone: modem,

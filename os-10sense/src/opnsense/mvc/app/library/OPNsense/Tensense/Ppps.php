@@ -20,7 +20,8 @@ use SimpleXMLElement;
  * lists in the order of `ports`, as config.xml joins them with commas.
  *
  * The password is never read: `password_set` says whether there is one, and an
- * empty one on write keeps it.
+ * empty one on write keeps it. A modem's, which is optional, goes with
+ * `password_clear`, as the legacy form stores the field as it is.
  */
 class Ppps
 {
@@ -253,7 +254,7 @@ class Ppps
         }
 
         /* the required fields of each type, as the legacy page */
-        $keepsPassword = $node !== null && (string)$node->password !== '';
+        $keepsPassword = $node !== null && (string)$node->password !== '' && !$this->clearsPassword($type, $input);
         if ($type === 'ppp') {
             if ($this->text($input, 'phone') === '') {
                 $error('phone', $required);
@@ -341,9 +342,12 @@ class Ppps
         $ports = $this->listOf($input, 'ports');
         $this->set($node, 'ports', implode(',', $ports));
 
+        /* an empty password keeps the stored one, unless a modem's, which is optional, is dropped */
         $password = $this->secret($input, 'password');
         if ($password !== '') {
             $this->set($node, 'password', base64_encode($password));
+        } elseif ($this->clearsPassword($type, $input)) {
+            unset($node->password);
         }
 
         $this->set($node, 'username', $this->text($input, 'username'));
@@ -398,6 +402,12 @@ class Ppps
             $values = $this->listOf($input, $field, false);
             $this->set($node, $field, implode(',', array_map(fn(int $i) => $values[$i] ?? '', array_keys($ports))));
         }
+    }
+
+    /** `password_clear`: a modem's password, which no field requires, goes. The others need one. */
+    private function clearsPassword(string $type, array $input): bool
+    {
+        return $type === 'ppp' && $this->flag($input, 'password_clear');
     }
 
     /** @return iterable<SimpleXMLElement> */

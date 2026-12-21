@@ -107,6 +107,17 @@ $result = ppps('set/pppoe1', ['ppp' => [
 check('a link without an interface can change its type, which renames it', ($result['id'] ?? null) === 'l2tp1' && pppXml('pppoe1') === null, $result);
 check('and its subnets', (string)(pppXml('l2tp1')->subnet ?? '') === '30', pppXml('l2tp1'));
 
+echo "point-to-point: a modem's password\n";
+$modem = ['type' => 'ppp', 'ports' => ['/dev/cuaU0'], 'phone' => '*99#', 'apn' => 'internet', 'mtu' => ['1500']];
+$result = ppps('set/ppp3', ['ppp' => $modem + ['password' => '']])[1];
+check('a port the link has stays valid while its device is gone', ($result['result'] ?? null) === 'saved', $result);
+check('an empty password keeps it', (string)(pppXml('ppp3')->password ?? '') === base64_encode('old'), pppXml('ppp3'));
+$result = ppps('set/ppp3', ['ppp' => $modem + ['password' => '', 'password_clear' => '1']])[1];
+check('password_clear removes it', ($result['result'] ?? null) === 'saved' && !isset(pppXml('ppp3')->password), pppXml('ppp3'));
+$result = ppps('validate/pptp2', ['ppp' => ['type' => 'pptp', 'ports' => ['em0'], 'username' => 'vpn', 'password_clear' => '1',
+    'localip' => ['10.0.0.1'], 'gateway' => ['10.0.0.2']]])[1];
+check('but not of a type that requires one', ($result['result'] ?? null) === 'ok', $result);
+
 echo "point-to-point: delete\n";
 [, $result] = ppps('del/pppoe0', []);
 check('not while an interface is assigned to it', ($result['result'] ?? null) === 'failed' && !empty($result['messages']) && pppXml('pppoe0') !== null, $result);

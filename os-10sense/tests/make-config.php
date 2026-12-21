@@ -69,6 +69,11 @@ echo <<<XML
       <localip>10.0.0.1,10.0.1.1</localip><subnet>24,24</subnet><gateway>10.0.0.2,10.0.1.2</gateway>
       <remotenet>32,32</remotenet><bandwidth></bandwidth><mtu>,</mtu><mru>,</mru><mrru>,</mrru>
     </ppp>
+    <ppp>
+      <ptpid>3</ptpid><type>ppp</type><if>ppp3</if><ports>/dev/cuaU0</ports>
+      <username>mobile</username><password>b2xk</password><phone>*99#</phone><apn>internet</apn><apnum>1</apnum>
+      <localip></localip><gateway></gateway><bandwidth></bandwidth><mtu>1500</mtu><mru></mru><mrru></mrru>
+    </ppp>
   </ppps>
   <ntpd>
     <prefer>time.example.com</prefer>

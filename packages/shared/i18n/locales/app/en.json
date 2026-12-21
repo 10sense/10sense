@@ -3494,6 +3494,13 @@
         "password": {
           "label": "Password"
         },
+        "password_clear": {
+          "label": "Remove the password",
+          "help": "An empty password keeps the one stored. Tick this to remove it: a modem may have none."
+        },
+        "password_set": {
+          "label": "Password stored"
+        },
         "phone": {
           "help": "Typically *99# for GSM networks and #777 for CDMA networks.",
           "label": "Phone number"

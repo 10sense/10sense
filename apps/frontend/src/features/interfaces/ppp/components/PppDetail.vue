@@ -64,6 +64,8 @@ const assigned = computed(
 )
 const has = (key: PppField) => appliesTo[key](type.value)
 const required = (key: PppField) => requiredOf(type.value, key, form.draft?.ondemand ?? false)
+/** The link has a password stored, which an empty field keeps. */
+const hasPassword = computed(() => !!props.id && (form.saved?.password_set ?? false))
 
 const types = PPP_TYPES.map((value) => ({ value, label: text.option('type', value) }))
 const typeLabel = computed(() => types.find((option) => option.value === type.value)?.label ?? '')
@@ -77,9 +79,11 @@ const portOptions = computed<Option[]>(() => {
   return [...offered, ...missing]
 })
 
-// A modem is on a serial device, the others on network devices: a switch between them drops the ports.
-watch(isModem, (modem, before) => {
-  if (before !== undefined && modem !== before) form.set('ports', [])
+// A modem is on a serial device, the others on network devices: the user's switch between them
+// drops the ports. A record that loads (the type was '' while there was no draft) keeps its own.
+watch(type, (next, before) => {
+  if (next === '' || before === '') return
+  if ((next === 'ppp') !== (before === 'ppp')) form.set('ports', [])
 })
 
 // Each link's values follow its port when the choice of ports changes.
@@ -157,6 +161,8 @@ watch(plan, (index) => {
   form.set('apn', settings.apn)
   form.set('username', settings.username)
   form.set('password', settings.password)
+  // A plan without a password removes the one stored, as the legacy page empties the field.
+  form.set('password_clear', settings.password === '' && hasPassword.value)
 })
 
 /** The options of mpd, all of them advanced as on the legacy page. */
@@ -256,7 +262,12 @@ function remove(id: string) {
         v-bind="form.text('password')"
         type="password"
         :required="required('password') && !id"
-        :placeholder="id ? t('interfaces.ppp.keep_password') : undefined"
+        :placeholder="hasPassword ? t('interfaces.ppp.keep_password') : undefined"
+      />
+      <!-- An empty field keeps the password: only a modem, whose password is optional, can drop it. -->
+      <CheckField
+        v-if="hasPassword && has('password_clear') && !form.draft?.password"
+        v-bind="form.check('password_clear')"
       />
       <template v-if="has('provider')">
         <TextField v-bind="form.text('provider')" />
