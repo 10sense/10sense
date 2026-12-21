@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
+import { useTranslation } from 'i18next-vue'
 import { mdiClose, mdiContentCopy, mdiTune } from '@mdi/js'
+import type { Message } from '@shared/i18n/message'
+import { useMessage } from '@/lib/useMessage'
 import type { ResourceError } from '../composables/useResource'
 import { useTile } from '../widgets/tile'
 
@@ -9,14 +12,27 @@ import { useTile } from '../widgets/tile'
  * states and, while the dashboard is edited, the tile's own actions. The title
  * and the actions come from the tile the widget sits in.
  */
-withDefaults(defineProps<{ error?: ResourceError | null; loaded?: boolean }>(), {
-  error: null,
-  loaded: true,
-})
+const props = withDefaults(
+  defineProps<{
+    /** The widget's own load, or a feature store's slice (with the firewall's reason). */
+    error?: ResourceError | Message[] | null
+    loaded?: boolean
+  }>(),
+  { error: null, loaded: true }
+)
 defineSlots<{ default(): unknown }>()
 
 const { title, link, editing, multiple, configurable, configure, duplicate, remove } = useTile()
 const titleId = useId()
+
+const { t } = useTranslation()
+const { render } = useMessage()
+const errorText = computed(() => {
+  const { error } = props
+  if (!error) return ''
+  if (Array.isArray(error)) return render(error)
+  return error === 'denied' ? t('dashboard.errors.denied') : t('dashboard.errors.load')
+})
 </script>
 
 <template>
@@ -67,7 +83,7 @@ const titleId = useId()
       color="error"
       class="mb-3"
     >
-      {{ error === 'denied' ? $t('dashboard.errors.denied') : $t('dashboard.errors.load') }}
+      {{ errorText }}
     </v-alert>
     <slot v-if="loaded" />
     <p

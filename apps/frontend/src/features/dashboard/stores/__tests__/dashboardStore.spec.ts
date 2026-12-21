@@ -193,4 +193,16 @@ describe('dashboardStore', () => {
     expect(store.dirty).toBe(false)
     expect(store.instances[0]?.h).toBe(320)
   })
+
+  it('keeps the heights the firewall sent apart from those measured since', async () => {
+    const store = await loaded()
+    store.startEditing()
+    store.add('plugin')
+    const added = store.instances.at(-1)!.id
+    store.place(added, { x: 0, y: 2, w: 2, h: 159 })
+    store.place('systeminformation', { x: 0, y: 0, w: 2, h: 320 })
+
+    expect(store.persistedHeight('systeminformation')).toBe(300)
+    expect(store.persistedHeight(added)).toBeUndefined()
+  })
 })

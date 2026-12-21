@@ -16,6 +16,8 @@ export const CertificateSearchSchema = z.object({
     z.object({
       uuid: z.string(),
       descr: z.string(),
+      /** The subject's CN; empty when it has none. */
+      commonname: text,
       /** The reference of the issuing authority; empty when there is none. */
       caref: text,
       /** Seconds since the epoch, as a string. */
