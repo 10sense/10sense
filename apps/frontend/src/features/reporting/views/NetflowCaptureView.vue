@@ -114,16 +114,16 @@ onMounted(() => void store.settings.load())
           </SettingsCard>
         </template>
       </SettingsForm>
+      <ResetSection
+        :disabled="store.settings.loading"
+        :action="store.reset"
+        :title="$t('reporting.netflow.reset.title')"
+        :message="$t('reporting.netflow.reset.message')"
+        :confirm-label="$t('reporting.netflow.reset.confirm')"
+        @confirm="store.reset.run()"
+      >
+        {{ $t('reporting.netflow.reset.label') }}
+      </ResetSection>
     </v-form-column>
-    <ResetSection
-      :disabled="store.settings.loading"
-      :action="store.reset"
-      :title="$t('reporting.netflow.reset.title')"
-      :message="$t('reporting.netflow.reset.message')"
-      :confirm-label="$t('reporting.netflow.reset.confirm')"
-      @confirm="store.reset.run()"
-    >
-      {{ $t('reporting.netflow.reset.label') }}
-    </ResetSection>
   </TabPage>
 </template>

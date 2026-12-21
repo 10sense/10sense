@@ -40,16 +40,16 @@ onMounted(() => void store.settings.load())
           </SettingsCard>
         </template>
       </SettingsForm>
+      <ResetSection
+        :disabled="store.settings.loading"
+        :action="store.reset"
+        :title="$t('reporting.unbound.reset.title')"
+        :message="$t('reporting.unbound.reset.message')"
+        :confirm-label="$t('reporting.unbound.reset.confirm')"
+        @confirm="store.reset.run()"
+      >
+        {{ $t('reporting.unbound.reset.label') }}
+      </ResetSection>
     </v-form-column>
-    <ResetSection
-      :disabled="store.settings.loading"
-      :action="store.reset"
-      :title="$t('reporting.unbound.reset.title')"
-      :message="$t('reporting.unbound.reset.message')"
-      :confirm-label="$t('reporting.unbound.reset.confirm')"
-      @confirm="store.reset.run()"
-    >
-      {{ $t('reporting.unbound.reset.label') }}
-    </ResetSection>
   </TabPage>
 </template>

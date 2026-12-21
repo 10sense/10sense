@@ -4,7 +4,10 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import type { ActionSlice } from '@/store/slices'
 
-/** The danger zone of a page or drawer: a button that erases something. */
+/**
+ * The danger zone of a page or drawer: a button that erases something. No width
+ * of its own: a page puts it in its form's v-form-column, a drawer sets it.
+ */
 defineProps<{
   action: ActionSlice<never[]>
   title: string
@@ -21,7 +24,7 @@ defineSlots<{
 </script>
 
 <template>
-  <v-form-column class="mt-4">
+  <div class="mt-4">
     <DangerZoneSection :title="$t('reporting.common.danger_zone')">
       <ActionError :action="action" />
       <template #actions>
@@ -40,5 +43,5 @@ defineSlots<{
         </ConfirmingButton>
       </template>
     </DangerZoneSection>
-  </v-form-column>
+  </div>
 </template>
