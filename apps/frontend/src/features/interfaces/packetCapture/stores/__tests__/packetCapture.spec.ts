@@ -157,6 +157,75 @@ describe('Packet capture store', () => {
     )
   })
 
+  it('starts the stored job on a second try, rather than storing another', async () => {
+    api.getJson.mockImplementation(async (path: string) =>
+      path === '/diagnostics/packet_capture/get' ? form : { rows: [] }
+    )
+    api.postJson.mockImplementation(async (path: string) =>
+      path === '/diagnostics/packet_capture/set'
+        ? { result: 'ok', uuid: 'new' }
+        : { status: 'failed', status_msg: 'already active (pids: 42)' }
+    )
+    const { editor } = usePacketCaptureStore()
+    await editor.open()
+    const values = { ...editor.detail!.form, 'settings.interface': ['vtnet0'] }
+    expect(await editor.save(values)).toBe(false)
+
+    api.postJson.mockResolvedValue({ status: 'ok' })
+    expect(await editor.save(values)).toBe(true)
+    const paths = api.postJson.mock.calls.map(([path]) => path)
+    expect(paths).toEqual([
+      '/diagnostics/packet_capture/set',
+      '/diagnostics/packet_capture/start/{jobid}',
+      '/diagnostics/packet_capture/start/{jobid}',
+    ])
+  })
+
+  it('replaces a job that did not start once the form is edited', async () => {
+    api.getJson.mockImplementation(async (path: string) =>
+      path === '/diagnostics/packet_capture/get' ? form : { rows: [] }
+    )
+    let created = 0
+    api.postJson.mockImplementation(async (path: string) =>
+      path === '/diagnostics/packet_capture/set'
+        ? { result: 'ok', uuid: `job${++created}` }
+        : path.includes('/start/') && created === 1
+          ? { status: 'failed' }
+          : { status: 'ok' }
+    )
+    const { editor } = usePacketCaptureStore()
+    await editor.open()
+    const values = { ...editor.detail!.form, 'settings.interface': ['vtnet0'] }
+    expect(await editor.save(values)).toBe(false)
+    expect(await editor.save({ ...values, 'settings.port': '53' })).toBe(true)
+    expect(api.postJson.mock.calls.map(([path, , params]) => [path, params?.jobid])).toEqual([
+      ['/diagnostics/packet_capture/set', undefined],
+      ['/diagnostics/packet_capture/start/{jobid}', 'job1'],
+      ['/diagnostics/packet_capture/remove/{jobid}', 'job1'],
+      ['/diagnostics/packet_capture/set', undefined],
+      ['/diagnostics/packet_capture/start/{jobid}', 'job2'],
+    ])
+  })
+
+  it('has not loaded the jobs after a failed load', async () => {
+    api.getJson.mockRejectedValue(new Error('timeout'))
+    const store = usePacketCaptureStore()
+    await store.list.load()
+    expect(store.isLoaded).toBe(false)
+    api.getJson.mockResolvedValue({ rows: [] })
+    await store.list.load()
+    expect(store.isLoaded).toBe(true)
+  })
+
+  it('reads a job without files yet as no packets', async () => {
+    // PHP encodes capture.py's empty `interfaces` object as an array.
+    api.getJson.mockResolvedValue({ status: 'ok', settings: {}, interfaces: [] })
+    const { packets } = usePacketCaptureStore()
+    await packets.load('job1', 'normal')
+    expect(packets.error).toBeNull()
+    expect(packets.data).toEqual([])
+  })
+
   it('stops a job and reloads the list', async () => {
     api.postJson.mockResolvedValue({ status: 'ok' })
     api.getJson.mockResolvedValue({ rows: [{ ...jobRow, status: 'stopped' }] })

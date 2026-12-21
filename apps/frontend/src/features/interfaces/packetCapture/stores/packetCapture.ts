@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
@@ -87,10 +87,12 @@ export const usePacketCaptureStore = defineStore('interfaces/packetCapture', () 
       const { rows } = CaptureJobsSchema.parse(
         await getJson('/diagnostics/packet_capture/search_jobs')
       )
+      isLoaded.value = true
       return rows.map(toJob)
     },
   })
-  const isLoaded = computed(() => list.empty !== null)
+  /** The jobs have loaded once: a job not among them is gone (not so after a failed load). */
+  const isLoaded = ref(false)
 
   /** The form's options, for the labels of the jobs' interfaces, families and protocols. */
   const choices = dataSlice<ModelOptions>({
@@ -98,22 +100,53 @@ export const usePacketCaptureStore = defineStore('interfaces/packetCapture', () 
     fetch: async () => (await readForm()).options,
   })
 
+  /**
+   * The job of the open form that was stored but did not start, and the body
+   * it was stored with: Save again starts it rather than storing another.
+   */
+  let unstarted: { uuid: string; body: string } | null = null
+
+  /** Stores the form as a job, unless it is stored already; returns the job's id or the refusal. */
+  async function storeJob(body: Record<string, unknown>): Promise<string | object> {
+    const sent = JSON.stringify(body)
+    if (unstarted?.body === sent) return unstarted.uuid
+    if (unstarted) {
+      // Edited since: the job that never started is replaced, not kept beside the new one.
+      await jobCommand('/diagnostics/packet_capture', 'remove', unstarted.uuid).catch(() => {})
+      unstarted = null
+    }
+    const created = CaptureCreateSchema.parse(
+      await postJson('/diagnostics/packet_capture/set', body)
+    )
+    if (created.result !== 'ok') return created
+    if (!created.uuid) return { result: 'failed' }
+    unstarted = { uuid: created.uuid, body: sent }
+    return created.uuid
+  }
+
   /** Creates a job and starts it: the drawer's Save. */
   const editor = modelEditorSlice({
     fields,
     node,
     rules: DiagnosticsPacketCapture,
-    get: () => getJson('/diagnostics/packet_capture/get'),
+    get: () => {
+      unstarted = null
+      return getJson('/diagnostics/packet_capture/get')
+    },
     async set(_id, body) {
-      const created = CaptureCreateSchema.parse(
-        await postJson('/diagnostics/packet_capture/set', body)
-      )
-      if (created.result !== 'ok') return created
-      if (!created.uuid) return { result: 'failed' }
-      const reasons = await jobCommand('/diagnostics/packet_capture', 'start', created.uuid)
-      if (!reasons) return { result: 'saved' }
-      // Stored but not started: it is in the list, stopped.
-      await list.load()
+      const uuid = await storeJob(body)
+      if (typeof uuid !== 'string') return uuid
+      let reasons
+      try {
+        reasons = await jobCommand('/diagnostics/packet_capture', 'start', uuid)
+      } finally {
+        // Stored, started or not: the list shows it.
+        void list.load()
+      }
+      if (!reasons) {
+        unstarted = null
+        return { result: 'saved' }
+      }
       return { result: 'failed', messages: reasons.flatMap((r) => ('text' in r ? [r.text] : [])) }
     },
     errors: {

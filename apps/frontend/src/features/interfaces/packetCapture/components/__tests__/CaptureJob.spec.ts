@@ -108,6 +108,12 @@ describe('CaptureJob', () => {
     )
   })
 
+  it('does not call a job gone when the jobs failed to load', async () => {
+    vi.mocked(getJson).mockRejectedValue(new Error('timeout'))
+    await openDrawer('job1')
+    expect(text()).not.toContain('This capture job no longer exists.')
+  })
+
   it('says so when the job is gone', async () => {
     await openDrawer('nope')
     expect(text()).toContain('This capture job no longer exists.')

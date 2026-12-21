@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SaveResultSchema } from '../common.dto'
+import { phpRecord, SaveResultSchema } from '../common.dto'
 
 // OPNsense\Diagnostics\Api\PacketCaptureController (scripts/interfaces/capture.py)
 
@@ -44,8 +44,9 @@ const PacketSchema = z.looseObject({
 /** The packets of each interface (device) of the job, at most about 500 each. */
 export const CaptureViewSchema = z.looseObject({
   status: z.string(),
-  interfaces: z
-    .record(z.string(), z.looseObject({ name: z.string().optional(), rows: z.array(PacketSchema) }))
-    .optional(),
+  // A job without files yet has none: PHP sends `[]`.
+  interfaces: phpRecord(
+    z.looseObject({ name: z.string().optional(), rows: z.array(PacketSchema) })
+  ).optional(),
 })
 export type CaptureViewWire = z.infer<typeof CaptureViewSchema>
