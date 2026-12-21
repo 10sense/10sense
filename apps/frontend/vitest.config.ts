@@ -25,5 +25,13 @@ export default defineConfig({
       // `vitest --clearCache` drops it if a run ever looks stale.
       fsModuleCache: true,
     },
+    // `pnpm test:coverage`. Every source file is listed, so one no spec loads shows as 0%.
+    // `@shared` lies outside this app and is not measured.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,vue}'],
+      exclude: ['src/**/__tests__/**', 'src/tests/**', 'src/**/*.d.ts', 'src/main.ts'],
+      reporter: ['text-summary', 'html'],
+    },
   },
 })
