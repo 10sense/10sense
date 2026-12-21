@@ -55,12 +55,13 @@ onMounted(() => void list.load())
         </template>
         <template #row="{ row, to }">
           <th scope="row">
-            <RowLink :to="to">{{ row.id }}</RowLink>
+            <RowLink :to="to" class="mr-2">{{ row.id }}</RowLink>
 
             <InterfaceBadge
-              class="ms-2"
-              :name="row.assigned ? interfaceName(row.assigned) : $t('app.interfaces.unassigned')"
+              v-if="row.assigned"
+              :name="interfaceName(row.assigned)"
             />
+            <v-chip v-else>{{ $t('app.interfaces.unassigned') }}</v-chip>
           </th>
           <td>
             {{ text.option('type', row.type) }}
