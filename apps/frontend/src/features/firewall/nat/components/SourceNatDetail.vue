@@ -9,7 +9,7 @@ import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
@@ -28,7 +28,7 @@ onMounted(() => {
   if (!ports.data) void ports.load()
 })
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: sourceNatModel,
   editor,
   id: () => props.id,

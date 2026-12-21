@@ -12,7 +12,7 @@ import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { hostModel } from '../models'
 import { hostName, useDnsmasqHostsStore, type HostPrefill } from '../stores/hosts'
@@ -38,7 +38,7 @@ if (one('hwaddr')) prefill.hwaddr = [one('hwaddr')!]
 // Before the drawer reads the new record.
 store.prefill = prefill
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: hostModel,
   editor,
   id: () => props.id,

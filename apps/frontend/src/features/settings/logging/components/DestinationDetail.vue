@@ -8,7 +8,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { settingsPaths } from '../../paths'
 import { destinationModel } from '../models'
 import { destinationLabel, useSyslogDestinationsStore } from '../stores/destinations'
@@ -26,7 +26,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useSyslogDestinationsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: destinationModel,
   editor,
   id: () => props.id,

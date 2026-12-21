@@ -6,7 +6,7 @@ import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { serverModel, type ServerForm } from '../models'
 import { defaultPort, serverFormName, useUnboundServersStore } from '../stores/servers'
@@ -21,7 +21,7 @@ const { editor, removal } = useUnboundServersStore()
 const tls = (draft: ServerForm) => draft.type
 const plain = (draft: ServerForm) => !draft.type
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: serverModel,
   editor,
   id: () => props.id,

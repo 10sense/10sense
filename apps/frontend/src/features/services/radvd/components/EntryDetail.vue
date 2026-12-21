@@ -11,7 +11,7 @@ import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { entryModel } from '../models'
 import { useRadvdEntriesStore } from '../stores/entries'
@@ -25,7 +25,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal, entryName } = useRadvdEntriesStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: entryModel,
   editor,
   id: () => props.id,

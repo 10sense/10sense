@@ -1,6 +1,6 @@
 import type { DetailFormEditor } from '../detailForm'
 
-/** What `RecordForm` reads of a `useRecordForm`. */
+/** What `RecordForm` reads of a `useModelForm`. */
 export interface RecordFormFrame {
   /** null until the record has loaded. */
   draft: object | null

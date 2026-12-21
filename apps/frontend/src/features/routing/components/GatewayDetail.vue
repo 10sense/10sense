@@ -8,7 +8,7 @@ import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { gatewayModel } from '../models'
 import { routingPaths } from '../paths'
 import { isStored, useGatewaysStore } from '../stores/gateways'
@@ -26,7 +26,7 @@ const { editor, removal } = useGatewaysStore()
 /** Upstream hides the monitoring options while monitoring is disabled. */
 const monitored = (draft: { monitor_disable: boolean }) => !draft.monitor_disable
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: gatewayModel,
   editor,
   id: () => props.id,

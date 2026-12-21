@@ -8,7 +8,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { editPath, vpnPaths } from '../../paths'
 import { remoteModel } from '../models'
 import { useRemotesStore } from '../stores/remotes'
@@ -26,7 +26,7 @@ const store = useRemotesStore()
 store.connection = props.connection
 const { editor, removal } = store
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: remoteModel,
   editor,
   id: () => props.id,

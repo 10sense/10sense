@@ -9,7 +9,7 @@ import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
 import { shaperRuleModel } from '../models'
 import { useShaperStore } from '../stores/shaper'
@@ -23,7 +23,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useShaperStore().rules
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: shaperRuleModel,
   editor,
   id: () => props.id,

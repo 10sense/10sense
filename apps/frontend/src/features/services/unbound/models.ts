@@ -1,4 +1,12 @@
-import { bool, defineModel, list, option, options, text, type ModelForm } from '@/lib/modelSchema'
+import {
+  bool,
+  defineModel,
+  list,
+  option,
+  options,
+  text,
+  type ModelValuesOf,
+} from '@/lib/modelSchema'
 
 // Unbound's records as the model stores them (models/OPNsense/Unbound/Unbound.xml),
 // each in the order of its dialog (controllers/OPNsense/Unbound/forms).
@@ -11,7 +19,7 @@ export const aclModel = defineModel({
   action: option(),
   networks: list(),
 })
-export type AclForm = ModelForm<typeof aclModel>
+export type AclForm = ModelValuesOf<typeof aclModel>
 
 /** A host override: which fields apply follows its record type (`rr`). */
 export const hostModel = defineModel({
@@ -28,7 +36,7 @@ export const hostModel = defineModel({
   addptr: bool(),
   aliases: list(),
 })
-export type HostForm = ModelForm<typeof hostModel>
+export type HostForm = ModelValuesOf<typeof hostModel>
 
 /** An alias of a host override. */
 export const aliasModel = defineModel({
@@ -56,7 +64,7 @@ export const serverModel = defineModel({
   forward_first: bool(),
   forward_tcp_upstream: bool(),
 })
-export type ServerForm = ModelForm<typeof serverModel>
+export type ServerForm = ModelValuesOf<typeof serverModel>
 
 /** A blocklist policy. */
 export const blocklistModel = defineModel({

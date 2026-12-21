@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import DetailForm from '@/features/app/components/DetailForm.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
-import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
+import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import InfoList from '../../components/InfoList.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
@@ -18,7 +18,7 @@ const props = defineProps<{ id: string }>()
 
 const store = usePrivilegesStore()
 const { list, editor } = store
-const { draft, save } = useRecordDrawer({
+const { draft, save } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.usersPrivileges,

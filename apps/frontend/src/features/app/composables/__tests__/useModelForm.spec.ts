@@ -5,9 +5,9 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { text as message } from '@shared/i18n/message'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValues } from '@/lib/modelForm'
-import { bool, defineModel, list, option, text, type ModelForm } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, text, type ModelValuesOf } from '@/lib/modelSchema'
 import { editorSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
-import { useRecordForm } from '../useRecordForm'
+import { useModelForm } from '../useModelForm'
 
 enableAutoUnmount(afterEach)
 
@@ -19,7 +19,7 @@ const model = defineModel({
   networks: list(),
   later: text({ optional: true }),
 })
-type Form = ModelForm<typeof model>
+type Form = ModelValuesOf<typeof model>
 
 const saved: ModelValues = {
   enabled: true,
@@ -29,7 +29,7 @@ const saved: ModelValues = {
   networks: ['10.0.0.0/8'],
 }
 const check = vi.fn<FormValidator<ModelValues>['check']>()
-let form: ReturnType<typeof useRecordForm<typeof model>>
+let form: ReturnType<typeof useModelForm<typeof model>>
 /** What the firewall answers to a save. */
 let answer: unknown
 
@@ -55,7 +55,7 @@ async function open() {
 
   const Drawer = defineComponent({
     setup() {
-      form = useRecordForm({
+      form = useModelForm({
         schema: model,
         editor,
         id: () => 'a1',
@@ -79,7 +79,7 @@ async function open() {
 
 beforeEach(open)
 
-describe('useRecordForm', () => {
+describe('useModelForm', () => {
   it('binds a field: its id, texts, value and updates', () => {
     const name = form.text('name')
     expect(name).toMatchObject({

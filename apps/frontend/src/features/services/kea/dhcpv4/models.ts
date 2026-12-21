@@ -1,4 +1,12 @@
-import { bool, defineModel, list, option, options, text, type ModelForm } from '@/lib/modelSchema'
+import {
+  bool,
+  defineModel,
+  list,
+  option,
+  options,
+  text,
+  type ModelValuesOf,
+} from '@/lib/modelSchema'
 
 // Kea DHCPv4's records as the model stores them (models/OPNsense/Kea/KeaDhcpv4.xml).
 // `optional` fields came after 26.7.7: a subnet's interface and match
@@ -51,7 +59,7 @@ export const subnetModel = defineModel({
   ddns_update_on_renew: bool(),
   ddns_conflict_resolution_mode: option(),
 })
-export type SubnetForm = ModelForm<typeof subnetModel>
+export type SubnetForm = ModelValuesOf<typeof subnetModel>
 
 /** A reservation. */
 export const reservationModel = defineModel({
@@ -76,7 +84,7 @@ export const reservationModel = defineModel({
   server_hostname: text({ optional: true }),
   boot_file_name: text({ optional: true }),
 })
-export type ReservationForm = ModelForm<typeof reservationModel>
+export type ReservationForm = ModelValuesOf<typeof reservationModel>
 
 /** A custom DHCP option, and the option a client must send for it. */
 export const optionModel = defineModel({

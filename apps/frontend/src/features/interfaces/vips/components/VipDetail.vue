@@ -9,7 +9,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { vipModel } from '../models'
 import { useVipStore } from '../stores/vip'
@@ -24,7 +24,7 @@ const { editor, removal, unusedVhid } = useVipStore()
 const carp = (vip: { mode: string }) => vip.mode === 'carp'
 const shared = (vip: { mode: string }) => vip.mode === 'carp' || vip.mode === 'ipalias'
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: vipModel,
   editor,
   id: () => props.id,

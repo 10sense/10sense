@@ -7,7 +7,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { vpnPaths } from '../../paths'
 import { manualSpdModel } from '../models'
 import { useManualSpdsStore } from '../stores/manualSpds'
@@ -18,7 +18,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useManualSpdsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: manualSpdModel,
   editor,
   id: () => props.id,

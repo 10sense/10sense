@@ -5,7 +5,7 @@ import DetailForm from '@/features/app/components/DetailForm.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
+import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import { useMessage } from '@/lib/useMessage'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const { render } = useMessage()
 const text = useFieldText('settings.backup.snapshots')
 const { editor, list, removal, activation } = useSnapshotsStore()
-const { draft, save, closeAfter } = useRecordDrawer({
+const { draft, save, closeAfter } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.backupSnapshots,

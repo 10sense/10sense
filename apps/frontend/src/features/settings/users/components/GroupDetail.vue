@@ -8,7 +8,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { groupModel } from '../models'
@@ -24,7 +24,7 @@ const { t } = useTranslation()
 const text = useFieldText('settings.users.groups')
 const { editor, removal } = useGroupsStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: groupModel,
   editor,
   id: () => props.id,

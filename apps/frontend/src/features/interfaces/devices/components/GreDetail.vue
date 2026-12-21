@@ -6,7 +6,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { greModel } from '../models'
 import { useGreStore } from '../stores/gre'
@@ -19,7 +19,7 @@ const { t } = useTranslation()
 const { list, editor, removal, addresses } = useGreStore()
 onMounted(() => void addresses.load())
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: greModel,
   editor,
   id: () => props.id,

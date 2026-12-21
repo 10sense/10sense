@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { ModelForm } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/modelSchema'
 import type { jobModel } from '../models'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -8,7 +8,7 @@ import SettingsCard from '@/features/app/components/SettingsCard.vue'
 
 /** The cards of a job that another module created: its values as text. */
 defineProps<{
-  job: ModelForm<typeof jobModel>
+  job: ModelValuesOf<typeof jobModel>
   /** The command as the user knows it. */
   command: string
 }>()

@@ -10,7 +10,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { hostModel, type HostForm } from '../models'
 import { fqdn, useUnboundOverridesStore } from '../stores/overrides'
@@ -29,7 +29,7 @@ const types = {
 }
 const forTypes = (shown: readonly string[]) => (draft: HostForm) => shown.includes(draft.rr)
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: hostModel,
   editor,
   id: () => props.id,

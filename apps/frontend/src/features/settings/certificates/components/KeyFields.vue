@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import type { SelectBinding } from '@/features/app/composables/useRecordForm'
+import type { SelectBinding } from '@/features/app/composables/useModelForm'
 
 /**
  * The fields that say what key the firewall makes: put them in a

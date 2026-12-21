@@ -1,8 +1,8 @@
-import type { RecordFormOptions } from '@/features/app/composables/useRecordForm'
-import type { ModelForm } from '@/lib/modelSchema'
+import type { ModelFormOptions } from '@/features/app/composables/useModelForm'
+import type { ModelValuesOf } from '@/lib/modelSchema'
 import type { assignmentModel } from './models'
 
-export type Assignment = ModelForm<typeof assignmentModel>
+export type Assignment = ModelValuesOf<typeof assignmentModel>
 
 const forType4 =
   (...types: string[]) =>
@@ -64,4 +64,4 @@ export const assignmentApplies = {
   track6_ifid: track6,
   track6_assoc_pd: track6,
   dhcpd6track6allowoverride: track6,
-} satisfies NonNullable<RecordFormOptions<typeof assignmentModel>['applies']>
+} satisfies NonNullable<ModelFormOptions<typeof assignmentModel>['applies']>

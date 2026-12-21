@@ -3,7 +3,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { RecordForm } from '@/features/app/composables/useRecordForm'
+import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newCertificateModel } from '../models'
 import { useCertificatesStore } from '../stores/certificates'
 import AltNameFields from './AltNameFields.vue'
@@ -18,7 +18,7 @@ import { useIssuerPrefill } from './useIssuerPrefill'
  * firewall, or is downloaded once and not kept. Goes below the card with the
  * method and the description.
  */
-const props = defineProps<{ form: RecordForm<typeof newCertificateModel> }>()
+const props = defineProps<{ form: ModelFormHandle<typeof newCertificateModel> }>()
 
 const text = useFieldText('settings.certificates.certificates')
 const { issuerSubject } = useCertificatesStore()

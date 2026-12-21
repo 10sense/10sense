@@ -18,7 +18,7 @@ import {
   CertificateSearchSchema,
 } from '@shared/zod/settings/certificates/certificates.dto'
 import { useCertificatesStore } from '../certificates'
-import type { ModelForm } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/modelSchema'
 import { certificateModel } from '../../models'
 import { reissueOffered, type CertificateNewForm } from '../certificateWire'
 
@@ -64,7 +64,8 @@ function record(
 let store: ReturnType<typeof useCertificatesStore>
 
 /** What reissuing the open certificate would do. */
-const offer = () => reissueOffered(store.editor.detail!.form as ModelForm<typeof certificateModel>)
+const offer = () =>
+  reissueOffered(store.editor.detail!.form as ModelValuesOf<typeof certificateModel>)
 let answers: Record<string, unknown>
 
 beforeEach(() => {

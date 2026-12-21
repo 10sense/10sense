@@ -9,7 +9,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { peerModel } from '../models'
 import { usePeerGeneratorStore } from '../stores/peerGenerator'
@@ -31,7 +31,7 @@ const peers = usePeersStore()
 const { editor, removal, psk } = peers
 const generator = usePeerGeneratorStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: peerModel,
   editor,
   id: () => props.id,

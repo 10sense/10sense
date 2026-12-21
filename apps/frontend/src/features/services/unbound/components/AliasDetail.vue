@@ -10,7 +10,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { aliasModel } from '../models'
 import { useUnboundAliasesStore } from '../stores/aliases'
@@ -28,7 +28,7 @@ const { editor, removal } = store
 const host = useRoute().query.host
 store.newFor = typeof host === 'string' ? host : null
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: aliasModel,
   editor,
   id: () => props.id,

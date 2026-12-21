@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import type { TextBinding } from '@/features/app/composables/useRecordForm'
+import type { TextBinding } from '@/features/app/composables/useModelForm'
 
 /**
  * The VHID group of a virtual IP. A CARP address offers the first VHID no

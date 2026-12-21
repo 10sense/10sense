@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import type { SelectBinding, TextBinding } from '@/features/app/composables/useRecordForm'
+import type { SelectBinding, TextBinding } from '@/features/app/composables/useModelForm'
 
 /**
  * The fields that say who signs and for how long: put them in a `FormCard`,

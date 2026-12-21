@@ -9,7 +9,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { policyModel } from '../models'
 import { useIdsPoliciesStore } from '../stores/policies'
@@ -22,7 +22,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal } = useIdsPoliciesStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: policyModel,
   editor,
   id: () => props.id,

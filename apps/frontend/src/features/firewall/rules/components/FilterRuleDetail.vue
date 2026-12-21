@@ -12,7 +12,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { rulesPath } from '../../paths'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
@@ -46,7 +46,7 @@ const view = computed(() =>
 )
 const closeTo = computed(() => props.closeTo ?? rulesPath(view.value))
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: filterModel,
   editor,
   id: () => props.id,

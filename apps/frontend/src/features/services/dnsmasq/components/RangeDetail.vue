@@ -8,7 +8,7 @@ import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
 import { useDhcpInterfaceOptions } from '../composables/useDhcpInterfaces'
 import { rangeModel, type RangeForm } from '../models'
@@ -30,7 +30,7 @@ const v6 = (draft: RangeForm) => draft.start_addr.includes(':')
 const v4 = (draft: RangeForm) => !v6(draft)
 const advertises = (draft: RangeForm) => v6(draft) && draft.ra_mode.length > 0
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: rangeModel,
   editor,
   id: () => props.id,

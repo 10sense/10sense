@@ -9,7 +9,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import { modemModel, portParameters, withChosen } from '../models'
@@ -29,7 +29,7 @@ const { t } = useTranslation()
 const text = useFieldText('interfaces.ppp')
 const { editor } = useModemStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: modemModel,
   editor,
   id: () => props.id,

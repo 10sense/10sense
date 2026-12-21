@@ -7,7 +7,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../../paths'
 import { pdPoolModel, type PdPoolForm } from '../models'
 import { pdPoolName, useKeaPdPoolsStore } from '../stores/pdPools'
@@ -30,7 +30,7 @@ onMounted(() => {
 const staticPrefix = (draft: PdPoolForm) =>
   !subnets.list.rows.some((subnet) => subnet.id === draft.subnet && subnet.dynamicPrefix)
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: pdPoolModel,
   editor,
   id: () => props.id,

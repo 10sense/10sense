@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
+import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -22,7 +22,7 @@ import {
   type RevocationReason,
 } from '../stores/revocation'
 
-// TODO(live-validation): stays on `DetailForm` and `useRecordDrawer`, as `useRecordForm` needs a
+// TODO(live-validation): stays on `DetailForm` and `useEditorDraft`, as `useModelForm` needs a
 // model editor and a revocation list is not a model record (its form holds a reason per
 // certificate). Move it to `RecordForm` with the live check of the non-MVC pages: see
 // `stores/revocation.ts`.
@@ -40,7 +40,7 @@ const textBase = 'settings.certificates.revocation'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
-const { draft, save, closeAfter } = useRecordDrawer({
+const { draft, save, closeAfter } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.certificatesRevocation,

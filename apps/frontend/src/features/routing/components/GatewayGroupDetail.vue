@@ -8,7 +8,7 @@ import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordDrawer } from '@/features/app/composables/useRecordDrawer'
+import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import { useMessage } from '@/lib/useMessage'
 import { memberStatus } from '../memberStatus'
 import { routingPaths } from '../paths'
@@ -29,7 +29,7 @@ const { render } = useMessage()
 const { editor, removal } = useGatewayGroupsStore()
 const gatewaysStore = useGatewaysStore()
 
-const record = useRecordDrawer({
+const record = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: routingPaths.gatewayGroups,

@@ -10,7 +10,7 @@ import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { ldapPorts, ldapTemplates, appliesTo, ldapTypes, serverModel } from '../models'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
@@ -28,7 +28,7 @@ const text = useFieldText('settings.authentication.servers')
 const store = useAuthServersStore()
 const { editor, removal } = store
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: serverModel,
   editor,
   id: () => props.id,

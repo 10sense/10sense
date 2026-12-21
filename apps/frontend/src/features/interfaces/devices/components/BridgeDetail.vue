@@ -11,7 +11,7 @@ import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
 import { bridgeModel } from '../models'
 import { useBridgeStore } from '../stores/bridge'
@@ -22,7 +22,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { list, editor, removal } = useBridgeStore()
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: bridgeModel,
   editor,
   id: () => props.id,

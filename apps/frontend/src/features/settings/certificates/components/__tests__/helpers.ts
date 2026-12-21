@@ -4,7 +4,7 @@ import { vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { useRecordForm, type RecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm, type ModelFormHandle } from '@/features/app/composables/useModelForm'
 import { getJson, postJson } from '@/lib/api'
 import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
 import { newAuthorityModel } from '../../models'
@@ -71,12 +71,12 @@ export async function mountOnForm(component: Component, issuer: unknown = {}) {
     )
   vi.mocked(postJson).mockReset().mockResolvedValue({ result: 'ok' })
   const router = createRouter({ history: createMemoryHistory(), routes: [] })
-  let form!: RecordForm<typeof newAuthorityModel>
+  let form!: ModelFormHandle<typeof newAuthorityModel>
   const wrapper = mount(
     defineComponent({
       setup() {
         const { creator } = useAuthoritiesStore()
-        form = useRecordForm({
+        form = useModelForm({
           schema: newAuthorityModel,
           editor: creator,
           id: () => undefined,

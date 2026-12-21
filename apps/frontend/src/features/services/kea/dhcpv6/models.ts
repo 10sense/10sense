@@ -1,4 +1,12 @@
-import { bool, defineModel, list, option, options, text, type ModelForm } from '@/lib/modelSchema'
+import {
+  bool,
+  defineModel,
+  list,
+  option,
+  options,
+  text,
+  type ModelValuesOf,
+} from '@/lib/modelSchema'
 
 // Kea DHCPv6's records as the model stores them (models/OPNsense/Kea/KeaDhcpv6.xml),
 // each in the order of its dialog (controllers/OPNsense/Kea/forms/dialog*6.xml)
@@ -33,7 +41,7 @@ export const subnetModel = defineModel({
   ddns_update_on_renew: bool(),
   ddns_conflict_resolution_mode: option(),
 })
-export type SubnetForm = ModelForm<typeof subnetModel>
+export type SubnetForm = ModelValuesOf<typeof subnetModel>
 
 /** A prefix delegation pool; in a subnet of a dynamic prefix it has no prefix of its own. */
 export const pdPoolModel = defineModel({
@@ -43,7 +51,7 @@ export const pdPoolModel = defineModel({
   prefix_len: text(),
   delegated_len: text(),
 })
-export type PdPoolForm = ModelForm<typeof pdPoolModel>
+export type PdPoolForm = ModelValuesOf<typeof pdPoolModel>
 
 /** A reservation. */
 export const reservationModel = defineModel({

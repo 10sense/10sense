@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text, type ModelForm } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
 
 // Monit's records as the model stores them (models/OPNsense/Monit/Monit.xml),
 // each in the order of its dialog (controllers/OPNsense/Monit/forms/*.xml)
@@ -24,7 +24,7 @@ export const serviceModel = defineModel({
   polltime: text(),
   invertpolltime: bool(),
 })
-export type ServiceForm = ModelForm<typeof serviceModel>
+export type ServiceForm = ModelValuesOf<typeof serviceModel>
 
 /**
  * A test of a service. Its `type` is left out: upstream hides it until its
@@ -36,7 +36,7 @@ export const testModel = defineModel({
   action: option(),
   path: text(),
 })
-export type TestForm = ModelForm<typeof testModel>
+export type TestForm = ModelValuesOf<typeof testModel>
 
 /** Who is told of which events, and how. */
 export const alertModel = defineModel({

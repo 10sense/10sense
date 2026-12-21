@@ -10,7 +10,7 @@ import AdvancedSwitch from '@/features/app/components/record/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import RecordForm from '@/features/app/components/record/RecordForm.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { useModelForm } from '@/features/app/composables/useModelForm'
 import { editPath, vpnPaths } from '../../paths'
 import { connectionModel } from '../models'
 import { useConnectionsStore } from '../stores/connections'
@@ -27,7 +27,7 @@ const { t } = useTranslation()
 const store = useConnectionsStore()
 const { editor, removal } = store
 
-const form = useRecordForm({
+const form = useModelForm({
   schema: connectionModel,
   editor,
   id: () => props.id,
