@@ -1,5 +1,6 @@
 import { useTranslation } from 'i18next-vue'
 import type { Option } from '@shared/zod/common.dto'
+import { useInterfacesStore } from '@/store/interfacesStore'
 import { usePacketCaptureStore, type CaptureJob } from './stores/packetCapture'
 
 /**
@@ -11,6 +12,7 @@ import { usePacketCaptureStore, type CaptureJob } from './stores/packetCapture'
 export function useCaptureText() {
   const { t } = useTranslation()
   const store = usePacketCaptureStore()
+  const assigned = useInterfacesStore()
 
   const label = (key: string, value: string) =>
     (store.choices.data?.[key] ?? []).find((o: Option) => o.value === value)?.label ?? value
@@ -19,6 +21,13 @@ export function useCaptureText() {
 
   const interfaces = (job: CaptureJob) =>
     job.interfaces.map((device) => label('settings.interface', device))
+
+  /**
+   * The names of the interfaces of the job's devices (`LAN`), which have their
+   * colours on every page; a device of no interface (`lo0`) by its own name.
+   */
+  const interfaceNames = (job: CaptureJob) =>
+    job.interfaces.map((device) => assigned.byDevice.get(device)?.name ?? device)
 
   function filter(job: CaptureJob): string {
     const parts: string[] = []
@@ -36,5 +45,5 @@ export function useCaptureText() {
   /** The job's name: its description, else its interfaces. */
   const name = (job: CaptureJob) => job.description || interfaces(job).join(', ')
 
-  return { interfaces, filter, name }
+  return { interfaces, interfaceNames, filter, name }
 }

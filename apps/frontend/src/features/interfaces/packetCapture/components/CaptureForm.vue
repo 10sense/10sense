@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
-import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
+import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
@@ -46,7 +46,7 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
     :saving-label="t('interfaces.packet_capture.starting')"
   >
     <FormCard>
-      <MultiSelectField v-bind="form.multi('settings.interface')" />
+      <InterfacesField v-bind="form.interfaces('settings.interface')" />
       <v-btn
         v-if="devices.length > 0"
         variant="text"

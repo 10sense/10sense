@@ -3292,11 +3292,11 @@
         "actions": "Actions",
         "count": "Count",
         "filter": "Filter",
-        "interfaces": "Interfaces",
-        "job": "Job"
+        "interfaces": "Interfaces"
       },
       "document_title": "Packet capture",
       "download": "Download",
+      "download_hint": "A ZIP archive of the job's settings and one .pcap file per interface, for Wireshark or tcpdump.",
       "download_named": "Download the capture of {name}",
       "empty": "There are no capture jobs.",
       "errors": {
@@ -3311,7 +3311,7 @@
       },
       "fields": {
         "settings_count": {
-          "help": "The number of packets to capture; 0 for no limit.",
+          "help": "The number of packets to capture on each interface; 0 for no limit.",
           "label": "Count"
         },
         "settings_description": {
@@ -3319,11 +3319,11 @@
           "label": "Description"
         },
         "settings_fam": {
-          "help": "The type of traffic to capture.",
+          "help": "Capture only IPv4, only IPv6 or only ARP traffic, or any.",
           "label": "Address family"
         },
         "settings_host": {
-          "help": "A source or destination IP address, MAC address or subnet (CIDR); packets with it in either field are captured. Precede it with \"not\" to exclude it, and combine several with \"and\" and \"or\", e.g. not 10.0.0.0/24 and not 11.0.0.1 or 00:0a:01:02:03:04. Leave it empty to capture all hosts.",
+          "help": "An IP address, MAC address or subnet in CIDR notation, as source or destination. Precede it with \"not\" to exclude it, and combine several with \"and\" and \"or\", e.g. not 10.0.0.0/24 and not 11.0.0.1 or 00:0a:01:02:03:04. Leave it empty to capture all hosts.",
           "label": "Host address"
         },
         "settings_interface": {
@@ -3331,24 +3331,24 @@
           "label": "Interfaces"
         },
         "settings_port": {
-          "help": "A source or destination port; packets with it in either field are captured.",
+          "help": "A source or destination port; packets with it in either field are captured. Leave it empty to capture all ports.",
           "label": "Port"
         },
         "settings_port_not": {
           "help": "Capture the packets without this port instead.",
-          "label": "Invert port"
+          "label": "Exclude this port"
         },
         "settings_promiscuous": {
-          "help": "Capture all the traffic on the interface, not only the traffic to and from the firewall.",
+          "help": "Leave this off to capture all the traffic on the interface. When it is on, only the traffic to and from the firewall is captured (upstream passes tcpdump's -p, which turns promiscuous mode off).",
           "label": "Promiscuous"
         },
         "settings_protocol": {
-          "help": "The protocol to capture; any to capture all protocols.",
+          "help": "The protocol to capture, or any for all of them.",
           "label": "Protocol"
         },
         "settings_protocol_not": {
-          "help": "Capture the packets of all other protocols instead.",
-          "label": "Invert protocol"
+          "help": "Capture all the other protocols instead.",
+          "label": "Exclude this protocol"
         },
         "settings_snaplen": {
           "help": "How many bytes of each packet to capture. Leave it empty to capture whole packets.",
@@ -3363,11 +3363,11 @@
       "gone": "This capture job no longer exists.",
       "notify": {
         "removed": "Removed {name}.",
-        "started": "Started capture {name}."
+        "started": "Started the capture {name}."
       },
       "packets": {
         "count": "{count, plural, one {# packet} other {# packets}}",
-        "detail": "Detail",
+        "detail": "Level of detail",
         "details": {
           "high": "High",
           "medium": "Medium",
@@ -3375,17 +3375,19 @@
         },
         "interface": "{name} ({device})",
         "none": "The capture has no packets.",
-        "none_yet": "No packets captured yet. Refresh to see new ones.",
-        "refresh": "Refresh packets",
+        "none_yet": "No packets yet. They show here as they are captured.",
         "route": "{src} → {dst}",
-        "title": "Packets"
+        "title": "Packets",
+        "truncated": "Only the first 500 packets show here. Download the capture for all of them."
       },
       "remove": {
         "label": "Remove job",
-        "message": "Its captured packets are deleted.",
+        "message": "This deletes its captured packets.",
         "title": "Remove this capture job?"
       },
+      "remove_named": "Remove the capture of {name}",
       "restart": "Start again",
+      "restart_hint": "Captures again, replacing the packets captured so far.",
       "sections": {
         "filter": "Filter",
         "limits": "Limits"

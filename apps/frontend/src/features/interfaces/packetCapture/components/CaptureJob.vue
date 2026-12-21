@@ -2,7 +2,8 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { mdiDownload, mdiPlay, mdiRefresh, mdiStop } from '@mdi/js'
+import { useIntervalFn } from '@vueuse/core'
+import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
@@ -15,6 +16,8 @@ import { interfacesPaths } from '../../paths'
 import { captureDetails, type CaptureDetail } from '../models'
 import { usePacketCaptureStore } from '../stores/packetCapture'
 import { useCaptureText } from '../useCaptureText'
+import CapturedPackets from './CapturedPackets.vue'
+import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 
 /**
  * A capture job, read-only: its settings, starting and stopping it, its files
@@ -48,6 +51,10 @@ watch(
   }
 )
 watch([() => props.id, detail], load, { immediate: true })
+// New packets of a running capture show as they come; a stopped one's do not change.
+useIntervalFn(() => {
+  if (job.value?.running && !packets.loading) void load()
+}, 1000)
 // A capture that ends has all its packets: show them.
 watch(
   () => job.value?.running,
@@ -55,9 +62,6 @@ watch(
     if (before && running === false) void load()
   }
 )
-
-/** tcpdump's time, `2026-12-21T14:00:00.123456`, without the `T`. */
-const time = (timestamp: string) => timestamp.replace('T', ' ')
 
 async function remove() {
   if (await removal.run(props.id, name.value)) await router.push(interfacesPaths.packetCapture)
@@ -96,10 +100,7 @@ async function remove() {
               {{ label }}
             </div>
           </FactItem>
-          <FactItem
-            :label="t('interfaces.packet_capture.columns.filter')"
-            wide
-          >
+          <FactItem :label="t('interfaces.packet_capture.columns.filter')">
             {{ text.filter(job) }}
           </FactItem>
           <FactItem :label="t('interfaces.packet_capture.fields.settings_promiscuous.label')">
@@ -116,28 +117,47 @@ async function remove() {
           </FactItem>
         </FactList>
         <div class="d-flex flex-wrap ga-2 mt-3">
-          <v-btn
-            variant="outlined"
-            size="small"
-            :prepend-icon="job.running ? mdiStop : mdiPlay"
-            :loading="control.busy"
-            @click="control.run(job.running ? 'stop' : 'start', job.id)"
+          <!-- Starting again overwrites the job's files: the tooltip says so. -->
+          <v-tooltip
+            :text="t('interfaces.packet_capture.restart_hint')"
+            :disabled="job.running"
+            location="bottom"
           >
-            {{
-              job.running
-                ? t('interfaces.packet_capture.stop')
-                : t('interfaces.packet_capture.restart')
-            }}
-          </v-btn>
-          <v-btn
-            variant="outlined"
-            size="small"
-            :prepend-icon="mdiDownload"
-            :loading="download.busy"
-            @click="download.run(job.id)"
+            <template #activator="{ props: activator }">
+              <v-btn
+                v-bind="activator"
+                variant="tonal"
+                size="small"
+                :color="job.running ? 'error' : 'success'"
+                :prepend-icon="job.running ? mdiStop : mdiPlay"
+                :loading="control.busy"
+                @click="control.run(job.running ? 'stop' : 'start', job.id)"
+              >
+                {{
+                  job.running
+                    ? t('interfaces.packet_capture.stop')
+                    : t('interfaces.packet_capture.restart')
+                }}
+              </v-btn>
+            </template>
+          </v-tooltip>
+          <v-tooltip
+            :text="t('interfaces.packet_capture.download_hint')"
+            location="bottom"
           >
-            {{ t('interfaces.packet_capture.download') }}
-          </v-btn>
+            <template #activator="{ props: activator }">
+              <v-btn
+                v-bind="activator"
+                variant="tonal"
+                size="small"
+                :prepend-icon="mdiDownload"
+                :loading="download.busy"
+                @click="download.run(job.id)"
+              >
+                {{ t('interfaces.packet_capture.download') }}
+              </v-btn>
+            </template>
+          </v-tooltip>
         </div>
         <ActionError
           :action="control"
@@ -177,15 +197,6 @@ async function remove() {
               size="x-small"
             />
           </v-btn-toggle>
-          <v-btn
-            :icon="mdiRefresh"
-            variant="text"
-            size="small"
-            :loading="packets.loading"
-            :aria-label="t('interfaces.packet_capture.packets.refresh')"
-            :title="t('interfaces.packet_capture.packets.refresh')"
-            @click="load"
-          />
         </div>
 
         <StateNotice
@@ -195,50 +206,17 @@ async function remove() {
           @retry="load"
         />
         <StateNotice v-else-if="!packets.data" />
-        <StateNotice
-          v-else-if="total === 0"
-          state="empty"
-          :message="
+        <EmptyListCard v-else-if="total === 0">
+          {{
             job.running
               ? t('interfaces.packet_capture.packets.none_yet')
               : t('interfaces.packet_capture.packets.none')
-          "
+          }}
+        </EmptyListCard>
+        <CapturedPackets
+          v-else
+          :groups="packets.data"
         />
-        <template v-else>
-          <section
-            v-for="group in packets.data"
-            :key="group.device"
-            class="mb-3"
-          >
-            <h3 class="text-title-small mb-1">
-              {{
-                group.name
-                  ? t('interfaces.packet_capture.packets.interface', {
-                      name: group.name,
-                      device: group.device,
-                    })
-                  : group.device
-              }}
-              <span class="text-medium-emphasis font-weight-regular">
-                ·
-                {{ t('interfaces.packet_capture.packets.count', { count: group.packets.length }) }}
-              </span>
-            </h3>
-            <div
-              v-for="(packet, index) in group.packets"
-              :key="index"
-              class="border-b py-2"
-            >
-              <div class="d-flex flex-wrap ga-2 text-body-small text-medium-emphasis">
-                <span>{{ time(packet.timestamp) }}</span>
-                <span v-if="packet.src || packet.dst">{{
-                  t('interfaces.packet_capture.packets.route', { src: packet.src, dst: packet.dst })
-                }}</span>
-              </div>
-              <pre class="text-body-small text-pre-wrap text-break mb-0">{{ packet.raw }}</pre>
-            </div>
-          </section>
-        </template>
       </section>
 
       <RecordRemoval

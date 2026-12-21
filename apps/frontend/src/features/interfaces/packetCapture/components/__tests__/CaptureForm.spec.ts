@@ -60,14 +60,15 @@ describe('CaptureForm', () => {
 
   it('selects all the interfaces, and none again', async () => {
     await openDrawer()
+    // The chosen interfaces show as badges, by their labels.
+    const field = () => document.body.querySelector('.detail-drawer .v-autocomplete')?.textContent
+    expect(field()).not.toContain('vtnet0 [LAN]')
     button('Select all')!.click()
     await flushPromises()
-    const boxes = () => [
-      ...document.body.querySelectorAll<HTMLInputElement>('#capture-settings\\.interface input'),
-    ]
-    expect(boxes().map((box) => box.checked)).toEqual([true, true])
+    expect(field()).toContain('vtnet0 [LAN]')
+    expect(field()).toContain('vtnet1 [WAN]')
     button('Clear selection')!.click()
     await flushPromises()
-    expect(boxes().map((box) => box.checked)).toEqual([false, false])
+    expect(field()).not.toContain('vtnet0 [LAN]')
   })
 })

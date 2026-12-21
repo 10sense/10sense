@@ -96,6 +96,32 @@ describe('CaptureJob', () => {
     expect(text()).toContain('UDP (high)')
   })
 
+  it('reads the packets of a running job every second, and not of a stopped one', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    try {
+      const views = () =>
+        vi.mocked(getJson).mock.calls.filter(([path]) => path.includes('/view/')).length
+      await openDrawer('job1')
+      vi.advanceTimersByTime(3000)
+      await flushPromises()
+      expect(views()).toBe(1)
+
+      vi.mocked(getJson).mockImplementation(async (path, params) =>
+        path === '/diagnostics/packet_capture/search_jobs'
+          ? { rows: [{ ...job, status: 'running' }] }
+          : view(String(params?.detail))
+      )
+      await usePacketCaptureStore().list.load()
+      vi.advanceTimersByTime(1000)
+      await flushPromises()
+      vi.advanceTimersByTime(1000)
+      await flushPromises()
+      expect(views()).toBe(3)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('starts a stopped job again', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
     await openDrawer('job1')

@@ -121,6 +121,18 @@ describe('Packet capture store', () => {
     expect(api.getJson).toHaveBeenCalledWith('/diagnostics/packet_capture/search_jobs')
   })
 
+  it('captures any address family unless chosen otherwise', async () => {
+    // The model has no default family: none is selected.
+    const settings = {
+      ...form.packetcapture.settings,
+      fam: { any: { value: 'Any', selected: 0 }, ip: { value: 'IPv4 only', selected: 0 } },
+    }
+    api.getJson.mockResolvedValue({ packetcapture: { settings } })
+    const { editor } = usePacketCaptureStore()
+    await editor.open()
+    expect(editor.detail?.form['settings.fam']).toBe('any')
+  })
+
   it('shows the validations of the firewall at their fields, and starts nothing', async () => {
     api.getJson.mockResolvedValue(form)
     api.postJson.mockResolvedValue({
@@ -277,6 +289,26 @@ describe('Packet capture store', () => {
         ],
       },
     ])
+  })
+
+  it('never lists the jobs while it reads packets, which the firewall would take for a capture', async () => {
+    let finishView!: (value: unknown) => void
+    api.getJson.mockImplementation((path: string) =>
+      path.includes('/view/')
+        ? new Promise((resolve) => (finishView = resolve))
+        : Promise.resolve({ rows: [] })
+    )
+    const { list, packets } = usePacketCaptureStore()
+    const viewing = packets.load('job1', 'normal')
+    const listing = list.load()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(api.getJson.mock.calls.map(([path]) => path)).toEqual([
+      '/diagnostics/packet_capture/view/{jobid}/{detail}',
+    ])
+    finishView({ status: 'ok', interfaces: [] })
+    await Promise.all([viewing, listing])
+    expect(api.getJson).toHaveBeenLastCalledWith('/diagnostics/packet_capture/search_jobs')
   })
 
   it('fails to read the packets of a job the firewall does not know', async () => {

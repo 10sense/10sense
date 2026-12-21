@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useIntervalFn } from '@vueuse/core'
-import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
+import { useTranslation } from 'i18next-vue'
+import { mdiClose, mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
+import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
+import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
+import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { msg } from '@shared/i18n/message'
 import type { RowStatus } from '@/features/app/components/table/status'
@@ -21,17 +24,39 @@ import { useCaptureText } from '../useCaptureText'
  * download from a row is a toast: the job's drawer shows its own.
  */
 const store = usePacketCaptureStore()
-const { list, control, download } = store
+const { list, control, download, removal } = store
 const text = useCaptureText()
+const { t } = useTranslation()
+useNetworkInterfaceColors(() => list.rows.flatMap(text.interfaceNames))
 
 onMounted(() => {
   void list.load()
   if (!store.choices.data && !store.choices.loading) void store.choices.load()
 })
-// Running jobs end on their own once they have their count of packets.
+// Jobs start, end (at their count) and come and go without this page: it keeps
+// up with them. A poll does not dim the table, as a reload would each second.
 useIntervalFn(() => {
-  if (!list.loading && list.rows.some((job) => job.running)) void list.load()
-}, 2000)
+  if (!list.loading) void list.load()
+}, 1000)
+
+/** The row's icon buttons, by what they do to which job: their tooltip and accessible name. */
+const controlLabel = (job: CaptureJob) =>
+  t(
+    job.running ? 'interfaces.packet_capture.stop_named' : 'interfaces.packet_capture.start_named',
+    { name: text.name(job) }
+  )
+const downloadLabel = (job: CaptureJob) =>
+  t('interfaces.packet_capture.download_named', { name: text.name(job) })
+const removeLabel = (job: CaptureJob) =>
+  t('interfaces.packet_capture.remove_named', { name: text.name(job) })
+
+/** The job being removed, for the spinner on its button. */
+const removing = ref<string>()
+async function remove(job: CaptureJob) {
+  removing.value = job.id
+  await removal.run(job.id, text.name(job))
+  removing.value = undefined
+}
 
 const status = (job: CaptureJob): RowStatus =>
   job.running
@@ -46,22 +71,15 @@ const status = (job: CaptureJob): RowStatus =>
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.packet_capture.empty') }}</template>
-      <template #toolbar>
-        <TableToolbar
-          refreshable
-          :loading="list.loading"
-          @refresh="list.load()"
-        />
-      </template>
       <ListTable
         :caption="$t('interfaces.packet_capture.caption')"
         :rows="list.rows"
         :row-key="(row) => row.id"
         :to="(row) => editPath(interfacesPaths.packetCapture, row.id)"
-        :loading="list.loading"
+        :loading="list.loading && list.empty === null"
       >
         <template #header>
-          <th scope="col">{{ $t('interfaces.packet_capture.columns.job') }}</th>
+          <th scope="col" />
           <th scope="col">{{ $t('interfaces.packet_capture.columns.interfaces') }}</th>
           <th scope="col">{{ $t('interfaces.packet_capture.columns.filter') }}</th>
           <th scope="col">{{ $t('interfaces.packet_capture.columns.count') }}</th>
@@ -74,47 +92,88 @@ const status = (job: CaptureJob): RowStatus =>
             <StatusDot :status="status(row)" />
             <RowLink :to="to">{{ text.name(row) }}</RowLink>
           </th>
-          <td>{{ text.interfaces(row).join(', ') }}</td>
+          <td>
+            <span class="d-inline-flex flex-wrap ga-1">
+              <InterfaceBadge
+                v-for="name in text.interfaceNames(row)"
+                :key="name"
+                :name="name"
+              />
+            </span>
+          </td>
           <td class="text-break">{{ text.filter(row) }}</td>
           <td>{{ row.count === '0' ? $t('interfaces.packet_capture.unlimited') : row.count }}</td>
           <td class="text-end text-no-wrap">
-            <v-btn
-              variant="outlined"
-              size="small"
-              class="me-2"
-              :title="
-                row.running
-                  ? $t('interfaces.packet_capture.stop_named', { name: text.name(row) })
-                  : $t('interfaces.packet_capture.start_named', { name: text.name(row) })
-              "
-              :aria-label="
-                row.running
-                  ? $t('interfaces.packet_capture.stop_named', { name: text.name(row) })
-                  : $t('interfaces.packet_capture.start_named', { name: text.name(row) })
-              "
-              :loading="control.running === row.id"
-              :disabled="control.busy"
-              @click="control.run(row.running ? 'stop' : 'start', row.id)"
+            <v-tooltip
+              :text="controlLabel(row)"
+              location="bottom"
             >
-              <v-icon
-                :icon="row.running ? mdiStop : mdiPlay"
-                aria-hidden="true"
-              />
-            </v-btn>
-            <v-btn
-              variant="outlined"
-              size="small"
-              :title="$t('interfaces.packet_capture.download_named', { name: text.name(row) })"
-              :aria-label="$t('interfaces.packet_capture.download_named', { name: text.name(row) })"
-              :loading="download.running === row.id"
-              :disabled="download.busy"
-              @click="download.run(row.id)"
+              <template #activator="{ props: activator }">
+                <v-btn
+                  v-bind="activator"
+                  variant="tonal"
+                  size="small"
+                  :color="row.running ? 'error' : 'success'"
+                  class="me-2"
+                  :aria-label="controlLabel(row)"
+                  :loading="control.running === row.id"
+                  :disabled="control.busy"
+                  @click="control.run(row.running ? 'stop' : 'start', row.id)"
+                >
+                  <v-icon
+                    :icon="row.running ? mdiStop : mdiPlay"
+                    aria-hidden="true"
+                  />
+                </v-btn>
+              </template>
+            </v-tooltip>
+            <v-tooltip
+              :text="downloadLabel(row)"
+              location="bottom"
             >
-              <v-icon
-                :icon="mdiDownload"
-                aria-hidden="true"
-              />
-            </v-btn>
+              <template #activator="{ props: activator }">
+                <v-btn
+                  v-bind="activator"
+                  variant="tonal"
+                  size="small"
+                  class="me-2"
+                  :aria-label="downloadLabel(row)"
+                  :loading="download.running === row.id"
+                  :disabled="download.busy"
+                  @click="download.run(row.id)"
+                >
+                  <v-icon
+                    :icon="mdiDownload"
+                    aria-hidden="true"
+                  />
+                </v-btn>
+              </template>
+            </v-tooltip>
+            <!-- A running job is stopped first: removing it would end the capture unseen. -->
+            <v-tooltip
+              :text="removeLabel(row)"
+              location="bottom"
+            >
+              <template #activator="{ props: activator }">
+                <ConfirmingButton
+                  v-bind="activator"
+                  variant="text"
+                  size="small"
+                  :aria-label="removeLabel(row)"
+                  :title="$t('interfaces.packet_capture.remove.title')"
+                  :message="$t('interfaces.packet_capture.remove.message')"
+                  :confirm-label="$t('interfaces.packet_capture.remove.label')"
+                  :loading="removal.busy && removing === row.id"
+                  :disabled="row.running || removal.busy"
+                  @confirm="remove(row)"
+                >
+                  <v-icon
+                    :icon="mdiClose"
+                    aria-hidden="true"
+                  />
+                </ConfirmingButton>
+              </template>
+            </v-tooltip>
           </td>
         </template>
       </ListTable>

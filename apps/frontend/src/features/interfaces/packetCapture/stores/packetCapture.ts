@@ -81,11 +81,23 @@ const readForm = async () =>
   readModel(nodeOf(await getJson('/diagnostics/packet_capture/get'), node), fields)
 
 export const usePacketCaptureStore = defineStore('interfaces/packetCapture', () => {
+  // Upstream quirk: capture.py tells a running job by `pgrep -f
+  // /tmp/captures/<id>`, which also matches the `tcpdump -r` that `view` runs
+  // on the job's files. A list read while a view of the job runs says a stopped
+  // job runs; its packets are then polled, which keeps it so. The two requests
+  // go one at a time.
+  let queue: Promise<unknown> = Promise.resolve()
+  function oneAtATime<T>(request: () => Promise<T>): Promise<T> {
+    const next = queue.then(request, request)
+    queue = next.catch(() => {})
+    return next
+  }
+
   const list = listSlice<CaptureJob>({
     loadFailed: msg('interfaces.packet_capture.errors.load'),
     async fetch() {
       const { rows } = CaptureJobsSchema.parse(
-        await getJson('/diagnostics/packet_capture/search_jobs')
+        await oneAtATime(() => getJson('/diagnostics/packet_capture/search_jobs'))
       )
       isLoaded.value = true
       return rows.map(toJob)
@@ -133,6 +145,8 @@ export const usePacketCaptureStore = defineStore('interfaces/packetCapture', () 
       unstarted = null
       return getJson('/diagnostics/packet_capture/get')
     },
+    // The model requires a family but has no default (upstream's form shows Any).
+    initial: (form) => ({ ...form, 'settings.fam': form['settings.fam'] || 'any' }),
     async set(_id, body) {
       const uuid = await storeJob(body)
       if (typeof uuid !== 'string') return uuid
@@ -203,7 +217,9 @@ export const usePacketCaptureStore = defineStore('interfaces/packetCapture', () 
     loadFailed: msg('interfaces.packet_capture.errors.view'),
     async fetch(id, detail) {
       const view = CaptureViewSchema.parse(
-        await getJson('/diagnostics/packet_capture/view/{jobid}/{detail}', { jobid: id, detail })
+        await oneAtATime(() =>
+          getJson('/diagnostics/packet_capture/view/{jobid}/{detail}', { jobid: id, detail })
+        )
       )
       if (view.status !== 'ok') throw new Error(`view: ${view.status}`)
       return Object.entries(view.interfaces ?? {}).map(([device, { name, rows }]) => ({

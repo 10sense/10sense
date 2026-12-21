@@ -19,6 +19,9 @@ export const captureModel = defineModel({
   'settings.description': text(),
 })
 
+/** At most this many packets of each interface come with `view` (capture.py stops past it). */
+export const viewLimit = 500
+
 /** How much tcpdump prints of each packet (`view`): -q, -v, -vv. */
 export const captureDetails = ['normal', 'medium', 'high'] as const
 export type CaptureDetail = (typeof captureDetails)[number]
