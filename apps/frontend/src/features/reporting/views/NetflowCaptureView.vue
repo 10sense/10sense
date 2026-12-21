@@ -19,8 +19,8 @@ const advanced = ref(false)
 const labels: Record<string, () => string> = {
   interfaces: () => t('reporting.netflow.capture.fields.interfaces.label'),
   egress_only: () => t('reporting.netflow.capture.fields.egress_only.label'),
-  enable: () => t('reporting.netflow.capture.fields.enable.label'),
   version: () => t('reporting.netflow.capture.fields.version.label'),
+  enable: () => t('reporting.netflow.capture.fields.enable.label'),
   targets: () => t('reporting.netflow.capture.fields.targets.label'),
   activeTimeout: () => t('reporting.netflow.capture.fields.active_timeout.label'),
   inactiveTimeout: () => t('reporting.netflow.capture.fields.inactive_timeout.label'),
@@ -63,13 +63,6 @@ onMounted(() => void store.settings.load())
             :options="options.egress_only"
             name="egress_only"
           />
-          <CheckField
-            id="netflow-enable"
-            v-model="form.enable"
-            :label="$t('reporting.netflow.capture.fields.enable.label')"
-            :help="$t('reporting.netflow.capture.fields.enable.help')"
-            name="enable"
-          />
           <FieldFrame
             id="netflow-version"
             v-slot="{ describedBy }"
@@ -84,6 +77,13 @@ onMounted(() => void store.settings.load())
               :aria-describedby="describedBy"
             />
           </FieldFrame>
+          <CheckField
+            id="netflow-enable"
+            v-model="form.enable"
+            :label="$t('reporting.netflow.capture.fields.enable.label')"
+            :help="$t('reporting.netflow.capture.fields.enable.help')"
+            name="enable"
+          />
           <TagSelectField
             id="netflow-targets"
             v-model="form.targets"
