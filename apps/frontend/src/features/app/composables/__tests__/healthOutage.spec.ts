@@ -49,7 +49,7 @@ enableAutoUnmount(afterEach)
 
 beforeEach(async () => {
   vi.useFakeTimers()
-  // No jitter: the first check comes after 1s.
+  // No jitter: the checks after the first come after 1s, 2s, 4s…
   vi.spyOn(Math, 'random').mockReturnValue(0.5)
   vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
   setActivePinia(createPinia())
@@ -98,7 +98,7 @@ describe('an outage while the page is idle', () => {
     expect(overlay()).toBeNull()
 
     setVisibility('visible')
-    await tick(1000)
+    await tick(0)
     expect(overlay()).toContain('Firewall not reachable')
     expect(useConnectionStore().state).toBe('offline')
   })

@@ -28,7 +28,7 @@ declare module 'axios' {
   }
 }
 
-/** The first wait between checks (ms). It doubles with each failed check, up to `MAX_DELAY`. */
+/** The wait after the first failed check (ms). It doubles with each further one, up to `MAX_DELAY`. */
 const BASE_DELAY = 1000
 const MAX_DELAY = 5000
 
@@ -94,7 +94,8 @@ const notSent = (config: Config) =>
  * - During the outage new reads wait at once, and other new requests fail
  *   without being sent: one held back could otherwise apply long after the
  *   user gave up on it.
- * - The firewall is checked with the cheap `probe` after 1s, 2s, 4s… (at most
+ * - The firewall is checked with the cheap `probe` at once, so that the app
+ *   shell can show the outage without delay, then after 1s, 2s, 4s… (at most
  *   5s, ±20%). When it answers, what waits is sent.
  * - A request with `retry: false` or its own longer timeout is left alone
  *   (see `AxiosRequestConfig.retry`). With `retry: 'report'` it is too, but its
@@ -159,7 +160,8 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
 
   function schedule() {
     clearTimeout(timer)
-    const delay = Math.min(MAX_DELAY, BASE_DELAY * 2 ** attempt) * (0.8 + Math.random() * 0.4)
+    const wait = attempt === 0 ? 0 : Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1))
+    const delay = wait * (0.8 + Math.random() * 0.4)
     timer = setTimeout(() => void check(), delay)
     if (outage?.shown) bus.emit('api:retrying', { attempt, nextAt: Date.now() + delay })
   }
