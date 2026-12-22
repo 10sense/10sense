@@ -8,8 +8,8 @@ import DashboardWidgetPlaceholder from './DashboardWidgetPlaceholder.vue'
 
 /**
  * One grid item: the widget of the instance `id`, or a placeholder for a type
- * 10sense does not draw. The placeholder shows only while editing, so it can
- * be removed; otherwise its tile stays empty.
+ * 10sense does not draw. The placeholder always shows, as the tile keeps its
+ * rows; while editing it can be removed.
  */
 const props = defineProps<{ id: string }>()
 
@@ -49,7 +49,7 @@ provide(tileKey, {
       :config="instance.widget ?? {}"
     />
     <DashboardWidgetPlaceholder
-      v-else-if="instance && module && store.editing"
+      v-else-if="instance && module"
       :module="module.module"
     />
   </div>
