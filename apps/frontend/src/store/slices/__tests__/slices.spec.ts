@@ -110,6 +110,7 @@ describe('listSlice', () => {
 
 interface Detail {
   id: string | null
+  form: Form
 }
 interface Form {
   name: string
@@ -125,7 +126,7 @@ function makeEditor(write: (d: Detail, f: Form) => Promise<unknown>, extra = {})
     },
     notify: { created: 'routing.routes.notify.created', saved: 'routing.routes.notify.saved' },
     prefix: 'thing',
-    read: async (id) => ({ id: id ?? null }),
+    read: async (id) => ({ id: id ?? null, form: { name: 'loaded' } }),
     write,
     describe: (form) => form.name,
     onSaved: () => {
@@ -140,7 +141,7 @@ describe('editorSlice', () => {
   it('opens a record and saves it', async () => {
     const { editor, saved } = makeEditor(async () => ({ result: 'saved' }))
     await editor.open('a')
-    expect(editor.detail).toEqual({ id: 'a' })
+    expect(editor.detail).toMatchObject({ id: 'a' })
     expect(await editor.save({ name: 'x' })).toBe(true)
     expect(saved).toEqual(['saved'])
     expect(editor.saving).toBe(false)
@@ -217,11 +218,11 @@ describe('editorSlice', () => {
     })
     const a = editor.open('a')
     const b = editor.open('b')
-    second.resolve({ id: 'b' })
+    second.resolve({ id: 'b', form: { name: 'b' } })
     await b
-    first.resolve({ id: 'a' })
+    first.resolve({ id: 'a', form: { name: 'a' } })
     await a
-    expect(editor.detail).toEqual({ id: 'b' })
+    expect(editor.detail).toMatchObject({ id: 'b' })
     expect(editor.loading).toBe(false)
   })
 
@@ -321,7 +322,7 @@ describe('editorSlice', () => {
     // Else the list and the pending-changes bar would not know about it.
     expect(saved).toEqual(['saved'])
     expect(emit).toHaveBeenCalledTimes(1)
-    expect(editor.detail).toEqual({ id: 'b' })
+    expect(editor.detail).toMatchObject({ id: 'b' })
   })
 
   describe.each<[string, (editor: EditorSlice<Form, Detail>) => unknown]>([
@@ -396,6 +397,46 @@ describe('editorSlice', () => {
     expect(await editor.save({ name: 'x' })).toBe(false)
     expect(posts).toBe(0)
     expect(editor.validations).toEqual({ tiers: 'At least one' })
+  })
+
+  describe('with fields that do not apply', () => {
+    /** A name must not be 'bad'; `skip` leaves the check out, as a `FormValidator`'s does. */
+    const check = (form: Form, skip: readonly string[] = []) =>
+      form.name === 'bad' && !skip.includes('name') ? { name: 'Not that' } : {}
+
+    async function save(name: string, skip: string[]) {
+      const posted: Form[] = []
+      const { editor } = makeEditor(
+        async (_, form) => {
+          posted.push(form)
+          return { result: 'saved' }
+        },
+        { check }
+      )
+      await editor.open('a')
+      const form = { name }
+      const saved = await editor.save(form, skip)
+      return { saved, posted, form, editor }
+    }
+
+    it('sends the loaded value of one that would fail its check', async () => {
+      const { saved, posted, form } = await save('bad', ['name'])
+      expect(saved).toBe(true)
+      expect(posted).toEqual([{ name: 'loaded' }])
+      expect(form).toEqual({ name: 'bad' })
+    })
+
+    it('sends a valid one as it is', async () => {
+      const { posted } = await save('typed', ['name'])
+      expect(posted).toEqual([{ name: 'typed' }])
+    })
+
+    it('still blocks on one that applies', async () => {
+      const { saved, posted, editor } = await save('bad', ['other'])
+      expect(saved).toBe(false)
+      expect(posted).toEqual([])
+      expect(editor.validations).toEqual({ name: 'Not that' })
+    })
   })
 
   it('surfaces a UserException message from a failed save', async () => {

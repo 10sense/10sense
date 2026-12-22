@@ -16,7 +16,10 @@ export interface EditorDraftOptions<Form, Detail> {
   next?: () => string
   /** As in `useFieldErrors`. */
   dependsOn?: Partial<Record<keyof Form & string, (keyof Form & string)[]>>
-  /** Fields that do not apply to the draft, which the form's and the firewall's checks leave out. */
+  /**
+   * Fields that do not apply to the draft, which the form's and the firewall's
+   * checks and the save leave out (see `EditorSlice.save`).
+   */
   skip?: () => readonly string[]
 }
 
@@ -102,7 +105,7 @@ export function useEditorDraft<
     const form = draft.value
     if (!form || editor.saving) return
     checks.markSubmitted()
-    await closeAfter(() => editor.save(form), next)
+    await closeAfter(() => editor.save(form, skip()), next)
   }
 
   return {
