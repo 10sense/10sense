@@ -38,7 +38,19 @@ function toSubnet(row: Subnet6SearchRow): Subnet6 {
 }
 
 /** A subnet by its prefix; with a dynamic prefix, by its description. */
-export const subnetName = (form: ModelValues) => String(form.subnet || form.description || '')
+export const subnetName = (form: ModelValues) =>
+  String((!form.dynamic_prefix && form.subnet) || form.description || '')
+
+const checkSubnet = modelCheck({ module: 'kea', controller: 'dhcpv6', path: 'subnets.subnet6' })
+
+/**
+ * A subnet as the firewall takes it: with a dynamic prefix, without a prefix
+ * and pools of its own, e.g. ones typed in before the box was ticked.
+ */
+function wireOf(body: Record<string, unknown>) {
+  const subnet = body.subnet6 as Record<string, unknown>
+  return subnet.dynamic_prefix === '1' ? { subnet6: { ...subnet, subnet: '', pools: '' } } : body
+}
 
 /** Subnets (Dhcpv6Controller, `*Subnet`). */
 export const useKeaSubnets6Store = defineStore('services/kea/dhcpv6/subnets', () => {
@@ -61,9 +73,9 @@ export const useKeaSubnets6Store = defineStore('services/kea/dhcpv6/subnets', ()
         : getJson('/kea/dhcpv6/get_subnet'),
     set: (id, body) =>
       id
-        ? postJson('/kea/dhcpv6/set_subnet/{uuid}', body, { uuid: id })
-        : postJson('/kea/dhcpv6/add_subnet', body),
-    verify: modelCheck({ module: 'kea', controller: 'dhcpv6', path: 'subnets.subnet6' }),
+        ? postJson('/kea/dhcpv6/set_subnet/{uuid}', wireOf(body), { uuid: id })
+        : postJson('/kea/dhcpv6/add_subnet', wireOf(body)),
+    verify: (id, body) => checkSubnet(id, wireOf(body)),
     errors: {
       load: msg('services.kea.dhcpv6.subnets.errors.load_one'),
       save: msg('services.kea.dhcpv6.subnets.errors.save'),

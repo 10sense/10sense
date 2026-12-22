@@ -178,22 +178,43 @@ describe('subnets', () => {
     )
     expect(useKeaServiceStore().apply.pending).toBe(true)
   })
-  it('ask the firewall to check one, which refuses pools beside a dynamic prefix', async () => {
+
+  it.each([
+    [true, { dynamic_prefix: '1', subnet: '', pools: '' }],
+    [false, { dynamic_prefix: '0', subnet: '2001:db8:10::/64', pools: '2001:db8:10::/80' }],
+  ])('send a prefix and pools only without a dynamic prefix (%s)', async (dynamic, sent) => {
     get.mockResolvedValueOnce({
-      subnet6: { subnet: '', dynamic_prefix: '0', pools: '2001:db8:10::100 - 2001:db8:10::1ff' },
+      subnet6: { subnet: '', dynamic_prefix: '0', pools: '', description: 'Guests' },
     })
-    const pools =
-      'Pools cannot be configured when dynamic prefix is enabled, they are automatically generated.'
+    post.mockResolvedValueOnce({ result: 'ok' }).mockResolvedValueOnce({ result: 'saved' })
+    search.mockResolvedValueOnce({ rows: [] })
+    const store = useKeaSubnets6Store()
+    await store.editor.open()
+    const form = {
+      ...store.editor.detail!.form,
+      dynamic_prefix: dynamic,
+      subnet: '2001:db8:10::/64',
+      pools: '2001:db8:10::/80',
+    }
+    expect(await store.editor.verify!(form)).toEqual({})
+    expect(await store.editor.save(form)).toBe(true)
+    expect(post.mock.calls.map(([path]) => path)).toEqual([
+      '/tensense/model/validate/{module}/{controller}/{path}',
+      '/kea/dhcpv6/add_subnet',
+    ])
+    for (const [, body] of post.mock.calls) {
+      expect(body).toEqual({ subnet6: expect.objectContaining(sent) })
+    }
+    expect(subnetName(form)).toBe(dynamic ? 'Guests' : '2001:db8:10::/64')
+  })
+
+  it("show the firewall's message on a field", async () => {
+    get.mockResolvedValueOnce({ subnet6: { subnet: '', dynamic_prefix: '0', pools: 'x' } })
+    const pools = 'Invalid pool.'
     post.mockResolvedValueOnce({ result: 'failed', validations: { 'subnet6.pools': pools } })
     const store = useKeaSubnets6Store()
     await store.editor.open()
-    const form = { ...store.editor.detail!.form, dynamic_prefix: true }
-    expect(await store.editor.verify!(form)).toEqual({ pools })
-    expect(post).toHaveBeenCalledWith(
-      '/tensense/model/validate/{module}/{controller}/{path}',
-      { subnet6: expect.objectContaining({ dynamic_prefix: '1' }) },
-      { module: 'kea', controller: 'dhcpv6', path: 'subnets.subnet6' }
-    )
+    expect(await store.editor.verify!(store.editor.detail!.form)).toEqual({ pools })
   })
 })
 

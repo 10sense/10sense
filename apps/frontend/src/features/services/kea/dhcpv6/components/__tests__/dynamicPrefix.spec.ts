@@ -235,6 +235,33 @@ describe('a lease in a dynamic subnet', () => {
 })
 
 describe('the dynamic prefix of a subnet', () => {
+  it('hides the prefix and pools with the messages of a refused save', async () => {
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      String(path).includes('subnet')
+        ? { subnet6: { subnet: '2001:db8:10::1/64', pools: 'x', dynamic_prefix: '0' } }
+        : { dhcpv6: { general: {}, lexpire: {}, ha: {} } }
+    )
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      isCheck(path)
+        ? { result: 'ok' }
+        : {
+            result: 'failed',
+            validations: { 'subnet6.subnet': 'Invalid subnet.', 'subnet6.pools': 'Invalid pool.' },
+          }
+    )
+    await open(SubnetDetail)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(document.body.textContent).toContain('Invalid pool.')
+    wrapper
+      .findAllComponents(CheckField)
+      .find((check) => check.props('id') === 'kea6-subnet-dynamic_prefix')!
+      .vm.$emit('update:modelValue', true)
+    await flushPromises()
+    expect(document.getElementById('kea6-subnet-subnet')).toBeNull()
+    expect(document.getElementById('kea6-subnet-pools')).toBeNull()
+  })
+
   it.each([
     [undefined, false],
     ['dynamic', true],

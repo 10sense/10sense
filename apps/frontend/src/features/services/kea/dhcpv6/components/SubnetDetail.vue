@@ -43,6 +43,7 @@ const form = useModelForm({
     'option_data.dns_servers': typedIn,
     'option_data.domain_search': typedIn,
   },
+  dependsOn: { subnet: ['dynamic_prefix'], pools: ['dynamic_prefix'] },
 })
 
 const interfaces = useListeningInterfaceOptions(
