@@ -53,18 +53,24 @@ export const pdPoolModel = defineModel({
 })
 export type PdPoolForm = ModelValuesOf<typeof pdPoolModel>
 
-/** A reservation. */
+/**
+ * A reservation. In a subnet of a dynamic prefix it has a suffix, which the
+ * firewall adds to the current prefix, in place of an address and prefix
+ * (OPNsense 26.7.12 and later).
+ */
 export const reservationModel = defineModel({
   hostname: text(),
   description: text(),
   subnet: option(),
   ip_address: text(),
+  ip_address_suffix: text({ optional: true }),
   prefix: text(),
   duid: text(),
   hw_address: text(),
   domain_search: list(),
   option: options(),
 })
+export type ReservationForm = ModelValuesOf<typeof reservationModel>
 
 /** A custom DHCP option, and the option a client must send for it. */
 export const optionModel = defineModel({

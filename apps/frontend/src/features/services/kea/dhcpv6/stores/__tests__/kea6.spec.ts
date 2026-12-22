@@ -80,6 +80,16 @@ describe('leases', () => {
     })
   })
 
+  it('read the suffix of an address in a dynamic subnet, which older firewalls leave out', async () => {
+    search.mockResolvedValueOnce({
+      rows: [lease({ dynamic_prefix: true, ip_address_suffix: '::1a4' }), lease()],
+    })
+    const { list } = useKeaLeases6Store()
+    await list.load()
+    expect(list.rows[0]).toMatchObject({ dynamicPrefix: true, ipSuffix: '::1a4' })
+    expect(list.rows[1]).toMatchObject({ dynamicPrefix: false, ipSuffix: '' })
+  })
+
   it('deletes a lease by its address and reloads them', async () => {
     post.mockResolvedValueOnce({ status: 'ok' })
     search.mockResolvedValueOnce({ rows: [] })
@@ -252,10 +262,71 @@ describe('reservations', () => {
     })
   })
 
+  const suffixed = {
+    subnet: {
+      'subnet-1': { value: 'lan 2001:db8:10::/64', selected: 0 },
+      'subnet-2': { value: 'opt1', selected: 1 },
+    },
+    ip_address: '2001:db8:10::5',
+    ip_address_suffix: '::5',
+    prefix: '2001:db8:10:f000::/60',
+    duid: '00:03:00:01',
+  }
+  const loadSubnets = () => {
+    search.mockResolvedValueOnce({
+      rows: [
+        { uuid: 'subnet-1', subnet: '2001:db8:10::/64', dynamic_prefix: '0' },
+        { uuid: 'subnet-2', subnet: '', dynamic_prefix: '1' },
+      ],
+    })
+    return useKeaSubnets6Store().list.load()
+  }
+
+  it.each([
+    ['subnet-1', { ip_address: '2001:db8:10::5', ip_address_suffix: '', prefix: suffixed.prefix }],
+    ['subnet-2', { ip_address: '', ip_address_suffix: '::5', prefix: '' }],
+  ])('send only what %s takes, in the check and the save', async (subnet, sent) => {
+    await loadSubnets()
+    get.mockResolvedValueOnce({ reservation: suffixed })
+    post.mockResolvedValueOnce({ result: 'ok' }).mockResolvedValueOnce({ result: 'saved' })
+    search.mockResolvedValueOnce({ rows: [] })
+    const { editor } = useKeaReservations6Store()
+    await editor.open('reservation-1')
+    const form = { ...editor.detail!.form, subnet }
+    await editor.verify!(form)
+    expect(await editor.save(form)).toBe(true)
+    expect(post).toHaveBeenCalledTimes(2)
+    for (const [, body] of post.mock.calls) {
+      expect(body).toEqual({ reservation: expect.objectContaining({ subnet, ...sent }) })
+    }
+  })
+
+  it('keep the address in a dynamic subnet when the firewall has no suffix field', async () => {
+    await loadSubnets()
+    get.mockResolvedValueOnce({ reservation: { ...suffixed, ip_address_suffix: undefined } })
+    post.mockResolvedValueOnce({ result: 'saved' })
+    search.mockResolvedValueOnce({ rows: [] })
+    const { editor, takesSuffix } = useKeaReservations6Store()
+    await editor.open('reservation-1')
+    const { form } = editor.detail!
+    expect(takesSuffix(form)).toBe(false)
+    await editor.save(form)
+    const { reservation } = post.mock.calls[0]![1] as { reservation: Record<string, unknown> }
+    expect(reservation.ip_address).toBe('2001:db8:10::5')
+    expect(reservation).not.toHaveProperty('ip_address_suffix')
+  })
+
+  it('go by the suffix while the subnet is not known', () => {
+    const { takesSuffix } = useKeaReservations6Store()
+    expect(takesSuffix({ subnet: 'subnet-2', ip_address_suffix: '::5' })).toBe(true)
+    expect(takesSuffix({ subnet: 'subnet-2', ip_address_suffix: '' })).toBe(false)
+  })
+
   it('are named by hostname, else address, prefix or DUID', () => {
     expect(reservationName({ hostname: '', ip_address: '', prefix: '2001:db8::/56' })).toBe(
       '2001:db8::/56'
     )
+    expect(reservationName({ ip_address: '', ip_address_suffix: '::5', duid: '00:03' })).toBe('::5')
     expect(reservationName({ duid: '00:03:00:01' })).toBe('00:03:00:01')
   })
 

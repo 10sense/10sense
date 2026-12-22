@@ -46,6 +46,10 @@ export interface Lease6 {
   reservedBy: 'duid' | 'hwaddr' | null
   /** The uuid of the subnet the lease is in; empty for one Kea knows nothing more of. */
   subnetId: string
+  /** The subnet's prefix is dynamic; false on a firewall before 26.7.12, which does not tell. */
+  dynamicPrefix: boolean
+  /** The host part of an address in a subnet of a dynamic prefix, e.g. "::1a4"; else empty. */
+  ipSuffix: string
 }
 
 function toLease(row: Lease6Row): Lease6 {
@@ -74,6 +78,8 @@ function toLease(row: Lease6Row): Lease6 {
     reserved: row.is_reserved.length > 0,
     reservedBy,
     subnetId: row.subnet_uuid,
+    dynamicPrefix: row.dynamic_prefix,
+    ipSuffix: row.ip_address_suffix,
   }
 }
 

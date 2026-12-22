@@ -83,7 +83,11 @@ function remove(id: string) {
         v-bind="form.select('interface')"
         :options="interfaces"
       />
-      <CheckField v-bind="form.check('dynamic_prefix')" />
+      <!-- OPNsense 26.7.12 refuses to change it: reservations and PD pools depend on it. -->
+      <CheckField
+        v-bind="form.check('dynamic_prefix')"
+        :disabled="!!id"
+      />
       <TextField
         v-if="form.applies('subnet')"
         v-bind="form.text('subnet')"
