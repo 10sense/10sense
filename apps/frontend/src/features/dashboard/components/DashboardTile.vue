@@ -29,6 +29,7 @@ provide(tileKey, {
       ? t(type.value.titleKey)
       : (module.value?.translations.title ?? instance.value?.type ?? '')
   ),
+  linked: computed(() => !!module.value?.link),
   link: computed(() => (module.value?.link ? type.value?.route : undefined)),
   editing: computed(() => store.editing),
   columns: computed(

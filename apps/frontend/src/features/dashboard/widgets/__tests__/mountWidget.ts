@@ -19,6 +19,7 @@ export async function mountWidget(
   })
   const context: TileContext = {
     title: computed(() => 'Widget'),
+    linked: computed(() => false),
     link: computed(() => undefined),
     editing: computed(() => false),
     columns: computed(() => 2),

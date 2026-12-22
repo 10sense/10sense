@@ -330,6 +330,10 @@
       "none": "Every widget is placed already.",
       "title": "Add widget"
     },
+    "announcements": {
+      "empty": "Unable to contact the information feed.",
+      "title": "Announcements"
+    },
     "carp": {
       "alias": "(IP alias)",
       "carp": "(CARP)",
@@ -492,6 +496,39 @@
         "count": "Leases to show"
       }
     },
+    "live_log": {
+      "empty": "No matching log lines yet.",
+      "filtered": "matching “{search}”",
+      "options": {
+        "line_count": "Lines",
+        "search_filter": "Search filter",
+        "severity": "Severity threshold",
+        "source": "Log source"
+      },
+      "sources": {
+        "audit": "System: Audit",
+        "configd": "System: Backend",
+        "dhcrelay": "Services: DHCP Relay",
+        "dnsmasq": "Services: Dnsmasq DNS & DHCP",
+        "filter": "Firewall: Plain View",
+        "firewall": "Firewall: General",
+        "gateways": "Routing: Gateways",
+        "hostwatch": "Interfaces: Hostwatch",
+        "ipsec": "VPN: IPsec",
+        "kea": "Services: Kea DHCP",
+        "lighttpd": "System: Web GUI",
+        "monit": "Services: Monit",
+        "openvpn": "VPN: OpenVPN",
+        "portalauth": "Services: Captive Portal",
+        "resolver": "Services: Unbound DNS",
+        "routing": "Routing: Routes",
+        "suricata": "Services: Intrusion Detection",
+        "system": "System: General",
+        "wireguard": "VPN: WireGuard"
+      },
+      "summary": "{source} · {severity} and more severe · last {count, plural, one {# line} other {# lines}}",
+      "title": "Live Log"
+    },
     "loading": "Loading",
     "mbuf": {
       "title": "Mbuf"
@@ -504,6 +541,13 @@
       "disabled": "Monit is not running.",
       "empty": "Monit checks no services.",
       "title": "Monit Status"
+    },
+    "notes": {
+      "empty": "No note yet. Write one in the widget's options.",
+      "options": {
+        "note": "Note (markdown)"
+      },
+      "title": "Notes"
     },
     "openvpn_clients": {
       "empty": "No clients connected",
@@ -518,6 +562,11 @@
     "options": {
       "failed": "Could not load the choices from the firewall.",
       "title": "{title} options"
+    },
+    "picture": {
+      "alt": "The picture of this system",
+      "none": "No picture was supplied for this system.",
+      "title": "Picture"
     },
     "placeholder": {
       "text": "10sense cannot show this widget yet. Its upstream code:"

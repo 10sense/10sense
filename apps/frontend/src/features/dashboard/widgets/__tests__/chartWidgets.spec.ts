@@ -62,7 +62,9 @@ describe('chart widgets', () => {
     expect(streamEvents).toHaveBeenCalledWith(
       '/diagnostics/cpu_usage/stream',
       expect.any(Function),
-      expect.any(AbortSignal)
+      expect.any(AbortSignal),
+      undefined,
+      undefined
     )
 
     send('{"total":53,"user":37,"nice":0,"sys":16,"intr":0,"idle":47}')

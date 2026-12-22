@@ -290,9 +290,12 @@ export async function streamEvents(
   path: GetPath,
   onData: (data: string) => void,
   signal: AbortSignal,
-  params?: PathParams
+  params?: PathParams,
+  /** Query string parameters. */
+  query?: Record<string, string>
 ): Promise<void> {
   const response = await http.get<ReadableStream<Uint8Array>>(fillPath(path, params), {
+    params: query,
     adapter: 'fetch',
     responseType: 'stream',
     timeout: 0,

@@ -1,4 +1,5 @@
 import { i18next } from '@shared/i18n'
+import { SEVERITIES } from '@/features/app/stores/logStore'
 import { healthCategoryName } from '@/features/reporting/composables/useHealthCategory'
 import { useHealthReportsStore } from '@/features/reporting/stores/healthReports'
 import type { Option } from '@shared/zod/common.dto'
@@ -9,6 +10,7 @@ import {
   loadThermalSensors,
   type Gateway,
 } from './data'
+import { DEFAULT_LOG_SCOPE, logSources } from './logSources'
 import type { WidgetOptions } from './options'
 
 // The options of each widget type, after upstream's getWidgetOptions.
@@ -155,4 +157,36 @@ export const firewallOptions = {
       })),
     default: 'contrast',
   },
+} satisfies WidgetOptions
+
+/** LiveLog.js: which log, from which severity, how many lines, and a search. */
+export const liveLogOptions = {
+  source: {
+    type: 'select',
+    label: 'dashboard.live_log.options.source',
+    choices: async () =>
+      logSources.map(({ scope }) => ({
+        value: scope,
+        label: i18next.t(`dashboard.live_log.sources.${scope}`),
+      })),
+    default: DEFAULT_LOG_SCOPE,
+  },
+  severity: {
+    type: 'select',
+    label: 'dashboard.live_log.options.severity',
+    choices: SEVERITIES.map((value) => ({ value, label: value })),
+    default: 'Notice',
+  },
+  lineCount: {
+    type: 'select',
+    label: 'dashboard.live_log.options.line_count',
+    choices: ['5', '10', '25', '50', '100'].map((value) => ({ value, label: value })),
+    default: '25',
+  },
+  searchFilter: { type: 'text', label: 'dashboard.live_log.options.search_filter', default: '' },
+} satisfies WidgetOptions
+
+/** Notes.js: the note, as markdown. */
+export const notesOptions = {
+  note: { type: 'textarea', label: 'dashboard.notes.options.note', default: '' },
 } satisfies WidgetOptions

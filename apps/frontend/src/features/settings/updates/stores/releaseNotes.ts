@@ -1,10 +1,10 @@
 import { shallowReactive } from 'vue'
 import { defineStore } from 'pinia'
-import DOMPurify from 'dompurify'
 import { msg, type Message } from '@shared/i18n/message'
 import { FirmwareChangelogSchema } from '@shared/zod/settings/updates/firmwareChangelog.dto'
 import { postJson } from '@/lib/api'
 import { failure } from '@/lib/apiErrors'
+import { safeHtml } from '@/lib/safeHtml'
 
 export interface ReleaseNotes {
   loading: boolean
@@ -13,27 +13,6 @@ export interface ReleaseNotes {
   error: Message[] | null
   /** The answer came, and it is that the firewall has no notes for the version. */
   hasNone: boolean
-}
-
-/**
- * Keeps the markup of the notes (paragraphs, lists, links) and drops anything
- * that could run or load. Upstream shows the HTML as it comes, trusting the
- * signature of the release; here it is cleaned all the same, as the firewall
- * answers for a mirror that may not be upstream's.
- */
-function safeHtml(html: string) {
-  // An inert template: nothing in it loads or runs.
-  const box = document.createElement('template')
-  box.innerHTML = DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ['a', 'b', 'br', 'code', 'em', 'i', 'li', 'ol', 'p', 'pre', 'strong', 'ul'],
-    ALLOWED_ATTR: ['href'],
-  })
-  // Links leave the app, in a new tab, without telling the page where from.
-  for (const link of box.content.querySelectorAll('a')) {
-    link.setAttribute('target', '_blank')
-    link.setAttribute('rel', 'noopener noreferrer')
-  }
-  return box.innerHTML
 }
 
 /**
@@ -51,6 +30,9 @@ export const useReleaseNotesStore = defineStore('settings/releaseNotes', () => {
       const notes = FirmwareChangelogSchema.parse(
         await postJson('/core/firmware/changelog/{version}', {}, { version })
       )
+      // Upstream shows the notes as they come, trusting the release's
+      // signature; they are cleaned all the same, as the firewall answers for
+      // a mirror that may not be upstream's.
       const html = notes ? safeHtml(notes.html) : null
       byVersion.set(version, { loading: false, html, error: null, hasNone: !html })
     } catch (e) {

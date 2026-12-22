@@ -17,7 +17,26 @@ export interface LogEntry {
   message: string
 }
 
-function toEntry(row: LogRow): LogEntry {
+/** Syslog's severities by name, most severe first. */
+export const SEVERITIES = [
+  'Emergency',
+  'Alert',
+  'Critical',
+  'Error',
+  'Warning',
+  'Notice',
+  'Informational',
+  'Debug',
+] as const
+
+/** The chip colour of a severity: errors and worse, warnings, the rest none. */
+export function severityColor(name: string) {
+  const rank = (SEVERITIES as readonly string[]).indexOf(name)
+  return rank === -1 || rank > 4 ? undefined : rank === 4 ? 'warning' : 'error'
+}
+
+/** A row of the firewall's log as an entry. */
+export function toEntry(row: LogRow): LogEntry {
   return {
     id: String(row.rnum),
     // The firewall's local time, read as the browser's: they agree in the usual case.

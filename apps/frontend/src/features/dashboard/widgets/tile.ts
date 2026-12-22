@@ -4,6 +4,8 @@ import type { RouteLocationRaw } from 'vue-router'
 /** What a tile tells the frame of the widget in it (see `DashboardTile`, `WidgetFrame`). */
 export interface TileContext {
   title: ComputedRef<string>
+  /** The user may open the widget's page upstream (the firewall sent its link). */
+  linked: ComputedRef<boolean>
   /** The 10sense page of the widget, when the user may open upstream's. */
   link: ComputedRef<RouteLocationRaw | undefined>
   editing: ComputedRef<boolean>
