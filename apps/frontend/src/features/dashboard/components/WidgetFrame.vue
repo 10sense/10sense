@@ -11,7 +11,8 @@ import { useTile } from '../widgets/tile'
 /**
  * The frame of one dashboard widget: its title (a link to its page), its load
  * states and, while the dashboard is edited, the tile's own actions. The title
- * and the actions come from the tile the widget sits in.
+ * and the actions come from the tile the widget sits in. The frame fills its
+ * tile, whose height is set in rows (rows.ts), and its content scrolls.
  */
 const props = withDefaults(
   defineProps<{
@@ -60,7 +61,7 @@ const errorText = computed(() => {
 <template>
   <v-card
     tag="section"
-    class="pa-4 h-100"
+    class="d-flex flex-column pa-4 h-100"
     :aria-labelledby="titleId"
   >
     <v-card-title class="d-flex align-center ga-1 pa-0 mb-2">
@@ -103,19 +104,22 @@ const errorText = computed(() => {
         />
       </template>
     </v-card-title>
-    <v-alert
-      :model-value="!!error"
-      color="error"
-      class="mb-3"
-    >
-      {{ errorText }}
-    </v-alert>
-    <slot v-if="loaded" />
-    <p
-      v-else-if="!error"
-      class="mb-0"
-    >
-      {{ $t('dashboard.loading') }}
-    </p>
+    <!-- The tile is as high as its rows: what does not fit scrolls under the title. -->
+    <v-card-text class="pa-0 overflow-y-auto">
+      <v-alert
+        :model-value="!!error"
+        color="error"
+        class="mb-3"
+      >
+        {{ errorText }}
+      </v-alert>
+      <slot v-if="loaded" />
+      <p
+        v-else-if="!error"
+        class="mb-0"
+      >
+        {{ $t('dashboard.loading') }}
+      </p>
+    </v-card-text>
   </v-card>
 </template>

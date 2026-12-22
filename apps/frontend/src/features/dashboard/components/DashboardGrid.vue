@@ -1,20 +1,21 @@
 <script setup lang="ts">
 import { computed, markRaw, onMounted, useTemplateRef, watch } from 'vue'
 import { useDebounceFn, useResizeObserver } from '@vueuse/core'
-import { GridStack as Grid, type GridStackNode } from 'gridstack'
+import type { GridStack as Grid, GridStackNode } from 'gridstack'
 import { GridStack, type GridStackOptions, type GridStackWidget } from 'gridstack/dist/vue'
 // GridStack places its items with its own stylesheet (positions and sizes per
 // column count, drag and resize handles): Vuetify has no draggable grid.
 import 'gridstack/dist/gridstack.css'
 import { useDashboardStore, type WidgetInstance } from '../stores/dashboardStore'
 import { MIN_W, widgetTypes } from '../widgets/registry'
+import { DEFAULT_ROWS, MIN_ROWS, ROW_HEIGHT, toPixels, toRows } from '../widgets/rows'
 import DashboardTile from './DashboardTile.vue'
 
 /**
- * The widgets on upstream's grid: GridStack with the options of
- * dashboard.volt, so places and sizes mean the same in both GUIs. `h` is in
- * pixels (cellHeight 1) and every tile grows to its content. The store holds
- * the instances; the grid reports where they are.
+ * The widgets on upstream's grid: GridStack with the columns of dashboard.volt,
+ * so places and widths mean the same in both GUIs. Heights are whole rows
+ * (rows.ts), which the store keeps in upstream's pixels. The store holds the
+ * instances; the grid reports where they are.
  */
 const store = useDashboardStore()
 
@@ -28,37 +29,37 @@ const options: GridStackOptions = {
     ],
   },
   staticGrid: true,
-  cellHeight: 1,
-  margin: 5,
-  sizeToContent: true,
+  cellHeight: ROW_HEIGHT,
+  margin: '0.25rem',
   resizable: { handles: 'all' },
 }
 const components = { tile: markRaw(DashboardTile) }
 
-// A tile's content is teleported in after GridStack has placed the tile, and
-// the tile sizes itself once it is there (DashboardTile). Until then there is
-// nothing to measure, and GridStack would log an error for each tile.
-Grid.resizeToContentCB = (el) => {
-  if (el.querySelector('.grid-stack-item-content')?.firstElementChild) {
-    el.gridstackNode?.grid?.resizeToContent(el)
-  }
+const host = useTemplateRef<{ getGrid(): Grid | null }>('grid')
+const grid = () => host.value?.getGrid() ?? null
+/** A row in pixels, as the root font size makes it. */
+const rowPixels = () => grid()?.getCellHeight(true) ?? 0
+
+/** A tile's rows: from the height stored, else its type's. */
+function rowsOf(instance: WidgetInstance, h: number | undefined) {
+  const type = widgetTypes[instance.type]
+  const min = type?.minRows ?? MIN_ROWS
+  const row = rowPixels()
+  if (h === undefined || !row) return Math.max(min, type?.rows ?? DEFAULT_ROWS)
+  return toRows(h, row, min)
 }
 
-/** As upstream's createGridItem: the height the firewall sent caps a widget that sizes to its content. */
 function item(instance: WidgetInstance): GridStackWidget {
   const type = widgetTypes[instance.type]
   const { x, y, w, h } = store.placement(instance)
-  const persisted = store.persistedHeight(instance.id)
-  const capped = typeof type?.sizeToContent === 'number' && persisted !== undefined
   const widget: GridStackWidget = {
     id: instance.id,
     x,
     y,
     w: w ?? type?.w ?? MIN_W,
-    h,
+    h: rowsOf(instance, h),
     minW: type?.minW ?? MIN_W,
-    minH: type?.minH,
-    sizeToContent: capped ? persisted : type?.sizeToContent,
+    minH: type?.minRows ?? MIN_ROWS,
     component: 'tile',
     props: { id: instance.id },
   }
@@ -67,16 +68,18 @@ function item(instance: WidgetInstance): GridStackWidget {
   ) as GridStackWidget
 }
 
-const host = useTemplateRef<{ getGrid(): Grid | null }>('grid')
-const grid = () => host.value?.getGrid() ?? null
-
 function placeAll() {
   grid()?.load(store.instances.map(item))
 }
 
+/** Reports places in pixels; a height still in the same rows keeps its stored pixels. */
 function report(_event: Event, nodes: GridStackNode[]) {
-  for (const { id, x = 0, y = 0, w = MIN_W, h = 0 } of nodes) {
-    if (id) store.place(id, { x, y, w, h })
+  for (const { id, x = 0, y = 0, w = MIN_W, h = MIN_ROWS } of nodes) {
+    const instance = store.instances.find((each) => each.id === id)
+    if (!id || !instance) continue
+    const stored = store.placement(instance).h
+    const same = stored !== undefined && rowsOf(instance, stored) === h
+    store.place(id, { x, y, w, h: same ? stored : toPixels(h, rowPixels()) })
   }
 }
 
