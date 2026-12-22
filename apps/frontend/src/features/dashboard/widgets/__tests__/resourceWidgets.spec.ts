@@ -116,7 +116,7 @@ describe('resource widgets', () => {
       const wrapper = await mountWidget(DiskWidget, {}, { columns: computed(() => 3) })
 
       expect(wrapper.findComponent(ChartView).exists()).toBe(false)
-      const bars = wrapper.findAll('[role=progressbar]')
+      const bars = wrapper.findAll(':not(.v-card__loader) > [role=progressbar]')
       expect(bars.map((bar) => bar.attributes('aria-valuenow'))).toEqual(['25', '50'])
       expect(text(wrapper)).toContain('/boot/efi [msdosfs] 1 KiB / 2 KiB')
       wrapper.unmount()
@@ -147,7 +147,7 @@ describe('resource widgets', () => {
         sensors: ['dev.cpu.1.temperature'],
       })
 
-      const bars = wrapper.findAll('[role=progressbar]')
+      const bars = wrapper.findAll(':not(.v-card__loader) > [role=progressbar]')
       expect(bars).toHaveLength(1)
       expect(bars[0]?.attributes('aria-label')).toBe('CPU 1')
       expect(bars[0]?.find('.v-progress-linear__determinate').classes()).toContain('bg-error')
