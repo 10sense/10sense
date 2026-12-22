@@ -11,6 +11,7 @@ import {
   multiadminProxy,
   opnsenseProxy,
 } from '../../packages/shared/vite.common'
+import { manualChunks } from './vite.chunks'
 
 // Where .env lives. Only VITE_* variables from it reach the browser bundle.
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
@@ -40,6 +41,11 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
+          manualChunks,
+          // Only the modules manualChunks names go into its chunks. By default a chunk
+          // also takes every dependency not named elsewhere, the first chunk to reach it
+          // wins, and a feature's chunk could take a module of the entry.
+          onlyExplicitManualChunks: true,
           // Merges chunks below this size (in bytes before minification) into the chunk
           // that adds the least unused code, so a page fetches fewer, larger files. Rollup
           // keeps a chunk apart when merging it would run its top-level code at another time
