@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFile, postDownload } from '@/lib/download'
 import BackupsView from '../BackupsView.vue'
@@ -46,17 +45,18 @@ const dialogButton = (name: string) => {
   return found
 }
 const factoryCalls = () => vi.mocked(postJson).mock.calls.filter(([path]) => path === FACTORY)
+/** The next reset gets this answer; the retention form's checks keep theirs. */
+function answerFactoryOnce(answer: () => Promise<unknown>) {
+  const usual = vi.mocked(postJson).getMockImplementation()!
+  let answered = false
+  vi.mocked(postJson).mockImplementation((path, ...rest) => {
+    if (path !== FACTORY || answered) return usual(path, ...rest)
+    answered = true
+    return answer()
+  })
+}
 
 const SETTINGS = '/tensense/settings/get'
-/** What a firewall without the os-10sense plugin answers. */
-const noPlugin = new AxiosError('404', undefined, undefined, undefined, {
-  status: 404,
-  statusText: '',
-  headers: {},
-  data: {},
-  config: { headers: new AxiosHeaders() },
-})
-
 beforeEach(() => {
   localStorage.clear()
   document.body.innerHTML = ''
@@ -64,7 +64,8 @@ beforeEach(() => {
   vi.mocked(getJson)
     .mockReset()
     .mockImplementation(async (path) => {
-      if (path.startsWith('/tensense/')) throw noPlugin
+      if (path === SETTINGS) return { settings: { backup: { backups: { count: '60' } } } }
+      if (path === '/tensense/backup/areas') return { areas: {} }
       return { default_ip: '192.168.1.1' }
     })
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
@@ -79,45 +80,14 @@ async function openDialog(wrapper: Awaited<ReturnType<typeof mountView>>) {
 }
 
 describe('BackupsView', () => {
-  it('shows the four cards in the order of the mock, and no Save', async () => {
+  it('shows the four cards in the order of the mock', async () => {
     const wrapper = await mountView()
-    expect(wrapper.findAll('legend, h2').map((h) => h.text())).toEqual([
+    expect(wrapper.findAll('.settings-card > h2').map((h) => h.text())).toEqual([
       'Download backup',
       'Restore',
       'Retention',
       'Factory defaults',
     ])
-    expect(wrapper.findAll('button').some((b) => b.text() === 'Save')).toBe(false)
-  })
-
-  it('without the plugin, holds the download back while an option is chosen', async () => {
-    const wrapper = await mountView()
-    const rrd = wrapper.get<HTMLInputElement>('#backup-rrd')
-    const encrypt = wrapper.get<HTMLInputElement>('#backup-encrypt')
-    const button = () =>
-      wrapper.findAll('button').find((b) => b.text() === 'Download configuration')!
-    expect([rrd.element.checked, encrypt.element.checked]).toEqual([true, false])
-    expect(button().element.disabled).toBe(false)
-    await encrypt.setValue(true)
-    expect(button().element.disabled).toBe(true)
-    expect(wrapper.text()).toContain('need an up-to-date os-10sense plugin')
-    await encrypt.setValue(false)
-    await rrd.setValue(false)
-    expect(button().element.disabled).toBe(true)
-    await rrd.setValue(true)
-    expect(button().element.disabled).toBe(false)
-  })
-
-  it('shows Restore and, without the plugin, Retention disabled with the card notice', async () => {
-    const wrapper = await mountView()
-    const restore = wrapper.findAll('button').find((b) => b.text() === 'Choose file and restore')!
-    expect(restore.element.matches(':disabled')).toBe(true)
-    const count = wrapper.get<HTMLInputElement>('#backup-count')
-    expect(count.element.matches(':disabled')).toBe(true)
-    expect(count.element.labels?.[0]?.textContent).toBe('Backup count')
-    expect(
-      wrapper.text().match(/OPNsense has no API for this yet, so it cannot be shown/g)
-    ).toHaveLength(2)
   })
 
   it('loads and saves the number of backups through the plugin', async () => {
@@ -141,27 +111,6 @@ describe('BackupsView', () => {
   })
 })
 
-describe('BackupsView: download', () => {
-  it('without the plugin, downloads through the core API, and says so when that fails', async () => {
-    vi.mocked(postDownload).mockRejectedValue(noPlugin)
-    const wrapper = await mountView()
-    const button = () =>
-      wrapper.findAll('button').find((b) => b.text() === 'Download configuration')!
-    await button().trigger('click')
-    await flushPromises()
-    expect(downloadFile).toHaveBeenCalledWith(
-      '/core/backup/download/{host}',
-      { host: 'this' },
-      { fallbackName: 'config.xml' }
-    )
-    vi.mocked(downloadFile).mockRejectedValue(new Error('x'))
-    await button().trigger('click')
-    await vi.waitFor(() =>
-      expect(wrapper.text()).toContain('Could not download the configuration.')
-    )
-  })
-})
-
 describe('BackupsView: download through the plugin', () => {
   const DOWNLOAD = '/tensense/backup/download'
   const press = async (wrapper: Awaited<ReturnType<typeof mountView>>) => {
@@ -171,12 +120,6 @@ describe('BackupsView: download through the plugin', () => {
       .trigger('click')
     await flushPromises()
   }
-
-  beforeEach(() => {
-    vi.mocked(getJson).mockImplementation(async (path) =>
-      path === '/tensense/backup/areas' ? { areas: {} } : { default_ip: '192.168.1.1' }
-    )
-  })
 
   it('sends the options', async () => {
     const wrapper = await mountView()
@@ -213,24 +156,6 @@ describe('BackupsView: download through the plugin', () => {
     const wrapper = await mountView()
     await press(wrapper)
     expect(wrapper.text()).toContain('The RRD data could not be exported.')
-  })
-
-  it('falls back to the plain download of the core API with an older plugin', async () => {
-    vi.mocked(postDownload).mockRejectedValue(noPlugin)
-    const wrapper = await mountView()
-    await press(wrapper)
-    expect(downloadFile).toHaveBeenCalledTimes(1)
-  })
-
-  it('never sends a plain file in place of an encrypted one', async () => {
-    vi.mocked(postDownload).mockRejectedValue(noPlugin)
-    const wrapper = await mountView()
-    await wrapper.get('#backup-encrypt').setValue(true)
-    await wrapper.get('#backup-password').setValue('secret')
-    await wrapper.get('#backup-confirmation').setValue('secret')
-    await press(wrapper)
-    expect(downloadFile).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('need an up-to-date os-10sense plugin')
   })
 })
 
@@ -299,7 +224,7 @@ describe('BackupsView: factory defaults', () => {
   })
 
   it('keeps the dialog open with the reason when the firewall refuses, and asks again on retry', async () => {
-    vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
+    answerFactoryOnce(async () => ({ status: 'failed' }))
     const wrapper = await mountView()
     await openDialog(wrapper)
     await field().setValue('RESET')
@@ -321,7 +246,9 @@ describe('BackupsView: factory defaults', () => {
   })
 
   it('does not say the reset failed when no answer came, and needs the word again', async () => {
-    vi.mocked(postJson).mockRejectedValueOnce(new Error('timeout of 15000ms exceeded'))
+    answerFactoryOnce(async () => {
+      throw new Error('timeout of 15000ms exceeded')
+    })
     const wrapper = await mountView()
     await openDialog(wrapper)
     await field().setValue('RESET')
@@ -353,7 +280,7 @@ describe('BackupsView: factory defaults', () => {
   })
 
   it('shows no error from an earlier attempt when it is opened again', async () => {
-    vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
+    answerFactoryOnce(async () => ({ status: 'failed' }))
     const wrapper = await mountView()
     await openDialog(wrapper)
     await field().setValue('RESET')

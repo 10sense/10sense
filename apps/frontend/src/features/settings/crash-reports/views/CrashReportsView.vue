@@ -4,9 +4,7 @@ import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
-import StaticAction from '@/features/app/components/StaticAction.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useCrashReportStore } from '../stores/report'
 
@@ -48,17 +46,6 @@ function compose() {
 
 <template>
   <TabPage
-    v-if="store.missing"
-    no-api
-  >
-    <SettingsCard :title="$t('settings.crash_reports.sections.crash_reporter')">
-      <template #actions>
-        <StaticAction>{{ $t('settings.crash_reports.report_issue') }}</StaticAction>
-      </template>
-    </SettingsCard>
-  </TabPage>
-  <TabPage
-    v-else
     :error="store.loadError"
     :retry="store.load"
   >

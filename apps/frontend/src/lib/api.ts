@@ -7,6 +7,7 @@ import axios, {
 import type { paths } from '@shared/api/generated/opnsense'
 import { useInstanceStore } from '@/store/instanceStore'
 import { useSessionStore } from '@/store/sessionStore'
+import { isNotFound } from './apiErrors'
 import { isRead, retryOutages } from './apiRetry'
 import { bus } from './bus'
 import { multiMode, pluginMode } from './mode'
@@ -97,6 +98,19 @@ export interface RequestOptions {
    * passed on.
    */
   retry?: boolean
+  /**
+   * A 404 is this caller's answer, not a missing os-10sense plugin: the
+   * request raises no `plugin:missing` (see the interceptor below). Set for
+   * the paths in `OPTIONAL`.
+   */
+  optional?: boolean
+}
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** See `RequestOptions.optional`. */
+    optional?: boolean
+  }
 }
 
 // Authentication is the API key, added outside the browser: by the dev proxy
@@ -231,6 +245,20 @@ http.interceptors.response.use(undefined, (error: unknown) => {
 })
 
 /**
+ * A plugin endpoint that answers 404: os-10sense is not installed, or too old
+ * for it. The app shell covers the app until the user reloads
+ * (PluginMissingOverlay); the request still fails, for its caller's usual
+ * handling.
+ */
+http.interceptors.response.use(undefined, (error: unknown) => {
+  if (isAxiosError(error) && isNotFound(error)) {
+    const { url, optional } = error.config ?? {}
+    if (url?.startsWith('/tensense/') && !optional) bus.emit('plugin:missing')
+  }
+  return Promise.reject(error)
+})
+
+/**
  * One segment of a path. The firewall does not decode the path (upstream bug),
  * so the characters that a path may hold as they are stay so: `a%40b.com` would
  * be another user than `a@b.com`. The others stay encoded, to keep a value from
@@ -257,7 +285,12 @@ export async function getJson(
   query?: Record<string, string>,
   options?: RequestOptions
 ): Promise<unknown> {
-  const response = await http.get<unknown>(fillPath(path, params), { ...options, params: query })
+  const optional = options?.optional ?? OPTIONAL.has(path)
+  const response = await http.get<unknown>(fillPath(path, params), {
+    ...options,
+    optional,
+    params: query,
+  })
   return response.data
 }
 
@@ -277,6 +310,16 @@ const CHECKS = new Set<PostPath>([
 ])
 
 /**
+ * Plugin endpoints whose 404 is an answer, not a missing plugin: the caller
+ * handles it. `model/validate` answers 404 for a controller that is not an MVC
+ * model controller (e.g. `trust/crl`).
+ */
+const OPTIONAL = new Set<GetPath | PostPath>([
+  '/tensense/model/validate/{module}/{controller}/{path}',
+  '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+])
+
+/**
  * POSTs a JSON body. Mutating endpoints answer 200 even when validation
  * fails, so callers must check `result` / `validations` in the response.
  */
@@ -287,7 +330,12 @@ export async function postJson(
   options?: RequestOptions
 ): Promise<unknown> {
   const retry = options?.retry ?? CHECKS.has(path)
-  const response = await http.post<unknown>(fillPath(path, params), body, { ...options, retry })
+  const optional = options?.optional ?? OPTIONAL.has(path)
+  const response = await http.post<unknown>(fillPath(path, params), body, {
+    ...options,
+    retry,
+    optional,
+  })
   return response.data
 }
 

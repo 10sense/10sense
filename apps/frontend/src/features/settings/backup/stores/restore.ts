@@ -24,8 +24,6 @@ export interface RestoreOutcome {
 
 /** Restoring a configuration (legacy diag_backup.php), through the os-10sense plugin. */
 export const useRestoreStore = defineStore('settings/backup/restore', () => {
-  /** The firewall does not have the os-10sense plugin. */
-  const missing = ref(false)
   const areaOptions = ref<Option[]>([])
   const loadError = ref<Message[] | null>(null)
 
@@ -51,9 +49,7 @@ export const useRestoreStore = defineStore('settings/backup/restore', () => {
     try {
       const answer = RestoreAreasSchema.parse(await getJson('/tensense/backup/areas'))
       areaOptions.value = optionsOf(answer.areas)
-      missing.value = false
     } catch (error) {
-      missing.value = isAxiosError(error) && error.response?.status === 404
       loadError.value = failure(error, msg('settings.backup.backups.restore.errors.load'))
     }
   }
@@ -100,7 +96,6 @@ export const useRestoreStore = defineStore('settings/backup/restore', () => {
   })
 
   return {
-    missing,
     areaOptions,
     loadError,
     file,

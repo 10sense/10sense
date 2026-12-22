@@ -6,7 +6,6 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import StaticAction from '@/features/app/components/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useRestoreStore } from '../stores/restore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
@@ -14,8 +13,8 @@ import { useExpectedDowntime } from '@/features/app/composables/useExpectedDownt
 import { once } from '@/lib/bus'
 
 /**
- * The "Restore" card, with the fields of the legacy diag_backup.php. It is
- * served by the os-10sense plugin; without it the card is disabled.
+ * The "Restore" card, with the fields of the legacy diag_backup.php, served
+ * by the os-10sense plugin.
  *
  * Unlike upstream it asks before it restores, and warns about partial restores
  * on the page instead of in a dialog.
@@ -23,9 +22,8 @@ import { once } from '@/lib/bus'
 const store = useRestoreStore()
 onMounted(() => void store.load())
 
-// Without the plugin the disabled card says so itself, not a toast.
 useLoadFailure(
-  () => (store.missing ? null : store.loadError),
+  () => store.loadError,
   () => store.load()
 )
 
@@ -46,17 +44,6 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
 
 <template>
   <SettingsCard
-    v-if="store.missing"
-    :title="$t('settings.backup.backups.sections.restore')"
-    :description="$t('settings.backup.backups.restore.description')"
-    disabled
-  >
-    <template #actions>
-      <StaticAction>{{ $t('settings.backup.backups.restore.label') }}</StaticAction>
-    </template>
-  </SettingsCard>
-  <SettingsCard
-    v-else
     :title="$t('settings.backup.backups.sections.restore')"
     :description="$t('settings.backup.backups.restore.description')"
   >

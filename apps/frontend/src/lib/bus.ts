@@ -27,6 +27,11 @@ type AppEvents = {
   'api:retrying': { attempt: number; nextAt: number | null }
   /** The firewall answers again, and what waited has been sent. */
   'api:restored': void
+  /**
+   * A plugin endpoint answered 404: the os-10sense plugin is missing or out of
+   * date. The app shell covers the app until the user reloads.
+   */
+  'plugin:missing': void
   /** Plugin mode: the login session is gone, so the user must log in again. */
   'session:lost': void
   /** Multi-admin: the selected instance is gone or disabled. */

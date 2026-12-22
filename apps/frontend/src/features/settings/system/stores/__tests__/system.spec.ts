@@ -42,9 +42,9 @@ beforeEach(() => {
 describe('system settings of the os-10sense plugin', () => {
   it('reads flags, texts and choices into the form', async () => {
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    expect(tab.settings.loadError).toBeNull()
-    expect(tab.settings.form).toMatchObject({
+    await tab.load()
+    expect(tab.loadError).toBeNull()
+    expect(tab.form).toMatchObject({
       enablesshd: true,
       sshport: '',
       sshinterfaces: ['lan', 'wan'],
@@ -52,7 +52,7 @@ describe('system settings of the os-10sense plugin', () => {
       ssh_kex: [],
       ssh_rekeylimit: '',
     })
-    expect(tab.settings.options?.sshinterfaces).toEqual([
+    expect(tab.options?.sshinterfaces).toEqual([
       { value: 'lan', label: 'LAN' },
       { value: 'wan', label: 'WAN' },
     ])
@@ -60,11 +60,11 @@ describe('system settings of the os-10sense plugin', () => {
 
   it('saves only the changed fields, in wire form, and applies them', async () => {
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    tab.settings.form!.sshport = '2222'
-    tab.settings.form!.sshdpermitrootlogin = true
-    tab.settings.form!.sshinterfaces = ['lan']
-    expect(await tab.settings.save()).toBe(true)
+    await tab.load()
+    tab.form!.sshport = '2222'
+    tab.form!.sshdpermitrootlogin = true
+    tab.form!.sshinterfaces = ['lan']
+    expect(await tab.save()).toBe(true)
     expect(vi.mocked(postJson).mock.calls.map(([path, body]) => [path, body])).toEqual([
       [
         SET,
@@ -82,11 +82,11 @@ describe('system settings of the os-10sense plugin', () => {
 
   it('does not send a saved change again', async () => {
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    tab.settings.form!.sshport = '2222'
-    await tab.settings.save()
+    await tab.load()
+    tab.form!.sshport = '2222'
+    await tab.save()
     vi.mocked(postJson).mockClear()
-    await tab.settings.save()
+    await tab.save()
     expect(vi.mocked(postJson).mock.calls[0]![1]).toEqual({ settings: { management: { ssh: {} } } })
   })
 
@@ -96,10 +96,10 @@ describe('system settings of the os-10sense plugin', () => {
       validations: { 'settings.management.ssh.sshport': 'Bad port.' },
     })
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    tab.settings.form!.sshport = 'x'
-    expect(await tab.settings.save()).toBe(false)
-    expect(tab.settings.validations).toEqual({ sshport: 'Bad port.' })
+    await tab.load()
+    tab.form!.sshport = 'x'
+    expect(await tab.save()).toBe(false)
+    expect(tab.validations).toEqual({ sshport: 'Bad port.' })
     expect(postJson).toHaveBeenCalledTimes(1)
   })
 
@@ -110,12 +110,12 @@ describe('system settings of the os-10sense plugin', () => {
       },
     })
     const tab = useGeneralSettingsStore().identity
-    await tab.settings.load()
-    expect(tab.settings.loadError).toBeNull()
-    expect(Object.keys(tab.settings.form!)).toEqual(['hostname', 'domain', 'timezone'])
+    await tab.load()
+    expect(tab.loadError).toBeNull()
+    expect(Object.keys(tab.form!)).toEqual(['hostname', 'domain', 'timezone'])
   })
 
-  it('is missing when the firewall has no such endpoint', async () => {
+  it('fails as an ordinary load when the plugin does not serve the endpoint', async () => {
     const response = { status: 404, statusText: '', headers: {}, data: {} }
     vi.mocked(getJson).mockRejectedValue(
       new AxiosError('404', undefined, undefined, undefined, {
@@ -124,16 +124,17 @@ describe('system settings of the os-10sense plugin', () => {
       })
     )
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    expect(tab.missing).toBe(true)
+    await tab.load()
+    expect(tab.loadError).not.toBeNull()
+    expect(tab.form).toBeNull()
   })
 
-  it('is not missing when the firewall cannot be reached', async () => {
-    vi.mocked(getJson).mockRejectedValue(new Error('down'))
+  it('fails as an ordinary load when an older plugin does not serve the tab', async () => {
+    vi.mocked(getJson).mockResolvedValue({ settings: { management: {} } })
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    expect(tab.missing).toBe(false)
-    expect(tab.settings.loadError).not.toBeNull()
+    await tab.load()
+    expect(tab.loadError).not.toBeNull()
+    expect(tab.form).toBeNull()
   })
 
   it('has the firewall check what a save would send, and saves and applies nothing', async () => {
@@ -142,13 +143,13 @@ describe('system settings of the os-10sense plugin', () => {
       validations: { 'settings.management.ssh.sshport': 'Bad port.' },
     })
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    tab.settings.form!.sshport = 'x'
-    expect(await tab.settings.verify!(tab.settings.form!)).toEqual({ sshport: 'Bad port.' })
+    await tab.load()
+    tab.form!.sshport = 'x'
+    expect(await tab.verify!(tab.form!)).toEqual({ sshport: 'Bad port.' })
     expect(vi.mocked(postJson).mock.calls).toEqual([
       ['/tensense/settings/validate', { settings: { management: { ssh: { sshport: 'x' } } } }],
     ])
-    expect(tab.settings.pending).toBe(false)
+    expect(tab.pending).toBe(false)
   })
 
   it('stops checking on a firewall whose plugin has no check', async () => {
@@ -156,8 +157,8 @@ describe('system settings of the os-10sense plugin', () => {
       new AxiosError('no', '404', undefined, undefined, { status: 404, data: {} } as AxiosResponse)
     )
     const tab = useManagementSettingsStore().ssh
-    await tab.settings.load()
-    expect(await tab.settings.verify!(tab.settings.form!)).toBeNull()
-    expect(tab.settings.verify).toBeUndefined()
+    await tab.load()
+    expect(await tab.verify!(tab.form!)).toBeNull()
+    expect(tab.verify).toBeUndefined()
   })
 })

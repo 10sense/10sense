@@ -143,6 +143,14 @@
     "placeholder": {
       "unavailable": "Not available yet."
     },
+    "plugin_missing": {
+      "docs": "Visit the docs:",
+      "install_page": "os-10sense install page",
+      "reload": "Reload",
+      "steps": "Install it again as root on the firewall's console, then reload this page:",
+      "text": "The os-10sense plugin is missing on this firewall or out of date, so parts of this app cannot load.",
+      "title": "os-10sense plugin needed"
+    },
     "sections": {
       "dashboard": {
         "label": "Dashboard",
@@ -9608,7 +9616,6 @@
     },
     "api_notice": {
       "card": "OPNsense has no API for this yet, so it cannot be shown or changed here.",
-      "control": "OPNsense has no API for this yet.",
       "tab": "OPNsense has no API for this page yet, so its settings cannot be shown or changed here."
     },
     "authentication": {
@@ -9855,8 +9862,7 @@
               "label": "Do not back up RRD data"
             }
           },
-          "label": "Download configuration",
-          "unsupported": "Encryption and RRD data need an up-to-date os-10sense plugin on the firewall."
+          "label": "Download configuration"
         },
         "errors": {
           "download": "Could not download the configuration.",

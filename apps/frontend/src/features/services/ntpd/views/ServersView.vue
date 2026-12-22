@@ -17,14 +17,10 @@ onMounted(() => void list.load())
 
 <template>
   <TabPage
-    :error="store.missing ? undefined : list.error"
+    :error="list.error"
     :retry="list.load"
-    :no-api="store.missing"
   >
-    <TableContainer
-      v-if="!store.missing"
-      :empty="list.empty"
-    >
+    <TableContainer :empty="list.empty">
       <template #empty>
         <h3 class="text-title-large">{{ $t('services.network_time.servers.empty') }}</h3>
         <p>{{ $t('services.network_time.servers.notice') }}</p>

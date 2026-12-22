@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { isAxiosError } from 'axios'
 import { msg, text, type Message } from '@shared/i18n/message'
 import { fieldErrors } from '@shared/zod/common.dto'
 import {
@@ -20,8 +19,6 @@ export const useCrashReportStore = defineStore('settings/crash-reports', () => {
   const report = ref<CrashReport | null>(null)
   const loading = ref(false)
   const loadError = ref<Message[] | null>(null)
-  /** The firewall does not have the os-10sense plugin. */
-  const missing = ref(false)
   /** The user asked to report an issue, whether or not one was detected. */
   const composing = ref(false)
   /** What the user did last, which the page then says. */
@@ -35,10 +32,8 @@ export const useCrashReportStore = defineStore('settings/crash-reports', () => {
     loadError.value = null
     try {
       report.value = CrashReportSchema.parse(await getJson('/tensense/crash_reporter/get'))
-      missing.value = false
       email.value ||= report.value.email
     } catch (error) {
-      missing.value = isAxiosError(error) && error.response?.status === 404
       loadError.value = failure(error, msg('settings.crash_reports.errors.load'))
     } finally {
       loading.value = false
@@ -96,7 +91,6 @@ export const useCrashReportStore = defineStore('settings/crash-reports', () => {
     report,
     loading,
     loadError,
-    missing,
     composing,
     outcome,
     email,

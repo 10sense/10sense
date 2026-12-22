@@ -190,14 +190,6 @@ describe('RestoreCard', () => {
       config: { headers: new AxiosHeaders() },
     })
 
-  it('says itself that the plugin is missing, without a toast', async () => {
-    vi.mocked(getJson).mockRejectedValue(answered(404))
-    const { errors } = recordToasts()
-    const wrapper = await mountCard()
-    expect(wrapper.text()).toContain('OPNsense has no API for this yet')
-    expect(errors()).toEqual([])
-  })
-
   it('reports any other failure to load with a toast', async () => {
     vi.mocked(getJson).mockRejectedValue(answered(500))
     const { errors } = recordToasts()

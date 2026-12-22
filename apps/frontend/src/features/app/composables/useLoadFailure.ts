@@ -6,6 +6,9 @@ import { bus } from '@/lib/bus'
 let outage = false
 bus.on('api:unreachable', () => (outage = true))
 bus.on('api:restored', () => (outage = false))
+/** The plugin is missing: its overlay explains it until the reload (lib/api). */
+let pluginMissing = false
+bus.on('plugin:missing', () => (pluginMissing = true))
 
 /**
  * What a page or drawer does with a failed load: an error toast when it fails,
@@ -24,7 +27,7 @@ export function useLoadFailure(
   watch(
     () => toValue(error) ?? null,
     (failed, before) => {
-      if (!failed || before || outage) return
+      if (!failed || before || outage || pluginMissing) return
       bus.emit('notify', { severity: 'danger', message: failed })
     },
     { immediate: true }

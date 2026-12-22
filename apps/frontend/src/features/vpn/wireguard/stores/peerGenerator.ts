@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { isAxiosError } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { modelCheck } from '@/store/slices'
 import type { FieldMessages } from '@/store/slices/editor'
@@ -21,7 +20,7 @@ import {
   type RecordValue,
 } from '@shared/zod/vpn/record.dto'
 import { msg, text as serverText, type Message } from '@shared/i18n/message'
-import { failure } from '@/lib/apiErrors'
+import { failure, isNotFound } from '@/lib/apiErrors'
 import { useInstancesStore } from './instances'
 import { usePeersStore } from './peers'
 import { useWireguardServiceStore } from './service'
@@ -458,8 +457,8 @@ function peerGeneratorSlice(onSaved: () => Promise<void>) {
       const answer = SaveResultSchema.parse(await verifyPeer(null, builderBody(current)))
       return builderErrors(fieldErrors(answer, 'configbuilder'), current.mode)
     } catch (error) {
-      // A firewall without the plugin: stop asking it.
-      if (isAxiosError(error) && error.response?.status === 404) canCheck = false
+      // No check here (`model/validate` of a controller that is not MVC), or no plugin: stop asking.
+      if (isNotFound(error)) canCheck = false
       return null
     }
   }
