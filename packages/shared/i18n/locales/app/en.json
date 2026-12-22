@@ -348,6 +348,9 @@
       "title": "Certificates",
       "valid": "Valid"
     },
+    "disk": {
+      "title": "Disk"
+    },
     "dnsmasq_leases": {
       "disabled": "Dnsmasq is currently disabled.",
       "title": "Dnsmasq DHCP",
@@ -364,6 +367,9 @@
       "load": "Could not load data from the firewall.",
       "save": "Could not save the dashboard."
     },
+    "firewall_states": {
+      "title": "Firewall States"
+    },
     "gateways": {
       "active": "(active)",
       "columns": {
@@ -379,6 +385,11 @@
         "gateways": "Gateways to show"
       },
       "title": "Gateways"
+    },
+    "gauge": {
+      "amount": "{used} / {total}",
+      "free": "Free",
+      "used": "Used"
     },
     "interfaces": {
       "columns": {
@@ -421,6 +432,13 @@
       }
     },
     "loading": "Loading",
+    "mbuf": {
+      "title": "Mbuf"
+    },
+    "memory": {
+      "arc": "ARC",
+      "title": "Memory"
+    },
     "monit": {
       "disabled": "Monit is not running.",
       "empty": "Monit checks no services.",
@@ -451,6 +469,10 @@
     "services": {
       "title": "Services"
     },
+    "swap": {
+      "none": "No swap is configured.",
+      "title": "Swap"
+    },
     "system_information": {
       "fields": {
         "current_time": {
@@ -476,6 +498,15 @@
         }
       },
       "title": "System Information"
+    },
+    "thermal_sensors": {
+      "help": "CPU thermal sensors often measure the same temperature for each CPU.",
+      "options": {
+        "sensors": "Sensors to show"
+      },
+      "reading": "{celsius} °C",
+      "title": "Thermal Sensors",
+      "unconfigured": "Thermal sensors not available or not configured."
     },
     "title": "Dashboard",
     "traffic": "↓ {received} | ↑ {sent}",

@@ -7,7 +7,12 @@ import { servicesPaths } from '@/features/services/paths'
 import { settingsPaths } from '@/features/settings/paths'
 import { vpnPaths } from '@/features/vpn/paths'
 import type { WidgetOptions } from './options'
-import { certificatesOptions, gatewaysOptions, leasesOptions } from './schemas'
+import {
+  certificatesOptions,
+  gatewaysOptions,
+  leasesOptions,
+  thermalSensorsOptions,
+} from './schemas'
 
 /**
  * A widget type 10sense draws, under upstream's type id
@@ -116,6 +121,37 @@ export const widgetTypes: Record<string, WidgetType> = {
     titleKey: 'dashboard.monit.title',
     component: widget(() => import('./MonitWidget.vue')),
     route: servicesPaths.monitStatus,
+  },
+  // The gauges (BaseGaugeWidget) may be a single column wide.
+  memory: {
+    titleKey: 'dashboard.memory.title',
+    component: widget(() => import('./MemoryWidget.vue')),
+    minW: 1,
+  },
+  disk: {
+    titleKey: 'dashboard.disk.title',
+    component: widget(() => import('./DiskWidget.vue')),
+    minW: 1,
+  },
+  swap: {
+    titleKey: 'dashboard.swap.title',
+    component: widget(() => import('./SwapWidget.vue')),
+    minW: 1,
+  },
+  mbuf: {
+    titleKey: 'dashboard.mbuf.title',
+    component: widget(() => import('./MbufWidget.vue')),
+    minW: 1,
+  },
+  firewallstates: {
+    titleKey: 'dashboard.firewall_states.title',
+    component: widget(() => import('./FirewallStatesWidget.vue')),
+    minW: 1,
+  },
+  thermalsensors: {
+    titleKey: 'dashboard.thermal_sensors.title',
+    component: widget(() => import('./ThermalSensorsWidget.vue')),
+    options: thermalSensorsOptions,
   },
 }
 

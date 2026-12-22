@@ -145,9 +145,12 @@ export const useDashboardStore = defineStore('dashboard', () => {
   function place(id: string, where: Place) {
     const instance = instances.value.find((item) => item.id === id)
     if (!instance) return
-    const { x, y, w, h } = instance
+    const { x, y, w, h } = placement(instance)
     if (x === where.x && y === where.y && w === where.w && h === where.h) return
+    // The saved place for this column count comes first (see `placement`): it moves too.
+    const saved = layouts.value[columns.value]?.[id]
     Object.assign(instance, where)
+    if (saved) Object.assign(saved, where)
     change()
   }
 

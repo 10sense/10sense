@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { useResizeObserver } from '@vueuse/core'
 import { useGridStack } from 'gridstack/dist/vue'
 import { useDashboardStore } from '../stores/dashboardStore'
-import { widgetTypes } from '../widgets/registry'
+import { MIN_W, widgetTypes } from '../widgets/registry'
 import { tileKey } from '../widgets/tile'
 import DashboardWidgetPlaceholder from './DashboardWidgetPlaceholder.vue'
 
@@ -31,6 +31,9 @@ provide(tileKey, {
   ),
   link: computed(() => (module.value?.link ? type.value?.route : undefined)),
   editing: computed(() => store.editing),
+  columns: computed(
+    () => (instance.value ? store.placement(instance.value).w : undefined) ?? MIN_W
+  ),
   multiple: computed(() => !!module.value?.multiple && !!type.value),
   configurable: computed(() => !!type.value?.options),
   configure: () => (store.configuring = props.id),

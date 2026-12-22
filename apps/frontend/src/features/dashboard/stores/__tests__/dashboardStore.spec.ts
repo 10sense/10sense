@@ -194,6 +194,16 @@ describe('dashboardStore', () => {
     expect(store.instances[0]?.h).toBe(320)
   })
 
+  it('moves an instance in the saved layout of the current column count too', async () => {
+    const store = await loaded()
+    store.columns = 3
+    store.startEditing()
+    store.place('systeminformation', { x: 0, y: 4, w: 2, h: 300 })
+
+    expect(store.placement(store.instances[0]!)).toEqual({ x: 0, y: 4, w: 2, h: 300 })
+    expect(store.dirty).toBe(true)
+  })
+
   it('keeps the heights the firewall sent apart from those measured since', async () => {
     const store = await loaded()
     store.startEditing()

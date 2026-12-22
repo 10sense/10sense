@@ -1,5 +1,5 @@
 import type { Option } from '@shared/zod/common.dto'
-import { loadCertificates, loadGateways, type Gateway } from './data'
+import { loadCertificates, loadGateways, loadThermalSensors, type Gateway } from './data'
 import type { WidgetOptions } from './options'
 
 // The options of each widget type, after upstream's getWidgetOptions.
@@ -38,5 +38,16 @@ export const certificatesOptions = {
         label: kind === 'cert' ? commonName || name : name,
       })),
     default: [],
+  },
+} satisfies WidgetOptions
+
+/** ThermalSensors.js: which sensors to show, all by default. */
+export const thermalSensorsOptions = {
+  sensors: {
+    type: 'select_multiple',
+    label: 'dashboard.thermal_sensors.options.sensors',
+    choices: async () =>
+      (await loadThermalSensors()).map(({ device, label }) => ({ value: device, label })),
+    default: (choices) => choices.map((choice) => choice.value),
   },
 } satisfies WidgetOptions

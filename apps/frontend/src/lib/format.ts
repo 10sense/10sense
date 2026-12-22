@@ -122,11 +122,11 @@ export function formatBitrate(bits: number): string {
   return `${number} ${bitrateUnits[unit]}`
 }
 
-/** A share from 0 to 1: "14.9%". */
-export function formatPercent(share: number): string {
+/** A share from 0 to 1: "14.9%", or with more `digits` for small shares ("0.03%"). */
+export function formatPercent(share: number, digits = 1): string {
   return new Intl.NumberFormat(i18next.language, {
     style: 'percent',
-    maximumFractionDigits: 1,
+    maximumFractionDigits: digits,
   }).format(share)
 }
 

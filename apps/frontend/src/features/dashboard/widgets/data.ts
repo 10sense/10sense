@@ -1,8 +1,14 @@
 import {
+  SystemDiskSchema,
   SystemInformationSchema,
+  SystemMbufSchema,
+  SystemResourcesSchema,
+  SystemSwapSchema,
+  SystemTemperatureSchema,
   SystemTimeSchema,
   type SystemInformation,
 } from '@shared/zod/diagnostics/system.dto'
+import { PfStatesCountSchema } from '@shared/zod/firewall/pfDiagnostics.dto'
 import { InterfacesInfoSchema } from '@shared/zod/interfaces/overview.dto'
 import { GatewaySearchSchema } from '@shared/zod/routing/gateway.dto'
 import {
@@ -15,6 +21,7 @@ import { DnsmasqLeaseLimitSchema, LeaseSearchSchema } from '@shared/zod/services
 import { AuthoritySearchSchema } from '@shared/zod/settings/certificates/authorities.dto'
 import { CertificateSearchSchema } from '@shared/zod/settings/certificates/certificates.dto'
 import { getJson, postSearch } from '@/lib/api'
+import { formatBytes } from '@/lib/format'
 import { gatewaySeverity, type Severity } from '@/features/routing/gatewayStatus'
 
 export type { Severity }
@@ -191,4 +198,84 @@ export async function loadCertificates(): Promise<Expiring[]> {
       validTo: Number(row.valid_to) || null,
     })
   return [...authorities.rows.map(item('ca')), ...certificates.rows.map(item('cert'))]
+}
+
+/** How much of something is in use, of how much there is. */
+export interface Usage {
+  used: number
+  total: number
+}
+
+/** An amount in MB (MiB, as the firewall counts them) written out: "826 MiB". */
+export const formatMegabytes = (mb: number) => formatBytes(mb * 1024 ** 2)
+
+/** Memory.js: in MB; ZFS's cache (ARC) apart from the rest in use, 0 without ZFS. */
+export async function loadMemory(): Promise<Usage & { arc: number }> {
+  const { memory } = SystemResourcesSchema.parse(
+    await getJson('/diagnostics/system/system_resources')
+  )
+  return { used: memory.used_frmt, arc: memory.arc_frmt ?? 0, total: memory.total_frmt }
+}
+
+export interface Disk extends Usage {
+  device: string
+  type: string
+  mountpoint: string
+  /** As the firewall worked it out (df's capacity). */
+  percent: number
+}
+
+/** Disk.js: each mounted file system, in bytes. */
+export async function loadDisks(): Promise<Disk[]> {
+  const { devices } = SystemDiskSchema.parse(await getJson('/diagnostics/system/system_disk'))
+  return devices.map((device) => ({
+    device: device.device,
+    type: device.type,
+    mountpoint: device.mountpoint,
+    used: device.used_bytes,
+    total: device.total_bytes,
+    percent: device.used_pct,
+  }))
+}
+
+/** Swap.js: all swap devices together, in MB; a total of 0 without swap. */
+export async function loadSwap(): Promise<Usage> {
+  const { swap } = SystemSwapSchema.parse(await getJson('/diagnostics/system/system_swap'))
+  const kb = (key: 'used' | 'total') => swap.reduce((sum, device) => sum + device[key], 0)
+  return { used: Math.floor(kb('used') / 1024), total: Math.floor(kb('total') / 1024) }
+}
+
+/** Mbuf.js: the mbuf clusters in use, of the limit. */
+export async function loadMbuf(): Promise<Usage> {
+  const statistics = SystemMbufSchema.parse(await getJson('/diagnostics/system/system_mbuf'))[
+    'mbuf-statistics'
+  ]
+  return { used: statistics['cluster-total'], total: statistics['cluster-max'] }
+}
+
+/** FirewallStates.js: pf's states, of the limit. */
+export async function loadFirewallStates(): Promise<Usage> {
+  const { current, limit } = PfStatesCountSchema.parse(
+    await getJson('/diagnostics/firewall/pf_states')
+  )
+  return { used: current, total: limit }
+}
+
+export interface ThermalSensor {
+  device: string
+  /** As upstream labels it: its kind and number, e.g. "CPU 0". */
+  label: string
+  celsius: number
+}
+
+/** ThermalSensors.js: the sensors the thermal sensor setting makes available. */
+export async function loadThermalSensors(): Promise<ThermalSensor[]> {
+  const sensors = SystemTemperatureSchema.parse(
+    await getJson('/diagnostics/system/system_temperature')
+  )
+  return sensors.map((sensor) => ({
+    device: sensor.device,
+    label: `${sensor.type_translated} ${sensor.device_seq}`,
+    celsius: sensor.temperature,
+  }))
 }

@@ -45,6 +45,13 @@ describe('paint', () => {
     })
   })
 
+  it('paints the empty part of a gauge in the track colour', () => {
+    const set = { colorSlots: [1, null], data: [1, 2] } as ChartSet
+    expect(paint(theme, set, 0)).toMatchObject({
+      backgroundColor: ['#1192e8', theme.colors['surface-light']],
+    })
+  })
+
   it('leaves a dataset without a slot as it is', () => {
     const set = { label: 'x', borderColor: 'red', data: [] } as ChartSet
     expect(paint(theme, set, 2)).toEqual({ ...set, id: '2' })
