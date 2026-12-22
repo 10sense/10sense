@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
+import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -50,9 +50,10 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
       >
         <template #default="{ form, options }">
           <Notice variant="secondary">{{ $t('services.network_time.gps.notice') }}</Notice>
-          <SettingsAdvancedSwitch
+          <AdvancedSwitch
             id="ntpd-gps-advanced"
             v-model="advanced"
+            pinned
           />
           <SettingsCard :title="text.section('gps')">
             <SelectField

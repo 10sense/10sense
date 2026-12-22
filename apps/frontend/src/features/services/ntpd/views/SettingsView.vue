@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
+import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -53,9 +53,10 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
         :submit-label="$t('common.apply')"
       >
         <template #default="{ form, options }">
-          <SettingsAdvancedSwitch
+          <AdvancedSwitch
             id="ntpd-settings-advanced"
             v-model="advanced"
+            pinned
           />
           <SettingsCard :title="text.section('general')">
             <CheckField

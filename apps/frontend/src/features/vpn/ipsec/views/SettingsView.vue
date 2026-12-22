@@ -7,7 +7,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { shownFields } from '@/features/app/components/form/shownFields'
-import SettingsAdvancedSwitch from '@/features/app/components/SettingsAdvancedSwitch.vue'
+import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -56,9 +56,10 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
         :field-label="text.label"
       >
         <template #default="{ form: values, options, errors, required, valid }">
-          <SettingsAdvancedSwitch
+          <AdvancedSwitch
             id="ipsec-settings-advanced"
             v-model="advanced"
+            pinned
           />
           <template
             v-for="group in settingsGroups"
