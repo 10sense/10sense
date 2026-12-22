@@ -13,7 +13,13 @@ import {
   type AliasSearchRow,
 } from '@shared/zod/firewall/alias.dto'
 import { CategoryUsageSchema } from '@shared/zod/firewall/category.dto'
-import { aliasCounters, aliasModel, dynamicTypes, type AliasCounter } from '../models'
+import {
+  aliasCounters,
+  aliasModel,
+  dynamicTypes,
+  refreshedTypes,
+  type AliasCounter,
+} from '../models'
 
 export interface Alias {
   id: string
@@ -61,6 +67,20 @@ function toAlias(row: AliasSearchRow): Alias {
   }
 }
 
+const checkAlias = modelCheck({ module: 'firewall', controller: 'alias', path: 'aliases.alias' })
+
+/**
+ * An alias as the firewall takes it: no refresh frequency for a type that is
+ * not refreshed, e.g. one left from the type it had before. OPNsense 26.7.12
+ * refuses it there.
+ */
+function wireOf(body: Record<string, unknown>) {
+  const alias = body.alias as Record<string, unknown>
+  return refreshedTypes.includes(String(alias.type))
+    ? body
+    : { alias: { ...alias, updatefreq: '' } }
+}
+
 export interface AliasCategory {
   id: string
   name: string
@@ -93,7 +113,7 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
     editor: {
       fields: schemaFields(aliasModel),
       rules: FirewallAliasAliasesAliasItem,
-      verify: modelCheck({ module: 'firewall', controller: 'alias', path: 'aliases.alias' }),
+      verify: (id, body) => checkAlias(id, wireOf(body)),
       node: 'alias',
       get: (id) =>
         id
@@ -101,8 +121,8 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
           : getJson('/firewall/alias/get_item'),
       set: (id, body) =>
         id
-          ? postJson('/firewall/alias/set_item/{uuid}', body, { uuid: id })
-          : postJson('/firewall/alias/add_item', body),
+          ? postJson('/firewall/alias/set_item/{uuid}', wireOf(body), { uuid: id })
+          : postJson('/firewall/alias/add_item', wireOf(body)),
       errors: {
         load: msg('firewall.aliases.errors.load_one'),
         save: msg('firewall.aliases.errors.save'),

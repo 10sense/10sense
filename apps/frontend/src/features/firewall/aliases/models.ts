@@ -22,7 +22,10 @@ export const aliasModel = defineModel({
   description: text(),
 })
 
-/** The types, in upstream's order (the type filter's). */
+/**
+ * The types, in upstream's order (the type filter's). `url` is gone from
+ * OPNsense 26.7.12, which makes those aliases `urltable`; older ones have it.
+ */
 export const aliasTypes = [
   'host',
   'network',
@@ -44,7 +47,7 @@ export const aliasTypes = [
 export const dynamicTypes: readonly string[] = ['internal', 'external', 'authgroup']
 
 /** Types fetched from a URL, which can need authorization. */
-export const fetchedTypes: readonly string[] = ['url', 'urltable', 'urljson', 'host']
+export const fetchedTypes: readonly string[] = ['url', 'urltable', 'urljson']
 
 /** Types refreshed on a schedule (`updatefreq`). */
 export const refreshedTypes: readonly string[] = ['urltable', 'urljson', 'host']

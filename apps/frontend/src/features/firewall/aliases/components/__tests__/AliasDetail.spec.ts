@@ -101,7 +101,6 @@ describe('AliasDetail', () => {
       'Categories',
       'Refresh frequency',
       'Content',
-      'Authorization',
       'Description',
     ])
     expect(field('enabled')).not.toBeNull()
@@ -120,6 +119,15 @@ describe('AliasDetail', () => {
     expect(labels()).toEqual(expect.arrayContaining(['HTTP header', 'API token']))
     await choose('firewall-alias-authtype', 'Basic')
     expect(labels()).toEqual(expect.arrayContaining(['Username', 'Password']))
+  })
+
+  it('offers the types of the firewall: no plain URL where it is gone', async () => {
+    await openDrawer('a1')
+    const type = wrapper
+      .findAllComponents(SelectField)
+      .find((c) => c.props('id') === 'firewall-alias-type')!
+    const values = (type.props('options') as { value: string }[]).map(({ value }) => value)
+    expect(values).toEqual(['host', 'network', 'urljson', 'geoip', 'external'])
   })
 
   it('asks for no content of an external alias, but its expiry', async () => {
