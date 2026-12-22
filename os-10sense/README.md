@@ -76,6 +76,15 @@ There is no reboot when interfaces are missing (`interface_mismatch`), or when t
 - It creates the token when the session has none, together with the key the legacy pages keep next to it (`www/csrf.inc` replaces both when one is missing).
 - Like every session answer of core's API, the JSON is HTML-escaped (`&lt;`, `&amp;`).
 
+## Password
+
+`POST /api/tensense/account/password` with `{"account": {"current", "password", "confirm"}}` changes the signed-in user's own password, as `system_usermanager_passwordmg.php` does. It answers `{"result": "saved"}`, or `"failed"` with `validations` (`account.<field>`) or a `message`.
+
+- It takes a GUI session with the `X-CSRFToken` header, not an API key.
+- It needs the privilege of the legacy page (*Lobby: Password*), which every user has while a password change is forced. It needs no privilege of the plugin.
+- Users with *Deny config write* and users who are not local are refused.
+- Success and a wrong current password go to the audit log.
+
 ## Record checks
 
 `POST /api/tensense/model/validate/<module>/<controller>/<path>[/<uuid>]` checks a record as core's `set_*` (with `uuid`) or `add_*` (without) would, and saves nothing. The body is the one that endpoint takes:
@@ -143,8 +152,8 @@ configctl 10sense gui disable   # back to the legacy GUI
 
 The frontend is not ready for this yet, so install the package only to develop it:
 
-- The frontend does not use the GUI session yet: it neither sends `X-CSRFToken`, nor unescapes session answers, nor sends a signed-out user to its login page. Today it only works with an API key, through the development proxy.
-- The legacy GUI is unreachable. So a forced password change has no page (`/system_usermanager_passwordmg.php` and `/ui/user_portal` are the frontend's), the settings this plugin leaves to legacy pages have no GUI at all, and the single sign-on links of the legacy login form are not shown.
+- The frontend does not know the user's privileges yet: a restricted user sees every page and is refused by the firewall.
+- The legacy GUI is unreachable. So the settings this plugin leaves to legacy pages have no GUI at all, and neither have changing the GUI language and requesting an OTP seed (both on core's password page, which stays at `/system_usermanager_passwordmg.php` for the frontend). The single sign-on links of the legacy login form are not shown.
 - With HTTPS and the redirect from HTTP, `http://firewall/<page>` goes to `https://firewall/10sense/index.html`, so the frontend shows its start page instead of `<page>`: lighttpd rewrites before it redirects (see `webgui.conf`).
 
 ## Test

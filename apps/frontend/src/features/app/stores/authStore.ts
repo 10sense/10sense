@@ -1,89 +1,112 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { endSession, fetchSession, submitLogin, type SessionPage } from '@/lib/opnsenseSession'
+import { msg } from '@shared/i18n/message'
+import { bus } from '@/lib/bus'
+import { endSession, openLogin, submitLogin, type LoginPage } from '@/lib/opnsenseSession'
+import { reloadTo } from '@/lib/reload'
 import { useLocalStore } from '@/store/localStore'
 import { useSessionStore } from '@/store/sessionStore'
 
-export type AuthStatus = 'checking' | 'signedOut' | 'signedIn'
-export type AuthError = 'invalidCredentials' | 'csrf' | 'rejected' | 'unavailable'
+export type AuthError = 'invalidCredentials' | 'csrf' | 'rejected' | 'unavailable' | 'expired'
 
+/**
+ * Logging in and out. Who is signed in is the session store's to say. The
+ * session guard (features/login/guard.ts) leads on after a login. A logout, like a
+ * lost session, ends in a new page, so nothing the user read stays in this one.
+ */
 export const useAuthStore = defineStore('auth', () => {
   const localStore = useLocalStore()
   const session = useSessionStore()
 
-  const status = ref<AuthStatus>('checking')
   const busy = ref(false)
+  /** The next page is on its way: this one takes no more input. */
+  const leaving = ref(false)
   const error = ref<AuthError | null>(null)
   /** The firewall's own wording, for the 'rejected' error. */
   const errorDetail = ref('')
-  /** Known only after logging in here; the firewall does not report it. */
-  const username = ref<string | null>(null)
-  const passwordChangeRequired = ref(false)
 
-  function apply(page: SessionPage) {
-    // The API's view of the session (plugin mode) is read again on the next page.
-    if (page.kind === 'signedIn') session.forget()
-    if (page.kind === 'signedOut') session.signedOut()
-    status.value = page.kind === 'signedIn' ? 'signedIn' : 'signedOut'
-    passwordChangeRequired.value = page.kind === 'signedIn' && page.passwordChangeRequired
-    errorDetail.value = page.kind === 'rejected' ? page.detail : ''
-    if (page.kind === 'rejected') error.value = 'rejected'
-    if (page.kind === 'csrfFailed') error.value = 'csrf'
-    if (page.kind === 'unavailable') error.value = 'unavailable'
+  function leave() {
+    leaving.value = true
+    bus.emit('session:started')
   }
 
-  async function run(action: () => Promise<void>) {
-    if (busy.value) return
+  /** A page that does not lead on from the login form. */
+  function refused(page: Exclude<LoginPage, { kind: 'passed' }>) {
+    errorDetail.value = page.kind === 'rejected' ? page.detail : ''
+    // The form coming back is how the firewall says no.
+    const errors = {
+      form: 'invalidCredentials',
+      rejected: 'rejected',
+      csrfFailed: 'csrf',
+      unavailable: 'unavailable',
+    } as const
+    error.value = errors[page.kind]
+  }
+
+  async function run(action: () => Promise<unknown>) {
+    if (busy.value || leaving.value) return
     busy.value = true
     error.value = null
     try {
       await action()
     } catch (cause) {
       console.error('Authentication request failed', cause)
-      status.value = 'signedOut'
       error.value = 'unavailable'
     } finally {
       busy.value = false
     }
   }
 
-  const check = () => run(async () => apply(await fetchSession()))
+  /** The page a login led on to is there. No new document: take input again (logout). */
+  function arrived() {
+    leaving.value = false
+  }
 
-  const login = (name: string, password: string, remember: boolean) =>
+  /** The session ran out while the login page was asking for a new password. */
+  function expired() {
+    error.value = 'expired'
+  }
+
+  /** After the firewall did not answer: a session found now leads on. */
+  const check = () =>
+    run(async () => {
+      if ((await session.refresh()) === 'signedIn' && !session.passwordChangeRequired) {
+        leave()
+      }
+    })
+
+  const login = (username: string, password: string, remember: boolean) =>
     run(async () => {
       // A fresh token each time: the one from page load may have expired.
-      const before = await fetchSession()
-      if (before.kind !== 'signedOut') {
-        username.value = null
-        apply(before)
+      let page = await openLogin()
+      // Without a form there is already a session, from another tab.
+      const submit = page.kind === 'form'
+      if (page.kind === 'form') page = await submitLogin(page.csrf, username, password)
+      if (page.kind !== 'passed') return refused(page)
+
+      if ((await session.refresh()) !== 'signedIn') {
+        error.value = 'unavailable'
         return
       }
-      const after = await submitLogin(before.csrf, name, password)
-      apply(after)
-      // The form coming back is how the firewall says no.
-      if (after.kind === 'signedOut') error.value = 'invalidCredentials'
-      if (after.kind === 'signedIn') {
-        username.value = name
-        localStore.username = remember ? name : ''
-      }
+      if (submit) localStore.username = remember ? username : ''
+      // A required password change keeps the user on the login page, which asks for it.
+      if (!session.passwordChangeRequired) leave()
     })
 
-  const logout = () =>
+  /** `stay` on the login page, where no user data was read: it asks for a login again. */
+  const logout = ({ stay = false } = {}) =>
     run(async () => {
-      await endSession()
-      username.value = null
-      apply(await fetchSession())
+      try {
+        await endSession()
+      } catch (cause) {
+        console.error('Logout failed', cause)
+        bus.emit('notify', { severity: 'danger', message: msg('login.errors.logout') })
+        return
+      }
+      if (stay) return session.signedOut()
+      leaving.value = true
+      reloadTo('/login')
     })
 
-  return {
-    status,
-    busy,
-    error,
-    errorDetail,
-    username,
-    passwordChangeRequired,
-    check,
-    login,
-    logout,
-  }
+  return { busy, leaving, error, errorDetail, check, arrived, expired, login, logout }
 })

@@ -31,6 +31,7 @@ type PluginGetPath =
   | '/tensense/ppps/get_modem'
   | '/tensense/ppps/get_modem/{id}'
 type PluginPostPath =
+  | '/tensense/account/password'
   | '/tensense/settings/set'
   | '/tensense/settings/validate'
   | '/tensense/settings/reconfigure'
@@ -116,6 +117,8 @@ declare module 'axios' {
 // Authentication is the API key, added outside the browser: by the dev proxy
 // (vite.common.ts), or in multi-admin mode by its backend (apps/multiadmin).
 // In plugin mode it is the login session's cookie, which the browser sends.
+const SESSION_PATH: PluginGetPath = '/tensense/session/get'
+
 const http = axios.create({ baseURL: '/api', timeout: 15000 })
 
 // Reads wait through an outage of the firewall's API, which the app shell shows.
@@ -139,7 +142,7 @@ if (pluginMode) {
   http.interceptors.request.use(async (config) => {
     if (!isRead(config.method)) {
       const session = useSessionStore()
-      await session.ensure()
+      await session.ensure({ wait: config.retry === true })
       if (session.csrf) config.headers.set('X-CSRFToken', session.csrf)
     }
     return config
@@ -188,6 +191,8 @@ if (pluginMode) {
     // the login page (/?url=/api/...), which the browser follows: what arrives
     // is that page with a 200. The session endpoint tells the two apart.
     if (isHtml(response)) {
+      // Asking about the session in the session's own request would wait for itself.
+      if (response.config.url === SESSION_PATH) throw refusal(response, 403)
       const status = await useSessionStore()
         .refresh()
         .catch(() => 'unknown')
@@ -227,6 +232,25 @@ if (pluginMode) {
       return Promise.reject(error)
     }
     return http.request(config)
+  })
+
+  // The plugin's own session endpoints (tensense/account) answer a lost session
+  // with a 401 instead of core's redirect. A read's 401 is left alone: the
+  // session endpoint's is what `refresh` itself reads.
+  http.interceptors.response.use(undefined, async (error: unknown) => {
+    if (
+      isAxiosError(error) &&
+      error.response?.status === 401 &&
+      // Core's redirect, read above, has said so already.
+      !isHtml(error.response) &&
+      !isRead(error.config?.method) &&
+      (await useSessionStore()
+        .refresh()
+        .catch(() => 'unknown')) === 'signedOut'
+    ) {
+      bus.emit('session:lost')
+    }
+    return Promise.reject(error)
   })
 }
 

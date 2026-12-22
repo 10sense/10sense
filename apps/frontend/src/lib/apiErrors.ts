@@ -2,6 +2,7 @@ import { AxiosError, isAxiosError } from 'axios'
 import { ZodError } from 'zod'
 import { msg, text, type Message } from '@shared/i18n/message'
 import type { OutageCause } from './bus'
+import { pluginMode } from './mode'
 
 /**
  * Why a call failed, as a complete sentence: the 403 privilege problem, an
@@ -12,9 +13,9 @@ export function cause(error: unknown): Message {
     logIssues(error)
     return msg('errors.cause.unexpected')
   }
-  return isAxiosError(error) && error.response?.status === 403
-    ? msg('errors.cause.forbidden')
-    : msg('errors.cause.unreachable')
+  if (!isAxiosError(error) || error.response?.status !== 403) return msg('errors.cause.unreachable')
+  // In plugin mode there is no API key: the privilege is the signed-in user's.
+  return msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
 }
 
 /**

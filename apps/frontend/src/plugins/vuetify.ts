@@ -115,6 +115,10 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // Buttons keep Vuetify's own size; the top bar and the side panels keep theirs compact.
     VBtn: { density: 'default' },
     AppTopBar: { VBtn: { density: 'compact' } },
+    // Labels float inside these fields: a compact one has no room for that.
+    PasswordForm: { VTextField: { density: 'comfortable' } },
+    // An empty one only turns red, without a message.
+    LoginForm: { VTextField: { density: 'comfortable', hideDetails: true } },
     // Tinted, not filled: alerts sit in the page as notes and messages.
     VAlert: { variant: 'tonal' },
     // Page cards are bordered (as the shared cards: `border rounded`); a card in a menu floats.

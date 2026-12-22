@@ -34,6 +34,8 @@ type AppEvents = {
   'plugin:missing': void
   /** Plugin mode: the login session is gone, so the user must log in again. */
   'session:lost': void
+  /** Plugin mode: a user has logged in, and the app may show its pages. */
+  'session:started': void
   /** Multi-admin: the selected instance is gone or disabled. */
   'instance:lost': void
   /** A restart or shutdown that the firewall accepted (power, firmware, restore). */

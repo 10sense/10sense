@@ -3,15 +3,18 @@ import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
+import { postJson } from '@/lib/api'
 import { reloadTo } from '@/lib/reload'
 import AppTopBar from '../AppTopBar.vue'
 
-const mode = vi.hoisted(() => ({ multi: false }))
+const mode = vi.hoisted(() => ({ multi: false, plugin: false }))
 vi.mock('@/lib/mode', () => ({
   get multiMode() {
     return mode.multi
   },
-  pluginMode: false,
+  get pluginMode() {
+    return mode.plugin
+  },
 }))
 vi.mock('@/lib/multiadminApi', () => ({
   listInstances: vi.fn(),
@@ -59,6 +62,7 @@ const entry = (menu: Awaited<ReturnType<typeof openMenu>>, name: string) => {
 beforeEach(() => {
   vi.resetAllMocks()
   mode.multi = false
+  mode.plugin = false
   vi.mocked(listInstances).mockResolvedValue([
     fw('a', 'fw01'),
     fw('b', 'fw02'),
@@ -86,6 +90,47 @@ describe('AppTopBar', () => {
     expect(wrapper.find('button[aria-label="User menu"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="instance-menu"]').exists()).toBe(false)
     expect(listInstances).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['plugin mode: offers a password change and logout', true],
+    ['with an API key: has no password or logout', false],
+  ])('%s', async (_, plugin) => {
+    mode.plugin = plugin
+    const wrapper = await topBar()
+    await wrapper.get('button[aria-label="User menu"]').trigger('click')
+    await flushPromises()
+    const menu = document.querySelector('[role=menu]')!.textContent
+    expect(menu.includes('Change password')).toBe(plugin)
+    expect(menu.includes('Logout')).toBe(plugin)
+    // Takes the menu, which is outside the wrapper, with it.
+    wrapper.unmount()
+  })
+
+  it('plugin mode: changes the password in a dialog, which closes once saved', async () => {
+    mode.plugin = true
+    const wrapper = await topBar()
+    await wrapper.get('button[aria-label="User menu"]').trigger('click')
+    await flushPromises()
+    const item = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((i) =>
+      i.textContent.includes('Change password')
+    )!
+    await new DOMWrapper(item).trigger('click')
+    await flushPromises()
+
+    const dialog = new DOMWrapper(document.querySelector<HTMLElement>('[role=dialog]')!)
+    vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
+    await dialog.get('#current-password').setValue('old')
+    await dialog.get('#new-password').setValue('newer')
+    await dialog.get('#confirm-password').setValue('newer')
+    await dialog.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(postJson).toHaveBeenCalledWith('/tensense/account/password', {
+      account: { current: 'old', password: 'newer', confirm: 'newer' },
+    })
+    await vi.waitFor(() => expect(document.querySelector('#current-password')).toBeNull())
+    wrapper.unmount()
   })
 
   it('multi: hides the user menu, keeps the theme button', async () => {

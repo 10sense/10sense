@@ -144,4 +144,51 @@ describe('plugin mode', () => {
     expect(unauthorized).not.toHaveBeenCalled()
     bus.off('api:unauthorized', unauthorized)
   })
+
+  it('goes to the login page when a POST finds the session gone', async () => {
+    const lost = vi.fn()
+    bus.on('session:lost', lost)
+    transport
+      .mockReturnValueOnce(session())
+      .mockReturnValueOnce(signedOut)
+      .mockReturnValueOnce(signedOut)
+    await expect(api.postJson('/tensense/account/password', {})).rejects.toThrow()
+    expect(lost).toHaveBeenCalledOnce()
+    bus.off('session:lost', lost)
+  })
+
+  it('says once that the session is gone when a POST is redirected', async () => {
+    const lost = vi.fn()
+    bus.on('session:lost', lost)
+    transport
+      .mockReturnValueOnce(session())
+      .mockReturnValueOnce({ data: '<!doctype html>', headers: html })
+      .mockReturnValue(signedOut)
+    await expect(api.postJson('/tensense/settings/set', {})).rejects.toThrow()
+    expect(lost).toHaveBeenCalledOnce()
+    expect(transport).toHaveBeenCalledTimes(3)
+    bus.off('session:lost', lost)
+  })
+
+  it('has a search wait through an outage for its session too', async () => {
+    vi.useFakeTimers()
+    transport
+      .mockImplementationOnce((config) => {
+        throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
+      })
+      .mockImplementation((config) =>
+        config.url === '/tensense/session/get' ? session() : { data: {}, headers: json }
+      )
+    const search = api.postSearch('/auth/user/search')
+    await vi.advanceTimersByTimeAsync(10_000)
+    await expect(search).resolves.toEqual({})
+    expect(header(transport.mock.calls.length - 1)).toBe('token-1')
+    vi.useRealTimers()
+  })
+
+  it('fails a session request that is answered with a page, without waiting for itself', async () => {
+    transport.mockReturnValue({ data: '<html></html>', headers: html })
+    await expect(api.getJson('/tensense/session/get')).rejects.toThrow()
+    expect(transport).toHaveBeenCalledOnce()
+  })
 })

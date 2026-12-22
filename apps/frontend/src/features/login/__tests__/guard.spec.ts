@@ -4,9 +4,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { bus } from '@/lib/bus'
 import { getJson } from '@/lib/api'
+import { useAuthStore } from '@/features/app/stores/authStore'
+import { useSessionStore } from '@/store/sessionStore'
+import { reloadTo } from '@/lib/reload'
 import { installSessionGuard } from '../guard'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn() }))
+vi.mock('@/lib/reload', () => ({ reloadTo: vi.fn() }))
 
 const page = { template: '<div />' }
 
@@ -15,6 +19,7 @@ function guarded() {
     history: createMemoryHistory(),
     routes: [
       { path: '/login', name: 'Login', component: page },
+      { path: '/dashboard', name: 'Dashboard', component: page },
       { path: '/:p(.*)*', component: page },
     ],
   })
@@ -28,6 +33,8 @@ const signedIn = (passwordChangeRequired = false) =>
     csrf: 't',
     password_change_required: passwordChangeRequired ? '1' : '0',
   })
+const signedOut = () =>
+  vi.mocked(getJson).mockRejectedValue({ isAxiosError: true, response: { status: 401 } })
 
 beforeEach(() => {
   bus.all.clear()
@@ -45,15 +52,22 @@ describe('installSessionGuard', () => {
     expect(getJson).toHaveBeenCalledOnce()
   })
 
-  it('sends a signed-out user to the login page, returning afterwards', async () => {
-    vi.mocked(getJson).mockRejectedValue({ isAxiosError: true, response: { status: 401 } })
+  it('sends a signed-out user to the login page, asking the firewall once', async () => {
+    signedOut()
     const router = guarded()
     await router.push('/routing/static?x=1')
-    expect(router.currentRoute.value.name).toBe('Login')
-    expect(router.currentRoute.value.query.redirect).toBe('/routing/static?x=1')
+    expect(router.currentRoute.value.fullPath).toBe('/login')
+    expect(getJson).toHaveBeenCalledOnce()
   })
 
-  it('sends a required password change to the login page', async () => {
+  it('sends a signed-in user from the login page to the dashboard', async () => {
+    signedIn()
+    const router = guarded()
+    await router.push('/login')
+    expect(router.currentRoute.value.name).toBe('Dashboard')
+  })
+
+  it('keeps a required password change on the login page', async () => {
     signedIn(true)
     const router = guarded()
     await router.push('/dashboard')
@@ -68,13 +82,37 @@ describe('installSessionGuard', () => {
     expect(router.currentRoute.value.path).toBe('/dashboard')
   })
 
-  it('goes to the login page when the session is lost on a page', async () => {
+  it('loads the login page anew when the session is lost on a page', async () => {
     signedIn()
     const router = guarded()
     await router.push('/dashboard')
+    signedOut()
     bus.emit('session:lost')
     await flushPromises()
+    expect(reloadTo).toHaveBeenCalledWith('/login?expired')
+  })
+
+  it('goes to the dashboard after a login', async () => {
+    signedOut()
+    const router = guarded()
+    await router.push('/dashboard')
     expect(router.currentRoute.value.name).toBe('Login')
-    expect(router.currentRoute.value.query.redirect).toBe('/dashboard')
+
+    signedIn()
+    await useSessionStore().refresh()
+    useAuthStore().leaving = true
+    bus.emit('session:started')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('Dashboard')
+    // Or the user menu's Logout would do nothing.
+    expect(useAuthStore().leaving).toBe(false)
+  })
+
+  it('says that the session expired when it is lost on the login page', async () => {
+    signedOut()
+    const router = guarded()
+    await router.push('/login')
+    bus.emit('session:lost')
+    expect(useAuthStore().error).toBe('expired')
   })
 })
