@@ -71,14 +71,6 @@ jobs:
                 else
                   package=false
                 fi
-                # A reminder only: refactors and CI changes need no entry.
-                # `changeset status` cannot tell, because the frontend
-                # packages are ignored and os-10sense holds no frontend code.
-                if printf '%s\n' "$changed" | grep -Eq '^(apps/frontend/|packages/|os-10sense/src/)' \
-                  && ! git diff --name-only --diff-filter=A "origin/$BASE_REF...HEAD" \
-                    | grep -Eq '^\.changeset/[^/]+\.md$'; then
-                  echo "::warning::This pull request changes the GUI or the plugin but adds no changeset. If it should be in the changelog, run pnpm changeset and commit the file."
-                fi
                 ;;
               *)
                 package=true
@@ -86,6 +78,39 @@ jobs:
             esac
           fi
           echo "package=$package" >> "$GITHUB_OUTPUT"
+
+  # Every pull request that changes what ships needs a changeset; one that
+  # needs no changelog entry adds an empty one (pnpm changeset add --empty).
+  # This is `changeset status --since`, widened: that command skips the
+  # frontend packages, which are ignored, but they ship in os-10sense.
+  changeset:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The full history is needed to diff a pull request against its base.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check for a changeset
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -eu
+          range="origin/$BASE_REF...HEAD"
+          if ! git diff --name-only "$range" \
+            | grep -Eq '^(os-10sense/|apps/frontend/|packages/)'; then
+            echo "Nothing that ships changed: no changeset needed."
+            exit 0
+          fi
+          if git diff --name-only --diff-filter=A "$range" \
+            | grep -Eq '^\.changeset/[^/]+\.md$'; then
+            echo "Changeset found."
+            exit 0
+          fi
+          echo "::error::This pull request changes os-10sense, the frontend or packages/ but adds no changeset. Run pnpm changeset and commit the file. If the change needs no release entry, run pnpm changeset add --empty."
+          exit 1
 
   package:
     needs: version

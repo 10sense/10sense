@@ -11,6 +11,12 @@ Add a changeset for each change that should ship:
 Below 1.0: `minor` for features and user-visible changes, `patch` for fixes.
 Do not use `major`.
 
+CI fails a pull request that changes `os-10sense/`, `apps/frontend/` or
+`packages/` and adds no changeset. If the change needs no release entry, add an
+empty one:
+
+    pnpm changeset add --empty
+
 To release: on each push to `main` with changesets pending, the **Version**
 workflow opens or updates the Version PR, "os-10sense <version>" (branch
 `changeset-release/main`). It bumps `os-10sense/package.json`, writes
