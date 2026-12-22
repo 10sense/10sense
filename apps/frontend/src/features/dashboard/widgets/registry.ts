@@ -16,6 +16,8 @@ import {
   gatewaysOptions,
   healthGraphOptions,
   leasesOptions,
+  liveLogOptions,
+  notesOptions,
   thermalSensorsOptions,
   trafficOptions,
 } from './schemas'
@@ -33,6 +35,8 @@ export interface WidgetType {
   /** Upstream's `sizeToContent`: grow to fit, up to this many pixels (true: no limit). */
   sizeToContent?: number | boolean
   minW?: number
+  /** Upstream's `minH`, in pixels (the grid's rows are one pixel high). */
+  minH?: number
   /** Width of a new tile, in columns of 12. */
   w?: number
   /** What the user may set per instance (upstream's getWidgetOptions). */
@@ -179,6 +183,29 @@ export const widgetTypes: Record<string, WidgetType> = {
     component: widget(() => import('./FirewallWidget.vue')),
     route: firewallPaths.logFilesLive,
     options: firewallOptions,
+  },
+  livelog: {
+    titleKey: 'dashboard.live_log.title',
+    component: widget(() => import('./LiveLogWidget.vue')),
+    // Each instance links to the page of its own log (LiveLogWidget).
+    sizeToContent: 650,
+    options: liveLogOptions,
+  },
+  announcements: {
+    titleKey: 'dashboard.announcements.title',
+    component: widget(() => import('./AnnouncementsWidget.vue')),
+    sizeToContent: 350,
+  },
+  picture: {
+    titleKey: 'dashboard.picture.title',
+    component: widget(() => import('./PictureWidget.vue')),
+    route: settingsPaths.generalAppearance,
+  },
+  notes: {
+    titleKey: 'dashboard.notes.title',
+    component: widget(() => import('./NotesWidget.vue')),
+    minH: 82,
+    options: notesOptions,
   },
   healthgraph: {
     titleKey: 'dashboard.health_graph.title',

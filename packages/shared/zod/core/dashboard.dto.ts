@@ -55,6 +55,29 @@ export const DashboardResponseSchema = z.object({
 /** save_widgets and restore_defaults: anything but "saved" did not save. */
 export const DashboardSaveResultSchema = z.looseObject({ result: z.string() })
 
+const text = z.string().catch('')
+
+/**
+ * product_info_feed: the items of the firewall's product feed (`firmware
+ * feed`), none when it could not be read. `description` is HTML; `pubDate`
+ * an RFC 822 date.
+ */
+export const ProductFeedSchema = z.looseObject({
+  items: z
+    .array(z.looseObject({ title: text, description: text, link: text, pubDate: text, guid: text }))
+    .catch([]),
+})
+
+/**
+ * picture: the system's picture (System: General), base64, when one is set
+ * and is a GIF, JPEG or PNG; otherwise only `result: "failed"`.
+ */
+export const DashboardPictureSchema = z.union([
+  z.looseObject({ result: z.literal('ok'), mime: z.string(), picture: z.string() }),
+  z.looseObject({ result: z.string() }).transform(() => null),
+])
+
+export type ProductFeedItem = z.infer<typeof ProductFeedSchema>['items'][number]
 export type DashboardModule = z.infer<typeof DashboardModuleSchema>
 export type WidgetLayout = z.infer<typeof WidgetLayoutSchema>
 export type WidgetEntry = z.infer<typeof WidgetEntrySchema>

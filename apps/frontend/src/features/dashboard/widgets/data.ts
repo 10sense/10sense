@@ -21,7 +21,9 @@ import { DnsmasqLeaseLimitSchema, LeaseSearchSchema } from '@shared/zod/services
 import { AuthoritySearchSchema } from '@shared/zod/settings/certificates/authorities.dto'
 import { CertificateSearchSchema } from '@shared/zod/settings/certificates/certificates.dto'
 import { TrafficCountersSchema } from '@shared/zod/reporting/traffic.dto'
+import { DashboardPictureSchema, ProductFeedSchema } from '@shared/zod/core/dashboard.dto'
 import { getJson, postSearch } from '@/lib/api'
+import { htmlText } from '@/lib/safeHtml'
 import { formatBytes } from '@/lib/format'
 import { gatewaySeverity, type Severity } from '@/features/routing/gatewayStatus'
 
@@ -310,4 +312,39 @@ export async function loadInterfaceCounters(): Promise<InterfaceCounters[]> {
     errorsOut: counters['output errors'],
     collisions: counters.collisions,
   }))
+}
+
+/** One announcement of the product feed, its HTML reduced to text. */
+export interface Announcement {
+  id: string
+  title: string
+  text: string
+  link: string
+  /** ms; NaN when the date could not be read (it is shown as sent). */
+  time: number
+  date: string
+}
+
+/** Announcements.js: the firewall's product feed, newest first as it comes. */
+export async function loadAnnouncements(): Promise<Announcement[]> {
+  // The firewall fetches the feed as it is asked, and takes half a minute to
+  // give up when it cannot reach it: longer than a request may usually take.
+  const { items } = ProductFeedSchema.parse(
+    await getJson('/core/dashboard/product_info_feed', undefined, undefined, { timeout: 60_000 })
+  )
+  return items.map((item, index) => ({
+    id: item.guid || String(index),
+    title: item.title,
+    // Upstream shows the description's text, not its markup.
+    text: htmlText(item.description),
+    link: item.link,
+    time: Date.parse(item.pubDate),
+    date: item.pubDate,
+  }))
+}
+
+/** Picture.js: the system's picture as a data URL, empty when none is set. */
+export async function loadPicture(): Promise<string> {
+  const picture = DashboardPictureSchema.parse(await getJson('/core/dashboard/picture'))
+  return picture ? `data:${picture.mime};base64,${picture.picture}` : ''
 }

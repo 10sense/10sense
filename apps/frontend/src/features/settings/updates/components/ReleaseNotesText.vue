@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
+import SafeHtml from '@/features/app/components/SafeHtml.vue'
 import { useReleaseNotesStore } from '../stores/releaseNotes'
 
 /** The release notes of a version as read so far. The parent asks for them. */
@@ -23,10 +24,9 @@ const held = computed(() => notes.get(props.version))
       {{ $t('settings.updates.status.detail.notes.none') }}
     </p>
     <!-- Cleaned in the store: only text, lists and links are left. -->
-    <!-- eslint-disable-next-line vue/no-v-html -->
-    <div
+    <SafeHtml
       v-else-if="held?.html"
-      v-html="held.html"
+      :html="held.html"
     />
     <p
       v-else
@@ -39,11 +39,3 @@ const held = computed(() => notes.get(props.version))
     </p>
   </div>
 </template>
-
-<style scoped>
-/* CSS kept: the notes are the firewall's HTML, with no classes of ours. A
-   list's indent, which the reset takes away. */
-.release-notes :deep(ul) {
-  padding-left: 1.25rem;
-}
-</style>

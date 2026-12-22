@@ -57,6 +57,7 @@ function item(instance: WidgetInstance): GridStackWidget {
     w: w ?? type?.w ?? MIN_W,
     h,
     minW: type?.minW ?? MIN_W,
+    minH: type?.minH,
     sizeToContent: capped ? persisted : type?.sizeToContent,
     component: 'tile',
     props: { id: instance.id },

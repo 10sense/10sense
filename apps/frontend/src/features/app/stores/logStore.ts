@@ -73,7 +73,8 @@ const TRIES = 10
 const lineOf = (row: LogRow) =>
   JSON.stringify([row.timestamp, row.severity, row.process_name, row.pid, row.line])
 
-const toEntry = (row: LogRow, id: number): LogEntry => ({
+/** A row of the firewall's log as an entry. */
+export const toEntry = (row: LogRow, id: number): LogEntry => ({
   id,
   // The firewall's local time, read as the browser's: they agree in the usual case.
   time: Date.parse(row.timestamp),

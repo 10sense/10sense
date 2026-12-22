@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useDocumentVisibility, useTimeoutFn, useTimeoutPoll } from '@vueuse/core'
-import { streamEvents, type GetPath } from '@/lib/api'
+import { streamEvents, type GetPath, type PathParams } from '@/lib/api'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import { useResource } from './useResource'
@@ -43,6 +43,16 @@ function useDashboardActive() {
 /** How long a stream that failed or ended waits before it opens again (ms). */
 const REOPEN_DELAY = 5000
 
+export interface StreamOptions {
+  /** The path's parameters and the query: a change opens the stream anew. */
+  request?: () => { params?: PathParams; query?: Record<string, string> }
+  /**
+   * Called as the stream opens, before its first event: a stream that sends
+   * its recent past first (the live log) sends it again each time it opens.
+   */
+  onOpen?: () => void
+}
+
 /**
  * A server-sent event stream (upstream's `openEventSource`), open while
  * widgets may read (see `useWidgetTick`) and closed otherwise, and when the
@@ -50,7 +60,11 @@ const REOPEN_DELAY = 5000
  * One that fails or ends opens again after a while; Refresh opens it anew.
  * Returns whether it failed last, for the frame.
  */
-export function useWidgetStream(path: GetPath, onData: (data: string) => void) {
+export function useWidgetStream(
+  path: GetPath,
+  onData: (data: string) => void,
+  { request = () => ({}), onOpen }: StreamOptions = {}
+) {
   const store = useDashboardStore()
   const { reloads } = storeToRefs(store)
   const active = useDashboardActive()
@@ -70,6 +84,8 @@ export function useWidgetStream(path: GetPath, onData: (data: string) => void) {
     if (!active.value) return
     const controller = new AbortController()
     current = controller
+    const { params, query } = request()
+    onOpen?.()
     streamEvents(
       path,
       (data) => {
@@ -77,7 +93,9 @@ export function useWidgetStream(path: GetPath, onData: (data: string) => void) {
         store.markUpdated()
         onData(data)
       },
-      controller.signal
+      controller.signal,
+      params,
+      query
     ).then(
       () => controller === current && reopen.start(),
       (cause: unknown) => {
@@ -91,6 +109,7 @@ export function useWidgetStream(path: GetPath, onData: (data: string) => void) {
 
   watch(active, (yes) => (yes ? open() : close()), { immediate: true })
   watch(reloads, open)
+  watch(request, open, { deep: true })
   onScopeDispose(close)
   return { failed }
 }

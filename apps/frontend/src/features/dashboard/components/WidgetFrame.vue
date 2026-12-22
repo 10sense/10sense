@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import type { RouteLocationRaw } from 'vue-router'
 import { mdiClose, mdiContentCopy, mdiTune } from '@mdi/js'
 import type { Message } from '@shared/i18n/message'
 import { useMessage } from '@/lib/useMessage'
@@ -19,14 +20,20 @@ const props = withDefaults(
     loaded?: boolean
     /** In place of the type's title, naming what this one shows (upstream's `updateTitle`). */
     title?: string
+    /**
+     * In place of the type's page, the page of what this one shows (the live
+     * log's source); null for none. Shown only where the type's link would be.
+     */
+    link?: RouteLocationRaw | null
   }>(),
-  { error: null, loaded: true }
+  { error: null, loaded: true, title: undefined, link: undefined }
 )
 defineSlots<{ default(): unknown }>()
 
 const {
   title: typeTitle,
-  link,
+  link: typeLink,
+  linked,
   editing,
   multiple,
   configurable,
@@ -36,6 +43,9 @@ const {
 } = useTile()
 const titleId = useId()
 const title = computed(() => props.title || typeTitle.value)
+const link = computed(() =>
+  linked.value && props.link !== undefined ? props.link : typeLink.value
+)
 
 const { t } = useTranslation()
 const { render } = useMessage()
