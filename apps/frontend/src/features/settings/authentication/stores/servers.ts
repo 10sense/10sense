@@ -20,7 +20,7 @@ export interface AuthServer {
   type: string
   description: string
   host: string
-  /** The local database is only listed. */
+  /** Whether its drawer opens. An older plugin only lists the local database. */
   editable: boolean
 }
 

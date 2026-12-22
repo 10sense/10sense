@@ -11,7 +11,16 @@ import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
-import { ldapPorts, ldapTemplates, appliesTo, ldapTypes, serverModel } from '../models'
+import {
+  appliesTo,
+  ldapPorts,
+  ldapTemplates,
+  ldapTypes,
+  passwordDurations,
+  passwordLengths,
+  serverModel,
+  type ServerForm,
+} from '../models'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { useAuthServersStore } from '../stores/servers'
@@ -19,7 +28,8 @@ import { useAuthServersStore } from '../stores/servers'
 /**
  * Drawer of an authentication server (legacy system_authservers.php); adds one
  * without `id`. Its fields depend on its type, and a connector can add more.
- * The type and the name of a server are fixed once it is saved.
+ * The type and the name of a server are fixed once it is saved. The local
+ * database has the password policy of its accounts instead, and is not removed.
  */
 const props = defineProps<{ id?: string }>()
 
@@ -28,6 +38,8 @@ const text = useFieldText('settings.authentication.servers')
 const store = useAuthServersStore()
 const { editor, removal } = store
 
+const policyOn = (draft: ServerForm) => draft.enable_password_policy_constraints
+
 const form = useModelForm({
   schema: serverModel,
   editor,
@@ -35,6 +47,12 @@ const form = useModelForm({
   closeTo: settingsPaths.authenticationServers,
   idPrefix: 'server',
   textBase: 'settings.authentication.servers',
+  applies: {
+    password_policy_duration: policyOn,
+    password_policy_length: policyOn,
+    password_policy_complexity: policyOn,
+    password_policy_compliance: policyOn,
+  },
 })
 
 const type = computed(() => form.draft?.type ?? '')
@@ -42,6 +60,7 @@ const type = computed(() => form.draft?.type ?? '')
 const has = (key: keyof typeof serverModel) => appliesTo[key](type.value)
 const isLdap = computed(() => ldapTypes.includes(type.value))
 const isRadius = computed(() => type.value === 'radius')
+const isLocal = computed(() => type.value === 'local')
 /** The fields that the connector of the type adds. */
 const extra = computed(
   () => store.catalog?.types.find((entry) => entry.type === type.value)?.fields ?? []
@@ -66,6 +85,27 @@ const protocols = ['3', '2'].map((value) => ({ value, label: value }))
 const scopes = choices('ldap_scope', ['one', 'subtree'])
 const services = choices('radius_srvcs', ['both', 'auth'])
 const templates = choices('ldap_tmpltype', Object.keys(ldapTemplates))
+
+/** The values to choose from, and the stored one if it is another, so that a save keeps it. */
+const withStored = (values: readonly string[], stored: string | undefined) =>
+  stored && !values.includes(stored) ? [...values, stored] : values
+const durations = computed(() =>
+  withStored(passwordDurations, form.saved?.password_policy_duration).map((value) => ({
+    value,
+    label:
+      value === '0'
+        ? t('settings.authentication.servers.fields.password_policy_duration.options.disabled')
+        : t('settings.authentication.servers.fields.password_policy_duration.options.days', {
+            count: Number(value),
+          }),
+  }))
+)
+const lengths = computed(() =>
+  withStored(passwordLengths, form.saved?.password_policy_length).map((value) => ({
+    value,
+    label: value,
+  }))
+)
 
 // What the legacy page's script does: the transport sets the port, and the template the user attribute.
 watch(
@@ -95,7 +135,34 @@ function remove(id: string) {
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard :title="$t('settings.authentication.servers.sections.server')">
+    <FormCard
+      v-if="isLocal"
+      :title="$t('settings.authentication.servers.sections.password_policy')"
+    >
+      <CheckField v-bind="form.check('enable_password_policy_constraints')" />
+      <SelectField
+        v-if="form.applies('password_policy_duration')"
+        v-bind="form.select('password_policy_duration')"
+        :options="durations"
+      />
+      <SelectField
+        v-if="form.applies('password_policy_length')"
+        v-bind="form.select('password_policy_length')"
+        :options="lengths"
+      />
+      <CheckField
+        v-if="form.applies('password_policy_complexity')"
+        v-bind="form.check('password_policy_complexity')"
+      />
+      <CheckField
+        v-if="form.applies('password_policy_compliance')"
+        v-bind="form.check('password_policy_compliance')"
+      />
+    </FormCard>
+    <FormCard
+      v-else
+      :title="$t('settings.authentication.servers.sections.server')"
+    >
       <TextField
         v-bind="form.text('name')"
         :readonly="!!id"
@@ -228,7 +295,7 @@ function remove(id: string) {
     </FormCard>
 
     <RecordRemoval
-      v-if="id"
+      v-if="id && !isLocal"
       :id="form.id('danger')"
       :action="removal"
       :title="$t('settings.authentication.servers.remove.title', { name })"

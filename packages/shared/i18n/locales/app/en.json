@@ -9685,6 +9685,10 @@
           "save": "Could not save the authentication server."
         },
         "fields": {
+          "enable_password_policy_constraints": {
+            "help": "Use hardened security policies for local accounts. Methods other than local are usually configured by the respective provider (e.g. LDAP, RADIUS).",
+            "label": "Enable password policy constraints"
+          },
           "host": {
             "help": "NOTE: When using SSL, this hostname MUST match the Common Name (CN) of the server's SSL Certificate.",
             "label": "Hostname or IP address"
@@ -9753,6 +9757,26 @@
           "name": {
             "label": "Descriptive name"
           },
+          "password_policy_complexity": {
+            "help": "Require passwords to meet complexity rules: at least three of lowercase letters, uppercase letters, numbers and special characters, and not the username.",
+            "label": "Enable complexity requirements"
+          },
+          "password_policy_compliance": {
+            "help": "Hash passwords with SHA-512, for compliance. Otherwise, the more secure Bcrypt is used. Users whose password is not hashed with SHA-512 must change it at their next sign-in.",
+            "label": "Require SHA-512 password hashing"
+          },
+          "password_policy_duration": {
+            "help": "The number of days that a password stays valid. Users whose password is older, or has no recorded change date, must change it at their next sign-in.",
+            "label": "Duration",
+            "options": {
+              "days": "{count} days",
+              "disabled": "Disable"
+            }
+          },
+          "password_policy_length": {
+            "help": "The minimum length of a password.",
+            "label": "Length"
+          },
           "radius_acct_port": {
             "label": "Accounting port"
           },
@@ -9815,6 +9839,7 @@
         "sections": {
           "bind": "Bind credentials",
           "options": "Options",
+          "password_policy": "Password policy",
           "search": "Search",
           "server": "Server",
           "users": "Users and groups"

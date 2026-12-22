@@ -21,12 +21,12 @@ const rows = [
     editable: true,
   },
   {
-    id: '',
+    id: 'local',
     name: 'Local Database',
     type: 'local',
     description: 'Local Database',
     host: 'fw',
-    editable: false,
+    editable: true,
   },
 ]
 
@@ -66,10 +66,20 @@ describe('ServersView', () => {
     ])
   })
 
-  it('opens a server by its id, but not the local database', async () => {
+  it('opens a server by its id, the local database too', async () => {
     const { wrapper } = await mountView()
     const links = wrapper.findAll('tbody a')
-    expect(links.map((a) => a.attributes('href'))).toEqual([`${path}/edit/a1`])
+    expect(links.map((a) => a.attributes('href'))).toEqual([
+      `${path}/edit/a1`,
+      `${path}/edit/local`,
+    ])
+  })
+
+  it('only lists the local database of an older plugin', async () => {
+    vi.mocked(getJson).mockResolvedValue({ rows: [{ ...rows[1], id: '', editable: false }] })
+    const { wrapper } = await mountView()
+    expect(wrapper.text()).toContain('Local Database')
+    expect(wrapper.find('tbody a').exists()).toBe(false)
   })
 
   it('does not say that there is no API', async () => {
