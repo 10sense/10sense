@@ -114,6 +114,8 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
   let outage: { shown: OutageCause | null } | null = null
   /** The request that began the outage: the probe goes out like it (base URL, instance). */
   let template: Config | null = null
+  /** Outages that have ended. */
+  let ended = 0
   let attempt = 0
   let checking = false
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -192,6 +194,7 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
     // The firewall answered the first check: a request that timed out was slow.
     const wasDown = outage?.shown != null
     outage = null
+    ended++
     attempt = 0
     const waiting = [...parked.values()]
     parked.clear()
@@ -204,10 +207,14 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
 
   async function adapter(config: Config): Promise<AxiosResponse> {
     if (selfHandled(config)) {
+      const endedBefore = ended
       try {
         return await send(config)
       } catch (error) {
-        if (config.retry === 'report' && transportFailure(error)) begin(config)
+        // Not one that was sent before the firewall came back: it tells of the
+        // outage that is over.
+        const current = ended === endedBefore
+        if (config.retry === 'report' && current && transportFailure(error)) begin(config)
         throw error
       }
     }

@@ -222,6 +222,32 @@ describe('retryOutages', () => {
     expect(calls()).toEqual(['get /health', 'get /probe', 'get /health', 'get /probe'])
   })
 
+  it('begins no new outage when a request that reports fails after the outage it was sent in', async () => {
+    const http = axios.create({
+      baseURL: '/api',
+      timeout: 15000,
+      adapter: async (config) => {
+        // As dropped packets: the health check hangs until its timeout.
+        if (config.url === '/health') await new Promise((resolve) => setTimeout(resolve, 15_000))
+        if (transport(config) === 'down' || config.url === '/health')
+          throw new AxiosError('timeout', AxiosError.ECONNABORTED, config)
+        return { status: 200, data: {}, headers: {}, config, statusText: '' }
+      },
+    })
+    retryOutages(http, { probe: '/probe' })
+    firewall = 'down'
+    void http.get('/a').catch(() => undefined)
+    await tick(1000)
+    const late = http.get('/health', { retry: 'report' }).catch((error: unknown) => error)
+    firewall = {}
+    await tick(2000)
+    expect(types().at(-1)).toBe('api:restored')
+
+    await tick(13_000)
+    await expect(late).resolves.toBeInstanceOf(AxiosError)
+    await expect(http.post('/save')).resolves.toMatchObject({ status: 200 })
+  })
+
   it('begins no outage when the firewall answers a request that reports with an error', async () => {
     const { http } = client()
     transport.mockReturnValueOnce({ status: 403 })

@@ -52,8 +52,9 @@ export const useHealthStore = defineStore('health', () => {
   bus.on('instance:reboot', () => {
     reboot.value = { at: Date.now(), seen: false }
   })
-  // The firewall answers again after an outage: not left for down until the next poll.
-  bus.on('api:restored', () => void poll())
+  // The firewall answers again after an outage: not left for down until the next
+  // poll. One under way may have been sent before that, and tell of the outage.
+  bus.on('api:restored', () => void Promise.resolve(running).then(poll))
 
   /**
    * A poll is sent as it is, also during an outage: it does not wait through one.

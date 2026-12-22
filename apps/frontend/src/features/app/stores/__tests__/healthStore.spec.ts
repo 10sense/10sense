@@ -116,6 +116,17 @@ describe('health store', () => {
     expect(calls(TIME)).toHaveLength(1)
   })
 
+  it('polls again after an outage when a poll sent during it is still under way', async () => {
+    const health = useHealthStore()
+    let fail!: (error: unknown) => void
+    vi.mocked(getJson).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
+    const stale = health.poll()
+    bus.emit('api:restored')
+    fail(noAnswer())
+    await stale
+    await vi.waitFor(() => expect(health.isReachable).toBe(true))
+  })
+
   it('polls on its own once an outage is over', async () => {
     useHealthStore()
     bus.emit('api:restored')
