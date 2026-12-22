@@ -223,3 +223,21 @@ describe('toSearchParams', () => {
     })
   })
 })
+
+describe('parseEvents', () => {
+  it('reads the data of each complete event, keeping the rest for the next piece', () => {
+    const piece =
+      'event: message\ndata: {"total":6}\n\n\nevent: message\ndata: {"total":1}\n\nevent: message\ndata: {"to'
+    expect(api.parseEvents(piece)).toEqual({
+      events: ['{"total":6}', '{"total":1}'],
+      rest: 'event: message\ndata: {"to',
+    })
+  })
+
+  it('joins the data lines of one event, whatever the line ends', () => {
+    expect(api.parseEvents('data: a\r\ndata:b\r\n\r\n: a comment\n\n')).toEqual({
+      events: ['a\nb'],
+      rest: '',
+    })
+  })
+})

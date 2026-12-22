@@ -5,21 +5,13 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import CarpControls from '../components/CarpControls.vue'
-import { useVipStatusStore, type VipStatus } from '../stores/vipStatus'
-import { mdiClose, mdiInformation, mdiPlay } from '@mdi/js'
+import { useVipStatusStore } from '../stores/vipStatus'
+import { carpStateIcon } from '../carpState'
 
 /** The CARP state of each address with a VHID, as Diagnostics' Virtual IPs status. */
 const store = useVipStatusStore()
 const { list } = store
 onMounted(() => void list.load())
-
-/** Upstream's status icons; the firewall's text names the status. */
-function iconOf(row: VipStatus) {
-  if (row.status === 'MASTER') return { icon: mdiPlay, class: 'text-success' }
-  if (row.status === 'BACKUP') return { icon: mdiPlay, class: 'text-medium-emphasis' }
-  if (row.status === 'DISABLED') return { icon: mdiClose, class: 'text-error' }
-  return { icon: mdiInformation, class: 'text-medium-emphasis' }
-}
 </script>
 
 <template>
@@ -61,8 +53,8 @@ function iconOf(row: VipStatus) {
           <td class="text-break">{{ row.address }}</td>
           <td>
             <v-icon
-              :icon="iconOf(row).icon"
-              :class="iconOf(row).class"
+              :icon="carpStateIcon(row.status).icon"
+              :class="carpStateIcon(row.status).class"
               aria-hidden="true"
             />
             {{ row.statusText }}

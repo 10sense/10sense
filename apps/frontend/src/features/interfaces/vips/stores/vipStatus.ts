@@ -11,6 +11,10 @@ export interface VipStatus {
   interfaceName: string
   /** The VHID, with the advertisement frequency for CARP. */
   vhid: string
+  /** The VHID alone. */
+  vhidNumber: string
+  /** carp, or ipalias for an IP alias on the VHID. */
+  mode: string
   address: string
   /** MASTER, BACKUP, INIT or DISABLED. */
   status: string
@@ -61,6 +65,8 @@ export const useVipStatusStore = defineStore('interfaces/vipStatus', () => {
         id: `${row.vhid}@${row.subnet}`,
         interfaceName: row.interface ?? '',
         vhid: row.vhid_txt || row.vhid,
+        vhidNumber: row.vhid,
+        mode: row.mode,
         address: row.subnet,
         status: row.status,
         statusText: row.status_txt || row.status,

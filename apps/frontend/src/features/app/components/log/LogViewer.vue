@@ -8,7 +8,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
-import { useLogStore, type LogEntry } from '../../stores/logStore'
+import { SEVERITIES, severityColor, useLogStore, type LogEntry } from '../../stores/logStore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
@@ -33,16 +33,7 @@ const search = ref('')
 const severity = ref('')
 
 /** Syslog's order, most severe first: the filter offers those the log holds. */
-const order = [
-  'Emergency',
-  'Alert',
-  'Critical',
-  'Error',
-  'Warning',
-  'Notice',
-  'Informational',
-  'Debug',
-]
+const order: readonly string[] = SEVERITIES
 /** The log's entries, of `processes` only when given. */
 const entries = computed(() =>
   props.processes.length === 0
@@ -63,12 +54,6 @@ const severityOptions = computed(() => [
   { value: '', label: t('app.log.all_severities') },
   ...severities.value.map((value) => ({ value, label: value })),
 ])
-
-/** The chip colour of a severity: errors and worse, warnings, the rest none. */
-const color = (name: string) => {
-  const rank = order.indexOf(name)
-  return rank === -1 || rank > 4 ? undefined : rank === 4 ? 'warning' : 'error'
-}
 
 const needle = computed(() => search.value.trim().toLowerCase())
 const rows = computed(() =>
@@ -151,7 +136,7 @@ useLoadFailure(
           {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
         </template>
         <template #item.severity="{ item: row }">
-          <v-status-chip :color="color(row.severity)">{{ row.severity }}</v-status-chip>
+          <v-status-chip :color="severityColor(row.severity)">{{ row.severity }}</v-status-chip>
         </template>
       </DataTable>
       <p

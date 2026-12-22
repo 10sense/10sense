@@ -325,12 +325,97 @@
   },
   "dashboard": {
     "actions": {
+      "add": "Add widget",
+      "duplicate": "Duplicate {title}",
+      "edit": "Edit dashboard",
+      "options": "Options of {title}",
       "pause": "Pause",
+      "remove": "Remove {title}",
+      "restore": "Restore defaults",
       "resume": "Resume"
     },
+    "add": {
+      "none": "Every widget is placed already.",
+      "title": "Add widget"
+    },
+    "announcements": {
+      "empty": "Unable to contact the information feed.",
+      "title": "Announcements"
+    },
+    "carp": {
+      "alias": "(IP alias)",
+      "carp": "(CARP)",
+      "empty": "No CARP addresses are configured.",
+      "title": "CARP Status",
+      "vhid": "{name} @ VHID {vhid}"
+    },
+    "certificates": {
+      "empty": "No certificates to display.",
+      "expired": "Expired",
+      "expired_on": "Expired on {date}",
+      "expires_in": "Expires in {count, plural, one {# day} other {# days}}, {date}",
+      "options": {
+        "hidden": "Hidden certificates"
+      },
+      "title": "Certificates",
+      "valid": "Valid"
+    },
+    "cpu": {
+      "graphs": {
+        "intr": "Interrupt",
+        "sys": "System",
+        "total": "Total",
+        "user": "User"
+      },
+      "options": {
+        "graphs": "Graphs"
+      },
+      "title": "CPU"
+    },
+    "disk": {
+      "title": "Disk"
+    },
+    "dnsmasq_leases": {
+      "disabled": "Dnsmasq is currently disabled.",
+      "title": "Dnsmasq DHCP",
+      "usage": "{percent}% ({used} / {max} leases)"
+    },
+    "edit": {
+      "hint": "Drag and resize the widgets. The layout is saved to your OPNsense user."
+    },
+    "empty": "No widgets on the dashboard. Edit the dashboard to add some.",
     "errors": {
+      "defaults": "Could not load the default layout.",
       "denied": "The API key may not read this.",
-      "load": "Could not load data from the firewall."
+      "layout": "Could not load the dashboard.",
+      "load": "Could not load data from the firewall.",
+      "save": "Could not save the dashboard."
+    },
+    "firewall": {
+      "columns": {
+        "action": "Action",
+        "count": "Count",
+        "destination": "Destination",
+        "interface": "Interface",
+        "rule": "Rule",
+        "source": "Source",
+        "time": "Time"
+      },
+      "empty": "No log entries yet.",
+      "events": "Events",
+      "live_log": "Live log",
+      "no_label": "(no label)",
+      "options": {
+        "colorscheme": "Colour scheme",
+        "colorschemes": {
+          "contrast": "Contrast",
+          "semantic": "By action"
+        }
+      },
+      "title": "Firewall"
+    },
+    "firewall_states": {
+      "title": "Firewall States"
     },
     "gateways": {
       "active": "(active)",
@@ -343,7 +428,41 @@
       },
       "empty": "No Gateways configured.",
       "not_available": "N/A",
+      "options": {
+        "gateways": "Gateways to show"
+      },
       "title": "Gateways"
+    },
+    "gauge": {
+      "amount": "{used} / {total}",
+      "free": "Free",
+      "used": "Used"
+    },
+    "health_graph": {
+      "empty": "No health reports are collected.",
+      "options": {
+        "category": "Category",
+        "granularity": "Granularity",
+        "logarithmic": "Logarithmic scale",
+        "stacked": "Stacked",
+        "subject": "Subject"
+      },
+      "title": "Health Graph",
+      "title_of": "Health: {category} — {subject}"
+    },
+    "interface_statistics": {
+      "columns": {
+        "bytes_in": "Bytes in",
+        "bytes_out": "Bytes out",
+        "collisions": "Collisions",
+        "errors_in": "Errors in",
+        "errors_out": "Errors out",
+        "interface": "Interface",
+        "packets_in": "Packets in",
+        "packets_out": "Packets out"
+      },
+      "packets": "Packets",
+      "title": "Interface Statistics"
     },
     "interfaces": {
       "columns": {
@@ -355,8 +474,123 @@
       "status_unknown": "unknown",
       "title": "Interfaces"
     },
+    "ipsec": {
+      "disabled": "IPsec is currently disabled."
+    },
+    "ipsec_leases": {
+      "empty": "There are currently no leases.",
+      "summary": "Users: {total} · Online: {online} · Offline: {offline}",
+      "title": "IPsec Leases"
+    },
+    "ipsec_tunnels": {
+      "connect": "Connect",
+      "disconnect": "Disconnect",
+      "empty": "Phase 1 not configured",
+      "installed": "Installed",
+      "no_phase2": "No phase 2 installed",
+      "summary": "Tunnels: {total} · Online: {online} · Offline: {offline}",
+      "title": "IPsec Tunnels"
+    },
+    "kea_leases": {
+      "disabled": "Kea is currently disabled.",
+      "summary": "Active: {active} · Inactive: {inactive} · Total: {total}",
+      "title": "Kea DHCP"
+    },
     "last_updated": "Last updated {time, time, medium}",
+    "leases": {
+      "empty": "No leases found.",
+      "no_hostname": "N/A",
+      "options": {
+        "count": "Leases to show"
+      }
+    },
+    "live_log": {
+      "empty": "No matching log lines yet.",
+      "filtered": "matching “{search}”",
+      "options": {
+        "line_count": "Lines",
+        "search_filter": "Search filter",
+        "severity": "Severity threshold",
+        "source": "Log source"
+      },
+      "sources": {
+        "audit": "System: Audit",
+        "configd": "System: Backend",
+        "dhcrelay": "Services: DHCP Relay",
+        "dnsmasq": "Services: Dnsmasq DNS & DHCP",
+        "filter": "Firewall: Plain View",
+        "firewall": "Firewall: General",
+        "gateways": "Routing: Gateways",
+        "hostwatch": "Interfaces: Hostwatch",
+        "ipsec": "VPN: IPsec",
+        "kea": "Services: Kea DHCP",
+        "lighttpd": "System: Web GUI",
+        "monit": "Services: Monit",
+        "openvpn": "VPN: OpenVPN",
+        "portalauth": "Services: Captive Portal",
+        "resolver": "Services: Unbound DNS",
+        "routing": "Routing: Routes",
+        "suricata": "Services: Intrusion Detection",
+        "system": "System: General",
+        "wireguard": "VPN: WireGuard"
+      },
+      "summary": "{source} · {severity} and more severe · last {count, plural, one {# line} other {# lines}}",
+      "title": "Live Log"
+    },
     "loading": "Loading",
+    "mbuf": {
+      "title": "Mbuf"
+    },
+    "memory": {
+      "arc": "ARC",
+      "title": "Memory"
+    },
+    "monit": {
+      "disabled": "Monit is not running.",
+      "empty": "Monit checks no services.",
+      "title": "Monit Status"
+    },
+    "notes": {
+      "empty": "No note yet. Write one in the widget's options.",
+      "options": {
+        "note": "Note (markdown)"
+      },
+      "title": "Notes"
+    },
+    "openvpn_clients": {
+      "empty": "No clients connected",
+      "kill": "Kill",
+      "server": "Server {name} · Clients: {count}",
+      "title": "OpenVPN Client Connections"
+    },
+    "openvpn_servers": {
+      "empty": "Not connected to any server",
+      "title": "OpenVPN Server Connections"
+    },
+    "options": {
+      "failed": "Could not load the choices from the firewall.",
+      "title": "{title} options"
+    },
+    "picture": {
+      "alt": "The picture of this system",
+      "none": "No picture was supplied for this system.",
+      "title": "Picture"
+    },
+    "placeholder": {
+      "text": "10sense cannot show this widget yet. Its upstream code:"
+    },
+    "restore": {
+      "message": "The default widgets replace the current ones. Nothing is stored until you save.",
+      "title": "Restore the default layout?"
+    },
+    "saved": "Dashboard saved.",
+    "services": {
+      "title": "Services"
+    },
+    "swap": {
+      "none": "No swap is configured.",
+      "title": "Swap"
+    },
     "system_information": {
       "fields": {
         "current_time": {
@@ -371,6 +605,9 @@
         "name": {
           "label": "Name"
         },
+        "updates": {
+          "label": "Updates"
+        },
         "uptime": {
           "label": "Uptime"
         },
@@ -380,7 +617,31 @@
       },
       "title": "System Information"
     },
-    "title": "Dashboard"
+    "thermal_sensors": {
+      "help": "CPU thermal sensors often measure the same temperature for each CPU.",
+      "options": {
+        "sensors": "Sensors to show"
+      },
+      "reading": "{celsius} °C",
+      "title": "Thermal Sensors",
+      "unconfigured": "Thermal sensors not available or not configured."
+    },
+    "title": "Dashboard",
+    "traffic": "↓ {received} | ↑ {sent}",
+    "traffic_graph": {
+      "in": "Traffic in",
+      "options": {
+        "interfaces": "Interfaces"
+      },
+      "out": "Traffic out",
+      "title": "Traffic Graph"
+    },
+    "wireguard": {
+      "disabled": "WireGuard is currently disabled.",
+      "empty": "No tunnels connected",
+      "summary": "Online: {online} · Stale: {stale} · Offline: {offline}",
+      "title": "WireGuard"
+    }
   },
   "errors": {
     "apply": "Could not apply the changes.",

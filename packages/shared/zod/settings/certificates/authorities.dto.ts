@@ -19,6 +19,8 @@ export const AuthoritySearchSchema = z.object({
       .object({
         uuid: z.string(),
         descr: z.string(),
+        /** The subject's CN; empty when it has none. */
+        commonname: text,
         refid: text,
         /** The reference of the issuing authority; empty when there is none. */
         caref: text,

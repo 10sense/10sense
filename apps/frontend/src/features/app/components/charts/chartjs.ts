@@ -84,8 +84,8 @@ export interface Painted {
   id?: string
   /** Colour slot (see `dataColor`) that `ChartView` paints it in. */
   colorSlot?: number
-  /** A slot per value: the slices of a donut. */
-  colorSlots?: number[]
+  /** A slot per value: the slices of a donut; null for the empty part of a gauge. */
+  colorSlots?: (number | null)[]
   /** Of the area under a line, or of a dot. */
   areaOpacity?: number
   /** The value at an index written out, for the tooltip; it may not be the one drawn. */
