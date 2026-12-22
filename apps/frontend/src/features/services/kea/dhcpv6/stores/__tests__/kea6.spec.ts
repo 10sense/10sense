@@ -208,6 +208,30 @@ describe('subnets', () => {
     expect(subnetName(form)).toBe(dynamic ? 'Guests' : '2001:db8:10::/64')
   })
 
+  it.each([
+    [true, { dns_servers: '', domain_search: '', v6_dnr: 'kept' }],
+    [false, { dns_servers: '2001:db8::53', domain_search: 'example.com', v6_dnr: 'kept' }],
+  ])('send DNS options only when not auto collected (%s)', async (collected, option_data) => {
+    get.mockResolvedValueOnce({ subnet6: { subnet: '2001:db8:10::/64', option_data: {} } })
+    post.mockResolvedValueOnce({ result: 'ok' }).mockResolvedValueOnce({ result: 'saved' })
+    search.mockResolvedValueOnce({ rows: [] })
+    const { editor } = useKeaSubnets6Store()
+    await editor.open()
+    const form = {
+      ...editor.detail!.form,
+      option_data_autocollect: collected,
+      'option_data.dns_servers': ['2001:db8::53'],
+      'option_data.domain_search': ['example.com'],
+      'option_data.v6_dnr': 'kept',
+    }
+    await editor.verify!(form)
+    expect(await editor.save(form)).toBe(true)
+    expect(post).toHaveBeenCalledTimes(2)
+    for (const [, body] of post.mock.calls) {
+      expect(body).toEqual({ subnet6: expect.objectContaining({ option_data }) })
+    }
+  })
+
   it("show the firewall's message on a field", async () => {
     get.mockResolvedValueOnce({ subnet6: { subnet: '', dynamic_prefix: '0', pools: 'x' } })
     const pools = 'Invalid pool.'
@@ -241,6 +265,38 @@ describe('PD pools', () => {
       prefix: '',
       delegatedLength: '64',
     })
+  })
+
+  it.each([
+    ['subnet-1', { prefix: '2001:db8:10:f000::', prefix_len: '56', delegated_len: '64' }],
+    ['subnet-2', { prefix: '', prefix_len: '', delegated_len: '64' }],
+  ])('send a prefix of their own only as %s takes it', async (subnet, sent) => {
+    search.mockResolvedValueOnce({
+      rows: [
+        { uuid: 'subnet-1', subnet: '2001:db8:10::/64', dynamic_prefix: '0' },
+        { uuid: 'subnet-2', subnet: '', dynamic_prefix: '1' },
+      ],
+    })
+    await useKeaSubnets6Store().list.load()
+    get.mockResolvedValueOnce({ pd_pool: { delegated_len: '64', description: 'Routers' } })
+    post.mockResolvedValueOnce({ result: 'ok' }).mockResolvedValueOnce({ result: 'saved' })
+    search.mockResolvedValueOnce({ rows: [] })
+    const mark = vi.spyOn(useKeaServiceStore().apply, 'mark')
+    const { editor } = useKeaPdPoolsStore()
+    await editor.open()
+    const form = {
+      ...editor.detail!.form,
+      subnet,
+      prefix: '2001:db8:10:f000::',
+      prefix_len: '56',
+    }
+    await editor.verify!(form)
+    expect(await editor.save(form)).toBe(true)
+    expect(post).toHaveBeenCalledTimes(2)
+    for (const [, body] of post.mock.calls) {
+      expect(body).toEqual({ pd_pool: expect.objectContaining({ subnet, ...sent }) })
+    }
+    expect(JSON.stringify(mark.mock.calls)).toContain(`"name":"${sent.prefix || 'Routers'}"`)
   })
 
   it('remove one and mark it pending', async () => {

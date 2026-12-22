@@ -44,12 +44,25 @@ export const subnetName = (form: ModelValues) =>
 const checkSubnet = modelCheck({ module: 'kea', controller: 'dhcpv6', path: 'subnets.subnet6' })
 
 /**
- * A subnet as the firewall takes it: with a dynamic prefix, without a prefix
- * and pools of its own, e.g. ones typed in before the box was ticked.
+ * A subnet as the firewall takes it, without what the system supplies: with a
+ * dynamic prefix its prefix and pools, with "Auto collect option data" its DNS
+ * servers and search domains. They may be left from before the box was ticked.
  */
 function wireOf(body: Record<string, unknown>) {
   const subnet = body.subnet6 as Record<string, unknown>
-  return subnet.dynamic_prefix === '1' ? { subnet6: { ...subnet, subnet: '', pools: '' } } : body
+  return {
+    subnet6: {
+      ...subnet,
+      ...(subnet.dynamic_prefix === '1' && { subnet: '', pools: '' }),
+      ...(subnet.option_data_autocollect === '1' && {
+        option_data: {
+          ...(subnet.option_data as Record<string, unknown>),
+          dns_servers: '',
+          domain_search: '',
+        },
+      }),
+    },
+  }
 }
 
 /** Subnets (Dhcpv6Controller, `*Subnet`). */

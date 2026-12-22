@@ -9,7 +9,7 @@ import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../../paths'
-import { pdPoolModel, type PdPoolForm } from '../models'
+import { pdPoolModel } from '../models'
 import { pdPoolName, useKeaPdPoolsStore } from '../stores/pdPools'
 import { useKeaSubnets6Store } from '../stores/subnets'
 
@@ -21,14 +21,11 @@ import { useKeaSubnets6Store } from '../stores/subnets'
 const props = defineProps<{ id?: string }>()
 
 const { t } = useTranslation()
-const { editor, removal } = useKeaPdPoolsStore()
+const { editor, removal, ownPrefix } = useKeaPdPoolsStore()
 const subnets = useKeaSubnets6Store()
 onMounted(() => {
   if (subnets.list.empty === null) void subnets.list.load()
 })
-
-const staticPrefix = (draft: PdPoolForm) =>
-  !subnets.list.rows.some((subnet) => subnet.id === draft.subnet && subnet.dynamicPrefix)
 
 const form = useModelForm({
   schema: pdPoolModel,
@@ -37,7 +34,8 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv6PdPools,
   idPrefix: 'kea6-pd-pool',
   textBase: 'services.kea.dhcpv6.pd_pools',
-  applies: { prefix: staticPrefix, prefix_len: staticPrefix },
+  applies: { prefix: ownPrefix, prefix_len: ownPrefix },
+  dependsOn: { prefix: ['subnet'], prefix_len: ['subnet'] },
 })
 
 /** The pool as loaded or last saved, by its prefix, else its description. */
