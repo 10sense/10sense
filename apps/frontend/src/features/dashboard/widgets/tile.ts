@@ -30,3 +30,10 @@ export function useTile(): TileContext {
 export interface WidgetProps {
   config: Record<string, unknown>
 }
+
+/**
+ * From how many columns a widget shows its tables rather than a chart:
+ * upstream switches at 700 pixels (InterfaceStatistics.js, Firewall.js),
+ * about half of a full-width dashboard.
+ */
+export const WIDE_COLUMNS = 6

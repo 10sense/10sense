@@ -8,7 +8,13 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useDashboardStore } from '../stores/dashboardStore'
-import { optionValues, resolveOptions, type ResolvedOptions } from '../widgets/options'
+import {
+  dependentChoices,
+  dependentValue,
+  optionValues,
+  resolveOptions,
+  type ResolvedOptions,
+} from '../widgets/options'
 import { widgetTypes } from '../widgets/registry'
 
 /**
@@ -53,6 +59,19 @@ watch(
     }
   },
   { immediate: true }
+)
+
+// A dependent select follows the one it depends on: another category, another subject.
+watch(
+  values,
+  (current) => {
+    for (const [key, option] of Object.entries(options.value ?? {})) {
+      if (option.type !== 'select_dependent') continue
+      const fitting = dependentValue(dependentChoices(option, current), current[key])
+      if (fitting !== current[key]) current[key] = fitting
+    }
+  },
+  { deep: true }
 )
 
 // The model of each field, typed by the option it is for.
@@ -108,6 +127,13 @@ function apply() {
           :id="`${id}-${key}`"
           :label="$t(option.label)"
           :options="option.choices ?? []"
+          v-bind="text(key)"
+        />
+        <SelectField
+          v-else-if="option.type === 'select_dependent'"
+          :id="`${id}-${key}`"
+          :label="$t(option.label)"
+          :options="dependentChoices(option, values)"
           v-bind="text(key)"
         />
         <MultiSelectField

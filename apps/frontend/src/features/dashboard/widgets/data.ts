@@ -20,6 +20,7 @@ import {
 import { DnsmasqLeaseLimitSchema, LeaseSearchSchema } from '@shared/zod/services/dnsmasq.dto'
 import { AuthoritySearchSchema } from '@shared/zod/settings/certificates/authorities.dto'
 import { CertificateSearchSchema } from '@shared/zod/settings/certificates/certificates.dto'
+import { TrafficCountersSchema } from '@shared/zod/reporting/traffic.dto'
 import { getJson, postSearch } from '@/lib/api'
 import { formatBytes } from '@/lib/format'
 import { gatewaySeverity, type Severity } from '@/features/routing/gatewayStatus'
@@ -277,5 +278,36 @@ export async function loadThermalSensors(): Promise<ThermalSensor[]> {
     device: sensor.device,
     label: `${sensor.type_translated} ${sensor.device_seq}`,
     celsius: sensor.temperature,
+  }))
+}
+
+/** An interface's counters since it came up. */
+export interface InterfaceCounters {
+  id: string
+  name: string
+  bytesIn: number
+  bytesOut: number
+  packetsIn: number
+  packetsOut: number
+  errorsIn: number
+  errorsOut: number
+  collisions: number
+}
+
+/** InterfaceStatistics.js and Traffic.js: the counters of each assigned, enabled interface. */
+export async function loadInterfaceCounters(): Promise<InterfaceCounters[]> {
+  const { interfaces } = TrafficCountersSchema.parse(
+    await getJson('/diagnostics/traffic/interface')
+  )
+  return Object.entries(interfaces).map(([id, counters]) => ({
+    id,
+    name: counters.name,
+    bytesIn: counters['bytes received'],
+    bytesOut: counters['bytes transmitted'],
+    packetsIn: counters['packets received'],
+    packetsOut: counters['packets transmitted'],
+    errorsIn: counters['input errors'],
+    errorsOut: counters['output errors'],
+    collisions: counters.collisions,
   }))
 }
