@@ -117,6 +117,13 @@ describe('content widgets', () => {
       wrapper.unmount()
     })
 
+    it('says there is nothing to show when the stream ends with no lines', async () => {
+      vi.mocked(streamEvents).mockResolvedValue()
+      const wrapper = await mountWidget(LiveLogWidget, { source: 'firewall' })
+      expect(wrapper.text()).toContain('No matching log lines yet.')
+      wrapper.unmount()
+    })
+
     it("links to its log's page, and to none where 10sense has none", async () => {
       stream()
       const tile = { linked: computed(() => true), link: computed(() => undefined) }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { formatDateTime } from '@/lib/format'
 import { SEVERITIES, severityColor, toEntry, type LogEntry } from '@/features/app/stores/logStore'
@@ -38,10 +38,11 @@ const entries = shallowRef<LogEntry[]>([])
 // The stream numbers its recent lines from the end of the file, and its new
 // ones not at all alike: each line shown gets its own key instead.
 let shown = 0
-/** Whether the stream answered since it opened: its recent lines, or a keepalive. */
+/** Whether the stream answered for these options: its recent lines, or a keepalive. */
 const answered = shallowRef(false)
+watch([source, severity, lineCount, search], () => (answered.value = false))
 
-const { failed } = useWidgetStream(
+const { failed, ended } = useWidgetStream(
   '/diagnostics/log/{module}/{scope}/{action}',
   (data) => {
     answered.value = true
@@ -60,10 +61,8 @@ const { failed } = useWidgetStream(
         severity: severityFilter(severity.value),
       },
     }),
-    onOpen() {
-      entries.value = []
-      answered.value = false
-    },
+    // The stream sends its recent lines again each time it opens.
+    onOpen: () => (entries.value = []),
   }
 )
 
@@ -74,7 +73,7 @@ const link = computed(() => ('to' in source.value ? source.value.to : null))
 <template>
   <WidgetFrame
     :error="failed ? 'failed' : null"
-    :loaded="answered || failed"
+    :loaded="answered || ended || failed"
     :link="link"
   >
     <p class="text-body-small text-medium-emphasis mb-2">
