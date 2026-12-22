@@ -83,8 +83,10 @@ jobs:
   # needs no changelog entry adds an empty one (pnpm changeset add --empty).
   # This is `changeset status --since`, widened: that command skips the
   # frontend packages, which are ignored, but they ship in os-10sense.
+  # The Version PR (version.yml) is skipped: it consumes the changesets
+  # instead of adding one.
   changeset:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
