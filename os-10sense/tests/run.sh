@@ -3,7 +3,8 @@
 # Usage: os-10sense/tests/run.sh [path to an opnsense/core checkout]
 set -eu
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-core=${1:-$repo/upstream/opnsense-core}
+# Default: upstream/core next to the main clone, also when run from a git worktree.
+core=${1:-$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)/../../upstream/core}
 if [ ! -d "$core/src/opnsense/mvc" ]; then
     echo "No opnsense/core checkout at $core" >&2
     exit 1

@@ -4,7 +4,7 @@
 
 ## Existing specs
 
-No OpenAPI or Swagger files exist in `upstream/opnsense-core`. The official API docs are only an endpoint list, and third-party specs are far from complete. This spec is therefore generated from source.
+No OpenAPI or Swagger files exist in `upstream/core`. The official API docs are only an endpoint list, and third-party specs are far from complete. This spec is therefore generated from source.
 
 ## Scope
 
@@ -14,7 +14,7 @@ No OpenAPI or Swagger files exist in `upstream/opnsense-core`. The official API 
 ## Regenerate
 
 ```sh
-python3 tools/opnsense-openapi/generate.py upstream/opnsense-core openapi/opnsense-core.yaml
+python3 tools/opnsense-openapi/generate.py ../upstream/core openapi/opnsense-core.yaml
 ```
 
 The generator needs Python 3 and PyYAML, but no PHP. The Python dev tools are pinned in `tools/opnsense-openapi/requirements.txt`. Install them once into `.venv` (gitignored), then check the spec after regenerating it:

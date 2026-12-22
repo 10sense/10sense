@@ -128,16 +128,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # upstream/opnsense-core is gitignored, not a submodule, so fetch it here.
+      # upstream/core is gitignored, not a submodule, so fetch it here.
       # git clone --branch takes no commit, so fetch the pinned commit directly.
       - name: Fetch opnsense/core
         run: |
           set -eu
-          git init -q upstream/opnsense-core
-          git -C upstream/opnsense-core fetch -q --depth 1 \
+          git init -q upstream/core
+          git -C upstream/core fetch -q --depth 1 \
             https://github.com/opnsense/core "$OPNSENSE_CORE_REF"
-          git -C upstream/opnsense-core checkout -q FETCH_HEAD
-          test "$(git -C upstream/opnsense-core rev-parse HEAD)" = "$OPNSENSE_CORE_REF"
+          git -C upstream/core checkout -q FETCH_HEAD
+          test "$(git -C upstream/core rev-parse HEAD)" = "$OPNSENSE_CORE_REF"
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -146,5 +146,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # The web GUI test serves the built frontend, so build it first.
       - run: pnpm build:plugin
-      - run: os-10sense/tests/run.sh upstream/opnsense-core
-      - run: os-10sense/tests/run-webgui.sh upstream/opnsense-core
+      - run: os-10sense/tests/run.sh upstream/core
+      - run: os-10sense/tests/run-webgui.sh upstream/core

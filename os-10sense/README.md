@@ -152,7 +152,7 @@ The frontend is not ready for this yet, so install the package only to develop i
 Needs Docker and a checkout of [opnsense/core](https://github.com/opnsense/core):
 
 ```sh
-os-10sense/tests/run.sh [path/to/opnsense-core]          # the API; default: upstream/opnsense-core
+os-10sense/tests/run.sh [path/to/opnsense-core]          # the API; default: ../upstream/core, next to the main clone
 os-10sense/tests/run-webgui.sh [path/to/opnsense-core]   # the include file and webgui.sh
 ```
 
