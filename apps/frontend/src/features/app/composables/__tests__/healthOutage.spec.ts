@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { AxiosError, CanceledError, type InternalAxiosRequestConfig } from 'axios'
 import { bus } from '@/lib/bus'
 import ConnectionLostOverlay from '../../components/shell/ConnectionLostOverlay.vue'
 import { useConnectionStore } from '../../stores/connectionStore'
@@ -22,6 +22,8 @@ vi.mock('axios', async (importOriginal) => {
 })
 
 let up: boolean
+/** Requests get no answer until they are cancelled or time out. */
+let hangs: boolean
 /** How many of the next requests get no answer although the firewall is up. */
 let glitches: number
 let visibility: DocumentVisibilityState
@@ -53,10 +55,20 @@ beforeEach(async () => {
   setActivePinia(createPinia())
   bus.all.clear()
   up = true
+  hangs = false
   glitches = 0
   visibility = 'visible'
   network.send.mockReset().mockImplementation(async (sentConfig) => {
     const config = sentConfig as InternalAxiosRequestConfig
+    if (hangs) {
+      await new Promise((_, reject) => {
+        config.signal?.addEventListener?.('abort', () => reject(new CanceledError()))
+        setTimeout(
+          () => reject(new AxiosError('timeout', AxiosError.ECONNABORTED, config)),
+          config.timeout
+        )
+      })
+    }
     if (!up || glitches-- > 0) {
       throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
     }
@@ -71,6 +83,7 @@ beforeEach(async () => {
 afterEach(async () => {
   // The client outlives the test: end its outage.
   up = true
+  hangs = false
   await tick(10_000)
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -123,6 +136,17 @@ describe('an outage while the page is idle', () => {
     expect(unreachable).not.toHaveBeenCalled()
     expect(overlay()).toBeNull()
     expect(useConnectionStore().state).toBe('online')
+  })
+
+  it('is not started by a health check under way when a reboot comes', async () => {
+    const unreachable = vi.fn()
+    bus.on('api:unreachable', unreachable)
+    hangs = true
+    await tick(30_000)
+    bus.emit('instance:reboot')
+    await tick(60_000)
+    expect(useConnectionStore().state).toBe('offline')
+    expect(unreachable).not.toHaveBeenCalled()
   })
 
   it('is not started by the health check while a reboot is pending', async () => {

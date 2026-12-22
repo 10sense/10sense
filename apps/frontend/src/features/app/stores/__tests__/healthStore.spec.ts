@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { AxiosError, AxiosHeaders } from 'axios'
+import { AxiosError, AxiosHeaders, CanceledError } from 'axios'
 import { getJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useHealthStore } from '../healthStore'
@@ -68,7 +68,10 @@ describe('health store', () => {
   it('asks for the time without waiting through an outage, and whether it booted once', async () => {
     const health = useHealthStore()
     await health.poll()
-    expect(getJson).toHaveBeenCalledWith(TIME, undefined, undefined, { retry: 'report' })
+    expect(getJson).toHaveBeenCalledWith(TIME, undefined, undefined, {
+      retry: 'report',
+      signal: expect.any(AbortSignal),
+    })
     expect(health.isReachable).toBe(true)
     expect(health.lastHttpStatus).toBe(200)
     expect(health.lastSystemTime).toEqual(time)
@@ -155,6 +158,7 @@ describe('health store: reboot', () => {
     expect(getJson).toHaveBeenLastCalledWith(TIME, undefined, undefined, {
       timeout: 2500,
       retry: false,
+      signal: expect.any(AbortSignal),
     })
     firewall.up = false
     await health.poll()
@@ -170,6 +174,35 @@ describe('health store: reboot', () => {
 
     await health.poll()
     expect(up).toHaveBeenCalledOnce()
+  })
+
+  it('gives up a poll under way when the reboot comes, and what it says', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    vi.mocked(getJson).mockImplementationOnce(
+      (_path, _params, _query, options) =>
+        new Promise((_, reject) =>
+          options?.signal?.addEventListener('abort', () => reject(new CanceledError()))
+        )
+    )
+    const stale = health.poll()
+    bus.emit('instance:reboot')
+    let answer!: (value: unknown) => void
+    vi.mocked(getJson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+    const next = health.poll()
+    expect(getJson).toHaveBeenLastCalledWith(
+      TIME,
+      undefined,
+      undefined,
+      expect.objectContaining({ timeout: 2500, retry: false })
+    )
+    await stale
+    expect(health.isReachable).toBe(true)
+    // The new one is still the one under way: another does not overlap it.
+    const joined = health.poll()
+    answer(time)
+    await Promise.all([next, joined])
+    expect(calls(TIME)).toHaveLength(3)
   })
 
   it('takes the booting banner alone for the reboot having happened', async () => {

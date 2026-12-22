@@ -222,6 +222,34 @@ describe('retryOutages', () => {
     expect(calls()).toEqual(['get /health', 'get /probe', 'get /health', 'get /probe'])
   })
 
+  it('sends other requests as usual until a check confirms what a request that reports began', async () => {
+    const { http } = client()
+    transport.mockReturnValueOnce('timeout')
+    await expect(http.get('/health', { retry: 'report' })).rejects.toBeInstanceOf(AxiosError)
+    await expect(http.post('/save')).resolves.toMatchObject({ data: { ok: true } })
+    await expect(http.get('/a')).resolves.toMatchObject({ data: { ok: true } })
+    expect(calls()).toEqual(['get /health', 'post /save', 'get /a'])
+
+    firewall = 'down'
+    await tick(1000)
+    expect(types()).toContain('api:unreachable')
+    await expect(http.post('/save')).rejects.toMatchObject({ code: 'ERR_NETWORK' })
+    expect(calls().filter((call) => call === 'post /save')).toHaveLength(1)
+  })
+
+  it('holds requests at once when another one fails too before that check', async () => {
+    const { http } = client()
+    firewall = 'down'
+    await expect(http.get('/health', { retry: 'report' })).rejects.toBeInstanceOf(AxiosError)
+    const read = http.get('/a')
+    await tick(0)
+    await expect(http.post('/save')).rejects.toMatchObject({ code: 'ERR_NETWORK' })
+    expect(calls()).toEqual(['get /health', 'get /a'])
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
   it('begins no new outage when a request that reports fails after the outage it was sent in', async () => {
     const http = axios.create({
       baseURL: '/api',

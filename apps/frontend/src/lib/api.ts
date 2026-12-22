@@ -99,6 +99,8 @@ export interface RequestOptions {
    * the health check.
    */
   retry?: boolean | 'report'
+  /** Cancels the request. */
+  signal?: AbortSignal
   /**
    * A 404 is this caller's answer, not a missing os-10sense plugin: the
    * request raises no `plugin:missing` (see the interceptor below). Set for

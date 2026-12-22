@@ -16,7 +16,8 @@ declare module 'axios' {
      * - false: its caller handles no answer itself (a poll that watches the
      *   firewall go down and come back). It is always sent, its failure is
      *   passed on, and it starts no outage;
-     * - 'report': as false, but its failure starts an outage (the health check).
+     * - 'report': as false, but its failure starts an outage (the health check),
+     *   which holds other requests only once a check has failed too.
      *
      * By default reads wait and other requests fail (a POST that got no answer
      * may still have reached the firewall: sending it again could apply it
@@ -97,7 +98,9 @@ const notSent = (config: Config) =>
  *   5s, ±20%). When it answers, what waits is sent.
  * - A request with `retry: false` or its own longer timeout is left alone
  *   (see `AxiosRequestConfig.retry`). With `retry: 'report'` it is too, but its
- *   failure begins an outage.
+ *   failure begins an outage. That one is only suspected at first: the firewall
+ *   may just be slow, and nobody sees why a request is held or refused. So other
+ *   requests are sent as usual until the first check, or one of them, fails.
  *
  * A single failure that the first check clears goes unnoticed. Otherwise the
  * bus carries `api:unreachable`, `api:retrying` per check and `api:restored`,
@@ -110,8 +113,11 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
   const send = axios.getAdapter(http.defaults.adapter)
 
   const parked = new Map<string | symbol, Parked>()
-  /** `shown`: the cause last reported; null while no check has failed yet. */
-  let outage: { shown: OutageCause | null } | null = null
+  /**
+   * `shown`: the cause last reported; null while no check has failed yet.
+   * `suspected`: only a request with `retry: 'report'` has failed so far.
+   */
+  let outage: { shown: OutageCause | null; suspected: boolean } | null = null
   /** The request that began the outage: the probe goes out like it (base URL, instance). */
   let template: Config | null = null
   /** Outages that have ended. */
@@ -140,10 +146,13 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
     })
   }
 
-  function begin(config: Config) {
+  function begin(config: Config, suspected = false) {
     template = config
-    if (outage) return
-    outage = { shown: null }
+    if (outage) {
+      if (!suspected) outage.suspected = false
+      return
+    }
+    outage = { shown: null, suspected }
     attempt = 0
     schedule()
   }
@@ -182,6 +191,7 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
     }
     if (!cause) return restore()
     attempt++
+    outage.suspected = false
     if (outage.shown !== cause) {
       outage.shown = cause
       bus.emit('api:unreachable', { cause })
@@ -214,11 +224,11 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
         // Not one that was sent before the firewall came back: it tells of the
         // outage that is over.
         const current = ended === endedBefore
-        if (config.retry === 'report' && current && transportFailure(error)) begin(config)
+        if (config.retry === 'report' && current && transportFailure(error)) begin(config, true)
         throw error
       }
     }
-    if (outage) {
+    if (outage && !outage.suspected) {
       if (retryable(config)) return park(config)
       throw notSent(config)
     }
