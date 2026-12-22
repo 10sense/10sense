@@ -384,7 +384,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
       '/diagnostics/system/system_time',
       undefined,
       undefined,
-      expect.objectContaining({ retry: false })
+      expect.objectContaining({ retry: 'report' })
     )
   })
 

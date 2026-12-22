@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
 import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
 import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
-import { getJson } from '@/lib/api'
+import { getJson, type RequestOptions } from '@/lib/api'
 import { transportFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
@@ -11,8 +11,6 @@ import { bus } from '@/lib/bus'
 export const HEALTH_INTERVAL = 30_000
 /** While a reboot is pending: the pause between polls and their timeout (ms), as upstream's reboot.volt. */
 export const REBOOT_INTERVAL = 2500
-/** The timeout of a poll otherwise (ms). */
-const TIMEOUT = 10_000
 /**
  * A firewall that accepted a reboot but was never seen going down is taken to
  * be back after this long (ms), as upstream.
@@ -57,12 +55,18 @@ export const useHealthStore = defineStore('health', () => {
   // The firewall answers again after an outage: not left for down until the next poll.
   bus.on('api:restored', () => void poll())
 
-  const options = () => ({ timeout: rebootPending.value ? REBOOT_INTERVAL : TIMEOUT, retry: false })
+  /**
+   * A poll is sent as it is, also during an outage: it does not wait through one.
+   * A failed one starts an outage, so that the app shell shows it on an idle page
+   * too, unless the firewall is about to reboot. It has the client's own timeout
+   * then, as the outage's probe has: with a shorter one, a slow firewall would
+   * fail the poll and pass the probe, over and over.
+   */
+  const options = (): RequestOptions =>
+    rebootPending.value ? { timeout: REBOOT_INTERVAL, retry: false } : { retry: 'report' }
 
   async function askTime() {
     try {
-      // Sent as it is, also during an outage (`retry: false`): it neither waits
-      // through one nor starts one.
       const answer = await getJson(
         '/diagnostics/system/system_time',
         undefined,

@@ -68,10 +68,7 @@ describe('health store', () => {
   it('asks for the time without waiting through an outage, and whether it booted once', async () => {
     const health = useHealthStore()
     await health.poll()
-    expect(getJson).toHaveBeenCalledWith(TIME, undefined, undefined, {
-      timeout: 10_000,
-      retry: false,
-    })
+    expect(getJson).toHaveBeenCalledWith(TIME, undefined, undefined, { retry: 'report' })
     expect(health.isReachable).toBe(true)
     expect(health.lastHttpStatus).toBe(200)
     expect(health.lastSystemTime).toEqual(time)

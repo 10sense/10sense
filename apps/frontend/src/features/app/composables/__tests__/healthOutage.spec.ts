@@ -1,0 +1,137 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h } from 'vue'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios'
+import { bus } from '@/lib/bus'
+import ConnectionLostOverlay from '../../components/shell/ConnectionLostOverlay.vue'
+import { useConnectionStore } from '../../stores/connectionStore'
+import { useHealthcheck } from '../useHealthcheck'
+
+// The health check, the API client, the stores and the overlay together, on a
+// page that sends no request of its own: only the network is fake.
+
+const TIME = '/diagnostics/system/system_time'
+
+const network = vi.hoisted(() => ({ send: vi.fn<(config: unknown) => Promise<unknown>>() }))
+// Before lib/api creates its client, which takes the adapter over.
+vi.mock('axios', async (importOriginal) => {
+  const original = await importOriginal<typeof import('axios')>()
+  original.default.defaults.adapter = (config) => network.send(config) as never
+  return original
+})
+
+let up: boolean
+/** How many of the next requests get no answer although the firewall is up. */
+let glitches: number
+let visibility: DocumentVisibilityState
+
+function setVisibility(state: DocumentVisibilityState) {
+  visibility = state
+  document.dispatchEvent(new Event('visibilitychange'))
+}
+
+/** What the overlay says, or null without one. */
+const overlay = () => document.body.querySelector('[role="alert"]')?.textContent ?? null
+const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms)
+const sent = () => network.send.mock.calls.map(([config]) => (config as { url: string }).url)
+
+const Shell = defineComponent({
+  setup() {
+    useHealthcheck()
+    return () => h(ConnectionLostOverlay)
+  },
+})
+
+enableAutoUnmount(afterEach)
+
+beforeEach(async () => {
+  vi.useFakeTimers()
+  // No jitter: the first check comes after 1s.
+  vi.spyOn(Math, 'random').mockReturnValue(0.5)
+  vi.spyOn(document, 'visibilityState', 'get').mockImplementation(() => visibility)
+  setActivePinia(createPinia())
+  bus.all.clear()
+  up = true
+  glitches = 0
+  visibility = 'visible'
+  network.send.mockReset().mockImplementation(async (sentConfig) => {
+    const config = sentConfig as InternalAxiosRequestConfig
+    if (!up || glitches-- > 0) {
+      throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
+    }
+    const data = { metadata: { system: {} } }
+    return { status: 200, statusText: '', headers: {}, config, data }
+  })
+  mount(Shell, { attachTo: document.body, global: { stubs: { transition: false } } })
+  await tick(0)
+  expect(useConnectionStore().state).toBe('online')
+})
+
+afterEach(async () => {
+  // The client outlives the test: end its outage.
+  up = true
+  await tick(10_000)
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+describe('an outage while the page is idle', () => {
+  it('shows once the tab is visible again', async () => {
+    setVisibility('hidden')
+    await tick(60_000)
+    up = false
+    await tick(60_000)
+    expect(overlay()).toBeNull()
+
+    setVisibility('visible')
+    await tick(1000)
+    expect(overlay()).toContain('Firewall not reachable')
+    expect(useConnectionStore().state).toBe('offline')
+  })
+
+  it('shows after the next health check while the tab is visible', async () => {
+    up = false
+    await tick(29_000)
+    expect(overlay()).toBeNull()
+    await tick(2000)
+    expect(overlay()).toContain('Firewall not reachable')
+  })
+
+  it('goes when the firewall answers again', async () => {
+    up = false
+    await tick(31_000)
+    up = true
+    await tick(2000)
+    expect(overlay()).toContain('Reconnected')
+    expect(useConnectionStore().state).toBe('online')
+    await tick(4000)
+    expect(useConnectionStore().outage).toBeNull()
+    expect(overlay()).toBeNull()
+  })
+
+  it('does not show for a health check that fails once', async () => {
+    const unreachable = vi.fn()
+    bus.on('api:unreachable', unreachable)
+    network.send.mockClear()
+    glitches = 1
+    await tick(30_000)
+    expect(useConnectionStore().state).toBe('offline')
+    await tick(5000)
+    // The check that failed, the probe, and the health check at the end of the outage.
+    expect(sent().filter((url) => url === TIME)).toHaveLength(3)
+    expect(unreachable).not.toHaveBeenCalled()
+    expect(overlay()).toBeNull()
+    expect(useConnectionStore().state).toBe('online')
+  })
+
+  it('is not started by the health check while a reboot is pending', async () => {
+    const unreachable = vi.fn()
+    bus.on('api:unreachable', unreachable)
+    bus.emit('instance:reboot')
+    up = false
+    await tick(60_000)
+    expect(useConnectionStore().state).toBe('offline')
+    expect(unreachable).not.toHaveBeenCalled()
+  })
+})

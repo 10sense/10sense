@@ -204,6 +204,34 @@ describe('retryOutages', () => {
     })
   })
 
+  it('begins an outage when a request that reports fails, and passes the failure on', async () => {
+    const { http } = client()
+    firewall = 'down'
+    await expect(http.get('/health', { retry: 'report' })).rejects.toMatchObject({
+      code: 'ERR_NETWORK',
+    })
+    expect(types()).toEqual([])
+    await tick(1000)
+    expect(events[0]).toEqual(['api:unreachable', { cause: 'unreachable' }])
+
+    // Sent during the outage too, and not again at its end.
+    await expect(http.get('/health', { retry: 'report' })).rejects.toBeInstanceOf(AxiosError)
+    firewall = { data: { up: true } }
+    await tick(2000)
+    expect(types().at(-1)).toBe('api:restored')
+    expect(calls()).toEqual(['get /health', 'get /probe', 'get /health', 'get /probe'])
+  })
+
+  it('begins no outage when the firewall answers a request that reports with an error', async () => {
+    const { http } = client()
+    transport.mockReturnValueOnce({ status: 403 })
+    await expect(http.get('/health', { retry: 'report' })).rejects.toMatchObject({
+      response: { status: 403 },
+    })
+    await tick(5000)
+    expect(calls()).toEqual(['get /health'])
+  })
+
   it('checks at once on retryNow, and starts the waits over', async () => {
     const { http, retryNow } = client()
     firewall = 'down'

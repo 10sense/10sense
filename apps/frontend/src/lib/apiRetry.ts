@@ -15,14 +15,15 @@ declare module 'axios' {
      * - true: it waits through the outage and is sent again;
      * - false: its caller handles no answer itself (a poll that watches the
      *   firewall go down and come back). It is always sent, its failure is
-     *   passed on, and it starts no outage.
+     *   passed on, and it starts no outage;
+     * - 'report': as false, but its failure starts an outage (the health check).
      *
      * By default reads wait and other requests fail (a POST that got no answer
      * may still have reached the firewall: sending it again could apply it
      * twice). A request with its own longer timeout is a slow action, whose
      * caller handles no answer itself, as with false.
      */
-    retry?: boolean
+    retry?: boolean | 'report'
   }
 }
 
@@ -95,7 +96,8 @@ const notSent = (config: Config) =>
  * - The firewall is checked with the cheap `probe` after 1s, 2s, 4s… (at most
  *   5s, ±20%). When it answers, what waits is sent.
  * - A request with `retry: false` or its own longer timeout is left alone
- *   (see `AxiosRequestConfig.retry`).
+ *   (see `AxiosRequestConfig.retry`). With `retry: 'report'` it is too, but its
+ *   failure begins an outage.
  *
  * A single failure that the first check clears goes unnoticed. Otherwise the
  * bus carries `api:unreachable`, `api:retrying` per check and `api:restored`,
@@ -118,7 +120,7 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
 
   /** The caller handles a failure on the way itself (see `AxiosRequestConfig.retry`). */
   function selfHandled(config: Config) {
-    if (config.retry === false) return true
+    if (config.retry === false || config.retry === 'report') return true
     // 0 is no timeout at all.
     const usual = http.defaults.timeout ?? 0
     const timeout = config.timeout ?? usual
@@ -201,7 +203,14 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
   }
 
   async function adapter(config: Config): Promise<AxiosResponse> {
-    if (selfHandled(config)) return send(config)
+    if (selfHandled(config)) {
+      try {
+        return await send(config)
+      } catch (error) {
+        if (config.retry === 'report' && transportFailure(error)) begin(config)
+        throw error
+      }
+    }
     if (outage) {
       if (retryable(config)) return park(config)
       throw notSent(config)
