@@ -119,6 +119,85 @@ describe('aliases store', () => {
     )
   })
 
+  it.each([
+    ['host', '0.5'],
+    ['urltable', '0.5'],
+    ['urljson', '0.5'],
+    ['network', ''],
+    ['geoip', ''],
+    ['url', ''],
+  ])('checks and saves a refreshed alias made %s with the frequency "%s"', async (type, sent) => {
+    api.getJson.mockResolvedValue({
+      alias: {
+        name: 'web',
+        type: { host: { value: 'Host(s)', selected: 1 } },
+        updatefreq: '0.5',
+        content: {},
+      },
+    })
+    const { editor } = useAliasesStore()
+    const body = { alias: expect.objectContaining({ type, updatefreq: sent }) }
+
+    await editor.open('a1')
+    const form = { ...editor.detail!.form, type }
+    api.postJson.mockResolvedValue({ result: 'ok' })
+    await editor.verify!(form)
+    expect(api.postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      body,
+      expect.anything()
+    )
+
+    api.postJson.mockResolvedValue({ result: 'saved' })
+    await editor.save(form)
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/alias/set_item/{uuid}', body, {
+      uuid: 'a1',
+    })
+
+    await editor.open()
+    await editor.save(form)
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/alias/add_item', body)
+  })
+
+  it.each([
+    ['url', true],
+    ['urltable', true],
+    ['urljson', true],
+    ['host', false],
+    ['network', false],
+  ])('checks and saves an alias with authorization made %s', async (type, kept) => {
+    const auth = { authtype: 'Basic', username: 'user', password: 'secret' }
+    api.getJson.mockResolvedValue({
+      alias: {
+        name: 'web',
+        type: { urltable: { value: 'URL Table (IPs)', selected: 1 } },
+        authtype: { Basic: { value: 'Basic', selected: 1 } },
+        username: auth.username,
+        password: auth.password,
+        content: {},
+      },
+    })
+    const { editor } = useAliasesStore()
+    const sent = kept ? auth : { authtype: '', username: '', password: '' }
+    const body = { alias: expect.objectContaining({ type, ...sent }) }
+
+    await editor.open('a1')
+    const form = { ...editor.detail!.form, type }
+    api.postJson.mockResolvedValue({ result: 'ok' })
+    await editor.verify!(form)
+    expect(api.postJson).toHaveBeenLastCalledWith(
+      '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
+      body,
+      expect.anything()
+    )
+
+    api.postJson.mockResolvedValue({ result: 'saved' })
+    await editor.save(form)
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/alias/set_item/{uuid}', body, {
+      uuid: 'a1',
+    })
+  })
+
   it('turns several aliases on, one request each, and leaves it to apply', async () => {
     const { apply, toggle } = useAliasesStore()
     api.postJson.mockResolvedValue({ result: 'Enabled', changed: true })
