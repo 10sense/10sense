@@ -348,6 +348,18 @@
       "title": "Certificates",
       "valid": "Valid"
     },
+    "cpu": {
+      "graphs": {
+        "intr": "Interrupt",
+        "sys": "System",
+        "total": "Total",
+        "user": "User"
+      },
+      "options": {
+        "graphs": "Graphs"
+      },
+      "title": "CPU"
+    },
     "disk": {
       "title": "Disk"
     },
@@ -366,6 +378,29 @@
       "layout": "Could not load the dashboard.",
       "load": "Could not load data from the firewall.",
       "save": "Could not save the dashboard."
+    },
+    "firewall": {
+      "columns": {
+        "action": "Action",
+        "count": "Count",
+        "destination": "Destination",
+        "interface": "Interface",
+        "rule": "Rule",
+        "source": "Source",
+        "time": "Time"
+      },
+      "empty": "No log entries yet.",
+      "events": "Events",
+      "live_log": "Live log",
+      "no_label": "(no label)",
+      "options": {
+        "colorscheme": "Colour scheme",
+        "colorschemes": {
+          "contrast": "Contrast",
+          "semantic": "By action"
+        }
+      },
+      "title": "Firewall"
     },
     "firewall_states": {
       "title": "Firewall States"
@@ -390,6 +425,32 @@
       "amount": "{used} / {total}",
       "free": "Free",
       "used": "Used"
+    },
+    "health_graph": {
+      "empty": "No health reports are collected.",
+      "options": {
+        "category": "Category",
+        "granularity": "Granularity",
+        "logarithmic": "Logarithmic scale",
+        "stacked": "Stacked",
+        "subject": "Subject"
+      },
+      "title": "Health Graph",
+      "title_of": "Health: {category} — {subject}"
+    },
+    "interface_statistics": {
+      "columns": {
+        "bytes_in": "Bytes in",
+        "bytes_out": "Bytes out",
+        "collisions": "Collisions",
+        "errors_in": "Errors in",
+        "errors_out": "Errors out",
+        "interface": "Interface",
+        "packets_in": "Packets in",
+        "packets_out": "Packets out"
+      },
+      "packets": "Packets",
+      "title": "Interface Statistics"
     },
     "interfaces": {
       "columns": {
@@ -510,6 +571,14 @@
     },
     "title": "Dashboard",
     "traffic": "↓ {received} | ↑ {sent}",
+    "traffic_graph": {
+      "in": "Traffic in",
+      "options": {
+        "interfaces": "Interfaces"
+      },
+      "out": "Traffic out",
+      "title": "Traffic Graph"
+    },
     "wireguard": {
       "disabled": "WireGuard is currently disabled.",
       "empty": "No tunnels connected",

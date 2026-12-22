@@ -55,3 +55,43 @@ describe('widget options', () => {
     })
   })
 })
+
+describe('dependent selects', () => {
+  const health = {
+    category: {
+      type: 'select',
+      label: 'dashboard.health_graph.options.category',
+      choices: [
+        { value: 'system', label: 'System' },
+        { value: 'traffic', label: 'Traffic' },
+      ],
+      default: 'system',
+    },
+    subject: {
+      type: 'select_dependent',
+      label: 'dashboard.health_graph.options.subject',
+      dependsOn: 'category',
+      choicesByValue: async () => ({
+        system: [
+          { value: 'system-memory', label: 'Memory' },
+          { value: 'system-states', label: 'States' },
+        ],
+        traffic: [{ value: 'lan', label: 'LAN' }],
+      }),
+    },
+  } satisfies WidgetOptions
+
+  it('keeps a subject of the category, else takes its first', async () => {
+    const resolved = await resolveOptions(health)
+
+    expect(optionValues(resolved, { category: 'system', subject: 'system-states' })).toEqual({
+      category: 'system',
+      subject: 'system-states',
+    })
+    expect(optionValues(resolved, { category: 'traffic', subject: 'system-states' })).toEqual({
+      category: 'traffic',
+      subject: 'lan',
+    })
+    expect(optionValues(resolved, {})).toEqual({ category: 'system', subject: 'system-memory' })
+  })
+})

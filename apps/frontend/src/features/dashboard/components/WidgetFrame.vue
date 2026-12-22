@@ -17,13 +17,25 @@ const props = withDefaults(
     /** The widget's own load, or a feature store's slice (with the firewall's reason). */
     error?: ResourceError | Message[] | null
     loaded?: boolean
+    /** In place of the type's title, naming what this one shows (upstream's `updateTitle`). */
+    title?: string
   }>(),
   { error: null, loaded: true }
 )
 defineSlots<{ default(): unknown }>()
 
-const { title, link, editing, multiple, configurable, configure, duplicate, remove } = useTile()
+const {
+  title: typeTitle,
+  link,
+  editing,
+  multiple,
+  configurable,
+  configure,
+  duplicate,
+  remove,
+} = useTile()
 const titleId = useId()
+const title = computed(() => props.title || typeTitle.value)
 
 const { t } = useTranslation()
 const { render } = useMessage()

@@ -261,6 +261,56 @@ export async function getJson(
   return response.data
 }
 
+/**
+ * The data of each complete event in a piece of a server-sent event stream,
+ * and the rest, which the next piece completes. An event ends at a blank
+ * line; its `data:` lines are joined by line breaks.
+ */
+export function parseEvents(buffer: string): { events: string[]; rest: string } {
+  const blocks = buffer.replace(/\r\n?/g, '\n').split('\n\n')
+  const rest = blocks.pop() ?? ''
+  const events = blocks.flatMap((block) => {
+    const data = block
+      .split('\n')
+      .filter((line) => line.startsWith('data:'))
+      .map((line) => line.slice(5).replace(/^ /, ''))
+    return data.length > 0 ? [data.join('\n')] : []
+  })
+  return { events, rest }
+}
+
+/**
+ * Reads a server-sent event stream (upstream's `configdStream`, e.g. the CPU
+ * usage), passing each event's data to `onData` until `signal` aborts or the
+ * firewall ends it. Through `http`, so it is authenticated and refused as any
+ * other request; with no timeout, which would end it, and no waiting through
+ * an outage, which a stream's caller handles by opening it again.
+ */
+export async function streamEvents(
+  path: GetPath,
+  onData: (data: string) => void,
+  signal: AbortSignal,
+  params?: PathParams
+): Promise<void> {
+  const response = await http.get<ReadableStream<Uint8Array>>(fillPath(path, params), {
+    adapter: 'fetch',
+    responseType: 'stream',
+    timeout: 0,
+    retry: false,
+    signal,
+  })
+  const reader = response.data.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) return
+    const { events, rest } = parseEvents(buffer + decoder.decode(value, { stream: true }))
+    buffer = rest
+    events.forEach(onData)
+  }
+}
+
 /** POSTs that only check what they are sent: they wait through an outage like a read. */
 const CHECKS = new Set<PostPath>([
   '/tensense/settings/validate',

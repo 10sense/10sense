@@ -2,6 +2,8 @@ import { defineAsyncComponent, type Component } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 import { interfacesPaths } from '@/features/interfaces/paths'
+import { firewallPaths } from '@/features/firewall/paths'
+import { reportingPaths } from '@/features/reporting/paths'
 import { routingPaths } from '@/features/routing/paths'
 import { servicesPaths } from '@/features/services/paths'
 import { settingsPaths } from '@/features/settings/paths'
@@ -9,9 +11,13 @@ import { vpnPaths } from '@/features/vpn/paths'
 import type { WidgetOptions } from './options'
 import {
   certificatesOptions,
+  cpuOptions,
+  firewallOptions,
   gatewaysOptions,
+  healthGraphOptions,
   leasesOptions,
   thermalSensorsOptions,
+  trafficOptions,
 } from './schemas'
 
 /**
@@ -152,6 +158,36 @@ export const widgetTypes: Record<string, WidgetType> = {
     titleKey: 'dashboard.thermal_sensors.title',
     component: widget(() => import('./ThermalSensorsWidget.vue')),
     options: thermalSensorsOptions,
+  },
+  cpu: {
+    titleKey: 'dashboard.cpu.title',
+    component: widget(() => import('./CpuWidget.vue')),
+    options: cpuOptions,
+  },
+  traffic: {
+    titleKey: 'dashboard.traffic_graph.title',
+    component: widget(() => import('./TrafficWidget.vue')),
+    route: reportingPaths.trafficGraph,
+    options: trafficOptions,
+  },
+  interfacestatistics: {
+    titleKey: 'dashboard.interface_statistics.title',
+    component: widget(() => import('./InterfaceStatisticsWidget.vue')),
+  },
+  firewall: {
+    titleKey: 'dashboard.firewall.title',
+    component: widget(() => import('./FirewallWidget.vue')),
+    route: firewallPaths.logFilesLive,
+    options: firewallOptions,
+  },
+  healthgraph: {
+    titleKey: 'dashboard.health_graph.title',
+    component: widget(() => import('./HealthGraphWidget.vue')),
+    route: reportingPaths.healthGraphs,
+    minW: 3,
+    w: 4,
+    sizeToContent: 450,
+    options: healthGraphOptions,
   },
 }
 

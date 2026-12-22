@@ -20,6 +20,17 @@ export type WidgetOption =
       choices: Choices
       default: string[] | ((choices: Option[]) => string[])
     }
+  | {
+      /**
+       * A select whose choices depend on the value of another (upstream's
+       * `dependsOn` with `optionsByValue`): its value is the first of them
+       * unless it is one of them.
+       */
+      type: 'select_dependent'
+      label: ParseKeys
+      dependsOn: string
+      choicesByValue: () => Promise<Record<string, Option[]>>
+    }
   | { type: 'text' | 'textarea'; label: ParseKeys; default: string }
   | { type: 'checkbox'; label: ParseKeys; default: boolean }
 
@@ -31,6 +42,8 @@ export type WidgetOptions = Record<string, WidgetOption>
 /** An option with its choices at hand and its default worked out. */
 export type ResolvedOption = WidgetOption & {
   choices?: Option[]
+  /** Of a dependent select: its choices for each value of the option it depends on. */
+  choicesFor?: Record<string, Option[]>
   value: string | string[] | boolean
 }
 
@@ -40,6 +53,10 @@ export type ResolvedOptions = Record<string, ResolvedOption>
 export async function resolveOptions(options: WidgetOptions): Promise<ResolvedOptions> {
   const entries = await Promise.all(
     Object.entries(options).map(async ([key, option]) => {
+      if (option.type === 'select_dependent') {
+        // Its value follows from the other's: see `optionValues`.
+        return [key, { ...option, choicesFor: await option.choicesByValue(), value: '' }] as const
+      }
       if (option.type !== 'select' && option.type !== 'select_multiple') {
         return [key, { ...option, value: option.default }] as const
       }
@@ -74,11 +91,28 @@ export function optionValue(option: ResolvedOption, stored: unknown): ResolvedOp
   return stored as ResolvedOption['value']
 }
 
+/** A dependent select's value: what is stored when it is one of `choices`, else the first. */
+export function dependentValue(choices: Option[], stored: unknown): string {
+  return choices.some(({ value }) => value === stored) ? String(stored) : (choices[0]?.value ?? '')
+}
+
+/** The choices of a dependent select for the values of the others. */
+export const dependentChoices = (option: ResolvedOption, values: Record<string, unknown>) =>
+  option.type === 'select_dependent'
+    ? (option.choicesFor?.[String(values[option.dependsOn] ?? '')] ?? [])
+    : []
+
 /** The whole config of an instance as upstream's widget reads it. */
 export function optionValues(options: ResolvedOptions, stored: Record<string, unknown>) {
-  return Object.fromEntries(
+  const values: Record<string, unknown> = Object.fromEntries(
     Object.entries(options).map(([key, option]) => [key, optionValue(option, stored[key])])
   )
+  for (const [key, option] of Object.entries(options)) {
+    if (option.type === 'select_dependent') {
+      values[key] = dependentValue(dependentChoices(option, values), stored[key])
+    }
+  }
+  return values
 }
 
 /**
@@ -86,6 +120,8 @@ export function optionValues(options: ResolvedOptions, stored: Record<string, un
  * widget shows (the gateways it lists).
  */
 export function readOption(option: WidgetOption, stored: unknown, choices?: Option[]) {
+  // Its choices for the value the widget read for the other option.
+  if (option.type === 'select_dependent') return dependentValue(choices ?? [], stored)
   if (option.type !== 'select' && option.type !== 'select_multiple') {
     return optionValue({ ...option, value: option.default }, stored)
   }

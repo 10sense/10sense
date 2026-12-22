@@ -1,6 +1,7 @@
-import { computed, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
+import { useDocumentVisibility, useTimeoutFn, useTimeoutPoll } from '@vueuse/core'
+import { streamEvents, type GetPath } from '@/lib/api'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import { useResource } from './useResource'
@@ -16,9 +17,7 @@ export const DEFAULT_TICK_SECONDS = 10
  */
 export function useWidgetTick(tick: () => Promise<boolean>, seconds = DEFAULT_TICK_SECONDS) {
   const store = useDashboardStore()
-  const { paused, reloads } = storeToRefs(store)
-  const { unauthorized } = storeToRefs(useAppStore())
-  const visibility = useDocumentVisibility()
+  const { reloads } = storeToRefs(store)
 
   async function run() {
     if (await tick()) store.markUpdated()
@@ -27,11 +26,73 @@ export function useWidgetTick(tick: () => Promise<boolean>, seconds = DEFAULT_TI
   // useTimeoutPoll waits for each round to finish, so slow requests never pile up.
   const poll = useTimeoutPoll(run, seconds * 1000, { immediate: false, immediateCallback: true })
 
-  const polling = computed(
-    () => !paused.value && !unauthorized.value && visibility.value === 'visible'
-  )
-  watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate: true })
+  watch(useDashboardActive(), (active) => (active ? poll.resume() : poll.pause()), {
+    immediate: true,
+  })
   watch(reloads, run)
+}
+
+/** Whether widgets may read now: the dashboard is not paused, the page is visible, the key accepted. */
+function useDashboardActive() {
+  const { paused } = storeToRefs(useDashboardStore())
+  const { unauthorized } = storeToRefs(useAppStore())
+  const visibility = useDocumentVisibility()
+  return computed(() => !paused.value && !unauthorized.value && visibility.value === 'visible')
+}
+
+/** How long a stream that failed or ended waits before it opens again (ms). */
+const REOPEN_DELAY = 5000
+
+/**
+ * A server-sent event stream (upstream's `openEventSource`), open while
+ * widgets may read (see `useWidgetTick`) and closed otherwise, and when the
+ * widget goes: each open one holds one of the firewall's few stream slots.
+ * One that fails or ends opens again after a while; Refresh opens it anew.
+ * Returns whether it failed last, for the frame.
+ */
+export function useWidgetStream(path: GetPath, onData: (data: string) => void) {
+  const store = useDashboardStore()
+  const { reloads } = storeToRefs(store)
+  const active = useDashboardActive()
+  const failed = ref(false)
+  let current: AbortController | null = null
+
+  const reopen = useTimeoutFn(() => open(), REOPEN_DELAY, { immediate: false })
+
+  function close() {
+    reopen.stop()
+    current?.abort()
+    current = null
+  }
+
+  function open() {
+    close()
+    if (!active.value) return
+    const controller = new AbortController()
+    current = controller
+    streamEvents(
+      path,
+      (data) => {
+        failed.value = false
+        store.markUpdated()
+        onData(data)
+      },
+      controller.signal
+    ).then(
+      () => controller === current && reopen.start(),
+      (cause: unknown) => {
+        if (controller.signal.aborted || controller !== current) return
+        console.error('The stream from the firewall failed', cause)
+        failed.value = true
+        reopen.start()
+      }
+    )
+  }
+
+  watch(active, (yes) => (yes ? open() : close()), { immediate: true })
+  watch(reloads, open)
+  onScopeDispose(close)
+  return { failed }
 }
 
 /** One widget's own data, loaded by `useWidgetTick`. A failed load keeps the last data. */

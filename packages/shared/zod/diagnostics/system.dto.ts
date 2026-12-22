@@ -73,5 +73,16 @@ export const SystemTemperatureSchema = z
   )
   .catch([])
 
+/** CpuUsageController `stream`: an event a second, each a share in percent. */
+export const CpuUsageEventSchema = z.looseObject({
+  total: count,
+  user: count,
+  sys: count,
+  intr: count,
+})
+
+/** CpuUsageController `getcputype`: the model, cores and threads, as a sentence. */
+export const CpuTypeSchema = z.array(z.string()).catch([])
+
 export type SystemInformation = z.infer<typeof SystemInformationSchema>
 export type SystemTime = z.infer<typeof SystemTimeSchema>
