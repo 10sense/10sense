@@ -226,6 +226,10 @@ class AuthServers
         $errors = [];
         foreach (self::POLICY_CHOICES as $key => $choices) {
             $policy[$key] = $this->text($input, $key);
+            /* the form does not show it while the policy is off: one that was cleared before is kept */
+            if ($policy[$key] === '' && $policy['enable_password_policy_constraints'] === '') {
+                $policy[$key] = $current[$key];
+            }
             /* one that was set by other means than the form may stay */
             if (!in_array($policy[$key], [...$choices, $current[$key]], true)) {
                 $errors["server.{$key}"] = gettext('This is not one of the choices.');

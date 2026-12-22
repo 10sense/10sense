@@ -76,6 +76,11 @@ check('read back, with the type and the name it had', ($body['server'] ?? null) 
 servers('set/local', ['server' => ['enable_password_policy_constraints' => '0'] + $policy]);
 check('off, it keeps the rest', xml('system/webgui/enable_password_policy_constraints') === null &&
     xml('system/webgui/password_policy_length') === '12' && xml('system/webgui/password_policy_complexity') === '1');
+[, $result] = servers('set/local', ['server' => [
+    'enable_password_policy_constraints' => '0', 'password_policy_duration' => '', 'password_policy_length' => '',
+] + $policy]);
+check('also what was cleared before it was switched off', ($result['result'] ?? null) === 'saved' &&
+    xml('system/webgui/password_policy_duration') === '90' && xml('system/webgui/password_policy_length') === '12', $result);
 
 $before = file_get_contents('/conf/config.xml');
 [, $result] = servers('set/local', ['server' => ['password_policy_duration' => '60', 'password_policy_length' => '1'] + $policy]);
