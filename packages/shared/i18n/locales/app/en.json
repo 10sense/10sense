@@ -9775,7 +9775,7 @@
           },
           "password_policy_length": {
             "help": "The minimum length of a password.",
-            "label": "Length"
+            "label": "Minimum length"
           },
           "radius_acct_port": {
             "label": "Accounting port"

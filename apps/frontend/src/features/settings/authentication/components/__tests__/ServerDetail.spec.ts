@@ -257,7 +257,7 @@ describe('ServerDetail of the local database', () => {
   }
   const dependent = [
     'Duration',
-    'Length',
+    'Minimum length',
     'Enable complexity requirements',
     'Require SHA-512 password hashing',
   ]
