@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DnsmasqDnsmasqDhcp_bootItem } from '@shared/api/generated/rules/dnsmasq'
 import type { ModelRules } from '@shared/api/modelRules'
 import type { ModelField, ModelValues } from '@/lib/modelForm'
 import { isIpv6 } from '../net'
@@ -42,6 +43,16 @@ describe('validateModel', () => {
       b: 'app.validation.at_least',
     })
     expect(check(rules, { a: 'x', b: '1.5' })).toEqual({ a: 'app.validation.integer' })
+  })
+
+  it("checks Dnsmasq's own strict text fields", () => {
+    const { filename, servername } = DnsmasqDnsmasqDhcp_bootItem
+    const rules = { filename, servername } as ModelRules
+    expect(check(rules, { filename: 'pxe boot.0', servername: 'a\nb' })).toEqual({
+      filename: 'app.validation.no_spaces',
+      servername: 'app.validation.one_line',
+    })
+    expect(check(rules, { filename: 'pxelinux.0', servername: '' })).toEqual({})
   })
 
   it('checks the mask, case-insensitive where upstream is', () => {

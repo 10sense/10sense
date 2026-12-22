@@ -20,7 +20,7 @@ export const useLoopbackStore = defineStore('interfaces/devices/loopback', () =>
       getOne: '/interfaces/loopback_settings/get_item/{uuid}',
       set: '/interfaces/loopback_settings/set_item/{uuid}',
       add: '/interfaces/loopback_settings/add_item',
-      del: '/interfaces/loopback_settings/del_item/{uuid}',
+      del: '/interfaces/loopback_settings/del_item/{uuids}',
       reconfigure: '/interfaces/loopback_settings/reconfigure',
     },
     node: 'loopback',

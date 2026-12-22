@@ -20,7 +20,7 @@ export const useTapStore = defineStore('interfaces/devices/tap', () =>
       getOne: '/interfaces/tap_settings/get_item/{uuid}',
       set: '/interfaces/tap_settings/set_item/{uuid}',
       add: '/interfaces/tap_settings/add_item',
-      del: '/interfaces/tap_settings/del_item/{uuid}',
+      del: '/interfaces/tap_settings/del_item/{uuids}',
       reconfigure: '/interfaces/tap_settings/reconfigure',
     },
     node: 'tap',
