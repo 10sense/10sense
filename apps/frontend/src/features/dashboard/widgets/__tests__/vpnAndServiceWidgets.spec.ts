@@ -172,11 +172,11 @@ describe('VPN and service widgets', () => {
     })
     const wrapper = await mountWidget(CertificatesWidget, { hiddenItems: ['vpn'] })
 
-    const rows = rowsText(wrapper)
+    const rows = wrapper.findAll('.v-list-item').map((item) => item.text())
     expect(rows).toHaveLength(3)
-    expect(rows[0]).toMatch(/Old .* Expired on /)
-    expect(rows[1]).toMatch(/Web .* Expires in 10 days, /)
-    expect(rows[2]).toMatch(/Root /)
+    expect(rows[0]).toMatch(/Old.*Expired on /)
+    expect(rows[1]).toMatch(/Web.*Expires in 10 days, /)
+    expect(rows[2]).toMatch(/Root/)
     wrapper.unmount()
   })
 
