@@ -93,28 +93,31 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
   const prefill = ref<ReservationPrefill | null>(null)
 
   /**
-   * The reservation takes a suffix: its subnet has a dynamic prefix. Of a subnet
-   * not known (yet), a suffix tells. Never on a firewall before 26.7.12, which
-   * has no such field.
+   * The address fields the reservation's subnet refuses: the address and prefix
+   * with a dynamic prefix, else the suffix. While the subnets load, a suffix
+   * tells. None when the subnet is not among them, e.g. as they failed to load:
+   * the firewall's messages then say what it takes. None either on a firewall
+   * before 26.7.12, which has no suffix.
    */
-  function takesSuffix(form: Record<string, unknown>): boolean {
-    if (form.ip_address_suffix === undefined) return false
+  function refusedFields(form: Record<string, unknown>): string[] {
+    if (form.ip_address_suffix === undefined) return []
     const subnet = subnets.list.rows.find(({ id }) => id === form.subnet)
-    return subnet ? subnet.dynamicPrefix : form.ip_address_suffix !== ''
+    if (!subnet && form.subnet && subnets.list.empty !== null) return []
+    const dynamic = subnet ? subnet.dynamicPrefix : form.ip_address_suffix !== ''
+    return dynamic ? ['ip_address', 'prefix'] : ['ip_address_suffix']
   }
 
   /**
    * A reservation as the firewall takes it: without what its subnet refuses,
    * e.g. an address left from the subnet chosen before.
    */
-  function wireOf(body: Record<string, unknown>) {
-    const reservation = body.reservation as Record<string, unknown>
-    if (reservation.ip_address_suffix === undefined) return body
-    const refused = takesSuffix(reservation)
-      ? { ip_address: '', prefix: '' }
-      : { ip_address_suffix: '' }
-    return { reservation: { ...reservation, ...refused } }
-  }
+  const accepted = <F extends Record<string, unknown>>(form: F): F => ({
+    ...form,
+    ...Object.fromEntries(refusedFields(form).map((key) => [key, ''])),
+  })
+  const wireOf = (body: Record<string, unknown>) => ({
+    reservation: accepted(body.reservation as Record<string, unknown>),
+  })
 
   const editor = modelEditorSlice({
     fields: schemaFields(reservationModel),
@@ -138,7 +141,7 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
       created: 'services.kea.dhcpv6.reservations.notify.created',
       saved: 'services.kea.dhcpv6.reservations.notify.saved',
     },
-    describe: reservationName,
+    describe: (form) => reservationName(accepted(form)),
     initial: (form) => ({ ...form, ...prefill.value }),
     onSaved: () => list.load(),
   })
@@ -201,5 +204,5 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
     },
   })
 
-  return { list, prefill, takesSuffix, editor, removal, exportCsv, importCsv }
+  return { list, prefill, refusedFields, editor, removal, exportCsv, importCsv }
 })

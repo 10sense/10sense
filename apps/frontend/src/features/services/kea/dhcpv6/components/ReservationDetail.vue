@@ -49,7 +49,7 @@ store.prefill = Object.fromEntries(
   keys.flatMap((key) => (typeof query[key] === 'string' ? [[key, query[key]]] : []))
 ) as ReservationPrefill
 
-const takesAddress = (draft: ReservationForm) => !store.takesSuffix(draft)
+const takes = (key: string) => (draft: ReservationForm) => !store.refusedFields(draft).includes(key)
 
 const form = useModelForm({
   schema: reservationModel,
@@ -59,10 +59,11 @@ const form = useModelForm({
   idPrefix: 'kea6-reservation',
   textBase: 'services.kea.dhcpv6.reservations',
   applies: {
-    ip_address: takesAddress,
-    ip_address_suffix: store.takesSuffix,
-    prefix: takesAddress,
+    ip_address: takes('ip_address'),
+    ip_address_suffix: takes('ip_address_suffix'),
+    prefix: takes('prefix'),
   },
+  dependsOn: { ip_address: ['subnet'], ip_address_suffix: ['subnet'], prefix: ['subnet'] },
 })
 
 /** The reservation as loaded or last saved, by its hostname, else its address. */

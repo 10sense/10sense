@@ -306,20 +306,29 @@ describe('reservations', () => {
     get.mockResolvedValueOnce({ reservation: { ...suffixed, ip_address_suffix: undefined } })
     post.mockResolvedValueOnce({ result: 'saved' })
     search.mockResolvedValueOnce({ rows: [] })
-    const { editor, takesSuffix } = useKeaReservations6Store()
+    const { editor, refusedFields } = useKeaReservations6Store()
     await editor.open('reservation-1')
     const { form } = editor.detail!
-    expect(takesSuffix(form)).toBe(false)
+    expect(refusedFields(form)).toEqual([])
     await editor.save(form)
     const { reservation } = post.mock.calls[0]![1] as { reservation: Record<string, unknown> }
     expect(reservation.ip_address).toBe('2001:db8:10::5')
     expect(reservation).not.toHaveProperty('ip_address_suffix')
   })
 
-  it('go by the suffix while the subnet is not known', () => {
-    const { takesSuffix } = useKeaReservations6Store()
-    expect(takesSuffix({ subnet: 'subnet-2', ip_address_suffix: '::5' })).toBe(true)
-    expect(takesSuffix({ subnet: 'subnet-2', ip_address_suffix: '' })).toBe(false)
+  it('go by the suffix while the subnets load', () => {
+    const { refusedFields } = useKeaReservations6Store()
+    const form = { subnet: 'subnet-2', ip_address_suffix: '::5' }
+    expect(refusedFields(form)).toEqual(['ip_address', 'prefix'])
+    expect(refusedFields({ ...form, ip_address_suffix: '' })).toEqual(['ip_address_suffix'])
+  })
+
+  it('blank nothing when the subnets failed to load', async () => {
+    search.mockRejectedValueOnce(new Error('down'))
+    await useKeaSubnets6Store().list.load()
+    const { refusedFields } = useKeaReservations6Store()
+    expect(refusedFields({ subnet: 'subnet-2', ip_address_suffix: '' })).toEqual([])
+    expect(refusedFields({ subnet: '', ip_address_suffix: '' })).toEqual(['ip_address_suffix'])
   })
 
   it('are named by hostname, else address, prefix or DUID', () => {

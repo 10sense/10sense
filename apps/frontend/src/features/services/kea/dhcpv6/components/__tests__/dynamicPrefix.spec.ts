@@ -8,6 +8,9 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useKeaLeases6Store } from '../../stores/leases'
+import { useKeaReservations6Store } from '../../stores/reservations'
+import { useKeaServiceStore } from '../../../stores/service'
+import ReservationsView from '../../views/ReservationsView.vue'
 import LeaseDetail from '../LeaseDetail.vue'
 import ReservationDetail from '../ReservationDetail.vue'
 import SubnetDetail from '../SubnetDetail.vue'
@@ -87,6 +90,22 @@ async function open(component: Component, id?: string, query: Record<string, str
   return router
 }
 
+const field = (key: string) =>
+  wrapper
+    .findAllComponents(TextField)
+    .find((control) => control.props('id') === `kea6-reservation-${key}`)!
+async function enter(key: string, value: string) {
+  const control =
+    key === 'subnet'
+      ? wrapper
+          .findAllComponents(SelectField)
+          .find((select) => select.props('id') === 'kea6-reservation-subnet')!
+      : field(key)
+  control.vm.$emit('update:modelValue', value)
+  await flushPromises()
+}
+const isCheck = (path: unknown) => String(path).startsWith('/tensense/model/')
+
 const addressFields = () =>
   wrapper
     .findAllComponents(TextField)
@@ -117,6 +136,73 @@ describe('a reservation', () => {
         .find((field) => field.props('id') === 'kea6-reservation-ip_address_suffix')!
         .props('modelValue')
     ).toBe('::1a4')
+  })
+})
+
+describe('a reservation moved to a dynamic subnet', () => {
+  it('drops the message of a save refused in the other', async () => {
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      isCheck(path)
+        ? { result: 'ok' }
+        : {
+            result: 'failed',
+            validations: { 'reservation.ip_address': 'Address not in specified subnet' },
+          }
+    )
+    await open(ReservationDetail)
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(field('ip_address').props('error')).toBe('Address not in specified subnet')
+    await enter('subnet', 'dynamic')
+    expect(addressFields()).toEqual(['ip_address_suffix'])
+  })
+
+  it('is named by its suffix, not the address left from the other', async () => {
+    vi.mocked(postJson).mockImplementation(async (path) => ({
+      result: isCheck(path) ? 'ok' : 'saved',
+    }))
+    await open(ReservationDetail, undefined, { subnet: 'static', ip_address: '2001:db8:10::5' })
+    const mark = vi.spyOn(useKeaServiceStore().apply, 'mark')
+    await enter('subnet', 'dynamic')
+    await enter('ip_address_suffix', '::7')
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    expect(JSON.stringify(mark.mock.calls)).toContain('"name":"::7"')
+  })
+
+  it('shows every address field, and what the firewall asks, when the subnets do not load', async () => {
+    vi.useFakeTimers()
+    try {
+      const required = 'An IP address suffix is required for dynamic prefix subnets.'
+      vi.mocked(postSearch).mockRejectedValue(new Error('down'))
+      await open(ReservationDetail)
+      vi.mocked(postJson).mockResolvedValue({
+        result: 'failed',
+        validations: { 'reservation.ip_address_suffix': required },
+      })
+      await enter('subnet', 'dynamic')
+      expect(addressFields()).toEqual(['ip_address', 'ip_address_suffix', 'prefix'])
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(field('ip_address_suffix').props('error')).toBe(required)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('the reservations list', () => {
+  it('shows a suffix as the address, and finds it', async () => {
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: [
+        { uuid: 'r1', subnet: 'dynamic', ip_address_suffix: '::abcd', hostname: 'printer' },
+        { uuid: 'r2', subnet: 'static', ip_address: '2001:db8:10::5', hostname: 'laptop' },
+      ],
+    })
+    await open(ReservationsView, undefined, { search: '::ABCD' })
+    expect(useKeaReservations6Store().list.rows).toHaveLength(2)
+    expect(wrapper.find('tbody').text()).toContain('::abcd')
+    expect(wrapper.find('tbody').text()).toContain('printer')
+    expect(wrapper.find('tbody').text()).not.toContain('laptop')
   })
 })
 
