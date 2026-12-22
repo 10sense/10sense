@@ -17,6 +17,7 @@ import {
   aliasCounters,
   aliasModel,
   dynamicTypes,
+  fetchedTypes,
   refreshedTypes,
   type AliasCounter,
 } from '../models'
@@ -70,15 +71,20 @@ function toAlias(row: AliasSearchRow): Alias {
 const checkAlias = modelCheck({ module: 'firewall', controller: 'alias', path: 'aliases.alias' })
 
 /**
- * An alias as the firewall takes it: no refresh frequency for a type that is
- * not refreshed, e.g. one left from the type it had before. OPNsense 26.7.12
- * refuses it there.
+ * An alias as the firewall takes it: nothing left from the type it had before
+ * in the fields its type does not have. OPNsense 26.7.12 refuses a refresh
+ * frequency there, and every version checks an authorization on any type.
  */
 function wireOf(body: Record<string, unknown>) {
   const alias = body.alias as Record<string, unknown>
-  return refreshedTypes.includes(String(alias.type))
-    ? body
-    : { alias: { ...alias, updatefreq: '' } }
+  const type = String(alias.type)
+  return {
+    alias: {
+      ...alias,
+      ...(!refreshedTypes.includes(type) && { updatefreq: '' }),
+      ...(!fetchedTypes.includes(type) && { authtype: '', username: '', password: '' }),
+    },
+  }
 }
 
 export interface AliasCategory {
