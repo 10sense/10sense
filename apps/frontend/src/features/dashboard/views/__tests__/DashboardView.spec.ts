@@ -124,9 +124,11 @@ describe('DashboardView', () => {
     wrapper.unmount()
   })
 
-  it('shows a widget it cannot draw only while editing, with its upstream code', async () => {
+  it('shows a widget it cannot draw with its upstream code, removable while editing', async () => {
     const wrapper = await mounted()
-    expect(document.body.textContent).not.toContain('Plugin Widget')
+    expect(document.body.textContent).toContain('Plugin Widget')
+    expect(document.body.textContent).toContain('/usr/local/opnsense/www/js/widgets/Plugin.js')
+    expect(document.body.querySelector('[aria-label="Remove Plugin Widget"]')).toBeNull()
 
     await wrapper
       .findAll('button')
