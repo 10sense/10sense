@@ -58,35 +58,29 @@ const items = computed(() => {
     >
       {{ $t('dashboard.certificates.empty') }}
     </p>
-    <v-table
+    <v-list
       v-else
-      density="compact"
-      class="mb-0"
+      lines="three"
+      slim
+      bg-color="transparent"
+      class="py-0"
     >
-      <tbody>
-        <tr
-          v-for="item in items"
-          :key="item.id"
-        >
-          <th scope="row">
-            <StatusDot :status="item.status" />
-            {{ item.name }}
-            <div
-              v-if="item.commonName"
-              class="text-body-small text-medium-emphasis font-weight-regular"
-            >
-              {{ item.commonName }}
-            </div>
-          </th>
-          <td class="text-body-small">
-            {{
-              item.days === 0
-                ? $t('dashboard.certificates.expired_on', { date: item.date })
-                : $t('dashboard.certificates.expires_in', { count: item.days, date: item.date })
-            }}
-          </td>
-        </tr>
-      </tbody>
-    </v-table>
+      <v-list-item
+        v-for="item in items"
+        :key="item.id"
+        :title="item.name"
+        class="px-0"
+      >
+        <template #prepend><StatusDot :status="item.status" /></template>
+        <v-list-item-subtitle v-if="item.commonName">{{ item.commonName }}</v-list-item-subtitle>
+        <v-list-item-subtitle>
+          {{
+            item.days === 0
+              ? $t('dashboard.certificates.expired_on', { date: item.date })
+              : $t('dashboard.certificates.expires_in', { count: item.days, date: item.date })
+          }}
+        </v-list-item-subtitle>
+      </v-list-item>
+    </v-list>
   </WidgetFrame>
 </template>
