@@ -58,7 +58,8 @@ export interface StreamOptions {
  * widgets may read (see `useWidgetTick`) and closed otherwise, and when the
  * widget goes: each open one holds one of the firewall's few stream slots.
  * One that fails or ends opens again after a while; Refresh opens it anew.
- * Returns whether it failed last, for the frame.
+ * Returns whether it failed last, for the frame, and whether it ended last
+ * (a log with nothing to follow ends at once).
  */
 export function useWidgetStream(
   path: GetPath,
@@ -69,6 +70,7 @@ export function useWidgetStream(
   const { reloads } = storeToRefs(store)
   const active = useDashboardActive()
   const failed = ref(false)
+  const ended = ref(false)
   let current: AbortController | null = null
 
   const reopen = useTimeoutFn(() => open(), REOPEN_DELAY, { immediate: false })
@@ -90,6 +92,7 @@ export function useWidgetStream(
       path,
       (data) => {
         failed.value = false
+        ended.value = false
         store.markUpdated()
         onData(data)
       },
@@ -97,7 +100,11 @@ export function useWidgetStream(
       params,
       query
     ).then(
-      () => controller === current && reopen.start(),
+      () => {
+        if (controller !== current) return
+        ended.value = true
+        reopen.start()
+      },
       (cause: unknown) => {
         if (controller.signal.aborted || controller !== current) return
         console.error('The stream from the firewall failed', cause)
@@ -109,9 +116,16 @@ export function useWidgetStream(
 
   watch(active, (yes) => (yes ? open() : close()), { immediate: true })
   watch(reloads, open)
-  watch(request, open, { deep: true })
+  watch(
+    request,
+    () => {
+      ended.value = false
+      open()
+    },
+    { deep: true }
+  )
   onScopeDispose(close)
-  return { failed }
+  return { failed, ended }
 }
 
 /** One widget's own data, loaded by `useWidgetTick`. A failed load keeps the last data. */
