@@ -46,6 +46,7 @@ describe('chartColors', () => {
       tooltip: '#EEEEEE',
       onTooltip: '#000',
       surface: '#FFFFFF',
+      track: '#EEEEEE',
     })
     expect(chartColors(theme(true))).toMatchObject({
       text: 'rgba(255, 255, 255, 0.6)',

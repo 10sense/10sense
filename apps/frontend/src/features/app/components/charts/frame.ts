@@ -50,12 +50,17 @@ export function paint(theme: VuetifyTheme, set: ChartSet, index: number): ChartS
   const { fill } = set as { fill?: unknown }
   const id = set.id ?? String(index)
   if (colorSlots) {
+    const colors = chartColors(theme)
     return {
       ...set,
       id,
-      backgroundColor: colorSlots.map((slot) => slotColor(theme, slot)),
-      borderColor: chartColors(theme).surface,
-      datalabels: { color: colorSlots.map((slot) => onSlotColor(theme, slot)) },
+      backgroundColor: colorSlots.map((slot) =>
+        slot === null ? colors.track : slotColor(theme, slot)
+      ),
+      borderColor: colors.surface,
+      datalabels: {
+        color: colorSlots.map((slot) => (slot === null ? colors.text : onSlotColor(theme, slot))),
+      },
     } as ChartSet
   }
   if (colorSlot === undefined) return { ...set, id }

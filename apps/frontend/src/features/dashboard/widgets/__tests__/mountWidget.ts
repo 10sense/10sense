@@ -4,7 +4,10 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { tileKey, type TileContext } from '../tile'
 
-/** One widget in a tile of its own, as DashboardTile renders it, with its first load done. */
+/**
+ * One widget in a tile of its own, as DashboardTile renders it, with its first
+ * load done. Charts are stubbed: jsdom has no canvas; a spec reads their config.
+ */
 export async function mountWidget(
   widget: Component,
   config: Record<string, unknown> = {},
@@ -18,6 +21,7 @@ export async function mountWidget(
     title: computed(() => 'Widget'),
     link: computed(() => undefined),
     editing: computed(() => false),
+    columns: computed(() => 2),
     multiple: computed(() => false),
     configurable: computed(() => false),
     configure: () => {},
@@ -27,7 +31,11 @@ export async function mountWidget(
   }
   const wrapper = mount(widget, {
     props: { config },
-    global: { plugins: [createPinia(), router], provide: { [tileKey as symbol]: context } },
+    global: {
+      plugins: [createPinia(), router],
+      provide: { [tileKey as symbol]: context },
+      stubs: { ChartView: true },
+    },
   })
   await flushPromises()
   return wrapper

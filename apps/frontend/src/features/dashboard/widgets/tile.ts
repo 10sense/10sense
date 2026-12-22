@@ -7,6 +7,8 @@ export interface TileContext {
   /** The 10sense page of the widget, when the user may open upstream's. */
   link: ComputedRef<RouteLocationRaw | undefined>
   editing: ComputedRef<boolean>
+  /** The tile's width, in columns of the grid (upstream's `gs-w`). */
+  columns: ComputedRef<number>
   /** The type may be placed more than once. */
   multiple: ComputedRef<boolean>
   /** The type has options to set. */

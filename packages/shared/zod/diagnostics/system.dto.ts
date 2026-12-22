@@ -17,5 +17,61 @@ export const SystemTimeSchema = z.object({
   config: z.string(),
 })
 
+const count = z.coerce.number().catch(0)
+
+/**
+ * `system_resources`: memory in bytes, and the same in MB (`_frmt`); `arc` is
+ * ZFS's cache, which counts as used, and is left out without ZFS.
+ */
+export const SystemResourcesSchema = z.looseObject({
+  memory: z.looseObject({
+    total_frmt: count,
+    used_frmt: count,
+    arc_frmt: count.optional(),
+  }),
+})
+
+/** `system_disk`: each mounted file system, in bytes. */
+export const SystemDiskSchema = z.looseObject({
+  devices: z
+    .array(
+      z.looseObject({
+        device: z.string(),
+        type: z.string().catch(''),
+        mountpoint: z.string(),
+        total_bytes: count,
+        used_bytes: count,
+        used_pct: count,
+      })
+    )
+    .catch([]),
+})
+
+/** `system_swap` (swapinfo.py): each swap device, in KB; none without swap. */
+export const SystemSwapSchema = z.looseObject({
+  swap: z.array(z.looseObject({ device: z.string(), total: count, used: count })).catch([]),
+})
+
+/** `system_mbuf`: netstat's mbuf statistics, of which the clusters in use and their limit. */
+export const SystemMbufSchema = z.looseObject({
+  'mbuf-statistics': z.looseObject({ 'cluster-total': count, 'cluster-max': count }),
+})
+
+/**
+ * `system_temperature`: a reading per sensor that the thermal sensor setting
+ * makes available; none without one. `temperature` is in °C.
+ */
+export const SystemTemperatureSchema = z
+  .array(
+    z.looseObject({
+      device: z.string(),
+      device_seq: count,
+      type: z.string().catch('other'),
+      type_translated: z.string().catch(''),
+      temperature: count,
+    })
+  )
+  .catch([])
+
 export type SystemInformation = z.infer<typeof SystemInformationSchema>
 export type SystemTime = z.infer<typeof SystemTimeSchema>
