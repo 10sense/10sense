@@ -37,6 +37,18 @@ export default defineConfig(({ mode }) => {
         '@shared': fileURLToPath(new URL('../../packages/shared', import.meta.url)),
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // Merges chunks below this size (in bytes before minification) into the chunk
+          // that adds the least unused code, so a page fetches fewer, larger files. Rollup
+          // keeps a chunk apart when merging it would run its top-level code at another time
+          // (zod schemas, Vuetify props factories, route tables), so many small chunks stay.
+          // Above 20 kB no more chunks merge.
+          experimentalMinChunkSize: 20_000,
+        },
+      },
+    },
     server: {
       ...devServerOptions,
       // Multi-admin has no login and reaches every stored firewall: this machine only.
