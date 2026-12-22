@@ -206,6 +206,8 @@ pnpm changeset
 
 Pick `os-10sense`, then `minor` for a feature or user-visible change, or `patch` for a fix. Below 1.0 do not pick `major`. pkg needs a plain dotted number, so there are no prerelease versions. Commit the generated `.changeset/*.md` file with the change.
 
+CI fails a pull request that changes `os-10sense/`, `apps/frontend/` or `packages/` without adding a changeset. For a change that needs no release entry (a refactor, a test), add an empty one with `pnpm changeset add --empty`.
+
 To ship:
 
 1. **Version** (`.github/workflows/version.yml`) runs on each push to `main`. While changesets are pending, it keeps one pull request open, **os-10sense &lt;version&gt;**, on branch `changeset-release/main`. The PR is the result of `pnpm changeset:version`: it bumps `package.json`, updates `os-10sense/CHANGELOG.md`, removes the changesets and syncs the Makefile. Each push rebuilds it from `main`, so it always holds every pending changeset. The PR is made with the workflow's `GITHUB_TOKEN`, so CI does not run on it; Release runs the checks after the merge. This needs *Allow GitHub Actions to create and approve pull requests* in the repository's Actions settings. To recreate a closed PR, run Version by hand on `main`.
