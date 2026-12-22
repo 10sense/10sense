@@ -183,13 +183,13 @@ describe('retryOutages', () => {
     ['a timeout', 'timeout' as const],
     ['a 504', { status: 504 }],
     ['no answer', 'down' as const],
-  ])('leaves %s of a slow action to its caller', async (_, reply) => {
+  ])('leaves %s of a slow action to its caller, and checks the firewall', async (_, reply) => {
     const { http } = client()
     transport.mockReturnValueOnce(reply)
     await expect(http.post('/sync', {}, { timeout: 120_000 })).rejects.toBeInstanceOf(AxiosError)
     await tick(5000)
-    expect(calls()).toEqual(['post /sync'])
-    expect(types()).toEqual([])
+    expect(calls()).toEqual(['post /sync', 'get /probe'])
+    expect(types()).toEqual(['api:restored'])
   })
 
   it('sends a request that handles no answer itself, also during an outage', async () => {

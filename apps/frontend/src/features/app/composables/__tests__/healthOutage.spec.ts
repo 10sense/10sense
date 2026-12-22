@@ -3,6 +3,7 @@ import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { AxiosError, CanceledError, type InternalAxiosRequestConfig } from 'axios'
+import { postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import ConnectionLostOverlay from '../../components/shell/ConnectionLostOverlay.vue'
 import { useConnectionStore } from '../../stores/connectionStore'
@@ -109,6 +110,32 @@ describe('an outage while the page is idle', () => {
     expect(overlay()).toBeNull()
     await tick(2000)
     expect(overlay()).toContain('Firewall not reachable')
+  })
+
+  it.each([
+    ['a save', '/kea/ddns/set', undefined],
+    ['a slow action', '/kea/service/reconfigure', { timeout: 120_000 }],
+  ] as const)(
+    'shows at once when %s fails, and holds back the next one',
+    async (_, path, options) => {
+      up = false
+      await expect(postJson(path, {}, undefined, options)).rejects.toBeInstanceOf(AxiosError)
+      await tick(0)
+      expect(overlay()).toContain('Firewall not reachable')
+
+      network.send.mockClear()
+      await expect(postJson('/kea/ddns/set')).rejects.toBeInstanceOf(AxiosError)
+      expect(sent()).not.toContain('/kea/ddns/set')
+    }
+  )
+
+  it('does not show when only a slow action fails', async () => {
+    glitches = 1
+    await expect(
+      postJson('/kea/service/reconfigure', {}, undefined, { timeout: 120_000 })
+    ).rejects.toBeInstanceOf(AxiosError)
+    await tick(5000)
+    expect(overlay()).toBeNull()
   })
 
   it('goes when the firewall answers again', async () => {

@@ -22,7 +22,7 @@ declare module 'axios' {
      * By default reads wait and other requests fail (a POST that got no answer
      * may still have reached the firewall: sending it again could apply it
      * twice). A request with its own longer timeout is a slow action, whose
-     * caller handles no answer itself, as with false.
+     * caller handles no answer itself, as with 'report'.
      */
     retry?: boolean | 'report'
   }
@@ -97,9 +97,9 @@ const notSent = (config: Config) =>
  * - The firewall is checked with the cheap `probe` at once, so that the app
  *   shell can show the outage without delay, then after 1s, 2s, 4s… (at most
  *   5s, ±20%). When it answers, what waits is sent.
- * - A request with `retry: false` or its own longer timeout is left alone
- *   (see `AxiosRequestConfig.retry`). With `retry: 'report'` it is too, but its
- *   failure begins an outage. That one is only suspected at first: the firewall
+ * - A request with `retry: false` is left alone (see `AxiosRequestConfig.retry`).
+ *   With `retry: 'report'` or its own longer timeout it is too, but its failure
+ *   begins an outage. That one is only suspected at first: the firewall
  *   may just be slow, and nobody sees why a request is held or refused. So other
  *   requests are sent as usual until the first check, or one of them, fails.
  *
@@ -116,7 +116,7 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
   const parked = new Map<string | symbol, Parked>()
   /**
    * `shown`: the cause last reported; null while no check has failed yet.
-   * `suspected`: only a request with `retry: 'report'` has failed so far.
+   * `suspected`: only requests that their callers handle have failed so far.
    */
   let outage: { shown: OutageCause | null; suspected: boolean } | null = null
   /** The request that began the outage: the probe goes out like it (base URL, instance). */
@@ -226,7 +226,7 @@ export function retryOutages(http: AxiosInstance, { probe }: { probe: string }) 
         // Not one that was sent before the firewall came back: it tells of the
         // outage that is over.
         const current = ended === endedBefore
-        if (config.retry === 'report' && current && transportFailure(error)) begin(config, true)
+        if (config.retry !== false && current && transportFailure(error)) begin(config, true)
         throw error
       }
     }

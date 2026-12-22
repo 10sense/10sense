@@ -332,7 +332,9 @@ export async function postJson(
   params?: PathParams,
   options?: RequestOptions
 ): Promise<unknown> {
-  const retry = options?.retry ?? CHECKS.has(path)
+  // Undefined, not false, for the rest: false would keep its failure from
+  // starting an outage, and send it during one.
+  const retry = options?.retry ?? (CHECKS.has(path) || undefined)
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.post<unknown>(fillPath(path, params), body, {
     ...options,
