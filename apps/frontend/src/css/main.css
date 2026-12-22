@@ -92,9 +92,13 @@
   padding-left: 0;
 }
 
-/* CSS kept: Vuetify's sizing utilities are fixed steps of `width` (`w-25`,
-   `w-50`, …), with none for `max-width`. A form's width on a tab, set by the
-   tab on its `v-form-column`: at most three quarters of the page. */
-.default-form-width {
-  max-width: 75%;
+/* CSS kept: Vuetify's sizing utilities set `width` (`w-lg-75`, …), with
+   none for `max-width`, and it has no CSS variables for its breakpoints.
+   A form's width on a tab, set by the tab on its `v-form-column`: the page's
+   width up to `md`, at most three quarters of it from Vuetify's `lg` up
+   (1145px, where the `-lg-` utilities start). */
+@media (min-width: 1145px) {
+  .default-form-width {
+    max-width: 75%;
+  }
 }
