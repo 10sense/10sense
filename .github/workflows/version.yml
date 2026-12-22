@@ -8,11 +8,12 @@ name: Version
 # Merging it changes os-10sense/package.json on main, which starts Release
 # (release.yml) to tag and publish that version.
 #
-# The PR is made with this run's GITHUB_TOKEN, so GitHub starts no workflows
-# for it: CI does not run on the Version PR. Release runs the tests and CI on
-# the merge commit before it builds anything. This needs "Allow GitHub
-# Actions to create and approve pull requests" in the repository's Actions
-# settings.
+# The PR is made with this run's GITHUB_TOKEN, so GitHub holds the CI and
+# Test runs it starts for the PR until a maintainer approves them ("Approve
+# workflows to run"). They need no approval: Release runs the tests and CI on
+# the merge commit before it builds anything, and ci.yml skips its changeset
+# check on this PR. This needs "Allow GitHub Actions to create and approve
+# pull requests" in the repository's Actions settings.
 on:
   push:
     branches: [main]
