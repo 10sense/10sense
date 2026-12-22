@@ -58,20 +58,23 @@ const errorText = computed(() => {
 </script>
 
 <template>
-  <section
-    class="border rounded pa-4 h-100"
+  <v-card
+    tag="section"
+    class="pa-4 h-100"
     :aria-labelledby="titleId"
   >
-    <div class="d-flex align-center ga-1 mb-2">
+    <v-card-title class="d-flex align-center ga-1 pa-0 mb-2">
       <h2
         :id="titleId"
-        class="text-title-large mb-0 me-auto"
+        class="text-title-medium ma-0 me-auto"
       >
-        <RouterLink
+        <v-btn
           v-if="link && !editing"
           :to="link"
-          >{{ title }}</RouterLink
-        >
+          :text="title"
+          variant="text"
+          class="text-title-medium text-none"
+        />
         <template v-else>{{ title }}</template>
       </h2>
       <template v-if="editing">
@@ -99,7 +102,7 @@ const errorText = computed(() => {
           @click="remove"
         />
       </template>
-    </div>
+    </v-card-title>
     <v-alert
       :model-value="!!error"
       color="error"
@@ -114,5 +117,5 @@ const errorText = computed(() => {
     >
       {{ $t('dashboard.loading') }}
     </p>
-  </section>
+  </v-card>
 </template>
