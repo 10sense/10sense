@@ -8,6 +8,9 @@ import { mdiAlert } from '@mdi/js'
  * One card of a settings tab or drawer. With fields (the default slot) it is a
  * fieldset, otherwise a section with a heading.
  *
+ * It has no width of its own: a tab puts its cards in a `v-form-column`, a
+ * drawer sets the width of its content.
+ *
  * A disabled card is always a fieldset: that disables every control in it, the
  * buttons included, as the form fields cannot be disabled one by one. On a
  * static tab (`TabPage no-api`) every card is disabled and described by the
@@ -51,8 +54,7 @@ const describedBy = computed(
 </script>
 
 <template>
-  <v-form-column
-    tag="fieldset"
+  <fieldset
     class="settings-card"
     :disabled="isDisabled"
     :aria-labelledby="`${id}-title`"
@@ -100,7 +102,7 @@ const describedBy = computed(
         </div>
       </v-card-item>
     </v-card>
-  </v-form-column>
+  </fieldset>
 </template>
 
 <style scoped>

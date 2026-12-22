@@ -20,34 +20,36 @@ onMounted(() => void store.settings.load())
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
-    <SettingsForm
-      skeleton
-      :form="store.settings"
-      id-prefix="health"
-      :field-label="() => t('reporting.health.settings.fields.enabled.label')"
-    >
-      <template #default="{ form }">
-        <SettingsCard :title="$t('reporting.health.settings.card')">
-          <CheckField
-            id="health-enabled"
-            v-model="form.enabled"
-            switch
-            :label="$t('reporting.health.settings.fields.enabled.label')"
-            :help="$t('reporting.health.settings.fields.enabled.help')"
-            name="enabled"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
-    <ResetSection
-      :disabled="store.settings.loading"
-      :action="reports.reset"
-      :title="$t('reporting.health.reset.title')"
-      :message="$t('reporting.health.reset.message')"
-      :confirm-label="$t('reporting.health.reset.confirm')"
-      @confirm="reports.reset.run()"
-    >
-      {{ $t('reporting.health.reset.label') }}
-    </ResetSection>
+    <v-form-column class="default-form-width">
+      <SettingsForm
+        skeleton
+        :form="store.settings"
+        id-prefix="health"
+        :field-label="() => t('reporting.health.settings.fields.enabled.label')"
+      >
+        <template #default="{ form }">
+          <SettingsCard :title="$t('reporting.health.settings.card')">
+            <CheckField
+              id="health-enabled"
+              v-model="form.enabled"
+              switch
+              :label="$t('reporting.health.settings.fields.enabled.label')"
+              :help="$t('reporting.health.settings.fields.enabled.help')"
+              name="enabled"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+      <ResetSection
+        :disabled="store.settings.loading"
+        :action="reports.reset"
+        :title="$t('reporting.health.reset.title')"
+        :message="$t('reporting.health.reset.message')"
+        :confirm-label="$t('reporting.health.reset.confirm')"
+        @confirm="reports.reset.run()"
+      >
+        {{ $t('reporting.health.reset.label') }}
+      </ResetSection>
+    </v-form-column>
   </TabPage>
 </template>

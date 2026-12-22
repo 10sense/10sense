@@ -189,99 +189,101 @@ onMounted(() => {
     :error="page.error"
     :retry="page.load"
   >
-    <!-- Stacked below `lg`, side by side from there where there is room. -->
-    <div class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
-      <SettingsCard
-        class="status-column"
-        :title="$t('settings.updates.status.sections.status')"
-        title-hidden
-      >
-        <template #info>
-          <InfoList
-            class="installed"
-            :items="infoItems"
-          >
-            <template v-if="firstRead">
-              <dt class="text-body-small font-weight-regular text-medium-emphasis">
-                {{ $t('settings.updates.status.fields.mirror.label') }}
-              </dt>
-              <dd class="mb-2">
-                <v-skeleton-loader
-                  width="60"
-                  aria-hidden="true"
-                  type="text"
-                /><span class="d-sr-only">{{ $t('common.loading') }}</span>
-              </dd>
-            </template>
-            <template v-else-if="mirror">
-              <dt class="text-body-small font-weight-regular text-medium-emphasis">
-                {{ $t('settings.updates.status.fields.mirror.label') }}
-              </dt>
-              <dd
-                class="mb-2 text-break"
-                :class="{ 'opacity-50': stale }"
-              >
-                <StatusDot :status="mirror.status" />{{ mirror.name || mirror.url }}
-                <span
-                  v-if="mirror.name"
-                  class="d-block text-body-small text-medium-emphasis"
-                  >{{ mirror.url }}</span
+    <!-- Stacked below `lg`; side by side from there where there is room. -->
+    <v-form-column class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
+      <!-- A form's width, shrinking in the row when the panel needs the room. -->
+      <v-form-column class="default-form-width">
+        <SettingsCard
+          :title="$t('settings.updates.status.sections.status')"
+          title-hidden
+        >
+          <template #info>
+            <InfoList
+              class="installed"
+              :items="infoItems"
+            >
+              <template v-if="firstRead">
+                <dt class="text-body-small font-weight-regular text-medium-emphasis">
+                  {{ $t('settings.updates.status.fields.mirror.label') }}
+                </dt>
+                <dd class="mb-2">
+                  <v-skeleton-loader
+                    width="60"
+                    aria-hidden="true"
+                    type="text"
+                  /><span class="d-sr-only">{{ $t('common.loading') }}</span>
+                </dd>
+              </template>
+              <template v-else-if="mirror">
+                <dt class="text-body-small font-weight-regular text-medium-emphasis">
+                  {{ $t('settings.updates.status.fields.mirror.label') }}
+                </dt>
+                <dd
+                  class="mb-2 text-break"
+                  :class="{ 'opacity-50': stale }"
                 >
-              </dd>
-            </template>
-            <template v-if="result?.licensedUntil">
-              <dt class="text-body-small font-weight-regular text-medium-emphasis">
-                {{ $t('settings.updates.status.fields.licensed_until.label') }}
-              </dt>
-              <dd class="mb-2">{{ result.licensedUntil }}</dd>
-            </template>
-          </InfoList>
-          <div
-            role="status"
-            :class="{ 'opacity-50': stale }"
-          >
-            <Notice
-              v-if="errorText"
-              variant="danger"
-            >
-              {{ errorText }}
-            </Notice>
-          </div>
-          <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
-            <v-btn
-              variant="outlined"
-              size="small"
-              :loading="checking"
-              :disabled="job.busy || hasOffer"
-              @click="check"
-            >
-              {{ $t('settings.updates.status.check') }}
-            </v-btn>
-            <v-btn
-              v-if="hasOffer"
-              color="primary"
-              variant="flat"
-              size="small"
+                  <StatusDot :status="mirror.status" />{{ mirror.name || mirror.url }}
+                  <span
+                    v-if="mirror.name"
+                    class="d-block text-body-small text-medium-emphasis"
+                    >{{ mirror.url }}</span
+                  >
+                </dd>
+              </template>
+              <template v-if="result?.licensedUntil">
+                <dt class="text-body-small font-weight-regular text-medium-emphasis">
+                  {{ $t('settings.updates.status.fields.licensed_until.label') }}
+                </dt>
+                <dd class="mb-2">{{ result.licensedUntil }}</dd>
+              </template>
+            </InfoList>
+            <div
+              role="status"
               :class="{ 'opacity-50': stale }"
-              :to="settingsPaths.updatesStatusUpdate"
             >
-              {{ $t('common.details') }}
-            </v-btn>
-            <UpToDate
-              v-if="upToDate"
-              :class="{ 'opacity-50': stale }"
-            />
-          </div>
-        </template>
-      </SettingsCard>
+              <Notice
+                v-if="errorText"
+                variant="danger"
+              >
+                {{ errorText }}
+              </Notice>
+            </div>
+            <div class="d-flex flex-wrap align-center gc-3 gr-2 mb-3">
+              <v-btn
+                variant="outlined"
+                size="small"
+                :loading="checking"
+                :disabled="job.busy || hasOffer"
+                @click="check"
+              >
+                {{ $t('settings.updates.status.check') }}
+              </v-btn>
+              <v-btn
+                v-if="hasOffer"
+                color="primary"
+                variant="flat"
+                size="small"
+                :class="{ 'opacity-50': stale }"
+                :to="settingsPaths.updatesStatusUpdate"
+              >
+                {{ $t('common.details') }}
+              </v-btn>
+              <UpToDate
+                v-if="upToDate"
+                :class="{ 'opacity-50': stale }"
+              />
+            </div>
+          </template>
+        </SettingsCard>
+      </v-form-column>
       <!-- Always there: it follows the job that runs, and the check beside it waits for it. -->
       <FirmwareRebootModal />
       <FirmwareJobPanel
         compact
         :dismissed="hideJob"
-        class="job-column"
+        class="job-column align-self-lg-stretch"
       />
-    </div>
+    </v-form-column>
     <h2 class="text-body-large font-weight-semibold mt-2 mb-2">
       {{ $t('settings.updates.status.releases.title') }}
     </h2>
@@ -318,20 +320,14 @@ onMounted(() => {
 .installed {
   margin-bottom: 0.5rem !important;
 }
-/* CSS kept, as asked in review: widths belong here, not in props. */
+/* CSS kept: no utility sets min-width, or a flex basis other than auto, 0 or 100%. */
 .job-column {
-  max-width: 40rem;
   min-width: 0;
 }
-/* Flex bases are widths only in a row. */
-@media (min-width: 992px) {
-  .status-column {
-    flex: 0 1 40rem;
-  }
+/* Vuetify's `lg`, where the row starts: a flex basis is a width only in a row. */
+@media (min-width: 1145px) {
   .job-column {
-    align-self: stretch;
     flex: 1 1 30rem;
-    max-width: none;
   }
 }
 </style>

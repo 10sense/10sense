@@ -39,89 +39,91 @@ onMounted(() => void store.settings.load())
       switch
       :label="$t('reporting.netflow.capture.advanced')"
     />
-    <SettingsForm
-      skeleton
-      :form="store.settings"
-      id-prefix="netflow"
-      :field-label="(field) => labels[field]?.() ?? field"
-    >
-      <template #default="{ form, options, errors }">
-        <SettingsCard :title="$t('reporting.netflow.capture.card')">
-          <TagSelectField
-            id="netflow-interfaces"
-            v-model="form.interfaces"
-            :label="$t('reporting.netflow.capture.fields.interfaces.label')"
-            :help="$t('reporting.netflow.capture.fields.interfaces.help')"
-            :options="options.interfaces"
-            name="interfaces"
-          />
-          <TagSelectField
-            id="netflow-egress_only"
-            v-model="form.egress_only"
-            :label="$t('reporting.netflow.capture.fields.egress_only.label')"
-            :help="$t('reporting.netflow.capture.fields.egress_only.help')"
-            :options="options.egress_only"
-            name="egress_only"
-          />
-          <FieldFrame
-            id="netflow-version"
-            v-slot="{ describedBy }"
-            :label="$t('reporting.netflow.capture.fields.version.label')"
-            :help="$t('reporting.netflow.capture.fields.version.help')"
-            name="version"
-          >
-            <OptionSelect
-              id="netflow-version"
-              v-model="form.version"
-              :options="options.version"
-              :aria-describedby="describedBy"
+    <v-form-column class="default-form-width">
+      <SettingsForm
+        skeleton
+        :form="store.settings"
+        id-prefix="netflow"
+        :field-label="(field) => labels[field]?.() ?? field"
+      >
+        <template #default="{ form, options, errors }">
+          <SettingsCard :title="$t('reporting.netflow.capture.card')">
+            <TagSelectField
+              id="netflow-interfaces"
+              v-model="form.interfaces"
+              :label="$t('reporting.netflow.capture.fields.interfaces.label')"
+              :help="$t('reporting.netflow.capture.fields.interfaces.help')"
+              :options="options.interfaces"
+              name="interfaces"
             />
-          </FieldFrame>
-          <CheckField
-            id="netflow-enable"
-            v-model="form.enable"
-            :label="$t('reporting.netflow.capture.fields.enable.label')"
-            :help="$t('reporting.netflow.capture.fields.enable.help')"
-            name="enable"
-          />
-          <TagSelectField
-            id="netflow-targets"
-            v-model="form.targets"
-            :label="$t('reporting.netflow.capture.fields.targets.label')"
-            :help="$t('reporting.netflow.capture.fields.targets.help')"
-            name="targets"
-          />
-          <!-- What the firewall rejects is shown whatever the switch says. -->
-          <TextField
-            v-show="advanced || errors.activeTimeout"
-            id="netflow-activeTimeout"
-            v-model="form.activeTimeout"
-            inputmode="numeric"
-            :label="$t('reporting.netflow.capture.fields.active_timeout.label')"
-            :help="$t('reporting.netflow.capture.fields.active_timeout.help')"
-            name="activeTimeout"
-          />
-          <TextField
-            v-show="advanced || errors.inactiveTimeout"
-            id="netflow-inactiveTimeout"
-            v-model="form.inactiveTimeout"
-            inputmode="numeric"
-            :label="$t('reporting.netflow.capture.fields.inactive_timeout.label')"
-            :help="$t('reporting.netflow.capture.fields.inactive_timeout.help')"
-            name="inactiveTimeout"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
-    <ResetSection
-      :disabled="store.settings.loading"
-      :action="store.reset"
-      :title="$t('reporting.netflow.reset.title')"
-      :message="$t('reporting.netflow.reset.message')"
-      :confirm-label="$t('reporting.netflow.reset.confirm')"
-      @confirm="store.reset.run()"
-    >
-      {{ $t('reporting.netflow.reset.label') }}
-    </ResetSection>
+            <TagSelectField
+              id="netflow-egress_only"
+              v-model="form.egress_only"
+              :label="$t('reporting.netflow.capture.fields.egress_only.label')"
+              :help="$t('reporting.netflow.capture.fields.egress_only.help')"
+              :options="options.egress_only"
+              name="egress_only"
+            />
+            <FieldFrame
+              id="netflow-version"
+              v-slot="{ describedBy }"
+              :label="$t('reporting.netflow.capture.fields.version.label')"
+              :help="$t('reporting.netflow.capture.fields.version.help')"
+              name="version"
+            >
+              <OptionSelect
+                id="netflow-version"
+                v-model="form.version"
+                :options="options.version"
+                :aria-describedby="describedBy"
+              />
+            </FieldFrame>
+            <CheckField
+              id="netflow-enable"
+              v-model="form.enable"
+              :label="$t('reporting.netflow.capture.fields.enable.label')"
+              :help="$t('reporting.netflow.capture.fields.enable.help')"
+              name="enable"
+            />
+            <TagSelectField
+              id="netflow-targets"
+              v-model="form.targets"
+              :label="$t('reporting.netflow.capture.fields.targets.label')"
+              :help="$t('reporting.netflow.capture.fields.targets.help')"
+              name="targets"
+            />
+            <!-- What the firewall rejects is shown whatever the switch says. -->
+            <TextField
+              v-show="advanced || errors.activeTimeout"
+              id="netflow-activeTimeout"
+              v-model="form.activeTimeout"
+              inputmode="numeric"
+              :label="$t('reporting.netflow.capture.fields.active_timeout.label')"
+              :help="$t('reporting.netflow.capture.fields.active_timeout.help')"
+              name="activeTimeout"
+            />
+            <TextField
+              v-show="advanced || errors.inactiveTimeout"
+              id="netflow-inactiveTimeout"
+              v-model="form.inactiveTimeout"
+              inputmode="numeric"
+              :label="$t('reporting.netflow.capture.fields.inactive_timeout.label')"
+              :help="$t('reporting.netflow.capture.fields.inactive_timeout.help')"
+              name="inactiveTimeout"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+      <ResetSection
+        :disabled="store.settings.loading"
+        :action="store.reset"
+        :title="$t('reporting.netflow.reset.title')"
+        :message="$t('reporting.netflow.reset.message')"
+        :confirm-label="$t('reporting.netflow.reset.confirm')"
+        @confirm="store.reset.run()"
+      >
+        {{ $t('reporting.netflow.reset.label') }}
+      </ResetSection>
+    </v-form-column>
   </TabPage>
 </template>

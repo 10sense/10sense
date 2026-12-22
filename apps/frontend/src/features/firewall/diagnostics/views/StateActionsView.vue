@@ -11,7 +11,7 @@ const { flushStates, flushSources } = useStatesStore()
 
 <template>
   <TabPage>
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsCard
         :title="$t('firewall.diagnostics.states.actions.states.title')"
         :description="$t('firewall.diagnostics.states.actions.states.description')"

@@ -30,28 +30,30 @@ onMounted(() => {
     :error="retention.loadError"
     :retry="retention.load"
   >
-    <DownloadCard />
+    <v-form-column class="default-form-width">
+      <DownloadCard />
 
-    <RestoreCard />
+      <RestoreCard />
 
-    <SettingsForm
-      :form="retention"
-      id-prefix="backup"
-      :field-label="retentionText.label"
-    >
-      <template #default="{ form }">
-        <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
-          <TextField
-            id="backup-count"
-            v-model="form.count"
-            :label="retentionText.label('count')"
-            :help="retentionText.help('count')"
-            name="count"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+      <SettingsForm
+        :form="retention"
+        id-prefix="backup"
+        :field-label="retentionText.label"
+      >
+        <template #default="{ form }">
+          <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
+            <TextField
+              id="backup-count"
+              v-model="form.count"
+              :label="retentionText.label('count')"
+              :help="retentionText.help('count')"
+              name="count"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
 
-    <FactoryDefaultsCard />
+      <FactoryDefaultsCard />
+    </v-form-column>
   </TabPage>
 </template>

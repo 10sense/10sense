@@ -118,7 +118,6 @@ const columns = computed((): DataColumn<Rule>[] => [
   >
     <SettingsForm
       skeleton
-      wide
       :form="mode"
       id-prefix="firewall-source-nat-mode"
       :field-label="text.label"

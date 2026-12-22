@@ -22,54 +22,56 @@ const text = useFieldText('settings.general.identity')
     :error="store.identity.loadError"
     :retry="store.identity.load"
   >
-    <SettingsForm
-      :form="store.identity"
-      id-prefix="general"
-      :field-label="text.label"
-    >
-      <template #default="{ form, options }">
-        <SettingsCard :title="$t('settings.general.identity.sections.system')">
-          <TextField
-            id="general-hostname"
-            v-model="form.hostname"
-            :label="text.label('hostname')"
-            :help="text.help('hostname')"
-            name="hostname"
-          />
-          <TextField
-            id="general-domain"
-            v-model="form.domain"
-            :label="text.label('domain')"
-            :help="text.help('domain')"
-            name="domain"
-          />
-          <SelectField
-            id="general-timezone"
-            v-model="form.timezone"
-            :options="options.timezone"
-            :label="text.label('timezone')"
-            :help="text.help('timezone')"
-            name="timezone"
-          />
-          <SelectField
-            v-if="'deployment' in form"
-            id="general-deployment"
-            v-model="form.deployment"
-            :options="options.deployment"
-            :label="text.label('deployment')"
-            :help="text.help('deployment')"
-            name="deployment"
-          />
-        </SettingsCard>
-        <SettingsCard
-          :title="$t('settings.general.identity.sections.wizard')"
-          disabled
-        >
-          <template #actions>
-            <StaticAction>{{ $t('settings.general.identity.run_wizard') }}</StaticAction>
-          </template>
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column class="default-form-width">
+      <SettingsForm
+        :form="store.identity"
+        id-prefix="general"
+        :field-label="text.label"
+      >
+        <template #default="{ form, options }">
+          <SettingsCard :title="$t('settings.general.identity.sections.system')">
+            <TextField
+              id="general-hostname"
+              v-model="form.hostname"
+              :label="text.label('hostname')"
+              :help="text.help('hostname')"
+              name="hostname"
+            />
+            <TextField
+              id="general-domain"
+              v-model="form.domain"
+              :label="text.label('domain')"
+              :help="text.help('domain')"
+              name="domain"
+            />
+            <SelectField
+              id="general-timezone"
+              v-model="form.timezone"
+              :options="options.timezone"
+              :label="text.label('timezone')"
+              :help="text.help('timezone')"
+              name="timezone"
+            />
+            <SelectField
+              v-if="'deployment' in form"
+              id="general-deployment"
+              v-model="form.deployment"
+              :options="options.deployment"
+              :label="text.label('deployment')"
+              :help="text.help('deployment')"
+              name="deployment"
+            />
+          </SettingsCard>
+          <SettingsCard
+            :title="$t('settings.general.identity.sections.wizard')"
+            disabled
+          >
+            <template #actions>
+              <StaticAction>{{ $t('settings.general.identity.run_wizard') }}</StaticAction>
+            </template>
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
   </TabPage>
 </template>

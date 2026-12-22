@@ -39,7 +39,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.dnsmasq.settings', fi
     :error="form.loadError"
     :retry="form.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <div class="d-flex justify-end">
         <CheckField
           id="dnsmasq-settings-advanced"

@@ -10,7 +10,7 @@ const { geoip, bogons } = useAliasUpdatesStore()
 
 <template>
   <TabPage>
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsCard :title="$t('firewall.aliases.actions.geoip')">
         <template #notice><ActionError :action="geoip" /></template>
         <template #actions>

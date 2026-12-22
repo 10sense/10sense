@@ -117,24 +117,26 @@ function save(account: ExportAccount) {
         cols="12"
         md="6"
       >
-        <SettingsCard
-          v-if="draft"
-          :title="$t('vpn.openvpn_export.sections.settings')"
-          :description="$t('vpn.openvpn_export.sections.settings_description')"
-        >
-          <ModelFields
-            :fields="exportFields"
-            :values="draft"
-            :options="options"
-            :errors="errors"
-            :required="required"
-            :valid="valid"
-            :hidden="hidden"
-            id-prefix="openvpn-export"
-            text-base="vpn.openvpn_export"
-            @update="update"
-          />
-        </SettingsCard>
+        <v-form-column class="default-form-width">
+          <SettingsCard
+            v-if="draft"
+            :title="$t('vpn.openvpn_export.sections.settings')"
+            :description="$t('vpn.openvpn_export.sections.settings_description')"
+          >
+            <ModelFields
+              :fields="exportFields"
+              :values="draft"
+              :options="options"
+              :errors="errors"
+              :required="required"
+              :valid="valid"
+              :hidden="hidden"
+              id-prefix="openvpn-export"
+              text-base="vpn.openvpn_export"
+              @update="update"
+            />
+          </SettingsCard>
+        </v-form-column>
       </v-col>
       <v-col
         cols="12"

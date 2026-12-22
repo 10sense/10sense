@@ -97,10 +97,11 @@ describe('Updates / Status', () => {
     const { wrapper } = await mountView()
     const panel = wrapper.findComponent(FirmwareJobPanel)
     expect(panel.props('compact')).toBe(true)
-    const card = wrapper.get('.settings-card').element
-    expect(panel.element.parentElement).toBe(card.parentElement)
+    // The status card's column, not the card: the view gives the card its width.
+    const column = wrapper.get('.settings-card').element.parentElement!
+    expect(panel.element.parentElement).toBe(column.parentElement)
     // Stacked below the `lg` breakpoint.
-    expect([...card.parentElement!.classList]).toEqual(
+    expect([...column.parentElement!.classList]).toEqual(
       expect.arrayContaining(['d-flex', 'flex-column', 'flex-lg-row'])
     )
   })
