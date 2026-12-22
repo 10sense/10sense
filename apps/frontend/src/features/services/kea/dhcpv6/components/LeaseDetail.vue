@@ -32,7 +32,8 @@ const lease = computed(() => store.list.rows.find(({ id }) => id === props.id))
 
 /**
  * As upstream: a new reservation on this address (or prefix) and name, by one
- * of the client's identifiers.
+ * of the client's identifiers. In a subnet of a dynamic prefix it takes the
+ * address's suffix.
  */
 const addReservation = (lease: Lease6, by: 'duid' | 'hw_address') => ({
   path: createPath(servicesPaths.keaDhcpv6Reservations),
@@ -40,11 +41,16 @@ const addReservation = (lease: Lease6, by: 'duid' | 'hw_address') => ({
     subnet: lease.subnetId,
     ...(lease.delegated
       ? { prefix: `${lease.ip}/${lease.prefixLength}` }
-      : { ip_address: lease.ip }),
+      : lease.dynamicPrefix
+        ? { ip_address_suffix: lease.ipSuffix }
+        : { ip_address: lease.ip }),
     hostname: lease.hostname,
     [by]: by === 'duid' ? lease.duid : lease.mac,
   },
 })
+/** Subnets of a dynamic prefix take reservations of addresses, not of prefixes. */
+const canReserve = (lease: Lease6) =>
+  !(lease.dynamicPrefix && lease.delegated) && !!(lease.duid || lease.mac)
 /** The reservation, searched for by the identifier it matches on. */
 const findReservation = (lease: Lease6) => ({
   path: servicesPaths.keaDhcpv6Reservations,
@@ -183,7 +189,7 @@ async function remove(lease: Lease6) {
           {{ $t('services.kea.dhcpv6.leases.find_reservation') }}
         </v-btn>
         <v-menu
-          v-else-if="lease.duid || lease.mac"
+          v-else-if="canReserve(lease)"
           location="bottom end"
         >
           <template #activator="{ props: activator }">

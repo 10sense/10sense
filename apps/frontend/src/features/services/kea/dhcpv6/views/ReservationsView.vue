@@ -40,8 +40,8 @@ const rows = computed(() =>
   list.rows.filter(
     (row) =>
       (!subnet.value || row.subnet === subnet.value) &&
-      [row.ip, row.prefix, row.hostname, row.duid, row.mac, row.description].some((text) =>
-        text.toLowerCase().includes(needle.value)
+      [row.ip, row.ipSuffix, row.prefix, row.hostname, row.duid, row.mac, row.description].some(
+        (text) => text.toLowerCase().includes(needle.value)
       )
   )
 )
@@ -50,6 +50,7 @@ const columns = computed((): DataColumn<Reservation6>[] => [
   {
     key: 'ip',
     title: t('services.kea.dhcpv6.reservations.columns.ip'),
+    value: (row) => row.ip || row.ipSuffix,
     rowHeader: true,
   },
   {
@@ -128,7 +129,7 @@ const table = useColumns(columns)
         :loading="list.loading"
       >
         <template #item.ip="{ item: row, to }">
-          <RowLink :to="to">{{ row.ip || row.prefix || '–' }}</RowLink>
+          <RowLink :to="to">{{ row.ip || row.ipSuffix || row.prefix || '–' }}</RowLink>
         </template>
       </DataTable>
       <template #add>

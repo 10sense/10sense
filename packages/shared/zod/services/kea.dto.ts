@@ -69,6 +69,7 @@ export const Reservation6SearchSchema = z.looseObject({
       subnet: text,
       '%subnet': text.optional(),
       ip_address: text,
+      ip_address_suffix: text,
       prefix: text,
       duid: text,
       hw_address: text,
@@ -128,7 +129,8 @@ export const Lease4SearchSchema = z.looseObject({ rows: z.array(LeaseRow) })
 /**
  * A DHCPv6 lease, as `kea list leases6` gives it: `type` is IA_NA for an
  * address, IA_PD for a delegated prefix of `prefix_len`; `is_reserved` names
- * `duid` or `hwaddr`.
+ * `duid` or `hwaddr`. Since OPNsense 26.7.12, `dynamic_prefix` tells whether its
+ * subnet has one, and `ip_address_suffix` is the host part of an address there.
  */
 const Lease6Row = z.looseObject({
   address: z.string(),
@@ -144,6 +146,8 @@ const Lease6Row = z.looseObject({
   state: count,
   if_descr: text,
   subnet_uuid: text,
+  dynamic_prefix: z.boolean().catch(false),
+  ip_address_suffix: text,
   is_reserved: z.array(z.string()).catch([]),
 })
 export type Lease6Row = z.infer<typeof Lease6Row>

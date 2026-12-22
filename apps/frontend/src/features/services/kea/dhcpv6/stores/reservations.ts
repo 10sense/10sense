@@ -10,6 +10,7 @@ import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
 import { reservationModel } from '../models'
 import { useKeaServiceStore } from '../../stores/service'
+import { useKeaSubnets6Store } from './subnets'
 
 export interface Reservation6 {
   id: string
@@ -18,6 +19,8 @@ export interface Reservation6 {
   /** The subnet's interface and prefix, e.g. "lan 2001:db8:10::/64". */
   subnet: string
   ip: string
+  /** The host part of the address in a subnet of a dynamic prefix, e.g. "::1"; else empty. */
+  ipSuffix: string
   /** A delegated prefix, e.g. 2001:db8:10:f000::/56. */
   prefix: string
   duid: string
@@ -33,6 +36,7 @@ function toReservation(row: Reservation6SearchRow): Reservation6 {
     subnetId: row.subnet,
     subnet: row['%subnet'] ?? row.subnet,
     ip: row.ip_address,
+    ipSuffix: row.ip_address_suffix,
     prefix: row.prefix,
     duid: row.duid,
     mac: row.hw_address,
@@ -45,19 +49,35 @@ function toReservation(row: Reservation6SearchRow): Reservation6 {
 export interface ReservationPrefill {
   subnet?: string
   ip_address?: string
+  ip_address_suffix?: string
   prefix?: string
   hostname?: string
   duid?: string
   hw_address?: string
 }
 
-/** A reservation by its hostname, else its address or prefix, else its client. */
+/** A reservation by its hostname, else its address, suffix or prefix, else its client. */
 export const reservationName = (form: ModelValues) =>
-  String(form.hostname || form.ip_address || form.prefix || form.duid || form.hw_address || '')
+  String(
+    form.hostname ||
+      form.ip_address ||
+      form.ip_address_suffix ||
+      form.prefix ||
+      form.duid ||
+      form.hw_address ||
+      ''
+  )
+
+const checkReservation = modelCheck({
+  module: 'kea',
+  controller: 'dhcpv6',
+  path: 'reservations.reservation',
+})
 
 /** Reservations (Dhcpv6Controller, `*Reservation`), with CSV import and export. */
 export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reservations', () => {
   const service = useKeaServiceStore()
+  const subnets = useKeaSubnets6Store()
 
   const list = listSlice<Reservation6>({
     loadFailed: msg('services.kea.dhcpv6.reservations.errors.load'),
@@ -72,6 +92,33 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
   /** What the next new reservation starts with, as upstream's "Add reservation" on a lease. */
   const prefill = ref<ReservationPrefill | null>(null)
 
+  /**
+   * The address fields the reservation's subnet refuses: the address and prefix
+   * with a dynamic prefix, else the suffix. While the subnets load, a suffix
+   * tells. None when the subnet is not among them, e.g. as they failed to load:
+   * the firewall's messages then say what it takes. None either on a firewall
+   * before 26.7.12, which has no suffix.
+   */
+  function refusedFields(form: Record<string, unknown>): string[] {
+    if (form.ip_address_suffix === undefined) return []
+    const subnet = subnets.list.rows.find(({ id }) => id === form.subnet)
+    if (!subnet && form.subnet && subnets.list.empty !== null) return []
+    const dynamic = subnet ? subnet.dynamicPrefix : form.ip_address_suffix !== ''
+    return dynamic ? ['ip_address', 'prefix'] : ['ip_address_suffix']
+  }
+
+  /**
+   * A reservation as the firewall takes it: without what its subnet refuses,
+   * e.g. an address left from the subnet chosen before.
+   */
+  const accepted = <F extends Record<string, unknown>>(form: F): F => ({
+    ...form,
+    ...Object.fromEntries(refusedFields(form).map((key) => [key, ''])),
+  })
+  const wireOf = (body: Record<string, unknown>) => ({
+    reservation: accepted(body.reservation as Record<string, unknown>),
+  })
+
   const editor = modelEditorSlice({
     fields: schemaFields(reservationModel),
     node: 'reservation',
@@ -81,9 +128,9 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
         : getJson('/kea/dhcpv6/get_reservation'),
     set: (id, body) =>
       id
-        ? postJson('/kea/dhcpv6/set_reservation/{uuid}', body, { uuid: id })
-        : postJson('/kea/dhcpv6/add_reservation', body),
-    verify: modelCheck({ module: 'kea', controller: 'dhcpv6', path: 'reservations.reservation' }),
+        ? postJson('/kea/dhcpv6/set_reservation/{uuid}', wireOf(body), { uuid: id })
+        : postJson('/kea/dhcpv6/add_reservation', wireOf(body)),
+    verify: (id, body) => checkReservation(id, wireOf(body)),
     errors: {
       load: msg('services.kea.dhcpv6.reservations.errors.load_one'),
       save: msg('services.kea.dhcpv6.reservations.errors.save'),
@@ -94,7 +141,7 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
       created: 'services.kea.dhcpv6.reservations.notify.created',
       saved: 'services.kea.dhcpv6.reservations.notify.saved',
     },
-    describe: reservationName,
+    describe: (form) => reservationName(accepted(form)),
     initial: (form) => ({ ...form, ...prefill.value }),
     onSaved: () => list.load(),
   })
@@ -157,5 +204,5 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
     },
   })
 
-  return { list, prefill, editor, removal, exportCsv, importCsv }
+  return { list, prefill, refusedFields, editor, removal, exportCsv, importCsv }
 })

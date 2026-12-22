@@ -43,6 +43,12 @@ const form = useModelForm({
     'option_data.dns_servers': typedIn,
     'option_data.domain_search': typedIn,
   },
+  dependsOn: {
+    subnet: ['dynamic_prefix'],
+    pools: ['dynamic_prefix'],
+    'option_data.dns_servers': ['option_data_autocollect'],
+    'option_data.domain_search': ['option_data_autocollect'],
+  },
 })
 
 const interfaces = useListeningInterfaceOptions(
@@ -83,7 +89,11 @@ function remove(id: string) {
         v-bind="form.select('interface')"
         :options="interfaces"
       />
-      <CheckField v-bind="form.check('dynamic_prefix')" />
+      <!-- OPNsense 26.7.12 refuses to change it: reservations and PD pools depend on it. -->
+      <CheckField
+        v-bind="form.check('dynamic_prefix')"
+        :disabled="!!id"
+      />
       <TextField
         v-if="form.applies('subnet')"
         v-bind="form.text('subnet')"

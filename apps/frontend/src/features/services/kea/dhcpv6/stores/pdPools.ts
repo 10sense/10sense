@@ -8,6 +8,7 @@ import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
 import { pdPoolModel } from '../models'
 import { useKeaServiceStore } from '../../stores/service'
+import { useKeaSubnets6Store } from './subnets'
 
 export interface PdPool {
   id: string
@@ -39,9 +40,12 @@ function toPdPool(row: PdPoolSearchRow): PdPool {
 /** A PD pool by its prefix, else its description. */
 export const pdPoolName = (form: ModelValues) => String(form.prefix || form.description || '')
 
+const checkPdPool = modelCheck({ module: 'kea', controller: 'dhcpv6', path: 'pd_pools.pd_pool' })
+
 /** Prefix delegation pools (Dhcpv6Controller, `*PdPool`). */
 export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', () => {
   const service = useKeaServiceStore()
+  const subnets = useKeaSubnets6Store()
 
   const list = listSlice<PdPool>({
     loadFailed: msg('services.kea.dhcpv6.pd_pools.errors.load'),
@@ -49,6 +53,17 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
       const { rows } = PdPoolSearchSchema.parse(await postSearch('/kea/dhcpv6/search_pd_pool'))
       return rows.map(toPdPool)
     },
+  })
+
+  /** The pool has a prefix of its own: its subnet's is not dynamic. */
+  const ownPrefix = (form: Record<string, unknown>) =>
+    !subnets.list.rows.some((subnet) => subnet.id === form.subnet && subnet.dynamicPrefix)
+
+  /** A pool as the firewall takes it: in a subnet of a dynamic prefix, without one of its own. */
+  const accepted = <F extends Record<string, unknown>>(form: F): F =>
+    ownPrefix(form) ? form : { ...form, prefix: '', prefix_len: '' }
+  const wireOf = (body: Record<string, unknown>) => ({
+    pd_pool: accepted(body.pd_pool as Record<string, unknown>),
   })
 
   const editor = modelEditorSlice({
@@ -60,9 +75,9 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
         : getJson('/kea/dhcpv6/get_pd_pool'),
     set: (id, body) =>
       id
-        ? postJson('/kea/dhcpv6/set_pd_pool/{uuid}', body, { uuid: id })
-        : postJson('/kea/dhcpv6/add_pd_pool', body),
-    verify: modelCheck({ module: 'kea', controller: 'dhcpv6', path: 'pd_pools.pd_pool' }),
+        ? postJson('/kea/dhcpv6/set_pd_pool/{uuid}', wireOf(body), { uuid: id })
+        : postJson('/kea/dhcpv6/add_pd_pool', wireOf(body)),
+    verify: (id, body) => checkPdPool(id, wireOf(body)),
     errors: {
       load: msg('services.kea.dhcpv6.pd_pools.errors.load_one'),
       save: msg('services.kea.dhcpv6.pd_pools.errors.save'),
@@ -73,7 +88,7 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
       created: 'services.kea.dhcpv6.pd_pools.notify.created',
       saved: 'services.kea.dhcpv6.pd_pools.notify.saved',
     },
-    describe: pdPoolName,
+    describe: (form) => pdPoolName(accepted(form)),
     onSaved: () => list.load(),
   })
 
@@ -90,5 +105,5 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
     },
   })
 
-  return { list, editor, removal }
+  return { list, ownPrefix, editor, removal }
 })

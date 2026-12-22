@@ -7630,6 +7630,10 @@
               "help": "IP address to offer to the client",
               "label": "IP address"
             },
+            "ip_address_suffix": {
+              "help": "Specify a suffix within ::/64 (e.g., ::1 or ::1234:5678:9abc:def0), which is combined with the current /64 prefix of this subnet. Static DNS registration in local DNS servers is skipped for dynamic reservations.",
+              "label": "IP address suffix"
+            },
             "option": {
               "help": "Select custom DHCPv6 options that were created in the options tab.",
               "label": "Options"
