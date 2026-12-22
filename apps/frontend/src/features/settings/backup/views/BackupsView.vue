@@ -30,7 +30,7 @@ onMounted(() => {
     :error="retention.loadError"
     :retry="retention.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <DownloadCard />
 
       <RestoreCard />

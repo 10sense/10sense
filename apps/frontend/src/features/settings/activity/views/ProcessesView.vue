@@ -25,7 +25,7 @@ const summary = computed(() => store.summary.join('\n'))
     :error="list.error"
     :retry="list.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsCard
         v-if="store.isLoaded"
         :title="$t('settings.activity.processes.sections.summary')"

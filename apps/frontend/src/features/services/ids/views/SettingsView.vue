@@ -46,7 +46,7 @@ const fieldLabel = (field: string) =>
     :error="form.loadError"
     :retry="form.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <div class="d-flex justify-end">
         <CheckField
           id="ids-settings-advanced"

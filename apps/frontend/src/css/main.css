@@ -91,3 +91,10 @@
   list-style: none;
   padding-left: 0;
 }
+
+/* CSS kept: Vuetify's sizing utilities are fixed steps of `width` (`w-25`,
+   `w-50`, …), with none for `max-width`. A form's width on a tab, set by the
+   tab on its `v-form-column`: at most three quarters of the page. */
+.default-form-width {
+  max-width: 75%;
+}

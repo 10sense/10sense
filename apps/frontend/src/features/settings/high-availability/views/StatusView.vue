@@ -66,7 +66,7 @@ const isEmpty = computed(
     </Notice>
 
     <template v-if="store.peer">
-      <v-form-column>
+      <v-form-column class="default-form-width">
         <SettingsCard :title="$t('settings.high_availability.status.sections.versions')">
           <template #info>
             <InfoList

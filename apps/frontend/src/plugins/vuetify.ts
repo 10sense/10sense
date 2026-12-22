@@ -132,8 +132,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       maxWidth: '75%',
       class: 'mb-3 mx-auto',
     },
-    // A form's column, and what goes with it (notices, actions): a form's width, no surface.
-    VFormColumn: { maxWidth: '40rem', color: 'transparent' },
+    // A form's column, and what goes with it (notices, actions): no surface. The call site
+    // sets its width.
+    VFormColumn: { color: 'transparent' },
     // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
     // Work going on, inline in text or a button: as tall as the text.

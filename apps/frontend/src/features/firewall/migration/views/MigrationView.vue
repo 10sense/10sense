@@ -70,7 +70,7 @@ async function remove() {
     :error="count.error"
     :retry="() => count.load()"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <StateNotice
         v-if="count.data === null && count.loading"
         state="loading"

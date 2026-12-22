@@ -28,7 +28,7 @@ onMounted(() => void list.load())
     :error="list.error"
     :retry="list.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsCard
         v-if="store.isLoaded"
         :title="$t('settings.activity.statistics.sections.totals')"

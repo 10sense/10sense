@@ -24,7 +24,7 @@ onMounted(() => void settings.load())
     :error="settings.loadError"
     :retry="settings.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsForm
         :form="settings"
         id-prefix="logging-local"

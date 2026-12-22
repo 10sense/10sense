@@ -39,7 +39,7 @@ onMounted(() => void store.settings.load())
       switch
       :label="$t('reporting.netflow.capture.advanced')"
     />
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsForm
         skeleton
         :form="store.settings"

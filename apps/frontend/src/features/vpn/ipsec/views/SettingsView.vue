@@ -48,7 +48,7 @@ const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, 
     :error="form.loadError"
     :retry="form.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsForm
         skeleton
         :form="form"

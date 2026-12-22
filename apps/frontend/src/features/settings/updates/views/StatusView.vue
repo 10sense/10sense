@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -26,8 +25,6 @@ import type { MirrorState } from '../updateStatus'
 
 const { t } = useTranslation()
 const { render } = useMessage()
-/** The status and the job panel side by side: Vuetify's `lg`, as `flex-lg-row`. */
-const { lgAndUp } = useDisplay()
 const info = useFirmwareInfoStore()
 const job = useFirmwareJobStore()
 const update = useFirmwareStatusStore()
@@ -192,13 +189,10 @@ onMounted(() => {
     :error="page.error"
     :retry="page.load"
   >
-    <!-- Stacked below `lg`, at a form's width; side by side from there where there is room. -->
-    <v-form-column
-      :max-width="lgAndUp ? 'none' : undefined"
-      class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3"
-    >
-      <!-- In a row a form's width, shrinking when the panel needs the room. -->
-      <v-form-column width="100%">
+    <!-- Stacked below `lg`; side by side from there where there is room. -->
+    <v-form-column class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
+      <!-- A form's width, shrinking in the row when the panel needs the room. -->
+      <v-form-column class="default-form-width">
         <SettingsCard
           :title="$t('settings.updates.status.sections.status')"
           title-hidden

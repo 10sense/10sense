@@ -17,7 +17,7 @@ onMounted(() => void store.settings.load())
     :error="store.settings.loadError"
     :retry="store.settings.load"
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.settings"
         id-prefix="trust"

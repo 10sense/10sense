@@ -43,7 +43,7 @@ const syncookiesOptions = computed(() =>
     no-api
     save
   >
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsCard :title="t('firewall.advanced.sections.nat')">
         <CheckField
           id="advanced-natreflection"

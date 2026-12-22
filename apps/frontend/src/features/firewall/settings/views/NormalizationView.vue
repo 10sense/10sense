@@ -18,7 +18,7 @@ import { sampleScrubRules } from '../mock'
 
 <template>
   <TabPage no-api>
-    <v-form-column>
+    <v-form-column class="default-form-width">
       <SettingsCard :title="$t('firewall.normalization.sections.general')">
         <CheckField
           id="scrub-interface-disable"

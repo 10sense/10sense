@@ -117,7 +117,7 @@ function save(account: ExportAccount) {
         cols="12"
         md="6"
       >
-        <v-form-column>
+        <v-form-column class="default-form-width">
           <SettingsCard
             v-if="draft"
             :title="$t('vpn.openvpn_export.sections.settings')"
