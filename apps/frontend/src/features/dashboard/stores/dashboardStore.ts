@@ -66,21 +66,10 @@ export const useDashboardStore = defineStore('dashboard', () => {
   /** The grid's column count; its saved places for this count go first. */
   const columns = ref(12)
 
-  /**
-   * Each instance's height as the firewall sent it (upstream's persistedConfig):
-   * it caps a widget that sizes to its content, while heights GridStack
-   * measures in this session do not.
-   */
-  let persistedHeights = new Map<string, number>()
-  const persistedHeight = (id: string) => persistedHeights.get(id)
-
   function apply(response: unknown) {
     const { modules: types, dashboard } = DashboardResponseSchema.parse(response)
     modules.value = new Map(types.map((type) => [type.id, type]))
     const layout = normalize(dashboard)
-    persistedHeights = new Map(
-      layout.instances.flatMap(({ id, h }) => (h === undefined ? [] : [[id, h] as const]))
-    )
     options.value = layout.options
     instances.value = layout.instances
     layouts.value = layout.layouts
@@ -141,7 +130,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     if (editing.value) dirty.value = true
   }
 
-  /** GridStack moved, resized or sized an instance to its content. */
+  /** GridStack moved or resized an instance (heights in upstream's pixels). */
   function place(id: string, where: Place) {
     const instance = instances.value.find((item) => item.id === id)
     if (!instance) return
@@ -256,7 +245,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     columns,
     dashboard,
     placement,
-    persistedHeight,
     hasLayout,
     load: () => dashboard.load(),
     loaded: computed(() => dashboard.data !== null),

@@ -24,7 +24,7 @@ const { data, error } = useWidgetPoll(loadPicture, 3600)
       v-if="data"
       :src="data"
       :alt="$t('dashboard.picture.alt')"
-      max-height="40rem"
+      class="h-100"
     />
     <p
       v-else
