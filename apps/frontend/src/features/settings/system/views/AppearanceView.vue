@@ -21,40 +21,42 @@ const text = useFieldText('settings.general.appearance')
     :error="store.appearance.loadError"
     :retry="store.appearance.load"
   >
-    <SettingsForm
-      :form="store.appearance"
-      id-prefix="general"
-      :field-label="text.label"
-    >
-      <template #default="{ form, options }">
-        <SettingsCard :title="$t('settings.general.appearance.sections.web_interface')">
-          <SelectField
-            id="general-language"
-            v-model="form.language"
-            :options="options.language"
-            :label="text.label('language')"
-            :help="text.help('language')"
-            name="language"
-          />
-          <SelectField
-            id="general-theme"
-            v-model="form.theme"
-            :options="options.theme"
-            :label="text.label('theme')"
-            :help="text.help('theme')"
-            name="theme"
-          />
-        </SettingsCard>
-        <SettingsCard
-          :title="$t('settings.general.appearance.sections.picture')"
-          disabled
-          :description="$t('settings.general.appearance.descriptions.picture')"
-        >
-          <template #actions>
-            <StaticAction>{{ $t('settings.general.appearance.upload_picture') }}</StaticAction>
-          </template>
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column class="default-form-width">
+      <SettingsForm
+        :form="store.appearance"
+        id-prefix="general"
+        :field-label="text.label"
+      >
+        <template #default="{ form, options }">
+          <SettingsCard :title="$t('settings.general.appearance.sections.web_interface')">
+            <SelectField
+              id="general-language"
+              v-model="form.language"
+              :options="options.language"
+              :label="text.label('language')"
+              :help="text.help('language')"
+              name="language"
+            />
+            <SelectField
+              id="general-theme"
+              v-model="form.theme"
+              :options="options.theme"
+              :label="text.label('theme')"
+              :help="text.help('theme')"
+              name="theme"
+            />
+          </SettingsCard>
+          <SettingsCard
+            :title="$t('settings.general.appearance.sections.picture')"
+            disabled
+            :description="$t('settings.general.appearance.descriptions.picture')"
+          >
+            <template #actions>
+              <StaticAction>{{ $t('settings.general.appearance.upload_picture') }}</StaticAction>
+            </template>
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
   </TabPage>
 </template>

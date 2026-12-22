@@ -22,61 +22,63 @@ const text = useFieldText('settings.management.console')
     :error="store.console.loadError"
     :retry="store.console.load"
   >
-    <SettingsForm
-      :form="store.console"
-      id-prefix="management"
-      :field-label="text.label"
-    >
-      <template #default="{ form, options }">
-        <SettingsCard :title="$t('settings.management.console.sections.console')">
-          <SelectField
-            id="management-primaryconsole"
-            v-model="form.primaryconsole"
-            :options="options.primaryconsole"
-            :label="text.label('primaryconsole')"
-            :help="text.help('primaryconsole')"
-            name="primaryconsole"
-          />
-          <SelectField
-            id="management-secondaryconsole"
-            v-model="form.secondaryconsole"
-            :options="options.secondaryconsole"
-            :label="text.label('secondaryconsole')"
-            :help="text.help('secondaryconsole')"
-            name="secondaryconsole"
-          />
-          <SelectField
-            id="management-serialspeed"
-            v-model="form.serialspeed"
-            :options="options.serialspeed"
-            :label="text.label('serialspeed')"
-            :help="text.help('serialspeed')"
-            name="serialspeed"
-          />
-          <CheckField
-            id="management-serialusb"
-            v-model="form.serialusb"
-            :label="text.label('serialusb')"
-            :help="text.help('serialusb')"
-            name="serialusb"
-          />
-          <CheckField
-            id="management-console_menu_password"
-            v-model="form.console_menu_password"
-            :label="text.label('console_menu_password')"
-            name="console_menu_password"
-          />
-        </SettingsCard>
-        <SettingsCard :title="$t('settings.management.console.sections.shell')">
-          <TextField
-            id="management-autologout"
-            v-model="form.autologout"
-            :label="text.label('autologout')"
-            :help="text.help('autologout')"
-            name="autologout"
-          />
-        </SettingsCard>
-      </template>
-    </SettingsForm>
+    <v-form-column class="default-form-width">
+      <SettingsForm
+        :form="store.console"
+        id-prefix="management"
+        :field-label="text.label"
+      >
+        <template #default="{ form, options }">
+          <SettingsCard :title="$t('settings.management.console.sections.console')">
+            <SelectField
+              id="management-primaryconsole"
+              v-model="form.primaryconsole"
+              :options="options.primaryconsole"
+              :label="text.label('primaryconsole')"
+              :help="text.help('primaryconsole')"
+              name="primaryconsole"
+            />
+            <SelectField
+              id="management-secondaryconsole"
+              v-model="form.secondaryconsole"
+              :options="options.secondaryconsole"
+              :label="text.label('secondaryconsole')"
+              :help="text.help('secondaryconsole')"
+              name="secondaryconsole"
+            />
+            <SelectField
+              id="management-serialspeed"
+              v-model="form.serialspeed"
+              :options="options.serialspeed"
+              :label="text.label('serialspeed')"
+              :help="text.help('serialspeed')"
+              name="serialspeed"
+            />
+            <CheckField
+              id="management-serialusb"
+              v-model="form.serialusb"
+              :label="text.label('serialusb')"
+              :help="text.help('serialusb')"
+              name="serialusb"
+            />
+            <CheckField
+              id="management-console_menu_password"
+              v-model="form.console_menu_password"
+              :label="text.label('console_menu_password')"
+              name="console_menu_password"
+            />
+          </SettingsCard>
+          <SettingsCard :title="$t('settings.management.console.sections.shell')">
+            <TextField
+              id="management-autologout"
+              v-model="form.autologout"
+              :label="text.label('autologout')"
+              :help="text.help('autologout')"
+              name="autologout"
+            />
+          </SettingsCard>
+        </template>
+      </SettingsForm>
+    </v-form-column>
   </TabPage>
 </template>

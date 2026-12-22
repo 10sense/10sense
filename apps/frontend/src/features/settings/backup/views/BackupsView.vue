@@ -35,7 +35,6 @@ onMounted(() => {
 
       <RestoreCard />
 
-    <v-form-column>
       <SettingsForm
         :form="retention"
         id-prefix="backup"
