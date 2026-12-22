@@ -8,7 +8,7 @@
     "build": "vite build",
     "build:plugin": "VITE_10SENSE_MODE=plugin vite build --base /10sense/ --outDir ../../os-10sense/src/www/10sense --emptyOutDir",
     "preview": "vite preview",
-    "type-check": "vue-tsc --build",
+    "type-check": "NODE_OPTIONS=--max-old-space-size=4096 vue-tsc --build",
     "test": "vitest --run",
     "test:watch": "vitest",
     "test:changed": "vitest --run --changed",
