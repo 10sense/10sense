@@ -4421,7 +4421,6 @@
         }
       },
       "capture": {
-        "advanced": "Advanced",
         "card": "Capture",
         "errors": {
           "load": "Could not load the NetFlow settings.",

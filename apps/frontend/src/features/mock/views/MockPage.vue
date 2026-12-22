@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTimeoutFn } from '@vueuse/core'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
-import CheckField from '@/features/app/components/form/CheckField.vue'
+import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import PanelTabs from '@/features/app/components/panel/PanelTabs.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -171,12 +171,10 @@ const emptyText = computed(() =>
     />
 
     <v-form-column v-if="cards.length">
-      <CheckField
+      <AdvancedSwitch
         v-if="hasAdvanced(cards)"
         id="mock-page-advanced"
         v-model="advanced"
-        label="Advanced"
-        switch
       />
       <MockCardForm
         v-for="card in cards"

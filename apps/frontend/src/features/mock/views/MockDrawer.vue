@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import CheckField from '@/features/app/components/form/CheckField.vue'
+import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import MockCardForm from '../components/MockCardForm.vue'
 import { hasAdvanced, hasContent, mockRowId, type MockView } from '../types'
 
@@ -62,12 +62,10 @@ const readOnly = computed(() => {
     >
       There is no such record.
     </p>
-    <CheckField
+    <AdvancedSwitch
       v-if="hasAdvanced(cards)"
       id="mock-drawer-advanced"
       v-model="advanced"
-      label="Advanced"
-      switch
     />
     <template v-if="tabs.length > 1">
       <v-tabs

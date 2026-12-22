@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import CheckField from '@/features/app/components/form/CheckField.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { shownFields } from '@/features/app/components/form/shownFields'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -45,14 +45,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
     :retry="form.load"
   >
     <v-form-column class="default-form-width">
-      <div class="d-flex justify-end">
-        <CheckField
-          id="monit-settings-advanced"
-          v-model="advanced"
-          :label="$t('services.common.advanced')"
-          switch
-        />
-      </div>
       <SettingsForm
         skeleton
         :form="form"
@@ -61,6 +53,11 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
         :field-label="fieldLabel"
       >
         <template #default="{ form: values, options, errors, required, valid }">
+          <AdvancedSwitch
+            id="monit-settings-advanced"
+            v-model="advanced"
+            pinned
+          />
           <template
             v-for="group in settingsGroups"
             :key="group.id"
