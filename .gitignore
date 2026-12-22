@@ -45,3 +45,8 @@ apps/multiadmin/data/
 CLAUDE.md
 unifi-lab/
 upstream/
+
+# Core dumps (the negation keeps directories named core tracked)
+core
+core.[0-9]*
+!core/
