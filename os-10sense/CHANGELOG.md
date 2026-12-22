@@ -1,5 +1,11 @@
 # os-10sense
 
+## 0.19.1
+
+### Patch Changes
+
+- 98bdd67: The Advanced switch on the Settings tabs of Intrusion Detection, Monit, Dnsmasq, Kea DHCPv4, Kea DHCPv6 and Kea DDNS, and on Netflow's Capture tab, now sits at the end of the first card's heading, as on the other settings tabs, instead of in a row of its own above the form.
+
 ## 0.19.0
 
 ### Minor Changes
