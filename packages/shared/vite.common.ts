@@ -78,7 +78,7 @@ export function opnsenseProxy(
   return Object.fromEntries(paths.map((path) => [path, options]))
 }
 
-/** Where `pnpm dev:multi` runs the multi-admin backend (apps/multiadmin). */
+/** Where `pnpm dev:backend` runs the multi-admin backend (apps/multiadmin). */
 const MULTIADMIN_URL = 'http://127.0.0.1:3001'
 
 /**

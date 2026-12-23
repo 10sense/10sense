@@ -8,9 +8,9 @@
   },
   "packageManager": "pnpm@10.30.1",
   "scripts": {
-    "dev": "trap 'exit 0' INT; turbo run generate && pnpm -C apps/frontend exec vite",
-    "dev:plugin": "trap 'exit 0' INT; turbo run generate && VITE_10SENSE_MODE=plugin pnpm -C apps/frontend exec vite",
-    "dev:multi": "trap 'exit 0' INT; turbo run generate && pnpm -C apps/multiadmin run migrate && concurrently -k -n api,web \"pnpm -C apps/multiadmin run dev\" \"VITE_10SENSE_MODE=multi pnpm -C apps/frontend exec vite\"",
+    "dev:multi": "trap 'exit 0' INT; turbo run generate && pnpm -C apps/frontend exec vite",
+    "dev": "trap 'exit 0' INT; turbo run generate && VITE_10SENSE_MODE=plugin pnpm -C apps/frontend exec vite",
+    "dev:backend": "trap 'exit 0' INT; turbo run generate && pnpm -C apps/multiadmin run migrate && concurrently -k -n api,web \"pnpm -C apps/multiadmin run dev\" \"VITE_10SENSE_MODE=multi pnpm -C apps/frontend exec vite\"",
     "build": "turbo run build",
     "build:multi": "VITE_10SENSE_MODE=multi turbo run build",
     "build:plugin": "turbo run build:plugin",
