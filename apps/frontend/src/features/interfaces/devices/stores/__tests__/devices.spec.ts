@@ -95,7 +95,6 @@ describe('Virtual device stores', () => {
     api.postJson.mockResolvedValue({ result: 'deleted' })
     api.postSearch.mockResolvedValue({ rows: [] })
     const store = useLoopbackStore()
-    store.removal.attach()
     await store.removal.run('l', 'lo3')
     expect(api.postJson).toHaveBeenCalledWith(
       '/interfaces/loopback_settings/del_item/{uuid}',

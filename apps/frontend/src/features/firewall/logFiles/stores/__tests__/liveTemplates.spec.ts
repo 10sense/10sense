@@ -59,11 +59,9 @@ describe('useLiveTemplatesStore', () => {
       validations: { 'template.name': 'Should be a string between 1 and 255 characters.' },
     })
     const store = useLiveTemplatesStore()
-    const detach = store.add.attach()
     expect(await store.add.run('x', { filters: 'action=pass', or: '0' })).toBe(false)
     expect(store.add.error).toHaveLength(2)
     expect(postSearch).not.toHaveBeenCalled()
-    detach()
   })
 
   it('updates a template under its name, and removes one', async () => {

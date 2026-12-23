@@ -289,14 +289,13 @@ describe('newSeed', () => {
     const use = vi.fn()
     expect(await store.newSeed.run(use)).toBe(true)
     expect(getJson).toHaveBeenCalledWith('/auth/user/new_otp_seed')
-    expect(use).toHaveBeenCalledExactlyOnceWith(seedFixture.seed)
+    expect(use).toHaveBeenCalledExactlyOnceWith(seedFixture.seed, seedFixture.otp_uri_template)
     expect(JSON.stringify(store.$state)).not.toContain(seedFixture.seed)
   })
 
   it('says why there is none', async () => {
     vi.mocked(getJson).mockRejectedValue(httpError(403))
     const store = useUsersStore()
-    store.newSeed.attach()
     const use = vi.fn()
     expect(await store.newSeed.run(use)).toBe(false)
     expect(use).not.toHaveBeenCalled()
@@ -325,7 +324,6 @@ describe('removal', () => {
     const errorMessage = 'Not allowed to remove logged in user api'
     vi.mocked(postJson).mockRejectedValue(httpError(500, { errorMessage }))
     const store = useUsersStore()
-    store.removal.attach()
     expect(await store.removal.run(uuid, 'api')).toBe(false)
     expect(store.removal.error).toEqual(rendersAs(errorMessage))
     expect(postSearch).not.toHaveBeenCalled()
@@ -334,7 +332,6 @@ describe('removal', () => {
   it('is not done when the firewall has no such user', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const store = useUsersStore()
-    store.removal.attach()
     expect(await store.removal.run(uuid, 'alice')).toBe(false)
     expect(store.removal.error).toEqual(rendersAs('Could not remove user "alice".'))
   })

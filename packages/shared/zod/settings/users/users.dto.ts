@@ -26,4 +26,8 @@ export const UserSearchSchema = z.object({
 })
 
 /** GET /auth/user/new_otp_seed. */
-export const NewOtpSeedSchema = z.object({ seed: z.string() })
+export const NewOtpSeedSchema = z.object({
+  seed: z.string(),
+  /** The seed's `otpauth://` address, with `|USER|` for the username. */
+  otp_uri_template: z.string(),
+})

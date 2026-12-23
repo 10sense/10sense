@@ -40,7 +40,6 @@ describe('Services status store', () => {
     api.postJson.mockResolvedValue({ result: 'ok' })
     api.postSearch.mockResolvedValue({ rows: [row('kea-dhcp/v4', 1)] })
     const { command } = useServicesStatusStore()
-    command.attach()
     expect(await command.run('kea-dhcp/v4', 'start', 'KEA DHCPv4 server')).toBe(true)
     expect(api.postJson).toHaveBeenCalledWith(
       '/core/service/start/{name}/{id}',
@@ -69,7 +68,6 @@ describe('Services status store', () => {
     api.postJson.mockResolvedValue({ result: 'ok' })
     api.postSearch.mockResolvedValue({ rows: [row('cron', 1)] })
     const { command } = useServicesStatusStore()
-    command.attach()
     expect(await command.run('cron', 'stop', 'Cron')).toBe(false)
     expect(api.postJson).toHaveBeenCalledWith('/core/service/stop/{name}', {}, { name: 'cron' })
     expect(command.error?.map((m) => ('key' in m ? m.key : ''))).toEqual([

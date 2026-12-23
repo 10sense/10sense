@@ -1,6 +1,7 @@
 import { onScopeDispose, watch } from 'vue'
 import { bus } from '@/lib/bus'
 import { useFirmwareJobStore } from '@/features/settings/updates/stores/job'
+import { useSessionStore } from '@/store/sessionStore'
 import { useHealthStore } from '../stores/healthStore'
 import {
   UPDATE_AVAILABILITY_INTERVAL,
@@ -11,7 +12,7 @@ import { useBackgroundPoll } from './useBackgroundPoll'
 /**
  * Polls the firewall's update status (see useUpdateAvailabilityStore) while the calling
  * component lives: at once, then every 15 minutes. Paused while the tab is
- * hidden and while the health module finds the firewall away: unreachable,
+ * hidden, for a user who may not read it, and while the health module finds the firewall away: unreachable,
  * booting, or about to reboot. Reads again when that ends, when the firewall is
  * back after a reboot (`instance:up`), and when a firmware job ends, as an
  * update or a check changes what there is to install, unless the Updates
@@ -22,10 +23,14 @@ export function useUpdateAvailability(): void {
   const store = useUpdateAvailabilityStore()
   const health = useHealthStore()
   const job = useFirmwareJobStore()
+  const session = useSessionStore()
 
   const { restart } = useBackgroundPoll(() => store.poll(), UPDATE_AVAILABILITY_INTERVAL, {
     enabled: () =>
-      health.isReachable !== false && health.isSystemBooted !== false && !health.rebootPending,
+      session.can('/api/core/firmware/status') &&
+      health.isReachable !== false &&
+      health.isSystemBooted !== false &&
+      !health.rebootPending,
   })
 
   bus.on('instance:up', restart)

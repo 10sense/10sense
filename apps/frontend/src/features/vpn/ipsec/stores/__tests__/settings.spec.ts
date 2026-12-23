@@ -110,8 +110,6 @@ describe('IPsec settings store', () => {
   it('reports why the firewall gave no swanctl.conf', async () => {
     api.getJson.mockResolvedValue({ status: 'failed', message: 'no such file' })
     const { swanctl } = useIpsecSettingsStore()
-    // As ActionError does: the error is kept while it is on screen.
-    swanctl.attach()
     expect(await swanctl.run()).toBe(false)
     expect(download.saveText).not.toHaveBeenCalled()
     expect(swanctl.error).toEqual([

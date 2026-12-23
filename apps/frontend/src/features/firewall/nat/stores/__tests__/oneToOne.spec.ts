@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { bus } from '@/lib/bus'
 import { rendered } from '@/tests/messages'
 
 const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -146,8 +145,6 @@ describe('one-to-one store', () => {
   it('imports CSV and names the rows the firewall refused', async () => {
     api.postSearch.mockResolvedValue({ rows: [] })
     api.getJson.mockResolvedValue({ rows: [] })
-    const notify = vi.fn()
-    bus.on('notify', notify)
     const { apply, importCsv } = useOneToOneStore()
     api.postJson.mockResolvedValueOnce({
       inserted: 1,
@@ -159,10 +156,9 @@ describe('one-to-one store', () => {
       payload: 'a,b',
     })
     expect(apply.pending).toBe(true)
-    expect(rendered(notify.mock.calls[0]![0].message)).toContain(
+    expect(rendered(importCsv.error)).toContain(
       'Row 2: External subnet should match internal subnet.'
     )
-    bus.off('notify', notify)
   })
 
   it('offers the aliases and networks for a network field', async () => {

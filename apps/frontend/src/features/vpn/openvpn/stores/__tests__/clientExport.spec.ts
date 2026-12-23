@@ -236,8 +236,6 @@ describe('OpenVPN client export store', () => {
     const store = await loaded()
     api.postJson.mockResolvedValue({ result: 'ok', changed: false })
     const form = { ...exportForm(store.servers[0]!, store.templates), hostname: ['h.example'] }
-    // As on the page, where `ActionError` shows the error.
-    store.download.attach()
     expect(await store.download.run(form, { certref: '', description: '', users: [] })).toBe(false)
     expect(store.download.error).toContainEqual({ key: 'vpn.openvpn_export.errors.no_file' })
   })
@@ -253,7 +251,6 @@ describe('OpenVPN client export store', () => {
     }
     api.postJson.mockRejectedValue(new AxiosError('500', '500', undefined, undefined, response))
     const form = { ...exportForm(store.servers[0]!, store.templates), hostname: ['h.example'] }
-    store.download.attach()
     await store.download.run(form, { certref: 'srv', description: 'server', users: [] })
     expect(store.download.error).toEqual([{ text: 'Certificate does not belong to server CA' }])
   })

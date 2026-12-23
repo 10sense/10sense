@@ -13,6 +13,8 @@ import CopiedBadge from './CopiedBadge.vue'
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
   content: string
+  /** The content is a PNG image, as base64. */
+  image?: boolean
   /** Names an icon button; defaults to "Copy to clipboard". */
   label?: string
 }>()
@@ -30,7 +32,7 @@ const { result, copies, copy } = useCopy()
       variant="text"
       :aria-label="$slots.default ? undefined : (label ?? $t('app.clipboard.copy'))"
       v-bind="$attrs"
-      @click="copy(props.content)"
+      @click="copy(props.content, props.image)"
     >
       <slot />
     </v-btn>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { severityColor } from '@/features/app/components/table/status'
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
@@ -31,11 +31,6 @@ const session = computed(() => store.list.rows.find(({ id }) => id === props.id)
 const offers = (action: SessionAction) => session.value?.actions.includes(action) ?? false
 const running = (action: SessionAction) => store.act.running === `${props.id}:${action}`
 
-// A failed action belongs to the entry it was run on.
-watch(
-  () => props.id,
-  () => store.act.clear()
-)
 async function run(session: OpenvpnSession, action: SessionAction) {
   // A client that is disconnected is gone from the list.
   if ((await store.act.run(session, action)) && action === 'kill') {

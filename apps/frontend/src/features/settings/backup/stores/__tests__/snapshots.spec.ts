@@ -304,7 +304,6 @@ describe.each([
   ])('says that the firewall refused', async (answer, message) => {
     vi.mocked(postJson).mockResolvedValue(answer)
     const store = useSnapshotsStore()
-    store[action].attach()
     expect(await store[action].run(uuid, 'default')).toBe(false)
     expect(store[action].error).toEqual(rendersAs(message))
     expect(postSearch).not.toHaveBeenCalled()
@@ -316,7 +315,6 @@ describe.each([
       httpError(500, { errorMessage: 'Cannot delete active snapshot' })
     )
     const store = useSnapshotsStore()
-    store[action].attach()
     expect(await store[action].run(uuid, 'default')).toBe(false)
     expect(store[action].error).toEqual(rendersAs('Cannot delete active snapshot'))
   })

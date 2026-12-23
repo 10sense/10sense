@@ -8,13 +8,13 @@ import { SaveResultSchema, phpRecord } from '../../common.dto'
 export const AuthServerRowsSchema = z.object({
   rows: z.array(
     z.object({
-      /** The refid. Empty for the local database, which has none. */
+      /** The refid; `local` for the local database (empty in an older plugin). */
       id: z.string(),
       name: z.string(),
       type: z.string(),
       description: z.string(),
       host: z.string(),
-      /** The local database is not edited here. */
+      /** False for the local database in an older plugin only. */
       editable: z.boolean(),
     })
   ),
@@ -46,7 +46,8 @@ export type AuthServerOptions = z.infer<typeof AuthServerOptionsSchema>
 
 /**
  * A server's form. A check box is "0"/"1" and the groups are lists. A secret is
- * never read: `<name>_set` says whether there is one.
+ * never read: `<name>_set` says whether there is one. That of the local database is
+ * the password policy of the local accounts.
  */
 export const AuthServerSchema = z.object({
   server: z.record(z.string(), z.union([z.string(), z.array(z.string())])),

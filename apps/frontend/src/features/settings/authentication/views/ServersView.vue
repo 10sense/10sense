@@ -6,8 +6,8 @@ import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useAuthServersStore } from '../stores/servers'
 
-// Authentication / Servers (legacy system_authservers.php). The local database is listed, but not
-// edited here: its password policy is the Policy tab.
+// Authentication / Servers (legacy system_authservers.php). The drawer of the local database has the
+// password policy of the local accounts.
 const { list } = useAuthServersStore()
 onMounted(() => void list.load())
 </script>

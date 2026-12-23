@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { pluginMode } from '@/lib/mode'
 import { useId } from 'vue'
 import type { ResourceError } from '../composables/useResource'
 
 defineProps<{ title: string; error: ResourceError | null; loaded: boolean }>()
 
 const titleId = useId()
+
+// In plugin mode there is no API key: the privilege is the signed-in user's.
+const denied = pluginMode ? 'dashboard.errors.denied_user' : 'dashboard.errors.denied'
 </script>
 
 <template>
@@ -23,7 +27,7 @@ const titleId = useId()
       color="error"
       class="mb-3"
     >
-      {{ error === 'denied' ? $t('dashboard.errors.denied') : $t('dashboard.errors.load') }}
+      {{ error === 'denied' ? $t(denied) : $t('dashboard.errors.load') }}
     </v-alert>
     <slot v-if="loaded" />
     <p

@@ -247,6 +247,7 @@ check('web GUI restarts last', end($run) === 'webgui restart 3', $run);
 require __DIR__ . '/test-ntpd.php';
 require __DIR__ . '/test-ppps.php';
 require __DIR__ . '/test-session.php';
+require __DIR__ . '/test-account.php';
 require __DIR__ . '/test-crash-report.php';
 require __DIR__ . '/test-download.php';
 require __DIR__ . '/test-restore.php';

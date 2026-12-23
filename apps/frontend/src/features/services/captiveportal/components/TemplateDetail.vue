@@ -7,6 +7,7 @@ import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import RequiredMark from '@/features/app/components/form/RequiredMark.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
+import { useActionError } from '@/features/app/composables/useActionError'
 import { formatList } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
@@ -44,6 +45,11 @@ const usedBy = computed(() => (props.id ? (store.usedBy.get(props.id) ?? []) : [
 /** A new template needs its file; a saved one keeps its own unless another is chosen. */
 const ready = computed(() => name.value.trim() !== '' && (!!props.id || file.value !== null))
 
+// Its form, which shows the error, is not there while the list loads or once it is gone.
+const { error: saveError } = useActionError(
+  store.save,
+  () => !props.id || (!!template.value && !store.list.loading)
+)
 /** `EditorDrawer`'s view: a saved template comes from the list. */
 const editor = computed(() => ({
   detail: !props.id || template.value ? {} : null,
@@ -52,7 +58,7 @@ const editor = computed(() => ({
   loadError: null,
   validations: {},
   saving: store.save.busy,
-  saveError: store.save.error,
+  saveError: saveError.value,
 }))
 
 async function submit() {

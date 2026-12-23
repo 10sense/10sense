@@ -1,7 +1,8 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
 import { SessionSchema } from '@shared/zod/tensense/session.dto'
+import { urlMask } from '@/lib/acl'
 import { getJson } from '@/lib/api'
 
 export type SessionStatus = 'unknown' | 'signedIn' | 'signedOut'
@@ -16,23 +17,37 @@ export const useSessionStore = defineStore('session', () => {
   const csrf = ref<string | null>(null)
   /** While it is, the firewall refuses everything but its password page. */
   const passwordChangeRequired = ref(false)
+  /** The URL patterns the user may use; null when the firewall has not said. */
+  const access = ref<string[] | null>(null)
+  const masks = computed(() => access.value?.map(urlMask))
 
-  let pending: Promise<SessionStatus> | null = null
+  /**
+   * Whether the user has the privilege for a URL of the firewall, e.g.
+   * `/api/firewall/alias/search_item`. For what to show only: true when not known.
+   */
+  const can = (url: string) => masks.value?.some((mask) => mask.test(url)) ?? true
+
+  /** The request under way, one that waits through an outage and one that does not. */
+  const pending = new Map<boolean, Promise<SessionStatus>>()
 
   function clear(next: SessionStatus) {
     status.value = next
     username.value = null
     csrf.value = null
     passwordChangeRequired.value = false
+    access.value = null
   }
 
-  async function fetchSession(): Promise<SessionStatus> {
+  async function fetchSession(retry: boolean): Promise<SessionStatus> {
     try {
-      const session = SessionSchema.parse(await getJson('/tensense/session/get'))
+      const session = SessionSchema.parse(
+        await getJson('/tensense/session/get', undefined, undefined, { retry })
+      )
       status.value = 'signedIn'
       username.value = session.username
       csrf.value = session.csrf
       passwordChangeRequired.value = session.password_change_required === '1'
+      access.value = session.access ?? null
     } catch (error) {
       if (!isAxiosError(error) || error.response?.status !== 401) throw error
       clear('signedOut')
@@ -40,23 +55,27 @@ export const useSessionStore = defineStore('session', () => {
     return status.value
   }
 
-  /** Asks the firewall again. Callers at the same time share one request. */
-  function refresh(): Promise<SessionStatus> {
-    pending ??= fetchSession().finally(() => {
-      pending = null
-    })
-    return pending
+  /**
+   * Asks the firewall again. Callers at the same time share one request. `wait`
+   * waits through an outage (lib/apiRetry), for a request that does so itself;
+   * the guard and the login page must hear that nothing answers.
+   */
+  function refresh({ wait = false } = {}): Promise<SessionStatus> {
+    let request = pending.get(wait)
+    if (!request) {
+      request = fetchSession(wait).finally(() => pending.delete(wait))
+      pending.set(wait, request)
+    }
+    return request
   }
 
   /** The status, asking the firewall only when it is not known yet. */
-  async function ensure(): Promise<SessionStatus> {
-    return status.value === 'unknown' ? refresh() : status.value
+  async function ensure(options?: { wait?: boolean }): Promise<SessionStatus> {
+    return status.value === 'unknown' ? refresh(options) : status.value
   }
 
-  /** After a login: the next `ensure()` asks the firewall. */
-  const forget = () => clear('unknown')
   /** After a logout, or when the firewall shows the session is gone. */
   const signedOut = () => clear('signedOut')
 
-  return { status, username, csrf, passwordChangeRequired, refresh, ensure, forget, signedOut }
+  return { status, username, csrf, passwordChangeRequired, can, refresh, ensure, signedOut }
 })

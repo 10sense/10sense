@@ -112,11 +112,9 @@ describe('backups: download', () => {
 
   it('reports a refused download as that, not as a connection problem', async () => {
     const store = useBackupHistoryStore()
-    const detach = store.download.attach()
     vi.mocked(downloadFile).mockRejectedValue(new Error('x'))
     expect(await store.download.run(newest.id)).toBe(false)
     expect(rendered(store.download.error)).toContain('Could not download the backup.')
-    detach()
   })
 })
 
@@ -154,7 +152,6 @@ describe('backups: revert and remove', () => {
   ])('fails on "%s"', async (status, text) => {
     vi.mocked(postJson).mockResolvedValue({ status })
     const store = useBackupHistoryStore()
-    store.removal.attach()
     expect(await store.removal.run(newest.id, time)).toBe(false)
     expect(rendered(store.removal.error)).toBe(text)
     expect(toasts).toEqual([])
@@ -163,7 +160,6 @@ describe('backups: revert and remove', () => {
   it('does not take "deleted" for a revert', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'deleted' })
     const store = useBackupHistoryStore()
-    store.reversion.attach()
     expect(await store.reversion.run(newest.id, time)).toBe(false)
   })
 })

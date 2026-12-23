@@ -570,7 +570,6 @@ describe('removal', () => {
     ],
     ['failed', 'Could not remove the revocation list of "froggleca".'],
   ])('says so when the firewall answers "%s"', async (status, message) => {
-    store.removal.attach()
     vi.mocked(postJson).mockResolvedValue({ status })
     expect(await store.removal.run(LAB, 'froggleca')).toBe(false)
     expect(rendered(store.removal.error)).toBe(message)
@@ -591,7 +590,6 @@ describe('downloads', () => {
   it.each(['crl', 'ocsp'] as const)(
     "shows the firewall's message when the %s is refused",
     async (kind) => {
-      store.download.attach()
       vi.mocked(getJson).mockRejectedValue(refused('No such thing.'))
       expect(await store.download.run(LAB, kind, 'froggleca')).toBe(false)
       expect(rendered(store.download.error)).toBe('No such thing.')
@@ -608,7 +606,6 @@ describe('downloads', () => {
       'Could not download the OCSP index of "froggleca". The firewall returned nothing to download.',
     ],
   ] as const)('says that the %s is empty, when there is nothing to save', async (kind, message) => {
-    store.download.attach()
     answers['/trust/crl/get/{caref}'] = blankFixture
     answers['/trust/crl/get_ocsp_info_data/{caref}'] = emptyOcspFixture
     vi.mocked(saveText).mockImplementation(

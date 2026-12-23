@@ -13,9 +13,11 @@ import PluginMissingOverlay from '../components/shell/PluginMissingOverlay.vue'
 import NavRail from '../components/shell/NavRail.vue'
 import SectionDrawer from '../components/shell/SectionDrawer.vue'
 import SystemStatusBanner from '../components/shell/SystemStatusBanner.vue'
+import { useAccess } from '../composables/useAccess'
 import { useHealthcheck } from '../composables/useHealthcheck'
 import { useUpdateAvailability } from '../composables/useUpdateAvailability'
 import { sectionForPath, sectionKey } from '../sections'
+import NoAccess from './NoAccess.vue'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
 import { useShellStore } from '../stores/shellStore'
@@ -41,8 +43,16 @@ const showRail = computed(
   () => route.path !== instancesPath && !route.path.startsWith(`${instancesPath}/`)
 )
 
-const hasSection = computed(() => route.matched.some((record) => !!record.components?.section))
+// The page on screen, or that the user has no access to it.
+const { allows, opens } = useAccess()
+const allowed = computed(() => allows(route))
+
 const section = computed(() => sectionForPath(route.path))
+const hasSection = computed(
+  () =>
+    route.matched.some((record) => !!record.components?.section) &&
+    (!section.value || opens(`/${section.value.id}`))
+)
 const sectionLabel = computed(() =>
   section.value ? t(sectionKey(section.value.id, 'navigation')) : ''
 )
@@ -137,10 +147,14 @@ const sectionToggleLabel = computed(() => {
           {{ $t('errors.unauthorized') }}
         </v-alert>
         <SystemStatusBanner />
-        <RouterView />
+        <RouterView v-if="allowed" />
+        <NoAccess v-else />
       </v-container>
     </v-main>
-    <RouterView name="detail" />
+    <RouterView
+      v-if="allowed"
+      name="detail"
+    />
     <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
     <ConnectionLostOverlay v-if="!downtimeExpected" />
     <PluginMissingOverlay />

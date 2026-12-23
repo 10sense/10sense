@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { msg, text, type Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
@@ -20,11 +20,6 @@ afterEach(() => emit.mockRestore())
 const FAILED = 'It did not work.'
 const makeAction = (options: Partial<Options> = {}) =>
   actionSlice<Args>({ failed: text(FAILED), run, ...options })
-/** An action whose error is on screen. */
-function makeShown(options: Partial<Options> = {}) {
-  const action = makeAction(options)
-  return { action, detach: action.attach() }
-}
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -33,7 +28,8 @@ function deferred<T>() {
   return { promise, resolve, reject }
 }
 
-const notifications = () => emit.mock.calls.map((call: unknown[]) => call[1])
+const notifications = () =>
+  emit.mock.calls.filter(([type]) => type === 'notify').map((call: unknown[]) => call[1])
 
 describe('actionSlice', () => {
   it('runs the action and says what runs meanwhile', async () => {
@@ -81,12 +77,12 @@ describe('actionSlice', () => {
       expect(apply.changes).toEqual([])
     })
 
-    it('leaves the source alone, and notifies, when it fails', async () => {
+    it('leaves the source alone when it fails', async () => {
       run.mockRejectedValueOnce(new Error('boom'))
       const { apply, action } = make({ done: text('Removed x.') })
       expect(await action.run('stop', 'x')).toBe(false)
       expect(apply.pending).toBe(false)
-      expect(notifications()).toMatchObject([{ severity: 'danger' }])
+      expect(action.error).not.toBeNull()
     })
   })
 
@@ -112,11 +108,11 @@ describe('actionSlice', () => {
     ['without a reason', [], FAILED],
   ])('reports a refusal %s', async (_, reasons, message) => {
     run.mockResolvedValueOnce(reasons)
-    const { action } = makeShown({ done: text('Done.') })
+    const action = makeAction({ done: text('Done.') })
     expect(await action.run('start', 'a')).toBe(false)
     expect(rendered(action.error)).toBe(message)
     expect(action.busy).toBe(false)
-    expect(emit).not.toHaveBeenCalled()
+    expect(notifications()).toEqual([])
   })
 
   it.each([
@@ -128,7 +124,7 @@ describe('actionSlice', () => {
     ],
   ])('reports %s', async (_, error, cause) => {
     run.mockRejectedValueOnce(error)
-    const { action } = makeShown({ failed: (verb, name) => text(`Could not ${verb} ${name}.`) })
+    const action = makeAction({ failed: (verb, name) => text(`Could not ${verb} ${name}.`) })
     expect(await action.run('stop', 'dns')).toBe(false)
     expect(rendered(action.error)).toBe(`Could not stop dns. ${cause}`)
     expect(action.busy).toBe(false)
@@ -136,7 +132,7 @@ describe('actionSlice', () => {
 
   it('reports a failure in its own words', async () => {
     run.mockRejectedValueOnce(new Error('timeout'))
-    const { action } = makeShown({
+    const action = makeAction({
       failure: (error, what) => [what, text(String((error as Error).message))],
     })
     await action.run('stop', 'dns')
@@ -145,7 +141,7 @@ describe('actionSlice', () => {
 
   it('drops the error when it runs again, and when told', async () => {
     run.mockRejectedValue(new Error('down'))
-    const { action } = makeShown()
+    const action = makeAction()
     await action.run('start', 'a')
     const again = action.run('start', 'a')
     expect(action.error).toBeNull()
@@ -155,57 +151,33 @@ describe('actionSlice', () => {
     expect(action.error).toBeNull()
   })
 
-  const lost = { severity: 'danger', message: [text(FAILED), msg('errors.cause.unreachable')] }
-
-  it('notifies a failure that is shown nowhere', async () => {
-    run.mockRejectedValue(new Error('down'))
+  it('announces a failure once it has the error, and is ready for the next call', async () => {
+    run.mockRejectedValueOnce(new Error('down'))
     const action = makeAction()
-    expect(await action.run('start', 'a')).toBe(false)
-    expect(action.error).toBeNull()
-    expect(notifications()).toEqual([lost])
-  })
-
-  it('shows a failure as long as one of two shows it', async () => {
-    run.mockRejectedValue(new Error('down'))
-    const { action, detach } = makeShown()
-    const detachOther = action.attach()
-    detach()
+    const seen = vi.fn()
+    const onFailed = (failure: { action: object; message: Message[] }) =>
+      seen({ ...failure, error: action.error, busy: action.busy })
+    bus.on('action:failed', onFailed)
+    onTestFinished(() => bus.off('action:failed', onFailed))
     await action.run('start', 'a')
-    expect(action.error).not.toBeNull()
-    detachOther()
-    expect(action.error).toBeNull()
-    expect(emit).not.toHaveBeenCalled()
+    const message = [text(FAILED), msg('errors.cause.unreachable')]
+    expect(seen).toHaveBeenCalledExactlyOnceWith({ action, message, error: message, busy: false })
+    expect(notifications()).toEqual([])
   })
 
-  it.each<[string, (shown: ReturnType<typeof makeShown>) => void]>([
-    ['another record is shown', ({ action }) => action.clear()],
-    ['what showed it is gone', ({ detach }) => detach()],
-    [
-      'it is shown anew, by a later visit',
-      ({ action, detach }) => {
-        detach()
-        action.attach()
-      },
-    ],
-  ])('notifies the failure of a call that still runs when %s', async (_, leave) => {
+  it('counts the calls that it starts', async () => {
     const answer = deferred<void>()
     run.mockReturnValueOnce(answer.promise)
-    const shown = makeShown()
-    const { action } = shown
-    const done = action.run('start', 'a')
-    leave(shown)
-    expect(action.busy).toBe(true)
-    answer.reject(new Error('down'))
-    await done
-    expect(action.error).toBeNull()
-    expect(notifications()).toEqual([lost])
-
-    // The next one is somebody's again.
-    action.attach()
-    run.mockRejectedValueOnce(new Error('down'))
-    await action.run('start', 'a')
-    expect(action.error).not.toBeNull()
-    expect(emit).toHaveBeenCalledTimes(1)
+    const action = makeAction()
+    expect(action.calls).toBe(0)
+    const first = action.run('start', 'a')
+    expect(action.calls).toBe(1)
+    await action.run('start', 'b')
+    expect(action.calls).toBe(1)
+    answer.resolve()
+    await first
+    await action.run('start', 'b')
+    expect(action.calls).toBe(2)
   })
 
   it.each<[string, Partial<Options>]>([
@@ -227,7 +199,7 @@ describe('actionSlice', () => {
       },
     ],
   ])('is not busy for good when `%s` throws', async (_, options) => {
-    const { action } = makeShown({ key: () => 'a', ...options })
+    const action = makeAction({ key: () => 'a', ...options })
     await expect(action.run('start', 'a')).rejects.toThrow('bug')
     expect(action).toMatchObject({ busy: false, running: null })
   })

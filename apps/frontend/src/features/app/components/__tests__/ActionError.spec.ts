@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
-import { bus } from '@/lib/bus'
 import { actionSlice } from '@/store/slices'
+import { recordToasts } from '@/tests/toasts'
 import ActionError from '../ActionError.vue'
 
 enableAutoUnmount(afterEach)
@@ -39,31 +39,33 @@ describe('ActionError', () => {
   })
 
   it('leaves a failure to a notification once it is gone', async () => {
+    const { errors } = recordToasts()
     const { action, wrapper } = mountError()
     wrapper.unmount()
-    const emit = vi.spyOn(bus, 'emit')
-    onTestFinished(() => emit.mockRestore())
     await action.run()
-    expect(action.error).toBeNull()
-    expect(emit).toHaveBeenCalledTimes(1)
+    expect(errors()).toEqual(['Not removed. In use.'])
   })
 
-  it.each([
-    ['the drawer shows another record', () => router.push('/list/edit/b')],
-    ['it is gone', async (unmount: () => void) => unmount()],
-  ])('drops the error when %s', async (_, leave) => {
+  it('drops the error when the drawer shows another record', async () => {
     const { action, wrapper } = mountError()
     await action.run()
-    await leave(() => wrapper.unmount())
+    await router.push('/list/edit/b')
     await flushPromises()
-    expect(action.error).toBeNull()
+    expect(wrapper.text()).toBe('')
+  })
+
+  it('does not show an earlier error on a later visit', async () => {
+    const { action, wrapper } = mountError()
+    await action.run()
+    wrapper.unmount()
+    expect(mountError(action).wrapper.text()).toBe('')
   })
 
   it('keeps the error during a jump within the page', async () => {
-    const { action } = mountError()
+    const { action, wrapper } = mountError()
     await action.run()
     await router.push('/list/edit/a#main-content')
     await flushPromises()
-    expect(action.error).not.toBeNull()
+    expect(wrapper.text()).toBe('Not removed. In use.')
   })
 })

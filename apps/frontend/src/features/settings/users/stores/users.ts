@@ -78,12 +78,15 @@ export const useUsersStore = defineStore('settings/users', () => {
     onSaved: () => list.load(),
   })
 
-  /** Generates an OTP seed and hands it to `use`; the user has it once it is saved. */
-  const newSeed = actionSlice<[use: (seed: string) => void]>({
+  /**
+   * Generates an OTP seed and hands it to `use`, with its `otpauth://` address
+   * (`|USER|` for the username); the user has it once it is saved.
+   */
+  const newSeed = actionSlice<[use: (seed: string, uriTemplate: string) => void]>({
     failed: msg('settings.users.users.errors.new_seed'),
     async run(use) {
-      const { seed } = NewOtpSeedSchema.parse(await getJson('/auth/user/new_otp_seed'))
-      use(seed)
+      const answer = NewOtpSeedSchema.parse(await getJson('/auth/user/new_otp_seed'))
+      use(answer.seed, answer.otp_uri_template)
     },
   })
 

@@ -29,10 +29,7 @@ const { t } = useTranslation()
 
 watch(
   () => props.id,
-  (id) => {
-    rules.save.clear()
-    void alerts.detail.load(id)
-  },
+  (id) => void alerts.detail.load(id),
   { immediate: true }
 )
 

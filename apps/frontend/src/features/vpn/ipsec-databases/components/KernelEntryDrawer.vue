@@ -1,5 +1,4 @@
 <script setup lang="ts" generic="Entry extends { id: string; tunnel: Tunnel }">
-import { watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -36,12 +35,6 @@ defineSlots<{
 }>()
 
 const router = useRouter()
-
-// A failed drop belongs to the entry it was run on.
-watch(
-  () => props.entry?.id,
-  () => props.drop.clear()
-)
 
 async function run(entry: Entry) {
   if (await props.drop.run(entry)) void router.push(props.closeTo)

@@ -58,7 +58,6 @@ describe('Neighbor store', () => {
     api.postJson.mockResolvedValue({ result: 'deleted' })
     api.postSearch.mockResolvedValue({ rows: [] })
     const { removal, apply } = useNeighborStore()
-    removal.attach()
     await removal.run('a', 'Mail host')
     expect(api.postJson).toHaveBeenCalledWith(
       '/interfaces/neighbor_settings/del_item/{uuid}',

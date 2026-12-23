@@ -7,6 +7,7 @@ import { useExpectedDowntime } from '@/features/app/composables/useExpectedDownt
 import { bus } from '@/lib/bus'
 import BootStatusIndicator from '../components/BootStatusIndicator.vue'
 import { useSystemPowerStore, type PowerAction } from '../stores/systemPower'
+import { useSessionStore } from '@/store/sessionStore'
 import { mdiPower, mdiRefresh } from '@mdi/js'
 
 /**
@@ -21,6 +22,11 @@ const ACTIONS: { action: PowerAction; icon: string }[] = [
   { action: 'halt', icon: mdiPower },
   { action: 'reboot', icon: mdiRefresh },
 ]
+// Each has a privilege of its own.
+const session = useSessionStore()
+const actions = computed(() =>
+  ACTIONS.filter(({ action }) => session.can(`/api/core/system/${action}`))
+)
 
 const texts = computed<
   Record<PowerAction, { title: string; confirm: string; button: string; progress: string }>
@@ -76,7 +82,7 @@ watch(working, (now) => {
     <h1 class="d-sr-only">{{ $t('app.sections.power.label') }}</h1>
 
     <AppDialog
-      v-for="{ action, icon } in ACTIONS"
+      v-for="{ action, icon } in actions"
       :key="action"
       v-model="open[action]"
       :title="texts[action].title"

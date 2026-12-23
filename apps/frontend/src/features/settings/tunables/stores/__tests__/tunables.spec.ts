@@ -275,10 +275,6 @@ describe('tunables editor', () => {
 })
 
 describe('tunables removal', () => {
-  beforeEach(() => {
-    store.removal.attach()
-  })
-
   it('removes a tunable, reloads the list and marks it pending', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
     expect(await store.removal.run(configuredId, 'net.inet.tcp.tso')).toBe(true)

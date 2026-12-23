@@ -84,7 +84,6 @@ describe('categories store', () => {
       updated: 0,
       validations: [{ sequence: 1, message: 'A category with this name already exists.' }],
     })
-    importCsv.attach()
     expect(await importCsv.run('name;color\nweb;ff0000\nweb;00ff00')).toBe(false)
     expect(api.postJson).toHaveBeenCalledWith('/firewall/category/upload', {
       payload: 'name;color\nweb;ff0000\nweb;00ff00',
