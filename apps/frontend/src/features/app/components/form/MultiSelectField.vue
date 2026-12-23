@@ -91,7 +91,6 @@ const describedBy = computed(
       v-else-if="groupOf"
       :id="id"
       v-model="model"
-      class="multi-select-options"
       :label="label"
       :options="options"
       :group-of="groupOf"

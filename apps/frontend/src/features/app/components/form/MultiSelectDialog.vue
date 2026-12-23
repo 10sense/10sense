@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import { useEventListener } from '@vueuse/core'
+import { mdiFileTree } from '@mdi/js'
 import { formatNumber } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
 import AppDialog from '../AppDialog.vue'
@@ -149,41 +150,14 @@ const status = computed(() => {
 </script>
 
 <template>
-  <!-- A `v-input` knows when the form is read-only: while it is saved. -->
-  <v-input
-    v-slot="{ isReadonly }"
-    hide-details
-  >
-    <div class="d-flex flex-grow-1 align-center ga-4">
-      <div
-        :id="`${id}-selection`"
-        class="flex-grow-1"
-      >
-        <div>
-          {{
-            model.length
-              ? $t('app.multi_select.selected', { count: model.length })
-              : $t('app.multi_select.none')
-          }}
-        </div>
-        <div
-          v-if="summary.length"
-          class="d-flex flex-wrap ga-2 mt-1"
-        >
-          <v-chip
-            v-for="{ value, title, count } in summary"
-            :key="value"
-          >
-            {{ title }}
-            <template
-              v-if="count"
-              #append
-            >
-              <span class="bg-info rounded-pill px-2 ms-2">{{ formatNumber(count) }}</span>
-            </template>
-          </v-chip>
-        </div>
-      </div>
+  <div>
+    <!-- On the line of the label, which floats. A `v-input` knows when the form is read-only:
+         while it is saved. -->
+    <v-input
+      v-slot="{ isReadonly }"
+      class="float-end"
+      hide-details
+    >
       <AppDialog
         v-model="isOpen"
         :title="label"
@@ -197,7 +171,9 @@ const status = computed(() => {
           <v-btn
             v-bind="activator"
             :id="`${id}-toggle`"
-            variant="outlined"
+            variant="text"
+            density="compact"
+            :prepend-icon="mdiFileTree"
             :color="invalid ? 'error' : undefined"
             :disabled="disabled || isReadonly.value"
             :aria-labelledby="`${id}-toggle ${labelledby}`"
@@ -267,6 +243,44 @@ const status = computed(() => {
           </v-btn>
         </template>
       </AppDialog>
+    </v-input>
+    <!-- As wide as the field, so that it goes under the label and the button. -->
+    <div
+      :id="`${id}-selection`"
+      class="d-flex flex-column w-100"
+    >
+      <div>
+        {{
+          model.length
+            ? $t('app.multi_select.selected', { count: model.length })
+            : $t('app.multi_select.none')
+        }}
+      </div>
+      <div
+        v-if="summary.length"
+        class="d-flex flex-wrap ga-2 mt-1"
+      >
+        <v-fade-transition
+          appear
+          group
+          hide-on-leave
+        >
+          <v-chip
+            v-for="{ value, title, count } in summary"
+            :key="value"
+          >
+            {{ title }}
+            <template
+              v-if="count"
+              #append
+            >
+              <span class="bg-info rounded-pill px-2 ms-2 text-body-small">{{
+                formatNumber(count)
+              }}</span>
+            </template>
+          </v-chip>
+        </v-fade-transition>
+      </div>
     </div>
-  </v-input>
+  </div>
 </template>
