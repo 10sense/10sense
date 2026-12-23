@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { selectOnFocus } from '@/features/app/composables/selectOnFocus'
 
 /** One value of `options`; a small one is as wide as its longest option. */
 const props = defineProps<{ id: string; options: string[]; small?: boolean }>()
@@ -24,6 +25,7 @@ const width = computed(() =>
       :items="options"
       auto-select-first
       hide-details
+      @focus="selectOnFocus"
       @update:model-value="(value: string | null) => value != null && (model = value)"
     />
   </div>

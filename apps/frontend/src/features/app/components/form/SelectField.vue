@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
+import { selectOnFocus } from '@/features/app/composables/selectOnFocus'
 import RequiredMark from './RequiredMark.vue'
 import HelpTip from './HelpTip.vue'
 import { useFieldState } from './useFieldState'
@@ -72,6 +73,7 @@ const chosen = computed(() =>
         :aria-describedby="describedBy"
         :aria-invalid="error ? 'true' : undefined"
         hide-details
+        @focus="selectOnFocus"
         @update:model-value="model = $event ?? ''"
       />
     </div>
