@@ -5,6 +5,7 @@
  * source can only be applied once its page has loaded.
  */
 import { computed } from 'vue'
+import { useDisplay } from 'vuetify'
 import { mdiAlertCircle, mdiClockAlertOutline } from '@mdi/js'
 import { useMessage } from '@/lib/useMessage'
 import { useReconfigure, type SourceView } from './context'
@@ -12,6 +13,8 @@ import { pages, type PageEntry } from './registry'
 
 const { render } = useMessage()
 const { all, count } = useReconfigure()
+// On a phone only the number: the words would push the user menu off the top bar.
+const { smAndDown } = useDisplay()
 
 interface Group {
   page: PageEntry
@@ -45,7 +48,8 @@ const groups = computed<Group[]>(() => {
         :prepend-icon="mdiClockAlertOutline"
         :title="$t('app.pending.indicator', { count })"
       >
-        {{ count }} {{ $t('app.pending.title') }}
+        {{ count }}
+        <span :class="smAndDown ? 'd-sr-only' : 'ms-1'">{{ $t('app.pending.title') }}</span>
       </v-btn>
     </template>
     <v-list
