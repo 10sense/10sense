@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import { useIntervalFn } from '@vueuse/core'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { formatDateTime, formatDuration, formatNumber } from '@/lib/format'
 import type { ThreadStats } from '@shared/zod/services/unbound.dto'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -20,8 +20,7 @@ const { t } = useTranslation()
 onMounted(() => void stats.load())
 
 const auto = ref(false)
-const { pause, resume } = useIntervalFn(() => void stats.load(), 10_000, { immediate: false })
-watch(auto, (on) => (on ? resume() : pause()))
+useBackgroundPoll(async () => stats.loading || stats.load(), 10_000, { enabled: auto })
 
 const count = (value: string) => (value === '' ? '–' : formatNumber(Number(value)))
 const seconds = (value: string) =>

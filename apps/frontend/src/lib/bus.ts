@@ -25,7 +25,10 @@ type AppEvents = {
   'api:unreachable': { cause: OutageCause }
   /** The next check of an outage: `nextAt` (epoch ms), or null while one runs. */
   'api:retrying': { attempt: number; nextAt: number | null }
-  /** The firewall answers again, and what waited has been sent. */
+  /**
+   * The firewall answers again, and what waited is sent. Also after a failure that
+   * the first check cleared, if a caller was given it.
+   */
   'api:restored': void
   /**
    * A plugin endpoint answered 404: the os-10sense plugin is missing or out of

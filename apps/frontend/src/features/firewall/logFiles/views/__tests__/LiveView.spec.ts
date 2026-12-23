@@ -152,13 +152,22 @@ describe('LiveView', () => {
     expect(radios[0]!.checked).toBe(true)
     radios[1]!.click()
     await flushPromises()
-    expect(getJson).toHaveBeenLastCalledWith('/diagnostics/firewall/log', undefined, {
-      limit: '5000',
-    })
+    // Not the last call for sure: a poll may have come since.
+    expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/log', undefined, { limit: '5000' })
+  })
+
+  it('loads the log once, and nothing more while that load runs', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.mocked(getJson).mockImplementation(() => new Promise(() => {}))
+    await mountView()
+    vi.advanceTimersByTime(10_000)
+    await flushPromises()
+    const reads = vi.mocked(getJson).mock.calls.filter(([path]) => path.endsWith('/log'))
+    expect(reads).toEqual([['/diagnostics/firewall/log', undefined, { limit: '1000' }]])
   })
 
   it('asks for what came since the newest every two seconds, until paused', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const { wrapper } = await mountView()
     vi.mocked(getJson).mockClear()
     vi.advanceTimersByTime(2000)

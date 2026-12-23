@@ -1,6 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // Plugin mode: the API is reached through the login session.
 vi.mock('../mode', () => ({ multiMode: false, pluginMode: true }))
@@ -190,5 +190,80 @@ describe('plugin mode', () => {
     transport.mockReturnValue({ data: '<html></html>', headers: html })
     await expect(api.getJson('/tensense/session/get')).rejects.toThrow()
     expect(transport).toHaveBeenCalledOnce()
+  })
+})
+
+describe('plugin mode in an outage', () => {
+  const PROBE = '/diagnostics/system/system_time'
+  /** What each path answers; a function to change it as the test goes. */
+  let replies: Record<string, () => Reply>
+  const down: Reply = { status: 502 }
+  const tick = (ms = 0) => vi.advanceTimersByTimeAsync(ms)
+  const lost = vi.fn()
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    replies = {}
+    transport.mockImplementation(({ url }) => replies[url!]?.() ?? { data: {}, headers: json })
+    lost.mockReset()
+    bus.on('session:lost', lost)
+  })
+  afterEach(() => {
+    bus.off('session:lost', lost)
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+  /** The path does not get through the first time. */
+  const once = (then: Reply) => {
+    let first = true
+    return () => {
+      if (!first) return then
+      first = false
+      return down
+    }
+  }
+
+  it('unescapes the answer of a read that was sent again once', async () => {
+    replies['/tensense/settings/get'] = once({ data: { a: '&amp;lt;' }, headers: json })
+    const read = api.getJson('/tensense/settings/get')
+    await tick()
+    await expect(read).resolves.toEqual({ a: '&lt;' })
+  })
+
+  it('takes the login page for an answer of the check, and no lost session', async () => {
+    replies['/tensense/settings/get'] = once({ data: { a: 1 }, headers: json })
+    replies[PROBE] = () => ({ data: '<!doctype html>', headers: html })
+    const read = api.getJson('/tensense/settings/get')
+    await tick()
+    await expect(read).resolves.toEqual({ a: 1 })
+    expect(lost).not.toHaveBeenCalled()
+    expect(calls()).not.toContain('get /tensense/session/get')
+  })
+
+  it('refuses a write without asking for the session', async () => {
+    let up = false
+    replies['/tensense/settings/get'] = replies[PROBE] = () => (up ? { headers: json } : down)
+    const read = api.getJson('/tensense/settings/get')
+    await tick()
+    transport.mockClear()
+    await expect(api.postJson('/tensense/settings/set')).rejects.toMatchObject({
+      code: 'ERR_NETWORK',
+    })
+    expect(calls()).toEqual([])
+    up = true
+    await tick(1000)
+    await read
+  })
+
+  it("fails a search with its session request's error, not with the session as its answer", async () => {
+    let asked = 0
+    // Broken twice, then it answers: a third request would be the search's.
+    replies['/tensense/session/get'] = () => (++asked > 2 ? session() : down)
+    const search = api.postSearch('/auth/priv/search').catch((error: unknown) => error)
+    await tick(1000)
+    await expect(search).resolves.toMatchObject({ response: { status: 502 } })
+    expect(asked).toBe(2)
+    expect(calls()).not.toContain('post /auth/priv/search')
   })
 })
