@@ -12,6 +12,7 @@ import {
   opnsenseProxy,
 } from '../../packages/shared/vite.common'
 import { manualChunks } from './vite.chunks'
+import { inspectorUsage } from './vite.inspector'
 
 // Where .env lives. Only VITE_* variables from it reach the browser bundle.
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
@@ -33,6 +34,7 @@ export default defineConfig(({ mode }) => {
       vue(),
       vuetify({ autoImport: true }),
       vueDevTools(),
+      inspectorUsage(),
       mkcert({ hosts: [hostname, mdnsName] }),
     ],
     resolve: {
