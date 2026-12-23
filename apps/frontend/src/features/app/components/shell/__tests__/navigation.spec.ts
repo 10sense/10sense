@@ -6,6 +6,7 @@ import { getJson } from '@/lib/api'
 import { routes } from '@/router'
 import { useSessionStore } from '@/store/sessionStore'
 import { bus } from '@/lib/bus'
+import { resizeWindow } from '@/tests/windowSize'
 import AppShellLayout from '../../../views/AppShellLayout.vue'
 
 // The navigation of a user with some privileges: plugin mode.
@@ -16,6 +17,7 @@ let pinia: Pinia
 let wrapper: VueWrapper
 
 beforeEach(() => {
+  resizeWindow(1280)
   vi.clearAllMocks()
   bus.all.clear()
   pinia = createPinia()

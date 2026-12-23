@@ -4,6 +4,7 @@ import { defineComponent, h } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { applySlice } from '@/store/slices'
+import { resizeWindow } from '@/tests/windowSize'
 import PendingIndicator from '../PendingIndicator.vue'
 import ReconfigureOrchestrator from '../ReconfigureOrchestrator.vue'
 
@@ -49,6 +50,15 @@ describe('PendingIndicator', () => {
     await mountBar()
     expect(indicator()!.getAttribute('title')).toBe('3 areas have changes to apply')
     expect(indicator()!.textContent?.trim()).toBe('3 Pending changes')
+  })
+
+  it('shows only the number on a phone, and still says what it counts', async () => {
+    resizeWindow(390)
+    slice('apply:kea').mark()
+    await mountBar()
+    expect(indicator()!.textContent?.trim()).toBe('1 Pending changes')
+    expect(indicator()!.querySelector('.d-sr-only')?.textContent).toBe('Pending changes')
+    resizeWindow(1024)
   })
 
   it('says one area in the singular', async () => {

@@ -148,7 +148,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
-    // Tier 0 at every width: the rail, wide enough for the labels under the icons.
+    // Tier 0 on small screens: as high as its buttons (Vuetify's 56 cuts their labels).
+    NavBar: { VBottomNavigation: { density: 'default', height: 64 } },
+    // Tier 0 from md: the rail, wide enough for the labels under the icons.
     // Before the top bar in the layout: the full height, the bar beside it.
     NavRail: { VNavigationDrawer: { permanent: true, rail: true, railWidth: 88, order: -1 } },
     // Tier 1: opened and closed by the shell, never by Vuetify's own resize watcher.
@@ -157,6 +159,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       VNavigationDrawer: {
         width: 256,
         disableResizeWatcher: true,
+        // Nor by its route watcher: choosing a section opens the drawer with its page.
+        disableRouteWatcher: true,
         expandOnHover: true,
         openDelay: 150,
       },

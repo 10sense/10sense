@@ -14,7 +14,7 @@ const colour = computed(
 </script>
 
 <template>
-  <div class="d-flex align-center ga-2 px-3">
+  <div class="d-flex align-center ga-2 px-3 overflow-hidden">
     <v-icon
       class="status-dot"
       :icon="mdiCircle"
@@ -22,7 +22,11 @@ const colour = computed(
       size="10"
       aria-hidden="true"
     />
-    <span class="text-body-small">{{ hostname }}</span>
+    <span
+      class="text-body-small text-truncate"
+      :title="hostname"
+      >{{ hostname }}</span
+    >
     <span
       class="d-sr-only"
       role="status"

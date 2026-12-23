@@ -137,10 +137,10 @@ watch(working, (now) => {
 </template>
 
 <style scoped>
-/* CSS kept: Vuetify has no height utility below the top bar. The height of the
-   view: below the top bar, less the content's padding (2rem). */
+/* CSS kept: Vuetify has no height utility between the bars. The height of the
+   view: between the top and bottom bars, less the content's padding (2rem). */
 .power-page {
-  min-height: calc(100vh - var(--v-layout-top, 0px) - 2rem);
+  min-height: calc(100vh - var(--v-layout-top, 0px) - var(--v-layout-bottom, 0px) - 2rem);
 }
 /* CSS kept, as asked in review: a width belongs here, not in a prop. */
 .power-button {

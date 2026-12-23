@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
-import { useEventListener } from '@vueuse/core'
 import { useDefaults, useDisplay } from 'vuetify'
 import { mdiClose } from '@mdi/js'
+import { holdsFocus, returnFocus, useDrawerEscape } from '../composables/modalDrawer'
 import { useFormContext } from '../composables/useFormChecks'
 import PlaceholderCard from './PlaceholderCard.vue'
 
@@ -48,9 +48,6 @@ const form = useFormContext()
 let trigger: Element | null = null
 let hadFocus = false
 
-const element = () => document.getElementById(id)
-const isInDrawer = (el: Element) => element()?.contains(el) ?? false
-
 onMounted(async () => {
   trigger = document.activeElement
   open.value = true
@@ -59,41 +56,21 @@ onMounted(async () => {
   document.getElementById(`${id}-title`)?.focus()
 })
 
-// The focus may already be on the body, when the element that had it was
-// disabled or hidden.
 onBeforeUnmount(() => {
-  const focused = document.activeElement
-  hadFocus = !focused || focused === document.body || isInDrawer(focused)
+  hadFocus = holdsFocus(document.getElementById(id))
 })
 
 // Everything the navigation changes on the page has been changed by now.
 onUnmounted(() => {
-  if (hadFocus) restoreFocus()
+  if (hadFocus) returnFocus(trigger)
 })
-
-function restoreFocus() {
-  const main = document.querySelector('main')
-  for (const target of [trigger, main?.querySelector('h1'), main]) {
-    if (!(target instanceof HTMLElement) || target === document.body) continue
-    target.focus()
-    // It does not take the focus when it is gone, disabled or not focusable.
-    if (document.activeElement === target) return
-  }
-}
 
 // Closing is a navigation: leaving the create/edit route unmounts the drawer.
 async function close() {
   await router.push(props.closeTo)
 }
 
-// Vuetify's drawer has no Escape key. A list or menu that Escape closes first
-// stops it (`SelectField`), or it comes from a menu outside the drawer.
-useEventListener(document, 'keydown', (event: KeyboardEvent) => {
-  if (event.key !== 'Escape' || event.defaultPrevented) return
-  const target = event.target as Element | null
-  if (target?.closest?.('.v-overlay-container')) return
-  void close()
-})
+useDrawerEscape(() => void close())
 
 defineExpose({ close })
 </script>
