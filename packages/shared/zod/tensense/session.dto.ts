@@ -9,4 +9,9 @@ export const SessionSchema = z.object({
   username: z.string(),
   csrf: z.string().min(1),
   password_change_required: z.enum(['0', '1']),
+  /**
+   * The URL patterns of the user's privileges, as core's ACL has them. A plugin
+   * from before them leaves it out: then nothing is hidden.
+   */
+  access: z.array(z.string()).optional(),
 })

@@ -133,3 +133,18 @@ $expired = session(['Username' => 'admin', 'last_access' => time() - 14401]);
 check('an expired session: 401', browser('GET', 'session/get', $expired)[0] == 401);
 $recent = session(['Username' => 'admin', 'last_access' => time() - 14000]);
 check('just within the default 4 hours: 200', browser('GET', 'session/get', $recent)[0] == 200);
+
+echo "session: access\n";
+$access = function (string $user) {
+    $id = session(['Username' => $user, 'last_access' => time()]);
+    return browser('GET', 'session/get', $id)[1]['access'] ?? null;
+};
+check('all pages: one pattern', $access('admin') === ['*'], $access('admin'));
+check('all pages with another privilege: the same', $access('readonly') === ['*'], $access('readonly'));
+check('a restricted user: the patterns of their privilege', $access('outsider') === ['system_general.php*'], $access('outsider'));
+$grouped = $access('grouped') ?? [];
+check('the user\'s own privileges', in_array('api/ids/*', $grouped, true), $grouped);
+check('those of a group', in_array('api/firewall/category/*', $grouped, true), $grouped);
+check('of a group limited to this network', in_array('api/monit/status/*', $grouped, true), $grouped);
+check('not of one limited to another', !in_array('api/captiveportal/*', $grouped, true), $grouped);
+check('a user that is not local: none', $access('ldapuser') === [], $access('ldapuser'));

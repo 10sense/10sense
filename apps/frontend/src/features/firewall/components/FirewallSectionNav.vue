@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SectionNav from '@/features/app/components/SectionNav.vue'
+import { useAccess } from '@/features/app/composables/useAccess'
 import type { NavGroupDef } from '@/features/app/nav'
 import { useMigrationStore } from '../migration/stores/migration'
 import { firewallPaths } from '../paths'
@@ -23,10 +24,13 @@ import {
 
 const { t } = useTranslation()
 const migration = useMigrationStore()
+const { opens } = useAccess()
 
 // Upstream shows the Migration assistant only while legacy rules are left: the
 // counts load with the section. One that fails leaves the item out.
-onMounted(() => void migration.loadCounts())
+onMounted(() => {
+  if (opens(firewallPaths.migration)) void migration.loadCounts()
+})
 
 // Upstream's Firewall menu, in its order (by `order`, then name). Items
 // without `to` are not built yet and render disabled.

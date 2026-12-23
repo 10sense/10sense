@@ -2,11 +2,14 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import type { PanelTabDef } from '../../nav'
+import { useAccess } from '../../composables/useAccess'
 import { isPathUnder } from '../../sections'
 
-/** Tabs between a page's sub-views. Each tab is a route link. */
+/** Tabs between a page's sub-views, those the user can open. Each tab is a route link. */
 const props = defineProps<{ label: string; tabs: PanelTabDef[] }>()
 const route = useRoute()
+const { opens } = useAccess()
+const visible = computed(() => props.tabs.filter(({ to }) => opens(to)))
 
 /**
  * The tab of the view shown: the one whose path holds the route's most
@@ -35,7 +38,7 @@ const active = computed(() =>
       show-arrows
     >
       <v-tab
-        v-for="tab in tabs"
+        v-for="tab in visible"
         :key="tab.to"
         :value="tab.to"
         :to="tab.to"

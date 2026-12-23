@@ -126,6 +126,10 @@
       "unavailable": "(not available yet)",
       "unavailable_title": "Not available yet"
     },
+    "no_access": {
+      "text": "Ask an administrator of this firewall if you need it.",
+      "title": "You don't have access to this page"
+    },
     "page_title": "{page} · {app}",
     "panel": {
       "collapse": "Collapse {panel}",

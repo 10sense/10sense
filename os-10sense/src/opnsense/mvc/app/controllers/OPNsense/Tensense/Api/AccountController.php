@@ -93,16 +93,6 @@ class AccountController extends SessionApiController
         return ['result' => 'saved'];
     }
 
-    private function findUser(string $username): ?\SimpleXMLElement
-    {
-        foreach (Config::getInstance()->object()->system->user as $user) {
-            if ((string)$user->name === $username) {
-                return $user;
-            }
-        }
-        return null;
-    }
-
     /** @return array messages by field, empty when the new password may be saved */
     private function validate(
         string $username,

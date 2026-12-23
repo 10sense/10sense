@@ -19,7 +19,21 @@ function guarded() {
     history: createMemoryHistory(),
     routes: [
       { path: '/login', name: 'Login', component: page },
-      { path: '/dashboard', name: 'Dashboard', component: page },
+      {
+        path: '/dashboard',
+        name: 'Dashboard',
+        component: page,
+        meta: { access: ['/api/dashboard'] },
+      },
+      { path: '/', redirect: '/dashboard' },
+      {
+        path: '/section',
+        redirect: '/section/a',
+        children: [
+          { path: '/section/a', component: page, meta: { access: ['/api/a'] } },
+          { path: '/section/b', component: page, meta: { access: ['/api/b'] } },
+        ],
+      },
       { path: '/:p(.*)*', component: page },
     ],
   })
@@ -27,11 +41,12 @@ function guarded() {
   return router
 }
 
-const signedIn = (passwordChangeRequired = false) =>
+const signedIn = (passwordChangeRequired = false, access?: string[]) =>
   vi.mocked(getJson).mockResolvedValue({
     username: 'root',
     csrf: 't',
     password_change_required: passwordChangeRequired ? '1' : '0',
+    access,
   })
 const signedOut = () =>
   vi.mocked(getJson).mockRejectedValue({ isAxiosError: true, response: { status: 401 } })
@@ -80,6 +95,31 @@ describe('installSessionGuard', () => {
     const router = guarded()
     await router.push('/dashboard')
     expect(router.currentRoute.value.path).toBe('/dashboard')
+  })
+
+  it('leads a section to the first page of it that the user can open', async () => {
+    signedIn(false, ['api/b'])
+    const router = guarded()
+    await router.push('/section')
+    expect(router.currentRoute.value.path).toBe('/section/b')
+  })
+
+  it('stays on a page without access, for the shell to say so', async () => {
+    signedIn(false, ['api/b'])
+    const router = guarded()
+    await router.push('/section/a')
+    expect(router.currentRoute.value.path).toBe('/section/a')
+    await router.push('/')
+    expect(router.currentRoute.value.path).toBe('/dashboard')
+    await router.push('/login')
+    expect(router.currentRoute.value.path).toBe('/dashboard')
+  })
+
+  it('stays on the first page of a section without any the user can open', async () => {
+    signedIn(false, [])
+    const router = guarded()
+    await router.push('/section')
+    expect(router.currentRoute.value.path).toBe('/section/a')
   })
 
   it('loads the login page anew when the session is lost on a page', async () => {
