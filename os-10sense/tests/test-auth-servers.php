@@ -42,7 +42,7 @@ check(
     array_diff(['ldap', 'ldap-totp', 'radius', 'totp'], $types) === [] && !in_array('local', $types),
     $types
 );
-check('the local groups can be chosen', ($options['groups'] ?? null) === ['admins'], $options);
+check('the local groups can be chosen', ($options['groups'] ?? null) === ['admins', 'anywhere', 'elsewhere', 'here'], $options);
 
 echo "authentication servers: the password policy of the local database\n";
 $policy = [
