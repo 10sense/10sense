@@ -222,6 +222,8 @@ export function retryOutages(
       // Not one that was sent before the firewall came back: it tells of the
       // outage that is over.
       if (config.outagesBefore === ended) begin(config, true).told = true
+      else if (outage) outage.told = true
+      else bus.emit('api:restored')
       return passOn(error)
     }
     const current = begin(config)

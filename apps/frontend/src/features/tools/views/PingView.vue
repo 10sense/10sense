@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, toRefs } from 'vue'
+import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
@@ -22,12 +22,9 @@ const { draft, errors, rejected, required, valid, invalid, update, submit } = us
 )
 
 void ping.open()
-
-onMounted(() => {
-  void jobs.load()
-})
+void jobs.load()
 // Statistics of running jobs are polled while the page is open.
-useBackgroundPoll(() => jobs.load(), 2000, {
+useBackgroundPoll(async () => jobs.loading || jobs.load(), 2000, {
   enabled: () => jobs.rows.some((job) => job.running),
   whileHidden: true,
 })

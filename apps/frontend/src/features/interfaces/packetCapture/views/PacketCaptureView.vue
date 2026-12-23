@@ -34,7 +34,7 @@ onMounted(() => {
 })
 // Jobs start, end (at their count) and come and go without this page: it keeps
 // up with them. A poll does not dim the table, as a reload would each second.
-useBackgroundPoll(() => list.load(), 1000, { whileHidden: true })
+useBackgroundPoll(async () => list.loading || list.load(), 1000, { whileHidden: true })
 
 /** The row's icon buttons, by what they do to which job: their tooltip and accessible name. */
 const controlLabel = (job: CaptureJob) =>

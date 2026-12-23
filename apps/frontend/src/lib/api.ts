@@ -119,8 +119,7 @@ declare module 'axios' {
 // Authentication is the API key, added outside the browser: by the dev proxy
 // (vite.common.ts), or in multi-admin mode by its backend (apps/multiadmin).
 // In plugin mode it is the login session's cookie, which the browser sends.
-const CLIENT = { baseURL: '/api', timeout: 15000 }
-const http = axios.create(CLIENT)
+const http = axios.create({ baseURL: '/api', timeout: 15000 })
 
 const INSTANCE_HEADER = 'X-Instance-Id'
 
@@ -261,7 +260,8 @@ http.interceptors.response.use(undefined, (error: unknown) => {
 
 // The check whether the firewall answers has a client without interceptors.
 const PROBE_PATH: GetPath = '/diagnostics/system/system_time'
-const probeHttp = axios.create(CLIENT)
+const { baseURL, timeout } = http.defaults
+const probeHttp = axios.create({ baseURL, timeout })
 
 // Reads wait through an outage of the firewall's API, which the app shell shows.
 // Below every interceptor of `http`: one added after this would run twice for a

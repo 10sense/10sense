@@ -20,7 +20,7 @@ const { t } = useTranslation()
 onMounted(() => void stats.load())
 
 const auto = ref(false)
-useBackgroundPoll(() => stats.load(), 10_000, { enabled: auto })
+useBackgroundPoll(async () => stats.loading || stats.load(), 10_000, { enabled: auto })
 
 const count = (value: string) => (value === '' ? '–' : formatNumber(Number(value)))
 const seconds = (value: string) =>

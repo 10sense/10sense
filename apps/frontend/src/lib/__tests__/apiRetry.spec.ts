@@ -343,6 +343,32 @@ describe('retryOutages', () => {
     await expect(http.post('/save')).resolves.toMatchObject({ status: 200 })
   })
 
+  it('says that the firewall is back when a request that reports fails after an unnoticed outage', async () => {
+    const { http } = client()
+    // Both are under way when the connection drops; the health check hangs for longer.
+    let hangUp!: () => void
+    const late = http.get('/health', {
+      retry: 'report',
+      adapter: (config) =>
+        new Promise((_, reject) => {
+          hangUp = () => reject(new AxiosError('timeout', AxiosError.ECONNABORTED, config))
+        }),
+    })
+    const failed = late.catch((error: unknown) => error)
+    transport.mockReturnValueOnce('down')
+    const read = http.get('/a')
+    await tick(0)
+    await read
+    expect(types()).toEqual([])
+
+    // Whoever sent it takes the firewall for down, unless told otherwise.
+    hangUp()
+    await expect(failed).resolves.toBeInstanceOf(AxiosError)
+    expect(types()).toEqual(['api:restored'])
+    await tick(5000)
+    expect(calls()).toEqual(['get /a', 'get /probe', 'get /a'])
+  })
+
   it('begins no outage when the firewall answers a request that reports with an error', async () => {
     const { http } = client()
     transport.mockReturnValueOnce({ status: 403 })
