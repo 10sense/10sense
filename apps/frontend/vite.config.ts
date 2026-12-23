@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
   // The same flag the app reads from import.meta.env (src/lib/mode.ts).
   const appMode = loadEnv(mode, repoRoot, 'VITE_').VITE_10SENSE_MODE
   const multi = appMode === 'multi'
-  // `pnpm dev:plugin`: the app as the firewall serves it, on the login session.
+  // `pnpm dev`: the app as the firewall serves it, on the login session.
   const plugin = appMode === 'plugin'
 
   return {
