@@ -10,6 +10,7 @@ import { VSheet } from 'vuetify/components/VSheet'
 import { VTooltip } from 'vuetify/components/VTooltip'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { dataThemeColors } from '@/features/app/dataColors'
+import { tintThemeColors } from '@/features/app/shellTints'
 import { createI18nextAdapter } from './vuetifyLocale'
 
 /** Paging that every data table shares. */
@@ -80,6 +81,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
           success: '#1B5E20',
           info: '#0565A8',
           ...dataThemeColors('light'),
+          ...tintThemeColors('light'),
         },
         variables: scrim(0.4),
       },
@@ -93,6 +95,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
             ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
           ),
           ...dataThemeColors('dark'),
+          ...tintThemeColors('dark'),
         },
         variables: scrim(0.6),
       },
@@ -148,6 +151,9 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
+    // The shell's tint in full, a line across the top of the window (AppShellLayout):
+    // first in the layout, before the drawers that lie over the rest.
+    VSystemBar: { height: 4, order: -3 },
     // Tier 0 on small screens: as high as its buttons (Vuetify's 56 cuts their labels).
     NavBar: { VBottomNavigation: { density: 'default', height: 64 } },
     // Tier 0 from md: the rail, wide enough for the labels under the icons.
@@ -187,6 +193,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VSwitch: { color: 'primary', hideDetails: false },
     VCheckbox: { color: 'primary', hideDetails: false },
     VRadio: { color: 'primary' },
+    // Dots without a label beside them: room for a finger.
+    TintField: { VRadioGroup: { density: 'default' } },
     // Flush with the page's left edge, as the title and tables are.
     VListEmpty: { justify: 'start', size: 40, class: 'px-0' },
     VNoMatches: { justify: 'start', size: 32, class: 'px-0' },

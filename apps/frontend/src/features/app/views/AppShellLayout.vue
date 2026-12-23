@@ -23,6 +23,7 @@ import { sectionForPath, sectionKey } from '../sections'
 import NoAccess from './NoAccess.vue'
 import { useAppStore } from '../stores/appStore'
 import { useConnectionStore } from '../stores/connectionStore'
+import { useShellStore } from '../stores/shellStore'
 
 /**
  * Vuetify's layout: the top bar, the sections (tier 0: the rail, or on small screens
@@ -33,6 +34,7 @@ import { useConnectionStore } from '../stores/connectionStore'
 const route = useRoute()
 const { unauthorized } = storeToRefs(useAppStore())
 const { downtimeExpected } = storeToRefs(useConnectionStore())
+const shell = useShellStore()
 const { t } = useTranslation()
 // One firewall: watch whether it answers, and whether it is back after a reboot,
 // and what its update status offers.
@@ -86,10 +88,16 @@ const sectionToggleLabel = computed(() => {
     <!-- A Vuetify layout: the rail the full height (its `order`), the top bar beside
        it, the section drawer under the bar, and the main content in the room they
        leave. The document scrolls. -->
+    <!-- The tint in full: diluted, some tints are close to each other. -->
+    <v-system-bar
+      v-if="shell.colors"
+      :color="shell.colors.full"
+      aria-hidden="true"
+    />
     <v-app-bar
       :inert="covered"
       :height="48"
-      color="surface-light"
+      :color="shell.colors?.bar ?? 'surface-light'"
       flat
       border="b"
     >

@@ -11,9 +11,10 @@ import { useShellStore } from '@/features/app/stores/shellStore'
 import { appVersion } from '@/lib/version'
 import { editPath, settingsPaths } from '../../paths'
 import { useGeneralSettingsStore } from '../stores/general'
+import TintField from './TintField.vue'
 
 // General / Appearance. The core API lacks the language (legacy system_general.php):
-// the os-10sense plugin serves it. The theme is this browser's own, as in the top bar;
+// the os-10sense plugin serves it. The theme and the tint are this browser's own;
 // the theme of the legacy GUI is not offered, as it changes nothing here.
 
 const REPOSITORY = 'https://github.com/10sense/10sense'
@@ -80,6 +81,12 @@ const text = useFieldText('settings.general.appearance')
                 />
               </v-btn-toggle>
             </FieldFrame>
+            <TintField
+              id="general-tint"
+              v-model="shell.tint"
+              :label="text.label('tint')"
+              :help="text.help('tint')"
+            />
             <p class="mb-3">
               {{ $t('settings.general.appearance.version', { version: appVersion }) }}
             </p>

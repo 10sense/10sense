@@ -10586,6 +10586,10 @@
           "theme": {
             "help": "For this browser only. It changes at once, without saving.",
             "label": "Theme"
+          },
+          "tint": {
+            "help": "Colours the top bar and the navigation, to tell this firewall from others. For this browser only. It changes at once, without saving.",
+            "label": "Tint"
           }
         },
         "github": "10sense on GitHub (opens in a new tab)",
@@ -10593,6 +10597,15 @@
         "plugin_details": "Plugin details",
         "sections": {
           "web_interface": "Web interface"
+        },
+        "tints": {
+          "blue": "Blue",
+          "gold": "Gold",
+          "green": "Green",
+          "none": "No tint",
+          "pink": "Pink",
+          "rust": "Rust",
+          "violet": "Violet"
         },
         "version": "Version: {version}"
       },

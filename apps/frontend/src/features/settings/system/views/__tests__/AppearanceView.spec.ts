@@ -70,6 +70,35 @@ describe('AppearanceView', () => {
     expect(vi.mocked(postJson).mock.calls.filter(([path]) => path === SET)).toEqual([])
   })
 
+  it('tints the shell from a row of dots, without a save', async () => {
+    const shell = useShellStore()
+    const wrapper = await mountView()
+    const group = wrapper.get('[role="radiogroup"]')
+    expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe('Tint')
+    const dots = group.findAll<HTMLInputElement>('input[type="radio"]')
+    expect(dots.map((dot) => dot.attributes('aria-label'))).toEqual([
+      'No tint',
+      'Blue',
+      'Rust',
+      'Violet',
+      'Gold',
+      'Green',
+      'Pink',
+    ])
+    const checked = () => dots.map((dot) => dot.element.checked).indexOf(true)
+    expect(checked()).toBe(0)
+    await dots[3]!.setValue(true)
+    await flushPromises()
+    expect(shell.tint).toBe('violet')
+    expect(checked()).toBe(3)
+    // The X takes it away.
+    await dots[0]!.setValue(true)
+    await flushPromises()
+    expect(shell.tint).toBeNull()
+    expect(checked()).toBe(0)
+    expect(vi.mocked(postJson).mock.calls.filter(([path]) => path === SET)).toEqual([])
+  })
+
   it('shows the version, and links to the plugin and to GitHub', async () => {
     const wrapper = await mountView()
     expect(wrapper.text()).toContain(`Version: ${version}`)

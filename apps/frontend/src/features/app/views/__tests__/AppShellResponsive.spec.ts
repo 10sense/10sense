@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { resizeWindow } from '@/tests/windowSize'
+import { useShellStore } from '../../stores/shellStore'
 import AppShellLayout from '../AppShellLayout.vue'
 
 enableAutoUnmount(afterEach)
@@ -99,6 +100,13 @@ describe('sections by window size', () => {
     await open('/vpn/a', width)
     expect(main()).toHaveLength(1)
     expect(labels()).toHaveLength(10)
+  })
+
+  it('has the tint of the shell', async () => {
+    await open('/dashboard', 390)
+    useShellStore().tint = 'green'
+    await flushPromises()
+    expect(main()[0]!.attributes('bg-color')).toBe('tint-panel-green')
   })
 
   it('lists the others under More, which stands for the current one', async () => {

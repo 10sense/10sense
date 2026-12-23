@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useDefaults } from 'vuetify'
 import { useSectionNav } from '../../composables/useSectionNav'
+import { useShellStore } from '../../stores/shellStore'
 import AppLogo from './AppLogo.vue'
 import SectionButton from './SectionButton.vue'
 
@@ -16,6 +17,7 @@ const emit = defineEmits<{ choose: [event: MouseEvent, link: string] }>()
 
 useDefaults()
 
+const shell = useShellStore()
 const { visible, linkTo } = useSectionNav()
 const top = computed(() => visible.value.filter((s) => s.position === 'top'))
 const bottom = computed(() => visible.value.filter((s) => s.position === 'bottom'))
@@ -24,6 +26,7 @@ const bottom = computed(() => visible.value.filter((s) => s.position === 'bottom
 <template>
   <v-navigation-drawer
     tag="nav"
+    :color="shell.colors?.panel"
     :aria-label="$t('app.nav.label')"
   >
     <!-- The logo's symbol only (styles below). -->
