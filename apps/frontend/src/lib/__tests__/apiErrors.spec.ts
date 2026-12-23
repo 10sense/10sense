@@ -5,6 +5,14 @@ import { msg, text } from '@shared/i18n/message'
 import { rendered } from '@/tests/messages'
 import { failure, transportFailure } from '../apiErrors'
 
+const mode = vi.hoisted(() => ({ plugin: false }))
+vi.mock('../mode', () => ({
+  multiMode: false,
+  get pluginMode() {
+    return mode.plugin
+  },
+}))
+
 function httpError(status: number, data?: unknown): AxiosError {
   const error = new AxiosError('failed')
   error.response = { status, data } as AxiosResponse
@@ -19,6 +27,14 @@ describe('failure', () => {
     expect(result).toEqual([what, msg('errors.cause.forbidden')])
     expect(rendered(result)).toBe(
       'Could not load the routes. The API key lacks the privilege for this action.'
+    )
+  })
+
+  it('speaks of the user, not an API key, on a 403 in plugin mode', () => {
+    mode.plugin = true
+    onTestFinished(() => void (mode.plugin = false))
+    expect(rendered(failure(httpError(403), what))).toBe(
+      'Could not load the routes. Your user lacks the privilege for this action.'
     )
   })
 

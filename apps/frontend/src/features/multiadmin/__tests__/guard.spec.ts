@@ -28,12 +28,17 @@ beforeEach(() => {
 })
 
 describe('routes', () => {
-  const paths = (multi: boolean) =>
-    buildRoutes(multi).flatMap((r) => [r.path, ...(r.children ?? []).map((c) => c.path)])
+  const paths = (multi: boolean, plugin = false) =>
+    buildRoutes(multi, plugin).flatMap((r) => [r.path, ...(r.children ?? []).map((c) => c.path)])
 
   it('single: no /multiadmin route', () => {
-    expect(paths(false)).toContain('/login')
+    expect(paths(false, true)).toContain('/login')
     expect(paths(false).filter((p) => p.startsWith('multiadmin'))).toEqual([])
+  })
+
+  it('with an API key: no /login route', () => {
+    expect(paths(false)).not.toContain('/login')
+    expect(paths(false, true)).toContain('/login')
   })
 
   it('multi: no /login route', () => {

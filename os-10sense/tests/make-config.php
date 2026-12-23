@@ -12,6 +12,7 @@ $users = [
     'restorer' => 'page-10sense-settings,page-diagnostics-backup-restore',
     'ntp' => 'page-10sense-settings,page-services-ntpd',
     'ppp' => 'page-10sense-settings,page-interfaces-ppps',
+    'changer' => 'page-system-usermanager-passwordmg',
 ];
 $userXml = '';
 $uid = 2000;

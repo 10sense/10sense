@@ -18,7 +18,10 @@ const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
 
 export default defineConfig(({ mode }) => {
   // The same flag the app reads from import.meta.env (src/lib/mode.ts).
-  const multi = loadEnv(mode, repoRoot, 'VITE_').VITE_10SENSE_MODE === 'multi'
+  const appMode = loadEnv(mode, repoRoot, 'VITE_').VITE_10SENSE_MODE
+  const multi = appMode === 'multi'
+  // `pnpm dev:plugin`: the app as the firewall serves it, on the login session.
+  const plugin = appMode === 'plugin'
 
   return {
     envDir: repoRoot,
@@ -68,12 +71,11 @@ export default defineConfig(({ mode }) => {
       },
       proxy: multi
         ? multiadminProxy()
-        : {
-            // The API is reached with the key only.
-            ...opnsenseProxy(mode, ['/api'], { useApiKey: true }),
-            // The login page drives the firewall's own form with the browser's session.
-            ...opnsenseProxy(mode, ['/index.php', '/ui']),
-          },
+        : plugin
+          ? // The browser's own session for everything, and no API key.
+            opnsenseProxy(mode, ['/api', '/index.php', '/ui'])
+          : // The API is reached with the key only.
+            opnsenseProxy(mode, ['/api'], { useApiKey: true }),
     },
   }
 })

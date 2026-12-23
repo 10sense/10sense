@@ -48,7 +48,7 @@ const placeholderRoutes: RouteRecordRaw[] = sections
 
 // URL pattern: /<tier 0>/<tier 1>/<tier 2>/<create|edit>/<id>. See
 // The full tree is still to be designed.
-export const buildRoutes = (multi: boolean): RouteRecordRaw[] => [
+export const buildRoutes = (multi: boolean, plugin = false): RouteRecordRaw[] => [
   {
     path: '/',
     component: AppShellLayout,
@@ -59,12 +59,6 @@ export const buildRoutes = (multi: boolean): RouteRecordRaw[] => [
         name: 'Dashboard',
         component: () => import('@/features/dashboard/views/DashboardView.vue'),
         meta: { titleKey: 'dashboard.title' },
-      },
-      // From the user menu. Upstream has no API for changing a password.
-      {
-        path: 'password',
-        component: () => import('@/features/mock/views/MockPage.vue'),
-        props: { title: 'Password' },
       },
       {
         path: 'power',
@@ -84,23 +78,23 @@ export const buildRoutes = (multi: boolean): RouteRecordRaw[] => [
       ...placeholderRoutes,
     ],
   },
-  // Outside the shell: the login page has no navigation. In plugin mode the
-  // session guard (features/login/guard.ts) leads here.
-  // Multi-admin has no firewall session, so it has no login page.
-  ...(multi
-    ? []
-    : [
+  // Outside the shell: the login page has no navigation. The session guard
+  // (features/login/guard.ts) leads here. Plugin mode only: otherwise the app
+  // has no login session.
+  ...(plugin
+    ? [
         {
           path: '/login',
           name: 'Login',
           component: () => import('@/features/login/views/LoginView.vue'),
           meta: { titleKey: 'login.title' as const },
         },
-      ]),
+      ]
+    : []),
   { path: '/:pathMatch(.*)*', redirect: { name: 'Dashboard' } },
 ]
 
-export const routes = buildRoutes(multiMode)
+export const routes = buildRoutes(multiMode, pluginMode)
 
 const router = createRouter({
   // Routes stay at the root even when the build's files are not (`pnpm build:plugin`

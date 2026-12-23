@@ -254,7 +254,7 @@
       "dark_theme": "Dark theme",
       "disconnected": "(disconnected)",
       "logout": "Logout",
-      "password": "Password",
+      "password": "Change password",
       "user_menu": "User menu"
     },
     "update_notification": {
@@ -330,6 +330,7 @@
     },
     "errors": {
       "denied": "The API key may not read this.",
+      "denied_user": "Your user may not read this.",
       "load": "Could not load data from the firewall."
     },
     "gateways": {
@@ -387,6 +388,7 @@
     "apply_status": "The firewall did not apply the changes (status \"{status}\").",
     "cause": {
       "forbidden": "The API key lacks the privilege for this action.",
+      "forbidden_user": "Your user lacks the privilege for this action.",
       "in_use": "Something else on the firewall still uses it.",
       "unexpected": "The firewall sent an unexpected answer.",
       "unreachable": "Check the connection to the firewall."
@@ -4051,14 +4053,14 @@
   },
   "login": {
     "actions": {
-      "change_password": "Change password",
       "logout": "Logout",
-      "retry": "Try again",
       "submit": "Login"
     },
     "errors": {
       "csrf": "CSRF check failed. Your form session may have expired, or you may not have cookies enabled.",
+      "expired": "Your session expired. Log in again.",
       "invalid_credentials": "Wrong username or password.",
+      "logout": "Could not log out.",
       "rejected": "The firewall refused the request: {detail}",
       "unavailable": "Could not reach the firewall."
     },
@@ -4073,12 +4075,28 @@
         "label": "Username"
       }
     },
+    "password": {
+      "errors": {
+        "save": "Could not change the password."
+      },
+      "fields": {
+        "confirm": {
+          "label": "Confirm new password",
+          "mismatch": "The passwords do not match."
+        },
+        "current": {
+          "label": "Current password"
+        },
+        "password": {
+          "label": "New password"
+        }
+      },
+      "save": "Change password",
+      "saved": "Password changed.",
+      "title": "Change password"
+    },
     "status": {
-      "checking": "Checking session",
-      "password_change_required": "You must change your password.",
-      "signed_in": "You are logged in.",
-      "signed_in_as": "You are logged in as {username}.",
-      "submitting": "Logging in"
+      "password_change_required": "You must change your password."
     },
     "title": "Login"
   },

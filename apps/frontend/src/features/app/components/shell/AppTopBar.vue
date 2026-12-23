@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
 import { useDefaults } from 'vuetify'
 import { mdiAccount, mdiKey, mdiLogout } from '@mdi/js'
+import PasswordDialog from '@/features/login/components/PasswordDialog.vue'
 import { useAuthStore } from '../../stores/authStore'
-import { multiMode } from '@/lib/mode'
+import { multiMode, pluginMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
 import PendingIndicator from '../../reconfigure/PendingIndicator.vue'
 import SystemStatusMenu from './SystemStatusMenu.vue'
@@ -21,14 +21,9 @@ useDefaults()
 const session = useSessionStore()
 const username = computed(() => session.username ?? 'root')
 
-const router = useRouter()
 const auth = useAuthStore()
-
-// The login page reports a failed logout, so go there either way.
-async function logout() {
-  await auth.logout()
-  await router.push({ name: 'Login' })
-}
+// Outside the menu, which closes when the entry is chosen.
+const changingPassword = ref(false)
 </script>
 
 <template>
@@ -68,21 +63,28 @@ async function logout() {
             aria-disabled="true"
             :title="username"
           />
-          <v-divider />
-          <v-list-item
-            role="menuitem"
-            to="/password"
-            :prepend-icon="mdiKey"
-            :title="$t('app.top_bar.password')"
-          />
-          <v-list-item
-            role="menuitem"
-            :prepend-icon="mdiLogout"
-            :title="$t('app.top_bar.logout')"
-            @click="logout"
-          />
+          <!-- With an API key there is no session to change or to end. -->
+          <template v-if="pluginMode">
+            <v-divider />
+            <v-list-item
+              role="menuitem"
+              :prepend-icon="mdiKey"
+              :title="$t('app.top_bar.password')"
+              @click="changingPassword = true"
+            />
+            <v-list-item
+              role="menuitem"
+              :prepend-icon="mdiLogout"
+              :title="$t('app.top_bar.logout')"
+              @click="auth.logout()"
+            />
+          </template>
         </v-list>
       </v-menu>
+      <PasswordDialog
+        v-if="pluginMode"
+        v-model="changingPassword"
+      />
     </div>
   </div>
 </template>

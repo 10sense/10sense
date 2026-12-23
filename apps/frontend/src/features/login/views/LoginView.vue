@@ -1,120 +1,67 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import type { ParseKeys } from 'i18next'
+import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRoute } from 'vue-router'
 import LoginForm from '../components/LoginForm.vue'
-import { useAuthStore, type AuthError } from '@/features/app/stores/authStore'
+import PasswordChangeCard from '../components/PasswordChangeCard.vue'
+import AppLogo from '@/features/app/components/shell/AppLogo.vue'
+import { useAuthStore } from '@/features/app/stores/authStore'
+import { useSessionStore } from '@/store/sessionStore'
 
-const errorKeys = {
-  invalidCredentials: 'login.errors.invalid_credentials',
-  csrf: 'login.errors.csrf',
-  rejected: 'login.errors.rejected',
-  unavailable: 'login.errors.unavailable',
-} as const satisfies Record<AuthError, ParseKeys>
-
-const route = useRoute()
-const router = useRouter()
 const store = useAuthStore()
-const { status, busy, error, errorDetail, username, passwordChangeRequired } = storeToRefs(store)
+const { busy, leaving, error } = storeToRefs(store)
+const session = useSessionStore()
+// The session guard loads this page so when a session is lost (features/login/guard.ts).
+if ('expired' in useRoute().query) store.expired()
 
-// Set from a successful login until the dashboard replaces this page. The card
-// keeps the form meanwhile, so the signed-in content never flashes up.
-const redirecting = ref(false)
+// The guard lets a signed-in user in only to change a required password.
+const forced = computed(() => session.status === 'signedIn' && session.passwordChangeRequired)
+// Not derived from `error`, which a login clears: the form must stay for that.
+const checking = ref(session.status === 'unknown')
+const loading = computed(() => checking.value || busy.value || leaving.value)
 
-// Only a login leads from signedOut to signedIn. The watcher runs before the
-// render that would show the signed-in content. A required password change
-// keeps the user here, where the card links to it.
-watch(status, (now, before) => {
-  if (before === 'signedOut' && now === 'signedIn' && !passwordChangeRequired.value) void enter()
+async function passwordSaved() {
+  await store.check()
+  // The login form shows the error, and its next login finds the session again.
+  if (error.value) session.signedOut()
+}
+
+// The guard has asked already, unless the firewall did not answer.
+onMounted(async () => {
+  if (checking.value) await store.check()
+  checking.value = false
 })
-const signedIn = computed(() => status.value === 'signedIn' && !redirecting.value)
-const signedOut = computed(() => status.value === 'signedOut' || redirecting.value)
-const loading = computed(() => status.value === 'checking' || busy.value || redirecting.value)
-
-/** Where the session guard came from, if it is a page of this app. */
-function landing(): RouteLocationRaw {
-  const { redirect } = route.query
-  const local = typeof redirect === 'string' && /^\/(?![/\\])/.test(redirect)
-  return local && !redirect.startsWith('/login') ? redirect : { name: 'Dashboard' }
-}
-
-async function enter() {
-  redirecting.value = true
-  if (await router.replace(landing())) redirecting.value = false
-}
-
-onMounted(() => store.check())
 </script>
 
 <template>
   <main class="flex-grow-1 d-flex flex-column justify-center pa-4">
-    <div
-      class="border rounded pa-4 login-card w-100 mx-auto"
-      :class="{ reloading: loading }"
-      :aria-busy="loading"
-      :inert="redirecting"
-    >
-      <h1 class="text-headline-small mb-3">{{ $t('login.title') }}</h1>
+    <v-container class="login-logo pa-0 mb-5">
+      <AppLogo class="d-block w-100" />
+    </v-container>
 
-      <v-alert
-        id="login-error"
-        :model-value="!!error"
-        color="error"
-        class="mb-3"
-      >
-        {{ error ? $t(errorKeys[error], { detail: errorDetail }) : '' }}
-      </v-alert>
+    <LoginForm
+      v-if="!forced"
+      class="login-card w-100 mx-auto"
+      :loading="loading"
+    />
 
-      <div role="status">
-        <p
-          v-if="status === 'checking'"
-          class="mb-0"
-        >
-          <v-spinner
-            class="me-2"
-            aria-hidden="true"
-          />
-          {{ $t('login.status.checking') }}
-        </p>
-        <p v-else-if="signedIn">
-          {{
-            username ? $t('login.status.signed_in_as', { username }) : $t('login.status.signed_in')
-          }}
-        </p>
-      </div>
-
-      <template v-if="signedIn">
-        <p v-if="passwordChangeRequired">
-          {{ $t('login.status.password_change_required') }}
-          <a href="/ui/user_portal">{{ $t('login.actions.change_password') }}</a>
-        </p>
-        <v-btn
-          variant="tonal"
-          @click="store.logout()"
-        >
-          {{ $t('login.actions.logout') }}
-        </v-btn>
-      </template>
-
-      <template v-else-if="signedOut">
-        <v-btn
-          v-if="error === 'unavailable' || error === 'rejected'"
-          variant="text"
-          class="px-0 mb-3"
-          @click="store.check()"
-        >
-          {{ $t('login.actions.retry') }}
-        </v-btn>
-        <LoginForm />
-      </template>
-    </div>
+    <PasswordChangeCard
+      v-else
+      class="login-card w-100 mx-auto"
+      :loading="loading"
+      :inert="leaving"
+      @saved="passwordSaved"
+      @logout="store.logout({ stay: true })"
+    />
   </main>
 </template>
 
 <style scoped>
-/* CSS kept, as asked in review: a width belongs here, not in a prop. */
 .login-card {
   max-width: 24rem;
+}
+
+.login-logo {
+  max-width: 10rem;
 }
 </style>
