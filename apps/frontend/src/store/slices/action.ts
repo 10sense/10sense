@@ -5,25 +5,21 @@ import { bus } from '@/lib/bus'
 import type { ApplySlice } from './apply'
 
 export interface ActionSlice<Args extends unknown[]> {
-  /** One of its calls runs: disable its buttons. */
+  /** One of its calls runs. Another one does nothing meanwhile. */
   busy: boolean
-  /** The `key` of the call that runs, for the spinner on the button that started it. */
+  /** The `key` of the call that runs. */
   running: string | null
-  /** Why the last call failed, if `ActionError` shows it. */
+  /** How many calls were started so far: tells whose `error` it is. */
+  calls: number
+  /**
+   * Why the last call failed. Show it with `ActionError` or `useActionError`,
+   * which know whether it belongs to what is on screen.
+   */
   error: Message[] | null
   /** Returns true when it succeeded. Does nothing while a call runs. */
   run(...args: Args): Promise<boolean>
-  /**
-   * Drops the error, as it would be taken for that of something else: the
-   * drawer now shows another record. A call that still runs then notifies its
-   * failure instead. `ActionError` calls this.
-   */
+  /** Forgets the error. */
   clear(): void
-  /**
-   * Says that the error is on screen, until the returned function is called.
-   * While it is on no screen, failures are notified. `ActionError` calls this.
-   */
-  attach(): () => void
 }
 
 /** A complete sentence, or one that depends on the call. */
@@ -54,7 +50,8 @@ export interface ActionOptions<Args extends unknown[]> {
 
 /**
  * Something done once on request, such as removing a record, restarting a
- * service or downloading a file. One call runs at a time.
+ * service or downloading a file. One call runs at a time. A failure is announced
+ * as `action:failed` on the bus; the UI decides where to show it.
  */
 export function actionSlice<Args extends unknown[]>(
   options: ActionOptions<Args>
@@ -74,18 +71,15 @@ export function actionSlice<Args extends unknown[]>(
     }
   }
 
-  /** How many `ActionError`s show the error. */
-  let viewers = 0
-  /** The call that runs was started on a page or record that the user has left. */
-  let isAbandoned = false
   const state = reactive({
     busy: false,
     running: null as string | null,
+    calls: 0,
     error: null as Message[] | null,
     async run(...args: Args): Promise<boolean> {
       if (state.busy) return false
-      isAbandoned = false
       state.running = options.key?.(...args) ?? null
+      state.calls++
       state.busy = true
       state.error = null
       let error: Message[] | null
@@ -96,8 +90,8 @@ export function actionSlice<Args extends unknown[]>(
         state.running = null
       }
       if (error) {
-        if (viewers > 0 && !isAbandoned) state.error = error
-        else bus.emit('notify', { severity: 'danger', message: error })
+        state.error = error
+        bus.emit('action:failed', { action: state, message: error })
         return false
       }
       if (options.done) {
@@ -108,14 +102,7 @@ export function actionSlice<Args extends unknown[]>(
       return true
     },
     clear() {
-      isAbandoned = true
       state.error = null
-    },
-    attach() {
-      viewers++
-      return () => {
-        if (--viewers === 0) state.clear()
-      }
     },
   }) as unknown as ActionSlice<Args>
   return state

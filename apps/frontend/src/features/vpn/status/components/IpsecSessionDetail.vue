@@ -36,11 +36,6 @@ watch(
   },
   { immediate: true }
 )
-// A failed action belongs to the connection it was run on.
-watch(
-  () => props.id,
-  () => store.act.clear()
-)
 const running = (action: 'connect' | 'disconnect') => store.act.running === `${props.id}:${action}`
 function run(session: IpsecSession, action: 'connect' | 'disconnect') {
   void store.act.run(session, action)

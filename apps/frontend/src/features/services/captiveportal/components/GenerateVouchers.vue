@@ -6,6 +6,7 @@ import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
+import { useActionError } from '@/features/app/composables/useActionError'
 import { settingsPaths } from '@/features/settings/paths'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalVouchersStore } from '../stores/vouchers'
@@ -112,6 +113,11 @@ const ready = computed(
     group.value.trim() !== ''
 )
 
+// The form, which shows the error, is not there while the voucher servers load.
+const { error: saveError } = useActionError(
+  store.generate,
+  () => !!store.providers.data && !store.providers.loading
+)
 /** `EditorDrawer`'s view of the generation: nothing to load but the voucher servers. */
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
@@ -120,7 +126,7 @@ const editor = computed(() => ({
   loadError: null,
   validations: {},
   saving: store.generate.busy,
-  saveError: store.generate.error,
+  saveError: saveError.value,
 }))
 
 async function submit() {

@@ -173,8 +173,6 @@ describe('IPsec status', () => {
     expect(session).toMatchObject({ name: 'office', deprecated: true, bytesIn: null })
 
     vi.mocked(postJson).mockResolvedValueOnce({ result: 'failed' })
-    // The drawer's ActionError shows it.
-    store.act.attach()
     expect(await store.act.run(session!, 'connect')).toBe(false)
     expect(postJson).toHaveBeenCalledWith(
       '/ipsec/sessions/connect/{id}',

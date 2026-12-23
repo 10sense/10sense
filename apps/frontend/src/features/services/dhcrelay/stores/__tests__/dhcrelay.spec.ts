@@ -71,7 +71,6 @@ describe('DHCP Relay stores', () => {
     api.postSearch.mockResolvedValue({ rows: [] })
     const relays = useDhcRelayRelaysStore()
     const service = useDhcRelayServiceStore()
-    relays.toggle.attach()
     await relays.toggle.run('a', false, 'LAN')
     expect(api.postJson).toHaveBeenCalledWith(
       '/dhcrelay/settings/toggle_relay/{uuid}/{enabled}',
@@ -108,7 +107,6 @@ describe('DHCP Relay stores', () => {
     api.postJson.mockResolvedValue({ result: 'failed' })
     const destinations = useDhcRelayDestinationsStore()
     const service = useDhcRelayServiceStore()
-    destinations.removal.attach()
     await destinations.removal.run('d', 'Core')
     expect(service.apply.pending).toBe(false)
   })

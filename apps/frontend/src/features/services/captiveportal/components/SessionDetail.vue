@@ -35,9 +35,10 @@ const triedId = ref<string>()
 const failedError = computed(() =>
   store.disconnect.error && triedId.value === props.id ? store.disconnect.error : undefined
 )
+// Its `ActionError` goes with it, and starts afresh.
 watch(
-  () => props.id,
-  () => store.disconnect.clear()
+  () => session.value?.id,
+  () => (triedId.value = undefined)
 )
 async function disconnect(session: Session) {
   triedId.value = session.id

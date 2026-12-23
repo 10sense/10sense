@@ -17,10 +17,7 @@ const closeAfter = useCloseAfter(servicesPaths.idsRules)
 
 watch(
   () => props.id,
-  (sid) => {
-    rules.save.clear()
-    void rules.info.load(sid)
-  },
+  (sid) => void rules.info.load(sid),
   { immediate: true }
 )
 

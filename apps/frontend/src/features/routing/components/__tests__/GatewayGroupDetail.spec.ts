@@ -44,10 +44,10 @@ function makeStore() {
   const removal = reactive({
     busy: false,
     running: null,
+    calls: 0,
     error: null,
     run: vi.fn(),
     clear: vi.fn(),
-    attach: vi.fn(() => () => {}),
   })
   return {
     editor,

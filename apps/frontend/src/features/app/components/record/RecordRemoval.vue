@@ -11,7 +11,7 @@ import type { ActionSlice } from '@/store/slices'
  */
 defineProps<{
   id: string
-  action: Pick<ActionSlice<never[]>, 'busy' | 'error' | 'clear' | 'attach'>
+  action: Pick<ActionSlice<never[]>, 'busy' | 'calls' | 'error'>
   title: string
   message: string
   label: string

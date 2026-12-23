@@ -542,10 +542,8 @@ describe('removal', () => {
 
   it('fails when the firewall does not delete', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
-    const detach = store.removal.attach()
     expect(await store.removal.run(webId, 'Web')).toBe(false)
     expect(rendered(store.removal.error)).toBe('Could not remove the certificate "Web".')
-    detach()
   })
 })
 
@@ -570,11 +568,9 @@ describe('reissue', () => {
 
   it('shows the firewall’s reason when it refuses', async () => {
     vi.mocked(postJson).mockRejectedValue(refused('missing CA key'))
-    const detach = store.reissue.attach()
     expect(await store.reissue.run(webId, 'Web', wire)).toBe(false)
     // As elsewhere, the firewall's own reason stands for the sentence.
     expect(rendered(store.reissue.error)).toBe('missing CA key')
-    detach()
   })
 })
 
@@ -626,12 +622,10 @@ describe('downloads', () => {
 
   it('says what the firewall answers when it fails', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'failed', error: 'Missing certificate' })
-    const detach = store.download.attach()
     expect(await store.download.run(webId, 'crt', 'Web')).toBe(false)
     expect(rendered(store.download.error)).toBe(
       'Could not download the certificate "Web". Missing certificate'
     )
-    detach()
   })
 })
 

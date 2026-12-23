@@ -246,7 +246,6 @@ describe('groups removal', () => {
   it('reports a group that was not removed', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { removal } = useGroupsStore()
-    removal.attach()
     expect(await removal.run('u1', 'ops')).toBe(false)
     expect(rendered(removal.error)).toBe('Could not remove group "ops".')
     expect(postSearch).not.toHaveBeenCalled()
@@ -257,7 +256,6 @@ describe('groups removal', () => {
       httpError(500, { errorMessage: 'Not allowed to delete system group admins' })
     )
     const { removal } = useGroupsStore()
-    removal.attach()
     await removal.run('u1', 'admins')
     expect(rendered(removal.error)).toBe('Not allowed to delete system group admins')
   })

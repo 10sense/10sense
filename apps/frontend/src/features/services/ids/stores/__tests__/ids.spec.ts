@@ -137,7 +137,6 @@ describe('ruleset properties', () => {
       validations: { 'ids.fileTags.tag.x.value': 'Invalid characters.' },
     })
     get.mockResolvedValueOnce({ properties: { 'abuse_ch.token': 'abc' } })
-    store.saveProperties.attach()
     expect(await store.saveProperties.run({ 'abuse_ch.token': 'a$b' })).toBe(false)
     expect(JSON.stringify(store.saveProperties.error)).toContain('Invalid characters.')
   })

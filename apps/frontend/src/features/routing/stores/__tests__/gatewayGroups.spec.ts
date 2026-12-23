@@ -117,8 +117,6 @@ describe('routing store: gateway groups', () => {
     vi.mocked(postJson).mockRejectedValue(
       new AxiosError('failed', '500', undefined, undefined, response)
     )
-    // The drawer shows the failure (`RecordRemoval`).
-    store.groups.removal.attach()
 
     expect(await store.groups.removal.run('g1', 'failover')).toBe(false)
     expect(postJson).toHaveBeenCalledWith(
@@ -130,7 +128,7 @@ describe('routing store: gateway groups', () => {
       'Gateway group is in use by a firewall rule.'
     )
     expect(store.gatewayApply.pending).toBe(false)
-    expect(emit).not.toHaveBeenCalled()
+    expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
   })
 
   it('removes a group, reloads the list and marks the change pending', async () => {
