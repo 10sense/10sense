@@ -61,8 +61,8 @@ const text = useFieldText('settings.general.appearance')
   <TintField
     :id="`${idPrefix}-tint`"
     v-model="shell.tint"
-    :label="text.label('tint')"
-    :help="text.help('tint')"
+    :label="$t('settings.general.appearance.tint.label')"
+    :help="$t('settings.general.appearance.tint.help')"
     :per-row="tintsPerRow"
   />
 </template>

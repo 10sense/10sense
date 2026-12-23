@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
 import { listInstances } from '@/lib/multiadminApi'
+import { tintThemeColors } from '@/features/app/shellTints'
 import { useShellStore } from '@/features/app/stores/shellStore'
 import { useInstanceStore } from '@/store/instanceStore'
 import { useSessionStore } from '@/store/sessionStore'
@@ -97,7 +98,7 @@ describe('page title', () => {
 })
 
 describe('theme colour', () => {
-  it("is the top bar's colour, also after the theme changes", async () => {
+  it("is the top bar's colour, also after the theme or the tint changes", async () => {
     document.head.innerHTML = '<meta name="theme-color" content="" />'
     const colour = () => document.querySelector('meta[name="theme-color"]')?.getAttribute('content')
     const shell = useShellStore()
@@ -105,7 +106,15 @@ describe('theme colour', () => {
     await open()
     expect(colour()).toBe('#EEEEEE')
 
-    shell.toggleTheme()
+    shell.dark = true
+    await flushPromises()
+    expect(colour()).toBe('#424242')
+
+    shell.tint = 'green'
+    await flushPromises()
+    expect(colour()).toBe(tintThemeColors('dark')['tint-bar-green'])
+
+    shell.tint = null
     await flushPromises()
     expect(colour()).toBe('#424242')
   })
