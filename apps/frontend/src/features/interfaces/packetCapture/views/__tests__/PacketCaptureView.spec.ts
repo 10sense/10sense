@@ -79,7 +79,7 @@ describe('PacketCaptureView', () => {
   })
 
   it('reads the jobs again every second, without a Refresh button', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {
       const searches = () =>
         vi.mocked(getJson).mock.calls.filter(([path]) => path.endsWith('/search_jobs')).length

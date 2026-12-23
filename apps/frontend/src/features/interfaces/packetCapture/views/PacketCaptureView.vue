@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useIntervalFn } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import { mdiClose, mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
@@ -12,6 +11,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { msg } from '@shared/i18n/message'
 import type { RowStatus } from '@/features/app/components/table/status'
 import { createPath, editPath, interfacesPaths } from '../../paths'
@@ -30,14 +30,11 @@ const { t } = useTranslation()
 useNetworkInterfaceColors(() => list.rows.flatMap(text.interfaceNames))
 
 onMounted(() => {
-  void list.load()
   if (!store.choices.data && !store.choices.loading) void store.choices.load()
 })
 // Jobs start, end (at their count) and come and go without this page: it keeps
 // up with them. A poll does not dim the table, as a reload would each second.
-useIntervalFn(() => {
-  if (!list.loading) void list.load()
-}, 1000)
+useBackgroundPoll(() => list.load(), 1000, { whileHidden: true })
 
 /** The row's icon buttons, by what they do to which job: their tooltip and accessible name. */
 const controlLabel = (job: CaptureJob) =>

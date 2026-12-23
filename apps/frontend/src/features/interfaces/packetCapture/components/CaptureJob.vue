@@ -2,7 +2,6 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { useIntervalFn } from '@vueuse/core'
 import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -11,6 +10,7 @@ import StateNotice from '@/features/app/components/StateNotice.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useMessage } from '@/lib/useMessage'
 import { interfacesPaths } from '../../paths'
 import { captureDetails, type CaptureDetail } from '../models'
@@ -52,9 +52,11 @@ watch(
 )
 watch([() => props.id, detail], load, { immediate: true })
 // New packets of a running capture show as they come; a stopped one's do not change.
-useIntervalFn(() => {
-  if (job.value?.running && !packets.loading) void load()
-}, 1000)
+// The load above may still run: each one has the firewall read the whole capture.
+useBackgroundPoll(async () => packets.loading || load(), 1000, {
+  enabled: () => !!job.value?.running,
+  whileHidden: true,
+})
 // A capture that ends has all its packets: show them.
 watch(
   () => job.value?.running,

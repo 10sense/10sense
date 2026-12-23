@@ -131,6 +131,24 @@ describe('PingView', () => {
     wrapper.unmount()
   })
 
+  it('reads the jobs again every two seconds while one runs, also in a hidden tab', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    const wrapper = await mountPing()
+    vi.advanceTimersByTime(4000)
+    await flushPromises()
+    expect(ping.jobs.load).toHaveBeenCalledOnce()
+
+    ping.jobs.rows = [job('a', 'one.example', true)]
+    await flushPromises()
+    expect(ping.jobs.load).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(2000)
+    await flushPromises()
+    expect(ping.jobs.load).toHaveBeenCalledTimes(3)
+    wrapper.unmount()
+    hidden.mockRestore()
+  })
+
   it('disables the buttons of a busy job only, and acts on the others', async () => {
     ping.jobs.rows = [job('a', 'one.example', true), job('b', 'two.example', false)]
     ping.busyIds = ['a']
