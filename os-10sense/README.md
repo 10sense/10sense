@@ -69,7 +69,7 @@ There is no reboot when interfaces are missing (`interface_mismatch`), or when t
 
 ## Session
 
-`GET /api/tensense/session/get` answers `{"username": "…", "csrf": "…", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}` for the signed-in GUI user, for the frontend to use the GUI session instead of an API key. `csrf` is what POST, PUT and DELETE requests of that session need in the `X-CSRFToken` header; core has no endpoint that returns it.
+`GET /api/tensense/session/get` answers `{"username": "…", "hostname": "…", "csrf": "…", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}` for the signed-in GUI user, for the frontend to use the GUI session instead of an API key. `csrf` is what POST, PUT and DELETE requests of that session need in the `X-CSRFToken` header; core has no endpoint that returns it.
 
 `access` holds the URL patterns of the user's privileges, from core's `ACL.xml` files: `["*"]` with *All pages*. A group limited to source networks counts only when the request comes from one of them. The frontend hides the pages it cannot open with them (each section's `access.ts` says what its pages need); the firewall still checks every request.
 

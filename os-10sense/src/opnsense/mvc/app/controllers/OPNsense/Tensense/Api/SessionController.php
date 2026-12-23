@@ -3,6 +3,7 @@
 namespace OPNsense\Tensense\Api;
 
 use OPNsense\Core\ACL;
+use OPNsense\Core\Config;
 use OPNsense\Firewall\Util;
 
 /**
@@ -10,7 +11,7 @@ use OPNsense\Firewall\Util;
  * needs for POST/PUT/DELETE (header X-CSRFToken). Core has no endpoint that returns it.
  *
  *   GET /api/tensense/session/get
- *   {"username", "csrf", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}
+ *   {"username", "hostname", "csrf", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}
  *
  * Every signed-in user may call it, whatever their privileges, also while a password
  * change is forced: the frontend needs it to know that (see SessionApiController). It
@@ -35,6 +36,7 @@ class SessionController extends SessionApiController
         $this->security->getTokenKey();
         return [
             'username' => $this->getUserName(),
+            'hostname' => (string)Config::getInstance()->object()->system->hostname,
             'csrf' => $token,
             'password_change_required' => empty($this->session->get('user_shouldChangePassword')) ? '0' : '1',
             'access' => $this->accessPatterns(),

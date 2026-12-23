@@ -7,6 +7,8 @@ import { z } from 'zod'
  */
 export const SessionSchema = z.object({
   username: z.string(),
+  /** The firewall's, without the domain. A plugin from before it leaves it out. */
+  hostname: z.string().optional(),
   csrf: z.string().min(1),
   password_change_required: z.enum(['0', '1']),
   /**
