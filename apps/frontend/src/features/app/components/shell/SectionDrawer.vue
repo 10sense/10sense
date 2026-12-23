@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onUnmounted, ref, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDefaults } from 'vuetify'
 import { mdiClose } from '@mdi/js'
@@ -21,6 +21,8 @@ const props = defineProps<{
   title: string
   modal: boolean
   rail: boolean
+  /** Does not open by a swipe from the edge: another drawer is over the page. */
+  touchless: boolean
 }>()
 const open = defineModel<boolean>({ required: true })
 
@@ -56,11 +58,21 @@ watch(
       document.getElementById(closeId)?.focus()
     } else if (wasOpen && holdsFocus(document.getElementById(props.id))) {
       await nextTick()
-      returnFocus(route.path === openedOn ? trigger : null)
+      // On the same page it stays where it is scrolled to, also without a trigger (a swipe).
+      if (route.path === openedOn) returnFocus(trigger, { preventScroll: true })
+      else returnFocus(null)
     }
   },
   { immediate: true }
 )
+// Gone while open: on to a page without a section (Back).
+let hadFocus = false
+onBeforeUnmount(() => {
+  hadFocus = modalOpen.value && holdsFocus(document.getElementById(props.id))
+})
+onUnmounted(() => {
+  if (hadFocus) returnFocus(null)
+})
 useDrawerEscape(
   () => (open.value = false),
   () => modalOpen.value
@@ -77,6 +89,7 @@ useDrawerEscape(
     :mobile="modal"
     :order="modal ? -2 : 0"
     :retain-focus="modal"
+    :touchless="touchless"
     tag="nav"
     :aria-label="label"
     @focusin="expanded = rail"

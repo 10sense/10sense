@@ -22,11 +22,11 @@ export function holdsFocus(drawer: Element | null): boolean {
 }
 
 /** Gives the focus back to what opened the drawer, or to the page's heading. */
-export function returnFocus(trigger: Element | null) {
+export function returnFocus(trigger: Element | null, options?: FocusOptions) {
   const main = document.querySelector('main')
   for (const target of [trigger, main?.querySelector('h1'), main]) {
     if (!(target instanceof HTMLElement) || target === document.body) continue
-    target.focus()
+    target.focus(options)
     // It does not take the focus when it is gone, disabled or not focusable.
     if (document.activeElement === target) return
   }

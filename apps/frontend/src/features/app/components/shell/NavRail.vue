@@ -12,11 +12,11 @@ import SectionButton from './SectionButton.vue'
  * screens have the `NavBar` instead. A section without a page the user can open is
  * left out. Its look and place are the `NavRail` defaults.
  */
-const emit = defineEmits<{ choose: [event: MouseEvent] }>()
+const emit = defineEmits<{ choose: [event: MouseEvent, link: string] }>()
 
 useDefaults()
 
-const { visible } = useSectionNav()
+const { visible, linkTo } = useSectionNav()
 const top = computed(() => visible.value.filter((s) => s.position === 'top'))
 const bottom = computed(() => visible.value.filter((s) => s.position === 'bottom'))
 </script>
@@ -36,14 +36,14 @@ const bottom = computed(() => visible.value.filter((s) => s.position === 'bottom
       v-for="section in top"
       :key="section.id"
       :section="section"
-      @click="emit('choose', $event)"
+      @click="emit('choose', $event, linkTo(section))"
     />
     <template #append>
       <SectionButton
         v-for="section in bottom"
         :key="section.id"
         :section="section"
-        @click="emit('choose', $event)"
+        @click="emit('choose', $event, linkTo(section))"
       />
     </template>
   </v-navigation-drawer>

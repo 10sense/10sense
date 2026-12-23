@@ -16,19 +16,19 @@ export function useSectionDrawer(hasSection: () => boolean) {
   watch(modal, () => (modalOpen.value = false))
 
   // The section's page comes first, and its drawer over it.
-  let chosen = false
-  /** A section was clicked in the rail or the bar. */
-  function choose(event: MouseEvent | KeyboardEvent) {
-    // Opens elsewhere: a new tab or window.
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return
-    chosen = true
+  let chosen: string | null = null
+  /** A section's link was clicked in the rail or the bar. */
+  function choose(event: MouseEvent | KeyboardEvent, link: string) {
+    // Not followed here: it opens in a new tab or window, or is downloaded.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    chosen = link
   }
   onScopeDispose(
-    useRouter().afterEach((_to, _from, failure) => {
+    useRouter().afterEach((to, _from, failure) => {
       // Another navigation took over: that one decides.
       if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
-      const open = chosen
-      chosen = false
+      const open = (to.redirectedFrom ?? to).fullPath === chosen
+      chosen = null
       // The current section leads to the page on screen: "duplicated", and opens too.
       if (isNavigationFailure(failure, NavigationFailureType.aborted)) return
       modalOpen.value = open && modal.value && hasSection()

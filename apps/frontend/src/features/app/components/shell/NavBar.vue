@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useDefaults } from 'vuetify'
+import { useDefaults, useDisplay } from 'vuetify'
 import { mdiDotsHorizontal } from '@mdi/js'
 import { divideForBar, useSectionNav } from '../../composables/useSectionNav'
 import { sectionKey } from '../../sections'
@@ -11,12 +11,15 @@ import SectionButton from './SectionButton.vue'
  * the sections that have a place in it, and the others in a menu under More. Its
  * look is the `NavBar` defaults.
  */
-const emit = defineEmits<{ choose: [event: MouseEvent | KeyboardEvent] }>()
+const emit = defineEmits<{ choose: [event: MouseEvent | KeyboardEvent, link: string] }>()
 
 useDefaults()
 
 const { visible, activeId, linkTo } = useSectionNav()
 const divided = computed(() => divideForBar(visible.value))
+// Five labels side by side run into each other: only the current one's shows.
+const { width } = useDisplay()
+const narrow = computed(() => width.value < 360)
 const moreActive = computed(() => divided.value.more.some((s) => s.id === activeId.value))
 </script>
 
@@ -24,12 +27,13 @@ const moreActive = computed(() => divided.value.more.some((s) => s.id === active
   <v-bottom-navigation
     tag="nav"
     :aria-label="$t('app.nav.label')"
+    :mode="narrow ? 'shift' : undefined"
   >
     <SectionButton
       v-for="section in divided.bar"
       :key="section.id"
       :section="section"
-      @click="emit('choose', $event)"
+      @click="emit('choose', $event, linkTo(section))"
     />
     <v-menu
       v-if="divided.more.length > 0"
@@ -60,7 +64,7 @@ const moreActive = computed(() => divided.value.more.some((s) => s.id === active
           :aria-current="section.id === activeId ? 'page' : undefined"
           :prepend-icon="section.icon"
           :title="$t(sectionKey(section.id, 'label'))"
-          @click="emit('choose', $event)"
+          @click="emit('choose', $event, linkTo(section))"
         />
       </v-list>
     </v-menu>

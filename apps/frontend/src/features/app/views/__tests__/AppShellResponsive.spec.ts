@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
@@ -28,6 +28,10 @@ async function open(path: string, width: number, height?: number) {
       { path: '/vpn', redirect: '/vpn/a' },
       inSection('/vpn/a', 'A'),
       inSection('/vpn/b', 'B'),
+      {
+        path: '/vpn/b/edit',
+        components: { default: page('B'), section: Section, detail: page('Edit') },
+      },
       { path: '/firewall', redirect: '/firewall/a' },
       inSection('/firewall/a', 'Firewall A'),
       inSection('/firewall/b', 'Firewall B'),
@@ -198,6 +202,84 @@ describe('the section drawer over the page', () => {
     await router.push('/firewall/a')
     await flushPromises()
     expect(isOpen()).toBe(false)
+  })
+})
+
+describe('a section that was chosen but not opened', () => {
+  it('leaves the drawer closed when another navigation took over', async () => {
+    await open('/dashboard', 390)
+    let arrive = () => {}
+    const held = new Promise<void>((resolve) => (arrive = resolve))
+    const release = router.beforeEach(async (to) => {
+      if (to.path === '/vpn/a') await held
+    })
+    await click(sectionLink('/vpn'))
+    await router.push('/firewall/b')
+    arrive()
+    release()
+    await flushPromises()
+    expect(path()).toBe('/firewall/b')
+    expect(isOpen()).toBe(false)
+  })
+
+  it('leaves the drawer closed on the next page when its own did not load', async () => {
+    await open('/dashboard', 390)
+    const failed = vi.fn()
+    router.onError(failed)
+    const release = router.beforeEach((to) => {
+      if (to.path === '/vpn/a') throw new Error('no chunk')
+    })
+    await click(sectionLink('/vpn'))
+    expect(failed).toHaveBeenCalled()
+    release()
+    await router.push('/firewall/a')
+    await flushPromises()
+    expect(isOpen()).toBe(false)
+  })
+
+  it('leaves the drawer closed after an Alt+click, which does not navigate', async () => {
+    await open('/dashboard', 390)
+    await click(sectionLink('/vpn'), { altKey: true })
+    expect(path()).toBe('/dashboard')
+    await router.push('/firewall/a')
+    await flushPromises()
+    expect(isOpen()).toBe(false)
+  })
+})
+
+describe('the focus and the scroll position', () => {
+  it('goes to the page when the drawer goes with its section', async () => {
+    await open('/dashboard', 390)
+    await click(sectionLink('/vpn'))
+    router.back()
+    await flushPromises()
+    await flushPromises()
+    expect(path()).toBe('/dashboard')
+    expect(wrapper.find('#section-nav').exists()).toBe(false)
+    expect(focused()).toBe(wrapper.get('main h1').element)
+  })
+
+  it('does not scroll the page when nothing had the focus', async () => {
+    await open('/vpn/a', 390)
+    const heading = wrapper.get<HTMLElement>('main h1').element
+    const focus = vi.spyOn(heading, 'focus')
+    // As after a tap in Safari, or a swipe.
+    ;(focused() as HTMLElement | null)?.blur()
+    wrapper
+      .get<HTMLElement>('header button[aria-controls]')
+      .element.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+    expect(isOpen()).toBe(true)
+    await escape()
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+  })
+
+  it('does not open by a swipe over an open record', async () => {
+    await open('/vpn/b', 900)
+    expect(drawer().attributes('touchless')).toBe('false')
+    await router.push('/vpn/b/edit')
+    await flushPromises()
+    expect(drawer().attributes('touchless')).toBe('true')
   })
 })
 
