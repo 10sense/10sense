@@ -1,29 +1,50 @@
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
+import { mergeProps, useId } from 'vue'
 import { mdiCircleHalfFull } from '@mdi/js'
-import { useShellStore } from '../../stores/shellStore'
+import ThemeSelector from '../ThemeSelector.vue'
 
-/** Toggles the light and dark theme; the shell store keeps the choice. */
-const shell = useShellStore()
-const { dark } = storeToRefs(shell)
+/** The theme and the background's colour, in a menu of the top bar. */
+const id = useId()
+const titleId = `${id}-title`
 </script>
 
 <template>
-  <v-tooltip
-    :text="$t('app.top_bar.dark_theme')"
-    location="bottom"
+  <v-menu
+    location="bottom end"
+    :close-on-content-click="false"
   >
-    <template #activator="{ props: activator }">
-      <v-btn
-        v-bind="activator"
-        class="border-0"
-        variant="outlined"
-        size="small"
-        :aria-pressed="dark"
-        :aria-label="$t('app.top_bar.dark_theme')"
-        :icon="mdiCircleHalfFull"
-        @click="shell.toggleTheme()"
-      />
+    <template #activator="{ props: menu }">
+      <v-tooltip
+        :text="$t('app.top_bar.appearance')"
+        location="bottom"
+      >
+        <template #activator="{ props: tooltip }">
+          <v-btn
+            v-bind="mergeProps(menu, tooltip, { 'aria-haspopup': 'dialog' })"
+            variant="text"
+            size="small"
+            :aria-label="$t('app.top_bar.appearance')"
+            :icon="mdiCircleHalfFull"
+          />
+        </template>
+      </v-tooltip>
     </template>
-  </v-tooltip>
+
+    <v-card
+      role="dialog"
+      :aria-labelledby="titleId"
+      width="20rem"
+    >
+      <v-card-title
+        :id="titleId"
+        tag="h2"
+        class="text-title-small mb-0"
+      >
+        {{ $t('app.top_bar.appearance') }}
+      </v-card-title>
+      <v-card-text>
+        <ThemeSelector :id-prefix="id" />
+      </v-card-text>
+    </v-card>
+  </v-menu>
 </template>

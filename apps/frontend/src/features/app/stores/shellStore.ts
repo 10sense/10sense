@@ -42,10 +42,6 @@ export const useShellStore = defineStore('shell', () => {
     }),
   })
 
-  function toggleTheme() {
-    dark.value = !dark.value
-  }
-
   /** The shell's tint, to tell this firewall's tabs from others'. */
   const tint = computed({
     get: () => (isShellTint(appearance.value.tint) ? appearance.value.tint : null),
@@ -54,5 +50,5 @@ export const useShellStore = defineStore('shell', () => {
   /** The theme colours it gives the shell; without a tint the shell has its own. */
   const colors = computed(() => (tint.value ? tintColors(tint.value) : null))
 
-  return { sectionNavRail, dark, toggleTheme, tint, colors }
+  return { sectionNavRail, dark, tint, colors }
 })

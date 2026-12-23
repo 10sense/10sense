@@ -63,8 +63,8 @@ describe('AppearanceView', () => {
     expect(pressed()).toEqual(['false', 'true'])
     await light!.trigger('click')
     expect(shell.dark).toBe(false)
-    // The top bar's button changes it too.
-    shell.toggleTheme()
+    // The top bar's menu changes it too.
+    shell.dark = true
     await flushPromises()
     expect(pressed()).toEqual(['false', 'true'])
     expect(vi.mocked(postJson).mock.calls.filter(([path]) => path === SET)).toEqual([])
