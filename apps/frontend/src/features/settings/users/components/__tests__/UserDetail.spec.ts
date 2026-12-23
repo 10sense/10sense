@@ -408,6 +408,51 @@ describe('UserDetail', () => {
       expect(sent()).not.toHaveProperty('otp_uri')
     })
 
+    describe('QR code', () => {
+      const qrText = () => {
+        const src = document
+          .querySelector('img[alt="QR code of the OTP seed"]')
+          ?.getAttribute('src')
+        return src && atob(src.replace(/^.*,/, ''))
+      }
+      const hint = () => byId('user-tab-otp').textContent?.includes('Enter a username')
+
+      it('has the edited name, as its file does', async () => {
+        user.otp_seed = 'STOREDSEED'
+        user.otp_uri = 'otpauth://totp/alice@fw.example.com?secret=STOREDSEED&issuer=OPNsense'
+        await open()
+        await type('name', 'bob')
+        await click('Show seed')
+        expect(qrText()).toBe('otpauth://totp/bob@fw.example.com?secret=STOREDSEED&issuer=OPNsense')
+        vi.mocked(saveBase64).mockClear()
+        await click('Download')
+        expect(saveBase64).toHaveBeenCalledExactlyOnceWith(expect.anything(), 'bob_otp.png')
+      })
+
+      it('waits for a username', async () => {
+        await open('create')
+        await type('name', '')
+        await click('Generate new seed')
+        expect(qrText()).toBeUndefined()
+        expect(hint()).toBe(true)
+        await type('name', 'bob')
+        expect(qrText()).toBe(seedFixture.otp_uri_template.replace('|USER|', 'bob'))
+        expect(hint()).toBe(false)
+      })
+
+      it('escapes the name and cleans the seed, which the firewall does not', async () => {
+        user.name = '50%user@example.com'
+        user.otp_seed = 'abcd efgh?2345'
+        user.otp_uri =
+          'otpauth://totp/50%user@example.com@fw.lan?secret=abcd efgh?2345&issuer=OPNsense'
+        await open()
+        await click('Show seed')
+        expect(qrText()).toBe(
+          'otpauth://totp/50%25user%40example.com@fw.lan?secret=ABCDEFGH2345&issuer=OPNsense'
+        )
+      })
+    })
+
     it('says why none was generated', async () => {
       await open()
       vi.mocked(getJson).mockRejectedValue(new Error('offline'))

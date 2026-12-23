@@ -12049,6 +12049,7 @@
           "hidden": "*************",
           "hide": "Hide seed",
           "qr_alt": "QR code of the OTP seed",
+          "qr_needs_name": "Enter a username to get the QR code.",
           "show": "Show seed"
         },
         "ssh_keys": {

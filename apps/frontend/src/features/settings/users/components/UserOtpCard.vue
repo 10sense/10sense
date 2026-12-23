@@ -45,11 +45,25 @@ const shownSeed = computed({
 
 /** The last seed that came from the firewall, and its address. */
 const issued = ref({ seed: seed.value, uri: props.savedUri ?? '' })
-const qrUri = computed(() =>
-  !isHidden.value && seed.value === issued.value.seed
-    ? issued.value.uri.replace('|USER|', () => encodeURIComponent(props.username))
-    : ''
+const hasQr = computed(
+  () => !isHidden.value && issued.value.uri !== '' && seed.value === issued.value.seed
 )
+const accountName = computed(() => props.username.trim())
+const qrUri = computed(() => (hasQr.value && accountName.value ? accountUri() : ''))
+
+/**
+ * The firewall's address with the name as edited. It puts the name and the seed
+ * in unescaped, so only the host and what follows the seed are taken from it.
+ */
+function accountUri() {
+  const { seed: secret, uri } = issued.value
+  const query = uri.indexOf('?')
+  const host = uri.slice(uri.lastIndexOf('@', query) + 1, query)
+  const rest = uri.slice(query + `?secret=${secret}`.length)
+  // As the firewall reads a seed: in upper case, without what is not base32.
+  const base32 = secret.toUpperCase().replace(/[^A-Z2-7]/g, '')
+  return `otpauth://totp/${encodeURIComponent(accountName.value)}@${host}?secret=${base32}${rest}`
+}
 
 const qr = ref('')
 watch(qrUri, async (uri) => {
@@ -102,6 +116,12 @@ function generate() {
         />
       </template>
     </TextField>
+    <p
+      v-if="hasQr && !accountName"
+      class="text-medium-emphasis mb-4"
+    >
+      {{ $t('settings.users.users.seed.qr_needs_name') }}
+    </p>
     <v-expand-transition>
       <div v-if="qr">
         <img
@@ -115,7 +135,7 @@ function generate() {
           <v-btn
             variant="text"
             :prepend-icon="mdiDownload"
-            @click="saveBase64(qrPng, `${username}_otp.png`)"
+            @click="saveBase64(qrPng, `${accountName}_otp.png`)"
           >
             {{ $t('settings.users.users.seed.download') }}
           </v-btn>
