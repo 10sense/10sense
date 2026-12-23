@@ -105,10 +105,14 @@
       "selected": "{count, plural, one {# selected} other {# selected}}"
     },
     "multi_select": {
+      "edit": "Edit",
       "filter": "Filter the options",
+      "group": "{name} ({count, number})",
+      "group_count": "{selected, number} / {total, number}",
       "matches": "{count, plural, =0 {No options match.} one {# option matches.} other {# options match.}}",
       "none": "Nothing selected",
-      "selected": "{count, plural, one {# selected} other {# selected}}"
+      "selected": "{count, plural, one {# selected} other {# selected}}",
+      "selected_only": "Selected only"
     },
     "multiselect": {
       "add": "Add…",

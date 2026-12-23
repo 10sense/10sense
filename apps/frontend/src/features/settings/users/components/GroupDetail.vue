@@ -12,6 +12,7 @@ import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { groupModel } from '../models'
+import { privilegeGroup } from '../privilegeGroup'
 import { useGroupsStore } from '../stores/groups'
 
 /**
@@ -63,7 +64,10 @@ function remove(id: string) {
     </FormCard>
 
     <FormCard :title="$t('settings.users.groups.sections.access')">
-      <MultiSelectField v-bind="form.multi('priv')" />
+      <MultiSelectField
+        v-bind="form.multi('priv')"
+        :group-of="privilegeGroup"
+      />
       <MultiSelectField v-bind="form.multi('member')" />
       <TagSelectField v-bind="form.tags('source_networks')" />
     </FormCard>

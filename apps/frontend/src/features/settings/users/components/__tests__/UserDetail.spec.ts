@@ -185,6 +185,28 @@ describe('UserDetail', () => {
     }
   })
 
+  it('picks privileges in a dialog, and saves them with the drawer only', async () => {
+    user.priv = {
+      'page-all': userFixture.user.priv['page-all'],
+      'page-diagnostics-arptable': { value: 'Diagnostics: ARP Table', selected: 1 },
+    }
+    await open()
+    expect(byId('user-priv-selection').textContent).toContain('Diagnostics (1)')
+    byId('user-priv-toggle').click()
+    await vi.waitFor(() => expect(document.querySelector('[role=tree]')).not.toBeNull())
+    const group = [...document.querySelectorAll<HTMLElement>('[role=treeitem]')].find((item) =>
+      item.textContent?.includes('Diagnostics')
+    )!
+    group.querySelector('input')!.click()
+    await flushPromises()
+    await click('Apply')
+    expect(byId('user-priv-selection').textContent).not.toContain('Diagnostics')
+    expect(saves()).toEqual([])
+    const kept = userFixture.user.priv['page-all'].selected ? 'page-all' : ''
+    await submit()
+    expect(sent().priv).toBe(kept)
+  })
+
   it('masks the password and leaves it alone when it is not typed', async () => {
     await open()
     expect(field('password').type).toBe('password')
