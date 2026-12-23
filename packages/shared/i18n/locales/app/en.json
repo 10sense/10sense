@@ -10588,8 +10588,8 @@
             "label": "Theme"
           },
           "tint": {
-            "help": "Colours the top bar and the navigation, to tell this firewall from others. For this browser only. It changes at once, without saving.",
-            "label": "Tint"
+            "help": "Colours the top bar, the navigation and the page, to tell this firewall from others. For this browser only. It changes at once, without saving.",
+            "label": "Background"
           }
         },
         "github": "10sense on GitHub (opens in a new tab)",
@@ -10602,7 +10602,7 @@
           "blue": "Blue",
           "gold": "Gold",
           "green": "Green",
-          "none": "No tint",
+          "none": "No colour",
           "pink": "Pink",
           "rust": "Rust",
           "violet": "Violet"

@@ -74,7 +74,7 @@ describe('AppearanceView', () => {
     const shell = useShellStore()
     const wrapper = await mountView()
     const group = wrapper.get('[role="radiogroup"]')
-    expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe('Tint')
+    expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe('Background')
     const dots = group.findAll<HTMLInputElement>('input[type="radio"]')
     expect(dots.map((dot) => dot.attributes('aria-label'))).toEqual([
       'Blue',
@@ -83,7 +83,7 @@ describe('AppearanceView', () => {
       'Gold',
       'Green',
       'Pink',
-      'No tint',
+      'No colour',
     ])
     const checked = () => dots.map((dot) => dot.element.checked).indexOf(true)
     expect(checked()).toBe(6)

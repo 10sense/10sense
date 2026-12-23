@@ -40,6 +40,12 @@ describe.each(['light', 'dark'])('tints of the %s theme', (name) => {
     }
   })
 
+  it.each(shellTints)('%s: coloured text is readable on the page', (tint) => {
+    for (const text of ['primary', 'success', 'warning', 'error', 'info']) {
+      expect(contrast(color(text), color(tintColors(tint).page))).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
   it.each(shellTints)('%s: its dot shows on a card', (tint) => {
     expect(contrast(color(tintColors(tint).full), color('surface'))).toBeGreaterThanOrEqual(3)
   })

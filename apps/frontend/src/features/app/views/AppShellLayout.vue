@@ -155,6 +155,7 @@ const sectionToggleLabel = computed(() => {
       :inert="covered"
       tabindex="-1"
       class="shell-main"
+      :class="shell.colors && `bg-${shell.colors.page}`"
     >
       <v-container
         fluid
