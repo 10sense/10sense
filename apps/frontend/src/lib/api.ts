@@ -96,9 +96,12 @@ export interface RequestOptions {
    * it on a POST that only reads or checks, never on one that changes
    * something. false is for a caller that handles no answer itself, such as a
    * poll that waits for a reboot: the request is always sent and its failure
-   * passed on.
+   * passed on. 'report' is as false, but the failure also starts an outage, for
+   * the health check.
    */
-  retry?: boolean
+  retry?: boolean | 'report'
+  /** Cancels the request. */
+  signal?: AbortSignal
   /**
    * A 404 is this caller's answer, not a missing os-10sense plugin: the
    * request raises no `plugin:missing` (see the interceptor below). Set for
@@ -353,7 +356,9 @@ export async function postJson(
   params?: PathParams,
   options?: RequestOptions
 ): Promise<unknown> {
-  const retry = options?.retry ?? CHECKS.has(path)
+  // Undefined, not false, for the rest: false would keep its failure from
+  // starting an outage, and send it during one.
+  const retry = options?.retry ?? (CHECKS.has(path) || undefined)
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.post<unknown>(fillPath(path, params), body, {
     ...options,
