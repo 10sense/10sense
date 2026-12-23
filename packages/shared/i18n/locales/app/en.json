@@ -10577,24 +10577,24 @@
     },
     "general": {
       "appearance": {
-        "descriptions": {
-          "picture": "Upload a picture, to be displayed in the Picture widget on the dashboard."
-        },
+        "dark": "Dark",
         "fields": {
           "language": {
             "help": "Choose a language for the web GUI.",
             "label": "Language"
           },
           "theme": {
-            "help": "This will change the look and feel of the GUI.",
+            "help": "For this browser only. It changes at once, without saving.",
             "label": "Theme"
           }
         },
+        "github": "10sense on GitHub (opens in a new tab)",
+        "light": "Light",
+        "plugin_details": "Plugin details",
         "sections": {
-          "picture": "Picture",
           "web_interface": "Web interface"
         },
-        "upload_picture": "Upload picture"
+        "version": "Version: {version}"
       },
       "document_titles": {
         "appearance": "General: Appearance",
@@ -10620,10 +10620,8 @@
             "label": "Time zone"
           }
         },
-        "run_wizard": "Run setup wizard",
         "sections": {
-          "system": "System",
-          "wizard": "Setup wizard"
+          "system": "System"
         }
       },
       "network": {

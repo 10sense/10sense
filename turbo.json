@@ -10,7 +10,7 @@
       "dependsOn": ["^generate", "^build"],
       "outputs": ["dist/**"],
       "env": ["VITE_10SENSE_MODE"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.env", "$TURBO_ROOT$/os-10sense/package.json"]
     },
     "build:plugin": {
       "dependsOn": ["^generate", "^build"],
