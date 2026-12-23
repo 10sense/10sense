@@ -33,7 +33,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,vue}'],
-      exclude: ['src/**/__tests__/**', 'src/tests/**', 'src/**/*.d.ts', 'src/main.ts'],
+      exclude: [
+        'src/**/__tests__/**',
+        'src/tests/**',
+        'src/**/*.d.ts',
+        'src/main.ts',
+        'src/dev/main.ts',
+      ],
       // `json-summary` (coverage-summary.json) feeds the summary and badge in coverage.yml.
       reporter: ['text-summary', 'html', 'json-summary'],
       // A failing test still leaves a report: it takes a full run to make one.
