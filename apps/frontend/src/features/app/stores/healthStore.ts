@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
 import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
 import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
-import { getJson } from '@/lib/api'
+import { getJson, type RequestOptions } from '@/lib/api'
 import { transportFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
@@ -11,8 +11,6 @@ import { bus } from '@/lib/bus'
 export const HEALTH_INTERVAL = 30_000
 /** While a reboot is pending: the pause between polls and their timeout (ms), as upstream's reboot.volt. */
 export const REBOOT_INTERVAL = 2500
-/** The timeout of a poll otherwise (ms). */
-const TIMEOUT = 10_000
 /**
  * A firewall that accepted a reboot but was never seen going down is taken to
  * be back after this long (ms), as upstream.
@@ -50,50 +48,70 @@ export const useHealthStore = defineStore('health', () => {
   const rebootPending = computed(() => reboot.value !== null)
   /** A poll under way: a second one waits for it instead of overlapping. */
   let running: Promise<void> | null = null
+  /** Gives up the poll under way. */
+  let cancel = new AbortController()
 
   bus.on('instance:reboot', () => {
     reboot.value = { at: Date.now(), seen: false }
+    // One under way was sent as if nothing was expected: it would hold up the
+    // polls that follow the reboot, and start an outage when it fails.
+    cancel.abort()
+    running = null
   })
-  // The firewall answers again after an outage: not left for down until the next poll.
-  bus.on('api:restored', () => void poll())
+  // The firewall answers again after an outage: not left for down until the next
+  // poll. One under way may have been sent before that, and tell of the outage.
+  bus.on('api:restored', () => void Promise.resolve(running).then(poll))
 
-  const options = () => ({ timeout: rebootPending.value ? REBOOT_INTERVAL : TIMEOUT, retry: false })
+  /**
+   * A poll is sent as it is, also during an outage: it does not wait through one.
+   * A failed one starts an outage, so that the app shell shows it on an idle page
+   * too, unless the firewall is about to reboot. It has the client's own timeout
+   * then, as the outage's probe has: with a shorter one, a slow firewall would
+   * fail the poll and pass the probe, over and over.
+   */
+  const options = (signal: AbortSignal): RequestOptions =>
+    rebootPending.value
+      ? { timeout: REBOOT_INTERVAL, retry: false, signal }
+      : { retry: 'report', signal }
 
-  async function askTime() {
+  async function askTime(signal: AbortSignal) {
     try {
-      // Sent as it is, also during an outage (`retry: false`): it neither waits
-      // through one nor starts one.
       const answer = await getJson(
         '/diagnostics/system/system_time',
         undefined,
         undefined,
-        options()
+        options(signal)
       )
+      if (signal.aborted) return
       isReachable.value = true
       // getJson resolves for a 2xx only, and the firewall answers with a 200.
       lastHttpStatus.value = 200
       const time = SystemTimeSchema.safeParse(answer)
       if (time.success) lastSystemTime.value = time.data
     } catch (error) {
+      if (signal.aborted) return
       isReachable.value = transportFailure(error) === null
       lastHttpStatus.value = isAxiosError(error) ? (error.response?.status ?? null) : null
     }
   }
 
-  async function askBooted() {
+  async function askBooted(signal: AbortSignal) {
     try {
       const { subsystems } = SystemStatusSchema.parse(
-        await getJson('/core/system/status', undefined, undefined, options())
+        await getJson('/core/system/status', undefined, undefined, options(signal))
       )
+      if (signal.aborted) return
       isSystemBooted.value = !(subsystems && BOOTING in subsystems)
     } catch {
+      if (signal.aborted) return
       isSystemBooted.value = null
     }
   }
 
-  async function check() {
+  async function check(signal: AbortSignal) {
     const wasReachable = isReachable.value
-    await askTime()
+    await askTime(signal)
+    if (signal.aborted) return
     if (!isReachable.value) {
       if (reboot.value) reboot.value.seen = true
       return
@@ -106,7 +124,8 @@ export const useHealthStore = defineStore('health', () => {
       isSystemBooted.value === false ||
       (reboot.value && isSystemBooted.value === null)
     ) {
-      await askBooted()
+      await askBooted(signal)
+      if (signal.aborted) return
     }
     if (!reboot.value) return
     if (isSystemBooted.value === false) reboot.value.seen = true
@@ -120,8 +139,13 @@ export const useHealthStore = defineStore('health', () => {
 
   /** Asks the firewall once whether it answers (and, when it matters, whether it has booted). */
   function poll(): Promise<void> {
-    running ??= check().finally(() => (running = null))
-    return running
+    if (running) return running
+    cancel = new AbortController()
+    const mine = check(cancel.signal).finally(() => {
+      if (running === mine) running = null
+    })
+    running = mine
+    return mine
   }
 
   return { isReachable, lastHttpStatus, lastSystemTime, isSystemBooted, rebootPending, poll }

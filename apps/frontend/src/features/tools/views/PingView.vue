@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, toRefs } from 'vue'
-import { useIntervalFn } from '@vueuse/core'
+import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useToolForm } from '../composables/useToolForm'
 import PingJobsTable from '../components/PingJobsTable.vue'
 import ToolPage from '../components/ToolPage.vue'
@@ -22,14 +22,12 @@ const { draft, errors, rejected, required, valid, invalid, update, submit } = us
 )
 
 void ping.open()
-
-onMounted(() => {
-  void jobs.load()
-})
+void jobs.load()
 // Statistics of running jobs are polled while the page is open.
-useIntervalFn(() => {
-  if (!jobs.loading && jobs.rows.some((job) => job.running)) void jobs.load()
-}, 2000)
+useBackgroundPoll(async () => jobs.loading || jobs.load(), 2000, {
+  enabled: () => jobs.rows.some((job) => job.running),
+  whileHidden: true,
+})
 </script>
 
 <template>

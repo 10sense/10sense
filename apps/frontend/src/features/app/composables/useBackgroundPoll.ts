@@ -1,5 +1,5 @@
-import { computed, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
-import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
+import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { useDocumentVisibility, useTimeoutFn } from '@vueuse/core'
 
 export interface BackgroundPollOptions {
   /** Polls only while this holds (default: always). */
@@ -11,7 +11,10 @@ export interface BackgroundPollOptions {
 }
 
 export interface BackgroundPoll {
-  /** Polls at once and starts the interval over; nothing while the poll is paused. */
+  /**
+   * Polls at once (after a round under way, which may have read the state from
+   * before) and starts the interval over; nothing while the poll is paused.
+   */
   restart: () => void
 }
 
@@ -19,7 +22,10 @@ export interface BackgroundPoll {
  * Calls `poll` while the calling component lives: at once, then `interval` ms
  * after each round has finished, so slow rounds never pile up. Paused while
  * the tab is hidden (unless `whileHidden`) or while not `enabled`, and polls at
- * once when that ends.
+ * once when that ends, unless a round from before is still under way.
+ *
+ * Not on VueUse's `useTimeoutPoll`: that one does not wait for the call it makes
+ * on `resume`, so the next one can overlap it.
  */
 export function useBackgroundPoll(
   poll: () => Promise<unknown>,
@@ -27,13 +33,27 @@ export function useBackgroundPoll(
   { enabled = true, whileHidden = false, restartWhen = () => false }: BackgroundPollOptions = {}
 ): BackgroundPoll {
   const visibility = useDocumentVisibility()
-  const loop = useTimeoutPoll(
-    async () => {
-      await poll()
-    },
-    interval,
-    { immediate: false, immediateCallback: true }
-  )
+  const { start, stop } = useTimeoutFn(() => void round(), interval, { immediate: false })
+
+  let polling = false
+  let running = false
+  /** Restarted while a round runs: another one follows it at once. */
+  let again = false
+
+  async function round() {
+    stop()
+    if (running) return
+    running = true
+    try {
+      do {
+        again = false
+        await poll()
+      } while (again && polling)
+    } finally {
+      running = false
+      if (polling) start()
+    }
+  }
 
   const active = computed(
     () => toValue(enabled) && (visibility.value === 'visible' || toValue(whileHidden))
@@ -43,12 +63,16 @@ export function useBackgroundPoll(
   watch(
     [active, restarts, restartWhen],
     ([on, count, restarting], [, wasCount, wasRestarting]) => {
-      if (!on) return loop.pause()
-      if (count !== wasCount || (restarting && !wasRestarting)) loop.pause()
-      loop.resume()
+      const wasPolling = polling
+      polling = on
+      if (!on) return stop()
+      const restarted = count !== wasCount || (restarting && !wasRestarting)
+      if (restarted) again = true
+      if (restarted || !wasPolling) void round()
     },
     { immediate: true }
   )
+  onScopeDispose(() => (polling = false))
 
   return {
     restart: () => {

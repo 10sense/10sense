@@ -97,7 +97,7 @@ describe('CaptureJob', () => {
   })
 
   it('reads the packets of a running job every second, and not of a stopped one', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     try {
       const views = () =>
         vi.mocked(getJson).mock.calls.filter(([path]) => path.includes('/view/')).length
@@ -112,11 +112,14 @@ describe('CaptureJob', () => {
           : view(String(params?.detail))
       )
       await usePacketCaptureStore().list.load()
+      await flushPromises()
+      // At once when it runs, then every second.
+      expect(views()).toBe(2)
       vi.advanceTimersByTime(1000)
       await flushPromises()
       vi.advanceTimersByTime(1000)
       await flushPromises()
-      expect(views()).toBe(3)
+      expect(views()).toBe(4)
     } finally {
       vi.useRealTimers()
     }

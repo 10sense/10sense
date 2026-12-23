@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import { useDocumentVisibility, useIntervalFn } from '@vueuse/core'
 import { mdiAutorenew, mdiDns, mdiMenuDown } from '@mdi/js'
 import TabPage from '@/features/app/components/TabPage.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
@@ -12,6 +11,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import DirectionIcon from '../../components/DirectionIcon.vue'
 import { editPath, firewallPaths } from '../../paths'
@@ -43,19 +43,13 @@ const router = useRouter()
 const { t } = useTranslation()
 
 onMounted(() => {
-  void (store.loaded ? store.poll() : store.load())
   if (store.interfaces.data === null) void store.interfaces.load()
 })
 
 // Upstream polls every second; every two still reads as live, at half the load.
+// The first poll loads the log, as the page opens with Auto-refresh on.
 const autoRefresh = ref(true)
-const visibility = useDocumentVisibility()
-const { pause, resume } = useIntervalFn(() => void store.poll(), 2000, { immediate: false })
-watch(
-  () => autoRefresh.value && visibility.value === 'visible',
-  (on) => (on ? resume() : pause()),
-  { immediate: true }
-)
+useBackgroundPoll(() => store.poll(), 2000, { enabled: autoRefresh })
 
 const list = (value: LocationQueryValue | LocationQueryValue[] | undefined) =>
   (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === 'string')

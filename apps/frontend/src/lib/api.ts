@@ -96,9 +96,12 @@ export interface RequestOptions {
    * it on a POST that only reads or checks, never on one that changes
    * something. false is for a caller that handles no answer itself, such as a
    * poll that waits for a reboot: the request is always sent and its failure
-   * passed on.
+   * passed on. 'report' is as false, but the failure also starts an outage, for
+   * the health check.
    */
-  retry?: boolean
+  retry?: boolean | 'report'
+  /** Cancels the request. */
+  signal?: AbortSignal
   /**
    * A 404 is this caller's answer, not a missing os-10sense plugin: the
    * request raises no `plugin:missing` (see the interceptor below). Set for
@@ -121,17 +124,14 @@ const SESSION_PATH: PluginGetPath = '/tensense/session/get'
 
 const http = axios.create({ baseURL: '/api', timeout: 15000 })
 
-// Reads wait through an outage of the firewall's API, which the app shell shows.
-const outages = retryOutages(http, { probe: '/diagnostics/system/system_time' })
+const INSTANCE_HEADER = 'X-Instance-Id'
 
-/** During an outage: checks now whether the firewall answers again. */
-export const recheck = () => outages.retryNow()
-
-// Multi-admin: every request names the firewall it is for.
+// Multi-admin: every request names the firewall it is for. One that is sent
+// again (see ./apiRetry) keeps the one it was for.
 http.interceptors.request.use((config) => {
   if (multiMode) {
     const id = useInstanceStore().currentId
-    if (id) config.headers.set('X-Instance-Id', id)
+    if (id) config.headers.set(INSTANCE_HEADER, id, false)
   }
   return config
 })
@@ -282,6 +282,24 @@ http.interceptors.response.use(undefined, (error: unknown) => {
   return Promise.reject(error)
 })
 
+// The check whether the firewall answers has a client without interceptors.
+const PROBE_PATH: GetPath = '/diagnostics/system/system_time'
+const { baseURL, timeout } = http.defaults
+const probeHttp = axios.create({ baseURL, timeout })
+
+// Reads wait through an outage of the firewall's API, which the app shell shows.
+// Below every interceptor of `http`: one added after this would run twice for a
+// read that is sent again.
+const outages = retryOutages(http, {
+  probe: ({ headers }) => {
+    const instance = headers.get(INSTANCE_HEADER)
+    return probeHttp.get(PROBE_PATH, { headers: instance ? { [INSTANCE_HEADER]: instance } : {} })
+  },
+})
+
+/** During an outage: checks now whether the firewall answers again. */
+export const recheck = () => outages.retryNow()
+
 /**
  * One segment of a path. The firewall does not decode the path (upstream bug),
  * so the characters that a path may hold as they are stay so: `a%40b.com` would
@@ -353,7 +371,9 @@ export async function postJson(
   params?: PathParams,
   options?: RequestOptions
 ): Promise<unknown> {
-  const retry = options?.retry ?? CHECKS.has(path)
+  // Undefined, not false, for the rest: false would keep its failure from
+  // starting an outage, and send it during one.
+  const retry = options?.retry ?? (CHECKS.has(path) || undefined)
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.post<unknown>(fillPath(path, params), body, {
     ...options,

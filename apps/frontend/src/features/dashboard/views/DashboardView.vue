@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useDocumentVisibility, useTimeoutPoll } from '@vueuse/core'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import SystemCard from '../components/SystemCard.vue'
@@ -15,18 +14,10 @@ const POLL_INTERVAL_MS = 10_000
 const store = useDashboardStore()
 const { paused, lastUpdated } = storeToRefs(store)
 const { unauthorized } = storeToRefs(useAppStore())
-const visibility = useDocumentVisibility()
 
-// useTimeoutPoll waits for each round to finish, so slow requests never pile up.
-const poll = useTimeoutPoll(() => store.refresh(), POLL_INTERVAL_MS, {
-  immediate: false,
-  immediateCallback: true,
+useBackgroundPoll(() => store.refresh(), POLL_INTERVAL_MS, {
+  enabled: () => !paused.value && !unauthorized.value,
 })
-
-const polling = computed(
-  () => !paused.value && !unauthorized.value && visibility.value === 'visible'
-)
-watch(polling, (active) => (active ? poll.resume() : poll.pause()), { immediate: true })
 </script>
 
 <template>
