@@ -209,14 +209,12 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(main.attributes('tabindex')).toBe('-1')
   })
 
-  it('is tinted as chosen: the top bar, the navigation and a line in full', async () => {
+  it('is tinted as chosen: the top bar and the navigation', async () => {
     await open('/routing')
     const nav = (name: string) => wrapper.get(`nav[aria-label="${name} navigation"]`)
     // The layout parts are stubs: their colour is an attribute.
-    const line = () => wrapper.find('[color^="data-"][aria-hidden="true"]')
     const shell = useShellStore()
     const untinted = () => {
-      expect(line().exists()).toBe(false)
       expect(wrapper.get('header').attributes('color')).toBe('surface-light')
       expect(nav('Main').attributes('color')).toBeUndefined()
       expect(nav('Routing').attributes('color')).toBeUndefined()
@@ -225,7 +223,6 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
     shell.tint = 'violet'
     await flushPromises()
-    expect(line().attributes('color')).toBe('data-3')
     expect(wrapper.get('header').attributes('color')).toBe('tint-bar-violet')
     expect(nav('Main').attributes('color')).toBe('tint-panel-violet')
     expect(nav('Routing').attributes('color')).toBe('tint-panel-violet')

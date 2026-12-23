@@ -151,9 +151,6 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
-    // The shell's tint in full, a line across the top of the window (AppShellLayout):
-    // first in the layout, before the drawers that lie over the rest.
-    VSystemBar: { height: 4, order: -3 },
     // Tier 0 on small screens: as high as its buttons (Vuetify's 56 cuts their labels).
     NavBar: { VBottomNavigation: { density: 'default', height: 64 } },
     // Tier 0 from md: the rail, wide enough for the labels under the icons.

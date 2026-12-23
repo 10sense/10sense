@@ -26,8 +26,8 @@ export const shellTints = Object.keys(TINT_COLORS) as ShellTint[]
 export const isShellTint = (value: unknown): value is ShellTint =>
   shellTints.includes(value as ShellTint)
 
-/** How much of its colour a tinted surface has. */
-const STRENGTH = 0.12
+/** How much of its colour a tinted surface has: the top bar shows it, the navigation hints at it. */
+const STRENGTH = { bar: 0.2, panel: 0.06 }
 
 /**
  * What the tint is laid over: the surfaces' own colours, but for the dark top bar,
@@ -35,14 +35,14 @@ const STRENGTH = 0.12
  */
 const BASES = {
   light: { bar: '#EEEEEE', panel: '#FFFFFF', text: '#000000' },
-  dark: { bar: '#303030', panel: '#212121', text: '#FFFFFF' },
+  dark: { bar: '#212121', panel: '#212121', text: '#FFFFFF' },
 }
 
 /** `color` over `base`, both `#rrggbb`. */
-function blend(color: string, base: string): string {
+function blend(color: string, base: string, strength: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16)
   return `#${[1, 3, 5]
-    .map((i) => Math.round(channel(color, i) * STRENGTH + channel(base, i) * (1 - STRENGTH)))
+    .map((i) => Math.round(channel(color, i) * strength + channel(base, i) * (1 - strength)))
     .map((value) => value.toString(16).padStart(2, '0'))
     .join('')}`
 }
@@ -55,16 +55,16 @@ export function tintThemeColors(theme: 'light' | 'dark'): Record<string, string>
     shellTints.flatMap((tint) => {
       const color = colors[TINT_COLORS[tint]]!
       return [
-        [`tint-bar-${tint}`, blend(color, bar)],
+        [`tint-bar-${tint}`, blend(color, bar, STRENGTH.bar)],
         [`on-tint-bar-${tint}`, text],
-        [`tint-panel-${tint}`, blend(color, panel)],
+        [`tint-panel-${tint}`, blend(color, panel, STRENGTH.panel)],
         [`on-tint-panel-${tint}`, text],
       ]
     })
   )
 }
 
-/** The names of a tint's theme colours: undiluted, on the top bar, and on the navigation. */
+/** The names of a tint's theme colours: undiluted (its dot), on the top bar, and on the navigation. */
 export const tintColors = (tint: ShellTint) => ({
   full: TINT_COLORS[tint],
   bar: `tint-bar-${tint}`,

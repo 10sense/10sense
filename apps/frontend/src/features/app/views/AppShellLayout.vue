@@ -88,12 +88,6 @@ const sectionToggleLabel = computed(() => {
     <!-- A Vuetify layout: the rail the full height (its `order`), the top bar beside
        it, the section drawer under the bar, and the main content in the room they
        leave. The document scrolls. -->
-    <!-- The tint in full: diluted, some tints are close to each other. -->
-    <v-system-bar
-      v-if="shell.colors"
-      :color="shell.colors.full"
-      aria-hidden="true"
-    />
     <v-app-bar
       :inert="covered"
       :height="48"

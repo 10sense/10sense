@@ -6,7 +6,7 @@ import { mdiCheckCircle, mdiCircle, mdiCloseCircle, mdiCloseCircleOutline } from
 import FieldFrame from '@/features/app/components/form/FieldFrame.vue'
 import { shellTints, tintColors, type ShellTint } from '@/features/app/shellTints'
 
-/** The shell's tint: a dot for each, and one with an X for none. */
+/** The shell's tint: a dot for each, and last one with an X for none. */
 defineProps<{ id: string; label: string; help?: string }>()
 const tint = defineModel<ShellTint | null>({ required: true })
 
@@ -16,13 +16,6 @@ const { t } = useTranslation()
 
 // The one in use has another shape, not only another colour.
 const choices = computed(() => [
-  {
-    value: null,
-    name: t('settings.general.appearance.tints.none'),
-    color: 'surface-variant',
-    icon: mdiCloseCircleOutline,
-    chosen: mdiCloseCircle,
-  },
   ...shellTints.map((value) => ({
     value,
     name: t(`settings.general.appearance.tints.${value}`),
@@ -30,6 +23,13 @@ const choices = computed(() => [
     icon: mdiCircle,
     chosen: mdiCheckCircle,
   })),
+  {
+    value: null,
+    name: t('settings.general.appearance.tints.none'),
+    color: 'surface-variant',
+    icon: mdiCloseCircleOutline,
+    chosen: mdiCloseCircle,
+  },
 ])
 </script>
 
@@ -49,33 +49,25 @@ const choices = computed(() => [
         :aria-labelledby="`${id}-label`"
         :aria-describedby="describedBy"
       >
-        <v-tooltip
+        <v-radio
           v-for="choice in choices"
           :key="choice.name"
-          :text="choice.name"
-          location="bottom"
+          :value="choice.value"
+          :color="choice.color"
+          :base-color="choice.color"
+          :false-icon="choice.icon"
+          :true-icon="choice.chosen"
+          :aria-label="choice.name"
         >
-          <template #activator="{ props: activator }">
-            <v-radio
-              v-bind="activator"
-              :value="choice.value"
-              :color="choice.color"
-              :base-color="choice.color"
-              :false-icon="choice.icon"
-              :true-icon="choice.chosen"
-              :aria-label="choice.name"
-            >
-              <!-- Vuetify pales the icon of a radio that is not chosen: here it is the colour. -->
-              <template #input="{ inputNode, icon }">
-                <v-icon
-                  class="opacity-100"
-                  :icon="icon"
-                />
-                <component :is="inputNode" />
-              </template>
-            </v-radio>
+          <!-- Vuetify pales the icon of a radio that is not chosen: here it is the colour. -->
+          <template #input="{ inputNode, icon }">
+            <v-icon
+              class="opacity-100"
+              :icon="icon"
+            />
+            <component :is="inputNode" />
           </template>
-        </v-tooltip>
+        </v-radio>
       </v-radio-group>
     </template>
   </FieldFrame>

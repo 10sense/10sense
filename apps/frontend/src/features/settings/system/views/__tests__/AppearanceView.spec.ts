@@ -77,25 +77,25 @@ describe('AppearanceView', () => {
     expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe('Tint')
     const dots = group.findAll<HTMLInputElement>('input[type="radio"]')
     expect(dots.map((dot) => dot.attributes('aria-label'))).toEqual([
-      'No tint',
       'Blue',
       'Rust',
       'Violet',
       'Gold',
       'Green',
       'Pink',
+      'No tint',
     ])
     const checked = () => dots.map((dot) => dot.element.checked).indexOf(true)
-    expect(checked()).toBe(0)
-    await dots[3]!.setValue(true)
+    expect(checked()).toBe(6)
+    await dots[2]!.setValue(true)
     await flushPromises()
     expect(shell.tint).toBe('violet')
-    expect(checked()).toBe(3)
+    expect(checked()).toBe(2)
     // The X takes it away.
-    await dots[0]!.setValue(true)
+    await dots[6]!.setValue(true)
     await flushPromises()
     expect(shell.tint).toBeNull()
-    expect(checked()).toBe(0)
+    expect(checked()).toBe(6)
     expect(vi.mocked(postJson).mock.calls.filter(([path]) => path === SET)).toEqual([])
   })
 
