@@ -4,6 +4,7 @@ import { useDefaults } from 'vuetify'
 import { mdiAccount, mdiKey, mdiLogout } from '@mdi/js'
 import PasswordDialog from '@/features/login/components/PasswordDialog.vue'
 import { useAuthStore } from '../../stores/authStore'
+import { useSystemStatusStore } from '../../stores/systemStatusStore'
 import { multiMode, pluginMode } from '@/lib/mode'
 import { useSessionStore } from '@/store/sessionStore'
 import PendingIndicator from '../../reconfigure/PendingIndicator.vue'
@@ -20,6 +21,9 @@ useDefaults()
 // (plugin mode).
 const session = useSessionStore()
 const username = computed(() => session.username ?? 'root')
+// Multi-admin polls no update status (AppShellLayout).
+const showUpdates = computed(() => !multiMode && session.can('/api/core/firmware/status'))
+const systemStatus = useSystemStatusStore()
 
 const auth = useAuthStore()
 // Outside the menu, which closes when the entry is chosen.
@@ -35,9 +39,8 @@ const changingPassword = ref(false)
     </div>
     <div class="d-flex align-center ga-2 px-3">
       <PendingIndicator />
-      <!-- Multi-admin polls no update status (AppShellLayout). -->
-      <UpdateNotification v-if="!multiMode" />
-      <SystemStatusMenu />
+      <UpdateNotification v-if="showUpdates" />
+      <SystemStatusMenu v-if="systemStatus.permitted" />
       <ThemeSwitcher />
       <!-- Multi-admin has no firewall session, so there is no user. -->
       <v-menu

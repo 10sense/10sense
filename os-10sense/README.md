@@ -69,7 +69,9 @@ There is no reboot when interfaces are missing (`interface_mismatch`), or when t
 
 ## Session
 
-`GET /api/tensense/session/get` answers `{"username": "…", "csrf": "…", "password_change_required": "0"|"1"}` for the signed-in GUI user, for the frontend to use the GUI session instead of an API key. `csrf` is what POST, PUT and DELETE requests of that session need in the `X-CSRFToken` header; core has no endpoint that returns it.
+`GET /api/tensense/session/get` answers `{"username": "…", "csrf": "…", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}` for the signed-in GUI user, for the frontend to use the GUI session instead of an API key. `csrf` is what POST, PUT and DELETE requests of that session need in the `X-CSRFToken` header; core has no endpoint that returns it.
+
+`access` holds the URL patterns of the user's privileges, from core's `ACL.xml` files: `["*"]` with *All pages*. A group limited to source networks counts only when the request comes from one of them. The frontend hides the pages it cannot open with them (each section's `access.ts` says what its pages need); the firewall still checks every request.
 
 - Every signed-in user gets it, whatever their privileges, also during a forced password change. It checks only that the session has a user and has not expired (the rule of core's `ControllerRoot::doAuth()`), and refreshes its last access as core does. It needs no privilege and is not in `ACL.xml`.
 - Without a session it answers 401, with an API key (`Authorization` header) 400, and to anything but GET 405. The answer is `Cache-Control: no-store` and has no CORS headers.
@@ -152,7 +154,8 @@ configctl 10sense gui disable   # back to the legacy GUI
 
 The frontend is not ready for this yet, so install the package only to develop it:
 
-- The frontend does not know the user's privileges yet: a restricted user sees every page and is refused by the firewall.
+- A user with *Deny config write* still sees the save buttons, and is refused by the firewall.
+- A change of privileges shows in the navigation after the page is loaded again.
 - The legacy GUI is unreachable. So the settings this plugin leaves to legacy pages have no GUI at all, and neither have changing the GUI language and requesting an OTP seed (both on core's password page, which stays at `/system_usermanager_passwordmg.php` for the frontend). The single sign-on links of the legacy login form are not shown.
 - With HTTPS and the redirect from HTTP, `http://firewall/<page>` goes to `https://firewall/10sense/index.html`, so the frontend shows its start page instead of `<page>`: lighttpd rewrites before it redirects (see `webgui.conf`).
 

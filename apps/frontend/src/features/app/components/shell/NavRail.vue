@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDefaults } from 'vuetify'
+import { useAccess } from '../../composables/useAccess'
 import { sectionForPath, sectionKey, sections } from '../../sections'
 import AppLogo from './AppLogo.vue'
 
@@ -9,14 +10,16 @@ import AppLogo from './AppLogo.vue'
  * Tier 0: the sections, as a Material 3 navigation rail (Vuetify's "Navigation
  * rail" example): a rail drawer of navigation buttons, the second group at its foot.
  * It stays at every width and runs the full height, beside the top bar, with the
- * logo at its head. Its look and place are the `NavRail` defaults.
+ * logo at its head. A section without a page the user can open is left out. Its look and place are the `NavRail` defaults.
  */
 useDefaults()
 
 const route = useRoute()
 const activeId = computed(() => sectionForPath(route.path)?.id)
-const top = sections.filter((s) => s.position === 'top')
-const bottom = sections.filter((s) => s.position === 'bottom')
+const { opens } = useAccess()
+const visible = computed(() => sections.filter((s) => opens(`/${s.id}`)))
+const top = computed(() => visible.value.filter((s) => s.position === 'top'))
+const bottom = computed(() => visible.value.filter((s) => s.position === 'bottom'))
 </script>
 
 <template>

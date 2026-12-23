@@ -2,11 +2,15 @@
 
 namespace OPNsense\Tensense\Api;
 
+use OPNsense\Core\ACL;
+use OPNsense\Firewall\Util;
+
 /**
- * Who is signed in to the GUI, and the CSRF token their session needs for
- * POST/PUT/DELETE (header X-CSRFToken). Core has no endpoint that returns it.
+ * Who is signed in to the GUI, what they may use, and the CSRF token their session
+ * needs for POST/PUT/DELETE (header X-CSRFToken). Core has no endpoint that returns it.
  *
- *   GET /api/tensense/session/get   {"username", "csrf", "password_change_required": "0"|"1"}
+ *   GET /api/tensense/session/get
+ *   {"username", "csrf", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}
  *
  * Every signed-in user may call it, whatever their privileges, also while a password
  * change is forced: the frontend needs it to know that (see SessionApiController). It
@@ -33,6 +37,34 @@ class SessionController extends SessionApiController
             'username' => $this->getUserName(),
             'csrf' => $token,
             'password_change_required' => empty($this->session->get('user_shouldChangePassword')) ? '0' : '1',
+            'access' => $this->accessPatterns(),
         ];
+    }
+
+    /**
+     * The URL patterns of the user's privileges, for the frontend to hide what they
+     * cannot open: as ACL::urlMasks(), which is private, without the logout and menu
+     * URLs everyone has. The ACL still decides on each request.
+     */
+    private function accessPatterns(): array
+    {
+        $username = $this->getUserName();
+        if ($this->findUser($username) === null) {
+            /* the ACL knows the users of the configuration only */
+            return [];
+        }
+        $address = $_SERVER['REMOTE_ADDR'] ?? '';
+        $patterns = [];
+        foreach ((new ACL())->userUrlMasks($username) as [$pattern, $networks]) {
+            /* a group may be limited to the networks its members come from */
+            $allowed = empty($networks);
+            foreach ($networks as $network) {
+                $allowed = $allowed || Util::isIPInCIDR($address, $network);
+            }
+            if ($allowed) {
+                $patterns[] = $pattern;
+            }
+        }
+        return in_array('*', $patterns, true) ? ['*'] : array_values(array_unique($patterns));
     }
 }

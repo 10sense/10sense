@@ -53,6 +53,17 @@ abstract class SessionApiController extends ApiControllerBase
         return true;
     }
 
+    /** The user in the configuration, null for one that is not local. */
+    protected function findUser(string $username): ?\SimpleXMLElement
+    {
+        foreach (Config::getInstance()->object()->system->user as $user) {
+            if ((string)$user->name === $username) {
+                return $user;
+            }
+        }
+        return null;
+    }
+
     protected function refuse(int $status, string $message): bool
     {
         $this->response->setStatusCode($status);

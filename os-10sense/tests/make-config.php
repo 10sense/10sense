@@ -13,6 +13,7 @@ $users = [
     'ntp' => 'page-10sense-settings,page-services-ntpd',
     'ppp' => 'page-10sense-settings,page-interfaces-ppps',
     'changer' => 'page-system-usermanager-passwordmg',
+    'grouped' => 'page-services-ids',
 ];
 $userXml = '';
 $uid = 2000;
@@ -46,6 +47,9 @@ echo <<<XML
     <ssh><enabled>enabled</enabled><port>22</port></ssh>
     <timeservers>0.opnsense.pool.ntp.org time.example.com</timeservers>
     <group><name>admins</name><gid>1999</gid></group>
+    <group><name>anywhere</name><gid>2000</gid><member>2010</member><priv>page-firewall-categories</priv></group>
+    <group><name>here</name><gid>2001</gid><member>2010</member><priv>page-services-monit</priv><source_networks>192.0.2.0/24,127.0.0.0/8</source_networks></group>
+    <group><name>elsewhere</name><gid>2002</gid><member>2010</member><priv>page-services-captiveportal</priv><source_networks>192.0.2.0/24</source_networks></group>
     {$userXml}
   </system>
   <interfaces>
