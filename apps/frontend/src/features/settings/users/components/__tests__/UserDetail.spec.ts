@@ -5,12 +5,23 @@ import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { copyImage } from '@/lib/clipboard'
+import { saveBase64 } from '@/lib/download'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
 import seedFixture from '@/tests/fixtures/settings/auth-user-new_otp_seed.handmade.json'
 import UserApiKeys from '../UserApiKeys.vue'
 import UserDetail from '../UserDetail.vue'
 import { useUsersStore } from '../../stores/users'
 
+// Its image, as the text that it encodes.
+vi.mock('qrcode', () => ({
+  default: { toDataURL: async (text: string) => `data:image/png;base64,${btoa(text)}` },
+}))
+vi.mock('@/lib/clipboard', () => ({
+  copyImage: vi.fn(async () => ({ copied: true, message: { key: 'app.clipboard.copied' } })),
+  copyText: vi.fn(),
+}))
+vi.mock('@/lib/download', () => ({ saveBase64: vi.fn(), saveText: vi.fn() }))
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
 enableAutoUnmount(afterEach)
@@ -72,7 +83,9 @@ const byId = <T extends HTMLElement = HTMLInputElement>(id: string) =>
   document.getElementById(id) as T
 const field = (name: string) => byId(`user-${name}`)
 const button = (label: string) =>
-  [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
+  [...document.querySelectorAll('button')].find(
+    (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === label
+  )
 const tabNames = () =>
   [...document.querySelectorAll('[role=tab]')].map((t) => t.textContent?.trim())
 const cards = (tab: string) =>
@@ -340,6 +353,7 @@ describe('UserDetail', () => {
       user.otp_seed = 'STOREDSEED'
       await open()
       expectHidden()
+      expect(field('otp_seed').placeholder).toBe('*************')
       await click('Show seed')
       expectShown('STOREDSEED')
       await click('Hide seed')
@@ -362,6 +376,36 @@ describe('UserDetail', () => {
       expect(saves()).toEqual([])
       await submit()
       expect(sent().otp_seed).toBe(seedFixture.seed)
+    })
+
+    it('has a QR code while it is shown', async () => {
+      user.otp_seed = 'STOREDSEED'
+      user.otp_uri = 'otpauth://totp/alice@fw.example.com?secret=STOREDSEED&issuer=OPNsense'
+      await open()
+      const qr = () =>
+        document.querySelector('img[alt="QR code of the OTP seed"]')?.getAttribute('src')
+      expect(qr()).toBeUndefined()
+      await click('Show seed')
+      const png = btoa(String(user.otp_uri))
+      expect(qr()).toBe(`data:image/png;base64,${png}`)
+      await click('Download')
+      expect(saveBase64).toHaveBeenCalledExactlyOnceWith(png, 'alice_otp.png')
+      await click('Copy')
+      expect(copyImage).toHaveBeenCalledExactlyOnceWith(png)
+      await click('Hide seed')
+      // Once it has collapsed.
+      await vi.waitFor(() => expect(qr()).toBeUndefined())
+
+      await type('name', 'bob smith')
+      await click('Generate new seed')
+      expect(qr()).toBe(
+        `data:image/png;base64,${btoa(seedFixture.otp_uri_template.replace('|USER|', 'bob%20smith'))}`
+      )
+      // The firewall made no address for this one.
+      await type('otp_seed', 'TYPED')
+      await vi.waitFor(() => expect(qr()).toBeUndefined())
+      await submit()
+      expect(sent()).not.toHaveProperty('otp_uri')
     })
 
     it('says why none was generated', async () => {

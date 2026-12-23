@@ -289,7 +289,7 @@ describe('newSeed', () => {
     const use = vi.fn()
     expect(await store.newSeed.run(use)).toBe(true)
     expect(getJson).toHaveBeenCalledWith('/auth/user/new_otp_seed')
-    expect(use).toHaveBeenCalledExactlyOnceWith(seedFixture.seed)
+    expect(use).toHaveBeenCalledExactlyOnceWith(seedFixture.seed, seedFixture.otp_uri_template)
     expect(JSON.stringify(store.$state)).not.toContain(seedFixture.seed)
   })
 

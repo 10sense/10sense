@@ -15,8 +15,10 @@
       "copied_short": "Copied",
       "copy": "Copy to the clipboard",
       "failed": "Could not copy to the clipboard. Select the text and copy it yourself.",
+      "failed_image": "Could not copy the image to the clipboard. Download it instead.",
       "failed_short": "Not copied",
-      "unavailable": "The browser allows copying only over HTTPS. Select the text and copy it yourself."
+      "unavailable": "The browser allows copying only over HTTPS. Select the text and copy it yourself.",
+      "unavailable_image": "The browser allows copying only over HTTPS. Download the image instead."
     },
     "color": {
       "pick": "Pick a color"
@@ -12041,9 +12043,12 @@
           "user": "User"
         },
         "seed": {
+          "copy": "Copy",
+          "download": "Download",
           "generate": "Generate new seed",
-          "hidden": "A seed is set.",
+          "hidden": "*************",
           "hide": "Hide seed",
+          "qr_alt": "QR code of the OTP seed",
           "show": "Show seed"
         },
         "ssh_keys": {
