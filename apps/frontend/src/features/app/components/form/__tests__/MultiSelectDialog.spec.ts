@@ -39,8 +39,11 @@ afterEach(() => {
 
 const updates = () => wrapper.emitted('update:modelValue') ?? []
 const edit = () => document.getElementById('priv-toggle') as HTMLButtonElement
-const lines = () =>
-  [...document.getElementById('priv-selection')!.children].map((el) => el.textContent?.trim())
+/** The number selected, then a chip for each group or entry. */
+const lines = () => {
+  const [count, chips] = document.getElementById('priv-selection')!.children
+  return [count, ...(chips?.children ?? [])].map((el) => el?.textContent?.trim())
+}
 const dialog = () => document.querySelector<HTMLElement>('.v-dialog .v-card')
 const isShown = () => !!document.querySelector('.v-overlay--active.v-dialog')
 const status = () => dialog()!.querySelector('[role=status]')!.textContent!.trim()
@@ -95,7 +98,7 @@ async function apply() {
 describe('MultiSelectField with groups, closed', () => {
   it('shows how many are selected, and in which groups', async () => {
     mountField(['nat', 'arp', 'ping', 'all'])
-    expect(lines()).toEqual(['4 selected', 'All pages, Diagnostics (2), Firewall (1)'])
+    expect(lines()).toEqual(['4 selected', 'All pages', 'Diagnostics (2)', 'Firewall (1)'])
     await wrapper.setProps({ modelValue: [] })
     expect(lines()).toEqual(['Nothing selected'])
   })
@@ -113,7 +116,7 @@ describe('MultiSelectField with groups, closed', () => {
 
   it('names every entry while disabled', () => {
     mountField(['arp', 'gone'], { disabled: true })
-    expect(lines()).toEqual(['2 selected', 'Diagnostics: ARP Table, gone'])
+    expect(lines()).toEqual(['2 selected', 'Diagnostics: ARP Table', 'gone'])
     expect(edit().matches(':disabled')).toBe(true)
   })
 
@@ -251,7 +254,7 @@ describe('MultiSelectField with groups, in its dialog', () => {
 
   it('keeps selected values that are not offered, on their own', async () => {
     mountField(['Old: gone', 'arp'])
-    expect(lines()).toEqual(['2 selected', 'Diagnostics (1), Old: gone'])
+    expect(lines()).toEqual(['2 selected', 'Diagnostics (1)', 'Old: gone'])
     await openDialog()
     expect(titles()).toEqual(['All pages', 'Diagnostics', 'Firewall', 'Old: gone'])
     await click(item('Old: gone'))
@@ -281,19 +284,21 @@ describe('MultiSelectField with groups, in its dialog', () => {
     expect(search().value).toBe('')
   })
 
-  it('keeps Escape from the drawer while it opens, with the focus still on the button', async () => {
+  it('keeps Escape from the drawer while it opens, wherever the focus is', async () => {
     mountField()
-    const escape = () =>
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    const escapeFrom = (el: Element) => {
+      const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      el.dispatchEvent(event)
+      return event.defaultPrevented
+    }
     // Closed, Escape belongs to the drawer.
-    const closed = escape()
-    edit().dispatchEvent(closed)
-    expect(closed.defaultPrevented).toBe(false)
-    await openDialog()
-    const opening = escape()
-    edit().dispatchEvent(opening)
-    expect(opening.defaultPrevented).toBe(true)
-    await vi.waitFor(() => expect(isShown()).toBe(false))
+    expect(escapeFrom(edit())).toBe(false)
+    // Safari does not focus a button that is clicked.
+    for (const focused of [edit(), document.body]) {
+      await openDialog()
+      expect(escapeFrom(focused)).toBe(true)
+      await vi.waitFor(() => expect(isShown()).toBe(false))
+    }
   })
 
   it('works with the keyboard', async () => {

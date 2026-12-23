@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
-import { formatList } from '@/lib/format'
+import { useEventListener } from '@vueuse/core'
 import type { Option } from '@shared/zod/common.dto'
 import AppDialog from '../AppDialog.vue'
 import SearchField from './SearchField.vue'
@@ -60,12 +60,11 @@ const summary = computed(() => {
   const chosen = new Set(model.value)
   const selected = withUnknown(props.options, model.value).filter(({ value }) => chosen.has(value))
   // Disabled, it cannot be opened to see them.
-  if (props.disabled) return formatList(selected.map((option) => option.label))
-  return formatList(
-    nodesOf(selected).map(({ title, children }) =>
-      children ? t('app.multi_select.group', { name: title, count: children.length }) : title
-    )
-  )
+  if (props.disabled) return selected.map(({ value, label }) => ({ value, text: label }))
+  return nodesOf(selected).map(({ value, title, children }) => ({
+    value,
+    text: children ? t('app.multi_select.group', { name: title, count: children.length }) : title,
+  }))
 })
 
 const isOpen = ref(false)
@@ -126,12 +125,19 @@ watch([needle, selectedOnly], ([text], [before]) => {
   else if (before) openGroups.value = []
 })
 
-/** While the dialog opens, the focus is still in the drawer: Escape is not for that one. */
-function onEscape(event: KeyboardEvent) {
-  if (!isOpen.value) return
-  event.preventDefault()
-  isOpen.value = false
-}
+// While the dialog opens, the focus is still in the drawer around the field, or nowhere:
+// Escape is not for that drawer, which listens on the document too.
+useEventListener(
+  document,
+  'keydown',
+  (event) => {
+    if (!isOpen.value || event.key !== 'Escape') return
+    if ((event.target as Element | null)?.closest?.('.v-overlay-container')) return
+    event.preventDefault()
+    isOpen.value = false
+  },
+  { capture: true }
+)
 
 const status = computed(() => {
   if (needle.value) return t('app.multi_select.matches', { count: visible.value.length })
@@ -145,10 +151,7 @@ const status = computed(() => {
     v-slot="{ isReadonly }"
     hide-details
   >
-    <div
-      class="d-flex flex-grow-1 align-center ga-4"
-      @keydown.esc="onEscape"
-    >
+    <div class="d-flex flex-grow-1 align-center ga-4">
       <div
         :id="`${id}-selection`"
         class="flex-grow-1"
@@ -161,10 +164,15 @@ const status = computed(() => {
           }}
         </div>
         <div
-          v-if="summary"
-          class="text-body-small text-medium-emphasis"
+          v-if="summary.length"
+          class="d-flex flex-wrap ga-2 mt-1"
         >
-          {{ summary }}
+          <v-chip
+            v-for="{ value, text } in summary"
+            :key="value"
+          >
+            {{ text }}
+          </v-chip>
         </div>
       </div>
       <AppDialog
