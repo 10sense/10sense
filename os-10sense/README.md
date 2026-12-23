@@ -123,13 +123,15 @@ The package installs the frontend to `/usr/local/www/10sense/` and a lighttpd in
 
 | URL | Served by |
 | --- | --- |
-| `/10sense/*` | the frontend's files; `assets/` cached for a year, `index.html` checked every time |
+| `/10sense/*` | the frontend's files; `assets/` cached for a year, the rest (`index.html`, the web app manifest, icons) checked every time |
 | `/api/*` | core's API, unchanged |
 | `/index.php` (also `?logout`) | core's login form, which the frontend's login page drives |
 | `/xmlrpc.php` | core's HA configuration sync |
 | everything else (`/`, `/dashboard`, `/ui/*`, `/*.php`, …) | the frontend's `index.html` |
 
 The frontend's files get a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`, as legacy pages do; the include file's comments say what the policy allows and why.
+
+The frontend can be installed as an app from the browser's menu (`app.webmanifest`). Chrome and Edge refuse that over HTTP and with a certificate the device does not trust, OPNsense's self-signed default included, also after the warning is clicked away.
 
 Build the frontend into the plugin before building the package:
 
