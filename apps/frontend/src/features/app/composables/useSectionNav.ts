@@ -23,7 +23,7 @@ export function divideForBar(visible: readonly Section[]): { bar: Section[]; mor
 export function useSectionNav() {
   const route = useRoute()
   const { opens } = useAccess()
-  const { modalSection } = useShellLayout()
+  const { bottomBar, modalSection } = useShellLayout()
 
   const visible = computed(() => sections.filter((s) => opens(`/${s.id}`)))
   const activeId = computed(() => sectionForPath(route.path)?.id)
@@ -32,10 +32,12 @@ export function useSectionNav() {
     visible,
     activeId,
     /**
-     * Where a section leads: to its first page. The current one stays on its page
-     * where choosing it opens the modal drawer of its pages.
+     * Where a section leads: to its first page. The current one stays on its page in
+     * the rail while that opens the modal drawer of its pages.
      */
     linkTo: (section: Section) =>
-      modalSection.value && section.id === activeId.value ? route.fullPath : `/${section.id}`,
+      modalSection.value && !bottomBar.value && section.id === activeId.value
+        ? route.fullPath
+        : `/${section.id}`,
   }
 }

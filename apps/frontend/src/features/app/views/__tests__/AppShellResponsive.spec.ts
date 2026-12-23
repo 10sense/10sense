@@ -28,10 +28,6 @@ async function open(path: string, width: number, height?: number) {
       { path: '/vpn', redirect: '/vpn/a' },
       inSection('/vpn/a', 'A'),
       inSection('/vpn/b', 'B'),
-      {
-        path: '/vpn/b/edit',
-        components: { default: page('B'), section: Section, detail: page('Edit') },
-      },
       { path: '/firewall', redirect: '/firewall/a' },
       inSection('/firewall/a', 'Firewall A'),
       inSection('/firewall/b', 'Firewall B'),
@@ -145,8 +141,8 @@ describe('the section drawer over the page', () => {
     }
   )
 
-  it.each([390, 1000])('opens with the page of the section chosen, at %i', async (width) => {
-    await open('/dashboard', width)
+  it('opens with the page of the section chosen in the rail', async () => {
+    await open('/dashboard', 1000)
     await click(sectionLink('/vpn'))
     expect(path()).toBe('/vpn/a')
     expect(isOpen()).toBe(true)
@@ -162,8 +158,8 @@ describe('the section drawer over the page', () => {
     expect(inert()).toEqual(['false', 'false', 'false'])
   })
 
-  it('opens from the current section without leaving the page', async () => {
-    await open('/vpn/b?q=1', 390)
+  it('opens from the current section in the rail without leaving the page', async () => {
+    await open('/vpn/b?q=1', 1000)
     const button = sectionLink('/vpn/b?q=1')
     await click(button)
     expect(path()).toBe('/vpn/b?q=1')
@@ -174,22 +170,26 @@ describe('the section drawer over the page', () => {
     expect(focused()).toBe(button)
   })
 
-  it('opens for a section under More, also for the current one', async () => {
-    await open('/vpn/a', 390)
+  it('stays closed for a section chosen in the bottom bar or its More', async () => {
+    await open('/dashboard', 390)
+    await click(sectionLink('/vpn'))
+    expect(path()).toBe('/vpn/a')
+    expect(isOpen()).toBe(false)
+
+    // The current one leads to its first page, as elsewhere.
+    await router.push('/vpn/b')
+    await flushPromises()
+    await click(sectionLink('/vpn'))
+    expect(path()).toBe('/vpn/a')
+    expect(isOpen()).toBe(false)
+
     await chooseInMore('Firewall')
     expect(path()).toBe('/firewall/a')
-    expect(isOpen()).toBe(true)
-    await escape()
-
-    await router.push('/firewall/b')
-    await flushPromises()
-    await chooseInMore('Firewall')
-    expect(path()).toBe('/firewall/b')
-    expect(isOpen()).toBe(true)
+    expect(isOpen()).toBe(false)
   })
 
   it('stays closed on Back, and for a section opened in a new tab', async () => {
-    await open('/dashboard', 390)
+    await open('/dashboard', 1000)
     await click(sectionLink('/vpn'))
     await click(sectionLink('/dashboard'))
     router.back()
@@ -207,7 +207,7 @@ describe('the section drawer over the page', () => {
 
 describe('a section that was chosen but not opened', () => {
   it('leaves the drawer closed when another navigation took over', async () => {
-    await open('/dashboard', 390)
+    await open('/dashboard', 1000)
     let arrive = () => {}
     const held = new Promise<void>((resolve) => (arrive = resolve))
     const release = router.beforeEach(async (to) => {
@@ -223,7 +223,7 @@ describe('a section that was chosen but not opened', () => {
   })
 
   it('leaves the drawer closed on the next page when its own did not load', async () => {
-    await open('/dashboard', 390)
+    await open('/dashboard', 1000)
     const failed = vi.fn()
     router.onError(failed)
     const release = router.beforeEach((to) => {
@@ -238,7 +238,7 @@ describe('a section that was chosen but not opened', () => {
   })
 
   it('leaves the drawer closed after an Alt+click, which does not navigate', async () => {
-    await open('/dashboard', 390)
+    await open('/dashboard', 1000)
     await click(sectionLink('/vpn'), { altKey: true })
     expect(path()).toBe('/dashboard')
     await router.push('/firewall/a')
@@ -249,7 +249,7 @@ describe('a section that was chosen but not opened', () => {
 
 describe('the focus and the scroll position', () => {
   it('goes to the page when the drawer goes with its section', async () => {
-    await open('/dashboard', 390)
+    await open('/dashboard', 1000)
     await click(sectionLink('/vpn'))
     router.back()
     await flushPromises()
@@ -274,12 +274,11 @@ describe('the focus and the scroll position', () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true })
   })
 
-  it('does not open by a swipe over an open record', async () => {
-    await open('/vpn/b', 900)
-    expect(drawer().attributes('touchless')).toBe('false')
-    await router.push('/vpn/b/edit')
-    await flushPromises()
+  it('closes by a swipe, but does not open by one', async () => {
+    await open('/vpn/b', 390)
     expect(drawer().attributes('touchless')).toBe('true')
+    await wrapper.get('header button[aria-controls]').trigger('click')
+    expect(drawer().attributes('touchless')).toBe('false')
   })
 })
 

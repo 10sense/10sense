@@ -70,7 +70,6 @@ const {
   toggle: toggleSection,
   choose: chooseSection,
 } = useSectionDrawer(() => hasSection.value)
-const hasDetail = computed(() => route.matched.some((record) => !!record.components?.detail))
 // Under the modal drawer nothing takes the focus or is read out. Vuetify's focus trap
 // alone lets Tab out after a `v-list`.
 const covered = computed(() => hasSection.value && sectionModal.value && sectionOpen.value)
@@ -131,7 +130,6 @@ const sectionToggleLabel = computed(() => {
       <NavBar
         v-if="bottomBar"
         :inert="covered"
-        @choose="chooseSection"
       />
       <NavRail
         v-else
@@ -147,7 +145,6 @@ const sectionToggleLabel = computed(() => {
       :rail="sectionRail"
       :label="sectionLabel"
       :title="sectionTitle"
-      :touchless="hasDetail"
     >
       <RouterView name="section" />
     </SectionDrawer>

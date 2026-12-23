@@ -8,11 +8,9 @@ import SectionButton from './SectionButton.vue'
 
 /**
  * Tier 0 on small screens, in place of the rail: a Material 3 navigation bar with
- * the sections that have a place in it, and the others in a menu under More. Its
- * look is the `NavBar` defaults.
+ * the sections that have a place in it, and the others in a menu under More. It only
+ * navigates: a section's other pages are under its button in the top bar. Its look is the `NavBar` defaults.
  */
-const emit = defineEmits<{ choose: [event: MouseEvent | KeyboardEvent, link: string] }>()
-
 useDefaults()
 
 const { visible, activeId, linkTo } = useSectionNav()
@@ -33,7 +31,6 @@ const moreActive = computed(() => divided.value.more.some((s) => s.id === active
       v-for="section in divided.bar"
       :key="section.id"
       :section="section"
-      @click="emit('choose', $event, linkTo(section))"
     />
     <v-menu
       v-if="divided.more.length > 0"
@@ -64,7 +61,6 @@ const moreActive = computed(() => divided.value.more.some((s) => s.id === active
           :aria-current="section.id === activeId ? 'page' : undefined"
           :prepend-icon="section.icon"
           :title="$t(sectionKey(section.id, 'label'))"
-          @click="emit('choose', $event, linkTo(section))"
         />
       </v-list>
     </v-menu>

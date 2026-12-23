@@ -32,12 +32,13 @@ const changingPassword = ref(false)
 
 <template>
   <!-- The app bar's content (AppShellLayout): the bar is the header landmark. -->
-  <div class="d-flex align-self-stretch flex-grow-1">
-    <div class="flex-grow-1 d-flex justify-center">
+  <!-- Short of room, the firewall's name gives way, not the buttons. -->
+  <div class="d-flex align-self-stretch flex-grow-1 overflow-hidden">
+    <div class="flex-grow-1 d-flex justify-center overflow-hidden">
       <TopBarInstanceMenu v-if="multiMode" />
       <TopBarIdentity v-else />
     </div>
-    <div class="d-flex align-center ga-2 px-3">
+    <div class="d-flex align-center flex-shrink-0 ga-2 px-3">
       <PendingIndicator />
       <UpdateNotification v-if="showUpdates" />
       <SystemStatusMenu v-if="systemStatus.permitted" />

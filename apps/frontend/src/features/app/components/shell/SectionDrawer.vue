@@ -21,8 +21,6 @@ const props = defineProps<{
   title: string
   modal: boolean
   rail: boolean
-  /** Does not open by a swipe from the edge: another drawer is over the page. */
-  touchless: boolean
 }>()
 const open = defineModel<boolean>({ required: true })
 
@@ -80,7 +78,8 @@ useDrawerEscape(
 </script>
 
 <template>
-  <!-- Modal, it comes first in the layout, as the detail drawer: over the rail and the bars. -->
+  <!-- Modal, it comes first in the layout, as the detail drawer: over the rail and the bars.
+       A swipe closes it but doesn't open it: a dialog or a record may be over the page. -->
   <v-navigation-drawer
     :id="id"
     v-model="open"
@@ -89,7 +88,7 @@ useDrawerEscape(
     :mobile="modal"
     :order="modal ? -2 : 0"
     :retain-focus="modal"
-    :touchless="touchless"
+    :touchless="!modalOpen"
     tag="nav"
     :aria-label="label"
     @focusin="expanded = rail"
