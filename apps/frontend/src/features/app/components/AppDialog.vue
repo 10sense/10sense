@@ -26,6 +26,8 @@ defineSlots<{
   /** The trigger, rendered in place; bind `props` to it with `v-bind`. */
   activator?(slot: { isActive: boolean; props: Record<string, unknown> }): unknown
   default(): unknown
+  /** Stays in place under the title while the content scrolls, e.g. a search field. */
+  toolbar?(): unknown
   /** The buttons; `cancel` closes the dialog. */
   footer?(props: { cancel: () => void }): unknown
 }>()
@@ -87,7 +89,13 @@ const cancel = () => (open.value = false)
           />
         </template>
       </v-card-item>
-      <v-card-text>
+      <v-card-text
+        v-if="$slots.toolbar"
+        class="flex-0-0 py-2"
+      >
+        <slot name="toolbar" />
+      </v-card-text>
+      <v-card-text :class="{ 'pt-0': $slots.toolbar }">
         <slot />
       </v-card-text>
       <v-card-actions

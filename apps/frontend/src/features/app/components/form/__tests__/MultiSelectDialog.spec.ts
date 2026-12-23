@@ -160,6 +160,14 @@ describe('MultiSelectField with groups, in its dialog', () => {
     expect(['ARP Table', 'Ping'].map(state)).toEqual(['on', 'off'])
   })
 
+  it('keeps the search and its result out of the part that scrolls', async () => {
+    mountField()
+    await openDialog()
+    const scrolls = dialog()!.querySelector('[role=tree]')!.closest('.v-card-text')!
+    expect(scrolls.contains(search())).toBe(false)
+    expect(scrolls.querySelector('[role=status]')).toBeNull()
+  })
+
   it('selects and clears a group that was never open', async () => {
     mountField(['all'])
     await openDialog()

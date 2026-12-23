@@ -186,23 +186,25 @@ const status = computed(() => {
             {{ $t('app.multi_select.edit') }}
           </v-btn>
         </template>
-        <div class="d-flex flex-wrap align-center ga-4">
-          <SearchField
-            v-model="query"
-            :label="$t('app.multi_select.filter')"
-          />
-          <v-switch
-            v-model="selectedOnly"
-            :label="$t('app.multi_select.selected_only')"
-            hide-details
-          />
-        </div>
-        <p
-          class="text-body-small text-medium-emphasis my-2"
-          role="status"
-        >
-          {{ status }}
-        </p>
+        <template #toolbar>
+          <div class="d-flex flex-wrap align-center ga-4">
+            <SearchField
+              v-model="query"
+              :label="$t('app.multi_select.filter')"
+            />
+            <v-switch
+              v-model="selectedOnly"
+              :label="$t('app.multi_select.selected_only')"
+              hide-details
+            />
+          </div>
+          <p
+            class="text-body-small text-medium-emphasis mt-2 mb-0"
+            role="status"
+          >
+            {{ status }}
+          </p>
+        </template>
         <v-treeview
           v-if="nodes.length"
           v-model:opened="openGroups"
