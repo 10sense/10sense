@@ -341,13 +341,11 @@ describe('routing store: gateways', () => {
         errorResponse("Gateway WAN_GW cannot be deleted because it is in use on Interface 'WAN'")
       )
       const store = useRoutingStore()
-      // The list shows the failure (`ActionError`).
-      store.gateways.removeMany.attach()
 
       expect(await store.gateways.removeMany.run([UUID])).toBe(false)
 
       expect(rendered(store.gateways.removeMany.error)).toMatch(/in use on Interface/)
-      expect(bus.emit).not.toHaveBeenCalled()
+      expect(bus.emit).not.toHaveBeenCalledWith('notify', expect.anything())
       expect(store.gatewayApply.pending).toBe(false)
     })
 
@@ -355,7 +353,6 @@ describe('routing store: gateways', () => {
       vi.mocked(getJson).mockResolvedValue(searchResponse)
       vi.mocked(postJson).mockResolvedValue({ result: 'failed' })
       const store = useRoutingStore()
-      store.gateways.removeMany.attach()
 
       expect(await store.gateways.removeMany.run([UUID])).toBe(false)
       expect(rendered(store.gateways.removeMany.error)).toBe('Could not remove the gateway.')
@@ -436,7 +433,6 @@ describe('routing store: gateways', () => {
       vi.mocked(getJson).mockResolvedValue(searchResponse)
       vi.mocked(postJson).mockResolvedValue({ result: 'failed' })
       const store = useRoutingStore()
-      store.gateways.toggle.attach()
 
       expect(await store.gateways.toggle.run([UUID], true)).toBe(false)
       expect(rendered(store.gateways.toggle.error)).toBe('Could not enable the gateways.')

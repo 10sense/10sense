@@ -28,9 +28,10 @@ const triedId = ref<string>()
 const failedError = computed(() =>
   store.expire.error && triedId.value === props.id ? store.expire.error : undefined
 )
+// Its `ActionError` goes with it, and starts afresh.
 watch(
-  () => props.id,
-  () => store.expire.clear()
+  () => voucher.value?.id,
+  () => (triedId.value = undefined)
 )
 async function expire(id: string) {
   triedId.value = id

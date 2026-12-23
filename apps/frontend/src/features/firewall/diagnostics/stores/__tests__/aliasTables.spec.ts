@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { bus } from '@/lib/bus'
 import { rendered } from '@/tests/messages'
 
 const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -98,18 +97,15 @@ describe('alias tables store', () => {
   })
 
   it('says why the firewall did not add an address', async () => {
-    const notify = vi.fn()
-    bus.on('notify', notify)
     const store = useAliasTablesStore()
     api.postJson.mockResolvedValueOnce({ status: 'not_an_address' })
     expect(await store.add.run('bogons', 'host name')).toBe(false)
+    expect(rendered(store.add.error)).toBe(
+      'Could not add host name to bogons. host name is not an address.'
+    )
     api.postJson.mockResolvedValueOnce({ status: 'failed', status_msg: 'nonexistent alias x' })
     expect(await store.add.run('x', '192.0.2.1')).toBe(false)
-    bus.off('notify', notify)
-    expect(notify.mock.calls.map(([{ message }]) => rendered(message))).toEqual([
-      'Could not add host name to bogons. host name is not an address.',
-      'Could not add 192.0.2.1 to x. nonexistent alias x',
-    ])
+    expect(rendered(store.add.error)).toBe('Could not add 192.0.2.1 to x. nonexistent alias x')
   })
 
   it('finds the tables that hold an address, or says why not', async () => {
@@ -125,11 +121,9 @@ describe('alias tables store', () => {
     await store.references.run('192.0.2.1')
     expect(store.matches).toEqual([])
 
-    const stop = store.references.attach()
     api.postJson.mockResolvedValueOnce({ status: 'Not an IP address!' })
     expect(await store.references.run('x y')).toBe(false)
     expect(store.matches).toBeNull()
     expect(rendered(store.references.error)).toBe('Could not look up x y. Not an IP address!')
-    stop()
   })
 })

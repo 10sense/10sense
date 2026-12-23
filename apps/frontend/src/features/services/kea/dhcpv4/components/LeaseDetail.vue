@@ -51,9 +51,10 @@ const failedError = computed(() =>
   store.removal.error && triedId.value === props.id ? store.removal.error : undefined
 )
 // Another lease's drawer: the error was this one's.
+// Its `ActionError` goes with it, and starts afresh.
 watch(
-  () => props.id,
-  () => store.removal.clear()
+  () => lease.value?.id,
+  () => (triedId.value = undefined)
 )
 async function remove(lease: Lease4) {
   triedId.value = lease.id

@@ -363,7 +363,6 @@ describe('jobs removal', () => {
   it('reports a job that was not removed', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
     const { removal, apply } = useJobsStore()
-    removal.attach()
     expect(await removal.run('u1', 'Nightly')).toBe(false)
     expect(rendered(removal.error)).toBe('Could not remove job "Nightly".')
     expect(apply.pending).toBe(false)
@@ -373,7 +372,6 @@ describe('jobs removal', () => {
     const errorMessage = 'Cannot delete this automatically registered cron job.'
     vi.mocked(postJson).mockRejectedValue(httpError(500, { errorMessage }))
     const { removal } = useJobsStore()
-    removal.attach()
     await removal.run('u1', 'ids rule updates')
     expect(rendered(removal.error)).toBe(errorMessage)
   })

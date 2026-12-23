@@ -44,11 +44,7 @@ const total = computed(() =>
 const load = () => packets.load(props.id, detail.value)
 watch(
   () => props.id,
-  () => {
-    packets.clear()
-    control.clear()
-    download.clear()
-  }
+  () => packets.clear()
 )
 watch([() => props.id, detail], load, { immediate: true })
 // New packets of a running capture show as they come; a stopped one's do not change.

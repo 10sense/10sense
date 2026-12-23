@@ -123,12 +123,10 @@ describe('routing table store', () => {
       vi.mocked(postJson).mockResolvedValue({ message })
       const store = useRoutingStore()
       await store.table.list.load()
-      // The list shows the failure (`ActionError`).
-      store.table.removal.attach()
       const emit = vi.spyOn(bus, 'emit')
 
       expect(await store.table.removal.run(entry())).toBe(false)
-      expect(emit).not.toHaveBeenCalled()
+      expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
       emit.mockRestore()
       expect(rendered(store.table.removal.error)).toContain('default via 10.11.70.1')
       expect(store.table.removal.running).toBeNull()
@@ -141,7 +139,6 @@ describe('routing table store', () => {
       vi.mocked(postJson).mockRejectedValue(new Error('offline'))
       const store = useRoutingStore()
       await store.table.list.load()
-      store.table.removal.attach()
 
       expect(await store.table.removal.run(entry())).toBe(false)
       expect(rendered(store.table.removal.error)).toContain('Could not remove the route.')

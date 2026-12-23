@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia, disposePinia, setActivePinia, type Pinia } from 'pinia'
 import { AxiosError, AxiosHeaders } from 'axios'
@@ -365,7 +365,6 @@ describe('syslog service', () => {
   ])('says so when the firewall %s to reset them', async (_, answer, message) => {
     answers['/syslog/service/reset'] = answer
     const { reset } = useSyslogServiceStore()
-    onTestFinished(reset.attach())
     expect(await reset.run()).toBe(false)
     expect(reset.busy).toBe(false)
     expect(reset.error).toEqual(rendersAs(message))
@@ -647,7 +646,6 @@ describe('syslog destinations', () => {
   it('says when a destination was not removed', async () => {
     answers['/syslog/settings/del_destination/{uuid}'] = { result: 'not found' }
     const { removal } = useSyslogDestinationsStore()
-    onTestFinished(removal.attach())
     expect(await removal.run(id, 'Central syslog')).toBe(false)
     expect(removal.error).toEqual(rendersAs('Could not remove "Central syslog".'))
     expect(useSyslogServiceStore().apply.pending).toBe(false)

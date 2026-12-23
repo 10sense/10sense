@@ -4,7 +4,7 @@ import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import all from '@/tests/fixtures/app/core-system-status-all.handmade.json'
 import empty from '@/tests/fixtures/app/core-system-status-empty.json'
-import { rendersAs } from '@/tests/messages'
+import { recordToasts } from '@/tests/toasts'
 import { upstreamPagePath } from '../../systemStatusPaths'
 import { useSystemStatusStore } from '../systemStatusStore'
 
@@ -97,8 +97,7 @@ describe('systemStatusStore', () => {
   it('reloads after a dismissal, and says when it is refused', async () => {
     vi.mocked(getJson).mockResolvedValue(answer())
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'ok' })
-    const notified = vi.fn()
-    bus.on('notify', notified)
+    const { errors } = recordToasts()
     const store = useSystemStatusStore()
     expect(await store.dismissal.run('crashreporter')).toBe(true)
     expect(postJson).toHaveBeenCalledWith('/core/system/dismiss_status', {
@@ -107,7 +106,7 @@ describe('systemStatusStore', () => {
     expect(getJson).toHaveBeenCalledTimes(1)
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
     expect(await store.dismissal.run('crashreporter')).toBe(false)
-    expect(notified.mock.calls[0]![0].message).toEqual(rendersAs('Could not dismiss the message.'))
+    expect(errors()).toEqual(['Could not dismiss the message.'])
   })
 
   it('leaves an unmapped path as it is', () => {

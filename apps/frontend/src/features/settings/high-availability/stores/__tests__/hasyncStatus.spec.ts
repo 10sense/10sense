@@ -240,7 +240,6 @@ describe('hasync status: service keys', () => {
 
 describe('hasync status: actions', () => {
   const act = (store: ReturnType<typeof useHasyncStatusStore>, command: Command) => {
-    store.act.attach()
     return store.act.run(command)
   }
 
@@ -340,7 +339,6 @@ describe('hasync status: actions', () => {
     const { store, service } = await loaded()
     let answer!: (value: unknown) => void
     vi.mocked(postJson).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
-    store.act.attach()
     const first = store.act.run({ action: 'stop', service: service('unbound') })
     expect(store.act.busy).toBe(true)
     expect(store.act.running).toBe('stop:unbound')

@@ -67,7 +67,6 @@ describe('Router Advertisements stores', () => {
     api.postSearch.mockResolvedValue({ rows: [] })
     const entries = useRadvdEntriesStore()
     const service = useRadvdServiceStore()
-    entries.toggle.attach()
     await entries.toggle.run('a', true, 'LAN')
     expect(api.postJson).toHaveBeenCalledWith(
       '/radvd/settings/toggle_entry/{uuid}/{enabled}',
@@ -102,7 +101,6 @@ describe('Router Advertisements stores', () => {
     api.postJson.mockResolvedValue({ result: 'failed' })
     const entries = useRadvdEntriesStore()
     const service = useRadvdServiceStore()
-    entries.removal.attach()
     await entries.removal.run('a', 'LAN')
     expect(service.apply.pending).toBe(false)
   })

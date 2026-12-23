@@ -191,8 +191,6 @@ describe('routing store: static routes', () => {
       .mockResolvedValueOnce({ result: 'deleted' })
       .mockResolvedValueOnce({ result: 'not found' })
     const store = useRoutingStore()
-    // The list shows the failure (`ActionError`).
-    store.routes.removeMany.attach()
 
     expect(await store.routes.removeMany.run(['r1', 'r2'])).toBe(false)
 
@@ -200,10 +198,9 @@ describe('routing store: static routes', () => {
     expect(postJson).toHaveBeenCalledWith('/routes/routes/delroute/{uuid}', {}, { uuid: 'r2' })
     expect(rendered(store.routes.removeMany.error)).toBe('Could not remove the routes.')
     expect(store.routes.apply.pending).toBe(true)
-    expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
-      severity: 'warning',
-      message: rendersAs('1 of 2 routes removed; 1 failed.'),
-    })
+    expect(emit.mock.calls.filter(([type]) => type === 'notify')).toEqual([
+      ['notify', { severity: 'warning', message: rendersAs('1 of 2 routes removed; 1 failed.') }],
+    ])
   })
 
   const reload = async (store: ReturnType<typeof useRoutingStore>) => {
@@ -308,7 +305,6 @@ describe('routing store: static routes', () => {
   it('says when the firewall did not remove the route', async () => {
     const store = useRoutingStore()
     await reload(store)
-    store.routes.removal.attach()
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
 
     expect(await store.routes.removal.run('r1', 'lab')).toBe(false)

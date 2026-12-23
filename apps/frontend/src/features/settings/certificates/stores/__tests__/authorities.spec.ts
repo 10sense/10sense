@@ -519,7 +519,6 @@ describe('authority creator', () => {
 describe('authority removal', () => {
   it('removes it, reloads the list and says so', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'deleted' })
-    store.removal.attach()
     expect(await store.removal.run(labId, 'Lab CA')).toBe(true)
 
     expect(postJson).toHaveBeenCalledExactlyOnceWith(
@@ -537,7 +536,6 @@ describe('authority removal', () => {
 
   it('shows the reason when the authority is in use', async () => {
     vi.mocked(postJson).mockRejectedValue(refused('Item ca {Lab CA} in use by: cert Web GUI'))
-    store.removal.attach()
     expect(await store.removal.run(labId, 'Lab CA')).toBe(false)
 
     expect(rendered(store.removal.error)).toBe('Item ca {Lab CA} in use by: cert Web GUI')
@@ -546,15 +544,12 @@ describe('authority removal', () => {
 
   it('says so when the firewall refuses without a reason', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'not found' })
-    store.removal.attach()
     expect(await store.removal.run(labId, 'Lab CA')).toBe(false)
     expect(rendered(store.removal.error)).toBe('Could not remove the authority "Lab CA".')
   })
 })
 
 describe('authority downloads', () => {
-  beforeEach(() => store.download.attach())
-
   it('saves the certificate as <description>_crt.pem', async () => {
     vi.mocked(postJson).mockResolvedValue(fileFixture)
     expect(await store.download.run(labId, 'crt', 'Lab CA')).toBe(true)

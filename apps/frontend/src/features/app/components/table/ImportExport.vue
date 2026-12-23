@@ -8,7 +8,7 @@ import { mdiDownload, mdiUpload } from '@mdi/js'
  * Import and export of a list as a file (CSV by default), in the `tools` slot
  * of its `TableToolbar`: icons only, their names as tooltips, like Refresh.
  * Import reads the chosen file and hands its text to `importer`. Their
- * failures are toasts: no `ActionError` is attached, so the slices notify them.
+ * failures are toasts: no `ActionError` shows them.
  */
 const props = withDefaults(
   defineProps<{

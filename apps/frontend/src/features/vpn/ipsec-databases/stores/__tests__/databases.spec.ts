@@ -118,8 +118,6 @@ describe('IPsec database stores', () => {
     const store = useSpdStore()
     api.postJson.mockResolvedValueOnce({ result: 'failed' })
     const entry = { id: 'p1' } as Parameters<typeof store.drop.run>[0]
-    // As ActionError does: the error is kept while it is on screen.
-    store.drop.attach()
     expect(await store.drop.run(entry)).toBe(false)
     expect(api.postJson).toHaveBeenCalledWith('/ipsec/spd/delete/{id}', {}, { id: 'p1' })
     expect(store.drop.error).toEqual([{ key: 'vpn.ipsec_databases.spd.errors.drop' }])
@@ -140,7 +138,6 @@ describe('IPsec database stores', () => {
     // Upstream answers `ok` even when the id matched nothing.
     api.postJson.mockResolvedValueOnce({ status: 'not_found', items: [], result: 'ok' })
     const entry = { id: 'a1' } as Parameters<typeof store.drop.run>[0]
-    store.drop.attach()
     expect(await store.drop.run(entry)).toBe(false)
     expect(store.drop.error).toEqual([
       { key: 'vpn.ipsec_databases.sad.errors.drop' },

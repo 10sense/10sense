@@ -7,6 +7,7 @@ import ResultDialog from '@/features/app/components/ResultDialog.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
+import { useActionError } from '@/features/app/composables/useActionError'
 import { useMessage } from '@/lib/useMessage'
 import { settingsPaths } from '@/features/settings/paths'
 import type { MigrationKind } from '../migration'
@@ -53,6 +54,7 @@ const stepText = (step: Step) =>
 
 /** The outcome of the removal, told in a dialog until closed. */
 const outcome = ref<'success' | 'error' | null>(null)
+const { error: removalError } = useActionError(() => slices.value.remove)
 const outcomeOpen = computed({
   get: () => outcome.value !== null,
   set: (open) => {
@@ -189,7 +191,7 @@ async function remove() {
       <template v-if="outcome === 'success'">{{
         t(`firewall.migration.${kind}.removed`)
       }}</template>
-      <template v-else-if="slices.remove.error">{{ render(slices.remove.error) }}</template>
+      <template v-else-if="removalError">{{ render(removalError) }}</template>
       <template
         v-if="outcome === 'success'"
         #action

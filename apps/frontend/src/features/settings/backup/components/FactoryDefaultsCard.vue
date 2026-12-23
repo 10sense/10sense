@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { shallowRef, watch } from 'vue'
 import { useMessage } from '@/lib/useMessage'
+import { useActionError } from '@/features/app/composables/useActionError'
 import Notice from '@/features/app/components/Notice.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import TypedConfirmDialog from './TypedConfirmDialog.vue'
@@ -18,13 +19,11 @@ const defaults = useFactoryDefaultsStore()
 
 const confirming = shallowRef(false)
 
-// The dialog shows the error itself, so the slice must not also toast it.
-let detach: (() => void) | undefined
-onMounted(() => (detach = defaults.reset.attach()))
-onBeforeUnmount(() => detach?.())
+// The dialog shows the error itself.
+const { error, dismiss } = useActionError(defaults.reset)
 
 function open() {
-  defaults.reset.clear()
+  dismiss()
   confirming.value = true
 }
 
@@ -80,7 +79,7 @@ watch(
     :word="$t('settings.backup.backups.factory.confirm_word')"
     :confirm-label="$t('settings.backup.backups.factory.proceed')"
     :busy="defaults.reset.busy"
-    :error="render(defaults.reset.error)"
+    :error="render(error)"
     @confirm="reset"
   />
 </template>

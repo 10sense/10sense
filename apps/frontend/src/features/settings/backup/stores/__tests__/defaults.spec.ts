@@ -68,11 +68,9 @@ describe('factory defaults: reset', () => {
   it('is a failure when the firewall answers "failed"', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'failed' })
     const store = useFactoryDefaultsStore()
-    const detach = store.reset.attach()
     expect(await store.reset.run()).toBe(false)
     expect(rendered(store.reset.error)).toContain('Could not reset the firewall.')
     expect(store.isScheduled).toBe(false)
-    detach()
   })
 
   it.each([{}, { status: '' }, { status: 'busy' }, { errorMessage: '' }, { errorMessage: ' ' }])(
@@ -80,35 +78,29 @@ describe('factory defaults: reset', () => {
     async (answer) => {
       vi.mocked(postJson).mockResolvedValue(answer)
       const store = useFactoryDefaultsStore()
-      const detach = store.reset.attach()
       expect(await store.reset.run()).toBe(false)
       expect(rendered(store.reset.error)).toContain('did not confirm')
       expect(rendered(store.reset.error)).not.toContain('Could not reset')
       expect(store.isScheduled).toBe(false)
-      detach()
     }
   )
 
   it('says it is not confirmed, not that it failed, when no answer came', async () => {
     vi.mocked(postJson).mockRejectedValue(new Error('timeout'))
     const store = useFactoryDefaultsStore()
-    const detach = store.reset.attach()
     expect(await store.reset.run()).toBe(false)
     const text = rendered(store.reset.error)
     expect(text).toContain('did not confirm')
     expect(text).toContain('may be resetting and shutting down')
     expect(text).not.toContain('Could not reset')
     expect(store.isScheduled).toBe(false)
-    detach()
   })
 
   it('says it is not confirmed when the answer cannot be read', async () => {
     vi.mocked(postJson).mockResolvedValue('<html>')
     const store = useFactoryDefaultsStore()
-    const detach = store.reset.attach()
     expect(await store.reset.run()).toBe(false)
     expect(rendered(store.reset.error)).toContain('did not confirm')
-    detach()
   })
 
   it('says it could not, when the firewall refused with a 403 or an error message', async () => {
@@ -118,14 +110,12 @@ describe('factory defaults: reset', () => {
     } as AxiosResponse)
     vi.mocked(postJson).mockRejectedValueOnce(refused)
     const store = useFactoryDefaultsStore()
-    const detach = store.reset.attach()
     expect(await store.reset.run()).toBe(false)
     expect(rendered(store.reset.error)).toContain('Could not reset the firewall.')
     vi.mocked(postJson).mockResolvedValueOnce({ errorMessage: 'No.' })
     expect(await store.reset.run()).toBe(false)
     expect(rendered(store.reset.error)).toContain('Could not reset the firewall.')
     expect(rendered(store.reset.error)).toContain('No.')
-    detach()
   })
 
   it('says it is not confirmed for a 5xx, though it comes with a message', async () => {
@@ -136,10 +126,8 @@ describe('factory defaults: reset', () => {
       } as AxiosResponse)
     )
     const store = useFactoryDefaultsStore()
-    const detach = store.reset.attach()
     expect(await store.reset.run()).toBe(false)
     expect(rendered(store.reset.error)).toContain('did not confirm')
-    detach()
   })
 
   it('refuses a second reset once one is scheduled, and announces the shutdown once', async () => {
