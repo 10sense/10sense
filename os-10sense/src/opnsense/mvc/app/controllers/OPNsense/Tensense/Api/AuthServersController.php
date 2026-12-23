@@ -6,7 +6,9 @@ use OPNsense\Core\Config;
 use OPNsense\Tensense\AuthServers;
 
 /**
- * What the legacy system_authservers.php does. A server is addressed by its id (its refid).
+ * What the legacy system_authservers.php does. A server is addressed by its id (its refid). The
+ * local database has the id "local": its form is the password policy of the local accounts, and
+ * it can be read, set and validated, but not added or deleted.
  *
  *   GET  /api/tensense/auth_servers/search         {"rows": [{"id", "name", "type", "description", "host", "editable"}]}
  *   GET  /api/tensense/auth_servers/options        {"types": [{"type", "description", "fields": [...]}], "groups": [name]}

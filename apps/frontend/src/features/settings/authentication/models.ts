@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
 
 /**
  * An authentication server, as the plugin's `auth_servers` gives it (see
@@ -6,6 +6,7 @@ import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
  * synchronisation under the same names for every type. Which of these a type
  * has is `appliesTo` in ServerDetail. The fields a connector adds on top
  * (`AuthServerField`) are not here: the plugin lists them with each type.
+ * The local database has the password policy of the local accounts only.
  *
  * A secret reads back empty: an empty one on a save keeps the old.
  */
@@ -39,7 +40,15 @@ export const serverModel = defineModel({
   sync_memberof_groups: options(),
   sync_default_groups: options(),
   sync_create_local_users: bool(),
+  // Local database
+  enable_password_policy_constraints: bool(),
+  password_policy_duration: option(),
+  password_policy_length: option(),
+  password_policy_complexity: bool(),
+  password_policy_compliance: bool(),
 })
+
+export type ServerForm = ModelValuesOf<typeof serverModel>
 
 export const ldapTypes: readonly string[] = ['ldap', 'ldap-totp']
 
@@ -48,6 +57,7 @@ export const appliesTo: Record<keyof typeof serverModel, (type: string) => boole
   const ldap = (type: string) => ldapTypes.includes(type)
   const radius = (type: string) => type === 'radius'
   const synced = (type: string) => ldap(type) || radius(type)
+  const local = (type: string) => type === 'local'
   return {
     type: () => true,
     name: () => true,
@@ -75,6 +85,11 @@ export const appliesTo: Record<keyof typeof serverModel, (type: string) => boole
     sync_memberof_groups: synced,
     sync_default_groups: synced,
     sync_create_local_users: synced,
+    enable_password_policy_constraints: local,
+    password_policy_duration: local,
+    password_policy_length: local,
+    password_policy_complexity: local,
+    password_policy_compliance: local,
   }
 })()
 
@@ -91,6 +106,12 @@ export const serverDefaults = {
   radius_acct_port: '1813',
   sync_memberof_constraint: true,
 } as const
+
+/** The days that a password stays valid, as the legacy form offers them; "0" is for ever. */
+export const passwordDurations = ['0', '30', '90', '180', '360'] as const
+
+/** The least characters of a password, as the legacy form offers them. */
+export const passwordLengths = ['4', '6', '8', '10', '12', '14', '16'] as const
 
 /** The port that goes with each transport of LDAP. */
 export const ldapPorts: Record<string, string> = {

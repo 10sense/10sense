@@ -30,7 +30,8 @@ check('and the tester its own', call('GET', 'auth_tester/servers', 'general')[0]
 [$status, $body] = servers('search');
 check(
     'only the local database to begin with',
-    $status == 200 && array_column($body['rows'], 'name') === ['Local Database'] && $body['rows'][0]['editable'] === false,
+    $status == 200 && array_column($body['rows'], 'name') === ['Local Database'] &&
+        $body['rows'][0]['id'] === 'local' && $body['rows'][0]['editable'] === true,
     $body
 );
 
@@ -42,6 +43,71 @@ check(
     $types
 );
 check('the local groups can be chosen', ($options['groups'] ?? null) === ['admins'], $options);
+
+echo "authentication servers: the password policy of the local database\n";
+$policy = [
+    'enable_password_policy_constraints' => '1', 'password_policy_duration' => '90', 'password_policy_length' => '12',
+    'password_policy_complexity' => '1', 'password_policy_compliance' => '1',
+];
+[$status, $body] = servers('get/local');
+check('reads the defaults of the legacy form while nothing is stored', $status == 200 && ($body['server'] ?? null) == [
+    'type' => 'local', 'name' => 'Local Database',
+    'enable_password_policy_constraints' => '0', 'password_policy_duration' => '0', 'password_policy_length' => '8',
+    'password_policy_complexity' => '0', 'password_policy_compliance' => '0',
+], $body);
+check('needs the privilege', servers('get/local', null, 'general')[0] == 403 &&
+    servers('set/local', ['server' => $policy], 'general')[0] == 403);
+[, $result] = servers('set/local', ['server' => $policy], 'readonly');
+check('a read only user cannot change it', ($result['result'] ?? null) !== 'saved' &&
+    xml('system/webgui/enable_password_policy_constraints') === null, $result);
+[, $result] = servers('validate/local', ['server' => $policy]);
+check('validate does not save it', ($result['result'] ?? null) === 'ok' &&
+    xml('system/webgui/enable_password_policy_constraints') === null, $result);
+
+[, $result] = servers('set/local', ['server' => ['type' => 'ldap', 'name' => 'renamed'] + $policy]);
+$stored = array_map(fn($key) => xml("system/webgui/{$key}"), array_combine(array_keys($policy), array_keys($policy)));
+check('stored under the keys of the legacy page', ($result['result'] ?? null) === 'saved' && $stored === $policy, $stored);
+check('next to the other settings of the web GUI', xml('system/webgui/protocol') === 'https' &&
+    xml('system/webgui/ssl-certref') === 'cert1');
+[, $body] = servers('get/local');
+check('read back, with the type and the name it had', ($body['server'] ?? null) ==
+    ['type' => 'local', 'name' => 'Local Database'] + $policy, $body);
+
+servers('set/local', ['server' => ['enable_password_policy_constraints' => '0'] + $policy]);
+check('off, it keeps the rest', xml('system/webgui/enable_password_policy_constraints') === null &&
+    xml('system/webgui/password_policy_length') === '12' && xml('system/webgui/password_policy_complexity') === '1');
+[, $result] = servers('set/local', ['server' => [
+    'enable_password_policy_constraints' => '0', 'password_policy_duration' => '', 'password_policy_length' => '',
+] + $policy]);
+check('also what was cleared before it was switched off', ($result['result'] ?? null) === 'saved' &&
+    xml('system/webgui/password_policy_duration') === '90' && xml('system/webgui/password_policy_length') === '12', $result);
+
+$before = file_get_contents('/conf/config.xml');
+[, $result] = servers('set/local', ['server' => ['password_policy_duration' => '60', 'password_policy_length' => '1'] + $policy]);
+check('refuses what the legacy form does not offer', array_keys($result['validations'] ?? []) ===
+    ['server.password_policy_duration', 'server.password_policy_length'], $result);
+[, $result] = servers('set/local', ['server' => ['password_policy_length' => ''] + $policy]);
+check('and no length', !empty($result['validations']['server.password_policy_length']), $result);
+check('nothing was saved', file_get_contents('/conf/config.xml') === $before);
+
+/* as if edited by hand */
+file_put_contents('/conf/config.xml', str_replace(
+    '<password_policy_duration>90</password_policy_duration>',
+    '<password_policy_duration>60</password_policy_duration>',
+    $before
+));
+[, $result] = servers('set/local', ['server' => ['password_policy_duration' => '60'] + $policy]);
+check('a stored value that it does not offer can stay', ($result['result'] ?? null) === 'saved' &&
+    xml('system/webgui/password_policy_duration') === '60', $result);
+
+[, $result] = call('POST', 'auth_servers/del/local');
+check('the local database cannot be deleted', ($result['result'] ?? null) === 'failed' && idOf('Local Database') === 'local', $result);
+[, $result] = servers('add', ['server' => ['type' => 'local', 'name' => 'Another'] + $policy]);
+check('nor added', !empty($result['validations']['server.type']), $result);
+
+servers('set/local', ['server' => ['password_policy_duration' => '0', 'password_policy_length' => '8']]);
+check('off and "0" remove the keys', array_filter(array_diff(array_keys($policy), ['password_policy_length']),
+    fn($key) => xml("system/webgui/{$key}") !== null) === []);
 
 echo "authentication servers: validation\n";
 [, $result] = servers('add', ['server' => ['type' => 'ldap', 'name' => 'bad name!', 'host' => 'not a host!']]);

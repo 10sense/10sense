@@ -17,12 +17,29 @@ use SimpleXMLElement;
  *
  * Secrets (the LDAP bind password, the RADIUS shared secret) are never read.
  * `<name>_set` says whether there is one, and an empty value on write keeps it.
+ *
+ * The local database is not a server of the configuration. It has a fixed id, and
+ * its form is the password policy of the local accounts, which core keeps in
+ * `system/webgui`.
  */
 class AuthServers
 {
     private const LDAP = ['ldap', 'ldap-totp'];
-    /* the built in server of core: listed, but nothing of it is edited here (see the password policy) */
+    /* the built in server of core */
     private const LOCAL = 'Local Database';
+    /* no refid is the same: those are hexadecimal */
+    private const LOCAL_ID = 'local';
+
+    /* the password policy: the check boxes, and the choices of the legacy form */
+    private const POLICY_FLAGS = [
+        'enable_password_policy_constraints', 'password_policy_complexity', 'password_policy_compliance',
+    ];
+    private const POLICY_CHOICES = [
+        'password_policy_duration' => ['0', '30', '90', '180', '360'],
+        'password_policy_length' => ['4', '6', '8', '10', '12', '14', '16'],
+    ];
+    /* what the legacy form selects when nothing is stored */
+    private const POLICY_DEFAULTS = ['password_policy_duration' => '0', 'password_policy_length' => '8'];
 
     private AuthenticationFactory $factory;
     /** @var array<string, array>|null */
@@ -96,12 +113,12 @@ class AuthServers
         }
         /* like the legacy list: the local database is last, and has no host of its own */
         $rows[] = [
-            'id' => '',
+            'id' => self::LOCAL_ID,
             'name' => self::LOCAL,
             'type' => 'local',
             'description' => self::LOCAL,
             'host' => (string)$system->hostname,
-            'editable' => false,
+            'editable' => true,
         ];
         return $rows;
     }
@@ -109,6 +126,9 @@ class AuthServers
     /** @return array<string, mixed>|null the form of a server, null when there is none by that id */
     public function read(string $id): ?array
     {
+        if ($id === self::LOCAL_ID) {
+            return ['type' => 'local', 'name' => self::LOCAL] + $this->readPolicy();
+        }
         $node = $this->find($id);
         if ($node === null) {
             return null;
@@ -141,14 +161,17 @@ class AuthServers
     }
 
     /**
-     * Adds a server ($id is null) or changes one. The type and the name of an
-     * existing server stay.
+     * Adds a server ($id is null) or changes one, or the password policy of the local
+     * database. The type and the name of an existing server stay.
      *
      * @param array<string, mixed> $input the form
      * @return array<string, string> the messages by `server.<field>`, empty when it was saved. The caller saves the configuration.
      */
     public function write(?string $id, array $input): array
     {
+        if ($id === self::LOCAL_ID) {
+            return $this->writePolicy($input);
+        }
         $node = $id === null ? null : $this->find($id);
         if ($id !== null && $node === null) {
             return ['server' => gettext('This authentication server does not exist.')];
@@ -170,6 +193,61 @@ class AuthServers
             $node->name = $name;
         }
         $this->apply($node, $type, $input);
+        return [];
+    }
+
+    /** @return array<string, string> */
+    private function readPolicy(): array
+    {
+        $webgui = Config::getInstance()->object()->system->webgui;
+        $policy = [];
+        foreach (self::POLICY_FLAGS as $key) {
+            $policy[$key] = empty((string)$webgui->$key) ? '0' : '1';
+        }
+        foreach (self::POLICY_DEFAULTS as $key => $default) {
+            $policy[$key] = (string)$webgui->$key ?: $default;
+        }
+        return $policy;
+    }
+
+    /**
+     * Like the legacy page, all of the policy is stored, also while it is off, and what is
+     * empty or "0" is removed.
+     *
+     * @return array<string, string> the messages by `server.<field>`
+     */
+    private function writePolicy(array $input): array
+    {
+        $current = $this->readPolicy();
+        $policy = [];
+        foreach (self::POLICY_FLAGS as $key) {
+            $policy[$key] = $this->flag($input, $key) ? '1' : '';
+        }
+        $errors = [];
+        foreach (self::POLICY_CHOICES as $key => $choices) {
+            $policy[$key] = $this->text($input, $key);
+            /* the form does not show it while the policy is off: one that was cleared before is kept */
+            if ($policy[$key] === '' && $policy['enable_password_policy_constraints'] === '') {
+                $policy[$key] = $current[$key];
+            }
+            /* one that was set by other means than the form may stay */
+            if (!in_array($policy[$key], [...$choices, $current[$key]], true)) {
+                $errors["server.{$key}"] = gettext('This is not one of the choices.');
+            }
+        }
+        if (!empty($errors)) {
+            return $errors;
+        }
+
+        $system = Config::getInstance()->object()->system;
+        $webgui = isset($system->webgui) ? $system->webgui : $system->addChild('webgui');
+        foreach ($policy as $key => $value) {
+            if (empty($value)) {
+                unset($webgui->$key);
+            } else {
+                $this->set($webgui, $key, $value);
+            }
+        }
         return [];
     }
 

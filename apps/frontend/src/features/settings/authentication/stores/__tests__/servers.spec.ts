@@ -215,6 +215,28 @@ describe('wireForm', () => {
     expect(body).not.toHaveProperty('ldap_port')
     expect(body).not.toHaveProperty('sync_memberof_constraint')
     expect(body).not.toHaveProperty('passwordFirst')
+    expect(Object.keys(body).filter((key) => key.includes('password_policy'))).toEqual([])
+  })
+
+  it('sends the password policy of the local database only, also while it is off', () => {
+    const policy = {
+      enable_password_policy_constraints: false,
+      password_policy_duration: '90',
+      password_policy_length: '12',
+      password_policy_complexity: true,
+      password_policy_compliance: false,
+    }
+    expect(
+      wireForm({ ...form, ...policy, type: 'local', name: 'Local Database' }, options)
+    ).toEqual({
+      type: 'local',
+      name: 'Local Database',
+      enable_password_policy_constraints: '0',
+      password_policy_duration: '90',
+      password_policy_length: '12',
+      password_policy_complexity: '1',
+      password_policy_compliance: '0',
+    })
   })
 
   it('sends the accounting port with both services only', () => {

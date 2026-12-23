@@ -244,3 +244,87 @@ describe('ServerDetail', () => {
     expect(postJson).toHaveBeenCalledWith('/tensense/auth_servers/del/{id}', {}, { id: 'a1' })
   })
 })
+
+describe('ServerDetail of the local database', () => {
+  const policy = {
+    type: 'local',
+    name: 'Local Database',
+    enable_password_policy_constraints: '1',
+    password_policy_duration: '90',
+    password_policy_length: '12',
+    password_policy_complexity: '1',
+    password_policy_compliance: '0',
+  }
+  const dependent = [
+    'Duration',
+    'Minimum length',
+    'Enable complexity requirements',
+    'Require SHA-512 password hashing',
+  ]
+  const answer = (server: Record<string, string>) =>
+    vi
+      .mocked(getJson)
+      .mockImplementation(async (path) =>
+        path === '/tensense/auth_servers/options' ? options : { server }
+      )
+  const togglePolicy = async () => {
+    input('enable_password_policy_constraints')!.click()
+    await flushPromises()
+  }
+
+  it('has the password policy, and is not renamed or removed', async () => {
+    answer(policy)
+    await openDrawer('local')
+    expect(getJson).toHaveBeenCalledWith('/tensense/auth_servers/get/{id}', { id: 'local' })
+    expect(text($('.detail-drawer h2'))).toBe('Local Database')
+    expect(all('.form-card > h3').map(text)).toEqual(['Password policy'])
+    expect(labels()).toEqual(['Enable password policy constraints', ...dependent])
+    expect(button('Remove server')).toBeUndefined()
+  })
+
+  it('shows the constraints only while the policy is on, and keeps them when it is off', async () => {
+    answer(policy)
+    const { path } = await openDrawer('local')
+    await togglePolicy()
+    expect(labels()).toEqual(['Enable password policy constraints'])
+    await togglePolicy()
+    expect(labels()).toEqual(['Enable password policy constraints', ...dependent])
+    await togglePolicy()
+    await save()
+    await vi.waitFor(() => expect(path()).toBe(list))
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/tensense/auth_servers/set/{id}',
+      { server: { ...policy, enable_password_policy_constraints: '0' } },
+      { id: 'local' }
+    )
+  })
+
+  it('offers the durations of the legacy form, and a stored one that is another', async () => {
+    answer({ ...policy, password_policy_duration: '60' })
+    await openDrawer('local')
+    input('password_policy_duration')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await flushPromises()
+    expect(all('[role=option]').map(text)).toEqual([
+      'Disable',
+      '30 days',
+      '90 days',
+      '180 days',
+      '360 days',
+      '60 days',
+    ])
+  })
+
+  it('says who must change their password', async () => {
+    answer(policy)
+    await openDrawer('local')
+    for (const name of ['password_policy_duration', 'password_policy_compliance']) {
+      const help = input(name)!.closest('.field')!.querySelector<HTMLElement>('button')!
+      help.click()
+      await vi.waitFor(() =>
+        expect(text($(`#server-${name}-help`))).toContain('must change it at their next sign-in')
+      )
+      help.click()
+      await flushPromises()
+    }
+  })
+})
