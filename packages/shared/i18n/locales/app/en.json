@@ -59,6 +59,7 @@
     "help": {
       "label": "Help: {label}"
     },
+    "host_title": "{host} · {title}",
     "interfaces": {
       "load_failed": "Could not load the interfaces.",
       "no_matches": "No matches.",
@@ -118,7 +119,7 @@
       "remove": "Remove {value}",
       "select": "Select…"
     },
-    "name": "10sense",
+    "name": "OPNsense",
     "nav": {
       "external": "(opens in a new tab)",
       "label": "Main navigation",

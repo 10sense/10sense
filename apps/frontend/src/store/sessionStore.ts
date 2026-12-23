@@ -14,6 +14,8 @@ export type SessionStatus = 'unknown' | 'signedIn' | 'signedOut'
 export const useSessionStore = defineStore('session', () => {
   const status = ref<SessionStatus>('unknown')
   const username = ref<string | null>(null)
+  /** The firewall's configured hostname; null when it has not said. */
+  const hostname = ref<string | null>(null)
   const csrf = ref<string | null>(null)
   /** While it is, the firewall refuses everything but its password page. */
   const passwordChangeRequired = ref(false)
@@ -33,6 +35,7 @@ export const useSessionStore = defineStore('session', () => {
   function clear(next: SessionStatus) {
     status.value = next
     username.value = null
+    hostname.value = null
     csrf.value = null
     passwordChangeRequired.value = false
     access.value = null
@@ -45,6 +48,7 @@ export const useSessionStore = defineStore('session', () => {
       )
       status.value = 'signedIn'
       username.value = session.username
+      hostname.value = session.hostname ?? null
       csrf.value = session.csrf
       passwordChangeRequired.value = session.password_change_required === '1'
       access.value = session.access ?? null
@@ -77,5 +81,15 @@ export const useSessionStore = defineStore('session', () => {
   /** After a logout, or when the firewall shows the session is gone. */
   const signedOut = () => clear('signedOut')
 
-  return { status, username, csrf, passwordChangeRequired, can, refresh, ensure, signedOut }
+  return {
+    status,
+    username,
+    hostname,
+    csrf,
+    passwordChangeRequired,
+    can,
+    refresh,
+    ensure,
+    signedOut,
+  }
 })

@@ -72,6 +72,7 @@ echo "session\n";
 [$status, $body, $headers] = browser('GET', 'session/get', null);
 check('no session: 401', $status == 401, [$status, $body]);
 check('with a JSON answer', ($body['status'] ?? null) === 401, $body);
+check('and no hostname', !isset($body['hostname']), $body);
 check('no CORS headers', header_value($headers, 'Access-Control-Allow-Origin') === null);
 check('not cacheable', header_value($headers, 'Cache-Control') === 'no-store', $headers);
 
@@ -84,6 +85,7 @@ $admin = session(['Username' => 'admin', 'last_access' => $old, 'protocol' => 'h
 [$status, $body] = browser('GET', 'session/get', $admin);
 check('a session: 200', $status == 200, [$status, $body]);
 check('with the user', ($body['username'] ?? null) === 'admin', $body);
+check('and the hostname', ($body['hostname'] ?? null) === 'fw', $body);
 check('and no password change', ($body['password_change_required'] ?? null) === '0', $body);
 $token = $body['csrf'] ?? '';
 check('a token is created', strlen($token) >= 16, $body);
@@ -119,6 +121,7 @@ echo "session: privileges and expiry\n";
 $outsider = session(['Username' => 'outsider', 'last_access' => time()]);
 [$status, $body] = browser('GET', 'session/get', $outsider);
 check('a user without the plugin privilege is served', $status == 200 && ($body['username'] ?? null) === 'outsider', [$status, $body]);
+check('with the hostname', ($body['hostname'] ?? null) === 'fw', $body);
 [$status, $body] = browser('GET', 'settings/get', $outsider);
 /* core refuses a session request with a redirect: it sets 403 and a Location header, PHP makes that a 302 */
 check('who still cannot use the settings', $status == 302, [$status, $body]);
