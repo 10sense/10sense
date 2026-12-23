@@ -13,16 +13,20 @@ vi.mock('../mode', () => ({
 
 const sent: InternalAxiosRequestConfig[] = []
 let failWith: { status: number; data: unknown } | null = null
+let afterSend: (() => void) | null = null
 // Set before api.ts creates its client, which copies the defaults.
 axios.defaults.adapter = async (config) => {
   sent.push(config)
   const response = { data: {}, status: 200, statusText: 'OK', headers: {}, config }
-  if (failWith) {
-    throw new AxiosError('failed', undefined, config, null, { ...response, ...failWith })
+  const failure = failWith
+  afterSend?.()
+  if (failure) {
+    throw new AxiosError('failed', undefined, config, null, { ...response, ...failure })
   }
   return response
 }
 const { getJson } = await import('../api')
+const { useInstanceStore } = await import('@/store/instanceStore')
 
 const get = () => getJson('/diagnostics/system/system_information')
 
@@ -32,6 +36,7 @@ beforeEach(() => {
   sessionStorage.setItem('10sense.instance', 'abc')
   sent.length = 0
   failWith = null
+  afterSend = null
   mode.multi = true
 })
 
@@ -57,6 +62,22 @@ describe('api', () => {
       expect(lost).toHaveBeenCalledOnce()
     }
   )
+
+  it('keeps to the firewall a read was for when it is sent again, and checks that one', async () => {
+    failWith = { status: 502, data: { code: 'firewall_unreachable' } }
+    // The user switches while the read is on its way.
+    afterSend = () => {
+      useInstanceStore().currentId = 'other'
+      failWith = null
+    }
+    await get()
+    expect(sent.map(({ url }) => url)).toEqual([
+      '/diagnostics/system/system_information',
+      '/diagnostics/system/system_time',
+      '/diagnostics/system/system_information',
+    ])
+    expect(sent.map(({ headers }) => headers.get('X-Instance-Id'))).toEqual(['abc', 'abc', 'abc'])
+  })
 
   it('does not report other errors as a lost instance', async () => {
     const lost = vi.fn()

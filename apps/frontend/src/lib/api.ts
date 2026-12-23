@@ -119,19 +119,17 @@ declare module 'axios' {
 // Authentication is the API key, added outside the browser: by the dev proxy
 // (vite.common.ts), or in multi-admin mode by its backend (apps/multiadmin).
 // In plugin mode it is the login session's cookie, which the browser sends.
-const http = axios.create({ baseURL: '/api', timeout: 15000 })
+const CLIENT = { baseURL: '/api', timeout: 15000 }
+const http = axios.create(CLIENT)
 
-// Reads wait through an outage of the firewall's API, which the app shell shows.
-const outages = retryOutages(http, { probe: '/diagnostics/system/system_time' })
+const INSTANCE_HEADER = 'X-Instance-Id'
 
-/** During an outage: checks now whether the firewall answers again. */
-export const recheck = () => outages.retryNow()
-
-// Multi-admin: every request names the firewall it is for.
+// Multi-admin: every request names the firewall it is for. One that is sent
+// again (see ./apiRetry) keeps the one it was for.
 http.interceptors.request.use((config) => {
   if (multiMode) {
     const id = useInstanceStore().currentId
-    if (id) config.headers.set('X-Instance-Id', id)
+    if (id) config.headers.set(INSTANCE_HEADER, id, false)
   }
   return config
 })
@@ -260,6 +258,23 @@ http.interceptors.response.use(undefined, (error: unknown) => {
   }
   return Promise.reject(error)
 })
+
+// The check whether the firewall answers has a client without interceptors.
+const PROBE_PATH: GetPath = '/diagnostics/system/system_time'
+const probeHttp = axios.create(CLIENT)
+
+// Reads wait through an outage of the firewall's API, which the app shell shows.
+// Below every interceptor of `http`: one added after this would run twice for a
+// read that is sent again.
+const outages = retryOutages(http, {
+  probe: ({ headers }) => {
+    const instance = headers.get(INSTANCE_HEADER)
+    return probeHttp.get(PROBE_PATH, { headers: instance ? { [INSTANCE_HEADER]: instance } : {} })
+  },
+})
+
+/** During an outage: checks now whether the firewall answers again. */
+export const recheck = () => outages.retryNow()
 
 /**
  * One segment of a path. The firewall does not decode the path (upstream bug),
