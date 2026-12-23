@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
 import { routes } from '@/router'
 import { useSessionStore } from '@/store/sessionStore'
+import { bus } from '@/lib/bus'
 import AppShellLayout from '../../../views/AppShellLayout.vue'
 
 // The navigation of a user with some privileges: plugin mode.
@@ -15,6 +16,8 @@ let pinia: Pinia
 let wrapper: VueWrapper
 
 beforeEach(() => {
+  vi.clearAllMocks()
+  bus.all.clear()
   pinia = createPinia()
   setActivePinia(pinia)
 })
@@ -43,6 +46,10 @@ async function open(path: string, access: string[]) {
 const links = (label: string) =>
   wrapper.findAll(`nav[aria-label="${label}"] a`).map((a) => a.attributes('href'))
 
+// The top bar's buttons, before the firewall has answered.
+const UPDATES = 'The update status is not known yet'
+const SYSTEM_STATUS = 'Show system status'
+
 const ALIASES = ['ui/firewall/alias/*', 'api/firewall/alias/*']
 
 describe('navigation of a restricted user', () => {
@@ -61,6 +68,28 @@ describe('navigation of a restricted user', () => {
     ])
     // Counted for the menu's Migration assistant only.
     expect(vi.mocked(getJson).mock.calls.flat()).not.toContain('/firewall/migration/count_rules')
+  })
+
+  it.each([
+    ['neither updates nor system status', [], [], []],
+    ['updates', ['api/core/firmware/*'], [UPDATES], ['/core/firmware/status']],
+    ['system status', ['api/core/system/status*'], [SYSTEM_STATUS], ['/core/system/status']],
+  ])('offers and reads %s in the top bar with that privilege', async (_, access, shown, read) => {
+    await open('/firewall/aliases/actions', [...ALIASES, ...access])
+    bus.emit('system:changed')
+    await flushPromises()
+    const names = wrapper
+      .findAll('header button')
+      .map((b) => b.attributes('aria-label') ?? b.text())
+    expect(names.filter((name) => [UPDATES, SYSTEM_STATUS].includes(name))).toEqual(shown)
+    // Not the health check's, which asks once whether the firewall has booted, for no page.
+    const requests = vi
+      .mocked(getJson)
+      .mock.calls.filter(([url, , query]) => url !== '/core/system/status' || query)
+      .map(([url]): string => url)
+    expect(
+      ['/core/firmware/status', '/core/system/status'].filter((url) => requests.includes(url))
+    ).toEqual(read)
   })
 
   it('says so in place of a page without access, and keeps the navigation', async () => {
