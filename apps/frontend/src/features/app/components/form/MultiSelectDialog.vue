@@ -13,6 +13,9 @@ import { groupOptions, withUnknown, type GroupOf } from './multiSelectOptions'
  * where, and a button that opens them as a tree in a dialog. The dialog works on
  * a draft, which only Apply writes to the model.
  *
+ * The dialog has the window's height whatever the tree shows, so that filtering or opening a
+ * group does not move the controls.
+ *
  * The tree gets the visible options only, so that a group's checkbox never
  * changes one that the search or "Selected only" hides.
  */
@@ -168,6 +171,7 @@ const status = computed(() => {
         v-model="isOpen"
         :title="label"
         :fullscreen="smAndDown"
+        height="100%"
         initial-focus="input[type=search]"
         wide
       >
