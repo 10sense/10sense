@@ -29,7 +29,7 @@ export const servicesAccess: AccessMap = {
   [servicesPaths.routerAdvertisements]: ['/api/radvd/settings/search_entry'],
   // radvd logs to the system's log.
   [servicesPaths.routerAdvertisementsLogs]: [logUrl('system')],
-  [servicesPaths.networkTimeStatus]: ['/api/ntpd/service/status'],
+  [servicesPaths.networkTimeStatus]: ['/api/ntpd/service/status', '/api/ntpd/service/meta'],
   [servicesPaths.networkTimeGpsStatus]: ['/api/ntpd/service/gps'],
   [servicesPaths.networkTimeServers]: ['/api/tensense/ntp_servers/search', '/services_ntpd.php'],
   [servicesPaths.networkTimeSettings]: ntpSettings('/services_ntpd.php'),

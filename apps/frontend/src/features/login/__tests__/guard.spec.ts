@@ -34,6 +34,13 @@ function guarded() {
           { path: '/section/b', component: page, meta: { access: ['/api/b'] } },
         ],
       },
+      {
+        path: '/list',
+        children: [
+          { path: '', component: page, meta: { access: ['/api/a'] } },
+          { path: 'logs', component: page, meta: { access: ['/api/b'] } },
+        ],
+      },
       { path: '/:p(.*)*', component: page },
     ],
   })
@@ -102,6 +109,13 @@ describe('installSessionGuard', () => {
     const router = guarded()
     await router.push('/section')
     expect(router.currentRoute.value.path).toBe('/section/b')
+  })
+
+  it('leads a page with others under it to the first the user can open', async () => {
+    signedIn(false, ['api/b'])
+    const router = guarded()
+    await router.push('/list')
+    expect(router.currentRoute.value.path).toBe('/list/logs')
   })
 
   it('stays on a page without access, for the shell to say so', async () => {

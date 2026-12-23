@@ -2,7 +2,10 @@ import { logUrl, type AccessMap } from '@/features/app/access'
 import { interfacesPaths } from './paths'
 
 export const interfacesAccess: AccessMap = {
-  [interfacesPaths.interfaces]: ['/api/interfaces/overview/interfaces_info'],
+  [interfacesPaths.interfaces]: [
+    '/api/interfaces/assignment/search_item',
+    '/api/interfaces/overview/interfaces_info',
+  ],
   [interfacesPaths.vipAddresses]: ['/api/interfaces/vip_settings/search_item'],
   [interfacesPaths.vipStatus]: ['/api/diagnostics/interface/get_vip_status'],
   [interfacesPaths.vipPfsync]: ['/api/diagnostics/interface/get_pfsync_nodes'],

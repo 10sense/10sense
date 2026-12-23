@@ -26,7 +26,7 @@ export const settingsAccess: AccessMap = {
   ],
   [settingsPaths.certificatesAuthorities]: ['/api/trust/ca/search'],
   [settingsPaths.certificatesCertificates]: ['/api/trust/cert/search'],
-  [settingsPaths.certificatesRevocation]: ['/api/trust/crl/search'],
+  [settingsPaths.certificatesRevocation]: ['/api/trust/crl/search', '/api/trust/ca/search'],
   [settingsPaths.certificatesTrustStore]: ['/api/trust/settings/get'],
   [settingsPaths.updates]: ['/api/core/firmware/info'],
   [settingsPaths.backupBackups]: ['/api/tensense/backup/areas', '/diag_backup.php'],

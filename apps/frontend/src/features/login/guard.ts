@@ -13,8 +13,8 @@ import { useSessionStore } from '@/store/sessionStore'
  * there otherwise.
  *
  * A page without access stays: the shell says so in its place (AppShellLayout). But
- * the address of a section or a page of tabs, which leads to its first page, leads to
- * the first one the user can open.
+ * the address of a section or a page of tabs, which leads to its first page or is it,
+ * leads to the first one the user can open.
  */
 export function installSessionGuard(router: Router): void {
   router.beforeEach(async (to) => {
@@ -30,8 +30,8 @@ export function installSessionGuard(router: Router): void {
       const status = await session.ensure()
       if (status === 'signedOut' || session.passwordChangeRequired) return { name: 'Login' }
       const access = pageAccess(router)
-      const asked = to.redirectedFrom?.path
-      if (!access.allows(to) && asked && asked !== '/' && isPathUnder(to.path, asked)) {
+      const asked = to.redirectedFrom?.path ?? to.path
+      if (!access.allows(to) && asked !== '/' && isPathUnder(to.path, asked)) {
         return access.firstPage(asked) ?? true
       }
     } catch (error) {

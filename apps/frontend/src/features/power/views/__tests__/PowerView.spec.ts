@@ -6,6 +6,7 @@ import AppDialog from '@/features/app/components/AppDialog.vue'
 import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
+import { useSessionStore } from '@/store/sessionStore'
 import PowerView from '../PowerView.vue'
 
 vi.mock('@/lib/api', () => ({ postJson: vi.fn(), recheck: vi.fn() }))
@@ -64,6 +65,15 @@ describe('PowerView', () => {
     expect(dialog()!.textContent).toContain(progress)
     expect(dialog()!.querySelector('.v-progress-linear')).not.toBeNull()
     expect(dialog()!.querySelectorAll('button')).toHaveLength(0)
+  })
+
+  it('offers only what the user may do', () => {
+    vi.spyOn(useSessionStore(), 'can').mockImplementation((url) => url.endsWith('/reboot'))
+    expect(
+      mountView()
+        .findAll('button')
+        .map((b) => b.text())
+    ).toEqual(['Restart'])
   })
 
   it('sends nothing on Cancel', async () => {

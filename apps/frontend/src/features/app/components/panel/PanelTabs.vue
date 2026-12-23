@@ -8,8 +8,8 @@ import { isPathUnder } from '../../sections'
 /** Tabs between a page's sub-views, those the user can open. Each tab is a route link. */
 const props = defineProps<{ label: string; tabs: PanelTabDef[] }>()
 const route = useRoute()
-const { opens } = useAccess()
-const visible = computed(() => props.tabs.filter(({ to }) => opens(to)))
+const access = useAccess()
+const visible = computed(() => props.tabs.filter(({ to }) => access.opensTab(to)))
 
 /**
  * The tab of the view shown: the one whose path holds the route's most

@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 
-import { withAccess, type AccessMap } from '@/features/app/access'
+import { withAccess, type AccessMap, type PageNeeds } from '@/features/app/access'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { sections } from '@/features/app/sections'
 import { mockRoutes } from '@/features/mock/routes'
@@ -35,7 +35,7 @@ declare module 'vue-router' {
     /** The page on screen, for what it has to apply (see `features/app/reconfigure`). */
     page?: PageKey
     /** The URLs of the firewall that the page needs, from the sections' access.ts. */
-    access?: readonly string[]
+    access?: PageNeeds
   }
 }
 
@@ -54,7 +54,7 @@ const builtSections = [
 /** What each page needs (see `AccessMap`). A page that is not here is shown to everyone. */
 export const access: AccessMap = {
   '/dashboard': ['/api/diagnostics/system/system_information'],
-  '/power': ['/api/core/system/halt', '/api/core/system/reboot'],
+  '/power': [['/api/core/system/halt', '/api/core/system/reboot']],
   ...reportingAccess,
   ...interfacesAccess,
   ...routingAccess,

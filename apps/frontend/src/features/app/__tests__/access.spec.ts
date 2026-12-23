@@ -87,7 +87,7 @@ describe("the router's pages", () => {
       ([, path]) => new RegExp(`^/api${path!.replace(/\{\w+\}/g, '[^/]+')}$`)
     )
     expect(api.length).toBeGreaterThan(500)
-    const urls = [...new Set(Object.values(access).flat())].filter(
+    const urls = [...new Set(Object.values(access).flat(2))].filter(
       (url) => url.startsWith('/api/') && !url.startsWith('/api/tensense/')
     )
     expect(urls.filter((url) => !api.some((path) => path.test(url)))).toEqual([])
@@ -122,6 +122,24 @@ describe('pageAccess', () => {
     expect(allows(router.resolve('/firewall/aliases/list/edit/1'))).toBe(false)
     expect(firstPage('/firewall')).toBe('/firewall/rules/all-rules')
     expect(firstPage('/vpn')).toBeUndefined()
+  })
+
+  it('is content with one URL of a list', async () => {
+    await signIn(['api/core/system/reboot'])
+    expect(pageAccess(router).opens('/power')).toBe(true)
+    await signIn(['api/core/system/status'])
+    expect(pageAccess(router).opens('/power')).toBe(false)
+  })
+
+  it('does not take the pages under a tab for the tab', async () => {
+    await signIn(['api/diagnostics/log/core/gateways/*'])
+    const { opens, opensTab } = pageAccess(router)
+    expect(opens('/routing/gateways')).toBe(true)
+    expect(opensTab('/routing/gateways')).toBe(false)
+    expect(opensTab('/routing/gateways/logs')).toBe(true)
+    // A tab that leads to tabs of its own.
+    await signIn(['api/diagnostics/firewall/*'])
+    expect(pageAccess(router).opensTab('/firewall/diagnostics/statistics')).toBe(true)
   })
 
   it("asks for the plugin's URL and the legacy page's", async () => {

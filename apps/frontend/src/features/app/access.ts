@@ -3,12 +3,18 @@ import { useSessionStore } from '@/store/sessionStore'
 import { isPathUnder } from './sections'
 
 /**
- * What the pages need from the firewall: by path, the URLs of which the user must
- * have all. It holds for everything under the path (tabs, drawers), unless a longer
- * path says otherwise. A URL is one that the page reads, not all it can write, or
- * the legacy page's whose privilege its endpoint asks for.
+ * What a page needs from the firewall: URLs of which the user must have all. In a
+ * list within it, one is enough.
  */
-export type AccessMap = Record<string, readonly string[]>
+export type PageNeeds = readonly (string | readonly string[])[]
+
+/**
+ * What the pages need, by path. It holds for everything under the path (tabs,
+ * drawers), unless a longer path says otherwise. A URL is one that the page cannot
+ * load without, not all it can write or does without, or the legacy page's whose
+ * privilege its endpoint asks for.
+ */
+export type AccessMap = Record<string, PageNeeds>
 
 /** The URL a log viewer reads (`LogViewer`'s `service`). */
 export const logUrl = (service: string) => `/api/diagnostics/log/core/${service}`
@@ -39,7 +45,7 @@ export function withAccess(
 
 interface Page {
   path: string
-  access: readonly string[]
+  access: PageNeeds
 }
 
 /** The paths of the pages in the routes' order, each page's own first tab first. */
@@ -69,17 +75,24 @@ function pagesOf(router: Router): Page[] {
 /** Which of the router's pages the signed-in user can open. The firewall enforces it anyway. */
 export function pageAccess(router: Router) {
   const session = useSessionStore()
-  const permitted = (access: readonly string[]) => access.every((url) => session.can(url))
+  const permitted = (access: PageNeeds) =>
+    access.every((need) => (typeof need === 'string' ? session.can(need) : need.some(session.can)))
   const pagesUnder = (path: string) =>
     pagesOf(router).filter((page) => isPathUnder(page.path, path))
+  const opens = (path: string) => {
+    const pages = pagesUnder(path)
+    return pages.length === 0 || pages.some((page) => permitted(page.access))
+  }
 
   return {
     /** Whether the user can open this page. */
     allows: (route: Pick<RouteLocationNormalized, 'meta'>) => permitted(route.meta.access ?? []),
     /** Whether the user can open the page, or any page of the section, at the path. */
-    opens(path: string): boolean {
-      const pages = pagesUnder(path)
-      return pages.length === 0 || pages.some((page) => permitted(page.access))
+    opens,
+    /** As `opens`, for a tab: one that is a page itself does not stand for those under it. */
+    opensTab(path: string): boolean {
+      const page = pagesOf(router).find((page) => page.path === path)
+      return page ? permitted(page.access) : opens(path)
     },
     /** The first page at or under the path that the user can open. */
     firstPage: (path: string) => pagesUnder(path).find((page) => permitted(page.access))?.path,
