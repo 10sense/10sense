@@ -1,5 +1,33 @@
 # os-10sense
 
+## 0.20.0
+
+### Minor Changes
+
+- 3fbaa45: General > Appearance shows the 10sense version, with links to the plugin's details and to GitHub, and switches between the light and dark theme. The theme of the legacy GUI is no longer set here, and the Picture card, which could not be used, is gone.
+
+  General > Identity no longer shows the Setup wizard card, which could not be used either.
+
+- b719d16: Login: the login page shows the real session state, a login opens the dashboard, and a logout or login starts with a fresh page. Passwords are changed in 10sense, also when a change is required at login, through the new `tensense/account/password` endpoint.
+- ed66599: Firewall › Settings and Firewall › Schedules follow the pages of OPNsense 27.1. They show sample data until that release, which brings their API.
+- aebf63c: The page title starts with the firewall's hostname, so the browser tabs of several firewalls can be told apart. `tensense/session/get` returns it as `hostname`. In multi-admin mode it is the instance's name. The title now ends in `OPNsense` instead of `10sense`.
+- 201ca04: Kea DHCPv6 reservations can be made in subnets with a dynamic prefix, by an IP address suffix such as `::1` (OPNsense 26.7.12 and later). Adding a reservation from a lease there fills in the suffix. On every OPNsense version, the dynamic prefix setting of an existing subnet can no longer be changed; add a new subnet instead. Values typed in before no longer block a save once they are hidden: a subnet and pools with a dynamic prefix, DNS servers and search domains with auto collected options, and the prefix of a PD pool in a subnet with a dynamic prefix.
+- fbac550: Authentication servers: the Local Database opens, to set the password policy of the local accounts: how long a password stays valid, its minimum length, complexity, and SHA-512 hashing.
+- ce36713: A user's OTP seed now comes with a QR code to scan into an authenticator app, which can be downloaded or copied as an image. It shows with the seed: when a stored seed is revealed, or a new one is generated.
+- 452db71: Navigation shows only the sections, pages and tabs that the user's privileges allow. So does the top bar with firmware updates and the system status. A page opened by its address without the privilege says so. `tensense/session/get` returns the user's URL patterns as `access`.
+- f6f1128: The privileges of a user or group are now picked in a dialog, where they are grouped by area and can be searched, and a whole area can be selected at once. The drawer shows how many are selected in each area.
+- 2717334: Navigation on small screens: phones and small tablets have a bar with the main sections at the bottom, and the rest under More. Below 1145 pixels a section's pages open in a drawer over the page, which leaves the page the full width. The button with the section's name in the top bar opens it, and so does choosing a section in the rail.
+- 3e7462a: General > Appearance offers six background colours for the top bar, the navigation and the page, to tell the tabs of several firewalls apart. The colour is kept in the browser, together with the theme. The theme button in the top bar now opens a menu with both.
+- df26bcc: The web interface can be installed as an app: from the browser's menu on desktops and Android, and with Add to Home Screen on iPhone and iPad. Chrome and Edge only install it over HTTPS with a certificate the device trusts, so not with OPNsense's default self-signed one. Browser tabs and bookmarks show an icon, and the browser's bar follows the light or dark theme. On iPhone and iPad the installed app starts with the logo on the theme's background.
+
+### Patch Changes
+
+- 568b9c2: Captive portal: when saving a login page template or generating vouchers fails, the reason now stays in the form instead of a notification.
+- ffd6599: Changing the type of a firewall alias to one that isn't refreshed on a schedule, such as Network(s), now clears its refresh frequency, which OPNsense 26.7.12 would refuse. Host aliases no longer ask for authorization, which only applies to aliases fetched from a URL. Saving an alias that isn't fetched from a URL removes any authorization stored on it, so that one left from an earlier type no longer blocks the save.
+- fd0e357: The connection lost overlay now also appears when the firewall stops answering while a page is idle, for example in a browser tab that was in the background, and when saving, applying or a service action fails because of it. It also appears about a second sooner. Before, it stayed away until the page next loaded something.
+
+  Pages that refresh themselves no longer send a request while their last one is still waiting for the firewall. A page whose data the firewall cannot deliver (a 502, 503 or 504 while the firewall itself answers) now says so instead of loading forever. Turning on auto-refresh in the Unbound statistics loads them at once, and they are not refreshed while the browser tab is hidden.
+
 ## 0.19.1
 
 ### Patch Changes
