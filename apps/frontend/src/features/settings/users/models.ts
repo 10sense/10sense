@@ -3,8 +3,8 @@ import { bool, defineModel, option, options, text, list } from '@/lib/modelSchem
 // The Users page's records as the models store them, each in the order of its dialog.
 
 /**
- * A user: models/OPNsense/Auth/User.xml, forms/dialogUser.xml. `scope` and
- * `uid` are shown, never written. `password` reads back empty: the form
+ * A user: models/OPNsense/Auth/User.xml, forms/dialogUser.xml. `scope`, `uid`
+ * and `otp_uri` are shown, never written. `password` reads back empty: the form
  * leaves it out of a save while it is.
  */
 export const userModel = defineModel({
@@ -23,6 +23,8 @@ export const userModel = defineModel({
   group_memberships: options(),
   priv: options(),
   otp_seed: text(),
+  /** The saved seed's `otpauth://` address; empty without one. */
+  otp_uri: text({ readonly: true }),
   authorizedkeys: text(),
   /** Who defined it: `system` or `user`. */
   scope: text({ readonly: true }),

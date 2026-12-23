@@ -130,6 +130,8 @@ function remove(id: string) {
         <UserOtpCard
           v-if="form.draft"
           v-model="form.draft.otp_seed"
+          :saved-uri="form.saved?.otp_uri"
+          :username="form.draft.name"
           :error="form.text('otp_seed').error"
         />
       </template>

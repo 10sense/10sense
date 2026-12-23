@@ -19,3 +19,18 @@ export async function copyText(value: string): Promise<CopyResult> {
     return { copied: false, message: msg('app.clipboard.failed') }
   }
 }
+
+/** Copies a PNG image, given as base64, to the clipboard. Never throws. */
+export async function copyImage(base64: string): Promise<CopyResult> {
+  const clipboard = navigator.clipboard as Clipboard | undefined
+  if (!clipboard) return { copied: false, message: msg('app.clipboard.unavailable_image') }
+  try {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))
+    const type = 'image/png'
+    await clipboard.write([new ClipboardItem({ [type]: new Blob([bytes], { type }) })])
+    return { copied: true, message: msg('app.clipboard.copied') }
+  } catch {
+    // Dropped, as for text: the image can hold a secret.
+    return { copied: false, message: msg('app.clipboard.failed_image') }
+  }
+}

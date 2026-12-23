@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { rendered } from '@/tests/messages'
-import { copyText } from '../clipboard'
+import { copyImage, copyText } from '../clipboard'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -10,6 +10,42 @@ afterEach(() => {
 function stubClipboard(writeText: (value: string) => Promise<void>) {
   vi.stubGlobal('navigator', { clipboard: { writeText } })
 }
+
+describe('copyImage', () => {
+  class FakeItem {
+    constructor(readonly items: Record<string, Blob>) {}
+  }
+
+  it('puts the PNG on the clipboard and says so', async () => {
+    const write = vi.fn<(items: FakeItem[]) => Promise<void>>().mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { write } })
+    vi.stubGlobal('ClipboardItem', FakeItem)
+
+    const { copied, message } = await copyImage(btoa('\x89PNG'))
+    expect(copied).toBe(true)
+    expect(rendered(message)).toBe('Copied to the clipboard.')
+    const blob = write.mock.calls[0]![0][0]!.items['image/png']!
+    expect(blob.type).toBe('image/png')
+    expect([...new Uint8Array(await blob.arrayBuffer())]).toEqual([0x89, 0x50, 0x4e, 0x47])
+  })
+
+  it('says so when the browser refuses, or cannot copy images', async () => {
+    // Without a ClipboardItem, as in an old browser.
+    vi.stubGlobal('navigator', { clipboard: {} })
+    const { copied, message } = await copyImage(btoa('x'))
+    expect(copied).toBe(false)
+    expect(rendered(message)).toBe(
+      'Could not copy the image to the clipboard. Download it instead.'
+    )
+  })
+
+  it('explains that there is no clipboard on plain http', async () => {
+    vi.stubGlobal('navigator', {})
+    expect(rendered((await copyImage(btoa('x'))).message)).toBe(
+      'The browser allows copying only over HTTPS. Download the image instead.'
+    )
+  })
+})
 
 describe('copyText', () => {
   it('puts the text on the clipboard and says so', async () => {
