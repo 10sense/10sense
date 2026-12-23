@@ -2,12 +2,13 @@
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
-import { computed, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import SaveButton from './SaveButton.vue'
+import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
 
 /**
@@ -76,6 +77,9 @@ const wasRejected = computed(
   () => saveError.value !== null || Object.keys(validations.value).length > 0
 )
 
+/** The tab shows samples: the fields can be tried, not saved. */
+const sample = inject(tabSampleKey, undefined)
+
 const isBlocked = computed(() => props.form.loading || props.form.saving)
 const isSaveBusy = computed(() => isBlocked.value || props.form.applying)
 const save = computed(() => ({ busy: isSaveBusy.value }))
@@ -91,7 +95,7 @@ function showFooter() {
 }
 
 async function submit() {
-  if (isSaveBusy.value || !values.value) return
+  if (isSaveBusy.value || !values.value || sample?.value) return
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
@@ -218,12 +222,16 @@ function applyAgain() {
       </v-alert>
 
       <div class="d-flex justify-end mb-3">
-        <DisabledHint :hint="invalid ? $t('app.form.invalid_hint') : undefined">
+        <DisabledHint
+          :hint="
+            sample ? $t('app.sample.save_hint') : invalid ? $t('app.form.invalid_hint') : undefined
+          "
+        >
           <SaveButton
             ref="saveButton"
             v-bind="save"
             :label="submitLabel"
-            :disabled="!values || invalid || checks.pending.value"
+            :disabled="!values || sample || invalid || checks.pending.value"
           />
         </DisabledHint>
       </div>

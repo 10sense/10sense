@@ -25,6 +25,8 @@ const props = defineProps<{
   autocomplete?: string
   inputmode?: 'text' | 'numeric' | 'decimal'
   readonly?: boolean
+  /** The value's unit, at the end of the field, e.g. "%"; also shown while it is empty. */
+  suffix?: string
 }>()
 const model = defineModel<string>({ required: true })
 const { error, required, valid, describedBy } = useFieldState(props)
@@ -58,6 +60,8 @@ const { error, required, valid, describedBy } = useFieldState(props)
       :placeholder="placeholder"
       :inputmode="inputmode"
       :readonly="readonly || undefined"
+      :suffix="suffix"
+      :persistent-placeholder="suffix !== undefined"
       :autocomplete="autocomplete ?? (type === 'password' ? 'new-password' : 'off')"
       :error-messages="error"
       :base-color="valid ? 'success' : undefined"

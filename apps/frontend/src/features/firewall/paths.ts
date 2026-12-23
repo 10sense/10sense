@@ -22,9 +22,11 @@ export const firewallPaths = {
   shaperRules: '/firewall/shaper/rules',
   shaperStatus: '/firewall/shaper/status',
   settings: '/firewall/settings',
-  settingsSchedules: '/firewall/settings/schedules',
-  settingsNormalization: '/firewall/settings/normalization',
-  settingsAdvanced: '/firewall/settings/advanced',
+  settingsFilter: '/firewall/settings/filter',
+  settingsNat: '/firewall/settings/nat',
+  settingsLogging: '/firewall/settings/logging',
+  settingsAliases: '/firewall/settings/aliases',
+  schedules: '/firewall/schedules',
   logFiles: '/firewall/log-files',
   logFilesGeneral: '/firewall/log-files/general',
   logFilesLive: '/firewall/log-files/live',
@@ -45,6 +47,10 @@ export const rulesPath = (view: string) => `${firewallPaths.rules}/${encodeURICo
 export const createPath = (list: string) => `${list}/create`
 /** The drawer of a record of a list. */
 export const editPath = (list: string, id: string) => `${list}/edit/${id}`
+
+/** The time ranges of a schedule (`:schedule` in a route): their drawers are under it. */
+export const scheduleRangesPath = (schedule: string) =>
+  `${firewallPaths.schedules}/${schedule}/ranges`
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 /**
