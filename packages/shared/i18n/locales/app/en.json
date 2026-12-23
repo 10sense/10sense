@@ -1105,7 +1105,7 @@
         "export": "Export {count, plural, one {# rule} other {# rules}} as CSV",
         "history": "Configuration history",
         "label": "Migration steps",
-        "lockout": "To avoid locking yourself out, keep the anti-lockout rule enabled in Advanced settings, and connect through the LAN interface.",
+        "lockout": "To avoid locking yourself out, keep the anti-lockout rule enabled, and connect through the LAN interface. Check the rule in OPNsense's own interface, in Firewall: Settings: Advanced. The firewall settings here are samples until OPNsense 27.1.",
         "settings": "Firewall settings",
         "snapshots": "Snapshots"
       },

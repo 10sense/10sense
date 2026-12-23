@@ -111,6 +111,41 @@ describe('RangeDetail', () => {
     expect(chips()).toEqual(['Jan 1', 'Jan 5', 'Dec 25', 'Dec 26'])
   })
 
+  it('stays in the month when its last date goes, and in the year on the keyboard', async () => {
+    await open(RangeDetail, { schedule: schedule(3), id: range(31) })
+    const days = () => [
+      ...drawer().querySelectorAll<HTMLButtonElement>('.v-date-picker-month button'),
+    ]
+    // By label: jsdom ends no transition, so the month before is still there.
+    const day = (label: string) => days().find((el) => el.getAttribute('aria-label') === label)!
+    const month = () => drawer().querySelector('.v-date-picker-controls')?.textContent?.trim()
+    const press = async (label: string, key: string) => {
+      day(label).focus()
+      day(label).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+      await flushPromises()
+    }
+    const click = async (label: string) => {
+      day(label).click()
+      await flushPromises()
+    }
+    expect(month()).toBe('January')
+    await press('Jan 1', 'ArrowLeft')
+    expect(month()).toBe('December')
+    expect(document.activeElement).toBe(day('Dec 31'))
+
+    await click('Dec 26')
+    await click('Dec 25')
+    expect(chips()).toEqual(['Jan 1'])
+    expect(month()).toBe('December')
+
+    // Without dates, Escape goes to today, whose year the calendar must not take.
+    drawer().querySelector<HTMLButtonElement>('.v-chip__close')!.click()
+    await flushPromises()
+    expect(chips()).toEqual([])
+    await press('Dec 25', 'Escape')
+    expect(days().some((el) => el.disabled)).toBe(false)
+  })
+
   it('clears the days or dates that the range no longer repeats on', async () => {
     await open(RangeDetail, { schedule: schedule(1), id: range(11) })
     radio('yearly').click()

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import type { VDatePicker } from 'vuetify/components/VDatePicker'
 import { useTranslation } from 'i18next-vue'
 import { mdiChevronLeft, mdiChevronRight } from '@mdi/js'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
@@ -38,6 +39,17 @@ const monthName = computed(() =>
     new Date(LEAP_YEAR, month.value)
   )
 )
+/** With a listener, the calendar's year is ours: on Escape it would go to today's. */
+const keepYear = () => {}
+const picker = useTemplateRef<VDatePicker>('picker')
+/** An arrow key past the end of a month: on to the next one, and from December to January. */
+async function crossMonth({ targetIsoDate }: { targetIsoDate: string }) {
+  const [, targetMonth, day] = targetIsoDate.split('-')
+  month.value = Number(targetMonth) - 1
+  await nextTick()
+  picker.value?.focusDate(`${LEAP_YEAR}-${targetMonth}-${day}`)
+}
+
 /**
  * A date falls on another weekday each year: the calendar has no weekdays, and
  * its rows count from the 1st.
@@ -71,6 +83,7 @@ const firstDay = computed(() => new Date(LEAP_YEAR, month.value).getDay())
       />
     </div>
     <v-date-picker
+      ref="picker"
       v-model:month="month"
       :model-value="chosen"
       multiple
@@ -79,10 +92,13 @@ const firstDay = computed(() => new Date(LEAP_YEAR, month.value).getDay())
       weeks-in-month="dynamic"
       :first-day-of-week="firstDay"
       color="primary"
+      no-auto-navigation
       :year="LEAP_YEAR"
       :min="new Date(LEAP_YEAR, 0, 1)"
       :max="new Date(LEAP_YEAR, 11, 31)"
       @update:model-value="choose"
+      @update:year="keepYear"
+      @boundary-navigate="crossMonth"
     >
       <template #controls="{ disabled, openMonths, prevMonth, nextMonth }">
         <v-btn
