@@ -28,7 +28,10 @@ const id = useId()
       width="20rem"
     >
       <v-card-text>
-        <ThemeSelector :id-prefix="id" />
+        <ThemeSelector
+          :id-prefix="id"
+          :tints-per-row="3"
+        />
       </v-card-text>
     </v-card>
   </v-menu>

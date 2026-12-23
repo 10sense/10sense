@@ -12,6 +12,8 @@ import TintField from './TintField.vue'
 defineProps<{
   /** Starts the ids of its fields: it can be on the page twice. */
   idPrefix: string
+  /** Colours in a row, where there is no room for all of them in one. */
+  tintsPerRow?: number
 }>()
 
 const shell = useShellStore()
@@ -61,5 +63,6 @@ const text = useFieldText('settings.general.appearance')
     v-model="shell.tint"
     :label="text.label('tint')"
     :help="text.help('tint')"
+    :per-row="tintsPerRow"
   />
 </template>

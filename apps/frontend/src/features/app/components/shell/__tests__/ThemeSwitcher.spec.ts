@@ -27,6 +27,10 @@ describe('ThemeSwitcher', () => {
     expect(shell.dark).toBe(true)
     expect(dark.attributes('aria-pressed')).toBe('true')
 
+    // Two rows of three colours, the second with the X.
+    const rows = menu.findAll('[role="radiogroup"] .d-flex.w-100')
+    expect(rows.map((row) => row.findAll('input').length)).toEqual([3, 4])
+
     await menu.get('input[aria-label="Green"]').setValue(true)
     expect(shell.tint).toBe('green')
     await flushPromises()

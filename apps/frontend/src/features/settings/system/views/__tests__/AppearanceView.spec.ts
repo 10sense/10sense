@@ -85,6 +85,7 @@ describe('AppearanceView', () => {
       'Pink',
       'No colour',
     ])
+    expect(group.findAll('.d-flex.w-100')).toHaveLength(1)
     const checked = () => dots.map((dot) => dot.element.checked).indexOf(true)
     expect(checked()).toBe(6)
     await dots[2]!.setValue(true)

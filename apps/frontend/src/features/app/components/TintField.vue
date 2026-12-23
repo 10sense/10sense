@@ -6,31 +6,52 @@ import { mdiCheckCircle, mdiCircle, mdiCloseCircle, mdiCloseCircleOutline } from
 import { shellTints, tintColors, type ShellTint } from '../shellTints'
 import FieldFrame from './form/FieldFrame.vue'
 
-/** The shell's tint: a dot for each, in rows of three, and last one with an X for none. */
-defineProps<{ id: string; label: string; help?: string }>()
+/** The shell's tint: a dot for each, and last one with an X for none. */
+const props = defineProps<{
+  id: string
+  label: string
+  help?: string
+  /** Colours in a row; the X joins the last row. All in one row without it. */
+  perRow?: number
+}>()
 const tint = defineModel<ShellTint | null>({ required: true })
 
 useDefaults()
 
 const { t } = useTranslation()
 
+interface Dot {
+  value: ShellTint | null
+  name: string
+  color: string
+  icon: string
+  chosen: string
+}
+
 // The one in use has another shape, not only another colour.
 const rows = computed(() => {
-  const dots = shellTints.map((value) => ({
-    value,
-    name: t(`settings.general.appearance.tints.${value}`),
-    color: tintColors(value).full,
-    icon: mdiCircle,
-    chosen: mdiCheckCircle,
-  }))
-  const none = {
+  const dots = shellTints.map(
+    (value): Dot => ({
+      value,
+      name: t(`settings.general.appearance.tints.${value}`),
+      color: tintColors(value).full,
+      icon: mdiCircle,
+      chosen: mdiCheckCircle,
+    })
+  )
+  const none: Dot = {
     value: null,
     name: t('settings.general.appearance.tints.none'),
     color: 'surface-variant',
     icon: mdiCloseCircleOutline,
     chosen: mdiCloseCircle,
   }
-  return [dots.slice(0, 3), [...dots.slice(3), none]]
+  const perRow = props.perRow ?? dots.length
+  const rows = Array.from({ length: Math.ceil(dots.length / perRow) }, (_, i) =>
+    dots.slice(i * perRow, (i + 1) * perRow)
+  )
+  rows.at(-1)?.push(none)
+  return rows
 })
 </script>
 
