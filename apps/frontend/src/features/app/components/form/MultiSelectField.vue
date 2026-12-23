@@ -4,14 +4,16 @@ import RequiredMark from './RequiredMark.vue'
 import { computed } from 'vue'
 import HelpTip from './HelpTip.vue'
 import CheckboxOptions from './CheckboxOptions.vue'
+import MultiSelectDialog from './MultiSelectDialog.vue'
 import MultiSelectDisclosure from './MultiSelectDisclosure.vue'
+import type { GroupOf } from './multiSelectOptions'
 import type { Option } from '@shared/zod/common.dto'
 
 /**
  * Labelled multiple choice: one checkbox per option in a fieldset, with an (i)
  * help popover and an error message. The model holds the selected values, in
  * the order they were chosen. More than `MAX_SHOWN` options, or `collapsed`, are closed at first,
- * behind a button that shows what is selected. The fieldset takes focus by script only, so that an
+ * behind a button that shows what is selected. With `groupOf` they are in a dialog, in groups. The fieldset takes focus by script only, so that an
  * error summary can link to it.
  *
  * The fieldset and legend name the checkboxes as a group, which Vuetify's
@@ -29,6 +31,8 @@ const props = defineProps<{
   error?: string
   /** Renders closed, behind the button, whatever the number of options. */
   collapsed?: boolean
+  /** Puts the options in a dialog, under the groups it names, whatever their number. */
+  groupOf?: GroupOf
   /** Disables the whole field, its help button included. */
   disabled?: boolean
   /** Ids of more descriptions, such as a notice; added to the help and error. */
@@ -83,6 +87,18 @@ const describedBy = computed(
     >
       {{ $t('app.multiselect.no_options') }}
     </p>
+    <MultiSelectDialog
+      v-else-if="groupOf"
+      :id="id"
+      v-model="model"
+      :label="label"
+      :options="options"
+      :group-of="groupOf"
+      :labelledby="`${id}-legend`"
+      :describedby="describedBy"
+      :invalid="!!error"
+      :disabled="disabled"
+    />
     <MultiSelectDisclosure
       v-else-if="collapsed || options.length > MAX_SHOWN"
       :id="id"

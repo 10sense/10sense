@@ -5,6 +5,7 @@ import { mdiMenuDown, mdiMenuUp } from '@mdi/js'
 import { formatList } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
 import CheckboxOptions from './CheckboxOptions.vue'
+import { withUnknown } from './multiSelectOptions'
 
 /**
  * The many options of a `MultiSelectField`, closed at first: a button that looks
@@ -58,13 +59,7 @@ function onEscape(event: KeyboardEvent) {
 }
 
 /** With the selected values that the firewall does not offer (any more). */
-const allOptions = computed(() => {
-  const known = new Set(props.options.map((option) => option.value))
-  const unknown = new Set(
-    [...openedWith.value, ...model.value].filter((value) => !known.has(value))
-  )
-  return [...props.options, ...[...unknown].map((value) => ({ value, label: value }))]
-})
+const allOptions = computed(() => withUnknown(props.options, [...openedWith.value, ...model.value]))
 
 const summary = computed(() => {
   const selected = allOptions.value.filter((option) => model.value.includes(option.value))

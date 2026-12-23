@@ -15,6 +15,7 @@ import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { userModel } from '../models'
+import { privilegeGroup } from '../privilegeGroup'
 import { useUsersStore } from '../stores/users'
 import SshKeysField from './SshKeysField.vue'
 import UserApiKeys from './UserApiKeys.vue'
@@ -105,7 +106,10 @@ function remove(id: string) {
 
         <FormCard :title="text.section('membership')">
           <MultiSelectField v-bind="form.multi('group_memberships')" />
-          <MultiSelectField v-bind="form.multi('priv')" />
+          <MultiSelectField
+            v-bind="form.multi('priv')"
+            :group-of="privilegeGroup"
+          />
         </FormCard>
 
         <RecordRemoval

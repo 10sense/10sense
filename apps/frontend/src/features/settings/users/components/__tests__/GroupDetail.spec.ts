@@ -21,11 +21,7 @@ beforeEach(() => {
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
 })
 
-/**
- * `privileges` opens the list of privileges, which starts closed: its 141 checkboxes
- * are slow to render, so only the tests that read them open it.
- */
-async function openDrawer(id?: string, { privileges = false } = {}) {
+async function openDrawer(id?: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
@@ -37,10 +33,6 @@ async function openDrawer(id?: string, { privileges = false } = {}) {
     global: { plugins: [createPinia(), router] },
   })
   await flushPromises()
-  if (privileges) {
-    document.getElementById('group-priv-toggle')!.click()
-    await flushPromises()
-  }
   return { path: () => router.currentRoute.value.path }
 }
 
@@ -73,6 +65,14 @@ async function type(name: string, value: string) {
   await flushPromises()
 }
 
+/** The entry of the privileges' tree; its dialog must be open. */
+const privilege = (title: string) =>
+  all('[role=treeitem]').find((item) => text(item.querySelector('.v-list-item-title')) === title)!
+async function editPrivileges() {
+  field('priv-toggle').click()
+  await vi.waitFor(() => expect($('[role=tree]')).not.toBeNull())
+}
+
 async function submit() {
   $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
@@ -81,14 +81,13 @@ async function submit() {
 describe('GroupDetail', () => {
   it('shows a group in the cards of the mock', async () => {
     vi.mocked(getJson).mockResolvedValue(systemGroup)
-    await openDrawer('a', { privileges: true })
+    await openDrawer('a')
     expect(text($('.detail-drawer h2'))).toBe('admins')
     expect(headings()).toEqual(['Group', 'Access', 'Danger zone'])
     expect(all('dl dt, dl dd').map(text)).toEqual(['Defined by', 'system', 'GID', '1999'])
     expect(field('name').value).toBe('admins')
     expect(field('description').value).toBe('System Administrators')
-    expect(checkbox('priv', 'All pages').checked).toBe(true)
-    expect(checkbox('priv', 'Diagnostics: ARP Table').checked).toBe(false)
+    expect(text($('#group-priv-selection'))).toMatch(/^1 selected\s*All pages$/)
     expect(checkbox('member', 'root').checked).toBe(true)
     expect(button('Save')).toBeDefined()
     expect(button('Cancel')).toBeDefined()
@@ -129,10 +128,17 @@ describe('GroupDetail', () => {
   })
 
   it('saves what was changed, the last member and privilege included', async () => {
-    const { path } = await openDrawer('a', { privileges: true })
-    checkbox('priv', 'All pages').click()
+    const { path } = await openDrawer('a')
+    await editPrivileges()
+    expect(text(privilege('Diagnostics'))).toMatch(/0 \/ \d+$/)
+    privilege('All pages').click()
+    await flushPromises()
+    button('Apply')!.click()
     checkbox('member', 'root').click()
     await flushPromises()
+    expect(text($('#group-priv-selection'))).toBe('Nothing selected')
+    // Apply is not a save.
+    expect(saves()).toEqual([])
     await submit()
     expect(saves()[0]!.slice(1)).toEqual([
       {
@@ -158,12 +164,12 @@ describe('GroupDetail', () => {
         'group.source_networks': 'Bad network.',
       },
     })
-    const { path } = await openDrawer('a', { privileges: true })
+    const { path } = await openDrawer('a')
     await submit()
     expect(field('name').getAttribute('aria-invalid')).toBe('true')
     expect(describedBy(field('name'))).toContain('Bad name.')
     expect(text($('form'))).toContain('Bad network.')
-    expect(checkbox('priv', 'All pages').getAttribute('aria-invalid')).toBe('true')
+    expect(field('priv-toggle').getAttribute('aria-invalid')).toBe('true')
     expect(describedBy(field('priv'))).toContain('Bad privilege.')
     expect(path()).toBe(`${list}/edit/a`)
   })
