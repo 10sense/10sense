@@ -1,16 +1,27 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useDefaults } from 'vuetify'
+import { mdiClose } from '@mdi/js'
+import { holdsFocus, returnFocus, useDrawerEscape } from '../../composables/modalDrawer'
 
 /**
  * Tier 1: the section's pages, the drawer beside the rail. The shell opens and
- * closes it (the top bar's menu button) and says when it is in mobile mode: then
- * it lies over the page, with a scrim, and closes on navigation. Beside the content
- * it can be collapsed into a rail of icons (Vuetify's rail variant), which flies
- * out over the page on hover (`expand-on-hover`) and while it has the focus. Its
- * look is the `SectionDrawer` defaults.
+ * closes it and says when it is modal: then it lies over everything, with a scrim,
+ * names its section and keeps the focus (the shell makes the rest inert). Beside the content it can be collapsed into
+ * a rail of icons (Vuetify's rail variant), which flies out over the page on hover
+ * (`expand-on-hover`) and while it has the focus. Its look is the `SectionDrawer`
+ * defaults.
  */
-const props = defineProps<{ label: string; mobile: boolean; rail: boolean }>()
+const props = defineProps<{
+  id: string
+  /** Its accessible name. */
+  label: string
+  /** The section's name, shown at its head while modal. */
+  title: string
+  modal: boolean
+  rail: boolean
+}>()
 const open = defineModel<boolean>({ required: true })
 
 useDefaults()
@@ -27,19 +38,66 @@ const collapsed = computed(() => props.rail && !expanded.value)
 const railDefaults = computed(() =>
   collapsed.value ? { VListSubheader: { class: 'd-sr-only' } } : {}
 )
+
+// Modal: the focus goes in when it opens, and when it closes back to what opened it,
+// or on to the page that was chosen in it.
+const route = useRoute()
+const closeId = useId()
+const modalOpen = computed(() => props.modal && open.value)
+let trigger: Element | null = null
+let openedOn = ''
+watch(
+  modalOpen,
+  async (isOpen, wasOpen) => {
+    if (isOpen) {
+      trigger = document.activeElement
+      openedOn = route.path
+      await nextTick()
+      document.getElementById(closeId)?.focus()
+    } else if (wasOpen && holdsFocus(document.getElementById(props.id))) {
+      await nextTick()
+      returnFocus(route.path === openedOn ? trigger : null)
+    }
+  },
+  { immediate: true }
+)
+useDrawerEscape(
+  () => (open.value = false),
+  () => modalOpen.value
+)
 </script>
 
 <template>
+  <!-- Modal, it comes first in the layout, as the detail drawer: over the rail and the bars. -->
   <v-navigation-drawer
+    :id="id"
     v-model="open"
     v-model:expanded="expanded"
     :rail="rail"
-    :mobile="mobile"
+    :mobile="modal"
+    :order="modal ? -2 : 0"
+    :retain-focus="modal"
     tag="nav"
     :aria-label="label"
     @focusin="expanded = rail"
     @focusout="focusOut"
   >
+    <template
+      v-if="modal"
+      #prepend
+    >
+      <div class="d-flex align-center ga-2 pa-3">
+        <h2 class="flex-grow-1 text-title-large">{{ title }}</h2>
+        <v-btn
+          :id="closeId"
+          :icon="mdiClose"
+          variant="text"
+          size="small"
+          :aria-label="$t('common.close')"
+          @click="open = false"
+        />
+      </div>
+    </template>
     <v-defaults-provider :defaults="railDefaults">
       <slot />
     </v-defaults-provider>

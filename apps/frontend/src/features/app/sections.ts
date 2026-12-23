@@ -17,18 +17,20 @@ export interface Section {
   id: string
   icon: string
   position: 'top' | 'bottom'
+  /** Has a place in the bottom bar of small screens; the others are under its More. */
+  bar?: boolean
 }
 
 // Fixed list. The texts of a section are in
 // the catalog under `app.sections.<id>` (see `sectionKey`).
 export const sections: readonly Section[] = [
-  { id: 'dashboard', icon: mdiSpeedometer, position: 'top' },
-  { id: 'reporting', icon: mdiChartLine, position: 'top' },
+  { id: 'dashboard', icon: mdiSpeedometer, position: 'top', bar: true },
+  { id: 'reporting', icon: mdiChartLine, position: 'top', bar: true },
   { id: 'interfaces', icon: mdiLan, position: 'top' },
   { id: 'routing', icon: mdiRoutes, position: 'top' },
   { id: 'firewall', icon: mdiShieldHalfFull, position: 'top' },
-  { id: 'vpn', icon: mdiLock, position: 'top' },
-  { id: 'services', icon: mdiCogs, position: 'top' },
+  { id: 'vpn', icon: mdiLock, position: 'top', bar: true },
+  { id: 'services', icon: mdiCogs, position: 'top', bar: true },
   { id: 'settings', icon: mdiCog, position: 'bottom' },
   { id: 'power', icon: mdiPower, position: 'bottom' },
   { id: 'help', icon: mdiHelpCircle, position: 'bottom' },

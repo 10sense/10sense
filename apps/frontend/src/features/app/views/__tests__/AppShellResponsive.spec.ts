@@ -1,0 +1,228 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import { resizeWindow } from '@/tests/windowSize'
+import AppShellLayout from '../AppShellLayout.vue'
+
+enableAutoUnmount(afterEach)
+
+// The shell's navigation by the size of the window, around pages that are only links.
+
+let router: Router
+let wrapper: VueWrapper
+
+const Section = { template: '<RouterLink id="to-b" to="/vpn/b">B</RouterLink>' }
+const page = (name: string) => ({ template: `<h1 tabindex="-1">${name}</h1>` })
+const inSection = (path: string, name: string) => ({
+  path,
+  components: { default: page(name), section: Section },
+})
+
+async function open(path: string, width: number, height?: number) {
+  resizeWindow(width, height)
+  router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/dashboard', component: page('Dashboard') },
+      { path: '/vpn', redirect: '/vpn/a' },
+      inSection('/vpn/a', 'A'),
+      inSection('/vpn/b', 'B'),
+      { path: '/firewall', redirect: '/firewall/a' },
+      inSection('/firewall/a', 'Firewall A'),
+      inSection('/firewall/b', 'Firewall B'),
+      { path: '/:p(.*)*', component: page('Other') },
+    ],
+  })
+  await router.push(path)
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  wrapper = mount(AppShellLayout, {
+    attachTo: document.body,
+    global: { plugins: [pinia, router], stubs: { AppTopBar: true } },
+  })
+  await flushPromises()
+}
+
+const path = () => router.currentRoute.value.fullPath
+const main = () => wrapper.findAll('nav[aria-label="Main navigation"]')
+const labels = () =>
+  main()[0]!
+    .findAll('.v-navigation-btn__label')
+    .map((l) => l.text())
+const current = () =>
+  main()[0]!
+    .findAll('.v-navigation-btn--active .v-navigation-btn__label')
+    .map((l) => l.text())
+const drawer = () => wrapper.get('#section-nav')
+const isOpen = () => drawer().attributes('data-open') === 'true'
+const focused = () => document.activeElement
+const inert = () =>
+  [wrapper.get('header'), main()[0]!, wrapper.get('main')].map((e) => e.attributes('inert'))
+
+async function click(el: HTMLElement, init: MouseEventInit = {}) {
+  el.focus()
+  el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }))
+  await flushPromises()
+}
+const sectionLink = (href: string) => main()[0]!.get<HTMLAnchorElement>(`a[href="${href}"]`).element
+const more = () => main()[0]!.get<HTMLElement>('button.v-navigation-btn').element
+async function chooseInMore(name: string) {
+  await click(more())
+  const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+    (i) => i.textContent?.trim() === name
+  )
+  await click(item!)
+}
+async function escape() {
+  focused()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  await flushPromises()
+}
+
+beforeEach(() => localStorage.clear())
+
+describe('sections by window size', () => {
+  const BAR = ['Dashboard', 'Reporting', 'VPN', 'Services', 'More']
+
+  it.each([
+    [320, 900],
+    [839, 900],
+    [844, 390],
+  ])('are a bar with More at %i x %i', async (width, height) => {
+    await open('/vpn/a', width, height)
+    expect(main()).toHaveLength(1)
+    expect(labels()).toEqual(BAR)
+    expect(current()).toEqual(['VPN'])
+  })
+
+  it.each([840, 1144, 1145])('are the rail at %i', async (width) => {
+    await open('/vpn/a', width)
+    expect(main()).toHaveLength(1)
+    expect(labels()).toHaveLength(10)
+  })
+
+  it('lists the others under More, which stands for the current one', async () => {
+    await open('/firewall/a', 390)
+    expect(current()).toEqual(['More'])
+    // Not itself the current page.
+    expect(more().getAttribute('aria-current')).toBeNull()
+
+    await click(more())
+    const items = [...document.querySelectorAll('[role="menuitem"]')]
+    expect(items.map((i) => i.textContent?.trim())).toEqual([
+      'Interfaces',
+      'Routing',
+      'Firewall',
+      'Settings',
+      'Power',
+      'Help',
+    ])
+    expect(items.filter((i) => i.getAttribute('aria-current') === 'page')).toEqual([items[2]])
+  })
+
+  it('are not there while managing firewalls', async () => {
+    await open('/multiadmin', 390)
+    expect(main()).toHaveLength(0)
+  })
+})
+
+describe('the section drawer over the page', () => {
+  it.each([390, 1144])(
+    'is closed on load at %i, and its button names the section',
+    async (width) => {
+      await open('/vpn/a', width)
+      expect(isOpen()).toBe(false)
+      const button = wrapper.get('header button[aria-controls="section-nav"]')
+      expect(button.text()).toBe('VPN')
+      expect(button.attributes('aria-label')).toBe('Show VPN navigation')
+      await button.trigger('click')
+      expect(isOpen()).toBe(true)
+      expect(drawer().get('h2').text()).toBe('VPN')
+    }
+  )
+
+  it.each([390, 1000])('opens with the page of the section chosen, at %i', async (width) => {
+    await open('/dashboard', width)
+    await click(sectionLink('/vpn'))
+    expect(path()).toBe('/vpn/a')
+    expect(isOpen()).toBe(true)
+    expect(drawer().element.contains(focused())).toBe(true)
+    // The rest is out of reach.
+    expect(inert()).toEqual(['true', 'true', 'true'])
+
+    // Its page: the drawer closes, and the focus goes on to the page.
+    await click(drawer().get<HTMLElement>('#to-b').element)
+    expect(path()).toBe('/vpn/b')
+    expect(isOpen()).toBe(false)
+    expect(focused()).toBe(wrapper.get('main h1').element)
+    expect(inert()).toEqual(['false', 'false', 'false'])
+  })
+
+  it('opens from the current section without leaving the page', async () => {
+    await open('/vpn/b?q=1', 390)
+    const button = sectionLink('/vpn/b?q=1')
+    await click(button)
+    expect(path()).toBe('/vpn/b?q=1')
+    expect(isOpen()).toBe(true)
+
+    await escape()
+    expect(isOpen()).toBe(false)
+    expect(focused()).toBe(button)
+  })
+
+  it('opens for a section under More, also for the current one', async () => {
+    await open('/vpn/a', 390)
+    await chooseInMore('Firewall')
+    expect(path()).toBe('/firewall/a')
+    expect(isOpen()).toBe(true)
+    await escape()
+
+    await router.push('/firewall/b')
+    await flushPromises()
+    await chooseInMore('Firewall')
+    expect(path()).toBe('/firewall/b')
+    expect(isOpen()).toBe(true)
+  })
+
+  it('stays closed on Back, and for a section opened in a new tab', async () => {
+    await open('/dashboard', 390)
+    await click(sectionLink('/vpn'))
+    await click(sectionLink('/dashboard'))
+    router.back()
+    await flushPromises()
+    await flushPromises()
+    expect(path()).toBe('/vpn/a')
+    expect(isOpen()).toBe(false)
+
+    await click(sectionLink('/dashboard'), { ctrlKey: true })
+    await router.push('/firewall/a')
+    await flushPromises()
+    expect(isOpen()).toBe(false)
+  })
+})
+
+describe('the section drawer beside the page', () => {
+  it('is open without a head, and the current section leads to its first page', async () => {
+    await open('/vpn/b', 1145)
+    expect(isOpen()).toBe(true)
+    expect(drawer().find('h2').exists()).toBe(false)
+    await click(sectionLink('/vpn'))
+    expect(path()).toBe('/vpn/a')
+  })
+
+  it('keeps being collapsed through a narrower window', async () => {
+    await open('/vpn/a', 1280)
+    await wrapper.get('button[aria-label="Collapse VPN navigation"]').trigger('click')
+    expect(drawer().attributes('data-rail')).toBe('true')
+
+    resizeWindow(1000)
+    await flushPromises()
+    expect(drawer().attributes('data-rail')).toBeUndefined()
+    expect(isOpen()).toBe(false)
+
+    resizeWindow(1280)
+    await flushPromises()
+    expect(drawer().attributes('data-rail')).toBe('true')
+    expect(isOpen()).toBe(true)
+  })
+})

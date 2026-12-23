@@ -1,0 +1,55 @@
+import { computed, onScopeDispose, shallowRef, watch } from 'vue'
+import { isNavigationFailure, NavigationFailureType, useRouter } from 'vue-router'
+import { useShellStore } from '../stores/shellStore'
+import { useShellLayout } from './useShellLayout'
+
+/**
+ * Whether the section drawer (tier 1) is open. Modal, it is closed until its button
+ * or the choice of a section opens it, and closes on any other navigation. Beside the
+ * content it is always there, full or collapsed into a rail (remembered).
+ */
+export function useSectionDrawer(hasSection: () => boolean) {
+  const shell = useShellStore()
+  const { modalSection: modal } = useShellLayout()
+
+  const modalOpen = shallowRef(false)
+  watch(modal, () => (modalOpen.value = false))
+
+  // The section's page comes first, and its drawer over it.
+  let chosen = false
+  /** A section was clicked in the rail or the bar. */
+  function choose(event: MouseEvent | KeyboardEvent) {
+    // Opens elsewhere: a new tab or window.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+    chosen = true
+  }
+  onScopeDispose(
+    useRouter().afterEach((_to, _from, failure) => {
+      // Another navigation took over: that one decides.
+      if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
+      const open = chosen
+      chosen = false
+      // The current section leads to the page on screen: "duplicated", and opens too.
+      if (isNavigationFailure(failure, NavigationFailureType.aborted)) return
+      modalOpen.value = open && modal.value && hasSection()
+    })
+  )
+
+  return {
+    modal,
+    choose,
+    open: computed({
+      get: () => !modal.value || modalOpen.value,
+      set: (open: boolean) => {
+        if (modal.value) modalOpen.value = open
+      },
+    }),
+    rail: computed(() => !modal.value && shell.sectionNavRail),
+    /** Shown in full: open as a modal, not a rail beside the content. */
+    full: computed(() => (modal.value ? modalOpen.value : !shell.sectionNavRail)),
+    toggle() {
+      if (modal.value) modalOpen.value = !modalOpen.value
+      else shell.sectionNavRail = !shell.sectionNavRail
+    },
+  }
+}

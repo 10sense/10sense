@@ -127,6 +127,8 @@
       "external": "(opens in a new tab)",
       "label": "Main navigation",
       "logo": "OPNsense",
+      "more": "More",
+      "more_label": "More sections",
       "unavailable": "(not available yet)",
       "unavailable_title": "Not available yet"
     },

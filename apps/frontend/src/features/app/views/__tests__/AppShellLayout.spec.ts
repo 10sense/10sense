@@ -8,6 +8,7 @@ import { getJson, postJson, recheck } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useConnectionStore } from '../../stores/connectionStore'
 import { chooseAt, optionLabels } from '@/tests/select'
+import { resizeWindow } from '@/tests/windowSize'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), recheck: vi.fn() }))
 
@@ -163,6 +164,8 @@ async function proceed() {
 }
 
 beforeEach(() => {
+  // Wide: the section drawer is beside the page. AppShellResponsive.spec.ts has the others.
+  resizeWindow(1280)
   localStorage.clear()
   resetFakeRoutes()
   vi.mocked(getJson).mockImplementation(async (path, params) => fakeGet(path, params))
