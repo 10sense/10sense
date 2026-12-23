@@ -8,7 +8,39 @@
     />
     <link
       rel="icon"
-      href="data:,"
+      href="/icons/icon-192.png"
+      sizes="192x192"
+    />
+    <link
+      rel="icon"
+      href="/icons/icon.svg"
+      type="image/svg+xml"
+    />
+    <!-- iOS takes this one over the manifest's icons, and rounds its corners. -->
+    <link
+      rel="apple-touch-icon"
+      href="/icons/apple-touch-icon.png"
+    />
+    <link
+      rel="manifest"
+      href="/app.webmanifest"
+    />
+    <!-- The top bar's colour. App.vue changes it with the theme. -->
+    <meta
+      name="theme-color"
+      content="#EEEEEE"
+    />
+    <meta
+      name="mobile-web-app-capable"
+      content="yes"
+    />
+    <meta
+      name="apple-mobile-web-app-capable"
+      content="yes"
+    />
+    <meta
+      name="apple-mobile-web-app-title"
+      content="OPNsense"
     />
     <title>OPNsense</title>
   </head>
