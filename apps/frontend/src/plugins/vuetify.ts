@@ -10,6 +10,7 @@ import { VSheet } from 'vuetify/components/VSheet'
 import { VTooltip } from 'vuetify/components/VTooltip'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { dataThemeColors } from '@/features/app/dataColors'
+import { tintThemeColors } from '@/features/app/shellTints'
 import { createI18nextAdapter } from './vuetifyLocale'
 
 /** Paging that every data table shares. */
@@ -80,6 +81,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
           success: '#1B5E20',
           info: '#0565A8',
           ...dataThemeColors('light'),
+          ...tintThemeColors('light'),
         },
         variables: scrim(0.4),
       },
@@ -93,6 +95,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
             ['primary', 'error', 'warning', 'success', 'info'].map((c) => [`on-${c}`, '#000000'])
           ),
           ...dataThemeColors('dark'),
+          ...tintThemeColors('dark'),
         },
         variables: scrim(0.6),
       },
@@ -187,6 +190,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VSwitch: { color: 'primary', hideDetails: false },
     VCheckbox: { color: 'primary', hideDetails: false },
     VRadio: { color: 'primary' },
+    // Dots without a label beside them: room for a finger.
+    TintField: { VRadioGroup: { density: 'default' } },
     // Flush with the page's left edge, as the title and tables are.
     VListEmpty: { justify: 'start', size: 40, class: 'px-0' },
     VNoMatches: { justify: 'start', size: 32, class: 'px-0' },

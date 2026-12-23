@@ -268,7 +268,6 @@
     "top_bar": {
       "checking": "(checking connection)",
       "connected": "(connected)",
-      "dark_theme": "Dark theme",
       "disconnected": "(disconnected)",
       "logout": "Logout",
       "password": "Change password",
@@ -10593,6 +10592,19 @@
         "plugin_details": "Plugin details",
         "sections": {
           "web_interface": "Web interface"
+        },
+        "tint": {
+          "help": "Colours the top bar, the navigation and the page, to tell this firewall from others. For this browser only. It changes at once, without saving.",
+          "label": "Background"
+        },
+        "tints": {
+          "blue": "Blue",
+          "gold": "Gold",
+          "green": "Green",
+          "none": "No colour",
+          "pink": "Pink",
+          "rust": "Rust",
+          "violet": "Violet"
         },
         "version": "Version: {version}"
       },

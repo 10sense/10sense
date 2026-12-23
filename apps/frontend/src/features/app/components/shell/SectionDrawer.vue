@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onUnmounted, ref, useId, watch } f
 import { useRoute } from 'vue-router'
 import { useDefaults } from 'vuetify'
 import { mdiClose } from '@mdi/js'
+import { useShellStore } from '../../stores/shellStore'
 import { holdsFocus, returnFocus, useDrawerEscape } from '../../composables/modalDrawer'
 
 /**
@@ -25,6 +26,8 @@ const props = defineProps<{
 const open = defineModel<boolean>({ required: true })
 
 useDefaults()
+
+const shell = useShellStore()
 
 // Expanded over the page: Vuetify sets it on hover, the focus handlers for the keyboard.
 const expanded = ref(false)
@@ -90,6 +93,7 @@ useDrawerEscape(
     :retain-focus="modal"
     :touchless="!modalOpen"
     tag="nav"
+    :color="shell.colors?.panel"
     :aria-label="label"
     @focusin="expanded = rail"
     @focusout="focusOut"

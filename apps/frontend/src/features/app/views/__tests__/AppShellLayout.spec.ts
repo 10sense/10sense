@@ -7,6 +7,7 @@ import { routes } from '@/router'
 import { getJson, postJson, recheck } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useConnectionStore } from '../../stores/connectionStore'
+import { useShellStore } from '../../stores/shellStore'
 import { chooseAt, optionLabels } from '@/tests/select'
 import { resizeWindow } from '@/tests/windowSize'
 
@@ -206,6 +207,31 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     const main = wrapper.get('#main-content')
     expect(main.element.tagName).toBe('MAIN')
     expect(main.attributes('tabindex')).toBe('-1')
+  })
+
+  it('is tinted as chosen: the top bar, the navigation and the page', async () => {
+    await open('/routing')
+    const nav = (name: string) => wrapper.get(`nav[aria-label="${name} navigation"]`)
+    // The layout parts are stubs: their colour is an attribute.
+    const shell = useShellStore()
+    const untinted = () => {
+      expect(wrapper.get('header').attributes('color')).toBe('surface-light')
+      expect(nav('Main').attributes('color')).toBeUndefined()
+      expect(wrapper.get('main').classes().join()).not.toContain('bg-')
+      expect(nav('Routing').attributes('color')).toBeUndefined()
+    }
+    untinted()
+
+    shell.tint = 'violet'
+    await flushPromises()
+    expect(wrapper.get('header').attributes('color')).toBe('tint-bar-violet')
+    expect(nav('Main').attributes('color')).toBe('tint-panel-violet')
+    expect(wrapper.get('main').classes()).toContain('bg-tint-page-violet')
+    expect(nav('Routing').attributes('color')).toBe('tint-panel-violet')
+
+    shell.tint = null
+    await flushPromises()
+    untinted()
   })
 
   it('shows the logo in the rail, not in the top bar', async () => {

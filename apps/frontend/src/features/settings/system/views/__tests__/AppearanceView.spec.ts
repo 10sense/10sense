@@ -63,10 +63,40 @@ describe('AppearanceView', () => {
     expect(pressed()).toEqual(['false', 'true'])
     await light!.trigger('click')
     expect(shell.dark).toBe(false)
-    // The top bar's button changes it too.
-    shell.toggleTheme()
+    // The top bar's menu changes it too.
+    shell.dark = true
     await flushPromises()
     expect(pressed()).toEqual(['false', 'true'])
+    expect(vi.mocked(postJson).mock.calls.filter(([path]) => path === SET)).toEqual([])
+  })
+
+  it('tints the shell from a row of dots, without a save', async () => {
+    const shell = useShellStore()
+    const wrapper = await mountView()
+    const group = wrapper.get('[role="radiogroup"]')
+    expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe('Background')
+    const dots = group.findAll<HTMLInputElement>('input[type="radio"]')
+    expect(dots.map((dot) => dot.attributes('aria-label'))).toEqual([
+      'Blue',
+      'Rust',
+      'Violet',
+      'Gold',
+      'Green',
+      'Pink',
+      'No colour',
+    ])
+    expect(group.findAll('.d-flex.w-100')).toHaveLength(1)
+    const checked = () => dots.map((dot) => dot.element.checked).indexOf(true)
+    expect(checked()).toBe(6)
+    await dots[2]!.setValue(true)
+    await flushPromises()
+    expect(shell.tint).toBe('violet')
+    expect(checked()).toBe(2)
+    // The X takes it away.
+    await dots[6]!.setValue(true)
+    await flushPromises()
+    expect(shell.tint).toBeNull()
+    expect(checked()).toBe(6)
     expect(vi.mocked(postJson).mock.calls.filter(([path]) => path === SET)).toEqual([])
   })
 
