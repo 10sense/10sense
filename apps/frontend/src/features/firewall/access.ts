@@ -20,10 +20,9 @@ export const firewallAccess: AccessMap = {
   [firewallPaths.logFilesLive]: ['/api/diagnostics/firewall/log'],
   [firewallPaths.logFilesOverview]: ['/api/diagnostics/firewall/stats'],
   [firewallPaths.logFilesPlain]: [logUrl('filter')],
-  // Samples, without an API: the legacy pages.
-  [firewallPaths.settingsSchedules]: ['/firewall_schedule.php'],
-  [firewallPaths.settingsNormalization]: ['/firewall_scrub.php'],
-  [firewallPaths.settingsAdvanced]: ['/system_advanced_firewall.php'],
+  // Samples until OPNsense 27.1, whose pages replace the legacy ones.
+  [firewallPaths.settings]: [['/ui/firewall/settings', '/system_advanced_firewall.php']],
+  [firewallPaths.schedules]: [['/ui/firewall/schedule', '/firewall_schedule.php']],
   [firewallPaths.diagnosticsAliases]: ['/api/firewall/alias_util/aliases'],
   [firewallPaths.diagnosticsStates]: ['/api/diagnostics/firewall/query_states'],
   [firewallPaths.diagnosticsSessions]: ['/api/diagnostics/firewall/query_pf_top'],

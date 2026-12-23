@@ -50,6 +50,11 @@ export interface ModelField {
    * checked is `on`, unchecked `off`.
    */
   option?: { on: string; off: string }
+  /**
+   * A `check` of a BooleanField that turns something off ("Disable …"): the form
+   * says what is on, so it is checked while the firewall has "0".
+   */
+  inverted?: boolean
   /** What joins the values of a `tags` field, a comma by default; e.g. `'\n'` (AliasContentField). */
   separator?: string
   /**
@@ -89,14 +94,14 @@ function listOf(raw: unknown, separator = ','): string[] {
 export function readModel(node: unknown, fields: readonly ModelField[]): ModelData {
   const values: ModelValues = {}
   const options: ModelOptions = {}
-  for (const { key, kind, optional, option, separator } of fields) {
+  for (const { key, kind, optional, option, inverted = false, separator } of fields) {
     const raw = valueAt(node, key)
     if (optional && raw === undefined) continue
     switch (kind) {
       case 'check':
         values[key] = option
           ? selectedListOf(OptionListSchema.parse(raw ?? {}))[0] === option.on
-          : raw === '1'
+          : (raw === '1') !== inverted
         break
       case 'select': {
         const list = OptionListSchema.parse(raw ?? {})
@@ -126,14 +131,14 @@ export function readModel(node: unknown, fields: readonly ModelField[]): ModelDa
 
 /** The fields as a `set` endpoint takes them: nested by key, booleans "0"/"1", lists as CSV. */
 /**
- * A value as the firewall receives it: a boolean as `1`/`0` (or the option's),
+ * A value as the firewall receives it: a boolean as `1`/`0` (or the option's; `inverted`, `0`/`1`),
  * a list joined by commas (or its `separator`).
  */
 export function wireValue(
   value: ModelValue,
-  { option, separator = ',' }: Pick<ModelField, 'option' | 'separator'>
+  { option, inverted, separator = ',' }: Pick<ModelField, 'option' | 'inverted' | 'separator'>
 ): string {
-  const [on, off] = option ? [option.on, option.off] : ['1', '0']
+  const [on, off] = option ? [option.on, option.off] : inverted ? ['0', '1'] : ['1', '0']
   return typeof value === 'boolean' ? (value ? on : off) : [value].flat().join(separator)
 }
 

@@ -17,7 +17,7 @@ import type { CustomFieldProps } from './customField'
 /**
  * The controls of model fields (see `lib/modelForm`), in the order given.
  * Texts come from the catalog under `<textBase>.fields.<key>` (label, help,
- * placeholder); a field's element has the id `<idPrefix>-<key>`. Which fields
+ * placeholder, suffix); a field's element has the id `<idPrefix>-<key>`. Which fields
  * show: see `shownFields`.
  */
 const props = defineProps<{
@@ -194,6 +194,7 @@ const list = (key: string) => {
       :type="field.kind === 'password' ? 'password' : undefined"
       :inputmode="field.kind === 'number' ? 'numeric' : undefined"
       :readonly="field.readonly"
+      :suffix="text.suffix(field.key)"
       :required="isRequired(field.key)"
       :valid="isValid(field.key)"
       :error="errorOf(field.key)"

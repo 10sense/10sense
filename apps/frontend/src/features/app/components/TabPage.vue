@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, provide, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
-import { tabNoticeKey } from './apiNotice'
+import SampleNotice from './SampleNotice.vue'
+import { tabNoticeKey, tabSampleKey } from './apiNotice'
 import { useLoadFailure } from '../composables/useLoadFailure'
 import type { Message } from '@shared/i18n/message'
 
@@ -13,7 +14,9 @@ import type { Message } from '@shared/i18n/message'
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
  * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
- * has a Save button, which is disabled. A missing os-10sense plugin is not a
+ * has a Save button, which is disabled. A tab ahead of its API, whose store reads
+ * samples in the API's shape, sets `sample`: it says so, and its form can be tried
+ * but not saved (a drawer over it says so itself, `SampleNotice`). A missing os-10sense plugin is not a
  * tab's concern: the app shell covers the app (PluginMissingOverlay).
  */
 const props = defineProps<{
@@ -22,6 +25,8 @@ const props = defineProps<{
   retry?: () => Promise<unknown>
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
+  /** Shows samples until OPNsense has the API: says so and disables its form's Save. */
+  sample?: boolean
   /** Shows a disabled Save, on a static tab. */
   save?: boolean
 }>()
@@ -33,6 +38,10 @@ const noticeId = useId()
 provide(
   tabNoticeKey,
   computed(() => (props.noApi ? noticeId : undefined))
+)
+provide(
+  tabSampleKey,
+  computed(() => props.sample)
 )
 
 useLoadFailure(
@@ -50,6 +59,7 @@ useLoadFailure(
         level="tab"
       />
     </v-form-column>
+    <SampleNotice v-if="sample" />
 
     <slot />
     <v-form-column

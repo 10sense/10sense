@@ -325,6 +325,32 @@ describe('TabPage static tab', () => {
   })
 })
 
+describe('TabPage with samples', () => {
+  it('says so, and lets the form be tried but not saved', async () => {
+    const form = newSlice()
+    await form.load()
+    mountTemplate(
+      `
+      <TabPage sample>
+        <SettingsForm :form="form" id-prefix="log" :field-label="String">
+          <template #default="{ form: values }">
+            <SettingsCard title="Local"><TextField id="log-files" label="Files" v-model="values.files" /></SettingsCard>
+          </template>
+        </SettingsForm>
+      </TabPage>`,
+      { form }
+    )
+    await flushPromises()
+    expect(document.body.textContent).toContain('Sample data.')
+    expect(input().matches(':disabled')).toBe(false)
+    expect(save().matches(':disabled')).toBe(true)
+    // Enter in a field.
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
+    expect(write).not.toHaveBeenCalled()
+  })
+})
+
 describe('TabPage form tab', () => {
   it('waits for the load: no fields, no Save', async () => {
     const loading = deferred<{ form: LogForm; options: { levels: string[] } }>()

@@ -143,9 +143,10 @@ const pages: Record<string, Tab[]> = {
     ['/firewall/diagnostics/statistics/rules', 'Rules', 'Rules · Statistics · Firewall'],
   ],
   Settings: [
-    ['/firewall/settings/schedules', 'Schedules', 'Schedules · Firewall settings'],
-    ['/firewall/settings/normalization', 'Normalization', 'Normalization · Firewall settings'],
-    ['/firewall/settings/advanced', 'Advanced', 'Advanced · Firewall settings'],
+    ['/firewall/settings/filter', 'Filter', 'Filter · Firewall settings'],
+    ['/firewall/settings/nat', 'NAT', 'NAT · Firewall settings'],
+    ['/firewall/settings/logging', 'Logging', 'Logging · Firewall settings'],
+    ['/firewall/settings/aliases', 'Aliases', 'Aliases · Firewall settings'],
   ],
 }
 const tabs = Object.entries(pages).flatMap(([heading, list]) =>
@@ -165,6 +166,7 @@ const edits = {
   '/firewall/shaper/queues': 'Queue',
   '/firewall/shaper/rules': 'Rule',
   '/firewall/log-files/live': 'Log entry',
+  '/firewall/schedules': 'Schedule',
   '/firewall/diagnostics/sessions': 'Session',
 }
 
@@ -180,8 +182,7 @@ const creates = {
   '/firewall/shaper/pipes': 'New pipe',
   '/firewall/shaper/queues': 'New queue',
   '/firewall/shaper/rules': 'New rule',
-  '/firewall/settings/schedules': 'New schedule',
-  '/firewall/settings/normalization': 'New scrub rule',
+  '/firewall/schedules': 'New schedule',
 }
 
 // The app's own routes, with the shell replaced by its bare regions.
@@ -234,6 +235,13 @@ describe('firewall routes', () => {
       '/firewall/rules/:view',
       '/firewall/rules/:view/create',
       '/firewall/rules/:view/edit/:id',
+      // Samples, which are never empty; and the tabs that Settings had before.
+      '/firewall/schedules',
+      // Time ranges, over Schedules (see "Schedules").
+      '/firewall/schedules/:schedule/ranges/create',
+      '/firewall/schedules/:schedule/ranges/edit/:id',
+      '/firewall/settings/schedules/:rest(.*)*',
+      '/firewall/settings/:tab(normalization|advanced)/:rest(.*)*',
       // A session's rule, over Sessions (see "Sessions").
       '/firewall/diagnostics/sessions/edit/:id/rule/:rule',
       ...singles.map(([path]) => path),
@@ -248,7 +256,12 @@ describe('firewall routes', () => {
     ['/firewall', '/firewall/aliases/list'],
     ['/firewall/aliases', '/firewall/aliases/list'],
     ['/firewall/nat', '/firewall/nat/source-nat'],
-    ['/firewall/settings', '/firewall/settings/schedules'],
+    ['/firewall/settings', '/firewall/settings/filter'],
+    ['/firewall/settings/schedules', '/firewall/schedules'],
+    ['/firewall/settings/schedules/create', '/firewall/schedules'],
+    ['/firewall/settings/normalization', '/firewall/settings/filter'],
+    ['/firewall/settings/normalization/create', '/firewall/settings/filter'],
+    ['/firewall/settings/advanced', '/firewall/settings/filter'],
     ['/firewall/rules', '/firewall/rules/all-rules'],
     ['/firewall/shaper', '/firewall/shaper/pipes'],
     ['/firewall/log-files', '/firewall/log-files/live'],
@@ -324,6 +337,27 @@ describe('firewall routes: Rules', () => {
     expect(router.resolve(path).meta.titleKey).toBe(
       router.resolve('/firewall/rules/lan').meta.titleKey
     )
+  })
+})
+
+describe('firewall routes: Schedules', () => {
+  it('shows the schedules, without tabs', async () => {
+    await open('/firewall/schedules')
+    const main = wrapper.get('main')
+    expect(main.get('h1').text()).toBe('Schedules')
+    expect(main.find('nav a').exists()).toBe(false)
+    expect(main.text()).toContain('office_hours')
+    const key = router.resolve('/firewall/schedules').meta.titleKey
+    expect(key && i18next.t(key)).toBe('Schedules · Firewall')
+  })
+
+  it.each([
+    ['create', 'New time range'],
+    ['edit/0b7b1c2e-1111-4222-8333-944455556666', 'Time range'],
+  ])('a schedule\'s ranges/%s opens the drawer "%s" over them', async (path, title) => {
+    await open(`/firewall/schedules/s1/ranges/${path}`)
+    expect(drawer()?.querySelector('h2')?.textContent).toBe(title)
+    expect(wrapper.get('main').text()).toContain('office_hours')
   })
 })
 

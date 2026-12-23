@@ -2,7 +2,7 @@ import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'i18next-vue'
 import { keySegment } from '@shared/i18n/keys'
 
-type FieldPart = 'label' | 'help' | 'help_link' | 'hint' | 'placeholder'
+type FieldPart = 'label' | 'help' | 'help_link' | 'hint' | 'placeholder' | 'suffix'
 
 /** Catalog key of a form field's text: `<base>.fields.<field>.<part>`. */
 export const fieldKey = (base: string, field: string, part: string) =>
@@ -17,7 +17,7 @@ export const sectionLegendKey = (base: string, slug: string) =>
  * `<base>.fields.<field>.<part>`, where `<field>` is the model field name
  * mapped through `keySegment`. Keys are derived from metadata, never from
  * user data; i18nCoverage.spec.ts checks that the derived labels exist.
- * Optional parts (help, hint, placeholder) are undefined when the catalog has
+ * Optional parts (help, hint, placeholder, suffix) are undefined when the catalog has
  * none for the field.
  */
 export function useFieldText(base: string) {
@@ -33,6 +33,8 @@ export function useFieldText(base: string) {
     helpLink: (field: string) => optional(field, 'help_link'),
     hint: (field: string) => optional(field, 'hint'),
     placeholder: (field: string) => optional(field, 'placeholder'),
+    /** The unit of the field's value. */
+    suffix: (field: string) => optional(field, 'suffix'),
     /** The label of one option of a static select, e.g. `options.<value>`. */
     option: (field: string, value: string) => t(key(field, `options.${keySegment(value)}`)),
     /** A section legend: `<base>.sections.<slug>`. */

@@ -69,7 +69,7 @@ describe('MigrationView', () => {
     expect(wrapper.get('h2').text()).toBe('Move the legacy firewall rules to Rules')
     expect(steps(wrapper)).toEqual([
       ['1', ['Snapshots', 'Configuration history']],
-      ['2', ['Advanced settings']],
+      ['2', ['Firewall settings']],
       ['3', ['Export 2 rules as CSV']],
       ['4', ['Open Rules']],
       ['5', ['Remove all legacy firewall rules']],
@@ -78,7 +78,7 @@ describe('MigrationView', () => {
     expect(links).toEqual([
       '/settings/backup/snapshots',
       '/settings/backup/history',
-      '/firewall/settings/advanced',
+      '/firewall/settings/filter',
       '/firewall/rules',
     ])
   })

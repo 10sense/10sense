@@ -96,15 +96,21 @@ export const firewallPages = {
       { labelKey: 'firewall.log_files.tabs.plain', to: firewallPaths.logFilesPlain },
     ],
   },
-  // Upstream's Firewall › Settings: three legacy pages, none with an API.
+  // Upstream's Firewall › Settings from OPNsense 27.1, a tab each of its own.
   settings: {
     titleKey: 'firewall.settings.title',
     viewsKey: 'firewall.settings.views',
     tabs: [
-      { labelKey: 'firewall.settings.tabs.schedules', to: firewallPaths.settingsSchedules },
-      { labelKey: 'firewall.settings.tabs.normalization', to: firewallPaths.settingsNormalization },
-      { labelKey: 'firewall.settings.tabs.advanced', to: firewallPaths.settingsAdvanced },
+      { labelKey: 'firewall.settings.tabs.filter', to: firewallPaths.settingsFilter },
+      { labelKey: 'firewall.settings.tabs.nat', to: firewallPaths.settingsNat },
+      { labelKey: 'firewall.settings.tabs.logging', to: firewallPaths.settingsLogging },
+      { labelKey: 'firewall.settings.tabs.aliases', to: firewallPaths.settingsAliases },
     ],
+  },
+  schedules: {
+    titleKey: 'firewall.schedules.title',
+    tabs: [],
+    to: firewallPaths.schedules,
   },
   diagnosticsAliases: {
     titleKey: 'firewall.diagnostics.aliases.title',

@@ -73,6 +73,18 @@ describe('model forms', () => {
   })
 })
 
+describe('inverted switches', () => {
+  const inverted: ModelField[] = [{ key: 'disabled', kind: 'check', inverted: true }]
+  it.each([
+    ['0', true],
+    ['1', false],
+  ])('reads and writes "%s" as %s', (wire, checked) => {
+    const { values } = readModel({ disabled: wire }, inverted)
+    expect(values).toEqual({ disabled: checked })
+    expect(writeModel(values, inverted)).toEqual({ disabled: wire })
+  })
+})
+
 describe('option switches', () => {
   const field: ModelField = { key: 'type', kind: 'check', option: { on: 'dot', off: 'forward' } }
   it('reads and writes a two-value option as a switch', () => {

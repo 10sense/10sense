@@ -11,6 +11,12 @@ import { errorKey } from '@/lib/multiadminErrors'
 import * as routing from '@/features/routing/models'
 import * as nat from '@/features/firewall/nat/models'
 import { filterModel } from '@/features/firewall/rules/models'
+import { rangeModel, scheduleModel } from '@/features/firewall/schedules/models'
+import {
+  settingsSections as firewallSections,
+  settingsTabs as firewallTabs,
+  tabFields as firewallFields,
+} from '@/features/firewall/settings/fields'
 import * as shaper from '@/features/firewall/shaper/models'
 import {
   defaultAclFields,
@@ -84,6 +90,24 @@ describe('catalog coverage', () => {
     const keys = forms.flatMap(([base, fields]) =>
       fields.filter(({ readonly }) => !readonly).map(({ key }) => fieldKey(base, key, 'label'))
     )
+    expect(missing(keys)).toEqual([])
+  })
+
+  it("has the label and help of every firewall setting, the title of every card, and the schedules' labels", () => {
+    const base = 'firewall.settings'
+    const keys = [
+      ...firewallTabs.flatMap((tab) => [
+        ...firewallSections[tab].map(({ id }) => sectionLegendKey(base, id)),
+        ...firewallFields(tab).flatMap(({ key }) => [
+          fieldKey(base, key, 'label'),
+          fieldKey(base, key, 'help'),
+        ]),
+      ]),
+      ...schemaFields(scheduleModel).map(({ key }) => fieldKey('firewall.schedules', key, 'label')),
+      ...schemaFields(rangeModel).map(({ key }) =>
+        fieldKey('firewall.schedule_ranges', key, 'label')
+      ),
+    ]
     expect(missing(keys)).toEqual([])
   })
 

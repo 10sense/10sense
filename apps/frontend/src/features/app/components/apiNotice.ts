@@ -6,3 +6,6 @@ import type { ComputedRef, InjectionKey } from 'vue'
  */
 export const tabNoticeKey: InjectionKey<ComputedRef<string | undefined>> =
   Symbol('settings-tab-notice')
+
+/** Whether the tab shows samples (`TabPage`'s `sample`): its form cannot be saved. */
+export const tabSampleKey: InjectionKey<ComputedRef<boolean>> = Symbol('settings-tab-sample')

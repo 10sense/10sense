@@ -7,6 +7,7 @@ import type { NavGroupDef } from '@/features/app/nav'
 import { useMigrationStore } from '../migration/stores/migration'
 import { firewallPaths } from '../paths'
 import {
+  mdiCalendarClock,
   mdiChartBox,
   mdiCheck,
   mdiCog,
@@ -47,6 +48,7 @@ const groups = computed<NavGroupDef[]>(() => [
       { label: t('firewall.nav.rules'), icon: mdiCheck, to: firewallPaths.rules },
       { label: t('firewall.nav.shaper'), icon: mdiFilter, to: firewallPaths.shaper },
       { label: t('firewall.nav.settings'), icon: mdiCog, to: firewallPaths.settings },
+      { label: t('firewall.nav.schedules'), icon: mdiCalendarClock, to: firewallPaths.schedules },
       { label: t('firewall.nav.log_files'), icon: mdiEye, to: firewallPaths.logFiles },
     ],
   },

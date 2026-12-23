@@ -6,7 +6,8 @@ import type { FirewallPageId } from './pages'
 import { statisticsSections } from './diagnostics/statistics'
 import { migrationKinds } from './migration/migration'
 import { useMigrationStore } from './migration/stores/migration'
-import { firewallPaths, migrationPath, statisticsPath } from './paths'
+import { firewallPaths, migrationPath, scheduleRangesPath, statisticsPath } from './paths'
+import { settingsTabs } from './settings/fields'
 
 type LazyComponent = () => Promise<RouteComponent>
 
@@ -15,14 +16,9 @@ const filterRule = () => import('./rules/components/FilterRuleDetail.vue')
 const sessions = () => import('./diagnostics/views/SessionsView.vue')
 const statistics = () => import('./diagnostics/views/StatisticsView.vue')
 const migration = () => import('./migration/views/MigrationView.vue')
-
-const settings = {
-  schedules: () => import('./settings/views/SchedulesView.vue'),
-  schedule: () => import('./settings/components/ScheduleDetail.vue'),
-  normalization: () => import('./settings/views/NormalizationView.vue'),
-  scrubRule: () => import('./settings/components/ScrubRuleDetail.vue'),
-  advanced: () => import('./settings/views/AdvancedView.vue'),
-}
+const settings = () => import('./settings/views/SettingsView.vue')
+const schedules = () => import('./schedules/views/SchedulesView.vue')
+const scheduleRange = () => import('./schedules/components/RangeDetail.vue')
 
 interface TabRoutes {
   path: string
@@ -222,24 +218,40 @@ export const firewallRoutes: RouteRecordRaw[] = [
       view: () => import('./logFiles/views/PlainView.vue'),
     }),
   ]),
-  pageRoutes(firewallPaths.settings, 'settings', firewallPaths.settingsSchedules, [
+  // Until OPNsense 27.1 three legacy pages, which were tabs here.
+  { path: `${firewallPaths.settings}/schedules/:rest(.*)*`, redirect: firewallPaths.schedules },
+  {
+    path: `${firewallPaths.settings}/:tab(normalization|advanced)/:rest(.*)*`,
+    redirect: firewallPaths.settingsFilter,
+  },
+  // One view for the four tabs, each its settings.
+  pageRoutes(
+    firewallPaths.settings,
+    'settings',
+    firewallPaths.settingsFilter,
+    settingsTabs.map((tab) => ({
+      path: `${firewallPaths.settings}/${tab}`,
+      component: settings,
+      props: { tab },
+      meta: { titleKey: `firewall.settings.document_titles.${tab}` as const },
+    }))
+  ),
+  pageRoutes(firewallPaths.schedules, 'schedules', firewallPaths.schedules, [
     ...tabRoutes({
-      path: firewallPaths.settingsSchedules,
-      titleKey: 'firewall.settings.document_titles.schedules',
-      view: settings.schedules,
-      create: settings.schedule,
+      path: firewallPaths.schedules,
+      titleKey: 'firewall.schedules.document_title',
+      view: schedules,
+      detail: () => import('./schedules/components/ScheduleDetail.vue'),
     }),
-    ...tabRoutes({
-      path: firewallPaths.settingsNormalization,
-      titleKey: 'firewall.settings.document_titles.normalization',
-      view: settings.normalization,
-      create: settings.scrubRule,
-    }),
-    ...tabRoutes({
-      path: firewallPaths.settingsAdvanced,
-      titleKey: 'firewall.settings.document_titles.advanced',
-      view: settings.advanced,
-    }),
+    // A schedule's time ranges, in the same list: their drawer takes the schedule too.
+    ...['create', 'edit/:id'].map(
+      (path): RouteRecordRaw => ({
+        path: `${scheduleRangesPath(':schedule')}/${path}`,
+        components: { default: schedules, detail: scheduleRange },
+        props: { detail: true },
+        meta: { titleKey: 'firewall.schedules.document_title' },
+      })
+    ),
   ]),
   pageRoutes(
     firewallPaths.diagnosticsAliases,

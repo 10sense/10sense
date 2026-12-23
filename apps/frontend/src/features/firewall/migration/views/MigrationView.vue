@@ -143,9 +143,9 @@ async function remove() {
                   v-else-if="step === 'lockout'"
                   variant="tonal"
                   :prepend-icon="mdiCog"
-                  :to="firewallPaths.settingsAdvanced"
+                  :to="firewallPaths.settingsFilter"
                 >
-                  {{ t('firewall.migration.steps.advanced') }}
+                  {{ t('firewall.migration.steps.settings') }}
                 </v-btn>
                 <v-btn
                   v-else-if="step === 'export'"
