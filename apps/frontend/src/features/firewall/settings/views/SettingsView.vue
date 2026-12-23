@@ -76,7 +76,7 @@ const text = useFieldText(TEXTS)
             <template #actions>
               <v-btn
                 color="primary"
-                variant="flat"
+                variant="text"
                 :to="firewallPaths.natSourceNat"
               >
                 {{ t('firewall.settings.source_nat.open') }}
