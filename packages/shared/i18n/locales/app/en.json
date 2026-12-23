@@ -266,7 +266,6 @@
       "invalid_hint": "To run, correct the fields that show a message and fill in the fields marked with an asterisk."
     },
     "top_bar": {
-      "appearance": "Appearance",
       "checking": "(checking connection)",
       "connected": "(connected)",
       "disconnected": "(disconnected)",

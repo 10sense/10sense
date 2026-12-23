@@ -35,13 +35,16 @@ const text = useFieldText('settings.general.appearance')
       :aria-labelledby="`${idPrefix}-theme-label`"
       :aria-describedby="`${idPrefix}-theme-help`"
     >
+      <!-- Each in its theme's own colours, whichever is in use. -->
       <v-btn
         :value="false"
+        theme="light"
+        variant="flat"
+        color="surface"
         :aria-pressed="!shell.dark"
         :prepend-icon="mdiWeatherSunny"
         :text="$t('settings.general.appearance.light')"
       />
-      <!-- In the dark theme's own colours, also while the light one is in use. -->
       <v-btn
         :value="true"
         theme="dark"
