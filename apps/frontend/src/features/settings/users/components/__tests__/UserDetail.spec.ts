@@ -191,7 +191,7 @@ describe('UserDetail', () => {
       'page-diagnostics-arptable': { value: 'Diagnostics: ARP Table', selected: 1 },
     }
     await open()
-    expect(byId('user-priv-selection').textContent).toContain('Diagnostics (1)')
+    expect(byId('user-priv-selection').textContent).toMatch(/Diagnostics\s*1$/)
     byId('user-priv-toggle').click()
     await vi.waitFor(() => expect(document.querySelector('[role=tree]')).not.toBeNull())
     const group = [...document.querySelectorAll<HTMLElement>('[role=treeitem]')].find((item) =>

@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import { useEventListener } from '@vueuse/core'
+import { formatNumber } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
 import AppDialog from '../AppDialog.vue'
 import SearchField from './SearchField.vue'
@@ -56,14 +57,16 @@ const countsOf = (options: Option[], selected: Set<string>) =>
     ])
   )
 
-const summary = computed(() => {
+/** The selected options by group, with their number, and those of their own. */
+const summary = computed<{ value: string; title: string; count?: number }[]>(() => {
   const chosen = new Set(model.value)
   const selected = withUnknown(props.options, model.value).filter(({ value }) => chosen.has(value))
   // Disabled, it cannot be opened to see them.
-  if (props.disabled) return selected.map(({ value, label }) => ({ value, text: label }))
+  if (props.disabled) return selected.map(({ value, label }) => ({ value, title: label }))
   return nodesOf(selected).map(({ value, title, children }) => ({
     value,
-    text: children ? t('app.multi_select.group', { name: title, count: children.length }) : title,
+    title,
+    count: children?.length,
   }))
 })
 
@@ -168,10 +171,16 @@ const status = computed(() => {
           class="d-flex flex-wrap ga-2 mt-1"
         >
           <v-chip
-            v-for="{ value, text } in summary"
+            v-for="{ value, title, count } in summary"
             :key="value"
           >
-            {{ text }}
+            {{ title }}
+            <template
+              v-if="count"
+              #append
+            >
+              <span class="bg-info rounded-pill px-2 ms-2">{{ formatNumber(count) }}</span>
+            </template>
           </v-chip>
         </div>
       </div>

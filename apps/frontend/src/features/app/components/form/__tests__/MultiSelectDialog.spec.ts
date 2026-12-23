@@ -42,7 +42,9 @@ const edit = () => document.getElementById('priv-toggle') as HTMLButtonElement
 /** The number selected, then a chip for each group or entry. */
 const lines = () => {
   const [count, chips] = document.getElementById('priv-selection')!.children
-  return [count, ...(chips?.children ?? [])].map((el) => el?.textContent?.trim())
+  return [count, ...(chips?.children ?? [])].map((el) =>
+    el?.textContent?.replace(/\s+/g, ' ').trim()
+  )
 }
 const dialog = () => document.querySelector<HTMLElement>('.v-dialog .v-card')
 const isShown = () => !!document.querySelector('.v-overlay--active.v-dialog')
@@ -98,7 +100,7 @@ async function apply() {
 describe('MultiSelectField with groups, closed', () => {
   it('shows how many are selected, and in which groups', async () => {
     mountField(['nat', 'arp', 'ping', 'all'])
-    expect(lines()).toEqual(['4 selected', 'All pages', 'Diagnostics (2)', 'Firewall (1)'])
+    expect(lines()).toEqual(['4 selected', 'All pages', 'Diagnostics 2', 'Firewall 1'])
     await wrapper.setProps({ modelValue: [] })
     expect(lines()).toEqual(['Nothing selected'])
   })
@@ -109,7 +111,7 @@ describe('MultiSelectField with groups, closed', () => {
       ids?.split(' ').map((id) => document.getElementById(id)?.textContent?.trim())
     expect(textOf(edit().getAttribute('aria-labelledby'))).toEqual(['Edit', 'Privileges'])
     const description = textOf(edit().getAttribute('aria-describedby'))!
-    expect(description[0]).toContain('Diagnostics (1)')
+    expect(description[0]).toContain('Diagnostics 1')
     expect(description[1]).toBe('Bad privilege.')
     expect(edit().getAttribute('aria-invalid')).toBe('true')
   })
@@ -136,7 +138,7 @@ describe('MultiSelectField with groups, closed', () => {
       attachTo: document.body,
     })
     expect(edit().matches(':disabled')).toBe(true)
-    expect(lines()).toEqual(['1 selected', 'Diagnostics (1)'])
+    expect(lines()).toEqual(['1 selected', 'Diagnostics 1'])
   })
 
   it('says that there are no options', () => {
@@ -254,7 +256,7 @@ describe('MultiSelectField with groups, in its dialog', () => {
 
   it('keeps selected values that are not offered, on their own', async () => {
     mountField(['Old: gone', 'arp'])
-    expect(lines()).toEqual(['2 selected', 'Diagnostics (1)', 'Old: gone'])
+    expect(lines()).toEqual(['2 selected', 'Diagnostics 1', 'Old: gone'])
     await openDialog()
     expect(titles()).toEqual(['All pages', 'Diagnostics', 'Firewall', 'Old: gone'])
     await click(item('Old: gone'))
