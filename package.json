@@ -26,6 +26,7 @@
     "swagger": "node openapi/swagger.js",
     "openapi:validate": ".venv/bin/openapi-spec-validator openapi/opnsense-core.yaml",
     "i18n:sort": "node tools/i18n/sort.mjs",
+    "pwa-assets": "node tools/pwa-assets.mjs",
     "changeset": "changeset",
     "changeset:status": "changeset status",
     "changeset:version": "changeset version && node tools/plugin-version.mjs",
@@ -36,6 +37,7 @@
     "concurrently": "10.1.0",
     "js-yaml": "^5.5.1",
     "prettier": "catalog:",
+    "pwa-asset-generator": "8.1.7",
     "swagger-ui-dist": "^5.36.0",
     "turbo": "2.9.10"
   },

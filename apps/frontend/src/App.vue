@@ -17,6 +17,12 @@ const { t } = useTranslation()
 const shell = useShellStore()
 const theme = useTheme()
 watchEffect(() => theme.change(shell.dark ? 'dark' : 'light'))
+// The browser's or the installed app's own bar has the top bar's colour (AppShellLayout).
+watchEffect(() => {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', String(theme.global.current.value.colors['surface-light']))
+})
 
 // The firewall's name comes first, to tell the tabs of several firewalls apart.
 const session = useSessionStore()

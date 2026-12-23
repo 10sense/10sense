@@ -18,6 +18,7 @@ else
 	    > /usr/local/www/10sense/index.html
 	# large enough for core's compression
 	for i in $(seq 200); do echo "console.log('10sense line $i')"; done > /usr/local/www/10sense/assets/index-Ab12Cd34.js
+	echo '{"name":"OPNsense"}' > /usr/local/www/10sense/app.webmanifest
 	echo 'body{margin:0}' > /usr/local/www/10sense/assets/index-Ef56Gh78.css
 	echo "frontend: a stand-in (run pnpm build:plugin to test the real one)"
 fi
