@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, useId } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { mdiContentCopy } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import AppDialog from '@/features/app/components/AppDialog.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
@@ -53,6 +54,7 @@ function submit() {
   <DisabledHint :hint="disabled ? hint : undefined">
     <v-btn
       :disabled="disabled"
+      :prepend-icon="mdiContentCopy"
       @click="start"
     >
       {{ $t('interfaces.wireless.devices.clone.label') }}
@@ -86,9 +88,9 @@ function submit() {
           :label="$t('interfaces.wireless.devices.clone.move')"
           :disabled="store.clone.busy"
         />
-        <p class="text-medium-emphasis">
+        <div class="text-medium-emphasis">
           {{ $t('interfaces.wireless.devices.clone.move_effect', { name: source.device }) }}
-        </p>
+        </div>
       </template>
     </v-form>
     <template #footer="{ cancel }">

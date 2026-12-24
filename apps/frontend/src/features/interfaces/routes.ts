@@ -291,7 +291,7 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       child
     ),
   ]),
-  pageRoutes(interfacesPaths.wireless, 'wireless', interfacesPaths.wirelessDevices, [
+  pageRoutes(interfacesPaths.wireless, 'wireless', interfacesPaths.wirelessStatus, [
     ...listRoutes(
       interfacesPaths.wirelessDevices,
       'interfaces.wireless.devices.document_title',

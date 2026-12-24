@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import type { WirelessNetwork, WirelessStation } from '@shared/zod/interfaces/wireless.dto'
 import ActionError from '@/features/app/components/ActionError.vue'
-import RefreshButton from '@/features/app/components/RefreshButton.vue'
+import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
@@ -83,15 +83,22 @@ const networkColumns = computed((): DataColumn<WirelessNetwork>[] => [
   { key: 'channel', title: t('interfaces.wireless.status.networks.columns.channel') },
   { key: 'rate', title: t('interfaces.wireless.status.networks.columns.rate') },
   { key: 'signal', title: t('interfaces.wireless.status.networks.columns.signal') },
-  { key: 'noise', title: t('interfaces.wireless.status.networks.columns.noise'), hidden: true },
+  { key: 'noise', title: t('interfaces.wireless.status.networks.columns.noise') },
   {
     key: 'interval',
     title: t('interfaces.wireless.status.networks.columns.interval'),
     hidden: true,
   },
-  { key: 'caps', title: t('interfaces.wireless.status.networks.columns.caps') },
+  { key: 'caps', title: t('interfaces.wireless.status.networks.columns.caps'), hidden: true },
 ])
 const networks = useColumns(networkColumns)
+
+/** The lines of the capabilities' help (`E: …`) for the letters a network has. */
+const capsHelp = (caps: string) =>
+  t('interfaces.wireless.status.networks.caps_help')
+    .split('\n')
+    .filter((line) => caps.includes(line.charAt(0)))
+    .join('\n')
 
 const stationColumns = computed((): DataColumn<WirelessStation>[] => [
   {
@@ -131,7 +138,24 @@ const stations = useColumns(stationColumns)
       </template>
     </StateNotice>
     <template v-else-if="device !== undefined">
-      <div class="d-flex flex-wrap align-center ga-2 mb-4">
+      <h2
+        v-if="!status || status.present"
+        class="text-title-medium mb-2"
+      >
+        {{
+          $t('interfaces.wireless.status.networks.title', {
+            total: status?.networks.length ?? 0,
+          })
+        }}
+      </h2>
+      <!-- Above the container, not in its `toolbar`, which goes with an empty list: another
+           device can still be chosen then, and scanned with. -->
+      <TableToolbar
+        :table="status?.networks.length ? networks : undefined"
+        refreshable
+        :loading="store.devices.loading || store.status.loading"
+        @refresh="refresh"
+      >
         <label
           for="wireless-status-device"
           class="d-sr-only"
@@ -144,30 +168,25 @@ const stations = useColumns(stationColumns)
           small
           @update:model-value="pick"
         />
-        <span class="text-medium-emphasis">{{
+        <v-chip class="text-medium-emphasis">{{
           $t(`interfaces.wireless.status.modes.${mode}`)
-        }}</span>
-        <div
-          class="ms-auto"
-          aria-hidden="true"
-        />
-        <RefreshButton
-          :loading="store.devices.loading || store.status.loading"
-          @click="refresh"
-        />
-        <v-btn
-          v-if="status?.present"
-          :loading="store.rescan.busy"
-          :aria-label="
-            store.rescan.busy
-              ? $t('interfaces.wireless.status.scanning')
-              : $t('interfaces.wireless.status.rescan')
-          "
-          @click="store.rescan.run(device)"
-        >
-          {{ $t('interfaces.wireless.status.rescan') }}
-        </v-btn>
-      </div>
+        }}</v-chip>
+        <template #tools>
+          <v-btn
+            v-if="status?.present"
+            :loading="store.rescan.busy"
+            variant="text"
+            :aria-label="
+              store.rescan.busy
+                ? $t('interfaces.wireless.status.scanning')
+                : $t('interfaces.wireless.status.rescan')
+            "
+            @click="store.rescan.run(device)"
+          >
+            {{ $t('interfaces.wireless.status.rescan') }}
+          </v-btn>
+        </template>
+      </TableToolbar>
       <ActionError :action="store.rescan" />
 
       <StateNotice
@@ -176,21 +195,8 @@ const stations = useColumns(stationColumns)
         :message="$t('interfaces.wireless.status.not_applied', { device })"
       />
       <template v-else>
-        <h2 class="d-flex align-center ga-1 text-title-medium mb-2">
-          {{
-            $t('interfaces.wireless.status.networks.title', {
-              total: status?.networks.length ?? 0,
-            })
-          }}
-          <HelpTip
-            id="wireless-status-caps"
-            :label="$t('interfaces.wireless.status.networks.caps_label')"
-            :text="$t('interfaces.wireless.status.networks.caps_help')"
-          />
-        </h2>
         <TableContainer :empty="status ? status.networks.length === 0 : null">
           <template #empty>{{ $t('interfaces.wireless.status.networks.empty') }}</template>
-          <template #toolbar><TableToolbar :table="networks" /></template>
           <DataTable
             :headers="networks.headers"
             :items="status?.networks ?? []"
@@ -205,7 +211,29 @@ const stations = useColumns(stationColumns)
                 class="text-medium-emphasis"
                 >{{ $t('interfaces.wireless.status.networks.hidden') }}</span
               >
-              <template v-else>{{ item.ssid }}</template>
+              <template v-else>
+                <CopyableLabel>{{ item.ssid }}</CopyableLabel>
+              </template>
+              <v-tooltip
+                v-if="item.caps !== ''"
+                :text="capsHelp(item.caps)"
+                :disabled="capsHelp(item.caps) === ''"
+                location="top"
+                content-class="text-pre-line"
+              >
+                <template #activator="{ props: activator }">
+                  <v-chip
+                    v-bind="activator"
+                    class="px-4 ml-2 text-body-small"
+                    color="info"
+                    tabindex="0"
+                    >{{ item.caps }}</v-chip
+                  >
+                </template>
+              </v-tooltip>
+            </template>
+            <template #item.bssid="{ item }">
+              <CopyableLabel>{{ item.bssid }}</CopyableLabel>
             </template>
             <template #item.rate="{ item }">{{
               $t('interfaces.wireless.status.units.rate', { value: item.rate })
@@ -245,6 +273,9 @@ const stations = useColumns(stationColumns)
             :loading="store.status.loading"
             virtual
           >
+            <template #item.address="{ item }">
+              <CopyableLabel>{{ item.address }}</CopyableLabel>
+            </template>
             <template #item.rate="{ item }">{{
               $t('interfaces.wireless.status.units.rate', { value: item.rate })
             }}</template>

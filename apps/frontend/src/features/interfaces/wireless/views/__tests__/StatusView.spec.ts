@@ -84,6 +84,17 @@ describe('wireless StatusView', () => {
     expect(station).toContain('15 s')
   })
 
+  it("explains a network's capabilities, and only those it has", async () => {
+    answers.ath0_wlan1 = { ...status, networks: [{ ...status.networks[0], caps: 'Es' }] }
+    const { wrapper } = await open()
+    const chip = wrapper.get('tbody .v-chip')
+    expect(chip.text()).toBe('Es')
+    const tooltip = wrapper
+      .findAllComponents({ name: 'VTooltip' })
+      .find((each) => each.element.parentElement?.contains(chip.element) && each.props('text'))
+    expect(tooltip!.props('text')).toBe('E: infrastructure mode\ns: short slot time')
+  })
+
   it('shows the device in the URL, and puts the choice there', async () => {
     const { wrapper, router } = await open('/status?device=ath0_wlan2')
     expect(wrapper.text()).toContain('ath0_wlan2 does not exist on the firewall yet.')
@@ -114,6 +125,16 @@ describe('wireless StatusView', () => {
   it('offers no scan with a device that is not applied', async () => {
     const { rescan } = await open('/status?device=ath0_wlan2')
     expect(rescan()).toBeUndefined()
+  })
+
+  it('keeps the choice of device, refresh and scan when there are no networks', async () => {
+    answers.ath0_wlan1 = { ...status, networks: [] }
+    const { wrapper, rescan } = await open()
+    expect(wrapper.text()).toContain('The last scan found no networks.')
+    const toolbar = wrapper.get('.v-toolbar')
+    expect(toolbar.findComponent({ name: 'OptionSelect' }).exists()).toBe(true)
+    expect(toolbar.find('[aria-label=Refresh]').exists()).toBe(true)
+    expect(toolbar.element.contains(rescan()!.element)).toBe(true)
   })
 
   it('scans, then shows the new results', async () => {

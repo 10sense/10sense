@@ -4237,7 +4237,6 @@
         },
         "networks": {
           "caps_help": "E: infrastructure mode\nI: ad hoc mode\nP: privacy (WEP or WPA)\nS: short preamble\ns: short slot time",
-          "caps_label": "Capabilities",
           "caption": "Nearby networks",
           "columns": {
             "bssid": "BSSID",

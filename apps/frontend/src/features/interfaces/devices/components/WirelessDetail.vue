@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { mdiArrowRight } from '@mdi/js'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
@@ -271,14 +272,19 @@ function remove(id: string) {
         <Notice
           v-if="common === 'other' && form.errors.use_common"
           variant="danger"
+          class="mt-2"
         >
           {{ form.errors.use_common }}
         </Notice>
-        <Notice v-if="common === 'other' && holder">
+        <Notice
+          v-if="common === 'other' && holder"
+          class="mt-2"
+        >
           {{ t('interfaces.wireless.devices.common.other', { name: holder.device, parent }) }}
           <template #actions>
             <v-btn
               :to="editPath(interfacesPaths.wirelessDevices, holder.id)"
+              :prepend-icon="mdiArrowRight"
               size="small"
             >
               {{ t('interfaces.wireless.devices.common.open', { name: holder.device }) }}
