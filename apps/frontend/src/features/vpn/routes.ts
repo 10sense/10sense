@@ -1,12 +1,6 @@
 import type { ParseKeys } from 'i18next'
-import type {
-  RouteComponent,
-  RouteLocationNormalized,
-  RouteRecordMultipleViews,
-  RouteRecordRaw,
-} from 'vue-router'
+import type { RouteComponent, RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import { framePerPage, withActions } from '@/features/app/composables/pageFrame'
-import { mockSectionNav } from '@/features/mock/routes'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { VpnPageId } from './pages'
 import { vpnPaths, type ConnectionPart } from './paths'
@@ -16,26 +10,17 @@ const param = (route: RouteLocationNormalized, name: string) => {
   return typeof value === 'string' ? value : undefined
 }
 
-// Until the whole section is real, the mock draws its navigation.
-const frame = () => mockSectionNav('vpn')
-
 type LazyComponent = () => Promise<RouteComponent>
-type Views = NonNullable<RouteRecordMultipleViews['components']>
-type ViewProps = Exclude<RouteRecordMultipleViews['props'], boolean | undefined>
+type Views = Record<string, LazyComponent>
+
+const section = () => import('./components/VpnSectionNav.vue')
 
 /**
  * The views of a tab's routes: under a page's route (`pageRoutes`), the page
  * has the section's navigation.
  */
-function tabViews(view: LazyComponent, child: boolean): { components: Views; props: ViewProps } {
-  const nav = frame()
-  return child
-    ? { components: { default: view }, props: { default: false } }
-    : {
-        components: { section: nav.component, default: view },
-        props: { section: nav.props, default: false },
-      }
-}
+const tabViews = (view: LazyComponent, child: boolean): Views =>
+  child ? { default: view } : { section, default: view }
 
 type Drawers = { edit?: LazyComponent; create?: LazyComponent; props?: object }
 
@@ -52,15 +37,15 @@ function tabRoutes(
   nested: Record<string, { edit: LazyComponent; props?: object }> = {},
   { child = false } = {}
 ): RouteRecordRaw[] {
-  const { components, props } = tabViews(view, child)
+  const components = tabViews(view, child)
   const meta = { titleKey }
-  const routes: RouteRecordRaw[] = [{ path, components, props, meta }]
+  const routes: RouteRecordRaw[] = [{ path, components, meta }]
   const extra = drawers.props ?? {}
   if (drawers.create) {
     routes.push({
       path: `${path}/create`,
       components: { ...components, detail: drawers.create },
-      props: { ...props, detail: extra },
+      props: { detail: extra },
       meta,
     })
   }
@@ -69,7 +54,6 @@ function tabRoutes(
       path: `${path}/edit/:id`,
       components: { ...components, detail: drawers.edit },
       props: {
-        ...props,
         detail: (route: RouteLocationNormalized) => ({ ...extra, id: param(route, 'id') }),
       },
       meta,
@@ -80,7 +64,6 @@ function tabRoutes(
       path: `${path}/${segment}/:id`,
       components: { ...components, detail: drawer.edit },
       props: {
-        ...props,
         detail: (route: RouteLocationNormalized) => ({
           ...(drawer.props ?? {}),
           id: param(route, 'id'),
@@ -134,7 +117,7 @@ const ipsec = {
  * the connection as the prop `connection`.
  */
 function connectionPartRoutes(view: LazyComponent, { child = false } = {}): RouteRecordRaw[] {
-  const { components, props } = tabViews(view, child)
+  const components = tabViews(view, child)
   const meta = { titleKey: 'vpn.ipsec.document_titles.connections' as ParseKeys }
   const base = `${vpnPaths.ipsecConnections}/edit/:connection`
   const parts: [ConnectionPart, LazyComponent][] = [
@@ -147,7 +130,6 @@ function connectionPartRoutes(view: LazyComponent, { child = false } = {}): Rout
       path: `${base}/${part}/create`,
       components: { ...components, detail: drawer },
       props: {
-        ...props,
         detail: (route: RouteLocationNormalized) => ({ connection: param(route, 'connection') }),
       },
       meta,
@@ -156,7 +138,6 @@ function connectionPartRoutes(view: LazyComponent, { child = false } = {}): Rout
       path: `${base}/${part}/edit/:id`,
       components: { ...components, detail: drawer },
       props: {
-        ...props,
         detail: (route: RouteLocationNormalized) => ({
           connection: param(route, 'connection'),
           id: param(route, 'id'),
@@ -177,14 +158,12 @@ function pageRoutes(
   first: string,
   children: RouteRecordRaw[]
 ): RouteRecordRaw {
-  const nav = frame()
   return {
     path,
     components: {
-      section: nav.component,
+      section,
       default: framePerPage(() => import('./components/VpnFrame.vue'), { page }),
     },
-    props: { section: nav.props, default: false },
     meta: { page: pageKey('vpn', page) },
     redirect: first,
     children,
@@ -194,7 +173,8 @@ function pageRoutes(
 const child = { child: true }
 
 export const vpnRoutes: RouteRecordRaw[] = [
-  pageRoutes('/vpn/status', 'status', vpnPaths.statusWireguard, [
+  { path: vpnPaths.section, redirect: vpnPaths.status },
+  pageRoutes(vpnPaths.status, 'status', vpnPaths.statusWireguard, [
     ...tabRoutes(
       vpnPaths.statusWireguard,
       'vpn.status.document_titles.wireguard',

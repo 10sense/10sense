@@ -1,14 +1,14 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteRecordMultipleViews, RouteRecordRaw } from 'vue-router'
-import { mockSectionNav } from '@/features/mock/routes'
+import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
 import { pageKey } from '@/features/app/reconfigure/registry'
 import type { ServicePageId } from './pages'
 import { servicesPaths } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
-type Views = RouteRecordMultipleViews['components']
-type ViewProps = NonNullable<RouteRecordMultipleViews['props']>
+type Views = Record<string, LazyComponent>
+
+const section = () => import('./components/ServicesSectionNav.vue')
 
 type Drawers = {
   edit?: LazyComponent
@@ -30,18 +30,14 @@ function tabRoutes(
   nested: Record<string, Drawers> = {},
   { child = false } = {}
 ): RouteRecordRaw[] {
-  // Until the whole section is real, the mock draws its navigation.
-  const nav = mockSectionNav('services')
-  const components: Views = child ? { default: view } : { section: nav.component, default: view }
-  const props: ViewProps = child ? { default: false } : { section: nav.props, default: false }
+  const components: Views = child ? { default: view } : { section, default: view }
   const meta = { titleKey }
-  const routes: RouteRecordRaw[] = [{ path, components, props, meta }]
+  const routes: RouteRecordRaw[] = [{ path, components, meta }]
   const drawerRoutes = (base: string, { create, edit, tools = {} }: Drawers) => {
     for (const [segment, tool] of Object.entries(tools)) {
       routes.push({
         path: `${base}/${segment}`,
         components: { ...components, detail: tool },
-        props: { ...props, detail: false },
         meta,
       })
     }
@@ -49,7 +45,6 @@ function tabRoutes(
       routes.push({
         path: `${base}/create`,
         components: { ...components, detail: create },
-        props: { ...props, detail: false },
         meta,
       })
     }
@@ -57,7 +52,7 @@ function tabRoutes(
       routes.push({
         path: `${base}/edit/:id`,
         components: { ...components, detail: edit },
-        props: { ...props, detail: true },
+        props: { detail: true },
         meta,
       })
     }
@@ -79,12 +74,10 @@ function pageRoutes(
   first: string,
   tabs: Parameters<typeof tabRoutes>[]
 ): RouteRecordRaw {
-  const nav = mockSectionNav('services')
   const frame = framePerPage(() => import('./components/ServiceFrame.vue'), { page })
   return {
     path,
-    components: { section: nav.component, default: frame },
-    props: { section: nav.props, default: false },
+    components: { section, default: frame },
     meta: { page: pageKey('services', page) },
     ...(first !== path && { redirect: first }),
     children: [
@@ -170,6 +163,7 @@ const monit = {
 }
 
 export const servicesRoutes: RouteRecordRaw[] = [
+  { path: servicesPaths.section, redirect: servicesPaths.status },
   pageRoutes(servicesPaths.status, 'status', servicesPaths.status, [
     [
       servicesPaths.status,

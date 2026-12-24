@@ -3,12 +3,8 @@ import type { ParseKeys } from 'i18next'
 
 import { withAccess, type AccessMap, type PageNeeds } from '@/features/app/access'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
-import { sections } from '@/features/app/sections'
-import { mockRoutes } from '@/features/mock/routes'
-// The mock sections (VPN, Services, ...) still bring their own English nav labels
-// and page titles: features/mock is out of scope for i18n until those sections
-// leave the mock. Their real content (e.g. VPN forms) is in the catalog.
-import { mockSections } from '@/features/mock/sections'
+import { helpAccess } from '@/features/help/access'
+import { helpRoutes } from '@/features/help/routes'
 import { reportingAccess } from '@/features/reporting/access'
 import { reportingRoutes } from '@/features/reporting/routes'
 import { firewallAccess } from '@/features/firewall/access'
@@ -39,18 +35,6 @@ declare module 'vue-router' {
   }
 }
 
-const sectionPlaceholder = () => import('@/features/app/views/SectionPlaceholder.vue')
-
-const builtSections = [
-  'dashboard',
-  'reporting',
-  'routing',
-  'firewall',
-  'settings',
-  'power',
-  ...mockSections.map((s) => s.id),
-]
-
 /** What each page needs (see `AccessMap`). A page that is not here is shown to everyone. */
 export const access: AccessMap = {
   '/dashboard': ['/api/diagnostics/system/system_information'],
@@ -62,12 +46,8 @@ export const access: AccessMap = {
   ...settingsAccess,
   ...servicesAccess,
   ...vpnAccess,
+  ...helpAccess,
 }
-
-// Sections without pages yet: one "Not available yet" page each.
-const placeholderRoutes: RouteRecordRaw[] = sections
-  .filter((s) => !builtSections.includes(s.id))
-  .map((s) => ({ path: s.id, component: sectionPlaceholder }))
 
 // URL pattern: /<tier 0>/<tier 1>/<tier 2>/<create|edit>/<id>. See
 // The full tree is still to be designed.
@@ -97,8 +77,7 @@ export const buildRoutes = (multi: boolean, plugin = false): RouteRecordRaw[] =>
       ...servicesRoutes,
       ...vpnRoutes,
       ...(multi ? multiadminRoutes : []),
-      ...mockRoutes,
-      ...placeholderRoutes,
+      ...helpRoutes,
     ]),
   },
   // Outside the shell: the login page has no navigation. The session guard

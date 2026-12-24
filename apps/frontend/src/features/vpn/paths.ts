@@ -1,5 +1,6 @@
 /** URLs of the VPN pages: /vpn/<page>/<tab>[/create | /edit/<id>]. */
 export const vpnPaths = {
+  section: '/vpn',
   status: '/vpn/status',
   statusWireguard: '/vpn/status/wireguard',
   statusOpenvpn: '/vpn/status/openvpn',

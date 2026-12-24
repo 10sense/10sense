@@ -108,14 +108,6 @@ export const customCssAllowlist: Record<string, CustomCss> = {
     style: 1,
     why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
   },
-  'features/mock/components/MockCardForm.vue': {
-    style: 1,
-    why: 'Kept as asked in review: a height belongs in the component, not in a prop at its call site.',
-  },
-  'features/mock/views/MockPage.vue': {
-    style: 1,
-    why: 'Kept as asked in review: a width belongs in the component, not in a prop at its call site.',
-  },
   'features/multiadmin/views/InstancesListView.vue': {
     style: 1,
     why: "A button that reads as the row's name: Vuetify has no such component.",

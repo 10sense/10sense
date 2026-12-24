@@ -1,5 +1,6 @@
 /** URLs of the Interfaces section: /<tier 0>/<tier 1>[/<tab>][/<create|edit>/<id>]. */
 export const interfacesPaths = {
+  section: '/interfaces',
   interfaces: '/interfaces/interfaces',
   vips: '/interfaces/virtual-ips',
   vipAddresses: '/interfaces/virtual-ips/addresses',
@@ -25,6 +26,11 @@ export const interfacesPaths = {
   wireless: '/interfaces/wireless',
   wirelessDevices: '/interfaces/wireless/devices',
   wirelessStatus: '/interfaces/wireless/status',
+  tests: '/interfaces/tests',
+  ping: '/interfaces/tests/ping',
+  traceRoute: '/interfaces/tests/trace-route',
+  portProbe: '/interfaces/tests/port-probe',
+  dnsLookup: '/interfaces/tests/dns-lookup',
   packetCapture: '/interfaces/packet-capture',
   netstat: '/interfaces/netstat',
   settings: '/interfaces/settings',
