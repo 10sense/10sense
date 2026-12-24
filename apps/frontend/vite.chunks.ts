@@ -50,6 +50,15 @@ function entryModules({ getModuleIds, getModuleInfo }: ManualChunkMeta): Set<str
   return seen
 }
 
+/**
+ * Zod and its configuration share a chunk, although the entry imports them. Every chunk
+ * with a schema imports this one, so the configuration runs before any schema is created.
+ * In the entry chunk it would run after the chunks the entry imports, schemas included.
+ */
+function isZod(id: string): boolean {
+  return /\/node_modules\/zod\/|\/apps\/frontend\/src\/lib\/zodConfig\.ts$/.test(id)
+}
+
 // Rollup hands every call of one output the same `getModuleInfo`.
 const entryCache = new WeakMap<ManualChunkMeta['getModuleInfo'], Set<string>>()
 
@@ -59,5 +68,6 @@ export const manualChunks: Rollup.GetManualChunk = (id, meta) => {
     entry = entryModules(meta)
     entryCache.set(meta.getModuleInfo, entry)
   }
+  if (isZod(id)) return 'zod'
   return entry.has(id) ? undefined : chunkForPath(id)
 }

@@ -1,3 +1,5 @@
+// First: it must run before any module that creates a zod schema.
+import '@/lib/zodConfig'
 import 'vuetify/styles'
 import '@/css/main.css'
 
