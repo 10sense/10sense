@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import { vpnPaths } from '../../paths'
 import { useSpdStore } from '../stores/spd'
@@ -36,13 +36,19 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
         :label="$t('vpn.ipsec_databases.fields.source')"
         :empty="!policy.source"
       >
-        <CopyableLabel>{{ policy.source }}</CopyableLabel>
+        <IpAddressLabel
+          :address="policy.source"
+          context="vpn-peer"
+        />
       </FactItem>
       <FactItem
         :label="$t('vpn.ipsec_databases.fields.destination')"
         :empty="!policy.destination"
       >
-        <CopyableLabel>{{ policy.destination }}</CopyableLabel>
+        <IpAddressLabel
+          :address="policy.destination"
+          context="vpn-peer"
+        />
       </FactItem>
       <FactItem
         :label="$t('vpn.ipsec_databases.spd.fields.direction')"
@@ -79,8 +85,23 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
         :label="$t('vpn.ipsec_databases.spd.fields.endpoints')"
         wide
         :empty="policy.endpoints.length === 0"
-        >{{ policy.endpoints.join(' → ') }}</FactItem
       >
+        <template
+          v-for="(endpoint, i) in policy.endpoints"
+          :key="i"
+        >
+          <!-- The copy icon hangs after the address: room for it. -->
+          <span
+            v-if="i > 0"
+            class="mx-4"
+            >{{ '→' }}</span
+          >
+          <IpAddressLabel
+            :address="endpoint"
+            context="vpn-peer"
+          />
+        </template>
+      </FactItem>
     </template>
   </KernelEntryDrawer>
 </template>

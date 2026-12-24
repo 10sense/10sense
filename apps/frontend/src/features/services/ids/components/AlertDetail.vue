@@ -3,6 +3,7 @@ import { severityColor } from '@/features/app/components/table/status'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
@@ -139,14 +140,22 @@ useLoadFailure(
             alert.protocol || '–'
           }}</FactItem>
           <FactItem :label="$t('services.intrusion_detection.alerts.fields.src_ip')">
-            <CopyableLabel v-if="alert.source">{{ alert.source }}</CopyableLabel>
+            <IpAddressLabel
+              v-if="alert.source"
+              :address="alert.source"
+              context="ids-alert"
+            />
             <template v-else>–</template>
           </FactItem>
           <FactItem :label="$t('services.intrusion_detection.alerts.fields.src_port')">{{
             alert.sourcePort || '–'
           }}</FactItem>
           <FactItem :label="$t('services.intrusion_detection.alerts.fields.dest_ip')">
-            <CopyableLabel v-if="alert.destination">{{ alert.destination }}</CopyableLabel>
+            <IpAddressLabel
+              v-if="alert.destination"
+              :address="alert.destination"
+              context="ids-alert"
+            />
             <template v-else>–</template>
           </FactItem>
           <FactItem :label="$t('services.intrusion_detection.alerts.fields.dest_port')">{{

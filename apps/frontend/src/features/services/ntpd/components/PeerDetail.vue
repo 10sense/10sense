@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { severityColor } from '@/features/app/components/table/status'
-import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
+import { isIp } from '@/features/app/validation/net'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { servicesPaths } from '../../paths'
 import { peerStatus } from '../statusDot'
@@ -60,7 +61,10 @@ const facts = computed<[string, string][]>(() => {
             tag="h2"
             class="text-title-large text-break"
           >
-            <CopyableLabel>{{ peer.server }}</CopyableLabel>
+            <IpAddressLabel
+              :address="peer.server"
+              context="address"
+            />
             <v-status-chip
               :color="severityColor(status.severity)"
               class="ml-2"
@@ -87,7 +91,15 @@ const facts = computed<[string, string][]>(() => {
             <v-list-subheader class="text-medium-emphasis text-label-medium">
               {{ label }}
             </v-list-subheader>
-            <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
+            <v-list-item class="text-high-emphasis">
+              <!-- The reference id: an address, or a code such as `.GPS.`. -->
+              <IpAddressLabel
+                v-if="isIp(value)"
+                :address="value"
+                context="address"
+              />
+              <template v-else>{{ value }}</template>
+            </v-list-item>
           </template>
         </v-list>
       </v-card>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
@@ -8,6 +9,7 @@ import { isEmptySource } from '@/features/app/components/charts/timeSource'
 import { insightTotalsSource } from '../adapters/insightTotals'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import InterfaceSelect from '../components/InterfaceSelect.vue'
+import { isIp } from '@/features/app/validation/net'
 import { formatBitrate, formatBytes, formatMeasure } from '@/lib/format'
 import BarChart, { type Bar } from '../components/BarChart.vue'
 import ChartGrid from '../components/ChartGrid.vue'
@@ -211,7 +213,17 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.sources)"
             :format="formatBytes"
             :loading="store.top.loading"
-          />
+          >
+            <template #label="{ label }">
+              <!-- Not a name looked up, nor "Other". -->
+              <IpAddressLabel
+                v-if="isIp(label)"
+                :address="label"
+                context="address"
+              />
+              <template v-else>{{ label }}</template>
+            </template>
+          </BarChart>
         </v-col>
       </ChartGrid>
     </InsightGate>

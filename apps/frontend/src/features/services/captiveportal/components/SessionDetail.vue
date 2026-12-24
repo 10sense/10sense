@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -67,7 +68,10 @@ function disconnect(session: Session) {
               v-for="address in addresses"
               :key="address"
             >
-              <CopyableLabel>{{ address }}</CopyableLabel>
+              <IpAddressLabel
+                :address="address"
+                context="address"
+              />
             </div>
           </FactItem>
           <FactItem

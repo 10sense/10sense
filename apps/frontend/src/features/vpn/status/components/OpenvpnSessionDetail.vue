@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -80,19 +81,28 @@ async function run(session: OpenvpnSession, action: SessionAction) {
             wide
             :empty="!session.realAddress"
           >
-            <CopyableLabel>{{ session.realAddress }}</CopyableLabel>
+            <IpAddressLabel
+              :address="session.realAddress"
+              context="vpn-peer"
+            />
           </FactItem>
           <FactItem
             :label="$t('vpn.status.openvpn.fields.virtual_address')"
             :empty="!session.virtualAddress"
           >
-            <CopyableLabel>{{ session.virtualAddress }}</CopyableLabel>
+            <IpAddressLabel
+              :address="session.virtualAddress"
+              context="vpn-peer"
+            />
           </FactItem>
           <FactItem
             :label="$t('vpn.status.openvpn.fields.virtual_ipv6')"
             :empty="!session.virtualIpv6"
           >
-            <CopyableLabel>{{ session.virtualIpv6 }}</CopyableLabel>
+            <IpAddressLabel
+              :address="session.virtualIpv6"
+              context="vpn-peer"
+            />
           </FactItem>
           <FactItem
             :label="$t('vpn.status.openvpn.fields.connected_since')"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
@@ -31,7 +32,10 @@ const sourceOut = computed(() => talkerSource(props.samples, 'out', line.value))
 <template>
   <section class="border rounded pa-4 mb-3">
     <h2 class="text-title-large font-weight-semibold text-break mb-1">
-      <CopyableLabel>{{ host.address }}</CopyableLabel>
+      <IpAddressLabel
+        :address="host.address"
+        context="address"
+      />
     </h2>
     <p
       v-if="host.hostname"

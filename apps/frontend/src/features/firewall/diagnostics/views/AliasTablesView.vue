@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import { mdiPlus } from '@mdi/js'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
@@ -91,7 +92,7 @@ const columns = computed((): DataColumn<TableEntry>[] => [
     title: t('firewall.diagnostics.aliases.columns.address'),
     value: (row) => row.address,
     rowHeader: true,
-    cellProps: { class: 'font-weight-regular text-mono text-break' },
+    cellProps: { class: 'font-weight-regular text-break' },
   },
   ...entryCounters.map(
     ({ key, shown }): DataColumn<TableEntry> => ({
@@ -215,6 +216,12 @@ const table = useColumns(columns)
         :loading="store.entries.loading"
         @update:options="store.entries.load"
       >
+        <template #item.ip="{ item }">
+          <IpAddressLabel
+            :address="item.address"
+            context="address"
+          />
+        </template>
         <template
           v-for="{ key } in entryCounters"
           :key="key"

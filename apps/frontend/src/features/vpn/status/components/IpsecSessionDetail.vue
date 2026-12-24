@@ -3,6 +3,7 @@ import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -80,13 +81,19 @@ useLoadFailure(
             :label="$t('vpn.status.ipsec.fields.local_address')"
             :empty="!session.localAddress"
           >
-            <CopyableLabel>{{ session.localAddress }}</CopyableLabel>
+            <IpAddressLabel
+              :address="session.localAddress"
+              context="vpn-peer"
+            />
           </FactItem>
           <FactItem
             :label="$t('vpn.status.ipsec.fields.remote_address')"
             :empty="!session.remoteAddress"
           >
-            <CopyableLabel>{{ session.remoteAddress }}</CopyableLabel>
+            <IpAddressLabel
+              :address="session.remoteAddress"
+              context="vpn-peer"
+            />
           </FactItem>
           <FactItem
             :label="$t('vpn.status.ipsec.fields.local_id')"
@@ -170,7 +177,10 @@ useLoadFailure(
                   v-for="subnet in child.localSubnets"
                   :key="subnet"
                 >
-                  <CopyableLabel>{{ subnet }}</CopyableLabel>
+                  <IpAddressLabel
+                    :address="subnet"
+                    context="vpn-peer"
+                  />
                 </div>
               </FactItem>
               <FactItem
@@ -181,7 +191,10 @@ useLoadFailure(
                   v-for="subnet in child.remoteSubnets"
                   :key="subnet"
                 >
-                  <CopyableLabel>{{ subnet }}</CopyableLabel>
+                  <IpAddressLabel
+                    :address="subnet"
+                    context="vpn-peer"
+                  />
                 </div>
               </FactItem>
               <FactItem

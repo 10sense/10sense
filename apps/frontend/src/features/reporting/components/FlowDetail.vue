@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { formatBytes } from '@/lib/format'
@@ -51,7 +52,10 @@ function lookUp(flow: Flow) {
             :label="$t('reporting.insight.details.columns.source')"
             wide
           >
-            <CopyableLabel>{{ flow.source }}</CopyableLabel>
+            <IpAddressLabel
+              :address="flow.source"
+              context="address"
+            />
             <div v-if="names">
               <CopyableLabel v-if="names.get(flow.source)"
                 ><v-status-chip color="success">{{
@@ -69,7 +73,10 @@ function lookUp(flow: Flow) {
             :label="$t('reporting.insight.details.columns.destination')"
             wide
           >
-            <CopyableLabel>{{ flow.destination }}</CopyableLabel>
+            <IpAddressLabel
+              :address="flow.destination"
+              context="address"
+            />
             <div v-if="names">
               <CopyableLabel v-if="names.get(flow.destination)"
                 ><v-status-chip color="success">{{

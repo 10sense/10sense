@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { policyAction, useUnboundQueriesStore, type DnsQuery } from '../stores/unboundQueries'
 
@@ -93,7 +93,18 @@ onMounted(() => void store.policies.load())
                   : policy.name
               }}
             </th>
-            <td>{{ policy.sourceNets.length ? formatList(policy.sourceNets) : '–' }}</td>
+            <td class="text-break">
+              <div
+                v-for="net in policy.sourceNets"
+                :key="net"
+              >
+                <IpAddressLabel
+                  :address="net"
+                  context="where-used"
+                />
+              </div>
+              <template v-if="policy.sourceNets.length === 0">–</template>
+            </td>
           </tr>
         </tbody>
       </v-table>

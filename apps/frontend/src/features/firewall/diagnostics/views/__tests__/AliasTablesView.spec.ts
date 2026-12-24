@@ -64,7 +64,13 @@ describe('AliasTablesView', () => {
       'Actions',
     ])
     const cells = wrapper.findAll('tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
-    expect(cells[0]?.slice(0, 5)).toEqual(['10.0.0.0/8', '3', '2 KiB', '–', '–'])
+    expect(cells[0]?.slice(0, 5)).toEqual([
+      expect.stringContaining('10.0.0.0/8'),
+      '3',
+      '2 KiB',
+      '–',
+      '–',
+    ])
   })
 
   it('shows the table of the URL; an empty one keeps its controls', async () => {

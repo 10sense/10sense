@@ -3,6 +3,7 @@ import { mdiCheckCircle } from '@mdi/js'
 import { computed, ref } from 'vue'
 import type { AuthTesterResult } from '@shared/zod/settings/authentication/servers.dto'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 
 /**
  * Card list of a successful authentication test: the outcome in the header, then one open
@@ -81,7 +82,16 @@ const opened = ref(['groups', 'locations', 'attributes'])
           }}</v-list-item-title>
           <v-list-item-subtitle class="text-break text-disabled opacity-100">
             {{ $t('settings.authentication.tester.result.networks') }}:
-            {{ location.networks.join(', ') || '–' }}
+            <template v-if="location.networks.length === 0">–</template>
+            <div
+              v-for="network in location.networks"
+              :key="network"
+            >
+              <IpAddressLabel
+                :address="network"
+                context="where-used"
+              />
+            </div>
           </v-list-item-subtitle>
         </v-list-item>
       </v-list-group>

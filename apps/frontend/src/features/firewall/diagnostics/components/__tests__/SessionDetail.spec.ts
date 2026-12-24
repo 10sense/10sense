@@ -77,7 +77,7 @@ describe('SessionDetail', () => {
     expect(facts()).toEqual([
       ['Source', expect.stringContaining('10.11.70.103:30558')],
       ['Destination', expect.stringContaining('10.99.99.99:514')],
-      ['Gateway', '10.11.70.1:514'],
+      ['Gateway', expect.stringContaining('10.11.70.1:514')],
       ['Direction', 'Out'],
       ['Protocol', 'udp'],
       ['State', 'SINGLE:NO_TRAFFIC'],
@@ -98,6 +98,7 @@ describe('SessionDetail', () => {
     expect(labels).toEqual([
       expect.stringContaining('10.11.70.103:30558'),
       expect.stringContaining('10.99.99.99:514'),
+      expect.stringContaining('10.11.70.1:514'),
       'Edit rule',
     ])
     // The list's own load only: no lookup of the state.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -37,7 +38,7 @@ const columns = computed((): DataColumn<OpenvpnRoute>[] => [
     key: 'network',
     title: t('vpn.status.openvpn_routes.fields.network'),
     rowHeader: true,
-    cellProps: { class: 'text-mono font-weight-regular' },
+    cellProps: { class: 'font-weight-regular' },
   },
   {
     key: 'common_name',
@@ -53,7 +54,6 @@ const columns = computed((): DataColumn<OpenvpnRoute>[] => [
     key: 'real_address',
     title: t('vpn.status.openvpn_routes.fields.real_address'),
     value: (row) => row.realAddress,
-    cellProps: { class: 'text-mono' },
   },
   {
     key: 'last_referenced',
@@ -88,6 +88,19 @@ const table = useColumns(columns)
         :caption="$t('vpn.status.openvpn_routes.caption', { title: $t('vpn.status.title') })"
         :loading="list.loading"
       >
+        <template #item.network="{ item: row }">
+          <IpAddressLabel
+            :address="row.network"
+            context="vpn-peer"
+          />
+        </template>
+        <template #item.real_address="{ item: row }">
+          <IpAddressLabel
+            v-if="row.realAddress"
+            :address="row.realAddress"
+            context="vpn-peer"
+          />
+        </template>
         <template #item.type="{ item: row }">
           {{ typeOf(row) }}
         </template>

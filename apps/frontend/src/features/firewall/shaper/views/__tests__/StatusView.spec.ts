@@ -85,8 +85,8 @@ describe('StatusView', () => {
     expect(flows.find('caption').text()).toBe('Current activity of 10000.1')
     expect(flows.findAll('tbody td').map((td) => td.text())).toEqual([
       'udp',
-      '10.0.0.2/5060',
-      '192.0.2.4/5060',
+      expect.stringContaining('10.0.0.2/5060'),
+      expect.stringContaining('192.0.2.4/5060'),
       '3',
       '300 byte',
       '0',

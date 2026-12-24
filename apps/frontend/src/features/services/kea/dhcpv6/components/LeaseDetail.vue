@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -93,7 +94,10 @@ async function remove(lease: Lease6) {
             :label="$t('services.kea.dhcpv6.leases.columns.ip')"
             wide
           >
-            <CopyableLabel>{{ lease.ip }}</CopyableLabel>
+            <IpAddressLabel
+              :address="lease.ip"
+              context="address"
+            />
           </FactItem>
           <FactItem
             :label="$t('services.kea.dhcpv6.leases.columns.interface')"

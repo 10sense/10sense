@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
@@ -13,7 +14,6 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import { selectionSlice } from '@/store/slices'
 import DirectionIcon from '../../components/DirectionIcon.vue'
 import { ruleEditPath } from '../../paths'
-import EndpointText from '../components/EndpointText.vue'
 import RuleFilter from '../components/RuleFilter.vue'
 import { endpointText } from '../connection'
 import { usePagedFilters } from '../pagedFilters'
@@ -137,7 +137,18 @@ async function dropSelected() {
           :key="key"
           #[`item.${key}`]="{ item }"
         >
-          <EndpointText :endpoint="item[key]" />
+          <IpAddressLabel
+            v-if="item[key]"
+            v-bind="item[key]"
+            context="address"
+          />
+        </template>
+        <template #item.gateway="{ item }">
+          <IpAddressLabel
+            v-if="item.gateway"
+            :address="item.gateway"
+            context="gateway"
+          />
         </template>
         <template #item.descr="{ item }">
           <RouterLink

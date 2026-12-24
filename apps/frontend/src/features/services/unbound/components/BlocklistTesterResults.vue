@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { mdiCancel, mdiCheck, mdiHelp } from '@mdi/js'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import { severityColor } from '@/features/app/components/table/status'
-import { formatList } from '@/lib/format'
+import type { AddressContext } from '@/features/app/addressContext'
 import type { BlocklistTest } from '../stores/tester'
 
 /**
@@ -21,17 +22,32 @@ function actionVariant(row: BlocklistTest) {
   return row.action === 'Pass' ? 'success' : 'secondary'
 }
 
+/** A detail: text, or addresses. */
+interface Fact {
+  label: string
+  value?: string
+  addresses?: string[]
+  context?: AddressContext
+}
+
 /** The details that are there, labelled; a domain that passes has none. */
-function facts(row: BlocklistTest) {
+function facts(row: BlocklistTest): Fact[] {
   return [
     {
       label: t('services.unbound.tester.columns.status'),
       value: row.status === 'OK' ? '' : row.status,
     },
-    { label: t('services.unbound.tester.columns.source_nets'), value: formatList(row.sourceNets) },
-    { label: t('services.unbound.tester.columns.address'), value: row.address },
+    {
+      label: t('services.unbound.tester.columns.source_nets'),
+      addresses: row.sourceNets,
+      context: 'where-used' as const,
+    },
+    {
+      label: t('services.unbound.tester.columns.address'),
+      addresses: row.address ? [row.address] : [],
+    },
     { label: t('services.unbound.tester.columns.rcode'), value: row.rcode },
-  ].filter((fact) => fact.value)
+  ].filter((fact) => fact.value || fact.addresses?.length)
 }
 </script>
 
@@ -100,7 +116,15 @@ function facts(row: BlocklistTest) {
                 class="d-flex flex-wrap ga-1"
               >
                 <dt>{{ fact.label }}:</dt>
-                <dd class="mb-0">{{ fact.value }}</dd>
+                <dd class="mb-0 d-flex flex-wrap gc-4">
+                  <IpAddressLabel
+                    v-for="address in fact.addresses"
+                    :key="address"
+                    :address="address"
+                    :context="fact.context ?? 'address'"
+                  />
+                  <template v-if="fact.value">{{ fact.value }}</template>
+                </dd>
               </div>
             </dl>
           </v-col>

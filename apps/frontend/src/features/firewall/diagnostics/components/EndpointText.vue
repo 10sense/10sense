@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { portText, type Endpoint } from '../connection'
+import { portText, type Endpoint } from '@/features/app/endpoint'
 
 /**
  * One end of a connection, `addr:port`: a line may break before the port, not

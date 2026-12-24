@@ -8,6 +8,7 @@ import {
   mdiSquareOutline,
   mdiSwapHorizontal,
 } from '@mdi/js'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
@@ -220,8 +221,20 @@ const hint = (node: ActivityNode) =>
                         :key="at"
                       >
                         <td>{{ flow.Prot }}</td>
-                        <td class="text-mono">{{ flow.Source }}</td>
-                        <td class="text-mono">{{ flow.Destination }}</td>
+                        <td>
+                          <IpAddressLabel
+                            v-if="flow.Source"
+                            :address="flow.Source"
+                            context="address"
+                          />
+                        </td>
+                        <td>
+                          <IpAddressLabel
+                            v-if="flow.Destination"
+                            :address="flow.Destination"
+                            context="address"
+                          />
+                        </td>
                         <td class="text-end">{{ formatNumber(flow.pkt) }}</td>
                         <td class="text-end">{{ formatBytes(flow.bytes) }}</td>
                         <td class="text-end">{{ formatNumber(flow.drop_pkt) }}</td>
