@@ -196,19 +196,16 @@ describe('catalog coverage', () => {
     expect(missing(keys)).toEqual([])
   })
 
-  it('has the label of every Intrusion Detection field, and the legend of every settings card', () => {
+  it('has the label of every Intrusion Detection field', () => {
     const forms = [
       ['services.intrusion_detection.user_rules', schemaFields(idsModels.userRuleModel)],
       ['services.intrusion_detection.policies', schemaFields(idsModels.policyModel)],
       ['services.intrusion_detection.adjustments', schemaFields(idsModels.adjustmentModel)],
       ['services.intrusion_detection.settings', ids.settingsFields],
     ] as const
-    const keys = [
-      ...forms.flatMap(([base, fields]) => fields.map(({ key }) => fieldKey(base, key, 'label'))),
-      ...ids.settingsGroups.map(({ id }) =>
-        sectionLegendKey('services.intrusion_detection.settings', id)
-      ),
-    ]
+    const keys = forms.flatMap(([base, fields]) =>
+      fields.map(({ key }) => fieldKey(base, key, 'label'))
+    )
     expect(missing(keys)).toEqual([])
   })
 

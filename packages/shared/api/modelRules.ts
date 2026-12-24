@@ -34,3 +34,10 @@ export interface FieldRule {
 
 /** By field key: a record's own (`hostname`), or a dotted path in settings (`general.port`). */
 export type ModelRules = Readonly<Record<string, FieldRule>>
+
+/**
+ * The model's defaults by field key, as the firewall sends them (`1`, lists
+ * joined by commas); a field without one starts empty. They are those of the
+ * spec's release and only for telling what was customized.
+ */
+export type ModelDefaults = Readonly<Record<string, string>>

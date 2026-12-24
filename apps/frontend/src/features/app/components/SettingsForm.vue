@@ -2,12 +2,14 @@
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
-import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { computed, inject, provide, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import SaveButton from './SaveButton.vue'
+import { settingsLayoutKey, type SettingsModel } from './form/settingsLayout'
+import type { ModelOptions, ModelValues } from '@/lib/modelForm'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
 
@@ -24,6 +26,8 @@ const props = defineProps<{
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
   fieldLabel: (field: string) => string
+  /** For a form of model fields: the slot places them with `SettingsFields` and `SettingsPanel`. */
+  model?: SettingsModel
   /** Until the values first arrive: a placeholder card instead of a spinner. */
   skeleton?: boolean
   /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
@@ -63,12 +67,44 @@ const checks = useFormChecks({
   validations,
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
-/** In the order of the form's fields; those a save got back, not those as the user types. */
+// Only read by what the slot draws, so once there are values.
+provide(settingsLayoutKey, {
+  get model() {
+    return props.model
+  },
+  get idPrefix() {
+    return props.idPrefix
+  },
+  get values() {
+    return values.value as ModelValues
+  },
+  get options() {
+    return props.form.options as ModelOptions
+  },
+  get errors() {
+    return errors.value
+  },
+  get required() {
+    return required.value
+  },
+  get valid() {
+    return valid.value
+  },
+})
+/** The order on the page, which the template sets; a field not drawn yet comes last. */
+function byPosition(a: { id: string }, b: { id: string }) {
+  const [first, second] = [document.getElementById(a.id), document.getElementById(b.id)]
+  if (!first || !second) return Number(!first) - Number(!second)
+  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+}
+/** Those a save got back, not those as the user types. */
 const fieldErrors = computed(() =>
-  Object.keys(values.value ?? {}).flatMap((field) => {
-    const message = checks.submitErrors.value[field]
-    return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
-  })
+  Object.keys(values.value ?? {})
+    .flatMap((field) => {
+      const message = checks.submitErrors.value[field]
+      return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
+    })
+    .sort(byPosition)
 )
 
 const hasErrors = computed(() => saveError.value !== null || fieldErrors.value.length > 0)
