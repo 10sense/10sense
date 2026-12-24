@@ -317,6 +317,7 @@ function remove(id: string) {
             />
             <TextField
               v-bind="form.text('txpower')"
+              :suffix="t('interfaces.wireless.devices.fields.txpower.suffix')"
               inputmode="numeric"
             />
             <SelectField v-bind="form.select('protmode')" />

@@ -112,13 +112,17 @@ describe('WirelessDetail', () => {
 
   it("shows the fields of the device's mode", async () => {
     await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
-    expect(shown()).toEqual(expect.arrayContaining(['Passphrase', 'WPA mode', 'Authentication']))
+    expect(shown()).toEqual(
+      expect.arrayContaining(['Passphrase', 'WPA mode', '802.11 authentication'])
+    )
     expect(shown()).not.toContain('EAP method')
     expect(shown()).not.toContain('Hide SSID')
     expect(shown()).not.toContain('Enable WEP')
 
     await click(input('advanced'))
-    expect(shown()).toEqual(expect.arrayContaining(['Hide SSID', 'Key rotation', 'Enable WEP']))
+    expect(shown()).toEqual(
+      expect.arrayContaining(['Hide SSID', 'Group key renewal', 'Enable WEP'])
+    )
 
     await click(input('wpa\\.ieee8021x'))
     expect(shown()).toEqual(expect.arrayContaining(['Server address', 'Shared secret']))
@@ -138,7 +142,7 @@ describe('WirelessDetail', () => {
 
   it('shows the common settings of the device that holds them', async () => {
     await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
-    expect(panel('common')!.textContent).toContain('This device holds them.')
+    expect(panel('common')!.textContent).toContain('These settings apply to every device on ath0.')
     expect(input('channel')!.value).toBe('6')
     expect(input('use_common')).toBeNull()
   })
@@ -146,7 +150,9 @@ describe('WirelessDetail', () => {
   it('names the device that holds them instead, with a link', async () => {
     const other = device({ use_common: '0', cloneif: 'ath0_wlan2' })
     await open(other, [row('a', 'ath0_wlan1', true), row('b', 'ath0_wlan2', false)], 'b')
-    expect(panel('common')!.textContent).toContain('ath0_wlan1 holds the common settings of ath0.')
+    expect(panel('common')!.textContent).toContain(
+      'ath0_wlan1 sets the radio for every device on ath0'
+    )
     expect(panel('common')!.querySelector('a')!.getAttribute('href')).toBe(`${list}/edit/a`)
     expect(input('channel')).toBeNull()
     expect(input('use_common')).toBeNull()
@@ -178,12 +184,12 @@ describe('WirelessDetail', () => {
       use_common: '0',
     })
     await open(blank, [row('a', 'ath0_wlan1', true)])
-    expect(panel('common')!.textContent).toContain('Choose a parent first.')
+    expect(panel('common')!.textContent).toContain('Choose an adapter first.')
     await pick('if', 'ath1')
     expect(input('use_common')!.checked).toBe(true)
     expect(input('channel')).not.toBeNull()
     await pick('if', 'ath0')
-    expect(panel('common')!.textContent).toContain('ath0_wlan1 holds')
+    expect(panel('common')!.textContent).toContain('ath0_wlan1 sets the radio')
     await save()
     expect(postJson).toHaveBeenCalledWith('/interfaces/wireless_settings/add_item', {
       wireless: expect.objectContaining({ if: 'ath0', use_common: '0' }),
@@ -244,7 +250,7 @@ describe('WirelessDetail', () => {
   })
 
   it('warns before the device its siblings take the common settings from is removed', async () => {
-    const warning = 'Clone it and move them before you remove it.'
+    const warning = 'let the clone set the radio before you remove it.'
     const { wrapper } = await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
     expect($('.danger-zone')!.textContent).not.toContain(warning)
     wrapper.unmount()
@@ -260,7 +266,9 @@ describe('WirelessDetail', () => {
       await open(lost(), rows, 'a')
       expect(input('if')!.value).toBe('ath0')
       expect($('.detail-drawer')!.textContent).toContain("did not find this device's adapter")
-      expect(panel('common')!.textContent).toContain('This device holds them.')
+      expect(panel('common')!.textContent).toContain(
+        'These settings apply to every device on ath0.'
+      )
       expect(input('channel')!.value).toBe('6')
       expect(button('Clone device')!.disabled).toBe(true)
     })

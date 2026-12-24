@@ -113,7 +113,7 @@ describe('Wireless store', () => {
     expect(store.cloned).toBe('b')
     expect(store.apply.pending).toBe(true)
     const warning = notified.find(({ severity }) => severity === 'warning')
-    expect(rendered(warning?.message)).toContain('The common settings were not moved to the clone.')
+    expect(rendered(warning?.message)).toContain('The clone was added, but does not set the radio.')
   })
 
   it('says why the firewall refused the clone, and moves nothing', async () => {

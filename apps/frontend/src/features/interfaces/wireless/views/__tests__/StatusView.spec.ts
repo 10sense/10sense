@@ -95,6 +95,18 @@ describe('wireless StatusView', () => {
     expect(tooltip!.props('text')).toBe('E: infrastructure mode\ns: short slot time')
   })
 
+  it("explains a station's flags, and names a client's access point without a count", async () => {
+    const { wrapper } = await open('/status?device=ath0_wlan1', [{ ...devices[0], mode: 'bss' }])
+    expect(wrapper.text()).toContain('Connected access point')
+    expect(wrapper.text()).not.toContain('Connected access point (')
+    const chip = wrapper
+      .findAllComponents({ name: 'CodeChip' })
+      .find((each) => each.props('codes') === 'AQEH')!
+    expect(chip.getComponent({ name: 'VTooltip' }).props('text')).toBe(
+      'A: authorized\nQ: QoS\nE: extended rate (802.11g)\nH: 802.11n'
+    )
+  })
+
   it('shows the device in the URL, and puts the choice there', async () => {
     const { wrapper, router } = await open('/status?device=ath0_wlan2')
     expect(wrapper.text()).toContain('ath0_wlan2 does not exist on the firewall yet.')

@@ -4011,25 +4011,25 @@
           "effect": "Adds a device on {parent} with the same settings, passwords included. The firewall names it.",
           "label": "Clone device",
           "lost_adapter_hint": "The device cannot be cloned while its adapter is missing.",
-          "move": "Move the common settings to the clone",
-          "move_effect": "{name} then uses them from the clone, and can be removed. The radio settings stay the same.",
+          "move": "Let the clone set the radio",
+          "move_effect": "The radio keeps its settings, and you can then remove {name}.",
           "title": "Clone {name}",
           "unsaved_hint": "Save or discard your changes to clone the device."
         },
         "columns": {
-          "common": "Common settings",
+          "common": "Sets radio",
           "description": "Description",
           "device": "Device",
           "mode": "Mode",
-          "parent": "Parent",
+          "parent": "Adapter",
           "ssid": "SSID"
         },
         "common": {
-          "choose_parent": "Choose a parent first.",
-          "held": "Shared by every device on {parent}. This device holds them.",
+          "choose_parent": "Choose an adapter first.",
+          "held": "These settings apply to every device on {parent}.",
           "open": "Open {name}",
-          "other": "{name} holds the common settings of {parent}. Channel, power, standard and region are set there.",
-          "unheld": "Exactly one device on {parent} has to hold the common settings; the others use them too."
+          "other": "{name} sets the radio for every device on {parent}: channel, power, standard, region and antennas.",
+          "unheld": "One device sets the radio for all devices on {parent}."
         },
         "document_title": "Wireless devices",
         "eap_password": "Password",
@@ -4038,7 +4038,7 @@
           "clone": "Could not clone {name}.",
           "load": "Could not load the wireless devices.",
           "load_one": "Could not load the wireless device.",
-          "move_common": "The common settings were not moved to the clone.",
+          "move_common": "The clone was added, but does not set the radio.",
           "passphrase_length": "Enter 8 to 63 characters.",
           "rejected": "The firewall did not save the wireless device.",
           "remove": "Could not remove {name}.",
@@ -4046,7 +4046,7 @@
         },
         "fields": {
           "apbridge": {
-            "help": "Passes packets between wireless clients directly.",
+            "help": "Clients reach each other directly, so firewall rules do not apply between them.",
             "label": "Allow traffic between clients"
           },
           "auth_server_addr": {
@@ -4061,7 +4061,7 @@
             "label": "Shared secret"
           },
           "channel": {
-            "help": "Your card may not support every channel.",
+            "help": "Your adapter may not support every channel.",
             "label": "Channel",
             "placeholder": "Default"
           },
@@ -4079,7 +4079,7 @@
             "label": "Hide SSID"
           },
           "if": {
-            "label": "Parent"
+            "label": "Adapter"
           },
           "mode": {
             "label": "Mode"
@@ -4089,11 +4089,11 @@
             "label": "802.11g protection"
           },
           "pureg": {
-            "help": "In access point mode only stations that support this standard can connect.",
+            "help": "Only 802.11g clients can connect, not 802.11b. Switches to 802.11g, whatever the standard in the radio settings.",
             "label": "Pure 802.11g"
           },
           "puren": {
-            "help": "In access point mode only stations that support this standard can connect.",
+            "help": "Only clients with 802.11n can connect.",
             "label": "Pure 802.11n"
           },
           "regcountry": {
@@ -4101,15 +4101,15 @@
             "label": "Country"
           },
           "regdomain": {
-            "help": "Some cards need a domain from this list before other regulatory settings work. Changing regulatory settings interrupts every network on this adapter.",
+            "help": "Some adapters need a domain from this list before other regulatory settings work. Changing regulatory settings interrupts every network on this adapter.",
             "label": "Regulatory domain"
           },
           "reglocation": {
-            "help": "These settings affect which channels are available and the maximum transmit power. Choose those that match your local regulations.",
+            "help": "With the domain and country, sets the allowed channels and maximum power.",
             "label": "Location"
           },
           "rxantenna": {
-            "help": "The antenna numbers do not always match the labels on the card.",
+            "help": "The antenna numbers do not always match the labels on the adapter.",
             "label": "Receive antenna"
           },
           "ssid": {
@@ -4117,35 +4117,36 @@
             "label": "SSID"
           },
           "standard": {
-            "help": "In access point mode only stations that support the chosen standard can connect.",
-            "label": "Minimum standard"
+            "help": "The 802.11 mode the radio uses. To refuse older clients, use Pure 802.11g or 802.11n.",
+            "label": "Standard"
           },
           "txantenna": {
-            "help": "The antenna numbers do not always match the labels on the card.",
+            "help": "The antenna numbers do not always match the labels on the adapter.",
             "label": "Transmit antenna"
           },
           "txpower": {
             "help": "Most adapters have only a few power settings: the driver uses the closest one. Not all adapters support changing it.",
             "label": "Transmit power",
-            "placeholder": "Default"
+            "placeholder": "Default",
+            "suffix": "dBm"
           },
           "use_common": {
-            "label": "Use these common settings"
+            "label": "Use this device's radio settings"
           },
           "wep_enable": {
             "label": "Enable WEP"
           },
           "wep_keys": {
-            "help": "One key per line; the first is used to send. A 40 (64) bit key is 5 characters, or 10 hex digits after 0x.",
+            "help": "Up to 4 keys, one per line; the first is used to send. 5 or 13 characters, or 0x and 10 or 26 hex digits.",
             "label": "WEP keys"
           },
           "wme": {
-            "help": "Makes the card use WME (wireless QoS).",
-            "label": "WME"
+            "help": "Gives voice and video priority over other traffic.",
+            "label": "WMM (QoS)"
           },
           "wpa_auth_algs": {
-            "help": "Shared key authentication needs WEP.",
-            "label": "Authentication"
+            "help": "Use Open System with WPA. Shared Key is for WEP and is not the WPA passphrase.",
+            "label": "802.11 authentication"
           },
           "wpa_enable": {
             "label": "Enable WPA"
@@ -4161,26 +4162,26 @@
             "label": "Passphrase"
           },
           "wpa_wpa_eap_cacertref": {
-            "help": "Verifies the access point's certificate.",
+            "help": "Verifies the authentication server. Without one, the server is not checked, which is insecure.",
             "label": "CA certificate"
           },
           "wpa_wpa_eap_cltcertref": {
-            "help": "Identifies this device to the access point, for EAP with TLS.",
+            "help": "Identifies this device to the authentication server, for EAP with TLS.",
             "label": "Client certificate"
           },
           "wpa_wpa_eap_method": {
             "label": "EAP method"
           },
           "wpa_wpa_eap_p2_auth": {
-            "label": "Phase 2"
+            "label": "Phase 2 authentication"
           },
           "wpa_wpa_gmk_rekey": {
-            "help": "1 to 9999 seconds, no shorter than the key rotation.",
-            "label": "Master key regeneration"
+            "help": "1 to 9999 seconds, no shorter than the group key renewal.",
+            "label": "Group master key renewal"
           },
           "wpa_wpa_group_rekey": {
-            "help": "1 to 9999 seconds, no longer than the master key regeneration.",
-            "label": "Key rotation"
+            "help": "1 to 9999 seconds, no longer than the group master key renewal.",
+            "label": "Group key renewal"
           },
           "wpa_wpa_key_mgmt": {
             "label": "Key management"
@@ -4189,11 +4190,10 @@
             "label": "WPA mode"
           },
           "wpa_wpa_pairwise": {
-            "label": "Pairwise"
+            "label": "Encryption"
           },
           "wpa_wpa_strict_rekey": {
-            "help": "Renews the key whenever a client leaves.",
-            "label": "Strict key regeneration"
+            "label": "Renew group key when a client leaves"
           }
         },
         "lost_adapter": "The firewall did not find this device's adapter. You can still change the device or remove it.",
@@ -4204,16 +4204,16 @@
           "removed": "Removed {name}.",
           "saved": "Saved {name}."
         },
-        "parent_fixed": "The parent cannot be changed after the device is created.",
+        "parent_fixed": "The adapter cannot be changed after the device is created.",
         "remove": {
-          "holder": "This device holds the common settings of {parent}. Clone it and move them before you remove it.",
+          "holder": "This device sets the radio for every device on {parent}. Clone it and let the clone set the radio before you remove it.",
           "label": "Remove device",
           "message": "The change takes effect once you apply it.",
           "title": "Remove this wireless device?"
         },
         "sections": {
           "antennas": "Antennas",
-          "common": "Common settings",
+          "common": "Radio settings",
           "network": "Network",
           "regulatory": "Regulatory",
           "wep": "WEP",
@@ -4258,7 +4258,7 @@
         "rescan": "Rescan",
         "scanning": "Scanning…",
         "stations": {
-          "caption": "Connected devices",
+          "caption": "Connected stations",
           "columns": {
             "address": "Address",
             "aid": "Association ID",
@@ -4274,11 +4274,11 @@
             "bss": "Not connected to an access point.",
             "hostap": "No station is connected."
           },
-          "flags_help": "The signal is in dB above the noise.\nA: authorized\nQ: QoS\nE: extended rate (802.11g)\nP: power save\nH: 802.11n\nV: 802.11ac",
-          "flags_label": "Signal and flags",
+          "flags_help": "A: authorized\nQ: QoS\nE: extended rate (802.11g)\nP: power save\nH: 802.11n\nV: 802.11ac\nW: Wi-Fi Protected Setup (WPS)\nN: transitional security (TSN)\nT: frame aggregation, sending (A-MPDU)\nR: frame aggregation, receiving (A-MPDU)\nM: MIMO power save\nI: reduced interframe space (RIFS)\nS: short guard interval at 40 MHz\ns: short guard interval at 20 MHz\nt: frame aggregation, sending (A-MSDU)\nr: frame aggregation, receiving (A-MSDU)\nU: automatic power save delivery (U-APSD)\nL: error correction with LDPC",
+          "signal_help": "In dB above the noise.",
           "title": {
             "adhoc": "Peers ({total})",
-            "bss": "Access point ({total})",
+            "bss": "Connected access point",
             "hostap": "Connected stations ({total})"
           }
         },

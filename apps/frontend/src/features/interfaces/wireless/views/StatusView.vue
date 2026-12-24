@@ -15,6 +15,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { interfacesPaths } from '../../paths'
 import { useWirelessStore } from '../../devices/stores/wireless'
+import CodeChip from '../components/CodeChip.vue'
 import { useWirelessStatusStore } from '../stores/wirelessStatus'
 
 /**
@@ -92,13 +93,6 @@ const networkColumns = computed((): DataColumn<WirelessNetwork>[] => [
   { key: 'caps', title: t('interfaces.wireless.status.networks.columns.caps'), hidden: true },
 ])
 const networks = useColumns(networkColumns)
-
-/** The lines of the capabilities' help (`E: …`) for the letters a network has. */
-const capsHelp = (caps: string) =>
-  t('interfaces.wireless.status.networks.caps_help')
-    .split('\n')
-    .filter((line) => caps.includes(line.charAt(0)))
-    .join('\n')
 
 const stationColumns = computed((): DataColumn<WirelessStation>[] => [
   {
@@ -214,23 +208,12 @@ const stations = useColumns(stationColumns)
               <template v-else>
                 <CopyableLabel>{{ item.ssid }}</CopyableLabel>
               </template>
-              <v-tooltip
-                v-if="item.caps !== ''"
-                :text="capsHelp(item.caps)"
-                :disabled="capsHelp(item.caps) === ''"
-                location="top"
-                content-class="text-pre-line"
-              >
-                <template #activator="{ props: activator }">
-                  <v-chip
-                    v-bind="activator"
-                    class="px-4 ml-2 text-body-small"
-                    color="info"
-                    tabindex="0"
-                    >{{ item.caps }}</v-chip
-                  >
-                </template>
-              </v-tooltip>
+              <!-- Clear of the copy icon, which hangs after the SSID. -->
+              <CodeChip
+                class="ml-6"
+                :codes="item.caps"
+                :help="$t('interfaces.wireless.status.networks.caps_help')"
+              />
             </template>
             <template #item.bssid="{ item }">
               <CopyableLabel>{{ item.bssid }}</CopyableLabel>
@@ -257,9 +240,9 @@ const stations = useColumns(stationColumns)
             })
           }}
           <HelpTip
-            id="wireless-status-flags"
-            :label="$t('interfaces.wireless.status.stations.flags_label')"
-            :text="$t('interfaces.wireless.status.stations.flags_help')"
+            id="wireless-status-signal"
+            :label="$t('interfaces.wireless.status.stations.columns.signal')"
+            :text="$t('interfaces.wireless.status.stations.signal_help')"
           />
         </h2>
         <TableContainer :empty="status ? status.stations.length === 0 : null">
@@ -282,6 +265,12 @@ const stations = useColumns(stationColumns)
             <template #item.signal="{ item }">{{
               $t('interfaces.wireless.status.units.snr', { value: item.signal })
             }}</template>
+            <template #item.flags="{ item }">
+              <CodeChip
+                :codes="item.flags"
+                :help="$t('interfaces.wireless.status.stations.flags_help')"
+              />
+            </template>
             <template #item.idle="{ item }">{{
               $t('interfaces.wireless.status.units.seconds', { value: item.idle })
             }}</template>
