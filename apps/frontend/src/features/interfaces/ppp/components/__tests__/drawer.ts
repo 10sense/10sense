@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import type { Pinia } from 'pinia'
 import type { Component } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -12,19 +12,19 @@ export async function openDrawer(
   pinia: Pinia,
   path: string,
   id?: string
-): Promise<{ path: () => string }> {
+): Promise<{ path: () => string; wrapper: VueWrapper }> {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
   })
   await router.push(id ? `${path}/edit/${id}` : `${path}/create`)
-  mount(drawer, {
+  const wrapper = mount(drawer, {
     props: { id },
     attachTo: document.body,
     global: { plugins: [pinia, router] },
   })
   await flushPromises()
-  return { path: () => router.currentRoute.value.path }
+  return { path: () => router.currentRoute.value.path, wrapper }
 }
 
 export const $ = <E extends Element = HTMLElement>(selector: string) =>

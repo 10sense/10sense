@@ -11,6 +11,7 @@ import {
   dataSlice,
   modelCheck,
   recordSlices,
+  type ModelEditorOptions,
 } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
@@ -154,6 +155,8 @@ export interface RuleListOptions {
   exportName: string
   /** What the search asks for besides (filter rules: `interface`, `show_all`), read at each load. */
   query?: () => SearchParams & Record<string, unknown>
+  /** The values of a new rule (see `ModelEditorOptions.initial`). */
+  initial?: ModelEditorOptions['initial']
 }
 
 /**
@@ -230,6 +233,7 @@ export function ruleListSlices(options: RuleListOptions) {
         id
           ? postJson(`${base}/set_rule/{uuid}`, body, { uuid: id })
           : postJson(`${base}/add_rule`, body),
+      initial: options.initial,
       errors: {
         load: msg('firewall.rule_list.errors.load_one'),
         save: msg('firewall.rule_list.errors.save'),
