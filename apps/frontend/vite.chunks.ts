@@ -2,7 +2,7 @@ import type { Rollup } from 'vite'
 
 type ManualChunkMeta = Rollup.ManualChunkMeta
 
-// One chunk per feature folder (the nav rail's sections, plus login, tools, mock and
+// One chunk per feature folder (the nav rail's sections, plus login, tools and
 // multiadmin), one for the code they share and one for Vuetify, so a page fetches a
 // handful of files and every other page of its section is already loaded. Shared
 // code ("ui") never imports a feature, so the chunks import each other in one

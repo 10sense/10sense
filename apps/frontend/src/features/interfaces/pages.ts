@@ -99,6 +99,17 @@ export const tabbedPages = {
       { labelKey: 'interfaces.wireless.tabs.devices', to: interfacesPaths.wirelessDevices },
     ],
   },
+  // Ping, trace route, port probe and DNS lookup: the tools of features/tools.
+  tests: {
+    titleKey: 'interfaces.tests.title',
+    viewsKey: 'interfaces.tests.views',
+    tabs: [
+      { labelKey: 'interfaces.tests.tabs.ping', to: interfacesPaths.ping },
+      { labelKey: 'interfaces.tests.tabs.trace_route', to: interfacesPaths.traceRoute },
+      { labelKey: 'interfaces.tests.tabs.port_probe', to: interfacesPaths.portProbe },
+      { labelKey: 'interfaces.tests.tabs.dns_lookup', to: interfacesPaths.dnsLookup },
+    ],
+  },
   // Upstream's Diagnostics › Packet capture: the jobs, a new one in the drawer.
   packetCapture: {
     titleKey: 'interfaces.packet_capture.title',

@@ -15,7 +15,7 @@ import {
 
 const { t } = useTranslation()
 
-// Static tier 1 for the mock. Items without `to` render disabled.
+// Items without `to` are not built yet and render disabled.
 const groups = computed<NavGroupDef[]>(() => [
   {
     items: [
