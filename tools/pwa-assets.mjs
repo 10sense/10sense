@@ -32,6 +32,9 @@ const white = { background: '#ffffff' }
 /**
  * The generator takes one background and padding per run, and each kind of icon needs its
  * own. Each run's options, and which of its files to keep under which name.
+ *
+ * The padding comes on top of icon.svg's own margin (the mark is 92% of its width). Both
+ * paddings make the mark two thirds of the width that is visible on the home screen.
  */
 const iconRuns = [
   {
@@ -42,16 +45,21 @@ const iconRuns = [
     },
   },
   {
-    // The mark stays in the circle of 80% of the width that Android may cut the icon to.
-    options: { ...white, padding: '15%' },
+    // Android wants a logo of 48 to 66dp, and its mask may show only a 72dp circle.
+    // Chrome scales the icon to 82.5dp (its safe zone, 80%, to Android's, 66dp), so this
+    // makes the mark 48dp wide, its corners well inside the circle.
+    // https://developer.android.com/develop/ui/views/launch/icon_design_adaptive
+    options: { ...white, padding: '18.5%' },
     keep: {
       'manifest-icon-192.png': 'maskable-192.png',
       'manifest-icon-512.png': 'maskable-512.png',
     },
   },
   {
-    // iOS only rounds the corners, so the mark can be larger.
-    options: { ...white, padding: '11%' },
+    // iOS shows the whole square and only rounds its corners. The mark's corners stay inside
+    // the outer circle of Apple's icon grid, 80% of the width.
+    // https://developer.apple.com/design/human-interface-guidelines/app-icons
+    options: { ...white, padding: '14%' },
     keep: { 'apple-icon-180.png': 'apple-touch-icon.png' },
   },
 ]
