@@ -3999,6 +3999,303 @@
       },
       "title": "Virtual IPs",
       "views": "Virtual IP views"
+    },
+    "wireless": {
+      "devices": {
+        "add": "Add wireless device",
+        "applied": "Wireless changes applied.",
+        "apply_note": "Applying changes sets up every wireless device again, which interrupts their connections for a moment.",
+        "caption": "Wireless devices",
+        "clone": {
+          "copy_of": "{name} (copy)",
+          "effect": "Adds a device on {parent} with the same settings, passwords included. The firewall names it.",
+          "label": "Clone device",
+          "lost_adapter_hint": "The device cannot be cloned while its adapter is missing.",
+          "move": "Let the clone set the radio",
+          "move_effect": "The radio keeps its settings, and you can then remove {name}.",
+          "title": "Clone {name}",
+          "unsaved_hint": "Save or discard your changes to clone the device."
+        },
+        "columns": {
+          "common": "Sets radio",
+          "description": "Description",
+          "device": "Device",
+          "mode": "Mode",
+          "parent": "Adapter",
+          "ssid": "SSID"
+        },
+        "common": {
+          "choose_parent": "Choose an adapter first.",
+          "held": "These settings apply to every device on {parent}.",
+          "open": "Open {name}",
+          "other": "{name} sets the radio for every device on {parent}: channel, power, standard, region and antennas.",
+          "unheld": "One device sets the radio for all devices on {parent}."
+        },
+        "document_title": "Wireless devices",
+        "eap_password": "Password",
+        "empty": "There are no wireless devices yet.",
+        "errors": {
+          "clone": "Could not clone {name}.",
+          "load": "Could not load the wireless devices.",
+          "load_one": "Could not load the wireless device.",
+          "move_common": "The clone was added, but does not set the radio.",
+          "passphrase_length": "Enter 8 to 63 characters.",
+          "rejected": "The firewall did not save the wireless device.",
+          "remove": "Could not remove {name}.",
+          "save": "Could not save the wireless device."
+        },
+        "fields": {
+          "apbridge": {
+            "help": "Clients reach each other directly, so firewall rules do not apply between them.",
+            "label": "Allow traffic between clients"
+          },
+          "auth_server_addr": {
+            "help": "The IP address of the 802.1X authentication server, usually a RADIUS server.",
+            "label": "Server address"
+          },
+          "auth_server_port": {
+            "help": "Empty for the default, 1812.",
+            "label": "Server port"
+          },
+          "auth_server_shared_secret": {
+            "label": "Shared secret"
+          },
+          "channel": {
+            "help": "Your adapter may not support every channel.",
+            "label": "Channel",
+            "placeholder": "Default"
+          },
+          "cloneif": {
+            "label": "Device"
+          },
+          "descr": {
+            "label": "Description"
+          },
+          "diversity": {
+            "label": "Antenna diversity"
+          },
+          "hidessid": {
+            "help": "The access point does not broadcast its SSID. This can cause problems for some clients.",
+            "label": "Hide SSID"
+          },
+          "if": {
+            "label": "Adapter"
+          },
+          "mode": {
+            "label": "Mode"
+          },
+          "protmode": {
+            "help": "How OFDM frames are protected in a mixed 802.11b/g network.",
+            "label": "802.11g protection"
+          },
+          "pureg": {
+            "help": "Only 802.11g clients can connect, not 802.11b. Switches to 802.11g, whatever the standard in the radio settings.",
+            "label": "Pure 802.11g"
+          },
+          "puren": {
+            "help": "Only clients with 802.11n can connect.",
+            "label": "Pure 802.11n"
+          },
+          "regcountry": {
+            "help": "Any country other than \"Default\" overrides the regulatory domain.",
+            "label": "Country"
+          },
+          "regdomain": {
+            "help": "Some adapters need a domain from this list before other regulatory settings work. Changing regulatory settings interrupts every network on this adapter.",
+            "label": "Regulatory domain"
+          },
+          "reglocation": {
+            "help": "With the domain and country, sets the allowed channels and maximum power.",
+            "label": "Location"
+          },
+          "rxantenna": {
+            "help": "The antenna numbers do not always match the labels on the adapter.",
+            "label": "Receive antenna"
+          },
+          "ssid": {
+            "help": "An access point needs one. In the other modes, without one the device joins any network in range.",
+            "label": "SSID"
+          },
+          "standard": {
+            "help": "The 802.11 mode the radio uses. To refuse older clients, use Pure 802.11g or 802.11n.",
+            "label": "Standard"
+          },
+          "txantenna": {
+            "help": "The antenna numbers do not always match the labels on the adapter.",
+            "label": "Transmit antenna"
+          },
+          "txpower": {
+            "help": "Most adapters have only a few power settings: the driver uses the closest one. Not all adapters support changing it.",
+            "label": "Transmit power",
+            "placeholder": "Default",
+            "suffix": "dBm"
+          },
+          "use_common": {
+            "label": "Use this device's radio settings"
+          },
+          "wep_enable": {
+            "label": "Enable WEP"
+          },
+          "wep_keys": {
+            "help": "Up to 4 keys, one per line; the first is used to send. 5 or 13 characters, or 0x and 10 or 26 hex digits.",
+            "label": "WEP keys"
+          },
+          "wme": {
+            "help": "Gives voice and video priority over other traffic.",
+            "label": "WMM (QoS)"
+          },
+          "wpa_auth_algs": {
+            "help": "Use Open System with WPA. Shared Key is for WEP and is not the WPA passphrase.",
+            "label": "802.11 authentication"
+          },
+          "wpa_enable": {
+            "label": "Enable WPA"
+          },
+          "wpa_identity": {
+            "label": "Identity"
+          },
+          "wpa_ieee8021x": {
+            "label": "802.1X authentication"
+          },
+          "wpa_passphrase": {
+            "help": "8 to 63 characters.",
+            "label": "Passphrase"
+          },
+          "wpa_wpa_eap_cacertref": {
+            "help": "Verifies the authentication server. Without one, the server is not checked, which is insecure.",
+            "label": "CA certificate"
+          },
+          "wpa_wpa_eap_cltcertref": {
+            "help": "Identifies this device to the authentication server, for EAP with TLS.",
+            "label": "Client certificate"
+          },
+          "wpa_wpa_eap_method": {
+            "label": "EAP method"
+          },
+          "wpa_wpa_eap_p2_auth": {
+            "label": "Phase 2 authentication"
+          },
+          "wpa_wpa_gmk_rekey": {
+            "help": "1 to 9999 seconds, no shorter than the group key renewal.",
+            "label": "Group master key renewal"
+          },
+          "wpa_wpa_group_rekey": {
+            "help": "1 to 9999 seconds, no longer than the group master key renewal.",
+            "label": "Group key renewal"
+          },
+          "wpa_wpa_key_mgmt": {
+            "label": "Key management"
+          },
+          "wpa_wpa_mode": {
+            "label": "WPA mode"
+          },
+          "wpa_wpa_pairwise": {
+            "label": "Encryption"
+          },
+          "wpa_wpa_strict_rekey": {
+            "label": "Renew group key when a client leaves"
+          }
+        },
+        "lost_adapter": "The firewall did not find this device's adapter. You can still change the device or remove it.",
+        "no_adapter": "The firewall found no wireless adapter.",
+        "notify": {
+          "cloned": "Cloned {name}.",
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
+        },
+        "parent_fixed": "The adapter cannot be changed after the device is created.",
+        "remove": {
+          "holder": "This device sets the radio for every device on {parent}. Clone it and let the clone set the radio before you remove it.",
+          "label": "Remove device",
+          "message": "The change takes effect once you apply it.",
+          "title": "Remove this wireless device?"
+        },
+        "sections": {
+          "antennas": "Antennas",
+          "common": "Radio settings",
+          "network": "Network",
+          "regulatory": "Regulatory",
+          "wep": "WEP",
+          "wpa": "WPA"
+        },
+        "title_one": "Wireless device"
+      },
+      "status": {
+        "device": "Wireless device",
+        "document_title": "Wireless status",
+        "errors": {
+          "devices": "Could not load the wireless devices.",
+          "load": "Could not load the wireless status.",
+          "rescan": "Could not scan with {device}. Check that the device is up, then rescan."
+        },
+        "go_to_devices": "Go to Devices",
+        "modes": {
+          "adhoc": "Ad hoc",
+          "bss": "Infrastructure",
+          "hostap": "Access point"
+        },
+        "networks": {
+          "caps_help": "E: infrastructure mode\nI: ad hoc mode\nP: privacy (WEP or WPA)\nS: short preamble\ns: short slot time",
+          "caption": "Nearby networks",
+          "columns": {
+            "bssid": "BSSID",
+            "caps": "Capabilities",
+            "channel": "Channel",
+            "interval": "Beacon interval",
+            "noise": "Noise",
+            "rate": "Rate",
+            "signal": "Signal",
+            "ssid": "SSID"
+          },
+          "empty": "The last scan found no networks.",
+          "hidden": "Hidden network",
+          "title": "Nearby networks ({total})"
+        },
+        "no_devices": "There are no wireless devices yet. Add one to see its networks and stations.",
+        "not_applied": "{device} does not exist on the firewall yet. Apply the changes first.",
+        "not_assigned": "not assigned",
+        "rescan": "Rescan",
+        "scanning": "Scanning…",
+        "stations": {
+          "caption": "Connected stations",
+          "columns": {
+            "address": "Address",
+            "aid": "Association ID",
+            "caps": "Capabilities",
+            "channel": "Channel",
+            "flags": "Flags",
+            "idle": "Idle",
+            "rate": "Rate",
+            "signal": "Signal"
+          },
+          "empty": {
+            "adhoc": "There are no peers.",
+            "bss": "Not connected to an access point.",
+            "hostap": "No station is connected."
+          },
+          "flags_help": "A: authorized\nQ: QoS\nE: extended rate (802.11g)\nP: power save\nH: 802.11n\nV: 802.11ac\nW: Wi-Fi Protected Setup (WPS)\nN: transitional security (TSN)\nT: frame aggregation, sending (A-MPDU)\nR: frame aggregation, receiving (A-MPDU)\nM: MIMO power save\nI: reduced interframe space (RIFS)\nS: short guard interval at 40 MHz\ns: short guard interval at 20 MHz\nt: frame aggregation, sending (A-MSDU)\nr: frame aggregation, receiving (A-MSDU)\nU: automatic power save delivery (U-APSD)\nL: error correction with LDPC",
+          "signal_help": "In dB above the noise.",
+          "title": {
+            "adhoc": "Peers ({total})",
+            "bss": "Connected access point",
+            "hostap": "Connected stations ({total})"
+          }
+        },
+        "units": {
+          "interval": "{value} TU",
+          "rate": "{value} Mbit/s",
+          "seconds": "{value} s",
+          "signal": "{value} dBm",
+          "snr": "{value} dB"
+        }
+      },
+      "tabs": {
+        "devices": "Devices",
+        "status": "Status"
+      },
+      "title": "Wireless",
+      "views": "Wireless views"
     }
   },
   "login": {

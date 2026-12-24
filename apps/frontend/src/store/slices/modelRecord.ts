@@ -9,7 +9,7 @@ import {
   type ModelValues,
 } from '@/lib/modelForm'
 import type { ModelRules } from '@shared/api/modelRules'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
 import { postJson } from '@/lib/api'
 import type { ApplySlice } from './apply'
 import { editorSlice, type EditorSlice } from './editor'
@@ -57,6 +57,8 @@ export interface ModelEditorOptions {
    * checked before the request, which a failure blocks.
    */
   rules?: ModelRules
+  /** The form's own checks, instead of those of `rules`. */
+  validator?: FormValidator<ModelValues>
   /** The values of a new record, from those `get` gives it and the options it offers. */
   initial?(form: ModelValues, options: ModelOptions): ModelValues
   /** After an accepted save, e.g. reload the list and mark pending. */
@@ -102,7 +104,8 @@ export function modelEditorSlice(
       const form = id === undefined && options.initial ? options.initial(values, choices) : values
       return { id: id ?? null, form, options: choices }
     },
-    validator: options.rules ? modelValidator(fields, options.rules) : undefined,
+    validator:
+      options.validator ?? (options.rules ? modelValidator(fields, options.rules) : undefined),
     write: ({ id, form: saved, options: choices }, form) =>
       options.set(
         id,

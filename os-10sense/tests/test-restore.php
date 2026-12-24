@@ -48,7 +48,7 @@ check('not XML', refused('content', restore(['content' => 'hello'])));
 check('not an OPNsense file', refused('content', restore(['content' => '<pfsense><system/></pfsense>'])));
 check('a file without a system section', refused('content', restore(['content' => '<opnsense><x/></opnsense>'])));
 check('unknown area', refused('areas', restore(['content' => $changed, 'areas' => 'nonsense'])));
-check('an area the file lacks', refused('areas', restore(['content' => $changed, 'areas' => 'wireless'])));
+check('an area the file lacks', refused('areas', restore(['content' => $changed, 'areas' => 'bridges'])));
 check('encrypted without a password', refused('password', restore(['content' => encrypted($changed, 'pw')])));
 check('wrong password', refused('password', restore(['content' => encrypted($changed, 'pw'), 'password' => 'no'])));
 check('none of this changed anything', file_get_contents('/conf/config.xml') === $before && commands() === [], commands());

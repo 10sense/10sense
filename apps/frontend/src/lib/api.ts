@@ -30,6 +30,8 @@ type PluginGetPath =
   | '/tensense/ppps/get/{id}'
   | '/tensense/ppps/get_modem'
   | '/tensense/ppps/get_modem/{id}'
+  | '/tensense/wireless/devices'
+  | '/tensense/wireless/status/{device}'
 type PluginPostPath =
   | '/tensense/account/password'
   | '/tensense/settings/set'
@@ -59,6 +61,7 @@ type PluginPostPath =
   | '/tensense/ppps/set_modem/{id}'
   | '/tensense/ppps/validate_modem'
   | '/tensense/ppps/validate_modem/{id}'
+  | '/tensense/wireless/rescan/{device}'
   // Checks a record as set_*/add_* of the target controller would, saving nothing.
   | '/tensense/model/validate/{module}/{controller}/{path}'
   | '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
