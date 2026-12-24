@@ -4010,6 +4010,7 @@
           "copy_of": "{name} (copy)",
           "effect": "Adds a device on {parent} with the same settings, passwords included. The firewall names it.",
           "label": "Clone device",
+          "lost_adapter_hint": "The device cannot be cloned while its adapter is missing.",
           "move": "Move the common settings to the clone",
           "move_effect": "{name} then uses them from the clone, and can be removed. The radio settings stay the same.",
           "title": "Clone {name}",
@@ -4038,6 +4039,7 @@
           "load": "Could not load the wireless devices.",
           "load_one": "Could not load the wireless device.",
           "move_common": "The common settings were not moved to the clone.",
+          "passphrase_length": "Enter 8 to 63 characters.",
           "rejected": "The firewall did not save the wireless device.",
           "remove": "Could not remove {name}.",
           "save": "Could not save the wireless device."
@@ -4194,6 +4196,7 @@
             "label": "Strict key regeneration"
           }
         },
+        "lost_adapter": "The firewall did not find this device's adapter. You can still change the device or remove it.",
         "no_adapter": "The firewall found no wireless adapter.",
         "notify": {
           "cloned": "Cloned {name}.",

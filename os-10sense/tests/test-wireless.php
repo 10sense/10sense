@@ -2,8 +2,9 @@
 
 /*
  * Interfaces > Wireless > Status: /api/tensense/wireless/*, included by test.php.
- * make-config.php has the devices, ath0_wlan1 (assigned to opt2) and ath0_wlan2 (not
- * applied: ifconfig does not have it); fake-configd.php what ifconfig prints.
+ * make-config.php has the devices, ath0_wlan1 (assigned to opt2), ath0_wlan2 (not
+ * applied: ifconfig does not have it) and ath0_wlan3 (a client that is down, and not
+ * connected); fake-configd.php what ifconfig prints.
  */
 
 function wireless(string $action, string $method = 'GET', string $user = 'admin'): array
@@ -22,6 +23,7 @@ $devices = wireless('devices')[1]['devices'] ?? null;
 check('every device, named by its interface', $devices === [
     ['device' => 'ath0_wlan1', 'mode' => 'hostap', 'interface' => 'opt2', 'label' => 'Office'],
     ['device' => 'ath0_wlan2', 'mode' => 'bss', 'interface' => null, 'label' => null],
+    ['device' => 'ath0_wlan3', 'mode' => 'bss', 'interface' => null, 'label' => null],
 ], $devices);
 
 echo "wireless: status\n";
@@ -50,12 +52,18 @@ forgetCommands();
 $status = wireless('status/ath0_wlan2')[1];
 check('a device that is not applied', $status === ['present' => false, 'networks' => [], 'stations' => []], $status);
 check('is not asked for', commands() === [], commands());
+$status = wireless('status/ath0_wlan3')[1];
+check('a client that is not connected', ($status['present'] ?? null) === true
+    && count($status['networks'] ?? []) === 1 && ($status['stations'] ?? null) === [], $status);
 
 echo "wireless: scan\n";
 forgetCommands();
 check('a scan', wireless('rescan/ath0_wlan1', 'POST')[1] === ['result' => 'ok']);
 check('runs once', commands() === ["10sense wireless scan 'ath0_wlan1'"], commands());
 forgetCommands();
+check('not with a device that is down', wireless('rescan/ath0_wlan3', 'POST')[1] === ['result' => 'failed']);
+check('nor with one that is not applied', wireless('rescan/ath0_wlan2', 'POST')[1] === ['result' => 'failed']);
+check('which run nothing', commands() === [], commands());
 check('not with GET', wireless('rescan/ath0_wlan1')[1] === ['result' => 'failed'] && commands() === []);
 check('an unknown device', wireless('status/em0')[1] === ['result' => 'failed'] && wireless('rescan/em0', 'POST')[1] === ['result' => 'failed']);
 check('never reaches a command', commands() === [], commands());

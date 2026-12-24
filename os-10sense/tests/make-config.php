@@ -86,6 +86,7 @@ echo <<<XML
   <wireless>
     <clone uuid="00000000-0000-4000-8000-000000000011"><if>ath0</if><mode>hostap</mode><cloneif>ath0_wlan1</cloneif></clone>
     <clone uuid="00000000-0000-4000-8000-000000000012"><if>ath0</if><mode>bss</mode><cloneif>ath0_wlan2</cloneif></clone>
+    <clone uuid="00000000-0000-4000-8000-000000000013"><if>ath0</if><mode>bss</mode><cloneif>ath0_wlan3</cloneif></clone>
   </wireless>
   <ntpd>
     <prefer>time.example.com</prefer>

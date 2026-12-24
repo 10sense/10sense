@@ -1,3 +1,6 @@
+import { msg, type Message } from '@shared/i18n/message'
+import type { FormValidator } from '@/features/app/validation/formValidator'
+import type { ModelValues } from '@/lib/modelForm'
 import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
 
 // The virtual devices as the models store them
@@ -190,6 +193,35 @@ export const wirelessApplies: Partial<Record<keyof WirelessForm, (form: Wireless
     auth_server_port: radius,
     auth_server_shared_secret: radius,
   }
+
+/**
+ * hostapd and wpa_supplicant refuse their whole configuration, and so do not
+ * start, over a passphrase of another length, which the model accepts. Only an
+ * access point with EAP alone needs none; with one, it is checked there too.
+ */
+function passphraseFailure(form: WirelessForm): Message | null {
+  if (!wpa(form) || eap(form)) return null
+  const { length } = form['wpa.passphrase']
+  if (length === 0) {
+    return form['wpa.wpa_key_mgmt'] === 'WPA-EAP' ? null : msg('app.validation.required')
+  }
+  return length < 8 || length > 63
+    ? msg('interfaces.wireless.devices.errors.passphrase_length')
+    : null
+}
+
+/** Asks for itself whether the passphrase is in use: a save checks without `skip`. */
+export const wirelessValidator: FormValidator<ModelValues> = {
+  check(form): Record<string, Message> {
+    const failed = passphraseFailure(form as WirelessForm)
+    return failed ? { 'wpa.passphrase': failed } : {}
+  },
+  required: (form) =>
+    passphraseFailure({ ...(form as WirelessForm), 'wpa.passphrase': '' })
+      ? ['wpa.passphrase']
+      : [],
+  covers: (key) => key === 'wpa.passphrase',
+}
 
 /** The radio's settings: every device on a parent uses those of the one with `use_common`. */
 export const commonFields = [

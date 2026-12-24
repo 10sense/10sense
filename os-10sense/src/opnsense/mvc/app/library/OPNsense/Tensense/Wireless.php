@@ -52,23 +52,30 @@ class Wireless
     /** @return array{present: bool, networks: list<array>, stations: list<array>}|null null when ifconfig failed */
     public function status(string $device): ?array
     {
-        $backend = new Backend();
-        $ifconfig = json_decode((string)$backend->configdRun('interface list ifconfig'), true);
-        if (!isset($ifconfig[$device])) {
+        if (self::flags($device) === null) {
             /* saved, but not applied yet */
             return ['present' => false, 'networks' => [], 'stations' => []];
         }
+        $backend = new Backend();
         $networks = self::output($backend->configdpRun('10sense wireless networks', [$device]));
-        $stations = self::output($backend->configdpRun('10sense wireless stations', [$device]));
-        if ($networks === null || $stations === null) {
+        if ($networks === null) {
             return null;
         }
+        /* fails for a client that is not connected: the kernel does not know the access point asked for */
+        $stations = self::output($backend->configdpRun('10sense wireless stations', [$device])) ?? '';
         return ['present' => true, 'networks' => self::networks($networks), 'stations' => self::stations($stations)];
     }
 
-    /** Scans, and waits for the results, which `status` then has. */
+    /**
+     * Scans, and waits for the results, which `status` then has. The kernel refuses
+     * to scan while no device of the radio runs, but ifconfig ignores that and
+     * lists the last results: so only a device that runs is asked to.
+     */
     public function rescan(string $device): bool
     {
+        if (!in_array('running', self::flags($device) ?? [], true)) {
+            return false;
+        }
         return self::output((new Backend())->configdpRun('10sense wireless scan', [$device])) !== null;
     }
 
@@ -125,6 +132,13 @@ class Wireless
             }
         }
         return $rows;
+    }
+
+    /** @return list<string>|null a device's flags, e.g. up and running; null when it does not exist (yet) */
+    private static function flags(string $device): ?array
+    {
+        $ifconfig = json_decode((string)(new Backend())->configdRun('interface list ifconfig'), true);
+        return isset($ifconfig[$device]) ? $ifconfig[$device]['flags'] ?? [] : null;
     }
 
     /** What an action printed, null when it failed: then the OK it ends with is missing. */

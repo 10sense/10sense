@@ -75,9 +75,10 @@ What `status_wireless.php` shows, for every configured wireless device, with or 
 | --- | --- |
 | `GET /api/tensense/wireless/devices` | `{"devices": [{"device", "mode", "interface", "label"}]}` |
 | `GET /api/tensense/wireless/status/<device>` | `{"present", "networks": [{"ssid", "bssid", "channel", "rate", "signal", "noise", "interval", "caps"}], "stations": [{"address", "aid", "channel", "rate", "signal", "idle", "caps", "flags"}]}` |
-| `POST /api/tensense/wireless/rescan/<device>` | `{"result": "ok"}` once the scan has ended, or `"failed"` |
+| `POST /api/tensense/wireless/rescan/<device>` | `{"result": "ok"}` once the scan has ended, or `"failed"`, also while the device is down |
 
 - `present` is false while a device is saved but not applied.
+- `stations` is empty for a client that is not connected.
 - Values are ifconfig's, as text: rates in Mbit/s, a network's signal and noise in dBm, a station's signal in dB above the noise, idle time in seconds. A hidden network has an empty `ssid`; one that cannot be printed is in hex.
 - A device that is not in the configuration is answered with `{"result": "failed"}`, before anything runs.
 

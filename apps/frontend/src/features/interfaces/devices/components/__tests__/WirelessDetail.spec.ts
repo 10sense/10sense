@@ -251,4 +251,52 @@ describe('WirelessDetail', () => {
     await open(device(), [row('a', 'ath0_wlan1', true), row('b', 'ath0_wlan2', false)], 'a')
     expect($('.danger-zone')!.textContent).toContain(warning)
   })
+
+  describe('an adapter that is gone', () => {
+    const lost = () => device({ if: choice('', 'ath1') })
+    const rows = [row('a', 'ath0_wlan1', true), row('b', 'ath0_wlan2', false)]
+
+    it('is named from the list, and the settings of its devices still show', async () => {
+      await open(lost(), rows, 'a')
+      expect(input('if')!.value).toBe('ath0')
+      expect($('.detail-drawer')!.textContent).toContain("did not find this device's adapter")
+      expect(panel('common')!.textContent).toContain('This device holds them.')
+      expect(input('channel')!.value).toBe('6')
+      expect(button('Clone device')!.disabled).toBe(true)
+    })
+
+    it('is not changed by a save', async () => {
+      await open(lost(), rows, 'a')
+      await type('ssid', 'other')
+      await save()
+      const bodies = vi
+        .mocked(postJson)
+        .mock.calls.filter(([path]) => path.includes('validate') || path.includes('set_item'))
+        .map(([, body]) => (body as { wireless: object }).wireless)
+      expect(bodies.length).toBeGreaterThan(1)
+      expect(bodies.at(-1)).toMatchObject({ ssid: 'other' })
+      for (const body of bodies) expect(body).not.toHaveProperty('if')
+    })
+  })
+
+  it('does not save WPA without a passphrase of 8 to 63 characters', async () => {
+    await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
+    await type('wpa\\.passphrase', 'short')
+    expect(panel('network')!.textContent).toContain('Enter 8 to 63 characters.')
+    expect(button('Save')!.disabled).toBe(true)
+    await type('wpa\\.passphrase', '')
+    expect(panel('network')!.textContent).toContain('Enter a value.')
+    expect(button('Save')!.disabled).toBe(true)
+    await type('wpa\\.passphrase', 'long enough')
+    await save()
+    expect(postJson).toHaveBeenCalledWith(
+      '/interfaces/wireless_settings/set_item/{uuid}',
+      {
+        wireless: expect.objectContaining({
+          wpa: expect.objectContaining({ passphrase: 'long enough' }),
+        }),
+      },
+      { uuid: 'a' }
+    )
+  })
 })

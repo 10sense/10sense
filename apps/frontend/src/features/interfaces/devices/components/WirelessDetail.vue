@@ -49,7 +49,11 @@ const form = useModelForm({
 })
 
 const name = computed(() => form.saved?.cloneif || form.saved?.descr || '')
-const parent = computed(() => form.draft?.if ?? '')
+/** An existing device whose adapter is gone: `get` then offers no parent, but the list has it. */
+const lostAdapter = computed(() => props.id !== undefined && form.saved?.if === '')
+const parent = computed(
+  () => form.draft?.if || list.rows.find((row) => row.id === props.id)?.parent || ''
+)
 const siblings = computed(() =>
   list.rows.filter((row) => row.parent === parent.value && row.id !== props.id)
 )
@@ -105,7 +109,13 @@ function remove(id: string) {
         :name="name"
       />
       <Notice
-        v-if="noAdapter"
+        v-if="lostAdapter"
+        variant="warning"
+      >
+        {{ t('interfaces.wireless.devices.lost_adapter') }}
+      </Notice>
+      <Notice
+        v-else-if="noAdapter"
         variant="warning"
       >
         {{ t('interfaces.wireless.devices.no_adapter') }}
@@ -340,10 +350,14 @@ function remove(id: string) {
         v-if="id && form.saved"
         :key="id"
         :source="{ id, device: name, form: form.saved }"
-        :parent="form.saved.if"
+        :parent="parent"
         :common="form.saved.use_common"
-        :disabled="form.dirty || editor.saving"
-        :hint="t('interfaces.wireless.devices.clone.unsaved_hint')"
+        :disabled="lostAdapter || form.dirty || editor.saving"
+        :hint="
+          lostAdapter
+            ? t('interfaces.wireless.devices.clone.lost_adapter_hint')
+            : t('interfaces.wireless.devices.clone.unsaved_hint')
+        "
       />
     </template>
   </EditorDrawer>

@@ -10,7 +10,7 @@ import { msg, text, type Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { WirelessSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
-import { wirelessModel } from '../models'
+import { wirelessModel, wirelessValidator } from '../models'
 
 export interface WirelessDevice {
   id: string
@@ -56,6 +56,9 @@ export const useWirelessStore = defineStore('interfaces/devices/wireless', () =>
     node: 'wireless',
     model: wirelessModel,
     check: { controller: 'wireless_settings', path: 'clone' },
+    validator: wirelessValidator,
+    // `get` has no parent chosen when its adapter is gone: sent back, that would be a change.
+    fixed: ['if'],
     rows: (answer) =>
       WirelessSearchSchema.parse(answer).rows.map((row) => ({
         id: row.uuid,
