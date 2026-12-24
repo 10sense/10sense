@@ -73,10 +73,11 @@ describe('SettingsView', () => {
 
   it('tells how many advanced fields differ from the defaults', async () => {
     expect(toggle(panel('homenet')).textContent).not.toContain('customized')
-    expect(toggle(panel('verbosity')).textContent).toContain('2 customized')
+    // The verbosity has no default in the spec: it does not count.
+    expect(toggle(panel('verbosity')).textContent).toContain('1 customized')
     useIdsSettingsStore().form.form!['general.LogPayload'] = false
     await flushPromises()
-    expect(toggle(panel('verbosity')).textContent).toContain('1 customized')
+    expect(toggle(panel('verbosity')).textContent).not.toContain('customized')
   })
 
   it('opens the panel of a field that is required and empty, and only that one', async () => {
