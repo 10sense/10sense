@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, useId, watch } from 'vue'
 import { useDefaults } from 'vuetify'
+import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
 
 export interface AdvancedFieldsProps {
   /** Whether it has a field to show; without one it is not there. */
@@ -16,8 +17,8 @@ export interface AdvancedFieldsProps {
 
 /**
  * The advanced fields of a card, together under a heading that opens and
- * closes them; closed at first. In a card with other fields it is the last
- * thing, titled "Advanced". A card of only advanced fields is a `collapsible`
+ * closes them; closed at first. In a card with other fields it is usually the
+ * last thing, titled "Advanced". A card of only advanced fields is a `collapsible`
  * `FormCard` or `SettingsCard`, which draw their title with it (`card`).
  *
  * The fields are rendered from the start (`eager`), as those of `DrawerTabs`:
@@ -78,12 +79,19 @@ const titleClass = computed(() => {
         :is="`h${level}`"
         class="my-0"
       >
+        <!-- The chevron is in front of the title, where Vuetify's own can't be. -->
         <v-expansion-panel-title
+          hide-actions
           :readonly="attention"
           :aria-controls="id"
           :aria-disabled="attention || undefined"
         >
-          <span class="d-inline-flex flex-wrap align-center ga-2">
+          <v-icon
+            :icon="open ? mdiChevronDown : mdiChevronRight"
+            class="me-2"
+            aria-hidden="true"
+          />
+          <span class="d-flex flex-grow-1 flex-wrap align-center ga-2">
             <span
               :id="titleId"
               :class="titleClass"
