@@ -90,6 +90,25 @@ class Ppps
         return null;
     }
 
+    /**
+     * Drops the empty `<ppp/>` elements. Core ignores one that is alone, but
+     * beside a link it reads it as a device without a name, which the interface
+     * assignments then offer.
+     */
+    public function dropEmpty(): void
+    {
+        $ppps = $this->config()->ppps;
+        $empty = [];
+        foreach (isset($ppps->ppp) ? $ppps->ppp : [] as $node) {
+            if ($node->count() === 0 && trim((string)$node) === '') {
+                $empty[] = dom_import_simplexml($node);
+            }
+        }
+        foreach ($empty as $element) {
+            $element->parentNode->removeChild($element);
+        }
+    }
+
     /** A new link, under the lowest ptpid that no link has, as interfaces_ptpid_next(). */
     public function create(): SimpleXMLElement
     {
@@ -162,7 +181,7 @@ class Ppps
 
     /**
      * The links. A configuration can hold an empty `<ppp/>`, as a default one
-     * does: it is no link, and is left alone.
+     * does: it is no link. Writing a link drops it (dropEmpty()).
      *
      * @return list<SimpleXMLElement>
      */

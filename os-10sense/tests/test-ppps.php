@@ -21,6 +21,22 @@ function pppRow(string $id): ?array
     return null;
 }
 
+/** The number of empty `<ppp/>` elements in config.xml. */
+function emptyPpps(): int
+{
+    return count(simplexml_load_file('/conf/config.xml')->xpath('/opnsense/ppps/ppp[not(*)]'));
+}
+
+/** Puts an empty `<ppp/>` before the links of config.xml, as the fixture has it. */
+function addEmptyPpp(): void
+{
+    $config = new DOMDocument();
+    $config->load('/conf/config.xml');
+    $ppps = $config->getElementsByTagName('ppps')->item(0);
+    $ppps->insertBefore($config->createElement('ppp'), $ppps->firstChild);
+    file_put_contents('/conf/config.xml', $config->saveXML());
+}
+
 /** A link of config.xml by its device. */
 function pppXml(string $id): ?SimpleXMLElement
 {
@@ -101,12 +117,14 @@ check('but no credentials', empty($result['validations']['modem.username']) && e
 check('a link is not a modem to change', !empty(ppps('validate_modem/pppoe0', ['modem' => ['port' => 'x']])[1]['validations']['modem']));
 
 echo "point-to-point: write\n";
+check('checking a form leaves the empty <ppp/>', emptyPpps() === 1, emptyPpps());
 forgetCommands();
 $result = ppps('add', ['ppp' => [
     'type' => 'pppoe', 'ports' => ['em1'], 'username' => 'new', 'password' => 'pass', 'descr' => 'Second',
     'ondemand' => '1', 'idletimeout' => '60', 'mtu' => ['1480'], 'hostuniq' => 'abc', 'phone' => '*99#',
 ]])[1];
 check('saved under the lowest free ptpid', ($result['result'] ?? null) === 'saved' && ($result['id'] ?? null) === 'pppoe1', $result);
+check('and the empty <ppp/> is dropped', emptyPpps() === 0, emptyPpps());
 $node = pppXml('pppoe1');
 check('as the legacy page stores it', $node !== null && (string)$node->ptpid === '1' && (string)$node->ports === 'em1' &&
     (string)$node->password === base64_encode('pass') && (string)$node->ondemand === '1' && (string)$node->mtu === '1480', $node);
@@ -115,10 +133,12 @@ check("a modem's field is not stored", $node !== null && !isset($node->phone), $
 check('a link without an interface is not reconfigured', commands() === [], commands());
 
 forgetCommands();
+addEmptyPpp();
 $result = ppps('set/pppoe0', ['ppp' => [
     'type' => 'pppoe', 'ports' => ['vlan0.7'], 'username' => 'dsl-user', 'password' => '', 'provider' => '', 'mtu' => ['1452'],
 ]])[1];
 check('saved', ($result['result'] ?? null) === 'saved' && ($result['id'] ?? null) === 'pppoe0', $result);
+check('a change drops the empty <ppp/> too', emptyPpps() === 0, emptyPpps());
 $node = pppXml('pppoe0');
 check('an empty password keeps it', (string)($node->password ?? '') === base64_encode('secret'), $node);
 check('the interface on it is reconfigured', commands() === ["interface ppp configure 'opt1'"], commands());

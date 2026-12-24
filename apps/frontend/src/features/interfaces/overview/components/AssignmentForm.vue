@@ -40,6 +40,15 @@ const form = useModelForm({
 /** The interface as loaded or last saved, by its description, else its device. */
 const name = computed(() => (form.saved ? assignmentName(form.saved) : ''))
 
+/**
+ * The device, which is required: never the one without a name that the firewall
+ * lists for an empty `<ppp/>` in its configuration.
+ */
+const device = computed(() => {
+  const binding = form.select('if')
+  return { ...binding, options: binding.options.filter(({ value }) => value !== '') }
+})
+
 function remove(id: string) {
   void form.closeAfter(() => removal.run(id, name.value))
 }
@@ -64,7 +73,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('descr')" />
 
       <FormGroup :title="t('interfaces.assignment.sections.device')">
-        <SelectField v-bind="form.select('if')" />
+        <SelectField v-bind="device" />
         <CheckField
           v-if="form.revealed('promisc')"
           v-bind="form.check('promisc')"

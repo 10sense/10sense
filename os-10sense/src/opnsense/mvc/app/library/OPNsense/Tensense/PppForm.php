@@ -83,6 +83,7 @@ abstract class PppForm
             return $errors;
         }
 
+        $this->ppps->dropEmpty();
         $node ??= $this->ppps->create();
         $type = $this->typeOf($input);
         $this->set($node, 'type', $type);
