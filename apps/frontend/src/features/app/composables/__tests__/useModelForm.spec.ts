@@ -93,6 +93,16 @@ describe('useModelForm', () => {
     expect(form.check('enabled').modelValue).toBe(true)
   })
 
+  it('is dirty while a value differs from the loaded one, edited or set', () => {
+    expect(form.dirty).toBe(false)
+    form.text('name')['onUpdate:modelValue']('wan')
+    expect(form.dirty).toBe(true)
+    form.text('name')['onUpdate:modelValue']('lan')
+    expect(form.dirty).toBe(false)
+    form.set('networks', [])
+    expect(form.dirty).toBe(true)
+  })
+
   it('gives a select its options, and marks a required field', () => {
     expect(form.select('action').options).toEqual([{ value: 'allow', label: 'Allow' }])
     expect(form.text('description')).toMatchObject({ required: true, placeholder: 'Required' })

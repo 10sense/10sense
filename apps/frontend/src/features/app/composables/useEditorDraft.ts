@@ -40,6 +40,11 @@ export interface EditorDraft<Form> {
   invalid: ComputedRef<boolean>
   /** A change waits for the firewall's answer: Save waits too. */
   pending: ComputedRef<boolean>
+  /**
+   * The user has unsaved edits: a value differs from the record as loaded, or
+   * a field holds text it cannot take. false until loaded.
+   */
+  dirty: ComputedRef<boolean>
   /** Saves the draft, then closes the drawer. */
   save(): Promise<void>
   /** Closes the drawer after another action, such as a removal. See `useCloseAfter`. */
@@ -112,6 +117,7 @@ export function useEditorDraft<
     valid: checks.valid,
     invalid: checks.invalid,
     pending: checks.pending,
+    dirty: checks.dirty,
     save,
     closeAfter,
     drawer: (formId) => ({
