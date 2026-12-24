@@ -1,6 +1,8 @@
 import { computed, inject, type InjectionKey } from 'vue'
 import type { ModelDefaults } from '@shared/api/modelRules'
 import type { ModelField, ModelOptions, ModelValues } from '@/lib/modelForm'
+import { countCustomized } from './countCustomized'
+import { needsAttention, shownFields } from './shownFields'
 
 /** The fields a settings form has, not where they are: its template places them by key. */
 export interface SettingsModel {
@@ -13,7 +15,7 @@ export interface SettingsModel {
   defaults?: ModelDefaults
 }
 
-/** What `SettingsForm` gives the `SettingsFields` and `SettingsPanel` in it. */
+/** What `SettingsForm` gives the `SettingsFields`, `SettingsPanel` and `SettingsPanelCard` in it. */
 export interface SettingsLayoutContext {
   readonly model: SettingsModel | undefined
   readonly idPrefix: string
@@ -41,4 +43,21 @@ export function useSettingsLayout(keys: () => readonly string[]) {
   )
   const hidden = computed(() => model.hidden?.(form.values) ?? [])
   return { form, model, fields, hidden }
+}
+
+/** The props of `AdvancedFields` around the fields of the given keys. */
+export function useSettingsPanel(keys: () => readonly string[]) {
+  const { form, model, fields, hidden } = useSettingsLayout(keys)
+  return computed(() => {
+    const { values, errors, required } = form
+    const shown = shownFields(fields.value, { values, errors, hidden: hidden.value })
+    return {
+      shown: shown.length > 0,
+      attention: needsAttention(
+        shown.map((field) => field.key),
+        { values, errors, required }
+      ),
+      customized: model.defaults ? countCustomized(shown, values, model.defaults) : 0,
+    }
+  })
 }

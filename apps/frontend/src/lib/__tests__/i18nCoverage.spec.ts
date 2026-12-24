@@ -24,7 +24,7 @@ import {
   settingsFields,
 } from '@/features/services/unbound/fields'
 import { groupFields } from '@/lib/modelForm'
-import { settingsGroups as kea4SettingsGroups } from '@/features/services/kea/dhcpv4/fields'
+import { settingsFields as kea4SettingsFields } from '@/features/services/kea/dhcpv4/fields'
 import * as kea6 from '@/features/services/kea/dhcpv6/fields'
 import * as kea6Models from '@/features/services/kea/dhcpv6/models'
 import { settingsGroups as keaDdnsSettingsGroups } from '@/features/services/kea/ddns/fields'
@@ -47,7 +47,7 @@ import { neighborModel } from '@/features/interfaces/neighbors/models'
 import * as wireguard from '@/features/vpn/wireguard/models'
 import * as openvpn from '@/features/vpn/openvpn/models'
 import * as ipsec from '@/features/vpn/ipsec/models'
-import { settingsGroups as ipsecSettingsGroups } from '@/features/vpn/ipsec/fields'
+import { settingsFields as ipsecSettingsFields } from '@/features/vpn/ipsec/fields'
 
 // Keys derived from metadata (never from user data) must exist in the catalog.
 // Each test below covers one metadata source that yields keys instead of
@@ -139,7 +139,7 @@ describe('catalog coverage', () => {
       ],
       ['services.kea.dhcpv4.options', [{ id: 'option', fields: schemaFields(kea4.optionModel) }]],
       ['services.kea.dhcpv4.peers', [{ id: 'peer', fields: schemaFields(kea4.peerModel) }]],
-      ['services.kea.dhcpv4.settings', kea4SettingsGroups],
+      ['services.kea.dhcpv4.settings', [{ id: 'service', fields: kea4SettingsFields }]],
       [
         'services.kea.dhcpv6.subnets',
         [{ id: 'subnet', fields: schemaFields(kea6Models.subnetModel) }],
@@ -157,13 +157,14 @@ describe('catalog coverage', () => {
         [{ id: 'option', fields: schemaFields(kea6Models.optionModel) }],
       ],
       ['services.kea.dhcpv6.peers', [{ id: 'peer', fields: schemaFields(kea6Models.peerModel) }]],
-      ['services.kea.dhcpv6.settings', kea6.settingsGroups],
+      ['services.kea.dhcpv6.settings', [{ id: 'service', fields: kea6.settingsFields }]],
       ['services.kea.ddns.settings', keaDdnsSettingsGroups],
-      ['vpn.ipsec_settings', ipsecSettingsGroups],
+      ['vpn.ipsec_settings', [{ id: 'general', fields: ipsecSettingsFields }]],
     ] as const
     const keys = forms.flatMap(([base, groups]) => [
       ...groupFields(groups).map(({ key }) => fieldKey(base, key, 'label')),
-      // The first group of a drawer has no subheading; every card of Settings has a legend.
+      // The first group of a drawer has no subheading. The cards of Settings have a legend:
+      // literal keys in the template, but for the DDNS agent's.
       ...groups
         .slice(base.endsWith('settings') ? 0 : 1)
         .map(({ id }) => sectionLegendKey(base, id)),
@@ -171,7 +172,7 @@ describe('catalog coverage', () => {
     expect(missing(keys)).toEqual([])
   })
 
-  it('has the label of every Dnsmasq field, and the subheading of every settings group', () => {
+  it('has the label of every Dnsmasq field', () => {
     const records = [
       ['services.dnsmasq.hosts', schemaFields(dnsmasqModels.hostModel)],
       ['services.dnsmasq.domains', schemaFields(dnsmasqModels.domainModel)],
@@ -183,8 +184,7 @@ describe('catalog coverage', () => {
     const base = 'services.dnsmasq.settings'
     const keys = [
       ...records.flatMap(([form, fields]) => fields.map(({ key }) => fieldKey(form, key, 'label'))),
-      ...groupFields(dnsmasq.settingsGroups).map(({ key }) => fieldKey(base, key, 'label')),
-      ...dnsmasq.settingsGroups.map(({ id }) => sectionLegendKey(base, id)),
+      ...dnsmasq.settingsFields.map(({ key }) => fieldKey(base, key, 'label')),
     ]
     expect(missing(keys)).toEqual([])
   })
@@ -264,17 +264,16 @@ describe('catalog coverage', () => {
     expect(missing(keys)).toEqual([])
   })
 
-  it('has the label of every Monit field, and the legend of every settings card', () => {
+  it('has the label of every Monit field', () => {
     const forms = [
       ['services.monit.services', schemaFields(monitModels.serviceModel)],
       ['services.monit.tests', schemaFields(monitModels.testModel)],
       ['services.monit.alerts', schemaFields(monitModels.alertModel)],
-      ['services.monit.settings', monit.settingsGroups.flatMap(({ fields }) => fields)],
+      ['services.monit.settings', monit.settingsFields],
     ] as const
-    const keys = [
-      ...forms.flatMap(([base, fields]) => fields.map(({ key }) => fieldKey(base, key, 'label'))),
-      ...monit.settingsGroups.map(({ id }) => sectionLegendKey('services.monit.settings', id)),
-    ]
+    const keys = forms.flatMap(([base, fields]) =>
+      fields.map(({ key }) => fieldKey(base, key, 'label'))
+    )
     expect(missing(keys)).toEqual([])
   })
 

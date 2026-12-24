@@ -7,6 +7,7 @@ import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
+import { useFieldText } from '../composables/useFieldText'
 import SaveButton from './SaveButton.vue'
 import { settingsLayoutKey, type SettingsModel } from './form/settingsLayout'
 import type { ModelOptions, ModelValues } from '@/lib/modelForm'
@@ -25,8 +26,9 @@ const props = defineProps<{
   form: SettingsFormSlice<Form, Options>
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
-  fieldLabel: (field: string) => string
-  /** For a form of model fields: the slot places them with `SettingsFields` and `SettingsPanel`. */
+  /** A field's label in the error summary; with a `model`, its own by default. */
+  fieldLabel?: (field: string) => string
+  /** For a form of model fields: the slot places them with `SettingsFields`, `SettingsPanel` and `SettingsPanelCard`. */
   model?: SettingsModel
   /** Until the values first arrive: a placeholder card instead of a spinner. */
   skeleton?: boolean
@@ -46,6 +48,9 @@ defineSlots<{
 }>()
 
 const { render } = useMessage()
+// The base is fixed for the life of the form.
+const text = props.model && useFieldText(props.model.textBase)
+const labelOf = (field: string) => props.fieldLabel?.(field) ?? text?.label(field) ?? field
 const values = computed(() => props.form.form)
 /**
  * The slice outlives this component, and with it the errors of a save the user
@@ -214,7 +219,7 @@ function applyAgain() {
               class="font-weight-bold"
               :href="`#${id}`"
               @click.prevent="focusField(id)"
-              >{{ fieldLabel(field) }}</a
+              >{{ labelOf(field) }}</a
             >
             <div>{{ message }}</div>
           </li>

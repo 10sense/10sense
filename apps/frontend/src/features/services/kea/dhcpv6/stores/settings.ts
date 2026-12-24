@@ -5,18 +5,9 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { KeaKeaDhcpv6 } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import { settingsFields } from '../fields'
 import { useKeaServiceStore } from '../../stores/service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The DHCPv6 settings (Dhcpv6Controller `get`/`set`). Saving applies them, and
@@ -36,18 +27,18 @@ export const useKeaDhcpv6SettingsStore = defineStore('services/kea/dhcpv6/settin
     async read() {
       const { values, options } = readModel(
         nodeOf(await getJson('/kea/dhcpv6/get'), 'dhcpv6'),
-        fields
+        settingsFields
       )
       return { form: values, options }
     },
     async write(values) {
       return saveOutcome(
-        await postJson('/kea/dhcpv6/set', { dhcpv6: writeModel(values, fields) }),
+        await postJson('/kea/dhcpv6/set', { dhcpv6: writeModel(values, settingsFields) }),
         'dhcpv6'
       )
     },
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, KeaKeaDhcpv6),
+    validator: modelValidator(settingsFields, KeaKeaDhcpv6),
   })
 
   /** As saved: null until loaded. */

@@ -5,18 +5,9 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { DnsmasqDnsmasq } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import { settingsFields } from '../fields'
 import { useDnsmasqServiceStore } from './service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The general settings (SettingsController `get`/`set`). Saving applies them,
@@ -35,17 +26,17 @@ export const useDnsmasqSettingsStore = defineStore('services/dnsmasq/settings', 
     id: 'settings:dnsmasq',
     async read() {
       const node = nodeOf(await getJson('/dnsmasq/settings/get'), 'dnsmasq')
-      const { values, options } = readModel(node, fields)
+      const { values, options } = readModel(node, settingsFields)
       return { form: values, options }
     },
     async write(values) {
       return saveOutcome(
-        await postJson('/dnsmasq/settings/set', { dnsmasq: writeModel(values, fields) }),
+        await postJson('/dnsmasq/settings/set', { dnsmasq: writeModel(values, settingsFields) }),
         'dnsmasq'
       )
     },
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, DnsmasqDnsmasq),
+    validator: modelValidator(settingsFields, DnsmasqDnsmasq),
   })
 
   /** As saved: null until loaded. */

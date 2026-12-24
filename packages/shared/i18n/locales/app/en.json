@@ -9735,7 +9735,7 @@
         },
         "saved": "Unbound settings saved and applied.",
         "sections": {
-          "advanced": "General Settings",
+          "advanced": "Advanced",
           "cache": "Cache Settings",
           "general": "General",
           "logging": "Logging Settings",

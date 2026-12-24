@@ -1,37 +1,24 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { shownFields } from '@/features/app/components/form/shownFields'
-import { fieldKey } from '@/features/app/composables/useFieldText'
+import { onMounted } from 'vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import type { FieldGroup, ModelValues } from '@/lib/modelForm'
+import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { settingsGroups } from '../fields'
+import { DnsmasqDnsmasqDefaults } from '@shared/api/generated/rules/dnsmasq'
+import { settingsFields } from '../fields'
 import { useDnsmasqSettingsStore } from '../stores/settings'
 
 /** The general settings, a card per header of upstream's form. Saving applies. */
 const { form } = useDnsmasqSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-
-/** A card shows when it has a field to show. */
-const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, string>) =>
-  shownFields(group.fields, { values, errors, advanced: advanced.value }).length > 0
-
-const legend = (id: string) =>
-  ({
-    general: t('services.dnsmasq.settings.sections.general'),
-    dns: t('services.dnsmasq.settings.sections.dns'),
-    dns_query_forwarding: t('services.dnsmasq.settings.sections.dns_query_forwarding'),
-    dhcp: t('services.dnsmasq.settings.sections.dhcp'),
-    isc_kea_dhcp_legacy: t('services.dnsmasq.settings.sections.isc_kea_dhcp_legacy'),
-  })[id] ?? ''
-const fieldLabel = (field: string) => t(fieldKey('services.dnsmasq.settings', field, 'label'))
+const model: SettingsModel = {
+  fields: settingsFields,
+  textBase: 'services.dnsmasq.settings',
+  defaults: DnsmasqDnsmasqDefaults,
+}
 </script>
 
 <template>
@@ -43,38 +30,54 @@ const fieldLabel = (field: string) => t(fieldKey('services.dnsmasq.settings', fi
       <SettingsForm
         skeleton
         :form="form"
+        :model="model"
         id-prefix="dnsmasq-settings"
-        :field-label="fieldLabel"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="dnsmasq-settings-advanced"
-            v-model="advanced"
-            pinned
+        <SettingsCard :title="$t('services.dnsmasq.settings.sections.general')">
+          <SettingsFields :keys="['enable', 'interface', 'strictbind']" />
+        </SettingsCard>
+
+        <SettingsCard :title="$t('services.dnsmasq.settings.sections.dns')">
+          <SettingsFields :keys="['port', 'dnssec', 'no_hosts', 'expand_hosts']" />
+          <SettingsPanel
+            :keys="['log_queries', 'dns_forward_max', 'cache_size', 'local_ttl', 'no_ident']"
           />
-          <template
-            v-for="group in settingsGroups"
-            :key="group.id"
-          >
-            <SettingsCard
-              v-if="isShown(group, values, errors)"
-              :title="legend(group.id)"
-            >
-              <ModelFields
-                :fields="group.fields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="dnsmasq-settings"
-                text-base="services.dnsmasq.settings"
-                :advanced="advanced"
-                @update="(key, value) => (values[key] = value)"
-              />
-            </SettingsCard>
-          </template>
-        </template>
+        </SettingsCard>
+
+        <SettingsCard :title="$t('services.dnsmasq.settings.sections.dns_query_forwarding')">
+          <SettingsFields
+            :keys="['strict_order', 'domain_needed', 'no_resolv', 'no_private_reverse']"
+          />
+          <SettingsPanel :keys="['add_mac', 'add_subnet', 'strip_subnet']" />
+        </SettingsCard>
+
+        <SettingsCard :title="$t('services.dnsmasq.settings.sections.dhcp')">
+          <SettingsFields
+            :keys="[
+              'dhcp.fqdn',
+              'dhcp.domain',
+              'dhcp.local',
+              'dhcp.authoritative',
+              'dhcp.reply_delay',
+              'dhcp.default_fw_rules',
+              'dhcp.enable_ra',
+              'dhcp.nosync',
+            ]"
+          />
+          <SettingsPanel
+            :keys="[
+              'dhcp.no_interface',
+              'dhcp.lease_max',
+              'dhcp.host_ping',
+              'dhcp.log_dhcp',
+              'dhcp.log_quiet',
+            ]"
+          />
+        </SettingsCard>
+
+        <SettingsCard :title="$t('services.dnsmasq.settings.sections.isc_kea_dhcp_legacy')">
+          <SettingsFields :keys="['regdhcp', 'regdhcpdomain', 'regdhcpstatic', 'dhcpfirst']" />
+        </SettingsCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

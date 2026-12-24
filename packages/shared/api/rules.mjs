@@ -113,13 +113,17 @@ function rulesOf(schema, prefix = '', rules = {}) {
   return rules
 }
 
+/** Defaults that a field's class sets, not the model's XML, so the spec lacks them. */
+const TYPE_DEFAULTS = { '.\\CharonLogLevelField': '1' }
+
 /** The defaults of an object schema's fields, keyed as `rulesOf` does. */
 function defaultsOf(schema, prefix = '', defaults = {}) {
   for (const [name, property] of Object.entries(schema.properties ?? {})) {
     if (property.type === 'object' && property.properties) {
       defaultsOf(property, `${prefix}${name}.`, defaults)
-    } else if (property.default !== undefined) {
-      defaults[prefix + name] = String(property.default)
+    } else {
+      const value = property.default ?? TYPE_DEFAULTS[property['x-opnsense-field-type']]
+      if (value !== undefined) defaults[prefix + name] = String(value)
     }
   }
   return defaults

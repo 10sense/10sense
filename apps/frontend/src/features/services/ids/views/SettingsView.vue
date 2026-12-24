@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -17,7 +15,6 @@ import { useIdsSettingsStore } from '../stores/settings'
  * applies them, with whatever rule changes were pending, as upstream's Apply.
  */
 const { form } = useIdsSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
 const model: SettingsModel = {
@@ -26,7 +23,6 @@ const model: SettingsModel = {
   hidden: settingsHidden,
   defaults: IDSIDSDefaults,
 }
-const fieldLabel = (field: string) => t(fieldKey(model.textBase, field, 'label'))
 </script>
 
 <template>
@@ -41,7 +37,6 @@ const fieldLabel = (field: string) => t(fieldKey(model.textBase, field, 'label')
         :model="model"
         id-prefix="ids-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
       >
         <SettingsCard :title="$t('services.intrusion_detection.settings.sections.general')">
           <SettingsFields

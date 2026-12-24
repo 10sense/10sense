@@ -5,18 +5,9 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { MonitMonit } from '@shared/api/generated/rules/monit'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import { settingsFields } from '../fields'
 import { useMonitServiceStore } from './service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The general settings (SettingsController `get_general`, and `set` with the
@@ -37,17 +28,17 @@ export const useMonitSettingsStore = defineStore('services/monit/settings', () =
     async read() {
       // get_general answers the general node alone, without its name.
       const general = nodeOf(await getJson('/monit/settings/get_general'), 'monit')
-      const { values, options } = readModel({ general }, fields)
+      const { values, options } = readModel({ general }, settingsFields)
       return { form: values, options }
     },
     async write(values) {
       return saveOutcome(
-        await postJson('/monit/settings/set', { monit: writeModel(values, fields) }),
+        await postJson('/monit/settings/set', { monit: writeModel(values, settingsFields) }),
         'monit'
       )
     },
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, MonitMonit),
+    validator: modelValidator(settingsFields, MonitMonit),
   })
 
   /** As saved: null until loaded. */

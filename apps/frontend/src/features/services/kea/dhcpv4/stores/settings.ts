@@ -5,18 +5,9 @@ import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { KeaKeaDhcpv4 } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import { settingsFields } from '../fields'
 import { useKeaServiceStore } from '../../stores/service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The DHCPv4 settings (Dhcpv4Controller `get`/`set`). Saving applies them, and
@@ -36,18 +27,18 @@ export const useKeaDhcpv4SettingsStore = defineStore('services/kea/dhcpv4/settin
     async read() {
       const { values, options } = readModel(
         nodeOf(await getJson('/kea/dhcpv4/get'), 'dhcpv4'),
-        fields
+        settingsFields
       )
       return { form: values, options }
     },
     async write(values) {
       return saveOutcome(
-        await postJson('/kea/dhcpv4/set', { dhcpv4: writeModel(values, fields) }),
+        await postJson('/kea/dhcpv4/set', { dhcpv4: writeModel(values, settingsFields) }),
         'dhcpv4'
       )
     },
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, KeaKeaDhcpv4),
+    validator: modelValidator(settingsFields, KeaKeaDhcpv4),
   })
 
   /** As saved: null until loaded. */
