@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson, postSearch } from '@/lib/api'
+import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, applySlice, dataSlice, modelCheck, recordSlices } from '@/store/slices'
@@ -104,7 +104,8 @@ export const useAliasesStore = defineStore('firewall/aliases', () => {
   const apply = applySlice({
     applied: 'firewall.aliases.apply.applied',
     id: 'apply:aliases',
-    run: () => postJson('/firewall/alias/reconfigure'),
+    run: () =>
+      postJson('/firewall/alias/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   const { list, editor, removal } = recordSlices<Alias>({

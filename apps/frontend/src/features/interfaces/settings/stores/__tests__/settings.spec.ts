@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useInterfaceSettingsStore } from '../settings'

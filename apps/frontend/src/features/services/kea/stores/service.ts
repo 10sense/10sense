@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * Kea itself (OPNsense\Kea\Api\ServiceController): one service for DHCPv4 and
@@ -23,14 +21,17 @@ export const useKeaServiceStore = defineStore('services/kea/service', () => {
   const apply = applySlice({
     applied: 'services.kea.applied',
     id: 'apply:kea',
-    run: () => postJson('/kea/service/reconfigure', {}, undefined, LONG),
+    run: () =>
+      postJson('/kea/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     afterApply: () => status.load(),
   })
 
   /** Applies everything, as a settings form does after a save: what was pending is applied too. */
   async function reconfigure() {
     const settle = apply.checkpoint()
-    const response = await postJson('/kea/service/reconfigure', {}, undefined, LONG)
+    const response = await postJson('/kea/service/reconfigure', {}, undefined, {
+      timeout: RECONFIGURE_TIMEOUT,
+    })
     if (StatusResultSchema.safeParse(response).data?.status === 'ok') settle()
     void status.load()
     return response
@@ -39,7 +40,8 @@ export const useKeaServiceStore = defineStore('services/kea/service', () => {
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/kea/service/${command}`, {}, undefined, LONG),
+    command: (command) =>
+      postJson(`/kea/service/${command}`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   return { status, apply, reconfigure, control }

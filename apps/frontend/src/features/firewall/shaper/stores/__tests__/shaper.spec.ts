@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useShaperStore } from '../shaper'
@@ -58,7 +63,12 @@ describe('shaper store', () => {
 
     api.postJson.mockResolvedValueOnce({ status: 'ok' })
     await apply.apply()
-    expect(api.postJson).toHaveBeenLastCalledWith('/trafficshaper/service/reconfigure')
+    expect(api.postJson).toHaveBeenLastCalledWith(
+      '/trafficshaper/service/reconfigure',
+      {},
+      undefined,
+      { timeout: 120_000 }
+    )
   })
 
   it('reloads the lists shown after a change, as they show each other', async () => {

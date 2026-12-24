@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next'
 import type { ModelRules } from '@shared/api/modelRules'
-import { getJson, postJson, postSearch, type SearchParams } from '@/lib/api'
+import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT, type SearchParams } from '@/lib/api'
 import { StatusResultSchema } from '@shared/zod/common.dto'
 import type { ModelField } from '@/lib/modelForm'
 import type { SourceId } from '@/features/app/stores/reconfigureStore'
@@ -172,7 +172,9 @@ export function ruleListSlices(options: RuleListOptions) {
     // `filter reload` answers as configd does, "OK\n" (FilterBaseController
     // `apply`): the apply's own "ok" once trimmed, else what the firewall said.
     async run() {
-      const { status } = StatusResultSchema.parse(await postJson(`${base}/apply`))
+      const { status } = StatusResultSchema.parse(
+        await postJson(`${base}/apply`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
+      )
       return { status: status.trim().toLowerCase() === 'ok' ? 'ok' : status.trim() }
     },
   })

@@ -5,7 +5,7 @@ import { useIpsecServiceStore } from '../ipsec/stores/service'
 import { useOpenvpnServiceStore } from '../openvpn/stores/service'
 import { useWireguardServiceStore } from '../wireguard/stores/service'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 
 beforeEach(() => {
   // The pending flags are kept in localStorage.

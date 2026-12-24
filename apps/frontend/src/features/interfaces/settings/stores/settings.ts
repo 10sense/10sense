@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelValidator } from '@/features/app/validation/formValidator'
 import { InterfacesSettings } from '@shared/api/generated/rules/interfaces'
@@ -15,8 +15,6 @@ import {
   type ModelValues,
 } from '@/lib/modelForm'
 import { generalFields, ipv6Fields } from '../fields'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * The global interface settings (OPNsense\Interfaces\Api\SettingsController):
@@ -35,7 +33,8 @@ export const useInterfaceSettingsStore = defineStore('interfaces/settings', () =
     return { form: values, options }
   }
 
-  const reconfigure = () => postJson('/interfaces/settings/reconfigure', {}, undefined, LONG)
+  const reconfigure = () =>
+    postJson('/interfaces/settings/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
 
   function tab(fields: readonly ModelField[], id: string) {
     return settingsFormSlice<ModelValues, ModelOptions>({

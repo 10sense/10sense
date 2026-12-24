@@ -11,7 +11,7 @@ import {
   systemTabSchema,
   type SettingKind,
 } from '@shared/zod/settings/system.dto'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { saveOutcome, settingsFormSlice, type SettingsFormSlice } from '@/store/slices'
 
 type Fields = Record<string, SettingKind>
@@ -23,9 +23,6 @@ export type SystemForm<F extends Fields> = {
 export type SystemOptions<F extends Fields> = {
   -readonly [K in keyof F as F[K] extends 'select' | 'multi' ? K : never]: Option[]
 }
-
-/** `reconfigure` restarts services one after another. */
-const APPLY_TIMEOUT = 120_000
 
 type Value = string | boolean | string[]
 
@@ -119,7 +116,8 @@ export function systemTab<const F extends Fields>(
     // What a save would send, to the check that saves nothing and applies nothing.
     verify: (form) => postJson('/tensense/settings/validate', changes(wireOf(form))),
     prefix: `settings.${page}.${tab}`,
+    // It restarts services one after another.
     reconfigure: () =>
-      postJson('/tensense/settings/reconfigure', {}, undefined, { timeout: APPLY_TIMEOUT }),
+      postJson('/tensense/settings/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 }

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { msg } from '@shared/i18n/message'
 import { optionsOf, selectedListOf, selectedOf, type Option } from '@shared/zod/common.dto'
 import { HasyncSchema, type Hasync } from '@shared/zod/settings/high-availability/hasync.dto'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelCheck } from '@/store/slices/modelRecord'
 
@@ -93,7 +93,8 @@ export const useHasyncStore = defineStore('settings/hasync', () => {
     // Without the password, which the firewall has no rule for, and which is not sent for nothing.
     verify: (form) => check(null, { hasync: toWire({ ...form, password: '' }) }),
     prefix: 'hasync',
-    reconfigure: () => postJson('/core/hasync/reconfigure'),
+    reconfigure: () =>
+      postJson('/core/hasync/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
   return { settings }
 })

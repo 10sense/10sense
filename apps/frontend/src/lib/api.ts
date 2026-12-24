@@ -124,6 +124,12 @@ const SESSION_PATH: PluginGetPath = '/tensense/session/get'
 
 const http = axios.create({ baseURL: '/api', timeout: 15000 })
 
+/**
+ * The timeout (ms) of a request that applies changes, or starts, stops or
+ * restarts a service: the firewall answers only when that is done.
+ */
+export const RECONFIGURE_TIMEOUT = 120_000
+
 const INSTANCE_HEADER = 'X-Instance-Id'
 
 // Multi-admin: every request names the firewall it is for. One that is sent

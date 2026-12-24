@@ -1,19 +1,18 @@
 import type { ParseKeys } from 'i18next'
 import {
   getJson,
-  postJson,
-  postSearch,
   type GetPath,
   type PathParams,
+  postJson,
   type PostPath,
+  postSearch,
+  RECONFIGURE_TIMEOUT,
 } from '@/lib/api'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields, type ModelSchema } from '@/lib/modelSchema'
 import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
-
-const LONG = { timeout: 120_000 }
 
 /** The first of the values that has text, e.g. a description, else a device name. */
 export const firstOf = (...values: unknown[]): string =>
@@ -98,7 +97,7 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
   const apply = applySlice({
     applied: messages.applied,
     id: `apply:${options.applyId}`,
-    run: () => postJson(api.reconfigure, {}, undefined, LONG),
+    run: () => postJson(api.reconfigure, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   const list = listSlice<Row>({

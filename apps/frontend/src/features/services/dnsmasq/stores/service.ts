@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * Dnsmasq itself (OPNsense\Dnsmasq\Api\ServiceController): one apply for the
@@ -22,14 +20,17 @@ export const useDnsmasqServiceStore = defineStore('services/dnsmasq/service', ()
   const apply = applySlice({
     applied: 'services.dnsmasq.applied',
     id: 'apply:dnsmasq',
-    run: () => postJson('/dnsmasq/service/reconfigure', {}, undefined, LONG),
+    run: () =>
+      postJson('/dnsmasq/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     afterApply: () => status.load(),
   })
 
   /** Applies everything, as a settings form does after a save: what was pending is applied too. */
   async function reconfigure() {
     const settle = apply.checkpoint()
-    const response = await postJson('/dnsmasq/service/reconfigure', {}, undefined, LONG)
+    const response = await postJson('/dnsmasq/service/reconfigure', {}, undefined, {
+      timeout: RECONFIGURE_TIMEOUT,
+    })
     if (StatusResultSchema.safeParse(response).data?.status === 'ok') settle()
     void status.load()
     return response
@@ -38,7 +39,8 @@ export const useDnsmasqServiceStore = defineStore('services/dnsmasq/service', ()
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/dnsmasq/service/${command}`, {}, undefined, LONG),
+    command: (command) =>
+      postJson(`/dnsmasq/service/${command}`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   return { status, apply, reconfigure, control }

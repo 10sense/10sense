@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { floatingRules, useFilterRulesStore } from '../filterRules'
@@ -110,6 +115,8 @@ describe('filter rules store', () => {
     expect(apply.pending).toBe(true)
     api.postJson.mockResolvedValue({ status: 'OK' })
     await apply.apply()
-    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/filter/apply')
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/filter/apply', {}, undefined, {
+      timeout: 120_000,
+    })
   })
 })
