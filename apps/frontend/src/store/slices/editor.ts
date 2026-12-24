@@ -28,8 +28,12 @@ export interface EditorSlice<Form, Detail> {
   saveError: Message[] | null
   /** Loads a record for editing, or the defaults when `id` is omitted. */
   open(id?: string): Promise<void>
-  /** Returns true when the firewall accepted the record. */
-  save(form: Form): Promise<boolean>
+  /**
+   * Returns true when the firewall accepted the record. `skip` names the fields
+   * that do not apply to the form: none of them blocks the save, and one that
+   * would fail its check is sent as it was loaded.
+   */
+  save(form: Form, skip?: readonly string[]): Promise<boolean>
   /** Drops the record: its drawer is gone. A save that still runs goes on. */
   close(): void
   /**
@@ -86,8 +90,11 @@ export interface EditorOptions<Form, Detail> {
    * the slice); returns the raw response, parsed with `SaveResultSchema`.
    */
   verify?(detail: Detail, form: Form): Promise<unknown>
-  /** Client-side validations. A non-empty result blocks the request. */
-  check?(form: Form): FieldMessages
+  /**
+   * Client-side validations, leaving out the `skip` fields as a `FormValidator`
+   * does. A non-empty result blocks the request.
+   */
+  check?(form: Form, skip?: readonly string[]): FieldMessages
   /** Checks to run as the user types; also those before the request, without `check`. */
   validator?: FormValidator<Form>
   /** Rewrites field keys, e.g. folds several model fields into one control. */
@@ -108,7 +115,7 @@ function refusalMessages(result: object): string[] {
   return Array.isArray(messages) ? messages.filter((m): m is string => typeof m === 'string') : []
 }
 
-export function editorSlice<Form extends object, Detail extends { id: string | null }>(
+export function editorSlice<Form extends object, Detail extends { id: string | null; form: Form }>(
   options: EditorOptions<Form, Detail>
 ): EditorSlice<Form, Detail> {
   /** Counts the records opened and closed. */
@@ -127,6 +134,22 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
     state.saving = false
     state.saveError = null
   }
+
+  /**
+   * The form to send: the `skip` fields that would fail their checks as `loaded`,
+   * which the firewall holds, or starts a new record with. It would refuse their
+   * invalid values although the form does not show them.
+   */
+  function withoutInvalid(form: Form, loaded: Form, skip: readonly string[]): Form {
+    const failing = skip.length > 0 ? check(form) : {}
+    const restored = skip
+      .filter((key) => key in failing)
+      .map((key) => [key, loaded[key as keyof Form]])
+    return { ...form, ...Object.fromEntries(restored) }
+  }
+
+  const check = (form: Form, skip?: readonly string[]): FieldMessages =>
+    (options.check ?? options.validator?.check)?.(form, skip) ?? {}
 
   /** Why a save failed whose record is no longer open, so that nothing shows it. */
   function notifyFailure(message: Message[]) {
@@ -156,26 +179,27 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         if (call === latest) state.loading = false
       }
     },
-    async save(form: Form): Promise<boolean> {
+    async save(form: Form, skip: readonly string[] = []): Promise<boolean> {
       const detail = state.detail as Detail | null
       if (!detail) return false
       const call = latest
       state.saveError = null
       state.validations = {}
-      const blocked = (options.check ?? options.validator?.check)?.(form) ?? {}
+      const blocked = check(form, skip)
       if (Object.keys(blocked).length > 0) {
         state.validations = blocked
         return false
       }
       state.saving = true
       try {
-        const result = SaveResultSchema.parse(await options.write(detail, form))
+        const sent = withoutInvalid(form, detail.form, skip)
+        const result = SaveResultSchema.parse(await options.write(detail, sent))
         if (result.result !== 'saved') {
           const isOpen = call === latest
           const errors = fieldErrors(result, options.prefix)
           // Once the record is closed, no field is there to show its message.
           const { validations, error } = splitRejection(
-            isOpen ? editable(form) : {},
+            isOpen ? editable(sent) : {},
             options.errors.rejected,
             {
               validations: options.mapErrors ? options.mapErrors(errors) : errors,
@@ -191,9 +215,9 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
           return false
         }
         // Both are read first: reloading may change what they look at.
-        const name = options.describe(form, detail)
+        const name = options.describe(sent, detail)
         const key = detail.id === null ? options.notify.created : options.notify.saved
-        const override = await options.onSaved(detail, form)
+        const override = await options.onSaved(detail, sent)
         // Each says to apply the changes: the pending-changes menu shows it.
         const saved: Notification = {
           severity: 'success',

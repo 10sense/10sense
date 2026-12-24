@@ -210,7 +210,7 @@ function passphraseFailure(form: WirelessForm): Message | null {
     : null
 }
 
-/** Asks for itself whether the passphrase is in use: a save checks without `skip`. */
+/** The passphrase is checked only while it is in use, so `skip` has nothing to leave out. */
 export const wirelessValidator: FormValidator<ModelValues> = {
   check(form): Record<string, Message> {
     const failed = passphraseFailure(form as WirelessForm)
