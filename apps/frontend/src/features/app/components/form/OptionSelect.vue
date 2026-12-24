@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
+import { selectOnFocus } from '@/features/app/composables/selectOnFocus'
 
 /**
  * A select with a search, without a label: for filters, next to a `<label for>`.
@@ -30,6 +31,7 @@ const width = computed(() =>
       item-value="value"
       auto-select-first
       hide-details
+      @focus="selectOnFocus"
       @update:model-value="(value: string | null) => value != null && (model = value)"
     />
   </div>
