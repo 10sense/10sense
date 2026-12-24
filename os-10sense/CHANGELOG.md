@@ -1,5 +1,21 @@
 # os-10sense
 
+## 0.21.0
+
+### Minor Changes
+
+- 2a66e22: Help › License now shows the OPNsense license.
+- bc59823: Interfaces › Wireless is no longer sample data. Devices lists, adds, edits, clones, removes and applies wireless devices (OPNsense 26.7.4 and later). Clone device can also make the clone the device that sets the radio for every device on its adapter. Status shows the networks near a device and the stations connected to it, and scans again on request, through the new `tensense/wireless/*` endpoints.
+
+### Patch Changes
+
+- 255e7b9: Point-to-point links: a click beside the drawer no longer closes it while an address is typed but not valid, so the text is not lost.
+- e3587ca: An invalid value left in a field that no longer applies no longer blocks Save.
+- 6fac15b: The installed app's icon has more room around the logo on Android, iPhone and iPad home screens. To see it in an app that is already installed, remove the app and add it again.
+- 462e06b: Change API timeout to 120s for reconfigure calls
+- 255e7b9: Firewall rules: a new rule opened from an interface no longer counts as edited before you change anything, so a click beside the drawer closes it.
+- 3412752: Focusing a dropdown now selects its current text, so typing starts a new search right away.
+
 ## 0.20.0
 
 ### Minor Changes
