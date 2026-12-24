@@ -42,6 +42,13 @@ const form = useModelForm({
   closeTo: servicesPaths.monitServices,
   idPrefix: 'monit-service',
   textBase: 'services.monit.services',
+  dependsOn: {
+    pidfile: ['match', 'type'],
+    match: ['pidfile', 'type'],
+    path: ['type'],
+    address: ['interface', 'type'],
+    interface: ['address', 'type'],
+  },
   applies: {
     pidfile: (draft) => process(draft) && (filled(draft.pidfile) || !filled(draft.match)),
     match: (draft) => process(draft) && !filled(draft.pidfile),

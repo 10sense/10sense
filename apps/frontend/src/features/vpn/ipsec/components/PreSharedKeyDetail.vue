@@ -24,6 +24,7 @@ const form = useModelForm({
   closeTo: vpnPaths.ipsecPsks,
   idPrefix: 'ipsec-psk',
   textBase: 'vpn.ipsec_psk',
+  dependsOn: { ident: ['remote_ident'] },
 })
 
 /** The key as loaded or last saved, by its local identifier. */

@@ -110,7 +110,7 @@ export function useEditorDraft<
     const form = draft.value
     if (!form || editor.saving) return
     checks.markSubmitted()
-    await closeAfter(() => editor.save(form, skip()), next)
+    await closeAfter(() => editor.save(form, skip(), checks.skippedInvalid.value), next)
   }
 
   return {

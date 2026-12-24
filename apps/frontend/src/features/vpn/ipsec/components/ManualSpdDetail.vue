@@ -25,6 +25,7 @@ const form = useModelForm({
   closeTo: vpnPaths.ipsecManualSpds,
   idPrefix: 'ipsec-manual-spd',
   textBase: 'vpn.ipsec_manual_spd',
+  dependsOn: { connection_child: ['reqid'] },
 })
 
 /** The entry as loaded or last saved, by its description, else its source. */

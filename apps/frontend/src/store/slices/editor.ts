@@ -31,9 +31,10 @@ export interface EditorSlice<Form, Detail> {
   /**
    * Returns true when the firewall accepted the record. `skip` names the fields
    * that do not apply to the form: none of them blocks the save, and one that
-   * would fail its check is sent as it was loaded.
+   * would fail its check, or that is among `refused`, is sent as it was loaded.
+   * `refused` names those that the firewall's own check (`verify`) refuses.
    */
-  save(form: Form, skip?: readonly string[]): Promise<boolean>
+  save(form: Form, skip?: readonly string[], refused?: readonly string[]): Promise<boolean>
   /** Drops the record: its drawer is gone. A save that still runs goes on. */
   close(): void
   /**
@@ -136,14 +137,20 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
   }
 
   /**
-   * The form to send: the `skip` fields that would fail their checks as `loaded`,
-   * which the firewall holds, or starts a new record with. It would refuse their
-   * invalid values although the form does not show them.
+   * The form to send: the `skip` fields that would fail their checks, or that the
+   * firewall `refused`, as `loaded`, which the firewall holds, or starts a new
+   * record with. It would refuse their invalid values although the form does not
+   * show them.
    */
-  function withoutInvalid(form: Form, loaded: Form, skip: readonly string[]): Form {
+  function withoutInvalid(
+    form: Form,
+    loaded: Form,
+    skip: readonly string[],
+    refused: readonly string[]
+  ): Form {
     const failing = skip.length > 0 ? check(form) : {}
     const restored = skip
-      .filter((key) => key in failing)
+      .filter((key) => key in failing || refused.includes(key))
       .map((key) => [key, loaded[key as keyof Form]])
     return { ...form, ...Object.fromEntries(restored) }
   }
@@ -179,7 +186,11 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         if (call === latest) state.loading = false
       }
     },
-    async save(form: Form, skip: readonly string[] = []): Promise<boolean> {
+    async save(
+      form: Form,
+      skip: readonly string[] = [],
+      refused: readonly string[] = []
+    ): Promise<boolean> {
       const detail = state.detail as Detail | null
       if (!detail) return false
       const call = latest
@@ -192,7 +203,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
       }
       state.saving = true
       try {
-        const sent = withoutInvalid(form, detail.form, skip)
+        const sent = withoutInvalid(form, detail.form, skip, refused)
         const result = SaveResultSchema.parse(await options.write(detail, sent))
         if (result.result !== 'saved') {
           const isOpen = call === latest

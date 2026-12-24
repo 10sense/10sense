@@ -159,8 +159,8 @@ describe('useRemoteChecks', () => {
     await nextTick()
     // The load check's message stays quiet; the new one shows on the empty field.
     expect(checks.errors.value).toEqual({ ddns_dns_server: both })
-    // Only the load check marks fields as required.
-    expect(checks.required.value).toEqual(['subnet'])
+    // It wants a value now, so it is marked too.
+    expect(checks.required.value).toEqual(['subnet', 'ddns_dns_server'])
   })
 
   it('falls back to the form when the firewall cannot check', async () => {
@@ -230,5 +230,83 @@ describe('useRemoteChecks', () => {
     skipped.value = []
     expect(checks.errors.value).toEqual({ networks: 'Invalid network.' })
     expect(checks.invalid.value).toBe(true)
+  })
+
+  it('takes the mark off an empty field that no longer needs a value', async () => {
+    const { verify, pending } = firewall()
+    const fresh = { reqid: '', connection_child: '', source: '' }
+    const draft = ref<ModelValues | null>(null)
+    const checks = withSetup(() => useRemoteChecks(draft, fresh, () => verify))
+    draft.value = { ...fresh }
+    await nextTick()
+    const either = 'Either reqid or child must be set'
+    pending[0]!.answer({ connection_child: either, source: 'A value is required.' })
+    await nextTick()
+    expect(checks.required.value).toEqual(['connection_child', 'source'])
+
+    draft.value = { ...draft.value, reqid: '1' }
+    await settle()
+    pending[1]!.answer({ source: 'A value is required.' })
+    await nextTick()
+    expect(checks.required.value).toEqual(['source'])
+
+    draft.value = { ...draft.value, reqid: '' }
+    await settle()
+    pending[2]!.answer({ connection_child: either, source: 'A value is required.' })
+    await nextTick()
+    expect(checks.required.value).toEqual(['source', 'connection_child'])
+  })
+
+  it('keeps the marks when the firewall cannot check', async () => {
+    const { verify, pending } = firewall()
+    const fresh = { name: '' }
+    const draft = ref<ModelValues | null>(null)
+    const checks = withSetup(() => useRemoteChecks(draft, fresh, () => verify))
+    draft.value = { ...fresh }
+    await nextTick()
+    pending[0]!.answer({ name: 'A value is required.' })
+    await nextTick()
+    draft.value = { name: '', other: 'x' }
+    await settle()
+    pending[1]!.answer(null)
+    await nextTick()
+    expect(checks.required.value).toEqual(['name'])
+  })
+
+  it('lets the newer answer decide the marks when the one on load arrives after it', async () => {
+    const { verify, pending } = firewall()
+    const fresh = { reqid: '', connection_child: '', source: '' }
+    const draft = ref<ModelValues | null>(null)
+    const checks = withSetup(() => useRemoteChecks(draft, fresh, () => verify))
+    draft.value = { ...fresh }
+    await nextTick()
+    draft.value = { ...draft.value, reqid: '1', source: '10.0.0.0/8' }
+    await settle()
+    pending[1]!.answer({})
+    await nextTick()
+    pending[0]!.answer({ connection_child: 'Either.', source: 'A value is required.' })
+    await nextTick()
+    expect(checks.required.value).toEqual(['source'])
+  })
+
+  it('names the skipped fields it refuses, also by an item, and counts neither', async () => {
+    const { verify, pending } = firewall()
+    const draft = ref<ModelValues | null>(null)
+    const checks = withSetup(() =>
+      useRemoteChecks(
+        draft,
+        saved,
+        () => verify,
+        () => ['networks', 'name']
+      )
+    )
+    draft.value = { ...saved }
+    await nextTick()
+    expect(checks.skippedInvalid.value).toEqual([])
+    pending[0]!.answer({ 'networks.0': 'Invalid network.', networks: 'Invalid.' })
+    await nextTick()
+    expect(checks.skippedInvalid.value).toEqual(['networks'])
+    expect(checks.errors.value).toEqual({})
+    expect(checks.invalid.value).toBe(false)
   })
 })

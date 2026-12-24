@@ -41,3 +41,46 @@ describe('modelEditorSlice initial', () => {
     expect(form).toEqual({ port: 'a' })
   })
 })
+
+describe('modelEditorSlice save', () => {
+  const set =
+    vi.fn<(id: string | null, body: Record<string, unknown>) => Promise<{ result: string }>>()
+  const open = async (id?: string) => {
+    set.mockReset().mockResolvedValue({ result: 'saved' })
+    const editor = modelEditorSlice({
+      fields: [
+        { key: 'role', kind: 'text' },
+        { key: 'server', kind: 'text' },
+      ],
+      node: 'thing',
+      get: async () => ({ thing: { role: 'server', server: '10.8.0.0/24' } }),
+      set,
+      errors: { load: text('Load.'), save: text('Save.'), rejected: text('Rejected.') },
+      notify: { created: 'common.save', saved: 'common.save' },
+      describe: () => 'thing',
+      onSaved: async () => {},
+    })
+    await editor.open(id)
+    return editor
+  }
+  const edited = { role: 'client', server: 'bad' }
+
+  it.each([undefined, 't1'])(
+    'sends a hidden field that the firewall refuses as it was loaded (record %s)',
+    async (id) => {
+      const editor = await open(id)
+      expect(await editor.save(edited, ['server'], ['server'])).toBe(true)
+      expect(set.mock.calls[0]?.[1]).toEqual({
+        thing: { role: 'client', server: '10.8.0.0/24' },
+      })
+    }
+  )
+
+  it('sends a hidden field that nothing refuses, and any field that shows, as edited', async () => {
+    const editor = await open('t1')
+    await editor.save(edited, ['server'])
+    expect(set.mock.calls[0]?.[1]).toEqual({ thing: edited })
+    await editor.save(edited, [], ['server'])
+    expect(set.mock.calls[1]?.[1]).toEqual({ thing: edited })
+  })
+})

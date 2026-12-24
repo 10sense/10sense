@@ -1,4 +1,4 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
@@ -6,6 +6,7 @@ import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
 import type { EditorSlice, ModelDetail } from '@/store/slices'
 import { useFieldText } from './useFieldText'
+import { isSame } from './isSame'
 import { useEditorDraft } from './useEditorDraft'
 
 /** The keys of `F` whose value is a `V`. */
@@ -109,13 +110,14 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   const { t } = useTranslation()
   const text = useFieldText(textBase)
 
+  /** The field's condition, if it has one, holds. */
+  const holds = (key: string, values: F) => own(conditions, key)?.(values) ?? true
+
   /** Keys whose condition fails, which the checks skip. */
   const skipped = (): string[] => {
     const values = draft.value
     if (!values) return []
-    return Object.entries(conditions)
-      .filter(([, holds]) => holds !== undefined && !holds(values))
-      .map(([key]) => key)
+    return Object.keys(conditions).filter((key) => !holds(key, values))
   }
 
   const record = useEditorDraft<ModelValues, ModelDetail>({
@@ -161,25 +163,63 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     placeholder: placeholder(key),
   })
 
+  /** The field needs the user: it has a message, or is empty though required. */
+  const needsAttention = (key: string) =>
+    errorOf(key) !== undefined || (isRequired(key) && isEmpty(key))
+
+  // Fields that show only for what is wrong with them, by `applies` and by
+  // `revealed`. The first keystroke may settle that: they stay for the rest of it.
+  const keptApplied = ref<readonly string[]>([])
+  const keptRevealed = ref<readonly string[]>([])
+  watch(
+    () => editor.detail,
+    () => {
+      keptApplied.value = []
+      keptRevealed.value = []
+    }
+  )
+  watch(
+    () => {
+      const values = draft.value
+      const unmet = values ? skipped() : []
+      return {
+        // Until the condition holds: from then on it decides again.
+        applied: unmet.filter(
+          (key) => keptApplied.value.includes(key) || errorOf(key) !== undefined
+        ),
+        // Until the user shows, and hides, all advanced fields.
+        revealed: advanced.value
+          ? []
+          : Object.keys(values ?? {}).filter(
+              (key) => keptRevealed.value.includes(key) || needsAttention(key)
+            ),
+      }
+    },
+    ({ applied, revealed }) => {
+      if (!isSame(applied, keptApplied.value)) keptApplied.value = applied
+      if (!isSame(revealed, keptRevealed.value)) keptRevealed.value = revealed
+    }
+  )
+
   /**
    * The field is in the record and its condition holds (see `options.applies`).
-   * One with a message from the firewall always shows.
+   * One with a message from the firewall always shows, and stays while the user
+   * corrects it.
    */
   function applies(key: keyof F & string): boolean {
     const values = draft.value
     if (!values || valueOf(key) === undefined) return false
-    if (errorOf(key) !== undefined) return true
-    return own(conditions, key)?.(values) ?? true
+    return holds(key, values) || errorOf(key) !== undefined || keptApplied.value.includes(key)
   }
 
   /**
    * An advanced field applies and shows: in advanced mode, or when it needs
-   * attention, with a message or empty though required.
+   * attention, with a message or empty though required. It then stays while the
+   * user fills it in.
    */
   function revealed(key: keyof F & string): boolean {
     return (
-      applies(key) &&
-      (advanced.value || errorOf(key) !== undefined || (isRequired(key) && isEmpty(key)))
+      applies(key) && (advanced.value || needsAttention(key) || keptRevealed.value.includes(key))
     )
   }
 

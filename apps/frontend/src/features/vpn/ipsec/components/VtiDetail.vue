@@ -24,6 +24,11 @@ const form = useModelForm({
   closeTo: vpnPaths.ipsecVtis,
   idPrefix: 'ipsec-vti',
   textBase: 'vpn.ipsec_vti',
+  dependsOn: {
+    local: ['remote'],
+    tunnel_local: ['tunnel_remote'],
+    tunnel_local2: ['tunnel_remote2'],
+  },
 })
 
 /** The interface as loaded or last saved, by its name (the model's description). */

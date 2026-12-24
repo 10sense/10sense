@@ -124,6 +124,8 @@ export function useFormChecks<F extends object>({
     valid,
     invalid,
     pending,
+    /** The `skip` fields whose value the firewall refuses (see `EditorSlice.save`). */
+    skippedInvalid: remote.skippedInvalid,
     dirty,
     markSubmitted: answered.markSubmitted,
   }

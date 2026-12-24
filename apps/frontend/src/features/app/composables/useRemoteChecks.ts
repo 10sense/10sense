@@ -6,6 +6,10 @@ import { isSame } from './isSame'
 const isEmpty = (value: unknown) =>
   value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
 
+/** The field a message is about; one on an item of a list field has the key `<field>.<index>`. */
+const fieldOf = (values: Record<string, unknown>, key: string) =>
+  Object.hasOwn(values, key) ? key : key.replace(/\.\d+$/, '')
+
 /** The value a message is about: a field's, or one item's of a list field, `<field>.<index>`. */
 function valueAt(values: Record<string, unknown>, key: string): unknown {
   if (Object.hasOwn(values, key)) return values[key]
@@ -20,11 +24,14 @@ function valueAt(values: Record<string, unknown>, key: string): unknown {
  * firewall, which checks it as saving would and saves nothing. An answer that
  * arrives after a newer change is dropped.
  *
- * The answer to the first check sets the baseline. An empty field with a
- * message then is `required`, and its marker says so, filled in or not; the
- * message itself shows only once the user changes the field, as
- * `useLiveChecks` does. Any other message shows at once, such as one that an
- * edit to another field caused (a forward zone needs a DNS server). `valid`
+ * The answer to the first check sets the baseline: a message that an empty
+ * field has then shows only once the user changes the field, as in
+ * `useLiveChecks`. Any other message shows at once, such as one that an edit to
+ * another field caused (a forward zone needs a DNS server).
+ *
+ * An empty field with a message is `required`, and its marker says so. Each
+ * answer decides that anew for the empty fields, as an edit to another field can
+ * change it (one of two must be set); a filled one keeps its marker. `valid`
  * lists the changed fields the firewall's last answer accepts. `invalid` is
  * true while that answer has a message, to keep Save disabled.
  *
@@ -34,7 +41,8 @@ function valueAt(values: Record<string, unknown>, key: string): unknown {
  * Save waits for it too.
  *
  * Messages on the fields `skip` names, those that do not apply to the draft,
- * count for nothing: they neither show nor keep Save disabled. A message on one
+ * count for nothing: they neither show nor keep Save disabled. `skippedInvalid`
+ * names those fields, for the save to leave their values out. A message on one
  * item of a list field, `<field>.<index>`, is about that item's value.
  */
 export function useRemoteChecks<F extends object>(
@@ -54,7 +62,7 @@ export function useRemoteChecks<F extends object>(
   const answered = ref<Record<string, unknown>>({})
   /** The answer to the check on load. */
   const initial = ref<FieldMessages>({})
-  /** Fields that were empty with a message on load: the firewall wants a value. */
+  /** Fields that were empty with a message when last empty: the firewall wants a value. */
   const wanted = ref<string[]>([])
   let timer: ReturnType<typeof setTimeout> | undefined
   /** Counts the requests and the drafts, so that a late answer is dropped. */
@@ -74,6 +82,13 @@ export function useRemoteChecks<F extends object>(
     wanted.value = []
   }
 
+  /** Updates `wanted` from an answer about `values`. */
+  function mark(values: Record<string, unknown>, answer: FieldMessages) {
+    wanted.value = [...new Set([...wanted.value, ...Object.keys(answer)])].filter((field) =>
+      isEmpty(valueAt(values, field)) ? Object.hasOwn(answer, field) : wanted.value.includes(field)
+    )
+  }
+
   async function check(form: F, first = false) {
     const run = verify()
     if (!run) {
@@ -90,7 +105,9 @@ export function useRemoteChecks<F extends object>(
     // typed since: only its messages are then out of date.
     if (first && of === record) {
       initial.value = answer ?? {}
-      wanted.value = Object.keys(initial.value).filter((field) => isEmpty(valueAt(sent, field)))
+      mark(sent, initial.value)
+      // A newer answer that came before this one still decides.
+      if (Object.keys(answered.value).length > 0) mark(answered.value, messages.value)
     }
     if (call !== latest) return
     checking.value = false
@@ -98,6 +115,7 @@ export function useRemoteChecks<F extends object>(
     // Unable to check: the form's own checks and saving remain.
     messages.value = answer ?? {}
     answered.value = sent
+    if (answer) mark(sent, answer)
   }
 
   watch(
@@ -125,12 +143,22 @@ export function useRemoteChecks<F extends object>(
   const asLoaded = (field: string, message: FieldMessages[string]) =>
     JSON.stringify(initial.value[field]) === JSON.stringify(message)
 
+  const isSkipped = (key: string) =>
+    skip().includes(fieldOf((draft.value ?? {}) as Record<string, unknown>, key))
+
   /** The messages on fields that apply to the draft. */
-  const applying = computed(() => {
-    const skipped = new Set(skip())
-    return Object.fromEntries(
-      Object.entries(messages.value).filter(([field]) => !skipped.has(field))
-    ) as FieldMessages
+  const applying = computed(
+    () =>
+      Object.fromEntries(
+        Object.entries(messages.value).filter(([key]) => !isSkipped(key))
+      ) as FieldMessages
+  )
+
+  /** The fields that do not apply and whose value the firewall refuses. */
+  const skippedInvalid = computed(() => {
+    const values = (draft.value ?? {}) as Record<string, unknown>
+    const refused = Object.keys(messages.value).filter(isSkipped)
+    return [...new Set(refused.map((key) => fieldOf(values, key)))]
   })
 
   const errors = computed(() => {
@@ -147,10 +175,7 @@ export function useRemoteChecks<F extends object>(
   })
 
   /** They stay marked once filled in, as required fields do. */
-  const required = computed(() => {
-    const skipped = new Set(skip())
-    return wanted.value.filter((field) => !skipped.has(field))
-  })
+  const required = computed(() => wanted.value.filter((field) => !isSkipped(field)))
 
   const valid = computed(() =>
     pending.value
@@ -162,5 +187,5 @@ export function useRemoteChecks<F extends object>(
 
   const invalid = computed(() => Object.keys(applying.value).length > 0)
 
-  return { errors, required, valid, invalid, pending, checking }
+  return { errors, required, valid, invalid, skippedInvalid, pending, checking }
 }
