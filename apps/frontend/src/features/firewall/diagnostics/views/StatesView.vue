@@ -14,6 +14,7 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import { selectionSlice } from '@/store/slices'
 import DirectionIcon from '../../components/DirectionIcon.vue'
 import { ruleEditPath } from '../../paths'
+import EndpointText from '../components/EndpointText.vue'
 import RuleFilter from '../components/RuleFilter.vue'
 import { endpointText } from '../connection'
 import { usePagedFilters } from '../pagedFilters'
@@ -137,15 +138,25 @@ async function dropSelected() {
           :key="key"
           #[`item.${key}`]="{ item }"
         >
+          <!-- While managing, a click anywhere on a row chooses it: nothing to copy. -->
+          <EndpointText
+            v-if="managing"
+            :endpoint="item[key]"
+          />
           <IpAddressLabel
-            v-if="item[key]"
+            v-else-if="item[key]"
             v-bind="item[key]"
             context="address"
           />
         </template>
         <template #item.gateway="{ item }">
+          <span
+            v-if="managing"
+            class="text-mono"
+            >{{ item.gateway }}</span
+          >
           <IpAddressLabel
-            v-if="item.gateway"
+            v-else-if="item.gateway"
             :address="item.gateway"
             context="gateway"
           />

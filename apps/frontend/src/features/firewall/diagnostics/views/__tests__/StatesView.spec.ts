@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import { getJson, postJson } from '@/lib/api'
 import StatesView from '../StatesView.vue'
@@ -128,6 +129,36 @@ describe('StatesView', () => {
     expect(lan!.get('a').attributes('href')).toBe(`/firewall/rules/all-rules/edit/${uuid}`)
     expect(wan!.find('a').exists()).toBe(false)
     expect(wan!.find('[aria-label="Out"]').exists()).toBe(true)
+  })
+
+  it('chooses a row by a click on its address while managing, with nothing to copy', async () => {
+    vi.mocked(postJson).mockResolvedValue({
+      total: 1,
+      rows: [{ ...rows[0], gateway: '192.0.2.254' }],
+    })
+    const { wrapper } = await mountView()
+    const labels = () => wrapper.findAllComponents(IpAddressLabel).map((label) => label.text())
+    expect(labels()).toHaveLength(3)
+
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Manage')!
+      .trigger('click')
+    expect(labels()).toEqual([])
+    const row = wrapper.get('tbody tr')
+    const checkbox = () => row.get('input[type="checkbox"]').element as HTMLInputElement
+    for (const [address, chosen] of [
+      ['10.0.0.2', true],
+      ['192.0.2.1', false],
+      ['192.0.2.254', true],
+    ] as const) {
+      await row
+        .findAll('td span')
+        .filter((span) => span.text() === address)
+        .at(-1)!
+        .trigger('click')
+      expect(checkbox().checked).toBe(chosen)
+    }
   })
 
   it('filters by the rule of the URL, and puts another in it', async () => {
