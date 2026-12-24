@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
+import AdvancedFields, { type AdvancedFieldsProps } from './form/AdvancedFields.vue'
 import { tabNoticeKey } from './apiNotice'
 import { mdiAlert } from '@mdi/js'
 
@@ -15,18 +16,24 @@ import { mdiAlert } from '@mdi/js'
  * buttons included, as the form fields cannot be disabled one by one. On a
  * static tab (`TabPage no-api`) every card is disabled and described by the
  * tab's notice, so `disabled` is only for a single card without an API.
+ *
+ * A card of only advanced fields is `collapsible`: its title, in the card,
+ * opens and closes the description and the fields.
  */
-const props = defineProps<{
-  title: string
-  /** Names the card for screen readers only, where the page around it says enough. */
-  titleHidden?: boolean
-  /** A sentence under the title. */
-  description?: string
-  /** The firewall has no API for this card: disables it and says so. */
-  disabled?: boolean
-  /** Holds destructive actions. Give those `color="error"` and `variant="outlined"`. */
-  danger?: boolean
-}>()
+const props = defineProps<
+  Pick<AdvancedFieldsProps, 'attention' | 'customized'> & {
+    title: string
+    collapsible?: boolean
+    /** Names the card for screen readers only, where the page around it says enough. */
+    titleHidden?: boolean
+    /** A sentence under the title. */
+    description?: string
+    /** The firewall has no API for this card: disables it and says so. */
+    disabled?: boolean
+    /** Holds destructive actions. Give those `color="error"` and `variant="outlined"`. */
+    danger?: boolean
+  }
+>()
 defineSlots<{
   /** The card's form fields. */
   default?(): unknown
@@ -62,6 +69,7 @@ const describedBy = computed(
   >
     <!-- The heading above the box, the content in it. -->
     <h2
+      v-if="!collapsible"
       :id="`${id}-title`"
       class="text-title-large mt-0 mb-2"
       :class="{ 'd-sr-only': titleHidden }"
@@ -78,14 +86,33 @@ const describedBy = computed(
       <slot name="title">{{ title }}</slot>
     </h2>
     <p
-      v-if="description"
+      v-if="description && !collapsible"
       :id="`${id}-description`"
       class="text-body-small text-medium-emphasis mb-2"
     >
       {{ description }}
     </p>
     <v-card :class="{ 'border-error border-opacity-100': danger }">
-      <v-card-item>
+      <v-card-item v-if="collapsible">
+        <AdvancedFields
+          card
+          :level="2"
+          :title="title"
+          :title-id="`${id}-title`"
+          :attention="attention"
+          :customized="customized"
+        >
+          <p
+            v-if="description"
+            :id="`${id}-description`"
+            class="text-body-small text-medium-emphasis mb-2"
+          >
+            {{ description }}
+          </p>
+          <slot />
+        </AdvancedFields>
+      </v-card-item>
+      <v-card-item v-else>
         <ApiNotice
           v-if="disabled && !tabNotice"
           :id="noticeId"

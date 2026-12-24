@@ -147,6 +147,46 @@ describe('editorSlice', () => {
     expect(editor.saving).toBe(false)
   })
 
+  it('loads the defaults to compare a record with, quietly', async () => {
+    const read = vi.fn(async (id?: string) => ({
+      id: id ?? null,
+      form: { name: id ?? 'default' },
+    }))
+    const { editor } = makeEditor(async () => ({ result: 'saved' }), { read })
+    await editor.open('a')
+    expect(editor.defaults).toBeNull()
+    await editor.loadDefaults!()
+    expect(editor.defaults).toEqual({ name: 'default' })
+    editor.close()
+    expect(editor.defaults).toBeNull()
+
+    // Those of a new record are what it opened with.
+    await editor.open()
+    read.mockClear()
+    await editor.loadDefaults!()
+    expect(editor.defaults).toEqual({ name: 'default' })
+    expect(read).not.toHaveBeenCalled()
+
+    await editor.open('b')
+    read.mockRejectedValueOnce(new Error('offline'))
+    await editor.loadDefaults!()
+    expect(editor.defaults).toBeNull()
+    expect(editor.loadError).toBeNull()
+  })
+
+  it('drops defaults that arrive once the record is closed', async () => {
+    const late = deferred<{ id: null; form: Form }>()
+    const { editor } = makeEditor(async () => ({ result: 'saved' }), {
+      read: (id?: string) => (id ? Promise.resolve({ id, form: { name: id } }) : late.promise),
+    })
+    await editor.open('a')
+    const loading = editor.loadDefaults!()
+    editor.close()
+    late.resolve({ id: null, form: { name: 'default' } })
+    await loading
+    expect(editor.defaults).toBeNull()
+  })
+
   it('notifies created or saved, with what onSaved adds', async () => {
     const { editor } = makeEditor(async () => ({ result: 'saved' }))
     await editor.open()

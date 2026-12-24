@@ -32,18 +32,21 @@ const check = vi.fn<FormValidator<ModelValues>['check']>()
 let form: ReturnType<typeof useModelForm<typeof model>>
 /** What the firewall answers to a save. */
 let answer: unknown
+let editor: EditorSlice<ModelValues, ModelDetail>
+/** What a new record has, where it differs from `saved`. */
+let blank: ModelValues
 
-async function open() {
+async function open({ defaults = false } = {}) {
   check.mockReset().mockReturnValue({})
   answer = { result: 'saved' }
-  const editor = reactive(
+  editor = reactive(
     editorSlice<ModelValues, ModelDetail>({
       errors: { load: message('Load.'), save: message('Save.'), rejected: message('Rejected.') },
       notify: { created: 'common.save', saved: 'common.save' },
       prefix: 'acl',
       read: async (id) => ({
         id: id ?? null,
-        form: { ...saved },
+        form: { ...saved, ...(id === undefined && blank) },
         options: { action: [{ value: 'allow', label: 'Allow' }] },
       }),
       write: async () => answer,
@@ -64,6 +67,7 @@ async function open() {
         textBase: 'services.unbound.acls',
         applies: { networks: (draft: Form) => draft.enabled },
         dependsOn: { name: ['description'] },
+        defaults,
       })
       return () => h('p')
     },
@@ -77,7 +81,10 @@ async function open() {
   await flushPromises()
 }
 
-beforeEach(open)
+beforeEach(() => {
+  blank = {}
+  return open()
+})
 
 describe('useModelForm', () => {
   it('binds a field: its id, texts, value and updates', () => {
@@ -146,5 +153,36 @@ describe('useModelForm', () => {
     expect(form.revealed('description')).toBe(true)
     form.advanced = true
     expect(form.revealed('name')).toBe(true)
+  })
+
+  it('shows a panel while one of its fields applies', async () => {
+    expect(form.panel('networks').shown).toBe(true)
+    form.check('enabled')['onUpdate:modelValue'](false)
+    expect(form.panel('networks').shown).toBe(false)
+    expect(form.panel('networks', 'name').shown).toBe(true)
+    expect(form.panel('later').shown).toBe(false)
+  })
+
+  it('tells a panel that a field in it has a message, or is required and empty', async () => {
+    expect(form.panel('name', 'action').attention).toBe(false)
+    expect(form.panel('name', 'description').attention).toBe(true)
+    form.set('description', 'x')
+    expect(form.panel('name', 'description').attention).toBe(false)
+    answer = { result: 'failed', validations: { 'acl.name': 'Taken.' } }
+    await form.save()
+    expect(form.panel('name', 'description').attention).toBe(true)
+  })
+
+  it('counts the fields of a panel that differ from the defaults, once these are there', async () => {
+    expect(form.panel('name').customized).toBe(0)
+    blank = { name: '', networks: [] }
+    await open({ defaults: true })
+    expect(form.panel('name', 'networks', 'action', 'later').customized).toBe(2)
+    form.set('networks', [])
+    expect(form.panel('name', 'networks', 'action').customized).toBe(1)
+    // One that does not apply has nothing to tell.
+    form.set('networks', ['10.0.0.0/8'])
+    form.set('enabled', false)
+    expect(form.panel('name', 'networks').customized).toBe(1)
   })
 })

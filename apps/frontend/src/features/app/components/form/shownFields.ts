@@ -12,7 +12,27 @@ export interface ShownFieldsState {
   required?: readonly string[]
 }
 
-const isEmpty = (values: ModelValues, key: string) => [values[key]].flat().join('').trim() === ''
+const isEmpty = (values: Record<string, unknown>, key: string) =>
+  [values[key] ?? ''].flat().join('').trim() === ''
+
+/**
+ * One of the fields keeps Save disabled: it has a message, or is empty though
+ * required. So it must not be out of sight.
+ */
+export function needsAttention(
+  keys: readonly string[],
+  {
+    values,
+    errors,
+    required,
+  }: { values: object; errors: Record<string, string>; required?: readonly string[] }
+): boolean {
+  return keys.some(
+    (key) =>
+      own(errors, key) !== undefined ||
+      ((required?.includes(key) ?? false) && isEmpty(values as Record<string, unknown>, key))
+  )
+}
 
 /**
  * The fields `ModelFields` draws: those the values have (an `optional` field
@@ -30,8 +50,6 @@ export function shownFields(
       values[key] !== undefined &&
       (own(errors, key) !== undefined ||
         (!hidden?.includes(key) &&
-          (advanced ||
-            !isAdvanced ||
-            ((required?.includes(key) ?? false) && isEmpty(values, key)))))
+          (advanced || !isAdvanced || needsAttention([key], { values, errors, required }))))
   )
 }

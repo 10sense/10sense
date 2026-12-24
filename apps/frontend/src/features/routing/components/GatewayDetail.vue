@@ -4,7 +4,6 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -33,6 +32,7 @@ const form = useModelForm({
   closeTo: routingPaths.gateways,
   idPrefix: 'gateway',
   textBase: 'routing.gateways',
+  defaults: true,
   applies: {
     monitor_noroute: monitored,
     monitor_killstates: monitored,
@@ -62,7 +62,6 @@ const advancedKeys = [
   'loss_interval',
   'data_length',
 ] as const
-const advancedShown = computed(() => advancedKeys.some((key) => form.revealed(key)))
 
 /** The gateway as loaded or last saved, as messages name it. */
 const name = computed(() => form.saved?.name ?? '')
@@ -78,10 +77,6 @@ function remove(id: string) {
     :title="id ? t('routing.gateways.edit') : t('routing.gateways.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField
         v-bind="enabled"
         switch
@@ -132,7 +127,8 @@ function remove(id: string) {
     </FormCard>
 
     <FormCard
-      v-if="advancedShown"
+      collapsible
+      v-bind="form.panel(...advancedKeys)"
       :title="t('routing.gateways.sections.advanced')"
     >
       <template
@@ -140,7 +136,7 @@ function remove(id: string) {
         :key="key"
       >
         <TextField
-          v-if="form.revealed(key)"
+          v-if="form.applies(key)"
           v-bind="form.text(key)"
           inputmode="numeric"
         />

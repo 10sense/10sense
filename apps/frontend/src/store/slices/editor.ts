@@ -17,6 +17,8 @@ export type FieldMessages = Record<string, string | Message>
 export interface EditorSlice<Form, Detail> {
   /** null until a record has loaded. */
   detail: Detail | null
+  /** The values of a new record; null until `loadDefaults` has them. */
+  defaults?: Form | null
   loading: boolean
   loadError: Message[] | null
   /** Messages by field of the form. */
@@ -28,6 +30,11 @@ export interface EditorSlice<Form, Detail> {
   saveError: Message[] | null
   /** Loads a record for editing, or the defaults when `id` is omitted. */
   open(id?: string): Promise<void>
+  /**
+   * Loads `defaults` for the open record, to compare it with. They are extra:
+   * a failure leaves them null and tells nobody.
+   */
+  loadDefaults?(): Promise<void>
   /**
    * Returns true when the firewall accepted the record. `skip` names the fields
    * that do not apply to the form: none of them blocks the save, and one that
@@ -128,6 +135,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
   function reset() {
     latest++
     state.detail = null
+    state.defaults = null
     state.loading = false
     state.loadError = null
     state.validations = {}
@@ -158,6 +166,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
 
   const state = reactive({
     detail: null as Detail | null,
+    defaults: null as Form | null,
     validator: options.validator ?? null,
     loading: false,
     loadError: null as Message[] | null,
@@ -177,6 +186,17 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         state.loadError = failure(error, options.errors.load)
       } finally {
         if (call === latest) state.loading = false
+      }
+    },
+    async loadDefaults() {
+      const detail = state.detail as Detail | null
+      if (!detail || state.defaults) return
+      const call = latest
+      try {
+        const { form } = detail.id === null ? detail : await options.read()
+        if (call === latest) state.defaults = { ...form } as unknown as typeof state.defaults
+      } catch {
+        // Without defaults there is nothing to compare with.
       }
     },
     async save(form: Form, skip: readonly string[] = []): Promise<boolean> {

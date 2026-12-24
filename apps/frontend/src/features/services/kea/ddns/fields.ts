@@ -9,7 +9,7 @@ export const settingsGroups: readonly FieldGroup[] = [
     id: 'service',
     fields: [
       { key: 'general.enabled', kind: 'check' },
-      { key: 'general.manual_config', kind: 'check', advanced: true },
+      { key: 'general.manual_config', kind: 'check' },
     ],
   },
   {
