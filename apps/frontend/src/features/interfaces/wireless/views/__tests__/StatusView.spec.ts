@@ -7,7 +7,12 @@ import { useWirelessStore } from '../../../devices/stores/wireless'
 import { useWirelessStatusStore } from '../../stores/wirelessStatus'
 import StatusView from '../StatusView.vue'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 enableAutoUnmount(afterEach)
 
 const network = (ssid: string, bssid: string, signal: string) => ({
