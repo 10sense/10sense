@@ -26,6 +26,7 @@ export const interfacesAccess: AccessMap = {
   [interfacesPaths.netstat]: ['/api/diagnostics/interface/get_interface_statistics'],
   [interfacesPaths.settings]: ['/api/interfaces/settings/get'],
   [interfacesPaths.wirelessDevices]: ['/api/interfaces/wireless_settings/search_item'],
+  [interfacesPaths.wirelessStatus]: ['/api/tensense/wireless/devices', '/status_wireless.php'],
   // Pages of the mock (features/mock/interfaces.ts): the tests are real tools.
   '/interfaces/tests/ping': ['/api/diagnostics/ping/get'],
   '/interfaces/tests/trace-route': ['/api/diagnostics/traceroute/get'],

@@ -4218,8 +4218,79 @@
         },
         "title_one": "Wireless device"
       },
+      "status": {
+        "device": "Wireless device",
+        "document_title": "Wireless status",
+        "errors": {
+          "devices": "Could not load the wireless devices.",
+          "load": "Could not load the wireless status.",
+          "rescan": "Could not scan with {device}. Check that the device is up, then rescan."
+        },
+        "go_to_devices": "Go to Devices",
+        "modes": {
+          "adhoc": "Ad hoc",
+          "bss": "Infrastructure",
+          "hostap": "Access point"
+        },
+        "networks": {
+          "caps_help": "E: infrastructure mode\nI: ad hoc mode\nP: privacy (WEP or WPA)\nS: short preamble\ns: short slot time",
+          "caps_label": "Capabilities",
+          "caption": "Nearby networks",
+          "columns": {
+            "bssid": "BSSID",
+            "caps": "Capabilities",
+            "channel": "Channel",
+            "interval": "Beacon interval",
+            "noise": "Noise",
+            "rate": "Rate",
+            "signal": "Signal",
+            "ssid": "SSID"
+          },
+          "empty": "The last scan found no networks.",
+          "hidden": "Hidden network",
+          "title": "Nearby networks ({total})"
+        },
+        "no_devices": "There are no wireless devices yet. Add one to see its networks and stations.",
+        "not_applied": "{device} does not exist on the firewall yet. Apply the changes first.",
+        "not_assigned": "not assigned",
+        "rescan": "Rescan",
+        "scanning": "Scanning…",
+        "stations": {
+          "caption": "Connected devices",
+          "columns": {
+            "address": "Address",
+            "aid": "Association ID",
+            "caps": "Capabilities",
+            "channel": "Channel",
+            "flags": "Flags",
+            "idle": "Idle",
+            "rate": "Rate",
+            "signal": "Signal"
+          },
+          "empty": {
+            "adhoc": "There are no peers.",
+            "bss": "Not connected to an access point.",
+            "hostap": "No station is connected."
+          },
+          "flags_help": "The signal is in dB above the noise.\nA: authorized\nQ: QoS\nE: extended rate (802.11g)\nP: power save\nH: 802.11n\nV: 802.11ac",
+          "flags_label": "Signal and flags",
+          "title": {
+            "adhoc": "Peers ({total})",
+            "bss": "Access point ({total})",
+            "hostap": "Connected stations ({total})"
+          }
+        },
+        "units": {
+          "interval": "{value} TU",
+          "rate": "{value} Mbit/s",
+          "seconds": "{value} s",
+          "signal": "{value} dBm",
+          "snr": "{value} dB"
+        }
+      },
       "tabs": {
-        "devices": "Devices"
+        "devices": "Devices",
+        "status": "Status"
       },
       "title": "Wireless",
       "views": "Wireless views"

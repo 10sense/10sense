@@ -14,6 +14,7 @@ $users = [
     'ppp' => 'page-10sense-settings,page-interfaces-ppps',
     'changer' => 'page-system-usermanager-passwordmg',
     'grouped' => 'page-services-ids',
+    'wireless' => 'page-10sense-settings,page-diagnostics-wirelessstatus',
 ];
 $userXml = '';
 $uid = 2000;
@@ -56,6 +57,7 @@ echo <<<XML
     <lan><enable>1</enable><descr>LAN</descr><if>em0</if></lan>
     <wan><enable>1</enable><descr>WAN</descr><if>em1</if></wan>
     <opt1><enable>1</enable><descr>DSL</descr><if>pppoe0</if></opt1>
+    <opt2><descr>Office</descr><if>ath0_wlan1</if></opt2>
   </interfaces>
   <vlans>
     <vlan uuid="00000000-0000-4000-8000-000000000001"><if>em1</if><tag>7</tag><vlanif>vlan0.7</vlanif></vlan>
@@ -81,6 +83,10 @@ echo <<<XML
       <localip></localip><gateway></gateway><bandwidth></bandwidth><mtu>1500</mtu><mru></mru><mrru></mrru>
     </ppp>
   </ppps>
+  <wireless>
+    <clone uuid="00000000-0000-4000-8000-000000000011"><if>ath0</if><mode>hostap</mode><cloneif>ath0_wlan1</cloneif></clone>
+    <clone uuid="00000000-0000-4000-8000-000000000012"><if>ath0</if><mode>bss</mode><cloneif>ath0_wlan2</cloneif></clone>
+  </wireless>
   <ntpd>
     <prefer>time.example.com</prefer>
     <iburst>0.opnsense.pool.ntp.org time.example.com</iburst>

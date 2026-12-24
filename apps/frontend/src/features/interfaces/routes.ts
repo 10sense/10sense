@@ -299,6 +299,12 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       devices.wirelessDetail,
       child
     ),
+    viewRoute(
+      interfacesPaths.wirelessStatus,
+      'interfaces.wireless.status.document_title',
+      () => import('./wireless/views/StatusView.vue'),
+      child
+    ),
   ]),
   pageRoutes(interfacesPaths.packetCapture, 'packetCapture', interfacesPaths.packetCapture, [
     ...listRoutes(

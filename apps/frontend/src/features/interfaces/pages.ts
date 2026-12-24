@@ -94,7 +94,10 @@ export const tabbedPages = {
     titleKey: 'interfaces.wireless.title',
     sources: [{ id: 'apply:wireless' }],
     viewsKey: 'interfaces.wireless.views',
-    tabs: [{ labelKey: 'interfaces.wireless.tabs.devices', to: interfacesPaths.wirelessDevices }],
+    tabs: [
+      { labelKey: 'interfaces.wireless.tabs.devices', to: interfacesPaths.wirelessDevices },
+      { labelKey: 'interfaces.wireless.tabs.status', to: interfacesPaths.wirelessStatus },
+    ],
   },
   // Upstream's Diagnostics › Packet capture: the jobs, a new one in the drawer.
   packetCapture: {

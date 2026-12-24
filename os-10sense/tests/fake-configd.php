@@ -18,6 +18,7 @@ $answers = [
     ],
     /* the network devices, as interface list ifconfig: a point-to-point link's choice of ports */
     'interface list ifconfig' => [
+        'ath0_wlan1' => ['macaddr' => '00:00:5e:00:53:10', 'flags' => ['up']],
         'em0' => ['macaddr' => '00:00:5e:00:53:00', 'flags' => ['up']],
         'em1' => ['macaddr' => '00:00:5e:00:53:01', 'flags' => ['up']],
         'lo0' => ['macaddr' => '', 'flags' => ['loopback']],
@@ -33,13 +34,31 @@ $answers = [
         'key' => ['ssh-ed25519'], 'key-sig' => ['ssh-ed25519'],
     ],
 ];
+/* what ifconfig prints, in the format of FreeBSD's sbin/ifconfig/ifieee80211.c */
+$network = fn(string $ssid, string $rest) => sprintf("%-32.32s  %s\n", $ssid, $rest);
+$texts = [
+    "10sense wireless networks 'ath0_wlan1'" =>
+        $network('SSID/MESH ID', 'BSSID              CHAN RATE    S:N     INT CAPS') .
+        $network('office', '00:00:5e:00:53:10    6   54M  -41:-96   100 EPS  RSN HTCAP WME') .
+        $network('Cafe upstairs 5th floor left', '00:00:5e:00:53:22   11   54M  -63:-96   100 EP   RSN') .
+        $network('00:00:5e:00:53:99    1   11M', '00:00:5e:00:53:23   36  300M  -70:-95   100 E    WPA') .
+        $network('', '00:00:5e:00:53:31    1   54M  -70:-96   100 EPS  RSN') .
+        $network('0x000000', '00:00:5e:00:53:32    1   54M  -71:-96  1024 EPS') .
+        $network('12345678901234567890123456789012', '00:00:5e:00:53:33    1   54M  -72:-96   100      RSN') . "OK\n",
+    "10sense wireless stations 'ath0_wlan1'" =>
+        "ADDR               AID CHAN RATE RSSI IDLE  TXSEQ  RXSEQ CAPS FLAG        \n" .
+        "00:00:5e:00:53:a1    1    6  72M 48.5    0   1201  43210 EPS  AQEH         RSN WME\n" .
+        "00:00:5e:00:53:b7    2    6  65M 37.0   15     12      0      AQE          RSN\nOK\n",
+];
 while (true) {
     $client = @stream_socket_accept($server, -1);
     if ($client === false) {
         continue;
     }
     $command = ltrim((string)fread($client, 8192), '&');
-    if (isset($answers[$command])) {
+    if (isset($texts[$command]) && !file_exists('/tmp/configd.fail')) {
+        $reply = $texts[$command];
+    } elseif (isset($answers[$command])) {
         $reply = json_encode($answers[$command]);
     } else {
         file_put_contents('/tmp/configd.log', $command . "\n", FILE_APPEND);
