@@ -1,11 +1,9 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
 import { ServiceStatusSchema } from '@shared/zod/services/unbound.dto'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * Unbound itself (OPNsense\Unbound\Api\ServiceController): whether it runs, and
@@ -24,7 +22,8 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
   const apply = applySlice({
     applied: 'services.unbound.applied',
     id: 'apply:unbound',
-    run: () => postJson('/unbound/service/reconfigure', {}, undefined, LONG),
+    run: () =>
+      postJson('/unbound/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     afterApply: () => status.load(),
   })
 
@@ -34,7 +33,7 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
     async run() {
       // The answer is configd's output, e.g. "OK"; upstream shows nothing but a failure.
       const { status: output } = StatusResultSchema.parse(
-        await postJson('/unbound/service/dnsbl', {}, undefined, LONG)
+        await postJson('/unbound/service/dnsbl', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
       )
       return { status: output.trim().toLowerCase() === 'failed' ? output.trim() : 'ok' }
     },
@@ -51,7 +50,7 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
       general ? '/unbound/service/reconfigure_general' : '/unbound/service/reconfigure',
       {},
       undefined,
-      LONG
+      { timeout: RECONFIGURE_TIMEOUT }
     )
     if (StatusResultSchema.safeParse(response).data?.status === 'ok') settle()
     void status.load()
@@ -61,7 +60,8 @@ export const useUnboundServiceStore = defineStore('services/unbound/service', ()
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/unbound/service/${command}`, {}, undefined, LONG),
+    command: (command) =>
+      postJson(`/unbound/service/${command}`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   return { status, apply, blocklists, reconfigure, control }

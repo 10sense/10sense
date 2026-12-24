@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia'
-import { postJson, postSearch } from '@/lib/api'
+import { postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { ServiceSearchSchema } from '@shared/zod/services/status.dto'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * ntpd itself. Its own API (OPNsense\Ntpd\Api\ServiceController) only reports,
@@ -30,7 +28,13 @@ export const useNtpdServiceStore = defineStore('services/ntpd/service', () => {
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/core/service/${command}/{name}`, {}, { name: 'ntpd' }, LONG),
+    command: (command) =>
+      postJson(
+        `/core/service/${command}/{name}`,
+        {},
+        { name: 'ntpd' },
+        { timeout: RECONFIGURE_TIMEOUT }
+      ),
   })
 
   return { status, control }

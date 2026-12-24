@@ -5,7 +5,7 @@ import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { useStaticRoutesStore } from '../staticRoutes'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 
 /** The routing stores these tests use. */
 const useRoutingStore = () => ({ routes: useStaticRoutesStore() })
@@ -258,7 +258,9 @@ describe('routing store: static routes', () => {
     store.routes.apply.mark()
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'failed' })
     await store.routes.apply.apply()
-    expect(postJson).toHaveBeenCalledWith('/routes/routes/reconfigure')
+    expect(postJson).toHaveBeenCalledWith('/routes/routes/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(store.routes.apply.pending).toBe(true)
     expect(store.routes.apply.error).not.toBeNull()
 

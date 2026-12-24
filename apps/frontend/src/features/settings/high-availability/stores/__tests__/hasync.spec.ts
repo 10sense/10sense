@@ -8,7 +8,7 @@ import fixture from '@/tests/fixtures/settings/core-hasync-get.json'
 import { HasyncSchema } from '@shared/zod/settings/high-availability/hasync.dto'
 import { useHasyncStore } from '../hasync'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 const emit = vi.spyOn(bus, 'emit')
 
 /** The firewall's answer with other values than the fixture's. */

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import type { ModelRules } from '@shared/api/modelRules'
-import { getJson, postJson, postSearch } from '@/lib/api'
+import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields, type ModelSchema } from '@/lib/modelSchema'
 import {
   actionSlice,
@@ -146,7 +146,10 @@ export const useShaperStore = defineStore('firewall/shaper', () => {
   const apply = applySlice({
     applied: 'firewall.shaper.applied',
     id: 'apply:shaper',
-    run: () => postJson('/trafficshaper/service/reconfigure'),
+    run: () =>
+      postJson('/trafficshaper/service/reconfigure', {}, undefined, {
+        timeout: RECONFIGURE_TIMEOUT,
+      }),
   })
 
   /** The lists shown so far, again: a change shows in the others' columns. */

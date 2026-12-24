@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { postJson } from '@/lib/api'
+import { postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice } from '@/store/slices'
 import { useGatewayGroupsStore } from './gatewayGroups'
 import { useGatewaysStore } from './gateways'
@@ -12,7 +12,8 @@ export const useGatewayApplyStore = defineStore('routing/gateway-apply', () => {
   const apply = applySlice({
     applied: 'routing.gateways.apply.applied',
     id: 'apply:gateways',
-    run: () => postJson('/routing/settings/reconfigure'),
+    run: () =>
+      postJson('/routing/settings/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     async afterApply() {
       const groups = useGatewayGroupsStore()
       await useGatewaysStore().list.load()

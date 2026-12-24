@@ -3,7 +3,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { postJson, postSearch } from '@/lib/api'
 import { useNtpdServiceStore } from '../service'
 
-vi.mock('@/lib/api', () => ({ postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 const row = (running: number) => ({
   id: 'ntpd',

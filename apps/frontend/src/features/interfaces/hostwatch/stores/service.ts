@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
-
-const LONG = { timeout: 120_000 }
 
 /** The hostwatch service (OPNsense\Hostdiscovery\Api\ServiceController): its status and commands. */
 export const useHostwatchServiceStore = defineStore('interfaces/hostwatch/service', () => {
@@ -19,7 +17,9 @@ export const useHostwatchServiceStore = defineStore('interfaces/hostwatch/servic
   /** Applies the saved settings; the status follows. */
   async function reconfigure() {
     try {
-      return await postJson('/hostdiscovery/service/reconfigure', {}, undefined, LONG)
+      return await postJson('/hostdiscovery/service/reconfigure', {}, undefined, {
+        timeout: RECONFIGURE_TIMEOUT,
+      })
     } finally {
       void status.load()
     }
@@ -28,7 +28,10 @@ export const useHostwatchServiceStore = defineStore('interfaces/hostwatch/servic
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/hostdiscovery/service/${command}`, {}, undefined, LONG),
+    command: (command) =>
+      postJson(`/hostdiscovery/service/${command}`, {}, undefined, {
+        timeout: RECONFIGURE_TIMEOUT,
+      }),
   })
 
   return { status, reconfigure, control }

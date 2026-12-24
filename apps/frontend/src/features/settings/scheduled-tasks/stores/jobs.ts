@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { i18next } from '@shared/i18n'
-import { getJson, postJson, postSearch } from '@/lib/api'
+import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -50,7 +50,8 @@ export const useJobsStore = defineStore('settings/jobs', () => {
   const apply = applySlice({
     applied: 'settings.scheduled_tasks.apply.applied',
     id: 'apply:jobs',
-    run: () => postJson('/cron/service/reconfigure'),
+    run: () =>
+      postJson('/cron/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   /** The commands that the firewall no longer has, by job: what `readJob` found. */

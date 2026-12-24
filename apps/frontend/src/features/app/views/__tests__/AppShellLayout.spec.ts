@@ -11,7 +11,12 @@ import { useShellStore } from '../../stores/shellStore'
 import { chooseAt, optionLabels } from '@/tests/select'
 import { resizeWindow } from '@/tests/windowSize'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), recheck: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  recheck: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 const GW = '6b0f4b5e-5a0e-4a8e-9a43-0f1f3d6c2a11'
 const gatewayRow = (uuid: string, name: string, status: string, labelClass: string) => ({
@@ -294,7 +299,9 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(button('Apply changes')).toBeTruthy()
 
     await click(button('Apply changes'))
-    expect(postJson).toHaveBeenLastCalledWith('/routes/routes/reconfigure')
+    expect(postJson).toHaveBeenLastCalledWith('/routes/routes/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(document.body.textContent).not.toContain('Apply changes')
   })
 
@@ -471,7 +478,9 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(button('Apply changes')).toBeTruthy()
 
     await click(button('Apply changes'))
-    expect(postJson).toHaveBeenLastCalledWith('/routing/settings/reconfigure')
+    expect(postJson).toHaveBeenLastCalledWith('/routing/settings/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(document.body.textContent).not.toContain('Apply changes')
   })
 

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { HealthSettingsSchema } from '@shared/zod/reporting/health.dto'
@@ -34,7 +34,9 @@ export const useHealthSettingsStore = defineStore('reporting/health/settings', (
     },
     // Upstream answers "OK" here, where others answer "ok".
     async reconfigure() {
-      const response = await postJson('/diagnostics/systemhealth/reconfigure')
+      const response = await postJson('/diagnostics/systemhealth/reconfigure', {}, undefined, {
+        timeout: RECONFIGURE_TIMEOUT,
+      })
       return isOk(response) ? { status: 'ok' } : response
     },
   })

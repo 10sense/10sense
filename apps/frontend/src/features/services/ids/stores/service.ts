@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { actionSlice, applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg, text } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
 
-const LONG = { timeout: 120_000 }
 /** Downloading every enabled ruleset can take minutes. */
 const DOWNLOAD = { timeout: 600_000 }
 
@@ -37,7 +36,10 @@ export const useIdsServiceStore = defineStore('services/ids/service', () => {
   const apply = applySlice({
     applied: 'services.intrusion_detection.applied',
     id: 'apply:ids',
-    run: async () => normalized(await postJson('/ids/service/reload_rules', {}, undefined, LONG)),
+    run: async () =>
+      normalized(
+        await postJson('/ids/service/reload_rules', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
+      ),
     afterApply: () => status.load(),
   })
 
@@ -47,7 +49,9 @@ export const useIdsServiceStore = defineStore('services/ids/service', () => {
    */
   async function reconfigure() {
     const settle = apply.checkpoint()
-    const response = normalized(await postJson('/ids/service/reconfigure', {}, undefined, LONG))
+    const response = normalized(
+      await postJson('/ids/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
+    )
     if (response.status === 'ok') settle()
     void status.load()
     return response
@@ -56,7 +60,8 @@ export const useIdsServiceStore = defineStore('services/ids/service', () => {
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/ids/service/${command}`, {}, undefined, LONG),
+    command: (command) =>
+      postJson(`/ids/service/${command}`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   /**

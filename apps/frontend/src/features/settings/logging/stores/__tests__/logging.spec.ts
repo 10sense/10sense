@@ -18,7 +18,12 @@ import { useSyslogDestinationsStore } from '../destinations'
 import { useSyslogServiceStore } from '../service'
 import { useSyslogSettingsStore } from '../settings'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 const id = searchFixture.rows[0]!.uuid
 const toast = vi.spyOn(bus, 'emit')

@@ -4,7 +4,7 @@ import {
   TrustSettingsSchema,
   type TrustSettings,
 } from '@shared/zod/settings/certificates/trustSettings.dto'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { saveOutcome, settingsFormSlice } from '@/store/slices'
 import { modelCheck } from '@/store/slices/modelRecord'
 
@@ -49,7 +49,8 @@ export const useTrustSettingsStore = defineStore('settings/trustSettings', () =>
       saveOutcome(await postJson('/trust/settings/set', { trust: toWire(form) }), 'trust'),
     verify: (form) => check(null, { trust: toWire(form) }),
     prefix: 'trust',
-    reconfigure: () => postJson('/trust/settings/reconfigure'),
+    reconfigure: () =>
+      postJson('/trust/settings/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
   return { settings }
 })

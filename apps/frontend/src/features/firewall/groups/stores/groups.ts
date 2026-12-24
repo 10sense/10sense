@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson, postSearch } from '@/lib/api'
+import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -35,7 +35,8 @@ export const useGroupsStore = defineStore('firewall/groups', () => {
   const apply = applySlice({
     applied: 'firewall.groups.apply.applied',
     id: 'apply:groups',
-    run: () => postJson('/firewall/group/reconfigure'),
+    run: () =>
+      postJson('/firewall/group/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   const { list, editor, removal } = recordSlices<Group>({
