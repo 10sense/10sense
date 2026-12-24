@@ -1,5 +1,6 @@
 /** URLs of the real Services pages: /services/<page>/<tab>[/create | /edit/<id>]. */
 export const servicesPaths = {
+  section: '/services',
   status: '/services/status',
   unbound: '/services/unbound',
   unboundOverrides: '/services/unbound/overrides',

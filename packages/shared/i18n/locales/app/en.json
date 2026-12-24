@@ -152,9 +152,6 @@
       "several": "{count} to apply",
       "title": "Pending changes"
     },
-    "placeholder": {
-      "unavailable": "Not available yet."
-    },
     "plugin_missing": {
       "docs": "Visit the docs:",
       "install_page": "os-10sense install page",
@@ -2514,6 +2511,30 @@
       "views": "Shaper views"
     }
   },
+  "help": {
+    "license": {
+      "based_on": "OPNsense is based on [[freebsd]], copyright © The FreeBSD Project. All rights reserved.",
+      "conditions": {
+        "binary": "Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.",
+        "intro": "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:",
+        "source": "Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer."
+      },
+      "copyright": "[[opnsense]] is Copyright © {years} Deciso B.V.",
+      "disclaimer": "THIS SOFTWARE IS PROVIDED \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+      "fork_of": "OPNsense is a fork of [[pfsense]] (Copyright © 2004-2014 Electric Sheep Fencing, LLC. All rights reserved.), which is a fork of [[m0n0wall]] (Copyright © 2002-2013 Manuel Kasper).",
+      "packages": "OPNsense includes various freely available software packages and ports. The incorporated third party tools are listed [[list]].",
+      "packages_link": "here",
+      "rights": "All rights reserved.",
+      "thanks": "The authors of OPNsense would like to thank all contributors for their efforts.",
+      "title": "License"
+    },
+    "nav": {
+      "documentation": "Documentation",
+      "forum": "User Forum",
+      "license": "License",
+      "support": "Commercial Support"
+    }
+  },
   "interfaces": {
     "assignment": {
       "add": "Assign interface",
@@ -3160,6 +3181,23 @@
       "title": "Hostwatch",
       "views": "Hostwatch views"
     },
+    "nav": {
+      "devices": "Devices",
+      "diagnostics": "Diagnostics",
+      "hostwatch": "Hostwatch",
+      "interfaces": "Interfaces",
+      "neighbors": "Neighbors",
+      "netstat": "Netstat",
+      "network": "Network",
+      "packet_capture": "Packet capture",
+      "point_to_point": "Point-to-point",
+      "settings": "Settings",
+      "tests": "Network tests",
+      "tunnels": "Tunnels",
+      "virtual_devices": "Virtual devices",
+      "virtual_ips": "Virtual IPs",
+      "wireless": "Wireless"
+    },
     "neighbors": {
       "add": "Add neighbor",
       "applied": "Neighbor changes applied.",
@@ -3644,6 +3682,22 @@
       },
       "title": "Settings",
       "views": "Settings views"
+    },
+    "tests": {
+      "document_titles": {
+        "dns_lookup": "DNS lookup · Network tests",
+        "ping": "Ping · Network tests",
+        "port_probe": "Port probe · Network tests",
+        "trace_route": "Trace route · Network tests"
+      },
+      "tabs": {
+        "dns_lookup": "DNS lookup",
+        "ping": "Ping",
+        "port_probe": "Port probe",
+        "trace_route": "Trace route"
+      },
+      "title": "Network tests",
+      "views": "Network tests views"
     },
     "tunnels": {
       "errors": {
@@ -8539,6 +8593,20 @@
       },
       "title": "Monit",
       "views": "Monit views"
+    },
+    "nav": {
+      "captive_portal": "Captive Portal",
+      "dhcp_relay": "DHCP Relay",
+      "dnsmasq": "Dnsmasq DNS & DHCP",
+      "intrusion_detection": "Intrusion Detection",
+      "kea_ddns": "Kea DDNS Agent",
+      "kea_dhcpv4": "Kea DHCPv4",
+      "kea_dhcpv6": "Kea DHCPv6",
+      "monit": "Monit",
+      "network_time": "Network Time",
+      "router_advertisements": "Router Advertisements",
+      "status": "Status",
+      "unbound": "Unbound DNS"
     },
     "network_time": {
       "document_titles": {
@@ -13668,6 +13736,15 @@
         "title": "Remove virtual interface?"
       },
       "title_one": "Virtual interface"
+    },
+    "nav": {
+      "diagnostics": "Diagnostics",
+      "ipsec": "IPsec",
+      "ipsec_databases": "IPsec databases",
+      "openvpn": "OpenVPN",
+      "protocols": "Protocols",
+      "status": "Status",
+      "wireguard": "WireGuard"
     },
     "openvpn": {
       "applied": "OpenVPN changes applied.",

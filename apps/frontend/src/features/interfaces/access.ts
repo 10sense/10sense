@@ -27,9 +27,8 @@ export const interfacesAccess: AccessMap = {
   [interfacesPaths.settings]: ['/api/interfaces/settings/get'],
   [interfacesPaths.wirelessDevices]: ['/api/interfaces/wireless_settings/search_item'],
   [interfacesPaths.wirelessStatus]: ['/api/tensense/wireless/devices', '/status_wireless.php'],
-  // Pages of the mock (features/mock/interfaces.ts): the tests are real tools.
-  '/interfaces/tests/ping': ['/api/diagnostics/ping/get'],
-  '/interfaces/tests/trace-route': ['/api/diagnostics/traceroute/get'],
-  '/interfaces/tests/port-probe': ['/api/diagnostics/portprobe/get'],
-  '/interfaces/tests/dns-lookup': ['/api/diagnostics/dns_diagnostics/get'],
+  [interfacesPaths.ping]: ['/api/diagnostics/ping/get'],
+  [interfacesPaths.traceRoute]: ['/api/diagnostics/traceroute/get'],
+  [interfacesPaths.portProbe]: ['/api/diagnostics/portprobe/get'],
+  [interfacesPaths.dnsLookup]: ['/api/diagnostics/dns_diagnostics/get'],
 }

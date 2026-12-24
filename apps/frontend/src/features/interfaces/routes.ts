@@ -1,29 +1,23 @@
 import type { ParseKeys } from 'i18next'
-import type { RouteComponent, RouteRecordMultipleViews, RouteRecordRaw } from 'vue-router'
+import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 import { framePerPage } from '@/features/app/composables/pageFrame'
-import { mockSectionNav } from '@/features/mock/routes'
 import { pageKey } from '@/features/app/reconfigure/registry'
+import { toolViews } from '@/features/tools/routes'
 import type { TabbedPageId } from './pages'
 import { netstatSections } from './netstat/netstat'
 import { interfacesPaths, netstatPath } from './paths'
 
 type LazyComponent = () => Promise<RouteComponent>
-type Views = NonNullable<RouteRecordMultipleViews['components']>
-type ViewProps = Exclude<RouteRecordMultipleViews['props'], boolean | undefined>
+type Views = Record<string, LazyComponent>
+
+const section = () => import('./components/InterfacesSectionNav.vue')
 
 /**
- * The views of a tab's routes. Until the whole section is real, the mock
- * draws its navigation; under a page's route (`pageRoutes`), the page has it.
+ * The views of a tab's routes: under a page's route (`pageRoutes`), the page
+ * has the section's navigation.
  */
-function tabViews(view: LazyComponent, child: boolean): { components: Views; props: ViewProps } {
-  const nav = mockSectionNav('interfaces')
-  return child
-    ? { components: { default: view }, props: { default: false } }
-    : {
-        components: { section: nav.component, default: view },
-        props: { section: nav.props, default: false },
-      }
-}
+const tabViews = (view: LazyComponent, child: boolean): Views =>
+  child ? { default: view } : { section, default: view }
 
 /**
  * A page of tabs whose frame (`InterfacesFrame`) stays mounted from tab to
@@ -37,14 +31,12 @@ function pageRoutes(
   first: string,
   children: RouteRecordRaw[]
 ): RouteRecordRaw {
-  const nav = mockSectionNav('interfaces')
   return {
     path,
     components: {
-      section: nav.component,
+      section,
       default: framePerPage(() => import('./components/InterfacesFrame.vue'), { page }),
     },
-    props: { section: nav.props, default: false },
     meta: { page: pageKey('interfaces', page) },
     ...(first !== path && { redirect: first }),
     children,
@@ -65,20 +57,19 @@ function listRoutes(
   detail: LazyComponent,
   { child = false } = {}
 ): RouteRecordRaw[] {
-  const { components, props } = tabViews(list, child)
+  const components = tabViews(list, child)
   const meta = { titleKey }
   return [
-    { path, components, props, meta },
+    { path, components, meta },
     {
       path: `${path}/create`,
       components: { ...components, detail },
-      props: { ...props, detail: false },
       meta,
     },
     {
       path: `${path}/edit/:id`,
       components: { ...components, detail },
-      props: { ...props, detail: true },
+      props: { detail: true },
       meta,
     },
   ]
@@ -91,7 +82,7 @@ function viewRoute(
   view: LazyComponent,
   { child = false } = {}
 ): RouteRecordRaw {
-  return { path, ...tabViews(view, child), meta: { titleKey } }
+  return { path, components: tabViews(view, child), meta: { titleKey } }
 }
 
 const vips = {
@@ -151,7 +142,16 @@ const devices = {
   wirelessDetail: () => import('./devices/components/WirelessDetail.vue'),
 }
 
+/** A network test. The page has the heading. */
+const testRoute = (path: string, titleKey: ParseKeys, view: LazyComponent): RouteRecordRaw => ({
+  path,
+  component: view,
+  props: { embedded: true },
+  meta: { titleKey },
+})
+
 export const interfacesRoutes: RouteRecordRaw[] = [
+  { path: interfacesPaths.section, redirect: interfacesPaths.interfaces },
   // No frame: the overview offers the page on screen itself.
   ...listRoutes(
     interfacesPaths.interfaces,
@@ -304,6 +304,25 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       'interfaces.wireless.status.document_title',
       () => import('./wireless/views/StatusView.vue'),
       child
+    ),
+  ]),
+  // The tools that Routing has too, and more.
+  pageRoutes(interfacesPaths.tests, 'tests', interfacesPaths.ping, [
+    testRoute(interfacesPaths.ping, 'interfaces.tests.document_titles.ping', toolViews.ping),
+    testRoute(
+      interfacesPaths.traceRoute,
+      'interfaces.tests.document_titles.trace_route',
+      toolViews.traceRoute
+    ),
+    testRoute(
+      interfacesPaths.portProbe,
+      'interfaces.tests.document_titles.port_probe',
+      toolViews.portProbe
+    ),
+    testRoute(
+      interfacesPaths.dnsLookup,
+      'interfaces.tests.document_titles.dns_lookup',
+      toolViews.dnsLookup
     ),
   ]),
   pageRoutes(interfacesPaths.packetCapture, 'packetCapture', interfacesPaths.packetCapture, [

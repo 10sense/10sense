@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router'
 import { getJson } from '@/lib/api'
-import { mockRoutes } from '@/features/mock/routes'
 import { access, buildRoutes } from '@/router'
 import { useSessionStore } from '@/store/sessionStore'
 import { fullPath, pageAccess, withAccess } from '../access'
@@ -64,11 +63,10 @@ describe("the router's pages", () => {
     })
   const all = paths(router.options.routes)
 
-  it('declare what they need, except the mock', () => {
-    const mock = new Set(paths(mockRoutes))
+  it('declare what they need', () => {
     const keys = Object.keys(access)
     const missing = all.filter(
-      (path) => path !== '/login' && !mock.has(path) && !keys.some((key) => isPathUnder(path, key))
+      (path) => path !== '/login' && !keys.some((key) => isPathUnder(path, key))
     )
     expect(missing).toEqual([])
   })
@@ -116,12 +114,20 @@ describe('pageAccess', () => {
     expect(opens('/firewall/aliases')).toBe(false)
     expect(opens('/vpn')).toBe(false)
     expect(opens('/dashboard')).toBe(false)
-    // The mock has no privilege.
+    // Help asks nothing of the firewall.
     expect(opens('/help')).toBe(true)
     expect(allows(router.resolve('/firewall/rules/lan/edit/1'))).toBe(true)
     expect(allows(router.resolve('/firewall/aliases/list/edit/1'))).toBe(false)
     expect(firstPage('/firewall')).toBe('/firewall/rules/all-rules')
     expect(firstPage('/vpn')).toBeUndefined()
+  })
+
+  it('leads a user of one network test from Interfaces to that test', async () => {
+    await signIn(['api/diagnostics/portprobe/*'])
+    const { opens, firstPage } = pageAccess(router)
+    expect(opens('/interfaces/tests')).toBe(true)
+    expect(opens('/interfaces/packet-capture')).toBe(false)
+    expect(firstPage('/interfaces')).toBe('/interfaces/tests/port-probe')
   })
 
   it('is content with one URL of a list', async () => {

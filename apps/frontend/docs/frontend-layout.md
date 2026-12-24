@@ -63,7 +63,7 @@ feature are relative.
 ## Exceptions
 
 - **Single-domain features may be flat.** `routing`, `tools`, `dashboard`,
-  `power`, `login` and `multiadmin` have the layer folders directly under the
+  `power`, `help`, `login` and `multiadmin` have the layer folders directly under the
   feature. Split a flat feature into submodules when it grows a
   second domain.
 - **`features/app`** is the shared kernel for the whole app. Rule 2 applies
@@ -82,9 +82,6 @@ feature are relative.
   A composable that belongs to one concern may sit in that concern's folder,
   for example `table/useColumns.ts` or `form/useFieldState.ts`. General
   composables go in `app/composables/`.
-
-- **`features/mock`** holds development-only mock pages and does not follow
-  the layout.
 
 ## Known deviations
 

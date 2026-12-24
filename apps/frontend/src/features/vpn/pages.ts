@@ -12,7 +12,7 @@ interface VpnPageDef {
   tabs: { labelKey: ParseKeys; to: string }[]
 }
 
-/** The VPN pages and their tabs, mock-up tabs included. */
+/** The VPN pages and their tabs. */
 export const vpnPages = {
   status: {
     titleKey: 'vpn.status.title',

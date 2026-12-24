@@ -1,7 +1,12 @@
 import type { RouteComponent, RouteRecordRaw } from 'vue-router'
 
-const traceRoute = () => import('./views/TraceRouteView.vue')
-const ping = () => import('./views/PingView.vue')
+/** The tools, for the routes of the features that host them. */
+export const toolViews = {
+  ping: () => import('./views/PingView.vue'),
+  traceRoute: () => import('./views/TraceRouteView.vue'),
+  portProbe: () => import('./views/PortProbeView.vue'),
+  dnsLookup: () => import('./views/DnsLookupView.vue'),
+}
 
 /**
  * Ping and trace-route records for a host section. `base` is the path prefix
@@ -16,12 +21,12 @@ export function toolRoutes(
     {
       path: `${base}/trace-route`,
       name: 'RoutingTraceRoute',
-      components: { section, default: traceRoute },
+      components: { section, default: toolViews.traceRoute },
     },
     {
       path: `${base}/ping`,
       name: 'RoutingPing',
-      components: { section, default: ping },
+      components: { section, default: toolViews.ping },
     },
   ]
 }
