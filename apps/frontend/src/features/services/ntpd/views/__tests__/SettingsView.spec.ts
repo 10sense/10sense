@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
+import { isOpen, panelOf } from '@/tests/advancedPanels'
 import SettingsView from '../SettingsView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -54,23 +55,20 @@ beforeEach(() => {
 })
 
 describe('SettingsView', () => {
-  it('shows the advanced cards behind the Advanced switch', async () => {
+  it('has the advanced cards closed at first', async () => {
     vi.mocked(getJson).mockResolvedValue({
       settings: { ntpd: { settings: settings({ custom_options: '' }) } },
     })
     const wrapper = await mountView()
     expect(wrapper.find('#ntpd-settings-orphan').exists()).toBe(true)
-    expect(wrapper.find('#ntpd-settings-kod').exists()).toBe(false)
-    await wrapper.find('#ntpd-settings-advanced').setValue(true)
-    expect(wrapper.find('#ntpd-settings-kod').exists()).toBe(true)
-    expect(wrapper.find('#ntpd-settings-leapsec').exists()).toBe(true)
-    expect(wrapper.find('#ntpd-settings-custom_options').exists()).toBe(true)
+    for (const key of ['clockstats', 'kod', 'leapsec', 'custom_options']) {
+      expect(isOpen(panelOf(wrapper.get(`#ntpd-settings-${key}`).element)), key).toBe(false)
+    }
   })
 
   it('leaves out the custom options for who is not a full administrator', async () => {
     vi.mocked(getJson).mockResolvedValue({ settings: { ntpd: { settings: settings() } } })
     const wrapper = await mountView()
-    await wrapper.find('#ntpd-settings-advanced').setValue(true)
     expect(wrapper.find('#ntpd-settings-leapsec').exists()).toBe(true)
     expect(wrapper.find('#ntpd-settings-custom_options').exists()).toBe(false)
   })

@@ -105,15 +105,9 @@ function remove(id: string) {
     </FormCard>
 
     <FormCard :title="t('firewall.rule_list.sections.interface')">
-      <CheckField
-        v-if="form.revealed('interfacenot')"
-        v-bind="form.check('interfacenot')"
-      />
+      <CheckField v-bind="form.check('interfacenot')" />
       <InterfacesField v-bind="form.interfaces('interface')" />
-      <CheckField
-        v-if="form.revealed('received-on-not')"
-        v-bind="form.check('received-on-not')"
-      />
+      <CheckField v-bind="form.check('received-on-not')" />
       <InterfacesField v-bind="form.interfaces('received-on')" />
     </FormCard>
 

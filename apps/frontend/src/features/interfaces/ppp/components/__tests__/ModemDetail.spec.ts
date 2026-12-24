@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { interfacesPaths } from '../../../paths'
+import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { useModemStore } from '../../stores/modem'
 import ModemDetail from '../ModemDetail.vue'
 import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
 
@@ -72,7 +74,7 @@ describe('ModemDetail', () => {
   it('adds a modem: its serial device, what it dials, no type and no addresses', async () => {
     await open()
     expect(text($('.detail-drawer h2'))).toBe('Add modem')
-    expect(sections()).toEqual(['Connection'])
+    expect(sections()).toEqual(['Connection', 'Link parameters', 'Advanced'])
     expect(labels()).toEqual(expect.arrayContaining(['Phone number*(required)', 'Username']))
     expect(labels()).not.toContain('Link type')
     expect(labels()).not.toContain('Local IP')
@@ -112,10 +114,20 @@ describe('ModemDetail', () => {
     await open('ppp3')
     expect(getJson).toHaveBeenCalledWith('/tensense/ppps/get_modem/{id}', { id: 'ppp3' })
     expect(text(input('port')!.closest('.v-field'))).toContain('/dev/cuaU0 (Modem)')
-    $<HTMLInputElement>('#modem-advanced')!.click()
-    await vi.waitFor(() => expect(input('mtu')).not.toBeNull())
-    expect(sections()).toContain('Link parameters')
+    const panel = panelOf(input('mtu')!)
+    expect(isOpen(panel)).toBe(false)
+    // The MTU, which a new modem has none of.
+    expect(text(toggle(panel))).toBe('Link parameters1 customized')
+    toggle(panel).click()
+    await flushPromises()
+    expect(isOpen(panel)).toBe(true)
+    expect(text(toggle(panel))).toBe('Link parameters')
     expect(input('mtu')!.value).toBe('1500')
+  })
+
+  it('opens a card for each of its fields that has to be corrected', async () => {
+    await open('ppp3')
+    await expectListedFields(useModemStore().editor, 'modem', 16)
   })
 
   it('removes its password when the plan has none', async () => {

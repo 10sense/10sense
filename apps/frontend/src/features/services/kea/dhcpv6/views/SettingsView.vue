@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { shownFields } from '@/features/app/components/form/shownFields'
@@ -22,14 +22,6 @@ const { t } = useTranslation()
 onMounted(() => void form.load())
 
 const advanced = ref(false)
-// As upstream: in manual config the switch that turns it off is advanced, so show it.
-watch(
-  () => form.saved?.['general.manual_config'],
-  (manual) => {
-    if (manual === true) advanced.value = true
-  },
-  { immediate: true }
-)
 
 /** A card shows when it has a field to show; with manual config, the Service card only. */
 function isShown(group: FieldGroup, values: ModelValues, errors: Record<string, string>) {

@@ -2,7 +2,6 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -48,12 +47,6 @@ function remove(id: string) {
     :title="id ? t('services.unbound.servers.title_one') : t('services.unbound.servers.add')"
   >
     <FormCard>
-      <!-- As upstream: DNS over TLS has no advanced options, so no switch. -->
-      <AdvancedSwitch
-        v-if="form.applies('forward_tcp_upstream')"
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('domain')" />
@@ -72,7 +65,7 @@ function remove(id: string) {
       />
       <CheckField v-bind="form.check('forward_first')" />
       <CheckField
-        v-if="form.revealed('forward_tcp_upstream')"
+        v-if="form.applies('forward_tcp_upstream')"
         v-bind="form.check('forward_tcp_upstream')"
       />
     </FormCard>

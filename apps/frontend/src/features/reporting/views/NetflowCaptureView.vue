@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import FieldFrame from '@/features/app/components/form/FieldFrame.vue'
@@ -7,7 +7,8 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import { needsAttention } from '@/features/app/components/form/shownFields'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import ResetSection from '../components/ResetSection.vue'
@@ -15,7 +16,6 @@ import { useNetflowSettingsStore } from '../stores/netflowSettings'
 
 const store = useNetflowSettingsStore()
 const { t } = useTranslation()
-const advanced = ref(false)
 
 const labels: Record<string, () => string> = {
   interfaces: () => t('reporting.netflow.capture.fields.interfaces.label'),
@@ -41,12 +41,7 @@ onMounted(() => void store.settings.load())
         id-prefix="netflow"
         :field-label="(field) => labels[field]?.() ?? field"
       >
-        <template #default="{ form, options, errors }">
-          <AdvancedSwitch
-            id="netflow-advanced"
-            v-model="advanced"
-            pinned
-          />
+        <template #default="{ form, options, errors, required }">
           <SettingsCard :title="$t('reporting.netflow.capture.card')">
             <TagSelectField
               id="netflow-interfaces"
@@ -92,25 +87,32 @@ onMounted(() => void store.settings.load())
               :help="$t('reporting.netflow.capture.fields.targets.help')"
               name="targets"
             />
-            <!-- What the firewall rejects is shown whatever the switch says. -->
-            <TextField
-              v-show="advanced || errors.activeTimeout"
-              id="netflow-activeTimeout"
-              v-model="form.activeTimeout"
-              inputmode="numeric"
-              :label="$t('reporting.netflow.capture.fields.active_timeout.label')"
-              :help="$t('reporting.netflow.capture.fields.active_timeout.help')"
-              name="activeTimeout"
-            />
-            <TextField
-              v-show="advanced || errors.inactiveTimeout"
-              id="netflow-inactiveTimeout"
-              v-model="form.inactiveTimeout"
-              inputmode="numeric"
-              :label="$t('reporting.netflow.capture.fields.inactive_timeout.label')"
-              :help="$t('reporting.netflow.capture.fields.inactive_timeout.help')"
-              name="inactiveTimeout"
-            />
+            <AdvancedFields
+              :attention="
+                needsAttention(['activeTimeout', 'inactiveTimeout'], {
+                  values: form,
+                  errors,
+                  required,
+                })
+              "
+            >
+              <TextField
+                id="netflow-activeTimeout"
+                v-model="form.activeTimeout"
+                inputmode="numeric"
+                :label="$t('reporting.netflow.capture.fields.active_timeout.label')"
+                :help="$t('reporting.netflow.capture.fields.active_timeout.help')"
+                name="activeTimeout"
+              />
+              <TextField
+                id="netflow-inactiveTimeout"
+                v-model="form.inactiveTimeout"
+                inputmode="numeric"
+                :label="$t('reporting.netflow.capture.fields.inactive_timeout.label')"
+                :help="$t('reporting.netflow.capture.fields.inactive_timeout.help')"
+                name="inactiveTimeout"
+              />
+            </AdvancedFields>
           </SettingsCard>
         </template>
       </SettingsForm>

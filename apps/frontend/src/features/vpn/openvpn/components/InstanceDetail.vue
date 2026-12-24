@@ -276,7 +276,7 @@ function remove(id: string) {
       <TagSelectField v-bind="form.tags('push_route')" />
       <TagSelectField v-bind="form.tags('route')" />
       <TagSelectField
-        v-if="form.revealed('push_excluded_routes')"
+        v-if="form.applies('push_excluded_routes')"
         v-bind="form.tags('push_excluded_routes')"
       />
     </FormCard>

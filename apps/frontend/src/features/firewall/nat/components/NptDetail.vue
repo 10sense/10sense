@@ -5,7 +5,6 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -49,13 +48,8 @@ function remove(id: string) {
     :title="id ? t('firewall.nat.npt.title_one') : t('firewall.nat.npt.new')"
   >
     <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
