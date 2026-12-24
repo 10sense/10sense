@@ -57,8 +57,8 @@ export interface ModelEditorOptions {
    * checked before the request, which a failure blocks.
    */
   rules?: ModelRules
-  /** The values of a new record, from those `get` gives it. */
-  initial?(form: ModelValues): ModelValues
+  /** The values of a new record, from those `get` gives it and the options it offers. */
+  initial?(form: ModelValues, options: ModelOptions): ModelValues
   /** After an accepted save, e.g. reload the list and mark pending. */
   onSaved(): Promise<void>
 }
@@ -99,7 +99,7 @@ export function modelEditorSlice(
     readonly: fields.filter((field) => field.readonly).map((field) => field.key),
     async read(id) {
       const { values, options: choices } = readModel(nodeOf(await options.get(id), node), fields)
-      const form = id === undefined && options.initial ? options.initial(values) : values
+      const form = id === undefined && options.initial ? options.initial(values, choices) : values
       return { id: id ?? null, form, options: choices }
     },
     validator: options.rules ? modelValidator(fields, options.rules) : undefined,

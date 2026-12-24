@@ -18,7 +18,7 @@ import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
 import { ruleName } from '../../ruleList/ruleListSlices'
 import { filterModel } from '../models'
-import { allRules, floatingRules, useFilterRulesStore } from '../stores/filterRules'
+import { allRules, useFilterRulesStore } from '../stores/filterRules'
 
 /**
  * Drawer of a filter rule (dialogFilterRule.xml), its sections upstream's;
@@ -46,6 +46,9 @@ const view = computed(() =>
 )
 const closeTo = computed(() => props.closeTo ?? rulesPath(view.value))
 
+// Before the form below loads a new rule, which starts on the view's interface or group.
+watch(view, (value) => (store.newRuleView = value), { immediate: true })
+
 const form = useModelForm({
   schema: filterModel,
   editor,
@@ -58,18 +61,6 @@ const form = useModelForm({
     icmp6type: (draft) => draft.protocol === 'IPV6-ICMP',
   },
 })
-
-/** A new rule is on the view's interface or group, if it is one. */
-watch(
-  () => form.draft !== null,
-  (loaded) => {
-    if (!loaded || props.id || view.value === allRules || view.value === floatingRules) return
-    if (form.options('interface').some(({ value }) => value === view.value)) {
-      form.set('interface', [view.value])
-    }
-  },
-  { immediate: true }
-)
 
 /** The rule as loaded or last saved. */
 const name = computed(() =>

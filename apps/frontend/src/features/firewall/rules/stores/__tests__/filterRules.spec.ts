@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 vi.mock('@/lib/api', () => api)
 
-import { floatingRules, useFilterRulesStore } from '../filterRules'
+import { allRules, floatingRules, useFilterRulesStore } from '../filterRules'
 
 describe('filter rules store', () => {
   beforeEach(() => {
@@ -88,6 +88,22 @@ describe('filter rules store', () => {
       { value: 'lan', label: 'LAN', kind: 'interface' },
       { value: 'all-rules', label: 'All rules', kind: 'any' },
     ])
+  })
+
+  it('starts a new rule on the view it is added from, if that is an interface or a group', async () => {
+    const offered = { lan: { value: 'LAN', selected: 0 }, wan: { value: 'WAN', selected: 0 } }
+    api.getJson.mockResolvedValue({ rule: { interface: offered } })
+    const store = useFilterRulesStore()
+    const interfaceFrom = async (view: string, id?: string) => {
+      store.newRuleView = view
+      await store.editor.open(id)
+      return store.editor.detail?.form.interface
+    }
+    expect(await interfaceFrom('wan')).toEqual(['wan'])
+    expect(await interfaceFrom(allRules)).toEqual([])
+    expect(await interfaceFrom(floatingRules)).toEqual([])
+    expect(await interfaceFrom('nonsense')).toEqual([])
+    expect(await interfaceFrom('wan', 'r1')).toEqual([])
   })
 
   it('refreshes the statistics, then lists the rules again', async () => {
