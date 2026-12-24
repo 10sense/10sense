@@ -247,6 +247,7 @@ describe('catalog coverage', () => {
       ['interfaces.devices.bridge', schemaFields(devices.bridgeModel)],
       ['interfaces.devices.loopback', schemaFields(devices.loopbackModel)],
       ['interfaces.devices.tap', schemaFields(devices.tapModel)],
+      ['interfaces.wireless.devices', schemaFields(devices.wirelessModel)],
       ['interfaces.tunnels.gif', schemaFields(devices.gifModel)],
       ['interfaces.tunnels.gre', schemaFields(devices.greModel)],
       ['interfaces.tunnels.vxlan', schemaFields(devices.vxlanModel)],

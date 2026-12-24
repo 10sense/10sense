@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
 
 // The virtual devices as the models store them
 // (models/OPNsense/Interfaces/<Type>.xml), each in the order of its dialog
@@ -99,3 +99,108 @@ export const vxlanModel = defineModel({
   vxlangroup: text(),
   vxlandev: option(),
 })
+
+/**
+ * dialogWireless.xml; the model's node is `clone`. Its nested fields are
+ * `wep.enable`, `wpa.enable`, … Left out, as they do nothing: the second 802.1X
+ * server (`auth_server_addr2` is not in the model) and `rsn_preauth` (read as
+ * `wpa.rsn_preauth`).
+ */
+export const wirelessModel = defineModel({
+  cloneif: text({ readonly: true }),
+  if: option(),
+  descr: text(),
+  use_common: bool(),
+  standard: option(),
+  protmode: option(),
+  txpower: text(),
+  channel: text(),
+  // Not in the dialog, but in use where the configuration has it: a clone keeps it.
+  diversity: option(),
+  txantenna: option(),
+  rxantenna: option(),
+  regdomain: option(),
+  regcountry: option(),
+  reglocation: option(),
+  mode: option(),
+  ssid: text(),
+  pureg: bool(),
+  puren: bool(),
+  apbridge: bool(),
+  wme: bool(),
+  hidessid: bool(),
+  'wep.enable': bool(),
+  'wep.keys': text(),
+  'wpa.enable': bool(),
+  'wpa.identity': text(),
+  'wpa.passphrase': text(),
+  'wpa.wpa_mode': option(),
+  'wpa.wpa_key_mgmt': option(),
+  'wpa.wpa_eap_method': option(),
+  'wpa.wpa_eap_p2_auth': option(),
+  'wpa.wpa_eap_cacertref': option(),
+  'wpa.wpa_eap_cltcertref': option(),
+  'wpa.auth_algs': option(),
+  'wpa.wpa_pairwise': option(),
+  'wpa.wpa_group_rekey': text(),
+  'wpa.wpa_gmk_rekey': text(),
+  'wpa.wpa_strict_rekey': bool(),
+  'wpa.ieee8021x': bool(),
+  auth_server_addr: text(),
+  auth_server_port: text(),
+  auth_server_shared_secret: text(),
+})
+type WirelessForm = ModelValuesOf<typeof wirelessModel>
+
+const accessPoint = (form: WirelessForm) => form.mode === 'hostap'
+const wpa = (form: WirelessForm) => form.mode !== 'adhoc' && form['wpa.enable']
+/** The access point's hostapd settings. */
+export const hostapd = (form: WirelessForm) => wpa(form) && accessPoint(form)
+/** The client's wpa_supplicant logs in by EAP: with "Both" it uses the shared key. */
+export const eap = (form: WirelessForm) =>
+  wpa(form) && form.mode === 'bss' && form['wpa.wpa_key_mgmt'] === 'WPA-EAP'
+const radius = (form: WirelessForm) => hostapd(form) && form['wpa.ieee8021x']
+
+/**
+ * When a field of the network is in use, as interfaces_wlan_configure
+ * (etc/inc/interfaces.inc) reads it; one without an entry always is.
+ */
+export const wirelessApplies: Partial<Record<keyof WirelessForm, (form: WirelessForm) => boolean>> =
+  {
+    apbridge: accessPoint,
+    hidessid: accessPoint,
+    'wep.keys': (form) => form['wep.enable'],
+    'wpa.enable': (form) => form.mode !== 'adhoc',
+    'wpa.passphrase': wpa,
+    'wpa.wpa_key_mgmt': wpa,
+    'wpa.wpa_pairwise': wpa,
+    'wpa.identity': eap,
+    'wpa.wpa_eap_method': eap,
+    'wpa.wpa_eap_p2_auth': eap,
+    'wpa.wpa_eap_cacertref': eap,
+    'wpa.wpa_eap_cltcertref': eap,
+    'wpa.wpa_mode': hostapd,
+    // WEP's too.
+    'wpa.auth_algs': (form) => hostapd(form) || form['wep.enable'],
+    'wpa.wpa_group_rekey': hostapd,
+    'wpa.wpa_gmk_rekey': hostapd,
+    'wpa.wpa_strict_rekey': hostapd,
+    'wpa.ieee8021x': hostapd,
+    auth_server_addr: radius,
+    auth_server_port: radius,
+    auth_server_shared_secret: radius,
+  }
+
+/** The radio's settings: every device on a parent uses those of the one with `use_common`. */
+export const commonFields = [
+  'standard',
+  'protmode',
+  'txpower',
+  'channel',
+  'diversity',
+  'txantenna',
+  'rxantenna',
+  'regdomain',
+  'regcountry',
+  'reglocation',
+] as const satisfies readonly (keyof WirelessForm)[]

@@ -3999,6 +3999,230 @@
       },
       "title": "Virtual IPs",
       "views": "Virtual IP views"
+    },
+    "wireless": {
+      "devices": {
+        "add": "Add wireless device",
+        "applied": "Wireless changes applied.",
+        "apply_note": "Applying changes sets up every wireless device again, which interrupts their connections for a moment.",
+        "caption": "Wireless devices",
+        "clone": {
+          "copy_of": "{name} (copy)",
+          "effect": "Adds a device on {parent} with the same settings, passwords included. The firewall names it.",
+          "label": "Clone device",
+          "move": "Move the common settings to the clone",
+          "move_effect": "{name} then uses them from the clone, and can be removed. The radio settings stay the same.",
+          "title": "Clone {name}",
+          "unsaved_hint": "Save or discard your changes to clone the device."
+        },
+        "columns": {
+          "common": "Common settings",
+          "description": "Description",
+          "device": "Device",
+          "mode": "Mode",
+          "parent": "Parent",
+          "ssid": "SSID"
+        },
+        "common": {
+          "choose_parent": "Choose a parent first.",
+          "held": "Shared by every device on {parent}. This device holds them.",
+          "open": "Open {name}",
+          "other": "{name} holds the common settings of {parent}. Channel, power, standard and region are set there.",
+          "unheld": "Exactly one device on {parent} has to hold the common settings; the others use them too."
+        },
+        "document_title": "Wireless devices",
+        "eap_password": "Password",
+        "empty": "There are no wireless devices yet.",
+        "errors": {
+          "clone": "Could not clone {name}.",
+          "load": "Could not load the wireless devices.",
+          "load_one": "Could not load the wireless device.",
+          "move_common": "The common settings were not moved to the clone.",
+          "rejected": "The firewall did not save the wireless device.",
+          "remove": "Could not remove {name}.",
+          "save": "Could not save the wireless device."
+        },
+        "fields": {
+          "apbridge": {
+            "help": "Passes packets between wireless clients directly.",
+            "label": "Allow traffic between clients"
+          },
+          "auth_server_addr": {
+            "help": "The IP address of the 802.1X authentication server, usually a RADIUS server.",
+            "label": "Server address"
+          },
+          "auth_server_port": {
+            "help": "Empty for the default, 1812.",
+            "label": "Server port"
+          },
+          "auth_server_shared_secret": {
+            "label": "Shared secret"
+          },
+          "channel": {
+            "help": "Your card may not support every channel.",
+            "label": "Channel",
+            "placeholder": "Default"
+          },
+          "cloneif": {
+            "label": "Device"
+          },
+          "descr": {
+            "label": "Description"
+          },
+          "diversity": {
+            "label": "Antenna diversity"
+          },
+          "hidessid": {
+            "help": "The access point does not broadcast its SSID. This can cause problems for some clients.",
+            "label": "Hide SSID"
+          },
+          "if": {
+            "label": "Parent"
+          },
+          "mode": {
+            "label": "Mode"
+          },
+          "protmode": {
+            "help": "How OFDM frames are protected in a mixed 802.11b/g network.",
+            "label": "802.11g protection"
+          },
+          "pureg": {
+            "help": "In access point mode only stations that support this standard can connect.",
+            "label": "Pure 802.11g"
+          },
+          "puren": {
+            "help": "In access point mode only stations that support this standard can connect.",
+            "label": "Pure 802.11n"
+          },
+          "regcountry": {
+            "help": "Any country other than \"Default\" overrides the regulatory domain.",
+            "label": "Country"
+          },
+          "regdomain": {
+            "help": "Some cards need a domain from this list before other regulatory settings work. Changing regulatory settings interrupts every network on this adapter.",
+            "label": "Regulatory domain"
+          },
+          "reglocation": {
+            "help": "These settings affect which channels are available and the maximum transmit power. Choose those that match your local regulations.",
+            "label": "Location"
+          },
+          "rxantenna": {
+            "help": "The antenna numbers do not always match the labels on the card.",
+            "label": "Receive antenna"
+          },
+          "ssid": {
+            "help": "An access point needs one. In the other modes, without one the device joins any network in range.",
+            "label": "SSID"
+          },
+          "standard": {
+            "help": "In access point mode only stations that support the chosen standard can connect.",
+            "label": "Minimum standard"
+          },
+          "txantenna": {
+            "help": "The antenna numbers do not always match the labels on the card.",
+            "label": "Transmit antenna"
+          },
+          "txpower": {
+            "help": "Most adapters have only a few power settings: the driver uses the closest one. Not all adapters support changing it.",
+            "label": "Transmit power",
+            "placeholder": "Default"
+          },
+          "use_common": {
+            "label": "Use these common settings"
+          },
+          "wep_enable": {
+            "label": "Enable WEP"
+          },
+          "wep_keys": {
+            "help": "One key per line; the first is used to send. A 40 (64) bit key is 5 characters, or 10 hex digits after 0x.",
+            "label": "WEP keys"
+          },
+          "wme": {
+            "help": "Makes the card use WME (wireless QoS).",
+            "label": "WME"
+          },
+          "wpa_auth_algs": {
+            "help": "Shared key authentication needs WEP.",
+            "label": "Authentication"
+          },
+          "wpa_enable": {
+            "label": "Enable WPA"
+          },
+          "wpa_identity": {
+            "label": "Identity"
+          },
+          "wpa_ieee8021x": {
+            "label": "802.1X authentication"
+          },
+          "wpa_passphrase": {
+            "help": "8 to 63 characters.",
+            "label": "Passphrase"
+          },
+          "wpa_wpa_eap_cacertref": {
+            "help": "Verifies the access point's certificate.",
+            "label": "CA certificate"
+          },
+          "wpa_wpa_eap_cltcertref": {
+            "help": "Identifies this device to the access point, for EAP with TLS.",
+            "label": "Client certificate"
+          },
+          "wpa_wpa_eap_method": {
+            "label": "EAP method"
+          },
+          "wpa_wpa_eap_p2_auth": {
+            "label": "Phase 2"
+          },
+          "wpa_wpa_gmk_rekey": {
+            "help": "1 to 9999 seconds, no shorter than the key rotation.",
+            "label": "Master key regeneration"
+          },
+          "wpa_wpa_group_rekey": {
+            "help": "1 to 9999 seconds, no longer than the master key regeneration.",
+            "label": "Key rotation"
+          },
+          "wpa_wpa_key_mgmt": {
+            "label": "Key management"
+          },
+          "wpa_wpa_mode": {
+            "label": "WPA mode"
+          },
+          "wpa_wpa_pairwise": {
+            "label": "Pairwise"
+          },
+          "wpa_wpa_strict_rekey": {
+            "help": "Renews the key whenever a client leaves.",
+            "label": "Strict key regeneration"
+          }
+        },
+        "no_adapter": "The firewall found no wireless adapter.",
+        "notify": {
+          "cloned": "Cloned {name}.",
+          "created": "Added {name}.",
+          "removed": "Removed {name}.",
+          "saved": "Saved {name}."
+        },
+        "parent_fixed": "The parent cannot be changed after the device is created.",
+        "remove": {
+          "holder": "This device holds the common settings of {parent}. Clone it and move them before you remove it.",
+          "label": "Remove device",
+          "message": "The change takes effect once you apply it.",
+          "title": "Remove this wireless device?"
+        },
+        "sections": {
+          "antennas": "Antennas",
+          "common": "Common settings",
+          "network": "Network",
+          "regulatory": "Regulatory",
+          "wep": "WEP",
+          "wpa": "WPA"
+        },
+        "title_one": "Wireless device"
+      },
+      "tabs": {
+        "devices": "Devices"
+      },
+      "title": "Wireless",
+      "views": "Wireless views"
     }
   },
   "login": {

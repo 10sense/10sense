@@ -147,6 +147,8 @@ const devices = {
   greDetail: () => import('./devices/components/GreDetail.vue'),
   vxlan: () => import('./devices/views/VxlanView.vue'),
   vxlanDetail: () => import('./devices/components/VxlanDetail.vue'),
+  wireless: () => import('./devices/views/WirelessView.vue'),
+  wirelessDetail: () => import('./devices/components/WirelessDetail.vue'),
 }
 
 export const interfacesRoutes: RouteRecordRaw[] = [
@@ -286,6 +288,15 @@ export const interfacesRoutes: RouteRecordRaw[] = [
       'interfaces.ppp.document_title',
       ppp.list,
       ppp.modem,
+      child
+    ),
+  ]),
+  pageRoutes(interfacesPaths.wireless, 'wireless', interfacesPaths.wirelessDevices, [
+    ...listRoutes(
+      interfacesPaths.wirelessDevices,
+      'interfaces.wireless.devices.document_title',
+      devices.wireless,
+      devices.wirelessDetail,
       child
     ),
   ]),

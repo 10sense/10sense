@@ -89,6 +89,13 @@ export const tabbedPages = {
     tabs: [],
     to: interfacesPaths.pointToPoint,
   },
+  // The devices, and the legacy status_wireless.php.
+  wireless: {
+    titleKey: 'interfaces.wireless.title',
+    sources: [{ id: 'apply:wireless' }],
+    viewsKey: 'interfaces.wireless.views',
+    tabs: [{ labelKey: 'interfaces.wireless.tabs.devices', to: interfacesPaths.wirelessDevices }],
+  },
   // Upstream's Diagnostics › Packet capture: the jobs, a new one in the drawer.
   packetCapture: {
     titleKey: 'interfaces.packet_capture.title',
