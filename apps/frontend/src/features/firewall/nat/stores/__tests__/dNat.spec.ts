@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useDNatStore } from '../dNat'
@@ -50,7 +55,9 @@ describe('destination NAT store', () => {
 
     api.postJson.mockResolvedValueOnce({ status: 'ok' })
     await apply.apply()
-    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/d_nat/apply')
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/d_nat/apply', {}, undefined, {
+      timeout: 120_000,
+    })
   })
 
   it('turns a rule off as disabled = 1, and stops at one the firewall does not know', async () => {

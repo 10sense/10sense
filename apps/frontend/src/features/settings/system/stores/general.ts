@@ -18,5 +18,5 @@ export const useGeneralSettingsStore = defineStore('settings/system/general', ()
     dnslocalhost: 'flag',
     gw_switch_default: 'flag',
   }),
-  appearance: systemTab('general', 'appearance', { language: 'select', theme: 'select' }),
+  appearance: systemTab('general', 'appearance', { language: 'select' }),
 }))

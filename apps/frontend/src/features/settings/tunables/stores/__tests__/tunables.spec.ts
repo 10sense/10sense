@@ -10,7 +10,12 @@ import configuredItem from '@/tests/fixtures/settings/core-tunables-configured-g
 import mixedRows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
 import { isSystemDefault, typeOf, useTunablesStore } from '../tunables'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 const emit = vi.spyOn(bus, 'emit')
 // A response that its schema rejects is logged.
@@ -310,7 +315,9 @@ describe('tunables apply', () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
     store.apply.mark()
     await store.apply.apply()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/tunables/reconfigure')
+    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/tunables/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(store.apply.pending).toBe(false)
     expect(postSearch).toHaveBeenCalledTimes(1)
   })

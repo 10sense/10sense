@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import {
   EcmpStatusSchema,
@@ -125,7 +125,8 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
   const apply = applySlice({
     applied: 'routing.routes.apply.applied',
     id: 'apply:routes',
-    run: () => postJson('/routes/routes/reconfigure'),
+    run: () =>
+      postJson('/routes/routes/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   /**

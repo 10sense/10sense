@@ -1,19 +1,19 @@
 import type { ParseKeys } from 'i18next'
 import {
   getJson,
-  postJson,
-  postSearch,
   type GetPath,
   type PathParams,
+  postJson,
   type PostPath,
+  postSearch,
+  RECONFIGURE_TIMEOUT,
 } from '@/lib/api'
+import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields, type ModelSchema } from '@/lib/modelSchema'
 import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import type { Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
-
-const LONG = { timeout: 120_000 }
 
 /** The first of the values that has text, e.g. a description, else a device name. */
 export const firstOf = (...values: unknown[]): string =>
@@ -67,6 +67,10 @@ export interface DeviceRecordsOptions<Row> {
    * `interfaces/<controller>/<path>`, e.g. `vlan_settings` and `vlan`.
    */
   check: { controller: string; path: string; named?: readonly string[] } | RecordCheck
+  /** Checks of the form's own, for what the firewall accepts but cannot work. */
+  validator?: FormValidator<ModelValues>
+  /** Fields that only a new record can set: a change leaves them out, so they stay as stored. */
+  fixed?: readonly string[]
   /** The rows of the raw search answer. */
   rows(answer: unknown): Row[]
   /** The record's name in the messages, from its values. */
@@ -98,7 +102,7 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
   const apply = applySlice({
     applied: messages.applied,
     id: `apply:${options.applyId}`,
-    run: () => postJson(api.reconfigure, {}, undefined, LONG),
+    run: () => postJson(api.reconfigure, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   const list = listSlice<Row>({
@@ -115,12 +119,21 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
           check.named ?? []
         )
 
+  /** The body of a record's `set`, without the fields that are fixed. */
+  function changes(body: Record<string, unknown>) {
+    const record = { ...(body[options.node] as Record<string, unknown>) }
+    for (const key of options.fixed ?? []) delete record[key]
+    return { [options.node]: record }
+  }
+
   const editor = modelEditorSlice({
     fields: schemaFields(options.model),
-    verify,
+    validator: options.validator,
+    verify: (id, body) => verify(id, id ? changes(body) : body),
     node: options.node,
     get: (id) => (id ? getJson(api.getOne, { uuid: id }) : getJson(api.get)),
-    set: (id, body) => (id ? postJson(api.set, body, { uuid: id }) : postJson(api.add, body)),
+    set: (id, body) =>
+      id ? postJson(api.set, changes(body), { uuid: id }) : postJson(api.add, body),
     errors: { load: messages.load, save: messages.save, rejected: messages.rejected },
     apply,
     notify: { created: messages.created, saved: messages.saved },

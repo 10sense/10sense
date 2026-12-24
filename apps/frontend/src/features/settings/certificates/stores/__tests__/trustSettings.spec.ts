@@ -8,7 +8,7 @@ import fixture from '@/tests/fixtures/settings/trust-settings-get.json'
 import { TrustSettingsSchema } from '@shared/zod/settings/certificates/trustSettings.dto'
 import { useTrustSettingsStore } from '../trustSettings'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 const emit = vi.spyOn(bus, 'emit')
 
 /** The firewall's answer with only the intermediate certificates stored. */

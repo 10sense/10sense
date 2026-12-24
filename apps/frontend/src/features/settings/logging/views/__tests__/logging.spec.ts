@@ -17,7 +17,12 @@ import RemoteView from '../RemoteView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
 import { recordToasts, restoreConnection } from '@/tests/toasts'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 enableAutoUnmount(afterEach)
 

@@ -1,5 +1,5 @@
 import { defineAsyncComponent } from 'vue'
-import { table, type MockSection } from './types'
+import { type MockSection } from './types'
 import {
   mdiAccountMultiple,
   mdiBinoculars,
@@ -52,27 +52,8 @@ export const interfacesSection: MockSection = {
           icon: mdiPhoneInTalk,
           implemented: true,
         },
-        {
-          id: 'wireless',
-          label: 'Wireless',
-          icon: mdiWifi,
-          tabs: [
-            {
-              id: 'devices',
-              label: 'Devices',
-              create: 'Add device',
-              table: table(['Device', 'Parent', 'Mode'], ['ath0_wlan1', 'ath0', 'Access Point']),
-            },
-            {
-              id: 'status',
-              label: 'Status',
-              table: table(
-                ['SSID', 'BSSID', 'Channel', 'Signal'],
-                ['lab', 'bc:24:11:00:00:99', '36', '-52']
-              ),
-            },
-          ],
-        },
+        // Real: features/interfaces/devices.
+        { id: 'wireless', label: 'Wireless', icon: mdiWifi, implemented: true },
       ],
     },
     {

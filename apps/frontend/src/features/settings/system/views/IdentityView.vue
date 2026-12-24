@@ -2,7 +2,6 @@
 import { onMounted } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import StaticAction from '@/features/app/components/StaticAction.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -61,14 +60,6 @@ const text = useFieldText('settings.general.identity')
               :help="text.help('deployment')"
               name="deployment"
             />
-          </SettingsCard>
-          <SettingsCard
-            :title="$t('settings.general.identity.sections.wizard')"
-            disabled
-          >
-            <template #actions>
-              <StaticAction>{{ $t('settings.general.identity.run_wizard') }}</StaticAction>
-            </template>
           </SettingsCard>
         </template>
       </SettingsForm>

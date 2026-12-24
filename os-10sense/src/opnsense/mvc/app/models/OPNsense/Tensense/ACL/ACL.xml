@@ -10,6 +10,7 @@
             <pattern>api/tensense/auth_tester/*</pattern>
             <pattern>api/tensense/ntp_servers/*</pattern>
             <pattern>api/tensense/ppps/*</pattern>
+            <pattern>api/tensense/wireless/*</pattern>
         </patterns>
     </page-10sense-settings>
     <page-10sense-model>

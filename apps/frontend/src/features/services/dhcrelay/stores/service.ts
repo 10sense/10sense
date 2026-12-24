@@ -1,9 +1,7 @@
 import { defineStore } from 'pinia'
-import { postJson } from '@/lib/api'
+import { postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice } from '@/store/slices'
 import { useDhcRelayRelaysStore } from './relays'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * The relays (OPNsense\DHCRelay\Api\ServiceController): one apply for both
@@ -14,7 +12,8 @@ export const useDhcRelayServiceStore = defineStore('services/dhcrelay/service', 
   const apply = applySlice({
     applied: 'services.dhcp_relay.applied',
     id: 'apply:dhcrelay',
-    run: () => postJson('/dhcrelay/service/reconfigure', {}, undefined, LONG),
+    run: () =>
+      postJson('/dhcrelay/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     // The relays' daemons have started or stopped.
     afterApply: async () => {
       await useDhcRelayRelaysStore().list.load()

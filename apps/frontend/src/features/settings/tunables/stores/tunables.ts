@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson, postSearch } from '@/lib/api'
+import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -62,7 +62,8 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
   const apply = applySlice({
     applied: 'settings.hardware.tunables.apply.applied',
     id: 'apply:tunables',
-    run: () => postJson('/core/tunables/reconfigure'),
+    run: () =>
+      postJson('/core/tunables/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     // The rows of system defaults show the values in use.
     afterApply: () => list.load(),
   })

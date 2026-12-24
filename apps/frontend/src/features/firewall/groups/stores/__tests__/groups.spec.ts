@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useGroupsStore } from '../groups'
@@ -100,7 +105,9 @@ describe('interface groups store', () => {
 
     api.postJson.mockResolvedValueOnce({ status: 'ok' })
     await apply.apply()
-    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/group/reconfigure')
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/group/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(apply.pending).toBe(false)
   })
 })

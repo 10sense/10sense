@@ -210,6 +210,10 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     get pending() {
       return record.pending.value
     },
+    /** The user has unsaved edits (see `EditorDraft.dirty`). */
+    get dirty() {
+      return record.dirty.value
+    },
     /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer" :title>`. */
     get drawer() {
       return record.drawer(`${idPrefix}-form`)

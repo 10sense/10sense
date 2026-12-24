@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { VNavigationDrawer } from 'vuetify/components'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { useFilterRulesStore } from '../../stores/filterRules'
 import FilterRuleDetail from '../FilterRuleDetail.vue'
@@ -82,13 +83,17 @@ async function openDrawer(path: string, id?: string) {
     ],
   })
   await router.push(path)
-  mount(FilterRuleDetail, {
+  const wrapper = mount(FilterRuleDetail, {
     props: { id },
     attachTo: document.body,
     global: { plugins: [pinia, router] },
   })
   await flushPromises()
-  return { apply: useFilterRulesStore().apply }
+  return {
+    apply: useFilterRulesStore().apply,
+    /** Whether the drawer ignores a click beside it: the form has edits. */
+    persistent: () => wrapper.findComponent(VNavigationDrawer).props('persistent'),
+  }
 }
 
 const field = (name: string) =>
@@ -173,5 +178,41 @@ describe('FilterRuleDetail', () => {
     await openDrawer('/firewall/rules/floating-rules/create')
     await submit()
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: '' } })
+  })
+
+  it('has no edits in a new rule on an interface until the user changes something', async () => {
+    answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
+    const { persistent } = await openDrawer('/firewall/rules/wan/create')
+    expect(persistent()).toBe(false)
+    const description = field('description')!
+    description.value = 'Web'
+    description.dispatchEvent(new Event('input', { bubbles: true }))
+    await flushPromises()
+    expect(persistent()).toBe(true)
+  })
+
+  it('has the firewall check a new rule once on opening, with its interface', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => void vi.useRealTimers())
+    answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
+    await openDrawer('/firewall/rules/wan/create')
+    await vi.advanceTimersByTimeAsync(2000)
+    const checks = vi.mocked(postJson).mock.calls.filter(([path]) => isCheck(path))
+    expect(checks.map(([, body]) => body)).toEqual([
+      { rule: expect.objectContaining({ interface: 'wan' }) },
+    ])
+  })
+
+  it('adds a rule on no interface from a view the firewall does not offer', async () => {
+    answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
+    await openDrawer('/firewall/rules/nonsense/create')
+    await submit()
+    expect(calls()[0]![1]).toMatchObject({ rule: { interface: '' } })
+  })
+
+  it('keeps the interfaces of an existing rule, whichever view it is opened from', async () => {
+    await openDrawer('/firewall/rules/wan/edit/r1', 'r1')
+    await submit()
+    expect(calls()[0]![1]).toMatchObject({ rule: { interface: 'lan' } })
   })
 })

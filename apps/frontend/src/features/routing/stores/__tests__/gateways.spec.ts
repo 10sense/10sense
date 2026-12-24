@@ -7,7 +7,7 @@ import { bus } from '@/lib/bus'
 import { useGatewaysStore } from '../gateways'
 import { useGatewayApplyStore } from '../gatewayApply'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 
 /** The routing stores these tests use. */
 const useRoutingStore = () => ({
@@ -261,7 +261,9 @@ describe('routing store: gateways', () => {
 
     await store.gatewayApply.apply()
 
-    expect(postJson).toHaveBeenCalledWith('/routing/settings/reconfigure')
+    expect(postJson).toHaveBeenCalledWith('/routing/settings/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(store.gatewayApply.pending).toBe(false)
     expect(store.gatewayApply.error).toBeNull()
   })

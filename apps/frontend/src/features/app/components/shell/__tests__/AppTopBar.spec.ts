@@ -137,7 +137,7 @@ describe('AppTopBar', () => {
     mode.multi = true
     const wrapper = await topBar()
     expect(wrapper.text()).not.toContain('User menu')
-    expect(wrapper.find('button[aria-label="Dark theme"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Appearance"]').exists()).toBe(true)
   })
 
   it('multi: asks to select an instance when none is', async () => {

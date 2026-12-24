@@ -22,12 +22,12 @@ export interface FormChecksContext {
   errorOf(field: string): string | undefined
   isRequired(field: string): boolean
   isValid(field: string): boolean
-  /** A field differs from the values as loaded or saved. */
+  /** Unsaved edits: a field differs from the values as loaded or saved, or holds text (`hold`). */
   dirty: ComputedRef<boolean>
   /**
    * A field, by its id, holds text that is not yet a value it can take (an
-   * IpField's typed address that does not parse): the form is invalid until
-   * it lets go, as the text is fixed, cleared or the field goes.
+   * IpField's typed address that does not parse): the form is invalid and dirty
+   * until it lets go, as the text is fixed, cleared or the field goes.
    */
   hold(id: string, held: boolean): void
 }
@@ -86,7 +86,6 @@ export function useFormChecks<F extends object>({
       (field) => errors.value[field] === undefined
     )
   )
-  /** A check fails, the form's or the firewall's: Save stays disabled. */
   /** The ids of the fields that hold text they cannot take (`FormChecksContext.hold`). */
   const held = ref<ReadonlySet<string>>(new Set())
   function hold(id: string, isHeld: boolean) {
@@ -96,13 +95,17 @@ export function useFormChecks<F extends object>({
     else next.delete(id)
     held.value = next
   }
+  /** A check fails, the form's or the firewall's: Save stays disabled. */
   const invalid = computed(() => live.invalid.value || remote.invalid.value || held.value.size > 0)
   /** A change waits for the firewall's answer: Save waits too. */
   const pending = computed(() => remote.pending.value)
   const dirty = computed(() => {
     const now = (values.value ?? {}) as Record<string, unknown>
     const then = (toValue(saved) ?? {}) as Record<string, unknown>
-    return values.value !== null && Object.keys(now).some((key) => !isSame(now[key], then[key]))
+    return (
+      values.value !== null &&
+      (held.value.size > 0 || Object.keys(now).some((key) => !isSame(now[key], then[key])))
+    )
   })
 
   provide(formChecksKey, {

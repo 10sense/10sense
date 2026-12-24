@@ -4,6 +4,7 @@ import { useDefaults, useDisplay } from 'vuetify'
 import { mdiDotsHorizontal } from '@mdi/js'
 import { divideForBar, useSectionNav } from '../../composables/useSectionNav'
 import { sectionKey } from '../../sections'
+import { useShellStore } from '../../stores/shellStore'
 import SectionButton from './SectionButton.vue'
 
 /**
@@ -13,6 +14,7 @@ import SectionButton from './SectionButton.vue'
  */
 useDefaults()
 
+const shell = useShellStore()
 const { visible, activeId, linkTo } = useSectionNav()
 const divided = computed(() => divideForBar(visible.value))
 // Five labels side by side run into each other: only the current one's shows.
@@ -24,6 +26,7 @@ const moreActive = computed(() => divided.value.more.some((s) => s.id === active
 <template>
   <v-bottom-navigation
     tag="nav"
+    :bg-color="shell.colors?.panel"
     :aria-label="$t('app.nav.label')"
     :mode="narrow ? 'shift' : undefined"
   >

@@ -176,6 +176,14 @@ check('core\'s compression still applies', ($gzip['headers']['content-encoding']
 $missing = fetch('/10sense/assets/missing-0000.js');
 check('a missing asset: 404, not the SPA', $missing['status'] == 404 && !str_contains($missing['body'], SPA), $missing);
 
+$manifest = fetch('/10sense/app.webmanifest');
+check(
+    'the web app manifest, as application/manifest+json',
+    $manifest['status'] == 200 && ($manifest['headers']['content-type'] ?? '') === 'application/manifest+json' &&
+        isset(json_decode($manifest['body'], true)['name']),
+    $manifest
+);
+
 $untyped = [];
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator('/usr/local/www/10sense', FilesystemIterator::SKIP_DOTS));
 foreach ($files as $file) {

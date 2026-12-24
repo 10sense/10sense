@@ -167,4 +167,20 @@ describe('AliasDetail', () => {
     ])
     expect(apply.pending).toBe(true)
   })
+
+  it('saves although a field its type no longer has holds an invalid value', async () => {
+    await openDrawer('a1')
+    await wrapper.find('#firewall-alias-updatefreq').setValue('abc')
+    await choose('firewall-alias-type', 'network')
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await flushPromises()
+    expect(calls()).toEqual([
+      [
+        '/firewall/alias/set_item/{uuid}',
+        { alias: expect.objectContaining({ type: 'network', updatefreq: '' }) },
+        { uuid: 'a1' },
+      ],
+    ])
+    expect(field('updatefreq')).toBeNull()
+  })
 })

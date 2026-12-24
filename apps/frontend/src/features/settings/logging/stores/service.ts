@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { postJson } from '@/lib/api'
+import { postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { actionSlice, applySlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
@@ -14,7 +14,9 @@ export const useSyslogServiceStore = defineStore('settings/logging/service', () 
     const settleDestinations = apply.checkpoint()
     // Not at the top of this store: the settings store uses this one.
     const { settings } = useSyslogSettingsStore()
-    const response = await postJson('/syslog/service/reconfigure')
+    const response = await postJson('/syslog/service/reconfigure', {}, undefined, {
+      timeout: RECONFIGURE_TIMEOUT,
+    })
     if (StatusResultSchema.parse(response).status === 'ok') {
       settleDestinations()
       // Only its own failed reconfigure makes these pending, which was before this one.

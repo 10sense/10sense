@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { rendered } from '@/tests/messages'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 const download = vi.hoisted(() => ({ saveText: vi.fn() }))
 vi.mock('@/lib/download', async (actual) => ({
@@ -210,7 +215,9 @@ describe('aliases store', () => {
 
     api.postJson.mockResolvedValueOnce({ status: 'ok' })
     await apply.apply()
-    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/alias/reconfigure')
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/alias/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
   })
 
   it('leaves the aliases toggled to apply when a later one fails', async () => {

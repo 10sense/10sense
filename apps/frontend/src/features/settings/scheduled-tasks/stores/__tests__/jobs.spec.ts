@@ -10,7 +10,12 @@ import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.h
 import itemFixture from '@/tests/fixtures/settings/cron-settings-get_job.handmade.json'
 import { useJobsStore } from '../jobs'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 const emit = vi.spyOn(bus, 'emit')
 const [nightlyId, idsId, renewId] = searchFixture.rows.map(({ uuid }) => uuid) as [
@@ -390,7 +395,9 @@ describe('applying job changes', () => {
     vi.mocked(postJson).mockResolvedValueOnce({ status: 'ok' })
     await apply.apply()
     expect(apply.pending).toBe(false)
-    expect(vi.mocked(postJson).mock.calls).toEqual(Array(3).fill(['/cron/service/reconfigure']))
+    expect(vi.mocked(postJson).mock.calls).toEqual(
+      Array(3).fill(['/cron/service/reconfigure', {}, undefined, { timeout: 120_000 }])
+    )
     expect(emit).toHaveBeenLastCalledWith('system:changed')
   })
 

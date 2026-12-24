@@ -67,6 +67,21 @@ There is no reboot when interfaces are missing (`interface_mismatch`), or when t
 
 `submit` sends the report to crash.opnsense.org and deletes it. A development deployment cannot send.
 
+## Wireless status
+
+What `status_wireless.php` shows, for every configured wireless device, with or without an interface on it. The devices themselves are core's (`/api/interfaces/wireless_settings/*`, OPNsense 26.7.4 and later).
+
+| Request | Answer |
+| --- | --- |
+| `GET /api/tensense/wireless/devices` | `{"devices": [{"device", "mode", "interface", "label"}]}` |
+| `GET /api/tensense/wireless/status/<device>` | `{"present", "networks": [{"ssid", "bssid", "channel", "rate", "signal", "noise", "interval", "caps"}], "stations": [{"address", "aid", "channel", "rate", "signal", "idle", "caps", "flags"}]}` |
+| `POST /api/tensense/wireless/rescan/<device>` | `{"result": "ok"}` once the scan has ended, or `"failed"`, also while the device is down |
+
+- `present` is false while a device is saved but not applied.
+- `stations` is empty for a client that is not connected.
+- Values are ifconfig's, as text: rates in Mbit/s, a network's signal and noise in dBm, a station's signal in dB above the noise, idle time in seconds. A hidden network has an empty `ssid`; one that cannot be printed is in hex.
+- A device that is not in the configuration is answered with `{"result": "failed"}`, before anything runs.
+
 ## Session
 
 `GET /api/tensense/session/get` answers `{"username": "…", "hostname": "…", "csrf": "…", "password_change_required": "0"|"1", "access": ["ui/ids/*", …]}` for the signed-in GUI user, for the frontend to use the GUI session instead of an API key. `csrf` is what POST, PUT and DELETE requests of that session need in the `X-CSRFToken` header; core has no endpoint that returns it.
@@ -114,6 +129,7 @@ The URL needs the plugin's privilege, *System: Settings API (10sense)*. Each fie
 | `hardware` | System: Advanced: Miscellaneous |
 | `backup`, and `/api/tensense/backup/*` | System: Configuration: Backups |
 | `/api/tensense/crash_reporter/*` | System: Crash Reporter |
+| `/api/tensense/wireless/*` | Status: Wireless |
 
 `get` leaves out what the user may not access. *All pages* covers everything. Users with *Deny config write* can neither save nor apply.
 
@@ -123,13 +139,15 @@ The package installs the frontend to `/usr/local/www/10sense/` and a lighttpd in
 
 | URL | Served by |
 | --- | --- |
-| `/10sense/*` | the frontend's files; `assets/` cached for a year, `index.html` checked every time |
+| `/10sense/*` | the frontend's files; `assets/` cached for a year, the rest (`index.html`, the web app manifest, icons) checked every time |
 | `/api/*` | core's API, unchanged |
 | `/index.php` (also `?logout`) | core's login form, which the frontend's login page drives |
 | `/xmlrpc.php` | core's HA configuration sync |
 | everything else (`/`, `/dashboard`, `/ui/*`, `/*.php`, …) | the frontend's `index.html` |
 
 The frontend's files get a Content-Security-Policy, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`, as legacy pages do; the include file's comments say what the policy allows and why.
+
+The frontend can be installed as an app from the browser's menu (`app.webmanifest`). Chrome and Edge refuse that over HTTP and with a certificate the device does not trust, OPNsense's self-signed default included, also after the warning is clicked away.
 
 Build the frontend into the plugin before building the package:
 

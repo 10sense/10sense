@@ -1,9 +1,7 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { ApplyResultSchema, IpsecEnabledSchema } from '@shared/zod/vpn/record.dto'
 import { enableSwitchSlice, vpnApplySlice } from '../../serviceSlices'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * IPsec as a whole (IPsec\Api\ServiceController): one apply for all its
@@ -11,7 +9,7 @@ const LONG = { timeout: 120_000 }
  */
 export const useIpsecServiceStore = defineStore('vpn/ipsec/service', () => {
   const apply = vpnApplySlice('ipsec', 'vpn.ipsec.applied', () =>
-    postJson('/ipsec/service/reconfigure', {}, undefined, LONG)
+    postJson('/ipsec/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
   )
   const enabled = enableSwitchSlice({
     apply,

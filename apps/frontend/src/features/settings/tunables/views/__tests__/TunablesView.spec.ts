@@ -10,7 +10,12 @@ import TunablesView from '../TunablesView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
 import { recordToasts, restoreConnection } from '@/tests/toasts'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 
 enableAutoUnmount(afterEach)
 
@@ -114,7 +119,9 @@ describe('TunablesView', () => {
     await flushPromises()
     await button('Apply changes')!.trigger('click')
     await flushPromises()
-    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/tunables/reconfigure')
+    expect(postJson).toHaveBeenCalledExactlyOnceWith('/core/tunables/reconfigure', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(button('Apply changes')).toBeUndefined()
   })
 

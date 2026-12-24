@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { rendered } from '@/tests/messages'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { useOneToOneStore } from '../oneToOne'
@@ -74,7 +79,9 @@ describe('one-to-one store', () => {
     // As the firewall answers: configd's "OK", with its newline.
     api.postJson.mockResolvedValueOnce({ status: 'OK\n' })
     await apply.apply()
-    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/one_to_one/apply')
+    expect(api.postJson).toHaveBeenLastCalledWith('/firewall/one_to_one/apply', {}, undefined, {
+      timeout: 120_000,
+    })
     expect(apply.pending).toBe(false)
     expect(apply.error).toBeNull()
   })

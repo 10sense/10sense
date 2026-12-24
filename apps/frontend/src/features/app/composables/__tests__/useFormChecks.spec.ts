@@ -96,6 +96,21 @@ describe('useFormChecks', () => {
     expect(checks.dirty.value).toBe(false)
   })
 
+  it('is dirty while a field holds text it cannot take, until every field lets go', () => {
+    const { values, checks, context } = setup({ domain: 'lab', port: '53', ips: [] })
+    context().hold('ips', true)
+    context().hold('port', true)
+    expect(checks.dirty.value).toBe(true)
+    context().hold('ips', false)
+    expect(context().dirty.value).toBe(true)
+    context().hold('port', false)
+    expect(checks.dirty.value).toBe(false)
+    // Without values there is nothing to edit.
+    context().hold('port', true)
+    values.value = null
+    expect(checks.dirty.value).toBe(false)
+  })
+
   it("keeps the firewall's message on an array replaced with the same items", async () => {
     const { values, validations, checks } = setup({ domain: 'lab', port: '53', ips: ['x'] })
     validations.value = { ips: 'Not an address.' }

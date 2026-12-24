@@ -90,7 +90,7 @@ describe('GatewayGroupDetail', () => {
     document.body.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
 
-    expect(mock.editor.save).toHaveBeenCalledWith(form)
+    expect(mock.editor.save).toHaveBeenCalledWith(form, [])
     const name = document.body.querySelector<HTMLInputElement>('#group-name')!
     expect(name.getAttribute('aria-invalid')).toBe('true')
     expect(document.body.textContent).toContain('A gateway group with this name exists.')

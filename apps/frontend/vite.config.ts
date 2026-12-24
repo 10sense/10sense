@@ -13,6 +13,7 @@ import {
 } from '../../packages/shared/vite.common'
 import { manualChunks } from './vite.chunks'
 import { inspectorUsage } from './vite.inspector'
+import { launchImages } from './vite.launchImages'
 
 // Where .env lives. Only VITE_* variables from it reach the browser bundle.
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url))
@@ -35,6 +36,7 @@ export default defineConfig(({ mode }) => {
       vuetify({ autoImport: true }),
       vueDevTools(),
       inspectorUsage(),
+      launchImages(),
       mkcert({ hosts: [hostname, mdnsName] }),
     ],
     resolve: {

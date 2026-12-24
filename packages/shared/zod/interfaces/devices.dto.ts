@@ -100,6 +100,25 @@ export const VxlanSearchSchema = z.looseObject({
   ),
 })
 
+/**
+ * wireless_settings. Not loose, as the others: the answer also has the passphrase,
+ * the WEP keys and the 802.1X secret, which are dropped here.
+ */
+export const WirelessSearchSchema = z.looseObject({
+  rows: z.array(
+    z.object({
+      uuid: z.string(),
+      cloneif: text,
+      if: text,
+      mode: text,
+      '%mode': name,
+      ssid: text,
+      use_common: text,
+      descr: text,
+    })
+  ),
+})
+
 const addressGroup = z.looseObject({
   items: z.record(z.string(), z.string()).optional(),
   title: text,

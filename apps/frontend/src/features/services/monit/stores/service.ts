@@ -1,10 +1,8 @@
 import { defineStore } from 'pinia'
-import { getJson, postJson } from '@/lib/api'
+import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { applySlice, dataSlice, serviceControlSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { StatusResultSchema } from '@shared/zod/common.dto'
-
-const LONG = { timeout: 120_000 }
 
 /**
  * Monit itself (OPNsense\Monit\Api\ServiceController): one apply for the
@@ -23,14 +21,17 @@ export const useMonitServiceStore = defineStore('services/monit/service', () => 
   const apply = applySlice({
     applied: 'services.monit.applied',
     id: 'apply:monit',
-    run: () => postJson('/monit/service/reconfigure', {}, undefined, LONG),
+    run: () =>
+      postJson('/monit/service/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
     afterApply: () => status.load(),
   })
 
   /** Applies everything, as a settings form does after a save: what was pending is applied too. */
   async function reconfigure() {
     const settle = apply.checkpoint()
-    const response = await postJson('/monit/service/reconfigure', {}, undefined, LONG)
+    const response = await postJson('/monit/service/reconfigure', {}, undefined, {
+      timeout: RECONFIGURE_TIMEOUT,
+    })
     if (StatusResultSchema.safeParse(response).data?.status === 'ok') settle()
     void status.load()
     return response
@@ -39,7 +40,8 @@ export const useMonitServiceStore = defineStore('services/monit/service', () => 
   /** Start, stop and restart, next to the page's title. */
   const control = serviceControlSlice({
     status,
-    command: (command) => postJson(`/monit/service/${command}`, {}, undefined, LONG),
+    command: (command) =>
+      postJson(`/monit/service/${command}`, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
   return { status, apply, reconfigure, control }

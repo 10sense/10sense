@@ -10,7 +10,12 @@ import ScheduledTasksView from '../ScheduledTasksView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
 import { recordToasts, restoreConnection } from '@/tests/toasts'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+vi.mock('@/lib/api', () => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 120_000,
+}))
 enableAutoUnmount(afterEach)
 
 const path = '/settings/scheduled-tasks'
@@ -99,7 +104,9 @@ describe('ScheduledTasksView', () => {
 
     button()!.click()
     await flushPromises()
-    expect(vi.mocked(postJson).mock.calls).toEqual(Array(2).fill(['/cron/service/reconfigure']))
+    expect(vi.mocked(postJson).mock.calls).toEqual(
+      Array(2).fill(['/cron/service/reconfigure', {}, undefined, { timeout: 120_000 }])
+    )
     expect(button()).toBeUndefined()
     expect(buttonOf('Applied')!.classList).toContain('bg-success')
   })

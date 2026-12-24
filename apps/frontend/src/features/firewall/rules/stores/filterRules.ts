@@ -42,6 +42,8 @@ const viewKind: Record<string, RuleView['kind']> = {
 export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () => {
   /** The view listed (`allRules`, `floatingRules`, or an interface or group). */
   const view = ref(allRules)
+  /** The view a new rule is added from, whose interface or group it starts on. */
+  const newRuleView = ref(allRules)
   /** Inspect mode, as upstream remembers it. */
   const inspect = useLocalStorage('10sense.firewall.rules.inspect', false)
 
@@ -59,6 +61,11 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
       }),
       ...(inspect.value && { show_all: 1 }),
     }),
+    // The other views are never among the options (see `allRules`).
+    initial: (form, options) =>
+      options.interface?.some(({ value }) => value === newRuleView.value)
+        ? { ...form, interface: [newRuleView.value] }
+        : form,
   })
 
   /** The views to choose from, in upstream's order: floating, groups, interfaces, all. */
@@ -90,5 +97,5 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
     },
   })
 
-  return { ...rules, view, inspect, views, refreshStats }
+  return { ...rules, view, newRuleView, inspect, views, refreshStats }
 })

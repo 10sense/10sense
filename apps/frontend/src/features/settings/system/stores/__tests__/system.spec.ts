@@ -5,7 +5,7 @@ import { getJson, postJson } from '@/lib/api'
 import { useManagementSettingsStore } from '../management'
 import { useGeneralSettingsStore } from '../general'
 
-vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 
 const list = (...entries: [key: string, selected: 0 | 1][]) =>
   Object.fromEntries(

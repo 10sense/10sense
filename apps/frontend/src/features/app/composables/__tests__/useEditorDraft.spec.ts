@@ -165,6 +165,51 @@ describe('useEditorDraft draft', () => {
   })
 })
 
+describe('useEditorDraft dirty', () => {
+  it('is false until loaded, true while a value differs, false once it is changed back', async () => {
+    const slow = deferred<Detail>()
+    read.mockReturnValueOnce(slow.promise)
+    await openAt('/list/edit/a')
+    expect(drawer.dirty.value).toBe(false)
+    slow.resolve(record('a'))
+    await flushPromises()
+    expect(drawer.dirty.value).toBe(false)
+    drawer.draft.value!.name = 'EDITED'
+    expect(drawer.dirty.value).toBe(true)
+    drawer.draft.value!.name = 'name of a'
+    expect(drawer.dirty.value).toBe(false)
+  })
+
+  it('is false when the record cannot be loaded', async () => {
+    read.mockRejectedValue(new Error('down'))
+    await openAt('/list/edit/a')
+    expect(drawer.dirty.value).toBe(false)
+  })
+
+  it('stays true after a rejected save', async () => {
+    write.mockResolvedValue({ result: 'failed', validations: { 'thing.name': 'Bad name.' } })
+    await openAt('/list/edit/a')
+    drawer.draft.value!.name = 'EDITED'
+    await drawer.save()
+    expect(drawer.dirty.value).toBe(true)
+  })
+
+  it('starts at false for another record in the same drawer', async () => {
+    await openAt('/list/edit/a')
+    drawer.draft.value!.name = 'EDITED'
+    const slow = deferred<Detail>()
+    read.mockReturnValueOnce(slow.promise)
+    await go('/list/edit/b')
+    expect(drawer.dirty.value).toBe(false)
+    slow.resolve(record('b'))
+    await flushPromises()
+    expect(drawer.dirty.value).toBe(false)
+    // Compared with B, not with A.
+    drawer.draft.value!.name = 'name of a'
+    expect(drawer.dirty.value).toBe(true)
+  })
+})
+
 describe('useEditorDraft save', () => {
   it('saves the draft and closes the drawer', async () => {
     await openAt('/list/edit/a')
