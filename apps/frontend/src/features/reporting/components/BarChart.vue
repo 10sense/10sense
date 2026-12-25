@@ -81,7 +81,7 @@ const shown = (value: number) => Math.max(value, max.value / 100)
     <ol
       v-else-if="state !== 'failed'"
       class="list-none mb-0"
-      :class="{ 'opacity-50': state === 'reloading' }"
+      :class="{ reloading: state === 'reloading' }"
     >
       <li
         v-for="({ label, value, note }, i) in bars"

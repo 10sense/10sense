@@ -51,7 +51,7 @@ const data = computed(() => ({
     :height="height"
     color="transparent"
     class="position-relative"
-    :class="{ 'opacity-50': dimmed }"
+    :class="{ reloading: dimmed }"
   >
     <Chart
       :key="look"

@@ -27,25 +27,28 @@ import { keepsTab, useUnsavedChanges } from '../leaveGuard'
  * while the form loads or saves. Leaving the tab with unsaved edits asks first
  * (`installLeaveGuard`); a drawer over the tab leaves them be.
  */
-const props = defineProps<{
-  form: SettingsFormSlice<Form, Options>
-  /** A field's element has the id `<idPrefix>-<field>`. */
-  idPrefix: string
-  /** A field's label in the error summary; with a `model` or a `textBase`, its own by default. */
-  fieldLabel?: (field: string) => string
-  /**
-   * For a form whose template places each control itself, without a `model`:
-   * the fields' texts are `<textBase>.fields.<key>`, which the slot's `bind`
-   * gives the controls.
-   */
-  textBase?: string
-  /** For a form of model fields: the slot places them with `FormFields`, `SettingsPanel` and `SettingsPanelCard`. */
-  model?: SettingsModel
-  /** Until the values first arrive: a placeholder card instead of a spinner. */
-  skeleton?: boolean
-  /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
-  submitLabel?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    form: SettingsFormSlice<Form, Options>
+    /** A field's element has the id `<idPrefix>-<field>`. */
+    idPrefix: string
+    /** A field's label in the error summary; with a `model` or a `textBase`, its own by default. */
+    fieldLabel?: (field: string) => string
+    /**
+     * For a form whose template places each control itself, without a `model`:
+     * the fields' texts are `<textBase>.fields.<key>`, which the slot's `bind`
+     * gives the controls.
+     */
+    textBase?: string
+    /** For a form of model fields: the slot places them with `FormFields`, `SettingsPanel` and `SettingsPanelCard`. */
+    model?: SettingsModel
+    /** Until the values first arrive: a placeholder card; false for only the room of a few fields. */
+    skeleton?: boolean
+    /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
+    submitLabel?: string
+  }>(),
+  { skeleton: true }
+)
 defineSlots<{
   default(props: {
     form: Form

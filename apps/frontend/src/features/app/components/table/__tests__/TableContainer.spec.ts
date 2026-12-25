@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h, nextTick, provide, reactive } from 'vue'
+import { computed, defineComponent, h, inject, nextTick, provide, reactive } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { text, type Message } from '@shared/i18n/message'
-import { tabLoadErrorKey, tabLoadFailedKey } from '@/features/app/components/apiNotice'
+import {
+  listPendingKey,
+  tabLoadErrorKey,
+  tabLoadFailedKey,
+} from '@/features/app/components/apiNotice'
 import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
 import TableContainer from '../TableContainer.vue'
 
@@ -70,8 +74,25 @@ describe('TableContainer', () => {
     expect(shown(mountContainer(true))).toEqual({ ...nothing, sentence: true, add: true })
   })
 
-  it('has a placeholder until the firewall has answered', () => {
-    expect(shown(mountContainer(null))).toEqual({ ...nothing, placeholder: true })
+  it('shows its frame, out of reach, until the firewall has answered, and tells its table', async () => {
+    const Table = defineComponent({
+      setup() {
+        const pending = inject(listPendingKey)
+        return () => h('p', { id: 'table' }, pending?.value ? 'placeholder rows' : 'rows')
+      },
+    })
+    const wrapper = mount(TableContainer, {
+      props: { empty: null },
+      slots: { ...slots, default: () => h(Table) },
+    })
+    // The Add button waits: whether it goes above the table or in the empty state is not known.
+    expect(shown(wrapper)).toEqual({ ...nothing, table: true, toolbar: true })
+    expect(wrapper.get('#table').text()).toBe('placeholder rows')
+    expect(wrapper.find('[inert]').exists()).toBe(true)
+
+    await wrapper.setProps({ empty: false })
+    expect(wrapper.get('#table').text()).toBe('rows')
+    expect(wrapper.find('[inert]').exists()).toBe(false)
   })
 
   it('keeps its frame when the list did not load, and says why where nothing inside does', async () => {

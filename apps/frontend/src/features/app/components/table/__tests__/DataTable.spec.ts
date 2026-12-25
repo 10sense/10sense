@@ -3,7 +3,11 @@ import { computed, h, reactive, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
-import { tabLoadErrorKey, tabLoadFailedKey } from '@/features/app/components/apiNotice'
+import {
+  listPendingKey,
+  tabLoadErrorKey,
+  tabLoadFailedKey,
+} from '@/features/app/components/apiNotice'
 import DataTable from '../DataTable.vue'
 import type { DataColumn } from '../useColumns'
 
@@ -143,6 +147,17 @@ describe('DataTable', () => {
   it('says that nothing matches when there are no rows', async () => {
     const { wrapper } = await mountTable({ items: [] })
     expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
+  })
+
+  it('has placeholder rows, not "nothing matches", while its frame waits for the first answer', async () => {
+    const { wrapper } = await mountTable(
+      { items: [] },
+      {},
+      { [listPendingKey as symbol]: computed(() => true) }
+    )
+    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Nothing matches')
+    expect(wrapper.get('.data-table').attributes('aria-busy')).toBe('true')
   })
 
   it('does not say that nothing matches when the tab could not load', async () => {

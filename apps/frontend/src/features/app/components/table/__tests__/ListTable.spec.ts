@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, nextTick, reactive, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { text, type Message } from '@shared/i18n/message'
-import { tabLoadErrorKey, tabLoadFailedKey } from '@/features/app/components/apiNotice'
+import {
+  listPendingKey,
+  tabLoadErrorKey,
+  tabLoadFailedKey,
+} from '@/features/app/components/apiNotice'
 import ListTable from '../ListTable.vue'
 import TableContainer from '../TableContainer.vue'
 
@@ -203,6 +207,22 @@ describe('ListTable', () => {
     const wrapper = mountTable({ loading: true })
     expect(wrapper.find('[role="status"]').text()).toBe('Loading…')
     expect(wrapper.find('.v-table').attributes('aria-busy')).toBe('true')
+  })
+
+  it('has placeholder rows while its frame waits for the first answer, whatever it is told', () => {
+    const provide = { [listPendingKey as symbol]: computed(() => true) }
+    const wrapper = mountTable({ rows: [], emptyText: 'Nothing here.' }, provide)
+    expect(wrapper.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
+    expect(wrapper.text()).not.toContain('Nothing here.')
+    expect(wrapper.find('[role="status"]').text()).toBe('Loading…')
+  })
+
+  it('shows a progress line only while rows it has load again', () => {
+    const line = (props: Record<string, unknown>) =>
+      mountTable(props).findComponent({ name: 'VProgressLinear' }).props('active')
+    expect(line({ loading: true })).toBe(true)
+    expect(line({})).toBe(false)
+    expect(line({ loading: true, rows: [] })).toBe(false)
   })
 
   it('has placeholder rows until there are rows, then dims them while loading', () => {

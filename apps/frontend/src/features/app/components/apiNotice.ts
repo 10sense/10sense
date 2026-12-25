@@ -31,3 +31,10 @@ export const tabLoadErrorKey: InjectionKey<{
   /** Who shows the error inside. */
   claimed: Set<symbol>
 }> = Symbol('tab-load-error')
+
+/**
+ * Whether the list's frame (`TableContainer`) still waits for the list's
+ * first answer: its table then shows its placeholder rows, whether or not it
+ * was told that it is loading.
+ */
+export const listPendingKey: InjectionKey<ComputedRef<boolean>> = Symbol('list-pending')

@@ -1,8 +1,10 @@
 <script setup lang="ts" generic="T">
 import type { RouteLocationRaw } from 'vue-router'
+import { computed, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLoadFailed, useLoadState } from '@/features/app/composables/useLoadState'
 import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
+import { listPendingKey } from '../apiNotice'
 import LoadError from '../LoadError.vue'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
@@ -60,10 +62,16 @@ defineSlots<{
 /** Of the placeholder rows, in per cent. */
 const PLACEHOLDERS = [85, 70, 78, 60, 72]
 
-const state = useLoadState(
-  () => props.loading,
+/** Its frame waits for the list's first answer (`TableContainer`): placeholder rows, whatever `loading` says. */
+const pending = inject(listPendingKey, undefined)
+const isLoading = computed(() => props.loading || pending?.value || false)
+const loaded = useLoadState(
+  isLoading,
   () => props.rows.length > 0,
   () => props.failed
+)
+const state = computed(() =>
+  pending?.value && loaded.value !== 'failed' ? 'placeholder' : loaded.value
 )
 
 const hasFailed = useLoadFailed(() => props.failed)
@@ -95,70 +103,80 @@ function handleClick(row: T, event: Event) {
     <span
       class="d-sr-only"
       role="status"
-      >{{ loading ? $t('common.loading') : '' }}</span
+      >{{ isLoading ? $t('common.loading') : '' }}</span
     >
     <LoadError
       :error="loadError.error.value"
       :retry="loadError.retry.value"
     />
-    <v-table
+    <!-- The line of a table that loads again, as `v-data-table` has it (`DataTable`). -->
+    <div
       v-if="!hasFailed"
-      :aria-busy="loading === true || undefined"
+      class="position-relative"
     >
-      <caption class="d-sr-only">
-        {{
-          caption
-        }}
-      </caption>
-      <thead :class="{ 'd-sr-only': headerHidden }">
-        <tr>
-          <slot name="header" />
-        </tr>
-      </thead>
-      <!-- Placeholder rows until there are rows; then the rows dimmed. -->
-      <tbody
-        v-if="state === 'placeholder'"
+      <v-progress-linear
+        absolute
+        indeterminate
+        :active="state === 'reloading'"
+        height="2"
         aria-hidden="true"
-      >
-        <tr
-          v-for="width in PLACEHOLDERS"
-          :key="width"
+      />
+      <v-table :aria-busy="isLoading || undefined">
+        <caption class="d-sr-only">
+          {{
+            caption
+          }}
+        </caption>
+        <thead :class="{ 'd-sr-only': headerHidden }">
+          <tr>
+            <slot name="header" />
+          </tr>
+        </thead>
+        <!-- Placeholder rows until there are rows; then the rows dimmed, under a progress line. -->
+        <tbody
+          v-if="state === 'placeholder'"
+          aria-hidden="true"
         >
-          <td colspan="100">
-            <v-skeleton-loader
-              type="text"
-              :width="`${width}%`"
+          <tr
+            v-for="width in PLACEHOLDERS"
+            :key="width"
+          >
+            <td colspan="100">
+              <v-skeleton-loader
+                type="text"
+                :width="`${width}%`"
+              />
+            </td>
+          </tr>
+        </tbody>
+        <tbody
+          v-else
+          :class="{ reloading: state === 'reloading' }"
+        >
+          <tr
+            v-for="row in rows"
+            :key="rowKey(row)"
+            v-bind="rowAttrs?.(row)"
+            :class="[
+              {
+                'cursor-pointer': clickable(row),
+                'row-current': current(row),
+                'text-medium-emphasis': rowEnabled?.(row) === false,
+              },
+              rowClass?.(row),
+            ]"
+            :aria-current="current(row) ? 'true' : undefined"
+            @click="handleClick(row, $event)"
+          >
+            <slot
+              name="row"
+              :row="row"
+              :to="to?.(row)"
             />
-          </td>
-        </tr>
-      </tbody>
-      <tbody
-        v-else
-        :class="{ reloading: state === 'reloading' }"
-      >
-        <tr
-          v-for="row in rows"
-          :key="rowKey(row)"
-          v-bind="rowAttrs?.(row)"
-          :class="[
-            {
-              'cursor-pointer': clickable(row),
-              'row-current': current(row),
-              'text-medium-emphasis': rowEnabled?.(row) === false,
-            },
-            rowClass?.(row),
-          ]"
-          :aria-current="current(row) ? 'true' : undefined"
-          @click="handleClick(row, $event)"
-        >
-          <slot
-            name="row"
-            :row="row"
-            :to="to?.(row)"
-          />
-        </tr>
-      </tbody>
-    </v-table>
+          </tr>
+        </tbody>
+      </v-table>
+    </div>
     <template v-if="state === 'empty'">
       <slot name="empty">
         <p

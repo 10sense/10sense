@@ -58,7 +58,7 @@ describe('ChartFrame', () => {
 
     await wrapper.setProps({ empty: false })
     expect(chart(wrapper).exists()).toBe(true)
-    expect(wrapper.find('.opacity-50').exists()).toBe(true)
+    expect(wrapper.find('.reloading').exists()).toBe(true)
   })
 
   it('pictures dots for dots, and a box for a chart without a plot', async () => {
