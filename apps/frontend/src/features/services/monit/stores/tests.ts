@@ -4,9 +4,9 @@ import { msg } from '@shared/i18n/message'
 import { TestSearchSchema } from '@shared/zod/services/monit.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { testModel } from '../models'
-import { recordSlices } from './records'
+import { useMonitServiceStore } from './service'
 import { useMonitServicesStore } from './services'
 
 export interface MonitTest {
@@ -22,7 +22,9 @@ export const testName = (form: ModelValues) => String(form.name ?? '')
 /** The tests services run (`*Test`): a condition, and what to do when it holds. */
 export const useMonitTestsStore = defineStore('services/monit/tests', () => {
   const services = useMonitServicesStore()
+  const { apply } = useMonitServiceStore()
   return recordSlices<MonitTest>({
+    apply: () => apply,
     list: {
       loadFailed: msg('services.monit.tests.errors.load'),
       async fetch() {

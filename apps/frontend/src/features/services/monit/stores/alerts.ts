@@ -4,9 +4,9 @@ import { msg } from '@shared/i18n/message'
 import { AlertSearchSchema } from '@shared/zod/services/monit.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices, toggleSlice } from '@/store/slices'
 import { alertModel } from '../models'
-import { recordSlices, toggleSlice } from './records'
+import { useMonitServiceStore } from './service'
 
 export interface MonitAlert {
   id: string
@@ -23,7 +23,9 @@ export const alertName = (form: ModelValues) => String(form.recipient ?? '')
 
 /** Who gets mail about which events (`*Alert`). */
 export const useMonitAlertsStore = defineStore('services/monit/alerts', () => {
-  const { list, editor, removal, apply, reload } = recordSlices<MonitAlert>({
+  const { apply } = useMonitServiceStore()
+  const { list, editor, removal, reload } = recordSlices<MonitAlert>({
+    apply: () => apply,
     list: {
       loadFailed: msg('services.monit.alerts.errors.load'),
       async fetch() {
@@ -69,15 +71,20 @@ export const useMonitAlertsStore = defineStore('services/monit/alerts', () => {
     removed: (name) => msg('services.monit.alerts.notify.removed', { name }),
   })
 
-  const toggle = toggleSlice(
-    '/monit/settings/toggle_alert/{uuid}/{enabled}',
-    {
+  const toggle = toggleSlice({
+    apply,
+    post: (uuid, enabled) =>
+      postJson(
+        '/monit/settings/toggle_alert/{uuid}/{enabled}',
+        {},
+        { uuid, enabled: enabled ? '1' : '0' }
+      ),
+    failed: {
       enable: (name) => msg('services.monit.alerts.errors.enable', { name }),
       disable: (name) => msg('services.monit.alerts.errors.disable', { name }),
     },
-    apply,
-    reload
-  )
+    reload,
+  })
 
   return { list, editor, removal, toggle }
 })

@@ -4,9 +4,9 @@ import { msg } from '@shared/i18n/message'
 import { ServiceSearchSchema, type ServiceSearchRow } from '@shared/zod/services/monit.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices, toggleSlice } from '@/store/slices'
 import { serviceModel } from '../models'
-import { recordSlices, toggleSlice } from './records'
+import { useMonitServiceStore } from './service'
 
 export interface MonitService {
   id: string
@@ -37,7 +37,9 @@ export const serviceName = (form: ModelValues) => String(form.name ?? '')
 
 /** The services Monit checks (`*Service`): a process, a file, a host, the system... */
 export const useMonitServicesStore = defineStore('services/monit/services', () => {
-  const { list, editor, removal, apply, reload } = recordSlices<MonitService>({
+  const { apply } = useMonitServiceStore()
+  const { list, editor, removal, reload } = recordSlices<MonitService>({
+    apply: () => apply,
     list: {
       loadFailed: msg('services.monit.services.errors.load'),
       async fetch() {
@@ -77,15 +79,20 @@ export const useMonitServicesStore = defineStore('services/monit/services', () =
     removed: (name) => msg('services.monit.services.notify.removed', { name }),
   })
 
-  const toggle = toggleSlice(
-    '/monit/settings/toggle_service/{uuid}/{enabled}',
-    {
+  const toggle = toggleSlice({
+    apply,
+    post: (uuid, enabled) =>
+      postJson(
+        '/monit/settings/toggle_service/{uuid}/{enabled}',
+        {},
+        { uuid, enabled: enabled ? '1' : '0' }
+      ),
+    failed: {
       enable: (name) => msg('services.monit.services.errors.enable', { name }),
       disable: (name) => msg('services.monit.services.errors.disable', { name }),
     },
-    apply,
-    reload
-  )
+    reload,
+  })
 
   return { list, editor, removal, toggle }
 })
