@@ -89,12 +89,21 @@ it('stays where the user went meanwhile, also in the drawer of another record', 
   expect(path()).toBe('/list')
 })
 
-it('leaves an open question to the user', async () => {
+it('answers an open question itself: the form is saved, or gone with its record', async () => {
   const succeed = run()
   await go('/other')
-  await succeed()
   expect(isAskingToLeave.value).toBe(true)
-  answerLeave(true)
-  await flushPromises()
+  await succeed()
+  expect(isAskingToLeave.value).toBe(false)
   expect(path()).toBe('/other')
+})
+
+it('leaves an open question to the user when the action fails', async () => {
+  let fail!: () => void
+  void closeAfter(() => new Promise((resolve) => (fail = () => resolve(false))))
+  await go('/other')
+  fail()
+  await flushPromises()
+  expect(isAskingToLeave.value).toBe(true)
+  expect(path()).toBe('/list/edit/a')
 })
