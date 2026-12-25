@@ -86,7 +86,6 @@ describe('transportFailure', () => {
 
   it('names a request that got no answer', () => {
     expect(transportFailure(coded(AxiosError.ERR_NETWORK))).toBe('unreachable')
-    expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBe('timeout')
     expect(transportFailure(coded(AxiosError.ETIMEDOUT))).toBe('timeout')
   })
 
@@ -108,6 +107,8 @@ describe('transportFailure', () => {
     expect(transportFailure(httpError(403))).toBeNull()
     expect(transportFailure(httpError(404))).toBeNull()
     expect(transportFailure(coded(AxiosError.ERR_CANCELED))).toBeNull()
+    // A request the browser aborted, when the page is left.
+    expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBeNull()
     expect(transportFailure(new Error('x'))).toBeNull()
   })
 })

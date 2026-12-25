@@ -26,7 +26,7 @@ function client() {
     adapter: async (config) => {
       const reply = transport(config)
       if (reply === 'down') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
-      if (reply === 'timeout') throw new AxiosError('timeout', AxiosError.ECONNABORTED, config)
+      if (reply === 'timeout') throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
       const { status = 200, data = {} } = reply
       const response = { status, data, headers: {}, config, statusText: '' }
       if (status >= 400) {
@@ -220,7 +220,7 @@ describe('retryOutages', () => {
     const read = http.get('/slow')
     const failed = read.catch((error: unknown) => error)
     await tick(1000)
-    expect(await failed).toMatchObject({ code: 'ECONNABORTED' })
+    expect(await failed).toMatchObject({ code: 'ETIMEDOUT' })
     expect(calls()).toEqual(['get /slow', 'get /probe'])
     expect(types()).toEqual([])
   })
@@ -324,7 +324,7 @@ describe('retryOutages', () => {
         // As dropped packets: the health check hangs until its timeout.
         if (config.url === '/health') await new Promise((resolve) => setTimeout(resolve, 15_000))
         if (transport(config) === 'down' || config.url === '/health')
-          throw new AxiosError('timeout', AxiosError.ECONNABORTED, config)
+          throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
         return { status: 200, data: {}, headers: {}, config, statusText: '' }
       },
     }
@@ -351,7 +351,7 @@ describe('retryOutages', () => {
       retry: 'report',
       adapter: (config) =>
         new Promise((_, reject) => {
-          hangUp = () => reject(new AxiosError('timeout', AxiosError.ECONNABORTED, config))
+          hangUp = () => reject(new AxiosError('timeout', AxiosError.ETIMEDOUT, config))
         }),
     })
     const failed = late.catch((error: unknown) => error)

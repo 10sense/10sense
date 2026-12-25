@@ -65,7 +65,7 @@ beforeEach(async () => {
       await new Promise((_, reject) => {
         config.signal?.addEventListener?.('abort', () => reject(new CanceledError()))
         setTimeout(
-          () => reject(new AxiosError('timeout', AxiosError.ECONNABORTED, config)),
+          () => reject(new AxiosError('timeout', AxiosError.ETIMEDOUT, config)),
           config.timeout
         )
       })
