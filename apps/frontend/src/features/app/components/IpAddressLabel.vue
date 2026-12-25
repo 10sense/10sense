@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { unrefElement } from '@vueuse/core'
+import { mdiLayersSearch } from '@mdi/js'
 import type { AddressContext } from '../addressContext'
 import { portText } from '../endpoint'
 import AddressPanel from './AddressPanel.vue'
+import HoverIconLabel from './HoverIconLabel.vue'
 
 /**
  * An IP address shown as data. A click opens a card with what is known about
@@ -21,7 +24,8 @@ const { address, port = '' } = defineProps<{
   context: AddressContext
 }>()
 
-const button = useTemplateRef<HTMLButtonElement>('button')
+const label = useTemplateRef<InstanceType<typeof HoverIconLabel>>('label')
+const button = computed(() => unrefElement(label) as HTMLElement | null | undefined)
 const open = ref(false)
 const portShown = computed(() => portText({ address, port }))
 
@@ -34,11 +38,9 @@ async function close() {
 </script>
 
 <template>
-  <!-- Not a v-btn: it reads as the text around it. -->
-  <button
-    ref="button"
-    type="button"
-    class="bg-transparent pa-0 border-0 text-start"
+  <HoverIconLabel
+    ref="label"
+    :icon="mdiLayersSearch"
     aria-haspopup="dialog"
     :aria-expanded="open"
     @click="open = !open"
@@ -49,7 +51,7 @@ async function close() {
       ><wbr /><span class="text-no-wrap">{{ portShown }}</span></code
     >
     <code v-else>{{ address }}</code>
-  </button>
+  </HoverIconLabel>
   <AddressPanel
     v-if="open && button"
     :address="address"

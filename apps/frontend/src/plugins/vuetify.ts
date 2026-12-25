@@ -144,6 +144,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VFormColumn: { color: 'transparent' },
     // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
+    // As the interface badges in the tables: filled with the interface's colour.
+    NetworkInterfaceLabel: { VChip: { size: 'small', variant: 'flat' } },
     // Work going on, inline in text or a button: as tall as the text.
     VSpinner: { indeterminate: true, size: 16, width: 2 },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },

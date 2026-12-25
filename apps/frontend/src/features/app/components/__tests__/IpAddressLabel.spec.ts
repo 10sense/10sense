@@ -88,6 +88,7 @@ describe('IpAddressLabel', () => {
     expect(text).toContain('printer')
     expect(text).toContain('bb:bb:bb:bb:bb:bb')
     expect(text).not.toContain('aa:aa:aa:aa:aa:aa')
+    expect(panel()!.querySelector('time')!.dateTime).toBe('2026-12-25T10:00:00.000Z')
     expect(panel()!.querySelector('a')!.getAttribute('href')).toBe(
       '/firewall/diagnostics/aliases?table=servers'
     )
@@ -101,6 +102,18 @@ describe('IpAddressLabel', () => {
     const text = panel()!.textContent
     expect(text.split('bb:bb:bb:bb:bb:bb')).toHaveLength(2)
     expect(text).toContain('cc:cc:cc:cc:cc:cc')
+  })
+
+  it('copies the hostname and the MAC address', async () => {
+    await open({
+      address: '10.0.0.2',
+      context: { name: 'address', hostname: 'printer', mac: 'bb:bb:bb:bb:bb:bb' },
+    })
+    const [, hostname, mac] = panel()!.querySelectorAll('button')
+    hostname!.click()
+    mac!.click()
+    await flushPromises()
+    expect(copyText.mock.calls).toEqual([['printer'], ['bb:bb:bb:bb:bb:bb']])
   })
 
   it('looks up nothing for a network', async () => {

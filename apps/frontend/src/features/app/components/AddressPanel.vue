@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, useId, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import { unrefElement } from '@vueuse/core'
 import { firewallPaths } from '@/features/firewall/paths'
-import { formatDateTime } from '@/lib/format'
-import { singleIp, type AddressContext } from '../addressContext'
+import { singleIp, type AddressContext, type AddressFact } from '../addressContext'
 import { useAddressLookupStore, type Neighbor } from '../stores/addressLookupStore'
+import AddressFacts from './AddressFacts.vue'
 import CopyableLabel from './CopyableLabel.vue'
-import DetailList from './facts/DetailList.vue'
+import DetailItem from './facts/DetailItem.vue'
+import RelativeTime from './RelativeTime.vue'
 
 /**
  * The card under an address that was clicked (`IpAddressLabel`): what the
@@ -28,26 +28,26 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: [] }>()
 
-const { t } = useTranslation()
 const store = useAddressLookupStore()
 const titleId = useId()
 const card = useTemplateRef<ComponentPublicInstance>('card')
 
 watch(() => singleIp(props.address), store.lookUp, { immediate: true })
 
-type Item = [label: string, value: string | undefined]
-const known = (items: Item[]) => items.filter((item): item is [string, string] => !!item[1])
+type Fact = [key: AddressFact['key'], value: string | undefined]
+const known = (facts: Fact[]): AddressFact[] =>
+  facts.flatMap(([key, value]) => (value ? [{ key, value }] : []))
 
 const facts = computed(() => {
   const { context } = props
   return known([
-    [t('app.address_panel.fields.hostname'), context.hostname],
-    [t('app.address_panel.fields.description'), context.description],
-    [t('app.address_panel.fields.identity'), context.identity],
-    [t('app.address_panel.fields.interface'), context.interfaceName],
-    [t('app.address_panel.fields.mac'), context.mac],
-    [t('app.address_panel.fields.vendor'), context.vendor],
-    [t('app.address_panel.fields.client_id'), context.clientId],
+    ['hostname', context.hostname],
+    ['description', context.description],
+    ['identity', context.identity],
+    ['interface', context.interfaceName],
+    ['mac', context.mac],
+    ['vendor', context.vendor],
+    ['client_id', context.clientId],
   ])
 })
 
@@ -57,18 +57,14 @@ const facts = computed(() => {
  */
 function neighborFacts({ mac, vendor, interfaceName, lastSeen }: Neighbor) {
   const all = known([
-    [t('app.address_panel.fields.mac'), mac],
-    [t('app.address_panel.fields.vendor'), vendor],
-    [t('app.address_panel.fields.interface'), interfaceName],
-    [
-      t('app.address_panel.fields.last_seen'),
-      lastSeen === null ? undefined : formatDateTime(lastSeen),
-    ],
+    ['mac', mac],
+    ['vendor', vendor],
+    ['interface', interfaceName],
   ])
   const added = all.filter(
-    ([label, value]) => !facts.value.some(([l, v]) => l === label && v === value)
+    ({ key, value }) => !facts.value.some((fact) => fact.key === key && fact.value === value)
   )
-  return added.length > 0 ? added : all
+  return added.length > 0 || lastSeen !== null ? added : all
 }
 
 const tablePath = (table: string) => ({ path: firewallPaths.diagnosticsAliases, query: { table } })
@@ -128,19 +124,25 @@ function onOpened() {
       </div>
       <template v-if="facts.length > 0">
         <hr class="my-2" />
-        <DetailList :items="facts" />
+        <AddressFacts :facts="facts" />
       </template>
       <section v-if="store.neighbors.data?.length">
         <hr class="my-2" />
         <h3 class="text-body-medium font-weight-semibold mb-1">
           {{ $t('app.address_panel.neighbors.title') }}
         </h3>
-        <DetailList
+        <AddressFacts
           v-for="(neighbor, i) in store.neighbors.data"
           :key="i"
           :class="{ 'mt-3': i > 0 }"
-          :items="neighborFacts(neighbor)"
-        />
+          :facts="neighborFacts(neighbor)"
+        >
+          <DetailItem
+            v-if="neighbor.lastSeen !== null"
+            :label="$t('app.address_panel.fields.last_seen')"
+            ><RelativeTime :time="neighbor.lastSeen"
+          /></DetailItem>
+        </AddressFacts>
       </section>
     </v-card>
   </v-menu>
