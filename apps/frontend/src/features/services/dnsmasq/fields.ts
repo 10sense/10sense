@@ -1,4 +1,4 @@
-import type { FieldGroup } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/modelForm'
 
 // The fields of the Dnsmasq settings form, in the order of upstream's form XML
 // (controllers/OPNsense/Dnsmasq/forms/general.xml). Keys are the model's
@@ -6,67 +6,42 @@ import type { FieldGroup } from '@/lib/modelForm'
 // in the catalog under `services.dnsmasq.settings.fields.<key>`. The records'
 // fields are in `models.ts`.
 
-/** general.xml, a card per header. */
-export const settingsGroups: readonly FieldGroup[] = [
-  {
-    id: 'general',
-    fields: [
-      { key: 'enable', kind: 'check' },
-      { key: 'interface', kind: 'interfaces' },
-      { key: 'strictbind', kind: 'check', advanced: true },
-    ],
-  },
-  {
-    id: 'dns',
-    fields: [
-      { key: 'port', kind: 'number' },
-      { key: 'dnssec', kind: 'check' },
-      { key: 'no_hosts', kind: 'check' },
-      { key: 'expand_hosts', kind: 'check' },
-      { key: 'log_queries', kind: 'check', advanced: true },
-      { key: 'dns_forward_max', kind: 'number', advanced: true },
-      { key: 'cache_size', kind: 'number', advanced: true },
-      { key: 'local_ttl', kind: 'number', advanced: true },
-      { key: 'no_ident', kind: 'check', advanced: true },
-    ],
-  },
-  {
-    id: 'dns_query_forwarding',
-    fields: [
-      { key: 'strict_order', kind: 'check' },
-      { key: 'domain_needed', kind: 'check' },
-      { key: 'no_resolv', kind: 'check' },
-      { key: 'no_private_reverse', kind: 'check' },
-      { key: 'add_mac', kind: 'select', advanced: true },
-      { key: 'add_subnet', kind: 'check', advanced: true },
-      { key: 'strip_subnet', kind: 'check', advanced: true },
-    ],
-  },
-  {
-    id: 'dhcp',
-    fields: [
-      { key: 'dhcp.no_interface', kind: 'interfaces', advanced: true },
-      { key: 'dhcp.fqdn', kind: 'check' },
-      { key: 'dhcp.domain', kind: 'text' },
-      { key: 'dhcp.local', kind: 'check' },
-      { key: 'dhcp.lease_max', kind: 'number', advanced: true },
-      { key: 'dhcp.authoritative', kind: 'check' },
-      { key: 'dhcp.reply_delay', kind: 'number' },
-      { key: 'dhcp.default_fw_rules', kind: 'check' },
-      { key: 'dhcp.enable_ra', kind: 'check' },
-      { key: 'dhcp.host_ping', kind: 'check', advanced: true },
-      { key: 'dhcp.nosync', kind: 'check' },
-      { key: 'dhcp.log_dhcp', kind: 'check', advanced: true },
-      { key: 'dhcp.log_quiet', kind: 'check', advanced: true },
-    ],
-  },
-  {
-    id: 'isc_kea_dhcp_legacy',
-    fields: [
-      { key: 'regdhcp', kind: 'check' },
-      { key: 'regdhcpdomain', kind: 'text' },
-      { key: 'regdhcpstatic', kind: 'check' },
-      { key: 'dhcpfirst', kind: 'check' },
-    ],
-  },
+/** general.xml. Where each is on the page is up to `SettingsView.vue`. */
+export const settingsFields: readonly ModelField[] = [
+  { key: 'enable', kind: 'check' },
+  { key: 'interface', kind: 'interfaces' },
+  { key: 'strictbind', kind: 'check' },
+  { key: 'port', kind: 'number' },
+  { key: 'dnssec', kind: 'check' },
+  { key: 'no_hosts', kind: 'check' },
+  { key: 'expand_hosts', kind: 'check' },
+  { key: 'log_queries', kind: 'check' },
+  { key: 'dns_forward_max', kind: 'number' },
+  { key: 'cache_size', kind: 'number' },
+  { key: 'local_ttl', kind: 'number' },
+  { key: 'no_ident', kind: 'check' },
+  { key: 'strict_order', kind: 'check' },
+  { key: 'domain_needed', kind: 'check' },
+  { key: 'no_resolv', kind: 'check' },
+  { key: 'no_private_reverse', kind: 'check' },
+  { key: 'add_mac', kind: 'select' },
+  { key: 'add_subnet', kind: 'check' },
+  { key: 'strip_subnet', kind: 'check' },
+  { key: 'dhcp.no_interface', kind: 'interfaces' },
+  { key: 'dhcp.fqdn', kind: 'check' },
+  { key: 'dhcp.domain', kind: 'text' },
+  { key: 'dhcp.local', kind: 'check' },
+  { key: 'dhcp.lease_max', kind: 'number' },
+  { key: 'dhcp.authoritative', kind: 'check' },
+  { key: 'dhcp.reply_delay', kind: 'number' },
+  { key: 'dhcp.default_fw_rules', kind: 'check' },
+  { key: 'dhcp.enable_ra', kind: 'check' },
+  { key: 'dhcp.host_ping', kind: 'check' },
+  { key: 'dhcp.nosync', kind: 'check' },
+  { key: 'dhcp.log_dhcp', kind: 'check' },
+  { key: 'dhcp.log_quiet', kind: 'check' },
+  { key: 'regdhcp', kind: 'check' },
+  { key: 'regdhcpdomain', kind: 'text' },
+  { key: 'regdhcpstatic', kind: 'check' },
+  { key: 'dhcpfirst', kind: 'check' },
 ]

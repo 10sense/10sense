@@ -5,7 +5,6 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -55,13 +54,8 @@ function remove(id: string) {
     :title="id ? t('firewall.nat.one_to_one.title_one') : t('firewall.nat.one_to_one.new')"
   >
     <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
@@ -76,10 +70,7 @@ function remove(id: string) {
     <FormCard :title="t('firewall.rule_list.sections.mapping')">
       <SelectField v-bind="form.select('type')" />
       <TextField v-bind="form.text('external')" />
-      <CheckField
-        v-if="form.revealed('source_not')"
-        v-bind="form.check('source_not')"
-      />
+      <CheckField v-bind="form.check('source_not')" />
       <SuggestField
         v-bind="form.text('source_net')"
         :options="networkOptions"
@@ -87,10 +78,7 @@ function remove(id: string) {
     </FormCard>
 
     <FormCard :title="t('firewall.rule_list.sections.destination')">
-      <CheckField
-        v-if="form.revealed('destination_not')"
-        v-bind="form.check('destination_not')"
-      />
+      <CheckField v-bind="form.check('destination_not')" />
       <SuggestField
         v-bind="form.text('destination_net')"
         :options="networkOptions"

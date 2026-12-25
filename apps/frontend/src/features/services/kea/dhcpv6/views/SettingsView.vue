@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { shownFields } from '@/features/app/components/form/shownFields'
-import { fieldKey } from '@/features/app/composables/useFieldText'
+import { onMounted } from 'vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import type { FieldGroup, ModelValues } from '@/lib/modelForm'
+import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { settingsGroups } from '../fields'
+import { KeaKeaDhcpv6Defaults } from '@shared/api/generated/rules/kea'
+import { settingsFields, settingsHidden } from '../fields'
 import { useKeaDhcpv6SettingsStore } from '../stores/settings'
 
 /**
@@ -18,33 +16,14 @@ import { useKeaDhcpv6SettingsStore } from '../stores/settings'
  * applies.
  */
 const { form } = useKeaDhcpv6SettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-// As upstream: in manual config the switch that turns it off is advanced, so show it.
-watch(
-  () => form.saved?.['general.manual_config'],
-  (manual) => {
-    if (manual === true) advanced.value = true
-  },
-  { immediate: true }
-)
-
-/** A card shows when it has a field to show; with manual config, the Service card only. */
-function isShown(group: FieldGroup, values: ModelValues, errors: Record<string, string>) {
-  if (values['general.manual_config'] === true && group.id !== 'service') return false
-  return shownFields(group.fields, { values, errors, advanced: advanced.value }).length > 0
+const model: SettingsModel = {
+  fields: settingsFields,
+  textBase: 'services.kea.dhcpv6.settings',
+  hidden: settingsHidden,
+  defaults: KeaKeaDhcpv6Defaults,
 }
-
-const legend = (id: string) =>
-  ({
-    service: t('services.kea.dhcpv6.settings.sections.service'),
-    general: t('services.kea.dhcpv6.settings.sections.general'),
-    lease_expiration: t('services.kea.dhcpv6.settings.sections.lease_expiration'),
-    high_availability: t('services.kea.dhcpv6.settings.sections.high_availability'),
-  })[id] ?? ''
-const fieldLabel = (field: string) => t(fieldKey('services.kea.dhcpv6.settings', field, 'label'))
 </script>
 
 <template>
@@ -56,34 +35,51 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.dhcpv6.settings',
       <SettingsForm
         skeleton
         :form="form"
+        :model="model"
         id-prefix="kea6-settings"
-        :field-label="fieldLabel"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="kea6-settings-advanced"
-            v-model="advanced"
-            pinned
-          />
-          <template
-            v-for="group in settingsGroups"
-            :key="group.id"
-          >
-            <SettingsCard
-              v-if="isShown(group, values, errors)"
-              :title="legend(group.id)"
-            >
-              <ModelFields
-                :fields="group.fields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="kea6-settings"
-                text-base="services.kea.dhcpv6.settings"
-                :advanced="advanced"
-                @update="(key, value) => (values[key] = value)"
+        <template #default="{ form: values }">
+          <SettingsCard :title="$t('services.kea.dhcpv6.settings.sections.service')">
+            <SettingsFields :keys="['general.enabled', 'general.manual_config']" />
+          </SettingsCard>
+
+          <!-- Their fields are hidden then (`settingsHidden`): no cards without fields. -->
+          <template v-if="values['general.manual_config'] !== true">
+            <SettingsCard :title="$t('services.kea.dhcpv6.settings.sections.general')">
+              <SettingsFields
+                :keys="[
+                  'general.interfaces',
+                  'general.valid_lifetime',
+                  'general.mac_sources',
+                  'general.fwrules',
+                ]"
+              />
+              <SettingsPanel
+                :keys="[
+                  'general.service_sockets_max_retries',
+                  'general.service_sockets_retry_wait_time',
+                  'general.decline_probation_period',
+                ]"
+              />
+            </SettingsCard>
+
+            <SettingsCard :title="$t('services.kea.dhcpv6.settings.sections.lease_expiration')">
+              <SettingsFields
+                :keys="['lexpire.hold_reclaimed_time', 'lexpire.reclaim_timer_wait_time']"
+              />
+              <SettingsPanel
+                :keys="[
+                  'lexpire.flush_reclaimed_timer_wait_time',
+                  'lexpire.max_reclaim_time',
+                  'lexpire.max_reclaim_leases',
+                  'lexpire.unwarned_reclaim_cycles',
+                ]"
+              />
+            </SettingsCard>
+
+            <SettingsCard :title="$t('services.kea.dhcpv6.settings.sections.high_availability')">
+              <SettingsFields
+                :keys="['ha.enabled', 'ha.this_server_name', 'ha.max_unacked_clients']"
               />
             </SettingsCard>
           </template>

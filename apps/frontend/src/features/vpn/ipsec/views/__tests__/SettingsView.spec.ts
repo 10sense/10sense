@@ -29,22 +29,6 @@ beforeEach(() => {
 })
 
 describe('IPsec SettingsView', () => {
-  it('shows strongSwan’s tuning and the deprecated settings behind the Advanced switch', async () => {
-    vi.mocked(getJson).mockResolvedValue({
-      ipsec: { general: { preferred_oldsa: '0' }, charon: { threads: '16' } },
-    })
-    const wrapper = await mountView()
-    expect(wrapper.find('[id="ipsec-settings-general.preferred_oldsa"]').exists()).toBe(true)
-    expect(wrapper.find('[id="ipsec-settings-charon.install_routes"]').exists()).toBe(true)
-    expect(wrapper.find('[id="ipsec-settings-charon.threads"]').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('XAuth-PAM (deprecated)')
-
-    await wrapper.find('#ipsec-settings-advanced').setValue(true)
-    expect(wrapper.find('[id="ipsec-settings-charon.threads"]').exists()).toBe(true)
-    expect(wrapper.find('[id="ipsec-settings-charon.syslog.daemon.ike"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('XAuth-PAM (deprecated)')
-  })
-
   it('offers the generated swanctl.conf', async () => {
     vi.mocked(getJson).mockResolvedValue({ ipsec: { general: {}, charon: {} } })
     const wrapper = await mountView()

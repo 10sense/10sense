@@ -4,7 +4,6 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -36,6 +35,7 @@ const form = useModelForm({
   closeTo: interfacesPaths.pointToPoint,
   idPrefix: 'modem',
   textBase: 'interfaces.ppp',
+  defaults: true,
 })
 const { assigned, hasPassword, remove } = usePppRecord(() => props.id, form)
 
@@ -102,12 +102,10 @@ const title = computed(() =>
         v-bind="form.check('password_clear')"
       />
     </FormCard>
-    <AdvancedSwitch
-      :id="form.id('advanced')"
-      v-model="form.advanced"
-    />
+
     <FormCard
-      v-if="form.advanced"
+      collapsible
+      v-bind="form.panel(...portParameters)"
       :title="text.section('parameters')"
     >
       <TextField
@@ -119,7 +117,8 @@ const title = computed(() =>
     </FormCard>
 
     <FormCard
-      v-if="form.advanced"
+      collapsible
+      v-bind="form.panel(...modemOptions, 'ondemand', 'idletimeout', ...flags)"
       :title="text.section('advanced')"
     >
       <TextField

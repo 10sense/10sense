@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import { needsAttention } from '@/features/app/components/form/shownFields'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -21,7 +21,6 @@ import { useNtpdSettingsStore, type GpsForm } from '../stores/settings'
 const store = useNtpdSettingsStore()
 onMounted(() => void store.gps.load())
 const text = useFieldText('services.network_time.gps')
-const advanced = shallowRef(false)
 
 const flags = ['flag1', 'flag2', 'flag3', 'flag4', 'subsec'] as const
 
@@ -48,13 +47,8 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
         :field-label="text.label"
         :submit-label="$t('common.apply')"
       >
-        <template #default="{ form, options }">
+        <template #default="{ form, options, errors, required }">
           <Notice variant="secondary">{{ $t('services.network_time.gps.notice') }}</Notice>
-          <AdvancedSwitch
-            id="ntpd-gps-advanced"
-            v-model="advanced"
-            pinned
-          />
           <SettingsCard :title="text.section('gps')">
             <SelectField
               id="ntpd-gps-type"
@@ -144,7 +138,8 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
             />
           </SettingsCard>
           <SettingsCard
-            v-if="advanced"
+            collapsible
+            :attention="needsAttention(['initcmd'], { values: form, errors, required })"
             :title="text.section('initialization')"
           >
             <TextAreaField

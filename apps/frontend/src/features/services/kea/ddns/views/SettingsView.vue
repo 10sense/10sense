@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ModelFields from '@/features/app/components/form/ModelFields.vue'
 import { shownFields } from '@/features/app/components/form/shownFields'
 import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -21,20 +20,10 @@ const { form } = useKeaDdnsSettingsStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-// As upstream: in manual config the switch that turns it off is advanced, so show it.
-watch(
-  () => form.saved?.['general.manual_config'],
-  (manual) => {
-    if (manual === true) advanced.value = true
-  },
-  { immediate: true }
-)
-
 /** A card shows when it has a field to show; with manual config, the Service card only. */
 function isShown(group: FieldGroup, values: ModelValues, errors: Record<string, string>) {
   if (values['general.manual_config'] === true && group.id !== 'service') return false
-  return shownFields(group.fields, { values, errors, advanced: advanced.value }).length > 0
+  return shownFields(group.fields, { values, errors }).length > 0
 }
 
 const legend = (id: string) =>
@@ -59,11 +48,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
         :field-label="fieldLabel"
       >
         <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="kea-ddns-settings-advanced"
-            v-model="advanced"
-            pinned
-          />
           <template
             v-for="group in settingsGroups"
             :key="group.id"
@@ -81,7 +65,6 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
                 :valid="valid"
                 id-prefix="kea-ddns-settings"
                 text-base="services.kea.ddns.settings"
-                :advanced="advanced"
                 @update="(key, value) => (values[key] = value)"
               />
             </SettingsCard>

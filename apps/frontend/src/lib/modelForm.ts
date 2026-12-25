@@ -33,8 +33,6 @@ export type ModelFieldKind =
 export interface ModelField {
   key: string
   kind: ModelFieldKind
-  /** Shown only in advanced mode, as upstream's `<advanced>true</advanced>`. */
-  advanced?: boolean
   /**
    * Shown but not edited, as upstream's `info` fields: e.g. a device name the
    * firewall assigns. Never written back nor checked.

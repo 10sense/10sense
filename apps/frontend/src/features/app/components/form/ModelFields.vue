@@ -27,8 +27,6 @@ const props = defineProps<{
   errors: Record<string, string>
   idPrefix: string
   textBase: string
-  /** Shows the advanced fields. */
-  advanced?: boolean
   /** Keys not to show, e.g. those that do not apply to the record's type. */
   hidden?: readonly string[]
   /** Keys of the fields that must have a value: their labels are marked. */
@@ -59,9 +57,7 @@ const shown = computed(() =>
   shownFields(props.fields, {
     values: props.values,
     errors: props.errors,
-    advanced: props.advanced,
     hidden: props.hidden,
-    required: props.required,
   })
 )
 

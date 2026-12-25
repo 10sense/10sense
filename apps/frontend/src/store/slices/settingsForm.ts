@@ -6,7 +6,7 @@ import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
 import type { FormValidator } from '@/features/app/validation/formValidator'
-import type { FieldMessages } from './editor'
+import { withoutInvalid, type FieldMessages } from './editor'
 import { splitRejection } from './rejection'
 
 export interface SettingsFormSlice<Form, Options = null> {
@@ -43,9 +43,10 @@ export interface SettingsFormSlice<Form, Options = null> {
   /**
    * Saves `form` and applies it. Returns true when the firewall saved it, also
    * when applying it failed (see `pending`). Does nothing while a save or a
-   * retry runs.
+   * retry runs. `skip` names the fields that do not apply to the values: none
+   * of them blocks the save, and one that would fail its checks is sent as saved.
    */
-  save(): Promise<boolean>
+  save(skip?: readonly string[]): Promise<boolean>
   /** Retries the reconfigure alone. Does nothing during a save. */
   apply(): Promise<void>
   /** Clears `pending`: something else has applied what was saved. */
@@ -103,7 +104,7 @@ export interface SettingsFormOptions<Form, Options = null> {
   /** The model path to remove from the messages of `verify`, as in `fieldErrors`. */
   prefix?: string
   /** Client-side validations. A non-empty result blocks the request. */
-  check?(form: Form): FieldMessages
+  check?(form: Form, skip?: readonly string[]): FieldMessages
   /** Checks to run as the user types; also those before the request, without `check`. */
   validator?: FormValidator<Form>
 }
@@ -188,15 +189,22 @@ export function settingsFormSlice<Form extends object, Options = null>(
         if (call === latest) state.loading = false
       }
     },
-    async save(): Promise<boolean> {
-      const form = state.form as Form | null
-      if (!form || state.saving || state.applying) return false
-      const blocked = (options.check ?? options.validator?.check)?.(form) ?? {}
+    async save(skip: readonly string[] = []): Promise<boolean> {
+      const edited = state.form as Form | null
+      if (!edited || state.saving || state.applying) return false
+      const check = (form: Form, skipped?: readonly string[]) =>
+        (options.check ?? options.validator?.check)?.(form, skipped) ?? {}
+      const blocked = check(edited, skip)
       if (Object.keys(blocked).length > 0) {
         state.validations = blocked
         state.saveError = null
         return false
       }
+      // The form shows what is sent, and so what the firewall then holds.
+      const form = Object.assign(
+        edited,
+        withoutInvalid(edited, (state.saved ?? edited) as Form, skip, check)
+      )
       // A load that is still running read the values from before this save.
       latest++
       state.loading = false

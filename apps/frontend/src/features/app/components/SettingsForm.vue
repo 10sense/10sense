@@ -2,12 +2,15 @@
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
-import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { computed, inject, provide, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
+import { useFieldText } from '../composables/useFieldText'
 import SaveButton from './SaveButton.vue'
+import { settingsLayoutKey, type SettingsModel } from './form/settingsLayout'
+import type { ModelOptions, ModelValues } from '@/lib/modelForm'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
 
@@ -23,7 +26,10 @@ const props = defineProps<{
   form: SettingsFormSlice<Form, Options>
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
-  fieldLabel: (field: string) => string
+  /** A field's label in the error summary; with a `model`, its own by default. */
+  fieldLabel?: (field: string) => string
+  /** For a form of model fields: the slot places them with `SettingsFields`, `SettingsPanel` and `SettingsPanelCard`. */
+  model?: SettingsModel
   /** Until the values first arrive: a placeholder card instead of a spinner. */
   skeleton?: boolean
   /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
@@ -42,6 +48,9 @@ defineSlots<{
 }>()
 
 const { render } = useMessage()
+// The base is fixed for the life of the form.
+const text = props.model && useFieldText(props.model.textBase)
+const labelOf = (field: string) => props.fieldLabel?.(field) ?? text?.label(field) ?? field
 const values = computed(() => props.form.form)
 /**
  * The slice outlives this component, and with it the errors of a save the user
@@ -55,20 +64,60 @@ const saveError = computed(() => (submitted.value ? props.form.saveError : null)
  * the firewall's checks shortly after (`SettingsFormSlice.verify`). The fields
  * in the slot read theirs by name; a failure keeps Save disabled.
  */
+/** The model's fields that do not apply to the values: not shown, so not checked either. */
+const hidden = computed(() =>
+  values.value ? (props.model?.hidden?.(values.value as ModelValues) ?? []) : []
+)
 const checks = useFormChecks({
   values,
   saved: () => props.form.saved,
   validator: () => props.form.validator,
   verify: () => props.form.verify,
   validations,
+  skip: () => hidden.value,
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
-/** In the order of the form's fields; those a save got back, not those as the user types. */
+// Only read by what the slot draws, so once there are values.
+provide(settingsLayoutKey, {
+  get model() {
+    return props.model
+  },
+  get idPrefix() {
+    return props.idPrefix
+  },
+  get values() {
+    return values.value as ModelValues
+  },
+  get options() {
+    return props.form.options as ModelOptions
+  },
+  get hidden() {
+    return hidden.value
+  },
+  get errors() {
+    return errors.value
+  },
+  get required() {
+    return required.value
+  },
+  get valid() {
+    return valid.value
+  },
+})
+/** The order on the page, which the template sets; a field not drawn yet comes last. */
+function byPosition(a: { id: string }, b: { id: string }) {
+  const [first, second] = [document.getElementById(a.id), document.getElementById(b.id)]
+  if (!first || !second) return Number(!first) - Number(!second)
+  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+}
+/** Those a save got back, not those as the user types. */
 const fieldErrors = computed(() =>
-  Object.keys(values.value ?? {}).flatMap((field) => {
-    const message = checks.submitErrors.value[field]
-    return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
-  })
+  Object.keys(values.value ?? {})
+    .flatMap((field) => {
+      const message = checks.submitErrors.value[field]
+      return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
+    })
+    .sort(byPosition)
 )
 
 const hasErrors = computed(() => saveError.value !== null || fieldErrors.value.length > 0)
@@ -99,7 +148,7 @@ async function submit() {
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
-  await keepFocus(() => props.form.save(), focusFallback)
+  await keepFocus(() => props.form.save(hidden.value), focusFallback)
   if (props.form.pending || hasErrors.value) showFooter()
 }
 
@@ -178,7 +227,7 @@ function applyAgain() {
               class="font-weight-bold"
               :href="`#${id}`"
               @click.prevent="focusField(id)"
-              >{{ fieldLabel(field) }}</a
+              >{{ labelOf(field) }}</a
             >
             <div>{{ message }}</div>
           </li>

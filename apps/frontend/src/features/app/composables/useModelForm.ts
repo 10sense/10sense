@@ -1,10 +1,13 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, ref, watch, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
 import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
 import type { EditorSlice, ModelDetail } from '@/store/slices'
+import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
+import { panelState } from '../components/form/panelState'
+import { isSame } from './isSame'
 import { useFieldText } from './useFieldText'
 import { useEditorDraft } from './useEditorDraft'
 
@@ -86,6 +89,11 @@ export interface ModelFormOptions<S extends ModelSchema> {
   applies?: {
     [K in Exclude<keyof ModelValuesOf<S>, 'constructor'>]?: (draft: ModelValuesOf<S>) => boolean
   }
+  /**
+   * Loads the defaults, those of a new record, once the record is there: a
+   * closed `panel` then tells how many of its fields differ from them.
+   */
+  defaults?: boolean
 }
 
 /**
@@ -95,7 +103,9 @@ export interface ModelFormOptions<S extends ModelSchema> {
  *     const form = useModelForm({ schema: aclModel, editor, … })
  *
  *     <TextField v-bind="form.text('name')" />
- *     <SelectField v-if="form.revealed('action')" v-bind="form.select('action')" />
+ *     <AdvancedFields v-bind="form.panel('action')">
+ *       <SelectField v-bind="form.select('action')" />
+ *     </AdvancedFields>
  *
  * Each binder returns exactly the props of its control, and takes only the keys
  * whose value that control edits: a check box on a text field does not type-check.
@@ -130,6 +140,15 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   const draft = record.draft as unknown as Ref<F | null>
   const saved = computed(() => editor.detail?.form as F | undefined)
   const advanced = ref(false)
+  if (options.defaults) {
+    watch(
+      () => editor.detail,
+      (detail) => {
+        if (detail) void editor.loadDefaults?.()
+      },
+      { immediate: true }
+    )
+  }
 
   const valueOf = (key: string): ModelValue | undefined =>
     (draft.value as ModelValues | null)?.[key]
@@ -183,6 +202,23 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     )
   }
 
+  /**
+   * The props of `AdvancedFields`, or of a `collapsible` `FormCard`, around the
+   * fields `keys`: all those in it, as one it is not told of would not open it.
+   */
+  function panel(...keys: (keyof F & string)[]): Required<AdvancedFieldsProps> {
+    const defaults = editor.defaults
+    return panelState(
+      keys.filter(applies),
+      {
+        values: draft.value ?? {},
+        errors: record.errors.value,
+        required: record.required.value,
+      },
+      (key) => !!defaults && key in defaults && !isSame(valueOf(key), defaults[key as keyof F])
+    )
+  }
+
   return {
     get draft() {
       return draft.value
@@ -225,6 +261,7 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
 
     applies,
     revealed,
+    panel,
     /** Sets a field the user did not edit, e.g. one that follows another. */
     set: <K extends keyof F & string>(key: K, value: F[K]) => update(key, value as ModelValue),
     /** The options the firewall gives a field, to narrow them before passing them on. */

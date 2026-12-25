@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { shownFields } from '@/features/app/components/form/shownFields'
-import { fieldKey } from '@/features/app/composables/useFieldText'
+import { onMounted } from 'vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import type { FieldGroup, ModelValues } from '@/lib/modelForm'
+import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
+import SettingsPanelCard from '@/features/app/components/form/SettingsPanelCard.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { settingsGroups, settingsHidden } from '../fields'
+import { MonitMonitDefaults } from '@shared/api/generated/rules/monit'
+import { settingsFields, settingsHidden } from '../fields'
 import { useMonitSettingsStore } from '../stores/settings'
 
 /**
@@ -17,26 +16,14 @@ import { useMonitSettingsStore } from '../stores/settings'
  * applies them, with whatever else of Monit was pending, as upstream's Apply.
  */
 const { form } = useMonitSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-
-/** A card shows when it has a field to show. */
-const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, string>) =>
-  shownFields(group.fields, {
-    values,
-    errors,
-    advanced: advanced.value,
-    hidden: settingsHidden(values),
-  }).length > 0
-
-const legend = (id: string) =>
-  ({
-    general: t('services.monit.settings.sections.general'),
-    httpd: t('services.monit.settings.sections.httpd'),
-  })[id] ?? ''
-const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', field, 'label'))
+const model: SettingsModel = {
+  fields: settingsFields,
+  textBase: 'services.monit.settings',
+  hidden: settingsHidden,
+  defaults: MonitMonitDefaults,
+}
 </script>
 
 <template>
@@ -48,40 +35,48 @@ const fieldLabel = (field: string) => t(fieldKey('services.monit.settings', fiel
       <SettingsForm
         skeleton
         :form="form"
+        :model="model"
         id-prefix="monit-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="monit-settings-advanced"
-            v-model="advanced"
-            pinned
+        <SettingsCard :title="$t('services.monit.settings.sections.general')">
+          <SettingsFields
+            :keys="[
+              'general.enabled',
+              'general.interval',
+              'general.startdelay',
+              'general.mailserver',
+              'general.port',
+              'general.username',
+              'general.password',
+              'general.ssl',
+              'general.sslversion',
+              'general.sslverify',
+            ]"
           />
-          <template
-            v-for="group in settingsGroups"
-            :key="group.id"
-          >
-            <SettingsCard
-              v-if="isShown(group, values, errors)"
-              :title="legend(group.id)"
-            >
-              <ModelFields
-                :fields="group.fields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="monit-settings"
-                text-base="services.monit.settings"
-                :advanced="advanced"
-                :hidden="settingsHidden(values)"
-                @update="(key, value) => (values[key] = value)"
-              />
-            </SettingsCard>
-          </template>
-        </template>
+          <SettingsPanel
+            :keys="[
+              'general.logfile',
+              'general.statefile',
+              'general.eventqueuePath',
+              'general.eventqueueSlots',
+            ]"
+          />
+        </SettingsCard>
+
+        <SettingsPanelCard
+          :title="$t('services.monit.settings.sections.httpd')"
+          :keys="[
+            'general.httpdEnabled',
+            'general.httpdUsername',
+            'general.httpdPassword',
+            'general.httpdPort',
+            'general.httpdAllow',
+            'general.mmonitUrl',
+            'general.mmonitTimeout',
+            'general.mmonitRegisterCredentials',
+          ]"
+        />
       </SettingsForm>
     </v-form-column>
   </TabPage>

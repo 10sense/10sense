@@ -51,6 +51,8 @@
       }
     },
     "form": {
+      "advanced": "Advanced",
+      "customized": "{count} customized",
       "invalid_hint": "To save, correct the fields that show a message and fill in the fields marked with an asterisk.",
       "invalid_tab": "(has fields to correct)",
       "required": "(required)",
@@ -9733,7 +9735,7 @@
         },
         "saved": "Unbound settings saved and applied.",
         "sections": {
-          "advanced": "General Settings",
+          "advanced": "Advanced",
           "cache": "Cache Settings",
           "general": "General",
           "logging": "Logging Settings",

@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { ZodError } from 'zod'
-import { msg } from '@shared/i18n/message'
+import { msg, type Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 import { rendered, rendersAs } from '@/tests/messages'
 import { applySlice, saveOutcome, settingsFormSlice, type SettingsFormOptions } from '..'
@@ -118,6 +118,23 @@ describe('settingsFormSlice load', () => {
 })
 
 describe('settingsFormSlice save', () => {
+  it('is not blocked by a field that does not apply, and sends it as saved', async () => {
+    const write = vi.fn(async () => ({ saved: true }))
+    const settings = await loadedSettings({
+      write,
+      check: (form, skip = []): Record<string, Message> =>
+        form.host === 'bad' && !skip.includes('host')
+          ? { host: msg('routing.routes.errors.rejected') }
+          : {},
+    })
+    settings.form!.host = 'bad'
+    expect(await settings.save()).toBe(false)
+    expect(write).not.toHaveBeenCalled()
+    expect(await settings.save(['host'])).toBe(true)
+    expect(write).toHaveBeenCalledWith({ host: 'a', enabled: true })
+    expect(settings.form).toEqual(settings.saved)
+  })
+
   it('writes the edited form, then applies it', async () => {
     const order: string[] = []
     const settings = await loadedSettings({

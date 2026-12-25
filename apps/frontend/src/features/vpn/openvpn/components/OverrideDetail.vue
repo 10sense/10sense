@@ -5,7 +5,6 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -43,10 +42,6 @@ function remove(id: string) {
     :title="id ? t('vpn.openvpn_override.title_one') : t('vpn.openvpn_override.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -55,10 +50,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('common_name')" />
       <CheckField v-bind="form.check('block')" />
-      <CheckField
-        v-if="form.revealed('push_reset')"
-        v-bind="form.check('push_reset')"
-      />
+      <CheckField v-bind="form.check('push_reset')" />
     </FormCard>
 
     <FormCard :title="t('vpn.openvpn_override.sections.tunnel_settings')">
@@ -66,10 +58,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('tunnel_networkv6')" />
       <TagSelectField v-bind="form.tags('local_networks')" />
       <TagSelectField v-bind="form.tags('remote_networks')" />
-      <TextField
-        v-if="form.revealed('route_gateway')"
-        v-bind="form.text('route_gateway')"
-      />
+      <TextField v-bind="form.text('route_gateway')" />
       <MultiSelectField v-bind="form.multi('redirect_gateway')" />
     </FormCard>
 
@@ -79,10 +68,7 @@ function remove(id: string) {
       <TagSelectField v-bind="form.tags('dns_domain_search')" />
       <TagSelectField v-bind="form.tags('dns_servers')" />
       <TagSelectField v-bind="form.tags('ntp_servers')" />
-      <TagSelectField
-        v-if="form.revealed('wins_servers')"
-        v-bind="form.tags('wins_servers')"
-      />
+      <TagSelectField v-bind="form.tags('wins_servers')" />
     </FormCard>
 
     <RecordRemoval

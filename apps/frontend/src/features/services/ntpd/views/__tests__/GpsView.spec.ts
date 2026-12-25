@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { getJson } from '@/lib/api'
+import { getJson, postJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
 import { useNtpdSettingsStore } from '../../stores/settings'
+import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import GpsView from '../GpsView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -95,11 +96,26 @@ describe('GpsView', () => {
     })
   })
 
-  it('calculates an NMEA checksum under Advanced', async () => {
+  it('calculates an NMEA checksum in the Initialization card, closed at first', async () => {
     const wrapper = await mountView()
-    expect(wrapper.find('#ntpd-gps-nmeastring').exists()).toBe(false)
-    await wrapper.find('#ntpd-gps-advanced').setValue(true)
+    const panel = panelOf(wrapper.get('#ntpd-gps-nmeastring').element)
+    expect(isOpen(panel)).toBe(false)
+    toggle(panel).click()
+    await flushPromises()
+    expect(isOpen(panel)).toBe(true)
     await wrapper.find('#ntpd-gps-nmeastring').setValue('PUBX,40,GGA,1,1,1,1,0,0')
     expect(wrapper.text()).toContain('Checksum: 5A')
+  })
+
+  it('opens the Initialization card when the firewall refuses its commands', async () => {
+    const wrapper = await mountView()
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'settings.ntpd.gps.initcmd': 'Bad command.' },
+    })
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Bad command.')
+    expect(isOpen(panelOf(wrapper.get('#ntpd-gps-initcmd').element))).toBe(true)
   })
 })
