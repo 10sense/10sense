@@ -25,17 +25,16 @@ onMounted(() => void store.settings.load())
         skeleton
         :form="store.settings"
         id-prefix="unbound"
+        text-base="reporting.unbound.settings"
         :field-label="() => t('reporting.unbound.settings.fields.enabled.label')"
       >
-        <template #default="{ form }">
+        <template #default="{ bind }">
           <SettingsCard :title="$t('reporting.unbound.settings.card')">
             <CheckField
-              id="unbound-stats"
-              v-model="form.stats"
+              v-bind="bind.check('stats')"
               switch
               :label="$t('reporting.unbound.settings.fields.enabled.label')"
               :help="$t('reporting.unbound.settings.fields.enabled.help')"
-              name="stats"
             />
           </SettingsCard>
         </template>

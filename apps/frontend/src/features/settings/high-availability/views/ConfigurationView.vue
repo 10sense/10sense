@@ -4,14 +4,12 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useHasyncStore } from '../stores/hasync'
 
 const store = useHasyncStore()
-const text = useFieldText('settings.high_availability.configuration')
 onMounted(() => void store.settings.load())
 </script>
 
@@ -24,88 +22,32 @@ onMounted(() => void store.settings.load())
       <SettingsForm
         :form="store.settings"
         id-prefix="hasync"
-        :field-label="text.label"
+        text-base="settings.high_availability.configuration"
       >
-        <template #default="{ form, options }">
+        <template #default="{ bind, options }">
           <SettingsCard :title="$t('settings.high_availability.configuration.sections.state_sync')">
             <SelectField
-              id="hasync-pfsyncinterface"
-              v-model="form.pfsyncinterface"
-              :label="text.label('pfsyncinterface')"
+              v-bind="bind.select('pfsyncinterface')"
               :options="options.interfaces"
-              :help="text.help('pfsyncinterface')"
-              name="pfsyncinterface"
             />
-            <TextField
-              id="hasync-pfsyncpeerip"
-              v-model="form.pfsyncpeerip"
-              :label="text.label('pfsyncpeerip')"
-              :placeholder="text.placeholder('pfsyncpeerip')"
-              :help="text.help('pfsyncpeerip')"
-              name="pfsyncpeerip"
-            />
-            <CheckField
-              id="hasync-disablepreempt"
-              v-model="form.disablepreempt"
-              :label="text.label('disablepreempt')"
-              :help="text.help('disablepreempt')"
-              name="disablepreempt"
-            />
-            <CheckField
-              id="hasync-disconnectppps"
-              v-model="form.disconnectppps"
-              :label="text.label('disconnectppps')"
-              :help="text.help('disconnectppps')"
-              name="disconnectppps"
-            />
-            <CheckField
-              id="hasync-pfsyncdefer"
-              v-model="form.pfsyncdefer"
-              :label="text.label('pfsyncdefer')"
-              :help="text.help('pfsyncdefer')"
-              name="pfsyncdefer"
-            />
+            <TextField v-bind="bind.text('pfsyncpeerip')" />
+            <CheckField v-bind="bind.check('disablepreempt')" />
+            <CheckField v-bind="bind.check('disconnectppps')" />
+            <CheckField v-bind="bind.check('pfsyncdefer')" />
           </SettingsCard>
           <SettingsCard
             :title="$t('settings.high_availability.configuration.sections.config_sync')"
           >
+            <TextField v-bind="bind.text('synchronizetoip')" />
+            <TextField v-bind="bind.text('username')" />
             <TextField
-              id="hasync-synchronizetoip"
-              v-model="form.synchronizetoip"
-              :label="text.label('synchronizetoip')"
-              :help="text.help('synchronizetoip')"
-              name="synchronizetoip"
-            />
-            <TextField
-              id="hasync-username"
-              v-model="form.username"
-              :label="text.label('username')"
-              :help="text.help('username')"
-              name="username"
-            />
-            <TextField
-              id="hasync-password"
-              v-model="form.password"
+              v-bind="bind.text('password')"
               type="password"
-              :label="text.label('password')"
-              :placeholder="text.placeholder('password')"
-              :help="text.help('password')"
-              name="password"
             />
-            <CheckField
-              id="hasync-verifypeer"
-              v-model="form.verifypeer"
-              :label="text.label('verifypeer')"
-              :help="text.help('verifypeer')"
-              name="verifypeer"
-            />
+            <CheckField v-bind="bind.check('verifypeer')" />
             <MultiSelectField
-              id="hasync-syncitems"
-              v-model="form.syncitems"
-              :label="text.label('syncitems')"
+              v-bind="bind.multi('syncitems')"
               :options="options.services"
-              :help="text.help('syncitems')"
-              name="syncitems"
             />
           </SettingsCard>
         </template>

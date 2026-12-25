@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import FieldFrame from '@/features/app/components/form/FieldFrame.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
@@ -15,17 +14,6 @@ import ResetSection from '../components/ResetSection.vue'
 import { useNetflowSettingsStore } from '../stores/netflowSettings'
 
 const store = useNetflowSettingsStore()
-const { t } = useTranslation()
-
-const labels: Record<string, () => string> = {
-  interfaces: () => t('reporting.netflow.capture.fields.interfaces.label'),
-  egress_only: () => t('reporting.netflow.capture.fields.egress_only.label'),
-  version: () => t('reporting.netflow.capture.fields.version.label'),
-  enable: () => t('reporting.netflow.capture.fields.enable.label'),
-  targets: () => t('reporting.netflow.capture.fields.targets.label'),
-  activeTimeout: () => t('reporting.netflow.capture.fields.active_timeout.label'),
-  inactiveTimeout: () => t('reporting.netflow.capture.fields.inactive_timeout.label'),
-}
 onMounted(() => void store.settings.load())
 </script>
 
@@ -39,26 +27,12 @@ onMounted(() => void store.settings.load())
         skeleton
         :form="store.settings"
         id-prefix="netflow"
-        :field-label="(field) => labels[field]?.() ?? field"
+        text-base="reporting.netflow.capture"
       >
-        <template #default="{ form, options, errors, required }">
+        <template #default="{ form, options, errors, required, bind }">
           <SettingsCard :title="$t('reporting.netflow.capture.card')">
-            <TagSelectField
-              id="netflow-interfaces"
-              v-model="form.interfaces"
-              :label="$t('reporting.netflow.capture.fields.interfaces.label')"
-              :help="$t('reporting.netflow.capture.fields.interfaces.help')"
-              :options="options.interfaces"
-              name="interfaces"
-            />
-            <TagSelectField
-              id="netflow-egress_only"
-              v-model="form.egress_only"
-              :label="$t('reporting.netflow.capture.fields.egress_only.label')"
-              :help="$t('reporting.netflow.capture.fields.egress_only.help')"
-              :options="options.egress_only"
-              name="egress_only"
-            />
+            <TagSelectField v-bind="bind.tags('interfaces')" />
+            <TagSelectField v-bind="bind.tags('egress_only')" />
             <FieldFrame
               id="netflow-version"
               v-slot="{ describedBy }"
@@ -73,20 +47,8 @@ onMounted(() => void store.settings.load())
                 :aria-describedby="describedBy"
               />
             </FieldFrame>
-            <CheckField
-              id="netflow-enable"
-              v-model="form.enable"
-              :label="$t('reporting.netflow.capture.fields.enable.label')"
-              :help="$t('reporting.netflow.capture.fields.enable.help')"
-              name="enable"
-            />
-            <TagSelectField
-              id="netflow-targets"
-              v-model="form.targets"
-              :label="$t('reporting.netflow.capture.fields.targets.label')"
-              :help="$t('reporting.netflow.capture.fields.targets.help')"
-              name="targets"
-            />
+            <CheckField v-bind="bind.check('enable')" />
+            <TagSelectField v-bind="bind.tags('targets')" />
             <AdvancedFields
               :attention="
                 needsAttention(['activeTimeout', 'inactiveTimeout'], {
@@ -97,20 +59,12 @@ onMounted(() => void store.settings.load())
               "
             >
               <TextField
-                id="netflow-activeTimeout"
-                v-model="form.activeTimeout"
+                v-bind="bind.text('activeTimeout')"
                 inputmode="numeric"
-                :label="$t('reporting.netflow.capture.fields.active_timeout.label')"
-                :help="$t('reporting.netflow.capture.fields.active_timeout.help')"
-                name="activeTimeout"
               />
               <TextField
-                id="netflow-inactiveTimeout"
-                v-model="form.inactiveTimeout"
+                v-bind="bind.text('inactiveTimeout')"
                 inputmode="numeric"
-                :label="$t('reporting.netflow.capture.fields.inactive_timeout.label')"
-                :help="$t('reporting.netflow.capture.fields.inactive_timeout.help')"
-                name="inactiveTimeout"
               />
             </AdvancedFields>
           </SettingsCard>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
 import DownloadCard from '../components/DownloadCard.vue'
 import FactoryDefaultsCard from '../components/FactoryDefaultsCard.vue'
 import RestoreCard from '../components/RestoreCard.vue'
@@ -17,7 +16,6 @@ import { useBackupRetentionStore } from '../stores/backupRetention'
 const defaults = useFactoryDefaultsStore()
 
 const { retention } = useBackupRetentionStore()
-const retentionText = useFieldText('settings.backup.backups.retention')
 
 onMounted(() => {
   void defaults.load()
@@ -38,17 +36,11 @@ onMounted(() => {
       <SettingsForm
         :form="retention"
         id-prefix="backup"
-        :field-label="retentionText.label"
+        text-base="settings.backup.backups.retention"
       >
-        <template #default="{ form }">
+        <template #default="{ bind }">
           <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
-            <TextField
-              id="backup-count"
-              v-model="form.count"
-              :label="retentionText.label('count')"
-              :help="retentionText.help('count')"
-              name="count"
-            />
+            <TextField v-bind="bind.text('count')" />
           </SettingsCard>
         </template>
       </SettingsForm>

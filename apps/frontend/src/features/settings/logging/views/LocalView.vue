@@ -2,7 +2,6 @@
 import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
@@ -14,7 +13,6 @@ import { useSyslogSettingsStore } from '../stores/settings'
 /** Logging on the firewall itself (upstream's local.xml). */
 const { settings } = useSyslogSettingsStore()
 const { reset } = useSyslogServiceStore()
-const text = useFieldText('settings.logging.local')
 
 onMounted(() => void settings.load())
 </script>
@@ -28,35 +26,21 @@ onMounted(() => void settings.load())
       <SettingsForm
         :form="settings"
         id-prefix="logging-local"
-        :field-label="text.label"
+        text-base="settings.logging.local"
       >
-        <template #default="{ form }">
+        <template #default="{ bind }">
           <SettingsCard :title="$t('settings.logging.local.sections.local')">
             <template #notice>
               <ActionError :action="reset" />
             </template>
-            <CheckField
-              id="logging-local-loglocal"
-              v-model="form.loglocal"
-              :label="text.label('loglocal')"
-              :help="text.help('loglocal')"
-              name="loglocal"
+            <CheckField v-bind="bind.check('loglocal')" />
+            <TextField
+              v-bind="bind.text('maxpreserve')"
+              inputmode="numeric"
             />
             <TextField
-              id="logging-local-maxpreserve"
-              v-model="form.maxpreserve"
+              v-bind="bind.text('maxfilesize')"
               inputmode="numeric"
-              :label="text.label('maxpreserve')"
-              :help="text.help('maxpreserve')"
-              name="maxpreserve"
-            />
-            <TextField
-              id="logging-local-maxfilesize"
-              v-model="form.maxfilesize"
-              inputmode="numeric"
-              :label="text.label('maxfilesize')"
-              :help="text.help('maxfilesize')"
-              name="maxfilesize"
             />
             <template #actions>
               <ConfirmingButton

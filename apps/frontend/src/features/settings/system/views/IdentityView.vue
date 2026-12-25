@@ -3,7 +3,6 @@ import { onMounted } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useGeneralSettingsStore } from '../stores/general'
@@ -13,7 +12,6 @@ import { useGeneralSettingsStore } from '../stores/general'
 
 const store = useGeneralSettingsStore()
 onMounted(() => void store.identity.load())
-const text = useFieldText('settings.general.identity')
 </script>
 
 <template>
@@ -25,40 +23,16 @@ const text = useFieldText('settings.general.identity')
       <SettingsForm
         :form="store.identity"
         id-prefix="general"
-        :field-label="text.label"
+        text-base="settings.general.identity"
       >
-        <template #default="{ form, options }">
+        <template #default="{ form, bind }">
           <SettingsCard :title="$t('settings.general.identity.sections.system')">
-            <TextField
-              id="general-hostname"
-              v-model="form.hostname"
-              :label="text.label('hostname')"
-              :help="text.help('hostname')"
-              name="hostname"
-            />
-            <TextField
-              id="general-domain"
-              v-model="form.domain"
-              :label="text.label('domain')"
-              :help="text.help('domain')"
-              name="domain"
-            />
-            <SelectField
-              id="general-timezone"
-              v-model="form.timezone"
-              :options="options.timezone"
-              :label="text.label('timezone')"
-              :help="text.help('timezone')"
-              name="timezone"
-            />
+            <TextField v-bind="bind.text('hostname')" />
+            <TextField v-bind="bind.text('domain')" />
+            <SelectField v-bind="bind.select('timezone')" />
             <SelectField
               v-if="'deployment' in form"
-              id="general-deployment"
-              v-model="form.deployment"
-              :options="options.deployment"
-              :label="text.label('deployment')"
-              :help="text.help('deployment')"
-              name="deployment"
+              v-bind="bind.select('deployment')"
             />
           </SettingsCard>
         </template>

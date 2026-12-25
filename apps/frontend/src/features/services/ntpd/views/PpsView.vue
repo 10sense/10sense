@@ -27,43 +27,22 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
       <SettingsForm
         :form="store.pps"
         id-prefix="ntpd-pps"
-        :field-label="text.label"
+        text-base="services.network_time.pps"
         :submit-label="$t('common.apply')"
       >
-        <template #default="{ form, options }">
+        <template #default="{ bind }">
           <Notice variant="secondary">{{ $t('services.network_time.pps.notice') }}</Notice>
           <SettingsCard :title="text.section('pps')">
-            <SelectField
-              id="ntpd-pps-port"
-              v-model="form.port"
-              :options="options.port"
-              :label="text.label('port')"
-              :help="text.help('port')"
-              name="port"
-            />
+            <SelectField v-bind="bind.select('port')" />
             <TextField
-              id="ntpd-pps-fudge1"
-              v-model="form.fudge1"
-              :label="text.label('fudge1')"
-              :help="text.help('fudge1')"
+              v-bind="bind.text('fudge1')"
               inputmode="decimal"
-              name="fudge1"
             />
             <TextField
-              id="ntpd-pps-stratum"
-              v-model="form.stratum"
-              :label="text.label('stratum')"
-              :help="text.help('stratum')"
+              v-bind="bind.text('stratum')"
               inputmode="numeric"
-              name="stratum"
             />
-            <TextField
-              id="ntpd-pps-refid"
-              v-model="form.refid"
-              :label="text.label('refid')"
-              :help="text.help('refid')"
-              name="refid"
-            />
+            <TextField v-bind="bind.text('refid')" />
           </SettingsCard>
           <SettingsCard
             :title="text.section('flags')"
@@ -71,11 +50,8 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
           >
             <CheckField
               v-for="key in flags"
-              :id="`ntpd-pps-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :name="key"
+              v-bind="bind.check(key)"
             />
           </SettingsCard>
         </template>

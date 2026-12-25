@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -11,7 +10,6 @@ import { useHealthSettingsStore } from '../stores/healthSettings'
 
 const store = useHealthSettingsStore()
 const reports = useHealthReportsStore()
-const { t } = useTranslation()
 onMounted(() => void store.settings.load())
 </script>
 
@@ -25,17 +23,13 @@ onMounted(() => void store.settings.load())
         skeleton
         :form="store.settings"
         id-prefix="health"
-        :field-label="() => t('reporting.health.settings.fields.enabled.label')"
+        text-base="reporting.health.settings"
       >
-        <template #default="{ form }">
+        <template #default="{ bind }">
           <SettingsCard :title="$t('reporting.health.settings.card')">
             <CheckField
-              id="health-enabled"
-              v-model="form.enabled"
+              v-bind="bind.check('enabled')"
               switch
-              :label="$t('reporting.health.settings.fields.enabled.label')"
-              :help="$t('reporting.health.settings.fields.enabled.help')"
-              name="enabled"
             />
           </SettingsCard>
         </template>

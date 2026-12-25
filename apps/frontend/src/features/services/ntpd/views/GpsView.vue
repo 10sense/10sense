@@ -44,70 +44,30 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
       <SettingsForm
         :form="store.gps"
         id-prefix="ntpd-gps"
-        :field-label="text.label"
+        text-base="services.network_time.gps"
         :submit-label="$t('common.apply')"
       >
-        <template #default="{ form, options, errors, required }">
+        <template #default="{ form, errors, required, bind }">
           <Notice variant="secondary">{{ $t('services.network_time.gps.notice') }}</Notice>
           <SettingsCard :title="text.section('gps')">
             <SelectField
-              id="ntpd-gps-type"
-              v-model="form.type"
-              :options="options.type"
-              :label="text.label('type')"
-              :help="text.help('type')"
-              name="type"
+              v-bind="bind.select('type')"
               @update:model-value="applyPreset($event, form)"
             />
-            <SelectField
-              id="ntpd-gps-port"
-              v-model="form.port"
-              :options="options.port"
-              :label="text.label('port')"
-              :help="text.help('port')"
-              name="port"
-            />
-            <SelectField
-              id="ntpd-gps-speed"
-              v-model="form.speed"
-              :options="options.speed"
-              :label="text.label('speed')"
-              :help="text.help('speed')"
-              name="speed"
-            />
-            <MultiSelectField
-              id="ntpd-gps-nmea"
-              v-model="form.nmea"
-              :options="options.nmea"
-              :label="text.label('nmea')"
-              :help="text.help('nmea')"
-              name="nmea"
-            />
+            <SelectField v-bind="bind.select('port')" />
+            <SelectField v-bind="bind.select('speed')" />
+            <MultiSelectField v-bind="bind.multi('nmea')" />
             <TextField
               v-for="key in ['fudge1', 'fudge2'] as const"
-              :id="`ntpd-gps-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :help="text.help(key)"
+              v-bind="bind.text(key)"
               inputmode="decimal"
-              :name="key"
             />
             <TextField
-              id="ntpd-gps-stratum"
-              v-model="form.stratum"
-              :label="text.label('stratum')"
-              :help="text.help('stratum')"
+              v-bind="bind.text('stratum')"
               inputmode="numeric"
-              name="stratum"
             />
-            <TextField
-              id="ntpd-gps-refid"
-              v-model="form.refid"
-              :label="text.label('refid')"
-              :help="text.help('refid')"
-              name="refid"
-            />
+            <TextField v-bind="bind.text('refid')" />
           </SettingsCard>
           <SettingsCard
             :title="text.section('flags')"
@@ -115,26 +75,17 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
           >
             <!-- As upstream's page: exactly one of prefer and noselect is checked. -->
             <CheckField
-              id="ntpd-gps-prefer"
-              v-model="form.prefer"
-              :label="text.label('prefer')"
-              name="prefer"
+              v-bind="bind.check('prefer')"
               @update:model-value="form.noselect = !$event"
             />
             <CheckField
-              id="ntpd-gps-noselect"
-              v-model="form.noselect"
-              :label="text.label('noselect')"
-              name="noselect"
+              v-bind="bind.check('noselect')"
               @update:model-value="form.prefer = !$event"
             />
             <CheckField
               v-for="key in flags"
-              :id="`ntpd-gps-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :name="key"
+              v-bind="bind.check(key)"
             />
           </SettingsCard>
           <SettingsCard
@@ -143,11 +94,7 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
             :title="text.section('initialization')"
           >
             <TextAreaField
-              id="ntpd-gps-initcmd"
-              v-model="form.initcmd"
-              :label="text.label('initcmd')"
-              :help="text.help('initcmd')"
-              name="initcmd"
+              v-bind="bind.text('initcmd')"
               monospace
             />
             <TextField

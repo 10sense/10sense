@@ -48,54 +48,26 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
       <SettingsForm
         :form="store.settings"
         id-prefix="ntpd-settings"
-        :field-label="text.label"
+        text-base="services.network_time.settings"
         :submit-label="$t('common.apply')"
       >
-        <template #default="{ form, options, errors, required }">
+        <template #default="{ form, errors, required, bind }">
           <SettingsCard :title="text.section('general')">
             <CheckField
               v-for="key in general"
-              :id="`ntpd-settings-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :help="text.help(key)"
-              :name="key"
+              v-bind="bind.check(key)"
             />
-            <InterfacesField
-              id="ntpd-settings-interface"
-              v-model="form.interface"
-              :options="options.interface"
-              :label="text.label('interface')"
-              :help="text.help('interface')"
-              :placeholder="text.placeholder('interface')"
-              name="interface"
+            <InterfacesField v-bind="bind.interfaces('interface')" />
+            <TextField
+              v-bind="bind.text('orphan')"
+              inputmode="numeric"
             />
             <TextField
-              id="ntpd-settings-orphan"
-              v-model="form.orphan"
-              :label="text.label('orphan')"
-              :help="text.help('orphan')"
-              :placeholder="text.placeholder('orphan')"
+              v-bind="bind.text('maxclock')"
               inputmode="numeric"
-              name="orphan"
             />
-            <TextField
-              id="ntpd-settings-maxclock"
-              v-model="form.maxclock"
-              :label="text.label('maxclock')"
-              :help="text.help('maxclock')"
-              :placeholder="text.placeholder('maxclock')"
-              inputmode="numeric"
-              name="maxclock"
-            />
-            <CheckField
-              id="ntpd-settings-statsgraph"
-              v-model="form.statsgraph"
-              :label="text.label('statsgraph')"
-              :help="text.help('statsgraph')"
-              name="statsgraph"
-            />
+            <CheckField v-bind="bind.check('statsgraph')" />
           </SettingsCard>
           <SettingsCard
             :title="text.section('syslog')"
@@ -103,11 +75,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
           >
             <CheckField
               v-for="key in syslog"
-              :id="`ntpd-settings-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :name="key"
+              v-bind="bind.check(key)"
             />
           </SettingsCard>
           <SettingsCard
@@ -118,11 +87,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
           >
             <CheckField
               v-for="key in statistics"
-              :id="`ntpd-settings-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :name="key"
+              v-bind="bind.check(key)"
             />
           </SettingsCard>
           <SettingsCard
@@ -133,11 +99,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
           >
             <CheckField
               v-for="key in restrictions"
-              :id="`ntpd-settings-${key}`"
               :key="key"
-              v-model="form[key]"
-              :label="text.label(key)"
-              :name="key"
+              v-bind="bind.check(key)"
             />
           </SettingsCard>
           <SettingsCard
@@ -147,11 +110,7 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
             :description="text.section('leap_seconds_description')"
           >
             <TextAreaField
-              id="ntpd-settings-leapsec"
-              v-model="form.leapsec"
-              :label="text.label('leapsec')"
-              :help="text.help('leapsec')"
-              name="leapsec"
+              v-bind="bind.text('leapsec')"
               monospace
             />
             <div class="mb-3">
@@ -173,11 +132,7 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
             :title="text.section('advanced')"
           >
             <TextAreaField
-              id="ntpd-settings-custom_options"
-              v-model="form.custom_options"
-              :label="text.label('custom_options')"
-              :help="text.help('custom_options')"
-              name="custom_options"
+              v-bind="bind.text('custom_options')"
               monospace
             />
           </SettingsCard>

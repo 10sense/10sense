@@ -29,9 +29,9 @@ onMounted(() => void form.load())
         skeleton
         :form="form"
         id-prefix="firewall-geoip"
-        :field-label="text.label"
+        text-base="firewall.aliases.geoip"
       >
-        <template #default="{ form: values, options }">
+        <template #default="{ options, bind }">
           <SettingsCard :title="$t('firewall.aliases.geoip.title')">
             <template #info>
               <div class="mb-4">
@@ -47,13 +47,7 @@ onMounted(() => void form.load())
                 </FactList>
               </div>
             </template>
-            <TextField
-              id="firewall-geoip-url"
-              v-model="values.url"
-              name="url"
-              :label="text.label('url')"
-              :help="text.help('url')"
-            />
+            <TextField v-bind="bind.text('url')" />
           </SettingsCard>
         </template>
       </SettingsForm>

@@ -3,14 +3,12 @@ import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFirmwareSettingsStore } from '../stores/firmwareSettings'
 
 const store = useFirmwareSettingsStore()
-const text = useFieldText('settings.updates.settings')
 onMounted(() => void store.settings.load())
 </script>
 
@@ -23,59 +21,31 @@ onMounted(() => void store.settings.load())
       <SettingsForm
         :form="store.settings"
         id-prefix="firmware"
-        :field-label="text.label"
+        text-base="settings.updates.settings"
       >
-        <template #default="{ form, options }">
+        <template #default="{ bind, options }">
           <SettingsCard
             :title="$t('settings.updates.settings.sections.firmware')"
             :description="$t('settings.updates.settings.usage')"
           >
             <SelectField
-              id="firmware-mirror"
-              v-model="form.mirror"
-              :label="text.label('mirror')"
+              v-bind="bind.select('mirror')"
               :options="options.mirrors"
-              :help="text.help('mirror')"
-              name="mirror"
             />
             <SelectField
-              id="firmware-flavour"
-              v-model="form.flavour"
-              :label="text.label('flavour')"
+              v-bind="bind.select('flavour')"
               :options="options.flavours"
-              :help="text.help('flavour')"
-              name="flavour"
             />
             <SelectField
-              id="firmware-type"
-              v-model="form.type"
-              :label="text.label('type')"
+              v-bind="bind.select('type')"
               :options="options.types"
-              :help="text.help('type')"
-              name="type"
             />
             <TextField
-              id="firmware-subscription"
-              v-model="form.subscription"
+              v-bind="bind.text('subscription')"
               type="password"
-              :label="text.label('subscription')"
-              :help="text.help('subscription')"
-              name="subscription"
             />
-            <CheckField
-              id="firmware-reboot"
-              v-model="form.reboot"
-              :label="text.label('reboot')"
-              :help="text.help('reboot')"
-              name="reboot"
-            />
-            <CheckField
-              id="firmware-aux"
-              v-model="form.aux"
-              :label="text.label('aux')"
-              :help="text.help('aux')"
-              name="aux"
-            />
+            <CheckField v-bind="bind.check('reboot')" />
+            <CheckField v-bind="bind.check('aux')" />
           </SettingsCard>
         </template>
       </SettingsForm>

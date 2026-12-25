@@ -20,7 +20,6 @@ import { useSourceNatStore } from '../stores/sourceNat'
 const store = useSourceNatStore()
 const { mode } = store
 const { t } = useTranslation()
-const text = useFieldText('firewall.nat.source_nat.mode')
 onMounted(() => {
   void mode.load()
   void store.networks.load()
@@ -120,23 +119,18 @@ const columns = computed((): DataColumn<Rule>[] => [
       skeleton
       :form="mode"
       id-prefix="firewall-source-nat-mode"
-      :field-label="text.label"
+      text-base="firewall.nat.source_nat.mode"
     >
-      <template #default="{ form: values, options, errors }">
+      <template #default="{ options, bind }">
         <v-card
           :aria-label="$t('firewall.nat.source_nat.mode.title')"
           class="mb-5"
         >
           <v-card-item>
             <SelectField
-              id="firewall-source-nat-mode-snat_mode"
-              v-model="values.snat_mode"
-              name="snat_mode"
+              v-bind="bind.select('snat_mode')"
               required
-              :label="text.label('snat_mode')"
-              :help="text.help('snat_mode')"
               :options="options"
-              :error="errors.snat_mode"
             />
           </v-card-item>
         </v-card>
