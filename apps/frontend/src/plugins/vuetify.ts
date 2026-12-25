@@ -5,6 +5,7 @@ import { VAlert } from 'vuetify/components/VAlert'
 import { VBtn } from 'vuetify/components/VBtn'
 import { VChip } from 'vuetify/components/VChip'
 import { VEmptyState } from 'vuetify/components/VEmptyState'
+import { VMenu } from 'vuetify/components/VMenu'
 import { VProgressCircular } from 'vuetify/components/VProgressCircular'
 import { VSheet } from 'vuetify/components/VSheet'
 import { VTooltip } from 'vuetify/components/VTooltip'
@@ -107,6 +108,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VIconButton: VBtn,
     VStatusChip: VChip,
     VServiceGate: VAlert,
+    VContextPopover: VMenu,
     VSpinner: VProgressCircular,
     VHelpHint: VTooltip,
     VFormColumn: VSheet,
@@ -144,6 +146,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VFormColumn: { color: 'transparent' },
     // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
+    // A card about what was clicked, under it: it holds text and controls, not a menu's items.
+    VContextPopover: { location: 'bottom start', closeOnContentClick: false },
     // As the interface badges in the tables: filled with the interface's colour.
     NetworkInterfaceLabel: { VChip: { size: 'small', variant: 'flat' } },
     // Work going on, inline in text or a button: as tall as the text.

@@ -75,11 +75,9 @@ function onOpened() {
 </script>
 
 <template>
-  <v-menu
+  <v-context-popover
     :model-value="true"
     :target="target"
-    location="bottom start"
-    :close-on-content-click="false"
     @update:model-value="(open: boolean) => open || emit('close')"
     @after-enter="onOpened"
   >
@@ -145,5 +143,5 @@ function onOpened() {
         </AddressFacts>
       </section>
     </v-card>
-  </v-menu>
+  </v-context-popover>
 </template>
