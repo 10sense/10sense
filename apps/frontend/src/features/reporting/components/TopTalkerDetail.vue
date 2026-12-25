@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { reportingPaths } from '../paths'
 import { useTrafficStore } from '../stores/traffic'
 import TalkerTraffic from './TalkerTraffic.vue'
@@ -18,21 +16,19 @@ const host = computed(() => store.talkers.find(({ id }) => id === props.id))
 
 <template>
   <!-- No title: the card in it begins with the address. -->
-  <DetailDrawer
-    :loading="!host && !store.hostsLoaded && !store.hostsError"
+  <RecordDrawer
     title=""
     :close-to="reportingPaths.trafficTopTalkers"
+    :record="host"
+    :loaded="store.hostsLoaded"
+    :failed="!!store.hostsError"
+    :gone-text="$t('reporting.traffic.top_talkers.gone')"
   >
-    <TalkerTraffic
-      v-if="host"
-      :key="host.id"
-      :host="host"
-    />
-    <StateNotice
-      v-else-if="store.hostsLoaded"
-      state="empty"
-      :message="$t('reporting.traffic.top_talkers.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+    <template #default="{ record: host }">
+      <TalkerTraffic
+        :key="host.id"
+        :host="host"
+      />
+    </template>
+  </RecordDrawer>
 </template>

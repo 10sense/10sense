@@ -38,7 +38,7 @@ export const createPath = (list: string) => `${list}/create`
 /** The drawer of a record of a list. */
 export const editPath = (list: string, id: string) => `${list}/edit/${id}`
 
-/** The parts of an IPsec connection, each opened over the connection's drawer. */
+/** The parts of an IPsec connection, each with a drawer that replaces the connection's. */
 export type ConnectionPart = 'local' | 'remote' | 'child'
 
 /** The drawer of a part of an IPsec connection; a new one without `id`. */

@@ -61,7 +61,7 @@ const button = (name: string) => all('button').find((b) => text(b) === name)
 const field = (name: string) => $<HTMLInputElement>(`#job-${name}`)!
 const command = () => $<HTMLInputElement>('#job-command')!
 const chosen = () => chosenLabel(command()) || command().placeholder
-const cards = () => all('.settings-card > h2, .form-card > h3, .danger-zone > h2').map(text)
+const cards = () => all('.section-card > h2, .section-card > h3, .danger-zone > h2').map(text)
 const describedBy = (el: Element) =>
   el
     .getAttribute('aria-describedby')
@@ -111,13 +111,13 @@ describe('JobDetail', () => {
     const label = (name: string) => text($(`label[for="job-${name}"]`))
     expect(['enabled', 'command', ...texts].map(label)).toEqual([
       'Enabled',
-      'Command',
-      'Description',
-      'Minutes',
-      'Hours',
-      'Day of the month',
-      'Months',
-      'Days of the week',
+      'Command*(required)',
+      'Description*(required)',
+      'Minutes*(required)',
+      'Hours*(required)',
+      'Day of the month*(required)',
+      'Months*(required)',
+      'Days of the week*(required)',
       'Parameters',
     ])
     expect(describedBy(field('enabled'))).toContain('Select if job is enabled')
@@ -193,8 +193,11 @@ describe('JobDetail', () => {
       validations: { 'job.weekdays': 'Value needs to be between 0 and 7.' },
     })
     await type('weekdays', '8')
-    await vi.waitFor(() => expect(field('weekdays').getAttribute('aria-invalid')).toBe('true'))
-    expect(describedBy(field('weekdays'))).toContain('between 0 and 7')
+    // The rule's own message shows first, then the firewall's.
+    await vi.waitFor(() =>
+      expect(describedBy(field('weekdays'))).toContain('Value needs to be between 0 and 7.')
+    )
+    expect(field('weekdays').getAttribute('aria-invalid')).toBe('true')
     expect(checks().at(-1)![1]).toMatchObject({ job: { weekdays: '8' } })
     expect(button('Save')!.hasAttribute('disabled')).toBe(true)
     expect(calls()).toEqual([])
@@ -276,7 +279,7 @@ describe('JobDetail for a job of another module', () => {
     await openDrawer(idsId)
     expect(text($('.detail-drawer h2'))).toBe('ids rule updates')
     expect(cards()).toEqual(['Job', 'Schedule'])
-    expect(text($('.settings-card .v-alert:not([class*=text-])'))).toBe(
+    expect(text($('.section-card .v-alert:not([class*=text-])'))).toBe(
       'This job belongs to IDS. Change it there; it cannot be edited or removed here.'
     )
     const terms = all('dt').map(text)

@@ -87,15 +87,15 @@ describe('CertificateCreate', () => {
     ])
     expect(cards()).toEqual(['Certificate', 'Key', 'General', 'Alternative names'])
     expect(labels()).toEqual([
-      'Method',
-      'Description',
-      'Type',
-      'Private key location',
-      'Key type',
-      'Digest algorithm',
+      'Method*(required)',
+      'Description*(required)',
+      'Type*(required)',
+      'Private key location*(required)',
+      'Key type*(required)',
+      'Digest algorithm*(required)',
       'Issuer',
-      'Lifetime (days)',
-      'Country code',
+      'Lifetime (days)*(required)',
+      'Country code*(required)',
       'State or province',
       'City',
       'Organization',
@@ -117,11 +117,11 @@ describe('CertificateCreate', () => {
     await enter('certificate-action', 'external')
     expect(cards()).toEqual(['Certificate', 'Key', 'General', 'Alternative names'])
     expect(labels()).toEqual([
-      'Method',
-      'Description',
-      'Key type',
-      'Digest algorithm',
-      'Country code',
+      'Method*(required)',
+      'Description*(required)',
+      'Key type*(required)',
+      'Digest algorithm*(required)',
+      'Country code*(required)',
       'State or province',
       'City',
       'Organization',
@@ -136,7 +136,12 @@ describe('CertificateCreate', () => {
 
     await enter('certificate-action', 'import')
     expect(cards()).toEqual(['Certificate', 'Certificate (PEM format)'])
-    expect(labels()).toEqual(['Method', 'Description', 'Certificate data', 'Private key data'])
+    expect(labels()).toEqual([
+      'Method*(required)',
+      'Description*(required)',
+      'Certificate data',
+      'Private key data',
+    ])
 
     await enter('certificate-action', 'sign_csr')
     expect(cards()).toEqual([
@@ -146,12 +151,12 @@ describe('CertificateCreate', () => {
       'Alternative names',
     ])
     expect(labels()).toEqual([
-      'Method',
-      'Description',
-      'Type',
-      'Digest algorithm',
+      'Method*(required)',
+      'Description*(required)',
+      'Type*(required)',
+      'Digest algorithm*(required)',
       'Issuer',
-      'Lifetime (days)',
+      'Lifetime (days)*(required)',
       'Certificate signing request',
       'DNS domain names',
       'IP addresses',
@@ -381,9 +386,13 @@ describe('CertificateCreate', () => {
       validations: { 'cert.lifetime': ['Invalid integer value.'] },
     })
     await enter('certificate-lifetime', 'abc')
+    // The rule's own message shows first, then the firewall's.
     await vi.waitFor(() =>
-      expect(query('#certificate-lifetime')!.getAttribute('aria-invalid')).toBe('true')
+      expect(query('#certificate-lifetime-error')?.textContent?.trim()).toBe(
+        'Invalid integer value.'
+      )
     )
+    expect(query('#certificate-lifetime')!.getAttribute('aria-invalid')).toBe('true')
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}',
       { cert: expect.objectContaining({ action: 'internal', lifetime: 'abc' }) },

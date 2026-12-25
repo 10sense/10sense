@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -18,7 +17,6 @@ import { rangeName, useDnsmasqRangesStore } from '../stores/ranges'
  * description names it, so the card has no heading. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useDnsmasqRangesStore()
 
 /**
@@ -37,6 +35,9 @@ const form = useModelForm({
   closeTo: servicesPaths.dnsmasqRanges,
   idPrefix: 'dnsmasq-range',
   textBase: 'services.dnsmasq.ranges',
+  name: rangeName,
+  removal,
+  defaults: true,
   applies: {
     subnet_mask: v4,
     prefix_len: v6,
@@ -52,22 +53,11 @@ const interfaces = useDhcpInterfaceOptions(
   () => form.options('interface'),
   () => form.saved?.interface
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved ? rangeName(form.saved) : ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.dnsmasq.ranges.title_one') : t('services.dnsmasq.ranges.add')"
-  >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
       <SelectField
         v-bind="form.select('interface')"
@@ -84,7 +74,6 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('prefix_len')"
         v-bind="form.text('prefix_len')"
-        inputmode="numeric"
       />
       <MultiSelectField
         v-if="form.applies('ra_mode')"
@@ -97,42 +86,27 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('ra_mtu')"
         v-bind="form.text('ra_mtu')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('ra_interval')"
         v-bind="form.text('ra_interval')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('ra_router_lifetime')"
         v-bind="form.text('ra_router_lifetime')"
-        inputmode="numeric"
       />
-      <MultiSelectField
-        v-if="form.revealed('mode')"
-        v-bind="form.multi('mode')"
-      />
-      <TextField
-        v-bind="form.text('lease_time')"
-        inputmode="numeric"
-      />
-      <SelectField
-        v-if="form.revealed('domain_type')"
-        v-bind="form.select('domain_type')"
-      />
+      <TextField v-bind="form.text('lease_time')" />
       <TextField v-bind="form.text('domain')" />
       <CheckField v-bind="form.check('nosync')" />
-    </FormCard>
+      <AdvancedFields v-bind="form.panel('mode', 'domain_type')">
+        <MultiSelectField v-bind="form.multi('mode')" />
+        <SelectField v-bind="form.select('domain_type')" />
+      </AdvancedFields>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.dnsmasq.ranges.remove.title')"
-      :message="t('services.dnsmasq.ranges.remove.message')"
-      :label="t('services.dnsmasq.ranges.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { hostwatchFields } from '../fields'
@@ -11,10 +10,9 @@ import { useHostwatchSettingsStore } from '../stores/settings'
 
 /** Host discovery's settings. Apply saves and applies them, as upstream's Apply. */
 const { form } = useHostwatchSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings', field, 'label'))
+const model: SettingsModel = { fields: hostwatchFields, textBase: 'interfaces.hostwatch.settings' }
 </script>
 
 <template>
@@ -28,23 +26,11 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.hostwatch.settings'
         :form="form"
         id-prefix="hostwatch-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
+        :model="model"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <SettingsCard :title="$t('interfaces.hostwatch.settings.sections.general')">
-            <ModelFields
-              :fields="hostwatchFields"
-              :values="values"
-              :options="options"
-              :errors="errors"
-              :required="required"
-              :valid="valid"
-              id-prefix="hostwatch-settings"
-              text-base="interfaces.hostwatch.settings"
-              @update="(key, value) => (values[key] = value)"
-            />
-          </SettingsCard>
-        </template>
+        <SectionCard :title="$t('interfaces.hostwatch.settings.sections.general')">
+          <SettingsFields />
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

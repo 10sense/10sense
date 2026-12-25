@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import ResetSection from '../components/ResetSection.vue'
@@ -25,19 +25,18 @@ onMounted(() => void store.settings.load())
         skeleton
         :form="store.settings"
         id-prefix="unbound"
+        text-base="reporting.unbound.settings"
         :field-label="() => t('reporting.unbound.settings.fields.enabled.label')"
       >
-        <template #default="{ form }">
-          <SettingsCard :title="$t('reporting.unbound.settings.card')">
+        <template #default="{ bind }">
+          <SectionCard :title="$t('reporting.unbound.settings.card')">
             <CheckField
-              id="unbound-stats"
-              v-model="form.stats"
+              v-bind="bind.check('stats')"
               switch
               :label="$t('reporting.unbound.settings.fields.enabled.label')"
               :help="$t('reporting.unbound.settings.fields.enabled.help')"
-              name="stats"
             />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
       <ResetSection

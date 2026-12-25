@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
 import { useInterfacesStore } from '@/store/interfacesStore'
+import { InterfacesNetworkInterfaceInterfaceItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { PendingSchema } from '@shared/zod/interfaces/assignment.dto'
@@ -82,6 +83,7 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
 
   const editor = modelEditorSlice({
     fields: schemaFields(assignmentModel),
+    rules: InterfacesNetworkInterfaceInterfaceItem,
     // Keyed by the interface's name (`lan`, `opt1`) rather than a uuid.
     verify: modelCheck({ module: 'interfaces', controller: 'assignment', path: 'interface' }),
     node: 'interface',

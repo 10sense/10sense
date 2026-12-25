@@ -7,9 +7,8 @@ import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
-import FormGroup from '@/features/app/components/record/FormGroup.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -56,74 +55,61 @@ const form = useModelForm({
   closeTo: closeTo.value,
   idPrefix: 'firewall-rule',
   textBase: 'firewall.rules',
+  name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
+  removal,
+  defaults: true,
   applies: {
     icmptype: (draft) => draft.protocol === 'ICMP',
     icmp6type: (draft) => draft.protocol === 'IPV6-ICMP',
   },
 })
 
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
-    : ''
-)
 const networkOptions = computed(() => networks.data ?? [])
 const portOptions = computed(() => ports.data ?? [])
 
-/** A section of only advanced fields shows when one of them does. */
-const anyRevealed = (...keys: Parameters<typeof form.revealed>[0][]) =>
-  keys.some((key) => form.revealed(key))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
+const stateTimeouts = [
+  'statetimeout',
+  'udp-first',
+  'udp-single',
+  'udp-multiple',
+  'adaptivestart',
+  'adaptiveend',
+] as const
+const stateLimits = [
+  'max',
+  'max-src-nodes',
+  'max-src-states',
+  'max-src-conn',
+  'max-src-conn-rate',
+  'max-src-conn-rates',
+] as const
+const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.rules.title_one') : t('firewall.rules.new')"
-  >
-    <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
+      <TagSelectField v-bind="form.multi('categories')" />
+      <TextField v-bind="form.text('description')" />
+      <!-- Not in a panel: a stored rule's sequence always differs from a new one's. -->
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
-      <TagSelectField v-bind="form.multi('categories')" />
-      <CheckField
-        v-if="form.revealed('nosync')"
-        v-bind="form.check('nosync')"
-      />
-      <TextField v-bind="form.text('description')" />
-    </FormCard>
+      <CheckField v-bind="form.check('nosync')" />
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.interface')">
-      <CheckField
-        v-if="form.revealed('interfacenot')"
-        v-bind="form.check('interfacenot')"
-      />
+    <SectionCard :title="t('firewall.rule_list.sections.interface')">
+      <CheckField v-bind="form.check('interfacenot')" />
       <InterfacesField v-bind="form.interfaces('interface')" />
-      <CheckField
-        v-if="form.revealed('received-on-not')"
-        v-bind="form.check('received-on-not')"
-      />
+      <CheckField v-bind="form.check('received-on-not')" />
       <InterfacesField v-bind="form.interfaces('received-on')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rules.sections.filter')">
+    <SectionCard :title="t('firewall.rules.sections.filter')">
       <CheckField v-bind="form.check('quick')" />
       <SelectField v-bind="form.select('action')" />
-      <CheckField
-        v-if="form.revealed('allowopts')"
-        v-bind="form.check('allowopts')"
-      />
       <SelectField v-bind="form.select('direction')" />
       <SelectField v-bind="form.select('ipprotocol')" />
       <SelectField v-bind="form.select('protocol')" />
@@ -156,179 +142,95 @@ function remove(id: string) {
         :options="portOptions"
       />
       <CheckField v-bind="form.check('log')" />
-      <TagSelectField
-        v-if="form.revealed('tcpflags1')"
-        v-bind="form.multi('tcpflags1')"
-      />
-      <TagSelectField
-        v-if="form.revealed('tcpflags2')"
-        v-bind="form.multi('tcpflags2')"
-      />
-      <CheckField
-        v-if="form.revealed('tcpflags_any')"
-        v-bind="form.check('tcpflags_any')"
-      />
-      <SelectField
-        v-if="form.revealed('sched')"
-        v-bind="form.select('sched')"
-      />
-      <SelectField
-        v-if="form.revealed('divert-to')"
-        v-bind="form.select('divert-to')"
-      />
-    </FormCard>
+      <AdvancedFields
+        v-bind="
+          form.panel('allowopts', 'tcpflags1', 'tcpflags2', 'tcpflags_any', 'sched', 'divert-to')
+        "
+      >
+        <CheckField v-bind="form.check('allowopts')" />
+        <TagSelectField v-bind="form.multi('tcpflags1')" />
+        <TagSelectField v-bind="form.multi('tcpflags2')" />
+        <CheckField v-bind="form.check('tcpflags_any')" />
+        <SelectField v-bind="form.select('sched')" />
+        <SelectField v-bind="form.select('divert-to')" />
+      </AdvancedFields>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rules.sections.stateful')">
+    <SectionCard :title="t('firewall.rules.sections.stateful')">
       <SelectField v-bind="form.select('statetype')" />
-      <SelectField
-        v-if="form.revealed('state-policy')"
-        v-bind="form.select('state-policy')"
-      />
-      <CheckField
-        v-if="form.revealed('nopfsync')"
-        v-bind="form.check('nopfsync')"
-      />
-      <template
-        v-if="
-          anyRevealed(
-            'statetimeout',
-            'udp-first',
-            'udp-single',
-            'udp-multiple',
-            'adaptivestart',
-            'adaptiveend'
-          )
-        "
+      <AdvancedFields v-bind="form.panel('state-policy', 'nopfsync')">
+        <SelectField v-bind="form.select('state-policy')" />
+        <CheckField v-bind="form.check('nopfsync')" />
+      </AdvancedFields>
+      <AdvancedFields
+        v-bind="form.panel(...stateTimeouts)"
+        :title="t('firewall.rules.sections.state_timeouts')"
       >
-        <FormGroup :title="t('firewall.rules.sections.state_timeouts')">
-          <template
-            v-for="key in [
-              'statetimeout',
-              'udp-first',
-              'udp-single',
-              'udp-multiple',
-              'adaptivestart',
-              'adaptiveend',
-            ] as const"
-            :key="key"
-          >
-            <TextField
-              v-if="form.revealed(key)"
-              v-bind="form.text(key)"
-              inputmode="numeric"
-            />
-          </template>
-        </FormGroup>
-      </template>
-      <template
-        v-if="
-          anyRevealed(
-            'max',
-            'max-src-nodes',
-            'max-src-states',
-            'max-src-conn',
-            'max-src-conn-rate',
-            'max-src-conn-rates',
-            'overload'
-          )
-        "
+        <TextField
+          v-for="key in stateTimeouts"
+          :key="key"
+          v-bind="form.text(key)"
+        />
+      </AdvancedFields>
+      <AdvancedFields
+        v-bind="form.panel(...stateLimits, 'overload')"
+        :title="t('firewall.rules.sections.state_limits')"
       >
-        <FormGroup :title="t('firewall.rules.sections.state_limits')">
-          <template
-            v-for="key in [
-              'max',
-              'max-src-nodes',
-              'max-src-states',
-              'max-src-conn',
-              'max-src-conn-rate',
-              'max-src-conn-rates',
-            ] as const"
-            :key="key"
-          >
-            <TextField
-              v-if="form.revealed(key)"
-              v-bind="form.text(key)"
-              inputmode="numeric"
-            />
-          </template>
-          <SelectField
-            v-if="form.revealed('overload')"
-            v-bind="form.select('overload')"
-          />
-        </FormGroup>
-      </template>
-    </FormCard>
+        <TextField
+          v-for="key in stateLimits"
+          :key="key"
+          v-bind="form.text(key)"
+        />
+        <SelectField v-bind="form.select('overload')" />
+      </AdvancedFields>
+    </SectionCard>
 
-    <FormCard
-      v-if="anyRevealed('max-pkt-rate-number', 'max-pkt-rate-seconds')"
+    <SectionCard
+      collapsible
+      v-bind="form.panel('max-pkt-rate-number', 'max-pkt-rate-seconds')"
       :title="t('firewall.rules.sections.rate_limiting')"
     >
-      <TextField
-        v-if="form.revealed('max-pkt-rate-number')"
-        v-bind="form.text('max-pkt-rate-number')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('max-pkt-rate-seconds')"
-        v-bind="form.text('max-pkt-rate-seconds')"
-        inputmode="numeric"
-      />
-    </FormCard>
+      <TextField v-bind="form.text('max-pkt-rate-number')" />
+      <TextField v-bind="form.text('max-pkt-rate-seconds')" />
+    </SectionCard>
 
-    <FormCard
-      v-if="anyRevealed('shaper1', 'shaper2')"
+    <SectionCard
+      collapsible
+      v-bind="form.panel('shaper1', 'shaper2')"
       :title="t('firewall.rules.sections.traffic_shaping')"
     >
-      <SelectField
-        v-if="form.revealed('shaper1')"
-        v-bind="form.select('shaper1')"
-      />
-      <SelectField
-        v-if="form.revealed('shaper2')"
-        v-bind="form.select('shaper2')"
-      />
-    </FormCard>
+      <SelectField v-bind="form.select('shaper1')" />
+      <SelectField v-bind="form.select('shaper2')" />
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rules.sections.source_routing')">
+    <SectionCard :title="t('firewall.rules.sections.source_routing')">
       <SelectField v-bind="form.select('gateway')" />
-      <CheckField
-        v-if="form.revealed('disablereplyto')"
-        v-bind="form.check('disablereplyto')"
-      />
-      <SelectField
-        v-if="form.revealed('replyto')"
-        v-bind="form.select('replyto')"
-      />
-    </FormCard>
+      <AdvancedFields v-bind="form.panel('disablereplyto', 'replyto')">
+        <CheckField v-bind="form.check('disablereplyto')" />
+        <SelectField v-bind="form.select('replyto')" />
+      </AdvancedFields>
+    </SectionCard>
 
-    <FormCard
-      v-if="anyRevealed('prio', 'set-prio', 'set-prio-low', 'tos')"
+    <SectionCard
+      collapsible
+      v-bind="form.panel(...priorities)"
       :title="t('firewall.rules.sections.priority')"
     >
-      <template
-        v-for="key in ['prio', 'set-prio', 'set-prio-low', 'tos'] as const"
+      <SelectField
+        v-for="key in priorities"
         :key="key"
-      >
-        <SelectField
-          v-if="form.revealed(key)"
-          v-bind="form.select(key)"
-        />
-      </template>
-    </FormCard>
+        v-bind="form.select(key)"
+      />
+    </SectionCard>
 
-    <FormCard
-      v-if="anyRevealed('tag', 'tagged')"
+    <SectionCard
+      collapsible
+      v-bind="form.panel('tag', 'tagged')"
       :title="t('firewall.rules.sections.tagging')"
     >
-      <TextField
-        v-if="form.revealed('tag')"
-        v-bind="form.text('tag')"
-      />
-      <TextField
-        v-if="form.revealed('tagged')"
-        v-bind="form.text('tagged')"
-      />
-    </FormCard>
+      <TextField v-bind="form.text('tag')" />
+      <TextField v-bind="form.text('tagged')" />
+    </SectionCard>
 
     <RuleAudit
       :record="form.saved"
@@ -337,12 +239,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

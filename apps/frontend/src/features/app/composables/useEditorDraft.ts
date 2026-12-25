@@ -4,6 +4,7 @@ import type { EditorSlice } from '@/store/slices'
 import type { EditorDrawerBinding } from '../components/editorDrawer'
 import { useCloseAfter } from './useCloseAfter'
 import { useFormChecks } from './useFormChecks'
+import type { FormFieldsContext } from '../components/form/settingsLayout'
 
 export interface EditorDraftOptions<Form, Detail> {
   /** The store's editor. */
@@ -21,6 +22,8 @@ export interface EditorDraftOptions<Form, Detail> {
    * checks and the save leave out (see `EditorSlice.save`).
    */
   skip?: () => readonly string[]
+  /** The form's model fields, as in `useFormChecks`. */
+  fields?: () => FormFieldsContext | undefined
 }
 
 export interface EditorDraft<Form> {
@@ -37,6 +40,8 @@ export interface EditorDraft<Form> {
   errors: ComputedRef<Record<string, string>>
   /** The fields that must have a value, given the others (see `FormValidator`). */
   required: ComputedRef<readonly string[]>
+  /** The messages and required fields that open a closed panel (see `useFormChecks`' `holding`). */
+  holding: ComputedRef<{ errors: Record<string, string>; required: readonly string[] }>
   /** The changed fields that pass their checks (see `useLiveChecks`). */
   valid: ComputedRef<readonly string[]>
   /** A check fails, the form's or the firewall's: Save stays disabled. */
@@ -76,6 +81,7 @@ export function useEditorDraft<
   next,
   dependsOn,
   skip = () => [],
+  fields,
 }: EditorDraftOptions<Form, Detail>): EditorDraft<Form> {
   const { t } = useTranslation()
   const closeAfter = useCloseAfter(closeTo)
@@ -89,6 +95,7 @@ export function useEditorDraft<
     validations: computed(() => editor.validations),
     dependsOn,
     skip,
+    fields,
   })
 
   watch(
@@ -117,6 +124,7 @@ export function useEditorDraft<
     draft,
     errors: checks.errors,
     required: checks.required,
+    holding: checks.holding,
     valid: checks.valid,
     invalid: checks.invalid,
     pending: checks.pending,

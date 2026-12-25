@@ -2,9 +2,10 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { KeaKeaDhcpv4ReservationsReservationItem } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import { CsvImportResultSchema, SaveResultSchema } from '@shared/zod/common.dto'
+import { CsvImportResultSchema } from '@shared/zod/common.dto'
 import { Reservation4SearchSchema, type Reservation4SearchRow } from '@shared/zod/services/kea.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
@@ -55,57 +56,48 @@ export const reservationName = (form: ModelValues) =>
 export const useKeaReservations4Store = defineStore('services/kea/dhcpv4/reservations', () => {
   const service = useKeaServiceStore()
 
-  const list = listSlice<Reservation4>({
-    loadFailed: msg('services.kea.dhcpv4.reservations.errors.load'),
-    async fetch() {
-      const { rows } = Reservation4SearchSchema.parse(
-        await postSearch('/kea/dhcpv4/search_reservation')
-      )
-      return rows.map(toReservation)
-    },
-  })
-
   /** What the next new reservation starts with, as upstream's "Add reservation" on a lease. */
   const prefill = ref<ReservationPrefill | null>(null)
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(reservationModel),
-    node: 'reservation',
-    get: (id) =>
-      id
-        ? getJson('/kea/dhcpv4/get_reservation/{uuid}', { uuid: id })
-        : getJson('/kea/dhcpv4/get_reservation'),
-    set: (id, body) =>
-      id
-        ? postJson('/kea/dhcpv4/set_reservation/{uuid}', body, { uuid: id })
-        : postJson('/kea/dhcpv4/add_reservation', body),
-    verify: modelCheck({ module: 'kea', controller: 'dhcpv4', path: 'reservations.reservation' }),
-    errors: {
-      load: msg('services.kea.dhcpv4.reservations.errors.load_one'),
-      save: msg('services.kea.dhcpv4.reservations.errors.save'),
-      rejected: msg('services.kea.dhcpv4.reservations.errors.rejected'),
+  const { list, editor, removal } = recordSlices<Reservation4>({
+    apply: () => service.apply,
+    list: {
+      loadFailed: msg('services.kea.dhcpv4.reservations.errors.load'),
+      async fetch() {
+        const { rows } = Reservation4SearchSchema.parse(
+          await postSearch('/kea/dhcpv4/search_reservation')
+        )
+        return rows.map(toReservation)
+      },
     },
-    apply: service.apply,
-    notify: {
-      created: 'services.kea.dhcpv4.reservations.notify.created',
-      saved: 'services.kea.dhcpv4.reservations.notify.saved',
+    editor: {
+      fields: schemaFields(reservationModel),
+      node: 'reservation',
+      get: (id) =>
+        id
+          ? getJson('/kea/dhcpv4/get_reservation/{uuid}', { uuid: id })
+          : getJson('/kea/dhcpv4/get_reservation'),
+      set: (id, body) =>
+        id
+          ? postJson('/kea/dhcpv4/set_reservation/{uuid}', body, { uuid: id })
+          : postJson('/kea/dhcpv4/add_reservation', body),
+      verify: modelCheck({ module: 'kea', controller: 'dhcpv4', path: 'reservations.reservation' }),
+      rules: KeaKeaDhcpv4ReservationsReservationItem,
+      errors: {
+        load: msg('services.kea.dhcpv4.reservations.errors.load_one'),
+        save: msg('services.kea.dhcpv4.reservations.errors.save'),
+        rejected: msg('services.kea.dhcpv4.reservations.errors.rejected'),
+      },
+      notify: {
+        created: 'services.kea.dhcpv4.reservations.notify.created',
+        saved: 'services.kea.dhcpv4.reservations.notify.saved',
+      },
+      describe: reservationName,
+      initial: (form) => ({ ...form, ...prefill.value }),
     },
-    describe: reservationName,
-    initial: (form) => ({ ...form, ...prefill.value }),
-    onSaved: () => list.load(),
-  })
-
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('services.kea.dhcpv4.reservations.errors.remove', { name }),
-    done: (_, name) => msg('services.kea.dhcpv4.reservations.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/kea/dhcpv4/del_reservation/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    remove: (uuid) => postJson('/kea/dhcpv4/del_reservation/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.kea.dhcpv4.reservations.errors.remove', { name }),
+    removed: (name) => msg('services.kea.dhcpv4.reservations.notify.removed', { name }),
   })
 
   /** Downloads the reservations as CSV. */

@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import RequiredMark from './RequiredMark.vue'
-import HelpTip from './HelpTip.vue'
+import FieldFrame from './FieldFrame.vue'
+import { computed } from 'vue'
+import { useFormContext } from '@/features/app/composables/useFormChecks'
 import { useFieldState } from './useFieldState'
 
 /**
  * Labelled text input with an (i) help popover and a server/client error
  * message. The `prepend` and `append` slots add buttons beside the input.
  * Given a `name` inside a form, its message, required and valid state come
- * from the form's checks.
+ * from the form's checks, and so does the keyboard of a field that only takes a
+ * number.
  */
 const props = defineProps<{
   id: string
@@ -23,42 +25,37 @@ const props = defineProps<{
   type?: 'text' | 'password'
   /** Defaults to "off", and to "new-password" for a password. */
   autocomplete?: string
+  /** Instead of the form's: a field whose checks the form does not have. */
   inputmode?: 'text' | 'numeric' | 'decimal'
   readonly?: boolean
   /** The value's unit, at the end of the field, e.g. "%"; also shown while it is empty. */
   suffix?: string
 }>()
 const model = defineModel<string>({ required: true })
-const { error, required, valid, describedBy } = useFieldState(props)
+const { error, required, valid } = useFieldState(props)
+const form = useFormContext()
+const keyboard = computed(
+  () => props.inputmode ?? (props.name ? form?.inputmodeOf(props.name) : undefined)
+)
 </script>
 
 <template>
-  <div class="field">
-    <div class="d-flex align-center ga-1 mb-1">
-      <!-- Vuetify labels its input by `<id>-label`. -->
-      <label
-        :id="`${id}-label`"
-        :for="id"
-        class="field-label"
-        >{{ label
-        }}<RequiredMark
-          v-if="required"
-          :filled="model.trim() !== ''"
-      /></label>
-      <HelpTip
-        v-if="help"
-        :id="`${id}-help`"
-        :label="label"
-        :text="help"
-      />
-    </div>
+  <FieldFrame
+    :id="id"
+    v-slot="{ describedBy }"
+    :label="label"
+    :required="required"
+    :filled="model.trim() !== ''"
+    :help="help"
+    :error="error"
+  >
     <v-text-field
       :id="id"
       v-model="model"
       :name="name"
       :type="type ?? 'text'"
       :placeholder="placeholder"
-      :inputmode="inputmode"
+      :inputmode="keyboard"
       :readonly="readonly || undefined"
       :suffix="suffix"
       :persistent-placeholder="suffix !== undefined"
@@ -83,11 +80,5 @@ const { error, required, valid, describedBy } = useFieldState(props)
         <slot name="append" />
       </template>
     </v-text-field>
-    <div
-      :id="`${id}-error`"
-      class="field-message text-error"
-    >
-      {{ error || '\u00a0' }}
-    </div>
-  </div>
+  </FieldFrame>
 </template>

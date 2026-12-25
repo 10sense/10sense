@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { generalFields } from '../fields'
@@ -11,10 +10,9 @@ import { useInterfaceSettingsStore } from '../stores/settings'
 
 /** The General tab: hardware offloading. Apply saves and applies, as upstream's Apply. */
 const { general: form } = useInterfaceSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, 'label'))
+const model: SettingsModel = { fields: generalFields, textBase: 'interfaces.settings' }
 </script>
 
 <template>
@@ -28,23 +26,11 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, '
         :form="form"
         id-prefix="interface-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
+        :model="model"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <SettingsCard :title="$t('interfaces.settings.sections.general')">
-            <ModelFields
-              :fields="generalFields"
-              :values="values"
-              :options="options"
-              :errors="errors"
-              :required="required"
-              :valid="valid"
-              id-prefix="interface-settings"
-              text-base="interfaces.settings"
-              @update="(key, value) => (values[key] = value)"
-            />
-          </SettingsCard>
-        </template>
+        <SectionCard :title="$t('interfaces.settings.sections.general')">
+          <SettingsFields />
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

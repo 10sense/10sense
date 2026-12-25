@@ -3,8 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { severityColor } from '@/features/app/components/table/status'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { servicesPaths } from '../../paths'
 import { peerStatus } from '../statusDot'
 import { useNtpdStatusStore } from '../stores/status'
@@ -47,48 +46,51 @@ const facts = computed<[string, string][]>(() => {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!peer && !store.report.data && !store.report.error"
+  <RecordDrawer
+    :record="peer"
+    :loaded="!!store.report.data"
+    :failed="!!store.report.error"
     :title="$t('services.network_time.status.title_one')"
     :close-to="servicesPaths.networkTimeStatus"
   >
-    <v-card v-if="peer && status">
-      <v-card-item>
-        <v-card-title
-          tag="h2"
-          class="text-title-large text-break"
-        >
-          <CopyableLabel>{{ peer.server }}</CopyableLabel>
-          <v-status-chip
-            :color="severityColor(status.severity)"
-            class="ml-2"
+    <template #default="{ record: peer }">
+      <v-card v-if="status">
+        <v-card-item>
+          <v-card-title
+            tag="h2"
+            class="text-title-large text-break"
           >
-            {{ store.statusName(peer) || peer.status }}
-          </v-status-chip>
-        </v-card-title>
-        <v-card-subtitle
-          v-if="description"
-          class="text-wrap"
+            <CopyableLabel>{{ peer.server }}</CopyableLabel>
+            <v-status-chip
+              :color="severityColor(status.severity)"
+              class="ml-2"
+            >
+              {{ store.statusName(peer) || peer.status }}
+            </v-status-chip>
+          </v-card-title>
+          <v-card-subtitle
+            v-if="description"
+            class="text-wrap"
+          >
+            {{ description }}
+          </v-card-subtitle>
+        </v-card-item>
+        <v-divider />
+        <v-list
+          bg-color="transparent"
+          :lines="false"
         >
-          {{ description }}
-        </v-card-subtitle>
-      </v-card-item>
-      <v-divider />
-      <v-list
-        bg-color="transparent"
-        :lines="false"
-      >
-        <template
-          v-for="[label, value] in facts"
-          :key="label"
-        >
-          <v-list-subheader class="text-medium-emphasis text-label-medium">
-            {{ label }}
-          </v-list-subheader>
-          <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
-        </template>
-      </v-list>
-    </v-card>
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+          <template
+            v-for="[label, value] in facts"
+            :key="label"
+          >
+            <v-list-subheader class="text-medium-emphasis text-label-medium">
+              {{ label }}
+            </v-list-subheader>
+            <v-list-item class="text-high-emphasis">{{ value }}</v-list-item>
+          </template>
+        </v-list>
+      </v-card>
+    </template>
+  </RecordDrawer>
 </template>

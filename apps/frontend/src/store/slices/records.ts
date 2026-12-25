@@ -12,7 +12,8 @@ export interface RecordOptions<Row> {
   editor: Omit<ModelEditorOptions, 'onSaved'>
   /** Posts `del_*` for the record. */
   remove(uuid: string): Promise<unknown>
-  removeFailed: Message
+  /** The sentence for a failed removal, which may name the record. */
+  removeFailed: Message | ((name: string) => Message)
   removed(name: string): Message
   /** After a change, besides reloading the list: e.g. reload what lists the records. */
   afterChange?(): Promise<void> | void
@@ -21,6 +22,7 @@ export interface RecordOptions<Row> {
 /**
  * A list of model records (`search*`, `get*`, `set*`, `add*`, `del*`), each
  * change waiting for `apply` when there is one. Call it inside a store's setup.
+ * `reload` is for the store's other actions that change the records (`toggleSlice`).
  */
 export function recordSlices<Row>(options: RecordOptions<Row>) {
   const apply = options.apply?.()
@@ -34,7 +36,10 @@ export function recordSlices<Row>(options: RecordOptions<Row>) {
 
   const removal = actionSlice<[id: string, name: string]>({
     apply,
-    failed: options.removeFailed,
+    failed: (_, name) =>
+      typeof options.removeFailed === 'function'
+        ? options.removeFailed(name)
+        : options.removeFailed,
     done: (_, name) => options.removed(name),
     async run(uuid) {
       const { result } = SaveResultSchema.parse(await options.remove(uuid))
@@ -43,5 +48,5 @@ export function recordSlices<Row>(options: RecordOptions<Row>) {
     },
   })
 
-  return { list, editor, removal }
+  return { list, editor, removal, reload }
 }

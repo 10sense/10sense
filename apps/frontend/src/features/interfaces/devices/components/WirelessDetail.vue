@@ -6,11 +6,11 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -37,6 +37,9 @@ const form = useModelForm({
   closeTo: interfacesPaths.wirelessDevices,
   idPrefix: 'device-wireless',
   textBase: 'interfaces.wireless.devices',
+  name: (saved) => saved.cloneif || saved.descr,
+  removal,
+  defaults: true,
   applies: {
     ...wirelessApplies,
     use_common: () => common.value !== 'none',
@@ -49,7 +52,6 @@ const form = useModelForm({
   },
 })
 
-const name = computed(() => form.saved?.cloneif || form.saved?.descr || '')
 /** An existing device whose adapter is gone: `get` then offers no parent, but the list has it. */
 const lostAdapter = computed(() => props.id !== undefined && form.saved?.if === '')
 const parent = computed(
@@ -78,7 +80,12 @@ watch([parent, holder], ([chosen, other]) => {
 const noAdapter = computed(() => form.draft !== null && form.options('if').length === 0)
 const isHostapd = computed(() => form.draft !== null && hostapd(form.draft))
 const isEap = computed(() => form.draft !== null && eap(form.draft))
-const showsWep = computed(() => form.revealed('wep.enable') || form.revealed('wep.keys'))
+/** With WPA the access point's 802.11 authentication is on the WPA card. */
+const wepKeys = computed(() =>
+  isHostapd.value
+    ? (['wep.enable', 'wep.keys'] as const)
+    : (['wep.enable', 'wep.keys', 'wpa.auth_algs'] as const)
+)
 
 const tabs = computed(() => [
   { id: 'network', title: t('interfaces.wireless.devices.sections.network') },
@@ -93,21 +100,14 @@ const invalidTabs = computed(() => {
     ...(keys.some(isCommon) ? ['common'] : []),
   ]
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.wireless.devices.title_one') : t('interfaces.wireless.devices.add')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <Notice
         v-if="lostAdapter"
@@ -136,7 +136,7 @@ function remove(id: string) {
         required
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <DrawerTabs
       :id-prefix="form.id('tabs')"
@@ -144,36 +144,25 @@ function remove(id: string) {
       :invalid="invalidTabs"
     >
       <template #network>
-        <FormCard>
-          <AdvancedSwitch
-            :id="form.id('advanced')"
-            v-model="form.advanced"
-          />
+        <SectionCard>
           <SelectField v-bind="form.select('mode')" />
           <TextField v-bind="form.text('ssid')" />
-          <CheckField
-            v-if="form.revealed('hidessid')"
-            v-bind="form.check('hidessid')"
-          />
-          <CheckField
-            v-if="form.revealed('apbridge')"
-            v-bind="form.check('apbridge')"
-          />
-          <CheckField
-            v-if="form.revealed('wme')"
-            v-bind="form.check('wme')"
-          />
-          <CheckField
-            v-if="form.revealed('pureg')"
-            v-bind="form.check('pureg')"
-          />
-          <CheckField
-            v-if="form.revealed('puren')"
-            v-bind="form.check('puren')"
-          />
-        </FormCard>
+          <AdvancedFields v-bind="form.panel('hidessid', 'apbridge', 'wme', 'pureg', 'puren')">
+            <CheckField
+              v-if="form.applies('hidessid')"
+              v-bind="form.check('hidessid')"
+            />
+            <CheckField
+              v-if="form.applies('apbridge')"
+              v-bind="form.check('apbridge')"
+            />
+            <CheckField v-bind="form.check('wme')" />
+            <CheckField v-bind="form.check('pureg')" />
+            <CheckField v-bind="form.check('puren')" />
+          </AdvancedFields>
+        </SectionCard>
 
-        <FormCard
+        <SectionCard
           v-if="form.applies('wpa.enable')"
           :title="t('interfaces.wireless.devices.sections.wpa')"
         >
@@ -214,20 +203,6 @@ function remove(id: string) {
             v-if="isHostapd"
             v-bind="form.select('wpa.auth_algs')"
           />
-          <TextField
-            v-if="form.revealed('wpa.wpa_group_rekey')"
-            v-bind="form.text('wpa.wpa_group_rekey')"
-            inputmode="numeric"
-          />
-          <TextField
-            v-if="form.revealed('wpa.wpa_gmk_rekey')"
-            v-bind="form.text('wpa.wpa_gmk_rekey')"
-            inputmode="numeric"
-          />
-          <CheckField
-            v-if="form.revealed('wpa.wpa_strict_rekey')"
-            v-bind="form.check('wpa.wpa_strict_rekey')"
-          />
           <CheckField
             v-if="form.applies('wpa.ieee8021x')"
             v-bind="form.check('wpa.ieee8021x')"
@@ -246,10 +221,29 @@ function remove(id: string) {
             v-bind="form.text('auth_server_shared_secret')"
             type="password"
           />
-        </FormCard>
+          <AdvancedFields
+            v-bind="form.panel('wpa.wpa_group_rekey', 'wpa.wpa_gmk_rekey', 'wpa.wpa_strict_rekey')"
+          >
+            <TextField
+              v-if="form.applies('wpa.wpa_group_rekey')"
+              v-bind="form.text('wpa.wpa_group_rekey')"
+              inputmode="numeric"
+            />
+            <TextField
+              v-if="form.applies('wpa.wpa_gmk_rekey')"
+              v-bind="form.text('wpa.wpa_gmk_rekey')"
+              inputmode="numeric"
+            />
+            <CheckField
+              v-if="form.applies('wpa.wpa_strict_rekey')"
+              v-bind="form.check('wpa.wpa_strict_rekey')"
+            />
+          </AdvancedFields>
+        </SectionCard>
 
-        <FormCard
-          v-if="showsWep"
+        <SectionCard
+          collapsible
+          v-bind="form.panel(...wepKeys)"
           :title="t('interfaces.wireless.devices.sections.wep')"
         >
           <CheckField v-bind="form.check('wep.enable')" />
@@ -264,7 +258,7 @@ function remove(id: string) {
             v-if="!isHostapd && form.applies('wpa.auth_algs')"
             v-bind="form.select('wpa.auth_algs')"
           />
-        </FormCard>
+        </SectionCard>
       </template>
 
       <template #common>
@@ -291,7 +285,7 @@ function remove(id: string) {
             </v-btn>
           </template>
         </Notice>
-        <FormCard v-else>
+        <SectionCard v-else>
           <p
             v-if="common === 'none'"
             class="text-medium-emphasis mb-0"
@@ -331,18 +325,13 @@ function remove(id: string) {
               <SelectField v-bind="form.select('rxantenna')" />
             </FormGroup>
           </template>
-        </FormCard>
+        </SectionCard>
       </template>
     </DrawerTabs>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('interfaces.wireless.devices.remove.title')"
-      :message="t('interfaces.wireless.devices.remove.message')"
-      :label="t('interfaces.wireless.devices.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     >
       <template
         v-if="common === 'held' && siblings.length > 0"
@@ -356,7 +345,7 @@ function remove(id: string) {
       <CloneWireless
         v-if="id && form.saved"
         :key="id"
-        :source="{ id, device: name, form: form.saved }"
+        :source="{ id, device: form.name, form: form.saved }"
         :parent="parent"
         :common="form.saved.use_common"
         :disabled="lostAdapter || form.dirty || editor.saving"

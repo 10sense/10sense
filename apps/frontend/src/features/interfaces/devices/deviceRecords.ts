@@ -11,7 +11,8 @@ import {
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields, type ModelSchema } from '@/lib/modelSchema'
-import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
+import type { ModelRules } from '@shared/api/modelRules'
 import type { Message } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 
@@ -67,7 +68,9 @@ export interface DeviceRecordsOptions<Row> {
    * `interfaces/<controller>/<path>`, e.g. `vlan_settings` and `vlan`.
    */
   check: { controller: string; path: string; named?: readonly string[] } | RecordCheck
-  /** Checks of the form's own, for what the firewall accepts but cannot work. */
+  /** What the firewall validates in the record (see `ModelEditorOptions.rules`). */
+  rules?: ModelRules
+  /** Checks of the form's own, instead of those of `rules`: for what the firewall accepts but cannot work. */
   validator?: FormValidator<ModelValues>
   /** Fields that only a new record can set: a change leaves them out, so they stay as stored. */
   fixed?: readonly string[]
@@ -105,11 +108,6 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
     run: () => postJson(api.reconfigure, {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
   })
 
-  const list = listSlice<Row>({
-    loadFailed: messages.loadFailed,
-    fetch: async () => options.rows(await postSearch(api.search)),
-  })
-
   const { check } = options
   const verify =
     typeof check === 'function'
@@ -126,33 +124,33 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
     return { [options.node]: record }
   }
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(options.model),
-    validator: options.validator,
-    verify: (id, body) => verify(id, id ? changes(body) : body),
-    node: options.node,
-    get: (id) => (id ? getJson(api.getOne, { uuid: id }) : getJson(api.get)),
-    set: (id, body) =>
-      id ? postJson(api.set, changes(body), { uuid: id }) : postJson(api.add, body),
-    errors: { load: messages.load, save: messages.save, rejected: messages.rejected },
-    apply,
-    notify: { created: messages.created, saved: messages.saved },
-    describe: options.describe,
-    onSaved: () => list.load(),
-  })
-
-  const removal = actionSlice<[id: string, name: string]>({
-    apply,
-    failed: (_, name) => messages.remove(name),
-    done: (_, name) => messages.removed(name),
-    async run(uuid) {
+  const { list, editor, removal } = recordSlices<Row>({
+    apply: () => apply,
+    list: {
+      loadFailed: messages.loadFailed,
+      fetch: async () => options.rows(await postSearch(api.search)),
+    },
+    editor: {
+      fields: schemaFields(options.model),
+      rules: options.rules,
+      validator: options.validator,
+      verify: (id, body) => verify(id, id ? changes(body) : body),
+      node: options.node,
+      get: (id) => (id ? getJson(api.getOne, { uuid: id }) : getJson(api.get)),
+      set: (id, body) =>
+        id ? postJson(api.set, changes(body), { uuid: id }) : postJson(api.add, body),
+      errors: { load: messages.load, save: messages.save, rejected: messages.rejected },
+      notify: { created: messages.created, saved: messages.saved },
+      describe: options.describe,
+    },
+    remove(uuid) {
       // Controllers name the parameter `uuids` or `uuid` (the neighbors', and on
       // 26.7.11 loopback, tap and vxlan); the value goes in the URL either way.
       const params: PathParams = api.del.includes('{uuids}') ? { uuids: uuid } : { uuid }
-      const response = await postJson(api.del, {}, params)
-      if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await list.load()
+      return postJson(api.del, {}, params)
     },
+    removeFailed: messages.remove,
+    removed: messages.removed,
   })
 
   return { list, editor, removal, apply }

@@ -138,6 +138,3 @@ export const AdjustmentsSchema = SearchSchema(
     msg: text.optional(),
   })
 )
-
-/** `toggle_user_rule`, `toggle_policy`, `toggle_policy_rule`: "Enabled", "Disabled" or "failed". */
-export const ToggleResultSchema = z.looseObject({ result: text })

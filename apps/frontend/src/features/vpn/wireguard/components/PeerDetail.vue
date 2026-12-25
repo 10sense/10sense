@@ -6,7 +6,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -38,10 +38,9 @@ const form = useModelForm({
   closeTo: props.closeTo,
   idPrefix: 'wireguard-peer',
   textBase: 'vpn.wireguard_peer',
+  name: (saved) => saved.name,
+  removal,
 })
-
-/** The peer as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 
 /** The firewall stores its private key: its configuration can be shown again. */
 const keyStored = computed(() => peers.list.rows.find((p) => p.id === props.id)?.keyStored)
@@ -55,18 +54,11 @@ async function showConfig(id: string) {
   await router.push(props.closeTo)
   await generator.openPeerConfig(id)
 }
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.wireguard_peer.title_one') : t('vpn.wireguard_peer.new')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -92,16 +84,10 @@ function remove(id: string) {
       <ActionError :action="psk" />
       <TagSelectField v-bind="form.tags('tunneladdress')" />
       <TextField v-bind="form.text('serveraddress')" />
-      <TextField
-        v-bind="form.text('serverport')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('serverport')" />
       <TagSelectField v-bind="form.tags('servers')" />
-      <TextField
-        v-bind="form.text('keepalive')"
-        inputmode="numeric"
-      />
-    </FormCard>
+      <TextField v-bind="form.text('keepalive')" />
+    </SectionCard>
 
     <div
       v-if="id && keyStored"
@@ -118,12 +104,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.wireguard_peer.remove.title')"
-      :message="t('vpn.wireguard_peer.remove.message')"
-      :label="t('vpn.wireguard_peer.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

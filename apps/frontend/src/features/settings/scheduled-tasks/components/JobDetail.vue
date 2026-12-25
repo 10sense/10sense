@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -30,15 +30,15 @@ const form = useModelForm({
   closeTo: settingsPaths.scheduledTasks,
   idPrefix: 'job',
   textBase: 'settings.scheduled_tasks',
+  name: (saved) => saved.description,
+  removal,
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() => form.saved?.description ?? '')
 /** Another module created it: its values are text. */
 const foreign = computed(() => !!form.saved && form.saved.origin !== ownOrigin)
 const title = computed(() =>
   props.id
-    ? name.value || t('settings.scheduled_tasks.title_one')
+    ? form.name || t('settings.scheduled_tasks.title_one')
     : t('settings.scheduled_tasks.add')
 )
 
@@ -47,10 +47,6 @@ const commandLabel = computed(() => {
   const saved = form.saved?.command ?? ''
   return form.options('command').find(({ value }) => value === saved)?.label ?? saved
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -65,29 +61,24 @@ function remove(id: string) {
       :command="commandLabel"
     />
     <template v-else>
-      <FormCard :title="$t('settings.scheduled_tasks.sections.job')">
+      <SectionCard :title="$t('settings.scheduled_tasks.sections.job')">
         <CheckField v-bind="form.check('enabled')" />
         <TextField v-bind="form.text('description')" />
         <SelectField v-bind="form.select('command')" />
-      </FormCard>
+      </SectionCard>
 
-      <FormCard :title="$t('settings.scheduled_tasks.sections.schedule')">
+      <SectionCard :title="$t('settings.scheduled_tasks.sections.schedule')">
         <TextField v-bind="form.text('minutes')" />
         <TextField v-bind="form.text('hours')" />
         <TextField v-bind="form.text('days')" />
         <TextField v-bind="form.text('months')" />
         <TextField v-bind="form.text('weekdays')" />
         <TextAreaField v-bind="form.text('parameters')" />
-      </FormCard>
+      </SectionCard>
 
       <RecordRemoval
         v-if="id"
-        :id="form.id('danger')"
-        :action="removal"
-        :title="$t('settings.scheduled_tasks.remove.title', { name })"
-        :message="$t('settings.scheduled_tasks.remove.message')"
-        :label="$t('settings.scheduled_tasks.remove.label')"
-        @confirm="remove(id)"
+        v-bind="form.removal"
       />
     </template>
   </EditorDrawer>

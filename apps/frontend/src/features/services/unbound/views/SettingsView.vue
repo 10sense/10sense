@@ -1,52 +1,27 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import { onMounted } from 'vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
+import SettingsPanelCard from '@/features/app/components/form/SettingsPanelCard.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
-import {
-  sectionFields,
-  settingsSections,
-  type SettingsGroup,
-  type SettingsSection,
-} from '../fields'
+import { UnboundUnboundDefaults } from '@shared/api/generated/rules/unbound'
+import { settingsFields } from '../fields'
 import { useUnboundSettingsStore } from '../stores/settings'
 
 /**
- * Upstream's General and Advanced pages as one form: the advanced cards show
- * in advanced mode. Saving applies (`reconfigure_general`).
+ * Upstream's General and Advanced pages as one form: the cards of the latter
+ * are closed at first. Saving applies (`reconfigure_general`).
  */
 const { general: form } = useUnboundSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-
-/** A card all of whose fields are advanced shows in advanced mode, or with an error. */
-function isShown(section: SettingsSection, errors: Record<string, string>) {
-  return (
-    advanced.value ||
-    sectionFields(section).some((field) => !field.advanced || errors[field.key] !== undefined)
-  )
+const model: SettingsModel = {
+  fields: settingsFields,
+  textBase: 'services.unbound.settings',
+  defaults: UnboundUnboundDefaults,
 }
-
-const legend = (id: SettingsSection['id']) =>
-  ({
-    general: t('services.unbound.settings.sections.general'),
-    advanced: t('services.unbound.settings.sections.advanced'),
-    serve_expired: t('services.unbound.settings.sections.serve_expired'),
-    logging: t('services.unbound.settings.sections.logging'),
-    cache: t('services.unbound.settings.sections.cache'),
-  })[id]
-const subheading = (id: Exclude<SettingsGroup['id'], 'main'>) =>
-  ({
-    dhcp: t('services.unbound.settings.groups.dhcp'),
-    ipv6: t('services.unbound.settings.groups.ipv6'),
-  })[id]
-const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', field, 'label'))
 </script>
 
 <template>
@@ -58,50 +33,108 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.settings', fi
       <SettingsForm
         skeleton
         :form="form"
+        :model="model"
         id-prefix="unbound-settings"
-        :field-label="fieldLabel"
         :submit-label="$t('common.apply')"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="unbound-settings-advanced"
-            v-model="advanced"
-            pinned
+        <SectionCard :title="$t('services.unbound.settings.sections.general')">
+          <SettingsFields
+            :keys="[
+              'general.enabled',
+              'general.port',
+              'general.active_interface',
+              'general.outgoing_interface',
+              'general.dnssec',
+              'general.noregrecords',
+              'general.txtsupport',
+              'general.cacheflush',
+              'general.safesearch',
+              'general.safesearch_providers',
+              'general.local_zone_type',
+              'general.enable_wpad',
+            ]"
           />
-          <template
-            v-for="section in settingsSections"
-            :key="section.id"
-          >
-            <SettingsCard
-              v-if="isShown(section, errors)"
-              :title="legend(section.id)"
-            >
-              <template
-                v-for="group in section.groups"
-                :key="group.id"
-              >
-                <h3
-                  v-if="group.id !== 'main'"
-                  class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3"
-                >
-                  {{ subheading(group.id) }}
-                </h3>
-                <ModelFields
-                  :fields="group.fields"
-                  :values="values"
-                  :options="options"
-                  :errors="errors"
-                  :required="required"
-                  :valid="valid"
-                  id-prefix="unbound-settings"
-                  text-base="services.unbound.settings"
-                  :advanced="advanced"
-                  @update="(key, value) => (values[key] = value)"
-                />
-              </template>
-            </SettingsCard>
-          </template>
-        </template>
+          <h3 class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3">
+            {{ $t('services.unbound.settings.groups.dhcp') }}
+          </h3>
+          <SettingsFields
+            :keys="['general.regdhcp', 'general.regdhcpdomain', 'general.regdhcpstatic']"
+          />
+          <h3 class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3">
+            {{ $t('services.unbound.settings.groups.ipv6') }}
+          </h3>
+          <SettingsFields
+            :keys="[
+              'general.dns64',
+              'general.dns64prefix',
+              'general.noarecords',
+              'general.noreglladdr6',
+            ]"
+          />
+        </SectionCard>
+
+        <SettingsPanelCard
+          :title="$t('services.unbound.settings.sections.advanced')"
+          :keys="[
+            'advanced.hideidentity',
+            'advanced.hideversion',
+            'advanced.prefetchkey',
+            'advanced.dnssecstripped',
+            'advanced.belownxdomain',
+            'advanced.aggressivensec',
+            'advanced.qnameminstrict',
+            'advanced.outgoingnumtcp',
+            'advanced.incomingnumtcp',
+            'advanced.numqueriesperthread',
+            'advanced.outgoingrange',
+            'advanced.jostletimeout',
+            'advanced.discardtimeout',
+            'advanced.privatedomain',
+            'advanced.privateaddress',
+            'advanced.insecuredomain',
+          ]"
+        />
+
+        <SettingsPanelCard
+          :title="$t('services.unbound.settings.sections.serve_expired')"
+          :keys="[
+            'advanced.serveexpired',
+            'advanced.serveexpiredreplyttl',
+            'advanced.serveexpiredttl',
+            'advanced.serveexpiredttlreset',
+            'advanced.serveexpiredclienttimeout',
+          ]"
+        />
+
+        <SettingsPanelCard
+          :title="$t('services.unbound.settings.sections.logging')"
+          :keys="[
+            'advanced.extendedstatistics',
+            'advanced.logqueries',
+            'advanced.logreplies',
+            'advanced.logtagqueryreply',
+            'advanced.loglocalactions',
+            'advanced.logservfail',
+            'advanced.logverbosity',
+            'advanced.valloglevel',
+          ]"
+        />
+
+        <SettingsPanelCard
+          :title="$t('services.unbound.settings.sections.cache')"
+          :keys="[
+            'advanced.prefetch',
+            'advanced.unwantedreplythreshold',
+            'advanced.msgcachesize',
+            'advanced.rrsetcachesize',
+            'advanced.cachemaxttl',
+            'advanced.cachemaxnegativettl',
+            'advanced.cacheminttl',
+            'advanced.infrahostttl',
+            'advanced.infrakeepprobing',
+            'advanced.infracachenumhosts',
+          ]"
+        />
       </SettingsForm>
     </v-form-column>
   </TabPage>

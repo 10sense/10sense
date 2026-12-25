@@ -5,6 +5,7 @@ import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -26,6 +27,14 @@ watch(
   (value) => (enabled.value = value ?? false),
   { immediate: true }
 )
+// Provides `dirty` to the drawer.
+useFormChecks({
+  values: computed(() => (ruleset.value ? { enabled: enabled.value } : null)),
+  saved: () => ruleset.value && { enabled: ruleset.value.enabled },
+  validator: null,
+  verify: () => undefined,
+  validations: ref({}),
+})
 
 function save() {
   const row = ruleset.value

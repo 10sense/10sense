@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -19,7 +18,6 @@ import { useUnboundSettingsStore } from '../stores/settings'
 /** Access lists: the default action, then the lists that override it per network. */
 const { list } = useUnboundAclsStore()
 const { defaultAcl: form } = useUnboundSettingsStore()
-const { t } = useTranslation()
 
 onMounted(() => {
   void form.load()
@@ -28,7 +26,7 @@ onMounted(() => {
 
 const error = computed(() => form.loadError ?? list.error)
 const retry = () => Promise.all([form.load(), list.load()])
-const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default', field, 'label'))
+const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unbound.acls.default' }
 </script>
 
 <template>
@@ -41,28 +39,16 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.acls.default'
       skeleton
       :form="form"
       id-prefix="unbound-acl"
-      :field-label="fieldLabel"
+      :model="model"
     >
-      <template #default="{ form: values, options, errors, required, valid }">
-        <v-card
-          :aria-label="$t('services.unbound.acls.default.title')"
-          class="mb-5"
-        >
-          <v-card-item>
-            <ModelFields
-              :fields="defaultAclFields"
-              :values="values"
-              :options="options"
-              :errors="errors"
-              :required="required"
-              :valid="valid"
-              id-prefix="unbound-acl"
-              text-base="services.unbound.acls.default"
-              @update="(key, value) => (values[key] = value)"
-            />
-          </v-card-item>
-        </v-card>
-      </template>
+      <v-card
+        :aria-label="$t('services.unbound.acls.default.title')"
+        class="mb-5"
+      >
+        <v-card-item>
+          <SettingsFields />
+        </v-card-item>
+      </v-card>
     </SettingsForm>
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.unbound.acls.empty') }}</template>

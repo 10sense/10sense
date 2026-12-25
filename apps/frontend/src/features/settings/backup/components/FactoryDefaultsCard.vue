@@ -3,7 +3,7 @@ import { shallowRef, watch } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useActionError } from '@/features/app/composables/useActionError'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import TypedConfirmDialog from './TypedConfirmDialog.vue'
 import { useFactoryDefaultsStore } from '../stores/defaults'
 
@@ -41,7 +41,7 @@ watch(
 </script>
 
 <template>
-  <SettingsCard
+  <SectionCard
     :title="$t('settings.backup.backups.sections.factory_defaults')"
     :description="$t('settings.backup.backups.factory.description')"
     danger
@@ -71,7 +71,7 @@ watch(
         {{ $t('settings.backup.backups.factory.label') }}
       </v-btn>
     </template>
-  </SettingsCard>
+  </SectionCard>
   <TypedConfirmDialog
     v-model="confirming"
     :title="$t('settings.backup.backups.factory.title')"

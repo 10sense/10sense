@@ -1,22 +1,11 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelSettingsSlice } from '@/store/slices'
 import { DnsmasqDnsmasq } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { settingsFields } from '../fields'
 import { useDnsmasqServiceStore } from './service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The general settings (SettingsController `get`/`set`). Saving applies them,
@@ -25,7 +14,7 @@ const fields = groupFields(settingsGroups)
 export const useDnsmasqSettingsStore = defineStore('services/dnsmasq/settings', () => {
   const service = useDnsmasqServiceStore()
 
-  const form = settingsFormSlice<ModelValues, ModelOptions>({
+  const form = modelSettingsSlice({
     errors: {
       load: msg('services.dnsmasq.settings.errors.load'),
       save: msg('services.dnsmasq.settings.errors.save'),
@@ -33,19 +22,12 @@ export const useDnsmasqSettingsStore = defineStore('services/dnsmasq/settings', 
     },
     saved: 'services.dnsmasq.settings.saved',
     id: 'settings:dnsmasq',
-    async read() {
-      const node = nodeOf(await getJson('/dnsmasq/settings/get'), 'dnsmasq')
-      const { values, options } = readModel(node, fields)
-      return { form: values, options }
-    },
-    async write(values) {
-      return saveOutcome(
-        await postJson('/dnsmasq/settings/set', { dnsmasq: writeModel(values, fields) }),
-        'dnsmasq'
-      )
-    },
+    fields: settingsFields,
+    node: 'dnsmasq',
+    get: () => getJson('/dnsmasq/settings/get'),
+    set: (body) => postJson('/dnsmasq/settings/set', body),
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, DnsmasqDnsmasq),
+    rules: DnsmasqDnsmasq,
   })
 
   /** As saved: null until loaded. */

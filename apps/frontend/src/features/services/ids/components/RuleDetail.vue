@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { servicesPaths } from '../../paths'
-import { useIdsRulesStore } from '../stores/rules'
+import { useIdsRulesStore, type RuleInfo } from '../stores/rules'
 import RuleFacts from './RuleFacts.vue'
 import RuleActionForm from './RuleActionForm.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
@@ -20,6 +21,25 @@ watch(
   (sid) => void rules.info.load(sid),
   { immediate: true }
 )
+
+const rule = computed(() =>
+  !rules.info.error && rules.info.data?.sid === props.id ? rules.info.data : null
+)
+/** The rule's state and action as edited; what the firewall has replaces them on each load. */
+const draft = ref<Pick<RuleInfo, 'enabled' | 'action'> | null>(null)
+watch(
+  rule,
+  (loaded) => (draft.value = loaded && { enabled: loaded.enabled, action: loaded.action }),
+  { immediate: true }
+)
+// Provides `dirty` to the drawer.
+useFormChecks({
+  values: draft,
+  saved: rule,
+  validator: null,
+  verify: () => undefined,
+  validations: ref({}),
+})
 
 function saved() {
   void closeAfter(async () => true)
@@ -37,11 +57,13 @@ useLoadFailure(
     :title="$t('services.intrusion_detection.rules.title_one')"
     :close-to="servicesPaths.idsRules"
   >
-    <template v-if="!rules.info.error && rules.info.data && rules.info.data.sid === id">
-      <RuleFacts :rule="rules.info.data" />
+    <template v-if="rule && draft">
+      <RuleFacts :rule="rule" />
       <section class="border rounded pa-4 mb-3">
         <RuleActionForm
-          :rule="rules.info.data"
+          v-model:enabled="draft.enabled"
+          v-model:action="draft.action"
+          :rule="rule"
           id-prefix="ids-rule"
           form-id="ids-rule-form"
           @saved="saved"

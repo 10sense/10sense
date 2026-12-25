@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { settingsPaths } from '../../paths'
 import { useFirmwareInfoStore } from '../stores/firmwareInfo'
@@ -9,14 +9,12 @@ import { useFirmwareJobStore } from '../stores/job'
 import { isAddressablePackageName } from '../stores/packageName'
 import { usePackageLicenseStore } from '../stores/packageLicense'
 import CollapsibleSection from './CollapsibleSection.vue'
-import ContentPlaceholder from './ContentPlaceholder.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
 
 /**
@@ -38,15 +36,6 @@ const pkg = computed(() => info.installedPackages.find(({ name }) => name === pr
 const isSet = computed(() => pkg.value?.name === 'base' || pkg.value?.name === 'kernel')
 
 const isAddressable = computed(() => isAddressablePackageName(props.id))
-
-const state = computed(() => {
-  if (pkg.value) return undefined
-  if (info.loading) return 'loading'
-  // The page behind says that the list did not load.
-  if (info.error && !info.isLoaded) return undefined
-  if (!info.isLoaded) return 'loading'
-  return 'empty'
-})
 
 useLoadFailure(
   () => license.error,
@@ -141,22 +130,16 @@ const reinstallConfirm = computed(() => {
 </script>
 
 <template>
-  <DetailDrawer
+  <RecordDrawer
     :title="$t('settings.updates.packages.title_one')"
     :close-to="settingsPaths.updatesPackages"
+    :record="pkg"
+    :loaded="info.isLoaded"
+    :failed="!!info.error"
+    :loading="info.loading"
   >
-    <StateNotice
-      v-if="state === 'empty'"
-      state="empty"
-      :message="$t('settings.common.drawer.not_found')"
-    />
-    <ContentPlaceholder
-      v-else-if="state === 'loading'"
-      :lines="[40, 30, 50, 100, 90, 95]"
-    />
-
-    <template v-if="pkg">
-      <SettingsCard :title="pkg.name">
+    <template #default="{ record: pkg }">
+      <SectionCard :title="pkg.name">
         <template #info>
           <!-- The lock state is an icon after the name, its hint a tooltip and its name. -->
           <InfoList
@@ -225,9 +208,9 @@ const reinstallConfirm = computed(() => {
             />
           </CollapsibleSection>
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         :title="$t('settings.updates.packages.sections.actions')"
         :description="pkg.locked ? undefined : $t('settings.updates.packages.actions.lock_help')"
       >
@@ -266,13 +249,9 @@ const reinstallConfirm = computed(() => {
             {{ $t('settings.updates.packages.actions.reinstall') }}
           </ConfirmingButton>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </template>
-
-    <template #footer="{ close }">
-      <DrawerFooter @close="close" />
-    </template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>
 
 <style scoped>

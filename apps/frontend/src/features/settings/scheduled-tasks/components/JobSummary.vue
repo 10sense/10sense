@@ -4,7 +4,7 @@ import type { ModelValuesOf } from '@/lib/modelSchema'
 import type { jobModel } from '../models'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 
 /** The cards of a job that another module created: its values as text. */
 defineProps<{
@@ -17,7 +17,7 @@ const text = useFieldText('settings.scheduled_tasks')
 </script>
 
 <template>
-  <SettingsCard :title="$t('settings.scheduled_tasks.sections.job')">
+  <SectionCard :title="$t('settings.scheduled_tasks.sections.job')">
     <template #notice>
       <Notice variant="secondary">
         {{ $t('settings.scheduled_tasks.read_only', { origin: job.origin }) }}
@@ -32,9 +32,9 @@ const text = useFieldText('settings.scheduled_tasks')
         ]"
       />
     </template>
-  </SettingsCard>
+  </SectionCard>
 
-  <SettingsCard :title="$t('settings.scheduled_tasks.sections.schedule')">
+  <SectionCard :title="$t('settings.scheduled_tasks.sections.schedule')">
     <template #info>
       <InfoList
         class="text-pre-wrap"
@@ -48,5 +48,5 @@ const text = useFieldText('settings.scheduled_tasks')
         ]"
       />
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

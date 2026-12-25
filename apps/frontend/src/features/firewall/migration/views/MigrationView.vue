@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ResultDialog from '@/features/app/components/ResultDialog.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useActionError } from '@/features/app/composables/useActionError'
@@ -91,7 +91,7 @@ async function remove() {
           </v-btn>
         </template>
       </StateNotice>
-      <SettingsCard
+      <SectionCard
         v-else-if="count.data !== null"
         :title="t(`firewall.migration.${kind}.heading`)"
         :description="t(`firewall.migration.${kind}.intro`)"
@@ -181,7 +181,7 @@ async function remove() {
             </v-timeline-item>
           </v-timeline>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </v-form-column>
     <ResultDialog
       v-model="outcomeOpen"

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { WireguardServerServersServerItem } from '@shared/api/generated/rules/wireguard'
 import { msg } from '@shared/i18n/message'
 import { WireguardKeyPairSchema } from '@shared/zod/vpn/record.dto'
 import { InstanceSearchSchema, type InstanceSearchRow } from '@shared/zod/vpn/wireguard.dto'
@@ -56,6 +57,7 @@ export const useInstancesStore = defineStore('vpn/wireguard/instances', () => {
     editor: {
       fields: schemaFields(instanceModel),
       verify: modelCheck({ module: 'wireguard', controller: 'server', path: 'servers.server' }),
+      rules: WireguardServerServersServerItem,
       node: 'server',
       get: (id) =>
         id

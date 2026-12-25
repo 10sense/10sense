@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -43,29 +42,17 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv4Reservations,
   idPrefix: 'kea4-reservation',
   textBase: 'services.kea.dhcpv4.reservations',
+  name: reservationName,
+  removal,
 })
-
-/** The reservation as loaded or last saved, by its hostname, else its address. */
-const name = computed(() => (form.saved ? reservationName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id
-        ? t('services.kea.dhcpv4.reservations.title_one')
-        : t('services.kea.dhcpv4.reservations.add')
-    "
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('description')" />
@@ -73,9 +60,9 @@ function remove(id: string) {
       <TextField v-bind="form.text('ip_address')" />
       <TextField v-bind="form.text('hw_address')" />
       <TextField v-bind="form.text('client_id')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.reservations.sections.dhcp_option_data')">
+    <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.dhcp_option_data')">
       <TagSelectField v-bind="form.tags('option_data.routers')" />
       <TextField v-bind="form.text('option_data.static_routes')" />
       <TextField v-bind="form.text('option_data.classless_static_route')" />
@@ -87,9 +74,9 @@ function remove(id: string) {
       <TextField v-bind="form.text('option_data.tftp_server_name')" />
       <TextField v-bind="form.text('option_data.boot_file_name')" />
       <TagSelectField v-bind="form.tags('option')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.reservations.sections.boot_settings')">
+    <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.boot_settings')">
       <TextField v-bind="form.text('next_server')" />
       <TextField
         v-if="form.applies('server_hostname')"
@@ -99,16 +86,11 @@ function remove(id: string) {
         v-if="form.applies('boot_file_name')"
         v-bind="form.text('boot_file_name')"
       />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv4.reservations.remove.title')"
-      :message="t('services.kea.dhcpv4.reservations.remove.message')"
-      :label="t('services.kea.dhcpv4.reservations.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

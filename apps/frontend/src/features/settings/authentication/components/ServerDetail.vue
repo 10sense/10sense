@@ -6,7 +6,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -47,6 +47,8 @@ const form = useModelForm({
   closeTo: settingsPaths.authenticationServers,
   idPrefix: 'server',
   textBase: 'settings.authentication.servers',
+  name: (saved) => saved.name,
+  removal,
   applies: {
     password_policy_duration: policyOn,
     password_policy_length: policyOn,
@@ -69,10 +71,9 @@ const extra = computed(
 const typeLabel = computed(
   () => form.options('type').find((option) => option.value === type.value)?.label ?? type.value
 )
-const name = computed(() => form.saved?.name ?? '')
 const title = computed(() =>
   props.id
-    ? name.value || t('settings.authentication.servers.title_one')
+    ? form.name || t('settings.authentication.servers.title_one')
     : t('settings.authentication.servers.add')
 )
 
@@ -124,10 +125,6 @@ const extraText = (field: AuthServerField) => ({
   label: field.label,
   help: field.help || undefined,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -135,7 +132,7 @@ function remove(id: string) {
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard
+    <SectionCard
       v-if="isLocal"
       :title="$t('settings.authentication.servers.sections.password_policy')"
     >
@@ -158,8 +155,8 @@ function remove(id: string) {
         v-if="form.applies('password_policy_compliance')"
         v-bind="form.check('password_policy_compliance')"
       />
-    </FormCard>
-    <FormCard
+    </SectionCard>
+    <SectionCard
       v-else
       :title="$t('settings.authentication.servers.sections.server')"
     >
@@ -218,18 +215,18 @@ function remove(id: string) {
         />
         <TextField v-bind="form.text('radius_stationid')" />
       </template>
-    </FormCard>
+    </SectionCard>
 
     <template v-if="isLdap">
-      <FormCard :title="$t('settings.authentication.servers.sections.bind')">
+      <SectionCard :title="$t('settings.authentication.servers.sections.bind')">
         <TextField v-bind="form.text('ldap_binddn')" />
         <TextField
           v-bind="form.text('ldap_bindpw')"
           type="password"
           :placeholder="id ? $t('settings.authentication.servers.keep_secret') : undefined"
         />
-      </FormCard>
-      <FormCard :title="$t('settings.authentication.servers.sections.search')">
+      </SectionCard>
+      <SectionCard :title="$t('settings.authentication.servers.sections.search')">
         <SelectField
           v-bind="form.select('ldap_scope')"
           :options="scopes"
@@ -245,10 +242,10 @@ function remove(id: string) {
           :options="templates"
         />
         <TextField v-bind="form.text('ldap_attr_user')" />
-      </FormCard>
+      </SectionCard>
     </template>
 
-    <FormCard
+    <SectionCard
       v-if="isLdap || isRadius"
       :title="$t('settings.authentication.servers.sections.users')"
     >
@@ -268,9 +265,9 @@ function remove(id: string) {
       />
       <MultiSelectField v-bind="form.multi('sync_memberof_groups')" />
       <CheckField v-bind="form.check('sync_create_local_users')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       v-if="extra.length > 0"
       :title="$t('settings.authentication.servers.sections.options')"
     >
@@ -292,16 +289,11 @@ function remove(id: string) {
           v-bind="{ ...form.text(field.name as never), ...extraText(field) }"
         />
       </template>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id && !isLocal"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.authentication.servers.remove.title', { name })"
-      :message="$t('settings.authentication.servers.remove.message')"
-      :label="$t('settings.authentication.servers.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -17,7 +16,6 @@ import { optionName, useDnsmasqOptionsStore } from '../stores/options'
  * description names it, so the card has no heading. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useDnsmasqOptionsStore()
 
 /**
@@ -35,6 +33,8 @@ const form = useModelForm({
   closeTo: servicesPaths.dnsmasqOptions,
   idPrefix: 'dnsmasq-option',
   textBase: 'services.dnsmasq.options',
+  name: optionName,
+  removal,
   applies: { interface: sent, tag: sent, force: sent, set_tag: matched },
 })
 
@@ -42,18 +42,11 @@ const interfaces = useDhcpInterfaceOptions(
   () => form.options('interface'),
   () => form.saved?.interface
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved ? optionName(form.saved) : ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.dnsmasq.options.title_one') : t('services.dnsmasq.options.add')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
       <SelectField
         v-if="form.applies('interface')"
@@ -76,16 +69,11 @@ function remove(id: string) {
         v-if="form.applies('force')"
         v-bind="form.check('force')"
       />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.dnsmasq.options.remove.title')"
-      :message="t('services.dnsmasq.options.remove.message')"
-      :label="t('services.dnsmasq.options.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

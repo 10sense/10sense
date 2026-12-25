@@ -5,10 +5,9 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
@@ -38,11 +37,11 @@ const form = useModelForm({
   closeTo: settingsPaths.certificatesAuthorities,
   idPrefix: 'authority',
   textBase,
+  name: (saved) => saved.descr,
+  removal,
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() => form.saved?.descr ?? '')
-const title = computed(() => name.value || t('settings.certificates.authorities.title_one'))
+const title = computed(() => form.name || t('settings.certificates.authorities.title_one'))
 const saved = computed(() => form.saved)
 const hasKey = computed(() => saved.value?.has_key === '1')
 const usages = computed(() => Number(saved.value?.refcount) || 0)
@@ -53,11 +52,7 @@ const labelOf = (key: 'caref' | 'key_type' | 'digest') =>
   form.options(key).find(({ value }) => value === saved.value?.[key])?.label ?? ''
 
 function saveFile(type: 'crt' | 'prv') {
-  void download.run(props.id, type, name.value)
-}
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
+  void download.run(props.id, type, form.name)
 }
 </script>
 
@@ -66,7 +61,7 @@ function remove(id: string) {
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard :title="text.section('authority')">
+    <SectionCard :title="text.section('authority')">
       <InfoList
         :items="[
           [text.label('caref'), labelOf('caref')],
@@ -79,11 +74,8 @@ function remove(id: string) {
         ]"
       />
       <TextField v-bind="form.text('descr')" />
-      <TextField
-        v-bind="form.text('serial')"
-        inputmode="numeric"
-      />
-    </FormCard>
+      <TextField v-bind="form.text('serial')" />
+    </SectionCard>
 
     <SubjectInfo
       v-if="subject"
@@ -91,7 +83,7 @@ function remove(id: string) {
       :subject="subject"
     />
 
-    <SettingsCard :title="text.section('pem')">
+    <SectionCard :title="text.section('pem')">
       <template #notice>
         <ActionError :action="download" />
         <Notice
@@ -124,9 +116,9 @@ function remove(id: string) {
           {{ $t('settings.certificates.authorities.download_key') }}
         </DownloadButton>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
-    <SettingsCard :title="text.section('info')">
+    <SectionCard :title="text.section('info')">
       <template #info>
         <OutputBlock
           v-if="saved?.info"
@@ -140,16 +132,12 @@ function remove(id: string) {
           {{ $t('settings.certificates.authorities.no_info') }}
         </Notice>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
     <RecordRemoval
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.certificates.authorities.remove.title', { name })"
-      :message="$t('settings.certificates.authorities.remove.message')"
-      :label="$t('settings.certificates.authorities.remove.label')"
+      v-bind="form.removal"
+      :title="$t('settings.certificates.authorities.remove.title', { name: form.name })"
       :disabled="usages > 0"
-      @confirm="remove(id)"
     >
       <template v-if="usages > 0">
         {{ $t('settings.certificates.authorities.remove.in_use') }}

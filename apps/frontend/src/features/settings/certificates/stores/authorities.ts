@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { msg, text } from '@shared/i18n/message'
-import { SaveResultSchema, type OptionList } from '@shared/zod/common.dto'
+import type { OptionList } from '@shared/zod/common.dto'
 import {
   AuthorityItemSchema,
   AuthoritySearchSchema,
@@ -14,7 +14,8 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
 import type { ModelValuesOf } from '@/lib/modelSchema'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { actionSlice, modelCheck, modelEditorSlice, recordSlices } from '@/store/slices'
+import { TrustCaCaItem } from '@shared/api/generated/rules/trust'
 import { authorityModel, newAuthorityModel } from '../models'
 import { epochOf, isNode, issuerPrefillOf, onlyMethods, type IssuerPrefill } from './subject'
 
@@ -99,91 +100,96 @@ const SLOW = { timeout: 120_000 }
  * one takes effect at once: the firewall refreshes its trust store itself.
  */
 export const useAuthoritiesStore = defineStore('settings/authorities', () => {
-  const list = listSlice<Authority>({
-    loadFailed: msg('settings.certificates.authorities.errors.load'),
-    async fetch() {
-      const { rows } = AuthoritySearchSchema.parse(await postSearch('/trust/ca/search'))
-      const names = new Map(rows.filter((row) => row.refid).map((row) => [row.refid, row.descr]))
-      return rows.map((row): Authority => {
-        const issuerName = names.get(row.caref)
-        return {
-          id: row.uuid,
-          refid: row.refid,
-          name: row.descr,
-          issuer: !row.caref
-            ? { kind: 'self_signed' }
-            : issuerName === undefined
-              ? { kind: 'unknown' }
-              : { kind: 'authority', name: issuerName },
-          validTo: epochOf(row.valid_to),
-          hasKey: row.has_key,
-        }
-      })
-    },
-  })
-
   const check = modelCheck({ module: 'trust', controller: 'ca', path: 'ca' })
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(authorityModel),
-    node: 'ca',
-    async get(id) {
-      if (!id) throw new Error('An authority is opened by its id.')
-      const [item, dump] = await Promise.all([
-        getJson('/trust/ca/get/{uuid}', { uuid: id }),
-        // The rest of the drawer does not depend on it.
-        getJson('/trust/ca/raw_dump/{uuid}', { uuid: id })
-          .then((answer) => CertificateDumpSchema.parse(answer))
-          .catch(() => null),
-      ])
-      const { ca } = AuthorityItemSchema.parse(item)
-      return {
-        ca: {
-          ...ca,
-          has_key: ca.has_key ? '1' : '',
-          info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : '',
-        },
-      }
+  const { list, editor, removal, reload } = recordSlices<Authority>({
+    list: {
+      loadFailed: msg('settings.certificates.authorities.errors.load'),
+      async fetch() {
+        const { rows } = AuthoritySearchSchema.parse(await postSearch('/trust/ca/search'))
+        const names = new Map(rows.filter((row) => row.refid).map((row) => [row.refid, row.descr]))
+        return rows.map((row): Authority => {
+          const issuerName = names.get(row.caref)
+          return {
+            id: row.uuid,
+            refid: row.refid,
+            name: row.descr,
+            issuer: !row.caref
+              ? { kind: 'self_signed' }
+              : issuerName === undefined
+                ? { kind: 'unknown' }
+                : { kind: 'authority', name: issuerName },
+            validTo: epochOf(row.valid_to),
+            hasKey: row.has_key,
+          }
+        })
+      },
     },
-    // Upstream saves the description and the serial only. The OCSP address of an
-    // existing authority is read from its certificate and is not stored, so the
-    // drawer does not offer to change it.
-    //
-    // `set` creates what it does not know (an upsert), and a new record is an
-    // internal authority: if another session removed this one meanwhile, a bare
-    // save would make a self-signed CA. With `action: 'existing'` upstream checks
-    // the certificate that the record loaded with, and refuses when there is none.
-    // The serial is sent only when changed: the firewall raises it with every
-    // certificate it issues, and an unchanged copy would roll it back.
-    set: (id, _, form, saved) =>
-      postJson(
-        '/trust/ca/set/{uuid}',
-        {
+    editor: {
+      fields: schemaFields(authorityModel),
+      rules: TrustCaCaItem,
+      node: 'ca',
+      async get(id) {
+        if (!id) throw new Error('An authority is opened by its id.')
+        const [item, dump] = await Promise.all([
+          getJson('/trust/ca/get/{uuid}', { uuid: id }),
+          // The rest of the drawer does not depend on it.
+          getJson('/trust/ca/raw_dump/{uuid}', { uuid: id })
+            .then((answer) => CertificateDumpSchema.parse(answer))
+            .catch(() => null),
+        ])
+        const { ca } = AuthorityItemSchema.parse(item)
+        return {
           ca: {
-            action: 'existing',
-            descr: form.descr,
-            ...(form.serial !== saved?.serial && { serial: form.serial }),
+            ...ca,
+            has_key: ca.has_key ? '1' : '',
+            info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : '',
           },
-        },
-        { uuid: id! },
-        SLOW
-      ),
-    verify: (id, body) => check(id, { ca: { action: 'existing', ...(body.ca as object) } }),
-    errors: {
-      load: msg('settings.certificates.authorities.errors.load_one'),
-      save: msg('settings.certificates.authorities.errors.save'),
-      rejected: msg('settings.certificates.authorities.errors.rejected'),
+        }
+      },
+      // Upstream saves the description and the serial only. The OCSP address of an
+      // existing authority is read from its certificate and is not stored, so the
+      // drawer does not offer to change it.
+      //
+      // `set` creates what it does not know (an upsert), and a new record is an
+      // internal authority: if another session removed this one meanwhile, a bare
+      // save would make a self-signed CA. With `action: 'existing'` upstream checks
+      // the certificate that the record loaded with, and refuses when there is none.
+      // The serial is sent only when changed: the firewall raises it with every
+      // certificate it issues, and an unchanged copy would roll it back.
+      set: (id, _, form, saved) =>
+        postJson(
+          '/trust/ca/set/{uuid}',
+          {
+            ca: {
+              action: 'existing',
+              descr: form.descr,
+              ...(form.serial !== saved?.serial && { serial: form.serial }),
+            },
+          },
+          { uuid: id! },
+          SLOW
+        ),
+      verify: (id, body) => check(id, { ca: { action: 'existing', ...(body.ca as object) } }),
+      errors: {
+        load: msg('settings.certificates.authorities.errors.load_one'),
+        save: msg('settings.certificates.authorities.errors.save'),
+        rejected: msg('settings.certificates.authorities.errors.rejected'),
+      },
+      notify: {
+        created: 'settings.certificates.authorities.notify.created',
+        saved: 'settings.certificates.authorities.notify.saved',
+      },
+      describe: (form) => String(form.descr),
     },
-    notify: {
-      created: 'settings.certificates.authorities.notify.created',
-      saved: 'settings.certificates.authorities.notify.saved',
-    },
-    describe: (form) => String(form.descr),
-    onSaved: () => list.load(),
+    remove: (uuid) => postJson('/trust/ca/del/{uuids}', {}, { uuids: uuid }, SLOW),
+    removeFailed: (name) => msg('settings.certificates.authorities.errors.remove', { name }),
+    removed: (name) => msg('settings.certificates.authorities.notify.removed', { name }),
   })
 
   const creator = modelEditorSlice({
     fields: schemaFields(newAuthorityModel),
+    rules: TrustCaCaItem,
     node: 'ca',
     async get() {
       const answer = (await getJson('/trust/ca/get')) as { ca?: { action?: OptionList } }
@@ -209,21 +215,7 @@ export const useAuthoritiesStore = defineStore('settings/authorities', () => {
       saved: 'settings.certificates.authorities.notify.saved',
     },
     describe: (form) => String(form.descr),
-    onSaved: () => list.load(),
-  })
-
-  /** `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    failed: (_, name) => msg('settings.certificates.authorities.errors.remove', { name }),
-    done: (_, name) => msg('settings.certificates.authorities.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/trust/ca/del/{uuids}', {}, { uuids: uuid }, SLOW)
-      )
-      // Refused, and the answer gives no reason.
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    onSaved: reload,
   })
 
   /**

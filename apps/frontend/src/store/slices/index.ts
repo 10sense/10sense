@@ -28,4 +28,6 @@ export {
   type ServiceControlOptions,
 } from './serviceControl'
 export { recordSlices, type RecordOptions } from './records'
+export { toggleSlice, type ToggleOptions } from './toggle'
+export { modelSettingsSlice, type ModelSettingsOptions } from './modelSettings'
 export { csvSlices, type CsvOptions } from './csv'

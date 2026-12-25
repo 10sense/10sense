@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
-import type { TextBinding } from '@/features/app/composables/useModelForm'
+import type { TextBinding } from '@/features/app/components/form/fieldBinding'
 
 /**
  * The alternative names of a certificate to create, a line each: put them in a
- * `FormCard`. Renders a fragment.
+ * `SectionCard`. Renders a fragment.
  */
 defineProps<{
   form: {

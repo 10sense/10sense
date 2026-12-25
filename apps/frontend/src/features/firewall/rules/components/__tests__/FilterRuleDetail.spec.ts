@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { VNavigationDrawer } from 'vuetify/components'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import { useFilterRulesStore } from '../../stores/filterRules'
 import FilterRuleDetail from '../FilterRuleDetail.vue'
 
@@ -105,7 +106,7 @@ const submit = async () => {
 }
 
 describe('FilterRuleDetail', () => {
-  it('shows a rule in upstream’s sections, the advanced ones only in advanced mode', async () => {
+  it('shows a rule in upstream’s sections, the advanced fields in closed panels', async () => {
     await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
     expect(field('enabled')!.checked).toBe(true)
     expect(field('description')!.value).toBe('Web')
@@ -121,14 +122,36 @@ describe('FilterRuleDetail', () => {
     for (const title of ['Filter', 'Stateful firewall', 'Source Routing']) {
       expect(text()).toContain(title)
     }
-    expect(field('sequence')).toBeNull()
-    expect(text()).not.toContain('Traffic shaping')
-
-    field('advanced')!.click()
-    await flushPromises()
+    const panels = [...document.querySelectorAll('.v-expansion-panel')]
+    expect(panels.map((panel) => [toggle(panel).textContent!.trim(), isOpen(panel)])).toEqual([
+      ['Advanced', false],
+      ['Advanced', false],
+      ['State timeouts', false],
+      ['State limits', false],
+      ['Rate limiting', false],
+      ['Traffic shaping', false],
+      ['Advanced', false],
+      ['Priority', false],
+      ['Internal tagging', false],
+    ])
     expect(field('sequence')!.value).toBe('100')
-    expect(text()).toContain('State timeouts')
-    expect(text()).toContain('Internal tagging')
+    expect(field('sequence')!.closest('.v-expansion-panel')).toBeNull()
+  })
+
+  it('tells how many fields of a closed panel differ from a new rule’s', async () => {
+    const stored = rule({ tag: 'web' })
+    const answers = vi.mocked(getJson).getMockImplementation()!
+    vi.mocked(getJson).mockImplementation(async (path, ...rest) =>
+      String(path).endsWith('get_rule/{uuid}') ? { rule: stored } : answers(path, ...rest)
+    )
+    await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    expect(toggle(panelOf(field('tag')!)).textContent).toContain('1 customized')
+    expect(toggle(panelOf(field('max')!)).textContent).not.toContain('customized')
+  })
+
+  it('opens a panel for each of its fields that has to be corrected', async () => {
+    await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    await expectListedFields(useFilterRulesStore().editor, 'firewall-rule', 33)
   })
 
   it('shows the ICMP types for their protocol only', async () => {

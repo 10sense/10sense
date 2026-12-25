@@ -96,14 +96,16 @@ const all = <E extends HTMLElement>(selector: string) => [
 ]
 const textOf = (element: Element | null | undefined) => element?.textContent?.trim()
 const button = (label: string) => all('button').find((b) => textOf(b) === label)
-/** The control with this label. */
+/** The control with this label, less the mark of a required field. */
 function field<E extends HTMLElement = HTMLInputElement>(label: string): E {
-  const found = all<HTMLLabelElement>('label').find((l) => textOf(l) === label)
+  const found = all<HTMLLabelElement>('label').find(
+    (l) => textOf(l)?.replace('*(required)', '') === label
+  )
   return found?.control as unknown as E
 }
 /** The card or group with this heading. */
 const group = (legend: string) =>
-  all('legend, .settings-card > h2').find((l) => textOf(l) === legend)?.parentElement
+  all('legend, .section-card > h2').find((l) => textOf(l) === legend)?.parentElement
 const checkbox = (legend: string, label: string) =>
   [...group(legend)!.querySelectorAll('label')].find((l) => textOf(l) === label)!
     .control as HTMLInputElement
@@ -336,7 +338,9 @@ describe('destination drawer', () => {
     await open(editUrl)
     expect(title()).toBe('Central syslog')
     expect(
-      all('.detail-drawer :is(.settings-card > h2, .form-card > h3, .danger-zone > h2)').map(textOf)
+      all('.detail-drawer :is(.section-card > h2, .section-card > h3, .danger-zone > h2)').map(
+        textOf
+      )
     ).toEqual(['Destination', 'What to send', 'Danger zone'])
     expect(all('.detail-drawer fieldset > legend').map(textOf)).toEqual([
       'Applications',
@@ -347,6 +351,7 @@ describe('destination drawer', () => {
     expect(chosenLabel(field('Transport'))).toBe('UDP(4)')
     expect(field('Hostname').value).toBe('192.0.2.20')
     expect(field('Port').value).toBe('514')
+    expect(field('Port').inputMode).toBe('numeric')
     expect(chosenLabel(field('Certificate'))).toBe('None')
     expect(field('RFC5424').checked).toBe(false)
     expect(field('Suppress duplicate messages').checked).toBe(true)

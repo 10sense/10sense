@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import InfoList from '../../components/InfoList.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import type { SubjectForm, TextBase } from '../stores/subject'
 
 /**
@@ -34,9 +34,9 @@ const items = computed((): [string, string][] => [
 </script>
 
 <template>
-  <SettingsCard :title="text.section('subject')">
+  <SectionCard :title="text.section('subject')">
     <template #info>
       <InfoList :items="items" />
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

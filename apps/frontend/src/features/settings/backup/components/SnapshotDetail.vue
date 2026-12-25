@@ -11,7 +11,7 @@ import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import InfoList from '../../components/InfoList.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useSnapshotsStore } from '../stores/snapshots'
 
@@ -95,7 +95,7 @@ function activate(id: string) {
   >
     <!-- draft is null for a moment after the record has loaded. -->
     <template v-if="draft">
-      <SettingsCard :title="$t('settings.backup.snapshots.sections.snapshot')">
+      <SectionCard :title="$t('settings.backup.snapshots.sections.snapshot')">
         <template #info>
           <InfoList
             v-if="snapshot"
@@ -115,9 +115,9 @@ function activate(id: string) {
           name="note"
           :rows="6"
         />
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         v-if="snapshot"
         :title="
           snapshot.onReboot
@@ -158,7 +158,7 @@ function activate(id: string) {
             {{ $t('settings.backup.snapshots.remove.active_notice') }}
           </p>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </template>
   </EditorDrawer>
 </template>

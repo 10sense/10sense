@@ -2,10 +2,8 @@
 import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { vpnPaths } from '../../paths'
@@ -22,8 +20,11 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!entry && !store.isLoaded && !store.list.error"
+  <RecordDrawer
+    :record="entry"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="$t('vpn.status.gone')"
     :title="
       entry?.kind === 'instance'
         ? $t('vpn.status.wireguard.titles.instance')
@@ -31,74 +32,67 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
     "
     :close-to="vpnPaths.statusWireguard"
   >
-    <section
-      v-if="entry"
-      class="border rounded pa-4 mb-3"
-    >
-      <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ entry.name }}</h2>
-      <FactList>
-        <FactItem :label="$t('vpn.status.wireguard.fields.status')">
-          <v-status-chip :color="severityColor(entry.status.severity)">{{
-            render(entry.status.label)
-          }}</v-status-chip>
-        </FactItem>
-        <FactItem :label="$t('vpn.status.wireguard.fields.device')">{{ entry.device }}</FactItem>
-        <FactItem
-          :label="$t('vpn.status.wireguard.fields.public_key')"
-          wide
-          :empty="!entry.publicKey"
-        >
-          <CopyableLabel>{{ entry.publicKey }}</CopyableLabel>
-        </FactItem>
-        <FactItem
-          :label="$t('vpn.status.wireguard.fields.endpoint')"
-          wide
-          :empty="!entry.endpoint"
-        >
-          <CopyableLabel>{{ entry.endpoint }}</CopyableLabel>
-        </FactItem>
-        <template v-if="entry.kind === 'peer'">
+    <template #default="{ record: entry }">
+      <section class="border rounded pa-4 mb-3">
+        <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ entry.name }}</h2>
+        <FactList>
+          <FactItem :label="$t('vpn.status.wireguard.fields.status')">
+            <v-status-chip :color="severityColor(entry.status.severity)">{{
+              render(entry.status.label)
+            }}</v-status-chip>
+          </FactItem>
+          <FactItem :label="$t('vpn.status.wireguard.fields.device')">{{ entry.device }}</FactItem>
           <FactItem
-            :label="$t('vpn.status.wireguard.fields.allowed_ips')"
+            :label="$t('vpn.status.wireguard.fields.public_key')"
             wide
-            :empty="entry.allowedIps.length === 0"
+            :empty="!entry.publicKey"
           >
-            <div
-              v-for="ip in entry.allowedIps"
-              :key="ip"
+            <CopyableLabel>{{ entry.publicKey }}</CopyableLabel>
+          </FactItem>
+          <FactItem
+            :label="$t('vpn.status.wireguard.fields.endpoint')"
+            wide
+            :empty="!entry.endpoint"
+          >
+            <CopyableLabel>{{ entry.endpoint }}</CopyableLabel>
+          </FactItem>
+          <template v-if="entry.kind === 'peer'">
+            <FactItem
+              :label="$t('vpn.status.wireguard.fields.allowed_ips')"
+              wide
+              :empty="entry.allowedIps.length === 0"
             >
-              <CopyableLabel>{{ ip }}</CopyableLabel>
-            </div>
-          </FactItem>
+              <div
+                v-for="ip in entry.allowedIps"
+                :key="ip"
+              >
+                <CopyableLabel>{{ ip }}</CopyableLabel>
+              </div>
+            </FactItem>
+            <FactItem
+              :label="$t('vpn.status.wireguard.fields.age')"
+              wide
+            >
+              <CopyableLabel
+                v-if="entry.handshake !== null"
+                :content="formatDateTime(entry.handshake)"
+                ><RelativeTime :time="entry.handshake"
+              /></CopyableLabel>
+              <template v-else>{{ $t('vpn.status.wireguard.never') }}</template>
+            </FactItem>
+          </template>
           <FactItem
-            :label="$t('vpn.status.wireguard.fields.age')"
-            wide
+            :label="$t('vpn.status.wireguard.fields.sent')"
+            :empty="entry.sent === null"
+            >{{ formatBytes(entry.sent ?? 0) }}</FactItem
           >
-            <CopyableLabel
-              v-if="entry.handshake !== null"
-              :content="formatDateTime(entry.handshake)"
-              ><RelativeTime :time="entry.handshake"
-            /></CopyableLabel>
-            <template v-else>{{ $t('vpn.status.wireguard.never') }}</template>
-          </FactItem>
-        </template>
-        <FactItem
-          :label="$t('vpn.status.wireguard.fields.sent')"
-          :empty="entry.sent === null"
-          >{{ formatBytes(entry.sent ?? 0) }}</FactItem
-        >
-        <FactItem
-          :label="$t('vpn.status.wireguard.fields.received')"
-          :empty="entry.received === null"
-          >{{ formatBytes(entry.received ?? 0) }}</FactItem
-        >
-      </FactList>
-    </section>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('vpn.status.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+          <FactItem
+            :label="$t('vpn.status.wireguard.fields.received')"
+            :empty="entry.received === null"
+            >{{ formatBytes(entry.received ?? 0) }}</FactItem
+          >
+        </FactList>
+      </section>
+    </template>
+  </RecordDrawer>
 </template>

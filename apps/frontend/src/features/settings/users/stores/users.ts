@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { NewOtpSeedSchema, UserSearchSchema } from '@shared/zod/settings/users/users.dto'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { AuthUserUserItem } from '@shared/api/generated/rules/auth'
 import { userModel } from '../models'
 
 /** A row of the list. */
@@ -34,48 +34,52 @@ const check = modelCheck({ module: 'auth', controller: 'user', path: 'user' })
  * The form holds secrets, so it exists only while the drawer is open.
  */
 export const useUsersStore = defineStore('settings/users', () => {
-  const list = listSlice<User>({
-    loadFailed: msg('settings.users.users.errors.load'),
-    async fetch() {
-      const { rows } = UserSearchSchema.parse(await postSearch('/auth/user/search'))
-      return rows.map((row) => ({
-        id: row.uuid,
-        name: row.name,
-        fullName: row.descr,
-        groups: row['%group_memberships'] ?? row.group_memberships,
-      }))
+  const { list, editor, removal } = recordSlices<User>({
+    list: {
+      loadFailed: msg('settings.users.users.errors.load'),
+      async fetch() {
+        const { rows } = UserSearchSchema.parse(await postSearch('/auth/user/search'))
+        return rows.map((row) => ({
+          id: row.uuid,
+          name: row.name,
+          fullName: row.descr,
+          groups: row['%group_memberships'] ?? row.group_memberships,
+        }))
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(userModel),
-    verify: (id, body) => check(id, withoutEmptyPassword(body)),
-    node: 'user',
-    async get(id) {
-      const answer = (await (id
-        ? getJson('/auth/user/get/{uuid}', { uuid: id })
-        : getJson('/auth/user/get'))) as { user?: object }
-      // The firewall sends no password; whatever it sent would stay out of the form.
-      const { user } = answer
-      return user ? { ...answer, user: { ...user, password: '' } } : answer
+    editor: {
+      fields: schemaFields(userModel),
+      rules: AuthUserUserItem,
+      verify: (id, body) => check(id, withoutEmptyPassword(body)),
+      node: 'user',
+      async get(id) {
+        const answer = (await (id
+          ? getJson('/auth/user/get/{uuid}', { uuid: id })
+          : getJson('/auth/user/get'))) as { user?: object }
+        // The firewall sends no password; whatever it sent would stay out of the form.
+        const { user } = answer
+        return user ? { ...answer, user: { ...user, password: '' } } : answer
+      },
+      set: (id, body) => {
+        const user = withoutEmptyPassword(body)
+        return id
+          ? postJson('/auth/user/set/{uuid}', user, { uuid: id })
+          : postJson('/auth/user/add', user)
+      },
+      errors: {
+        load: msg('settings.users.users.errors.load_one'),
+        save: msg('settings.users.users.errors.save'),
+        rejected: msg('settings.users.users.errors.rejected'),
+      },
+      notify: {
+        created: 'settings.users.users.notify.created',
+        saved: 'settings.users.users.notify.saved',
+      },
+      describe: (form) => String(form.name ?? ''),
     },
-    set: (id, body) => {
-      const user = withoutEmptyPassword(body)
-      return id
-        ? postJson('/auth/user/set/{uuid}', user, { uuid: id })
-        : postJson('/auth/user/add', user)
-    },
-    errors: {
-      load: msg('settings.users.users.errors.load_one'),
-      save: msg('settings.users.users.errors.save'),
-      rejected: msg('settings.users.users.errors.rejected'),
-    },
-    notify: {
-      created: 'settings.users.users.notify.created',
-      saved: 'settings.users.users.notify.saved',
-    },
-    describe: (form) => String(form.name ?? ''),
-    onSaved: () => list.load(),
+    remove: (uuid) => postJson('/auth/user/del/{uuids}', {}, { uuids: uuid }),
+    removeFailed: (name) => msg('settings.users.users.errors.remove', { name }),
+    removed: (name) => msg('settings.users.users.notify.removed', { name }),
   })
 
   /**
@@ -87,20 +91,6 @@ export const useUsersStore = defineStore('settings/users', () => {
     async run(use) {
       const answer = NewOtpSeedSchema.parse(await getJson('/auth/user/new_otp_seed'))
       use(answer.seed, answer.otp_uri_template)
-    },
-  })
-
-  /** `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    failed: (_, name) => msg('settings.users.users.errors.remove', { name }),
-    done: (_, name) => msg('settings.users.users.notify.removed', { name }),
-    async run(id) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/auth/user/del/{uuids}', {}, { uuids: id })
-      )
-      // Refused, and the answer gives no reason.
-      if (result !== 'deleted') return []
-      await list.load()
     },
   })
 

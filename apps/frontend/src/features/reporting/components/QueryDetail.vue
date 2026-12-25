@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import { reportingPaths } from '../paths'
 import { useUnboundOverviewStore } from '../stores/unboundOverview'
@@ -45,12 +43,15 @@ const facts = computed((): [string, string][] => {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!query && !store.isLoaded && !store.list.error && overview.enabled.data !== false"
+  <RecordDrawer
     :title="$t('reporting.unbound.details.query.title')"
     :close-to="reportingPaths.unboundDetails"
+    :record="query"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error || overview.enabled.data === false"
+    :gone-text="$t('reporting.unbound.details.gone')"
   >
-    <template v-if="query">
+    <template #default="{ record: query }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ query.domain }}</CopyableLabel>
@@ -77,11 +78,5 @@ const facts = computed((): [string, string][] => {
       </section>
       <QueryQuickAction :query="query" />
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('reporting.unbound.details.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

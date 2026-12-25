@@ -1,0 +1,112 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { defineComponent } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { VNavigationDrawer } from 'vuetify/components'
+import { getJson, postJson } from '@/lib/api'
+import { inShell } from '@/tests/reconfigureShell'
+import { servicesPaths } from '../../../paths'
+import VouchersView from '../../views/VouchersView.vue'
+import GenerateVouchers from '../GenerateVouchers.vue'
+
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+}))
+vi.mock('@/lib/download', () => ({ saveText: vi.fn() }))
+enableAutoUnmount(afterEach)
+
+/** With a voucher in its list, the page has its toolbar. */
+const listed = {
+  username: 'v0',
+  validity: 60,
+  starttime: 0,
+  endtime: 0,
+  expirytime: 0,
+  state: 'unused',
+}
+
+beforeEach(() => {
+  document.body.innerHTML = ''
+  vi.mocked(postJson).mockReset()
+  vi.mocked(getJson)
+    .mockReset()
+    .mockImplementation(async (path) => {
+      if (path.includes('list_providers')) return ['Vouchers A', 'Vouchers B']
+      return path.includes('list_voucher_groups') ? ['Guests'] : [listed]
+    })
+})
+
+/** The drawer over the vouchers page, which stays mounted under it. */
+const Page = defineComponent({
+  components: { VouchersView, GenerateVouchers },
+  template: '<VouchersView /><GenerateVouchers />',
+})
+
+async function open() {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push(`${servicesPaths.captivePortalVouchers}/create`)
+  const wrapper = mount(inShell(Page), {
+    attachTo: document.body,
+    global: { plugins: [router] },
+  })
+  await flushPromises()
+  const drawer = wrapper.findComponent(GenerateVouchers)
+  return {
+    router,
+    drawer,
+    group: () => drawer.get('input[id$="-group"]'),
+    persistent: () => !!drawer.findComponent(VNavigationDrawer).props('persistent'),
+  }
+}
+
+it('stays open on a click beside it while it holds unsaved edits', async () => {
+  const { group, persistent } = await open()
+  expect(persistent()).toBe(false)
+  await group().setValue('Lobby')
+  expect(persistent()).toBe(true)
+  await group().setValue('')
+  expect(persistent()).toBe(false)
+})
+
+it('shares no element id with the page under it', async () => {
+  const { drawer } = await open()
+  // The page has a voucher server and a group to choose, as the drawer does.
+  for (const field of ['provider', 'group']) {
+    const select = document.getElementById(`captive-portal-vouchers-${field}`)
+    expect(select && !drawer.element.contains(select)).toBe(true)
+  }
+  const ids = [...drawer.element.querySelectorAll('[id]')].map(({ id }) => id)
+  expect(ids.filter((id) => document.querySelectorAll(`[id="${id}"]`).length > 1)).toEqual([])
+  expect(ids).toContain('captive-portal-vouchers-generate-provider')
+})
+
+const vouchers = [
+  { username: 'v1', password: 'p', vouchergroup: 'Lobby', expirytime: 0, validity: 14400 },
+]
+
+it('closes once the vouchers are generated', async () => {
+  vi.mocked(postJson).mockResolvedValue(vouchers)
+  const { router, drawer, group } = await open()
+  await group().setValue('Lobby')
+  await drawer.get('form').trigger('submit')
+  await flushPromises()
+  expect(router.currentRoute.value.path).toBe(servicesPaths.captivePortalVouchers)
+})
+
+it('leaves the user where they went while the vouchers were generated', async () => {
+  let answer!: (value: unknown) => void
+  vi.mocked(postJson).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+  const { router, drawer, group } = await open()
+  await group().setValue('Lobby')
+  await drawer.get('form').trigger('submit')
+  expect(postJson).toHaveBeenCalled()
+  await router.push('/elsewhere')
+  answer(vouchers)
+  await flushPromises()
+  expect(router.currentRoute.value.path).toBe('/elsewhere')
+})

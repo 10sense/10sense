@@ -5,7 +5,7 @@ import { msg, type Message, type MessageParams } from '@shared/i18n/message'
 import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
-import type { FormValidator } from '@/features/app/validation/formValidator'
+import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { showsOn, splitRejection } from './rejection'
 
 /**
@@ -14,9 +14,29 @@ import { showsOn, splitRejection } from './rejection'
  */
 export type FieldMessages = Record<string, string | Message>
 
+/**
+ * The form to send: the `skip` fields that would fail their checks as `loaded`,
+ * which the firewall holds, or starts a new record with. It would refuse their
+ * invalid values although the form does not show them.
+ */
+export function withoutInvalid<Form extends object>(
+  form: Form,
+  loaded: Form,
+  skip: readonly string[],
+  check: (form: Form) => object
+): Form {
+  const failing = skip.length > 0 ? check(form) : {}
+  const restored = skip
+    .filter((key) => key in failing)
+    .map((key) => [key, loaded[key as keyof Form]])
+  return { ...form, ...Object.fromEntries(restored) }
+}
+
 export interface EditorSlice<Form, Detail> {
   /** null until a record has loaded. */
   detail: Detail | null
+  /** The values of a new record; null until `loadDefaults` has them. */
+  defaults?: Form | null
   loading: boolean
   loadError: Message[] | null
   /** Messages by field of the form. */
@@ -28,6 +48,11 @@ export interface EditorSlice<Form, Detail> {
   saveError: Message[] | null
   /** Loads a record for editing, or the defaults when `id` is omitted. */
   open(id?: string): Promise<void>
+  /**
+   * Loads `defaults` for the open record, to compare it with. They are extra:
+   * a failure leaves them null and tells nobody.
+   */
+  loadDefaults?(): Promise<void>
   /**
    * Returns true when the firewall accepted the record. `skip` names the fields
    * that do not apply to the form: none of them blocks the save, and one that
@@ -95,7 +120,10 @@ export interface EditorOptions<Form, Detail> {
    * does. A non-empty result blocks the request.
    */
   check?(form: Form, skip?: readonly string[]): FieldMessages
-  /** Checks to run as the user types; also those before the request, without `check`. */
+  /**
+   * Checks to run as the user types; also those before the request, without
+   * `check`, where they hold the save (`holdsSave`).
+   */
   validator?: FormValidator<Form>
   /** Rewrites field keys, e.g. folds several model fields into one control. */
   mapErrors?(errors: Record<string, string>): Record<string, string>
@@ -128,24 +156,12 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
   function reset() {
     latest++
     state.detail = null
+    state.defaults = null
     state.loading = false
     state.loadError = null
     state.validations = {}
     state.saving = false
     state.saveError = null
-  }
-
-  /**
-   * The form to send: the `skip` fields that would fail their checks as `loaded`,
-   * which the firewall holds, or starts a new record with. It would refuse their
-   * invalid values although the form does not show them.
-   */
-  function withoutInvalid(form: Form, loaded: Form, skip: readonly string[]): Form {
-    const failing = skip.length > 0 ? check(form) : {}
-    const restored = skip
-      .filter((key) => key in failing)
-      .map((key) => [key, loaded[key as keyof Form]])
-    return { ...form, ...Object.fromEntries(restored) }
   }
 
   const check = (form: Form, skip?: readonly string[]): FieldMessages =>
@@ -158,6 +174,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
 
   const state = reactive({
     detail: null as Detail | null,
+    defaults: null as Form | null,
     validator: options.validator ?? null,
     loading: false,
     loadError: null as Message[] | null,
@@ -179,20 +196,33 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         if (call === latest) state.loading = false
       }
     },
+    async loadDefaults() {
+      const detail = state.detail as Detail | null
+      if (!detail || state.defaults) return
+      const call = latest
+      try {
+        const { form } = detail.id === null ? detail : await options.read()
+        if (call === latest) state.defaults = { ...form } as unknown as typeof state.defaults
+      } catch {
+        // Without defaults there is nothing to compare with.
+      }
+    },
     async save(form: Form, skip: readonly string[] = []): Promise<boolean> {
       const detail = state.detail as Detail | null
       if (!detail) return false
       const call = latest
       state.saveError = null
       state.validations = {}
-      const blocked = check(form, skip)
+      // The firewall decides on what an advisory validator finds, when it checks too.
+      const holds = options.check !== undefined || holdsSave(options.validator, state.verify)
+      const blocked = holds ? check(form, skip) : {}
       if (Object.keys(blocked).length > 0) {
         state.validations = blocked
         return false
       }
       state.saving = true
       try {
-        const sent = withoutInvalid(form, detail.form, skip)
+        const sent = withoutInvalid(form, detail.form, skip, check)
         const result = SaveResultSchema.parse(await options.write(detail, sent))
         if (result.result !== 'saved') {
           const isOpen = call === latest

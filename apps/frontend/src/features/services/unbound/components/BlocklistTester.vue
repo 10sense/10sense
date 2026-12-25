@@ -3,7 +3,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useMessage } from '@/lib/useMessage'
 import BlocklistTesterResults from './BlocklistTesterResults.vue'
 import { useUnboundTesterStore } from '../stores/tester'
@@ -40,7 +40,7 @@ async function test() {
   <div>
     <v-form @submit.prevent="test">
       <!-- The drawer's title names the tester; the card's heading is for screen readers. -->
-      <SettingsCard
+      <SectionCard
         :title="$t('services.unbound.tester.sections.tester')"
         title-hidden
       >
@@ -75,7 +75,7 @@ async function test() {
             </v-btn>
           </div>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </v-form>
     <template v-if="tested && !empty">
       <!-- Test again with the button above. -->

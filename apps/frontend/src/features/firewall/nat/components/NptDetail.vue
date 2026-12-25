@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -29,53 +27,36 @@ const form = useModelForm({
   closeTo: firewallPaths.natNpt,
   idPrefix: 'firewall-npt',
   textBase: 'firewall.nat.npt',
+  name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
+  removal,
 })
-
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
-    : ''
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.nat.npt.title_one') : t('firewall.nat.npt.new')"
-  >
-    <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
       <TagSelectField v-bind="form.multi('categories')" />
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.interface')">
+    <SectionCard :title="t('firewall.rule_list.sections.interface')">
       <SelectField v-bind="form.select('interface')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.mapping')">
+    <SectionCard :title="t('firewall.rule_list.sections.mapping')">
       <TextField v-bind="form.text('source_net')" />
       <TextField v-bind="form.text('destination_net')" />
       <SelectField v-bind="form.select('trackif')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.options')">
+    <SectionCard :title="t('firewall.rule_list.sections.options')">
       <CheckField v-bind="form.check('log')" />
-    </FormCard>
+    </SectionCard>
 
     <RuleAudit
       :record="form.saved"
@@ -84,12 +65,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

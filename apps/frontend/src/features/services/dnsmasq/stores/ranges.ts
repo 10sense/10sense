@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { DnsmasqDnsmasqDhcp_rangesItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { RangeSearchSchema, type RangeSearchRow } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { rangeModel } from '../models'
-import { recordSlices } from './records'
+import { useDnsmasqServiceStore } from './service'
 
 export interface Range {
   id: string
@@ -40,6 +41,7 @@ export const rangeName = (form: ModelValues) => String(form.description || form.
 /** DHCP ranges (`*Range`): the addresses handed out, for DHCPv4, DHCPv6 and RA. */
 export const useDnsmasqRangesStore = defineStore('services/dnsmasq/ranges', () =>
   recordSlices<Range>({
+    apply: () => useDnsmasqServiceStore().apply,
     list: {
       loadFailed: msg('services.dnsmasq.ranges.errors.load'),
       async fetch() {
@@ -50,6 +52,7 @@ export const useDnsmasqRangesStore = defineStore('services/dnsmasq/ranges', () =
     editor: {
       fields: schemaFields(rangeModel),
       verify: modelCheck({ module: 'dnsmasq', controller: 'settings', path: 'dhcp_ranges' }),
+      rules: DnsmasqDnsmasqDhcp_rangesItem,
       node: 'range',
       get: (id) =>
         id

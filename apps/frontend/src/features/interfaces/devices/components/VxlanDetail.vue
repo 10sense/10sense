@@ -3,8 +3,8 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -26,6 +26,7 @@ const form = useModelForm({
   closeTo: interfacesPaths.vxlan,
   idPrefix: 'device-vxlan',
   textBase: 'interfaces.tunnels.vxlan',
+  defaults: true,
 })
 
 /** The device as the list names it, else its description; upstream assigns it on save. */
@@ -39,39 +40,23 @@ function remove(id: string) {
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.tunnels.vxlan.title_one') : t('interfaces.tunnels.vxlan.add')"
-  >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
         v-if="id && name"
         :name="name"
       />
       <TextField v-bind="form.text('deviceId')" />
-      <TextField
-        v-bind="form.text('vxlanid')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('vxlanid')" />
       <TextField v-bind="form.text('vxlanlocal')" />
-      <TextField
-        v-if="form.revealed('vxlanlocalport')"
-        v-bind="form.text('vxlanlocalport')"
-        inputmode="numeric"
-      />
       <TextField v-bind="form.text('vxlanremote')" />
-      <TextField
-        v-if="form.revealed('vxlanremoteport')"
-        v-bind="form.text('vxlanremoteport')"
-        inputmode="numeric"
-      />
       <TextField v-bind="form.text('vxlangroup')" />
       <SelectField v-bind="form.select('vxlandev')" />
-    </FormCard>
+      <AdvancedFields v-bind="form.panel('vxlanlocalport', 'vxlanremoteport')">
+        <TextField v-bind="form.text('vxlanlocalport')" />
+        <TextField v-bind="form.text('vxlanremoteport')" />
+      </AdvancedFields>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

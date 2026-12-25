@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck } from '@/store/slices'
+import { IPsecSwanctlChildrenChildItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { ChildSearchSchema, type ChildSearchRow } from '@shared/zod/vpn/ipsec.dto'
 import { childModel } from '../models'
@@ -39,6 +40,7 @@ export const useChildrenStore = defineStore('vpn/ipsec/children', () =>
     editor: {
       fields: schemaFields(childModel),
       verify: modelCheck({ module: 'ipsec', controller: 'connections', path: 'children.child' }),
+      rules: IPsecSwanctlChildrenChildItem,
       node: 'child',
       get: (id, connection) =>
         id

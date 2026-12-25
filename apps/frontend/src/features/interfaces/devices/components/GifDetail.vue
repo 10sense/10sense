@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -40,11 +40,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.tunnels.gif.title_one') : t('interfaces.tunnels.gif.add')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
         v-if="id && name"
         :name="name"
@@ -57,15 +54,12 @@ function remove(id: string) {
       <TextField v-bind="form.text('remote-addr')" />
       <TextField v-bind="form.text('tunnel-local-addr')" />
       <TextField v-bind="form.text('tunnel-remote-addr')" />
-      <TextField
-        v-bind="form.text('tunnel-remote-net')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('tunnel-remote-net')" />
       <CheckField v-bind="form.check('link2')" />
       <CheckField v-bind="form.check('noclamp')" />
       <CheckField v-bind="form.check('link1')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

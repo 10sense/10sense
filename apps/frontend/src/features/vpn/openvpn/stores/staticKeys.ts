@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { OpenVPNOpenVPNStaticKeysStaticKeyItem } from '@shared/api/generated/rules/openvpn'
 import { msg } from '@shared/i18n/message'
 import { StaticKeySearchSchema } from '@shared/zod/vpn/openvpn.dto'
 import { OpenvpnKeySchema } from '@shared/zod/vpn/record.dto'
@@ -48,6 +49,7 @@ export const useStaticKeysStore = defineStore('vpn/openvpn/staticKeys', () => {
         controller: 'instances',
         path: 'StaticKeys.StaticKey',
       }),
+      rules: OpenVPNOpenVPNStaticKeysStaticKeyItem,
       node: 'statickey',
       get: (id) =>
         id

@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { DnsmasqDnsmasqDhcp_optionsItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { OptionSearchSchema, type OptionSearchRow } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { optionModel } from '../models'
-import { recordSlices } from './records'
+import { useDnsmasqServiceStore } from './service'
 
 export interface DhcpOption {
   id: string
@@ -50,6 +51,7 @@ export const optionName = (form: ModelValues) => String(form.description || form
 /** DHCP options (`*Option`): options sent to clients, or matched to tag them. */
 export const useDnsmasqOptionsStore = defineStore('services/dnsmasq/options', () =>
   recordSlices<DhcpOption>({
+    apply: () => useDnsmasqServiceStore().apply,
     list: {
       loadFailed: msg('services.dnsmasq.options.errors.load'),
       async fetch() {
@@ -62,6 +64,7 @@ export const useDnsmasqOptionsStore = defineStore('services/dnsmasq/options', ()
     editor: {
       fields: schemaFields(optionModel),
       verify: modelCheck({ module: 'dnsmasq', controller: 'settings', path: 'dhcp_options' }),
+      rules: DnsmasqDnsmasqDhcp_optionsItem,
       node: 'option',
       get: (id) =>
         id

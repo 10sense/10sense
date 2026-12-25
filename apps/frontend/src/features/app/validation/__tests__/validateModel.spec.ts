@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ModelRules } from '@shared/api/modelRules'
 import type { ModelField, ModelValues } from '@/lib/modelForm'
+import { inputModeOf } from '../fieldTypes'
 import { isIpv6 } from '../net'
 import { requiredFields, validateModel } from '../validateModel'
 
@@ -194,5 +195,23 @@ describe('validateModel', () => {
     expect(requiredFields(values, fields, rules)).toEqual(['domain'])
     expect(requiredFields({ ...values, rr: 'MX' }, fields, rules)).toEqual(['domain', 'mx'])
     expect(requiredFields({ ...values, rr: 'MX' }, fields, rules, ['mx'])).toEqual(['domain'])
+  })
+})
+
+describe('inputModeOf', () => {
+  it('gives digits to a field that only takes a number', () => {
+    expect(inputModeOf({ type: 'IntegerField', min: 1, max: 65535 })).toBe('numeric')
+    expect(inputModeOf({ type: 'AutoNumberField' })).toBe('numeric')
+    expect(inputModeOf({ type: 'NumericField' })).toBe('decimal')
+    expect(inputModeOf({ type: 'PortField' })).toBe('numeric')
+  })
+
+  it('leaves the keyboard alone where more than digits can be typed', () => {
+    // Those keyboards have no minus sign.
+    expect(inputModeOf({ type: 'IntegerField', min: -1 })).toBeUndefined()
+    expect(inputModeOf({ type: 'PortField', options: { EnableRanges: 'Y' } })).toBeUndefined()
+    expect(inputModeOf({ type: 'PortField', options: { EnableWellKnown: 'Y' } })).toBeUndefined()
+    expect(inputModeOf({ type: 'HostnameField' })).toBeUndefined()
+    expect(inputModeOf({})).toBeUndefined()
   })
 })

@@ -5,6 +5,7 @@ import { bool, defineModel, list, option, options, schemaFields, text } from '..
 const model = defineModel({
   enabled: bool(),
   mode: bool({ option: { on: 'yes', off: 'no' } }),
+  active: bool({ inverted: true }),
   name: text(),
   serial: text({ readonly: true }),
   action: option(),
@@ -18,6 +19,7 @@ describe('schemaFields', () => {
     expect(schemaFields(model)).toEqual([
       { key: 'enabled', kind: 'check' },
       { key: 'mode', kind: 'check', option: { on: 'yes', off: 'no' } },
+      { key: 'active', kind: 'check', inverted: true },
       { key: 'name', kind: 'text' },
       { key: 'serial', kind: 'text', readonly: true },
       { key: 'action', kind: 'select' },
@@ -32,6 +34,7 @@ describe('schemaFields', () => {
     const { values, options: choices } = readModel(
       {
         enabled: '1',
+        active: '0',
         mode: { yes: { value: 'Yes', selected: 1 }, no: { value: 'No', selected: 0 } },
         name: 'lan',
         serial: '7',
@@ -43,6 +46,7 @@ describe('schemaFields', () => {
     )
     expect(values).toEqual({
       enabled: true,
+      active: true,
       mode: true,
       name: 'lan',
       serial: '7',
@@ -53,6 +57,7 @@ describe('schemaFields', () => {
     expect(choices.action?.map((o) => o.value)).toEqual(['allow', 'deny'])
     expect(writeModel({ ...values, mode: false }, fields)).toEqual({
       enabled: '1',
+      active: '0',
       mode: 'no',
       name: 'lan',
       action: 'allow',

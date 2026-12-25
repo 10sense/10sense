@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesGifGifItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { GifSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
@@ -29,6 +30,7 @@ export const useGifStore = defineStore('interfaces/devices/gif', () => ({
     },
     node: 'gif',
     model: gifModel,
+    rules: InterfacesGifGifItem,
     check: { controller: 'gif_settings', path: 'gif', named: ['gifif'] },
     rows: (answer) =>
       GifSearchSchema.parse(answer).rows.map((row) => ({

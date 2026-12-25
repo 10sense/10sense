@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -18,7 +16,6 @@ import VhidField from './VhidField.vue'
 /** Drawer of a virtual IP (dialogVip.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal, unusedVhid } = useVipStore()
 
 const carp = (vip: { mode: string }) => vip.mode === 'carp'
@@ -31,6 +28,9 @@ const form = useModelForm({
   closeTo: interfacesPaths.vipAddresses,
   idPrefix: 'vip',
   textBase: 'interfaces.vips.addresses',
+  name: (saved) => saved.network || saved.descr,
+  removal,
+  defaults: true,
   // As upstream's dialog: the fields of the chosen mode only (`mode_<mode>`).
   applies: {
     peer: carp,
@@ -44,36 +44,18 @@ const form = useModelForm({
     nosync: shared,
   },
 })
-
-/** The address as loaded or last saved, else its description. */
-const name = computed(() => form.saved?.network || form.saved?.descr || '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.vips.addresses.title_one') : t('interfaces.vips.addresses.add')"
-  >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <SelectField v-bind="form.select('mode')" />
       <SelectField v-bind="form.select('interface')" />
       <TextField v-bind="form.text('network')" />
-      <TextField
-        v-if="form.revealed('gateway')"
-        v-bind="form.text('gateway')"
-      />
       <TextField
         v-if="form.applies('peer')"
         v-bind="form.text('peer')"
@@ -106,26 +88,24 @@ function remove(id: string) {
         v-bind="form.text('advbase')"
         inputmode="numeric"
       />
-      <TextField
-        v-if="form.revealed('advskew')"
-        v-bind="form.text('advskew')"
-        inputmode="numeric"
-      />
       <CheckField
         v-if="form.applies('nosync')"
         v-bind="form.check('nosync')"
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+      <AdvancedFields v-bind="form.panel('gateway', 'advskew')">
+        <TextField v-bind="form.text('gateway')" />
+        <TextField
+          v-if="form.applies('advskew')"
+          v-bind="form.text('advskew')"
+          inputmode="numeric"
+        />
+      </AdvancedFields>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('interfaces.vips.addresses.remove.title')"
-      :message="t('interfaces.vips.addresses.remove.message')"
-      :label="t('interfaces.vips.addresses.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

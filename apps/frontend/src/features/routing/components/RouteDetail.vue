@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -28,16 +27,9 @@ const form = useModelForm({
   closeTo: routingPaths.staticRoutes,
   idPrefix: 'route',
   textBase: 'routing.routes',
+  name: (saved) => routeLabel({ description: saved.descr, network: saved.network }),
+  removal,
 })
-
-/** The route as loaded or last saved, as messages name it. */
-const name = computed(() =>
-  routeLabel({ description: form.saved?.descr ?? '', network: form.saved?.network ?? '' })
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -45,7 +37,7 @@ function remove(id: string) {
     v-bind="form.drawer"
     :title="id ? t('routing.routes.edit') : t('routing.routes.new')"
   >
-    <FormCard>
+    <SectionCard>
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -53,16 +45,11 @@ function remove(id: string) {
       <TextField v-bind="form.text('network')" />
       <SelectField v-bind="form.select('gateway')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('routing.routes.remove.title', { name })"
-      :message="t('routing.routes.remove.message', { name })"
-      :label="t('routing.routes.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

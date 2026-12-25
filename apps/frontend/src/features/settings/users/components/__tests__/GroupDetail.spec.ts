@@ -42,7 +42,7 @@ const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement
 const text = (el: Element | null | undefined) => el?.textContent?.trim()
 const button = (name: string, within: ParentNode = document.body) =>
   [...within.querySelectorAll('button')].find((b) => text(b) === name)
-const headings = () => all('.form-card > h3, .settings-card > h2, .danger-zone > h2').map(text)
+const headings = () => all('.section-card > h3, .section-card > h2, .danger-zone > h2').map(text)
 const validatePath = '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
 /** What was saved, not what was checked. */
 const saves = () =>
@@ -98,7 +98,7 @@ describe('GroupDetail', () => {
     const labels = ['name', 'description', 'source_networks'].map((f) =>
       text($(`label[for="group-${f}"]`))
     )
-    expect(labels).toEqual(['Group name', 'Description', 'Source networks'])
+    expect(labels).toEqual(['Group name*(required)', 'Description', 'Source networks'])
     expect(['priv', 'member'].map((f) => text($(`#group-${f} > legend`)))).toEqual([
       'Privileges',
       'Members',
@@ -201,8 +201,11 @@ describe('GroupDetail', () => {
       },
     })
     await type('name', 'bad name!')
-    await vi.waitFor(() => expect(field('name').getAttribute('aria-invalid')).toBe('true'))
-    expect(describedBy(field('name'))).toContain('maximum of 32 alphanumeric characters')
+    // The rule's own message shows first, then the firewall's.
+    await vi.waitFor(() =>
+      expect(describedBy(field('name'))).toContain('maximum of 32 alphanumeric characters')
+    )
+    expect(field('name').getAttribute('aria-invalid')).toBe('true')
     expect(vi.mocked(postJson)).toHaveBeenCalledWith(
       validatePath,
       { group: expect.objectContaining({ name: 'bad name!' }) },

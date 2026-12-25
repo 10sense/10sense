@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
+import { useFormContext } from '@/features/app/composables/useFormChecks'
 import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
 import { own } from '@/lib/own'
 import CheckField from './CheckField.vue'
@@ -27,8 +28,6 @@ const props = defineProps<{
   errors: Record<string, string>
   idPrefix: string
   textBase: string
-  /** Shows the advanced fields. */
-  advanced?: boolean
   /** Keys not to show, e.g. those that do not apply to the record's type. */
   hidden?: readonly string[]
   /** Keys of the fields that must have a value: their labels are marked. */
@@ -46,6 +45,8 @@ defineSlots<{
 }>()
 
 const { t } = useTranslation()
+/** The form around: a number field's keyboard comes from its checks. */
+const form = useFormContext()
 // The base is fixed for the life of the form.
 const text = useFieldText(props.textBase)
 
@@ -59,9 +60,7 @@ const shown = computed(() =>
   shownFields(props.fields, {
     values: props.values,
     errors: props.errors,
-    advanced: props.advanced,
     hidden: props.hidden,
-    required: props.required,
   })
 )
 
@@ -192,7 +191,7 @@ const list = (key: string) => {
       :help="text.help(field.key)"
       :placeholder="placeholder(field.key)"
       :type="field.kind === 'password' ? 'password' : undefined"
-      :inputmode="field.kind === 'number' ? 'numeric' : undefined"
+      :inputmode="field.kind === 'number' ? 'numeric' : form?.inputmodeOf(field.key)"
       :readonly="field.readonly"
       :suffix="text.suffix(field.key)"
       :required="isRequired(field.key)"

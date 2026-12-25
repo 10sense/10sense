@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { WireguardClientClientsClientItem } from '@shared/api/generated/rules/wireguard'
 import { msg } from '@shared/i18n/message'
 import { WireguardPskSchema } from '@shared/zod/vpn/record.dto'
 import { PeerSearchSchema, type PeerSearchRow } from '@shared/zod/vpn/wireguard.dto'
@@ -60,6 +61,7 @@ export const usePeersStore = defineStore('vpn/wireguard/peers', () => {
     editor: {
       fields: schemaFields(peerModel),
       verify: modelCheck({ module: 'wireguard', controller: 'client', path: 'clients.client' }),
+      rules: WireguardClientClientsClientItem,
       node: 'client',
       get: (id) =>
         id

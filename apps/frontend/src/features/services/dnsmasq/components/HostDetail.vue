@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import CheckField from '@/features/app/components/form/CheckField.vue'
@@ -7,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -45,25 +44,17 @@ const form = useModelForm({
   closeTo: servicesPaths.dnsmasqHosts,
   idPrefix: 'dnsmasq-host',
   textBase: 'services.dnsmasq.hosts',
+  name: hostName,
+  removal,
 })
-
-/** The host as loaded or last saved, by its FQDN, else its first address. */
-const name = computed(() => (form.saved ? hostName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.dnsmasq.hosts.title_one') : t('services.dnsmasq.hosts.add')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField v-bind="form.text('host')" />
       <TextField v-bind="form.text('domain')" />
@@ -75,10 +66,7 @@ function remove(id: string) {
       <FormGroup :title="t('services.dnsmasq.hosts.sections.dhcp')">
         <TextField v-bind="form.text('client_id')" />
         <TagSelectField v-bind="form.tags('hwaddr')" />
-        <TextField
-          v-bind="form.text('lease_time')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('lease_time')" />
         <SelectField v-bind="form.select('set_tag')" />
         <CheckField v-bind="form.check('ignore')" />
       </FormGroup>
@@ -87,16 +75,11 @@ function remove(id: string) {
         <TextField v-bind="form.text('descr')" />
         <TextAreaField v-bind="form.text('comments')" />
       </FormGroup>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.dnsmasq.hosts.remove.title')"
-      :message="t('services.dnsmasq.hosts.remove.message')"
-      :label="t('services.dnsmasq.hosts.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

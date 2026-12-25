@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ActionError from '@/features/app/components/ActionError.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useAliasUpdatesStore } from '../stores/updates'
 
@@ -11,7 +11,7 @@ const { geoip, bogons } = useAliasUpdatesStore()
 <template>
   <TabPage>
     <v-form-column class="default-form-width">
-      <SettingsCard :title="$t('firewall.aliases.actions.geoip')">
+      <SectionCard :title="$t('firewall.aliases.actions.geoip')">
         <template #notice><ActionError :action="geoip" /></template>
         <template #actions>
           <v-btn
@@ -23,8 +23,8 @@ const { geoip, bogons } = useAliasUpdatesStore()
             {{ $t('firewall.aliases.actions.update_geoip') }}
           </v-btn>
         </template>
-      </SettingsCard>
-      <SettingsCard :title="$t('firewall.aliases.actions.bogons')">
+      </SectionCard>
+      <SectionCard :title="$t('firewall.aliases.actions.bogons')">
         <template #notice><ActionError :action="bogons" /></template>
         <template #actions>
           <v-btn
@@ -36,7 +36,7 @@ const { geoip, bogons } = useAliasUpdatesStore()
             {{ $t('firewall.aliases.actions.update_bogons') }}
           </v-btn>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </v-form-column>
   </TabPage>
 </template>

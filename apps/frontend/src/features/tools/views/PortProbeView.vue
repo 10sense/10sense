@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import { useToolForm } from '../composables/useToolForm'
 import ToolPage from '../components/ToolPage.vue'
 import ProbeResult from '../components/ProbeResult.vue'
@@ -12,13 +12,14 @@ import { useToolsStore } from '../stores/toolsStore'
 defineProps<{ embedded?: boolean }>()
 
 const probe = useToolsStore().probe
-const { options, loadError, running, result, error } = toRefs(probe)
+const { loadError, running, result, error } = toRefs(probe)
 
 void probe.open()
 // The form the shown result came from wins over the defaults, so a result and
 // its inputs stay together. Seeded once; later visits keep the draft.
-const { draft, errors, rejected, required, valid, invalid, update, submit } = useToolForm(
+const { draft, rejected, invalid, submit } = useToolForm(
   probe,
+  { fields: probeFields, textBase: 'tools.probe', idPrefix: 'probe' },
   (form) => probe.run(form)
 )
 </script>
@@ -39,17 +40,7 @@ const { draft, errors, rejected, required, valid, invalid, update, submit } = us
       :invalid="invalid"
       @submit="submit"
     >
-      <ModelFields
-        :fields="probeFields"
-        :values="draft"
-        :options="options"
-        :errors="errors"
-        :required="required"
-        :valid="valid"
-        id-prefix="probe"
-        text-base="tools.probe"
-        @update="update"
-      />
+      <SettingsFields />
     </ToolForm>
     <ProbeResult
       :running="running"

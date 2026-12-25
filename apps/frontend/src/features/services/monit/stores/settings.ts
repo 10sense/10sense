@@ -1,22 +1,12 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelSettingsSlice } from '@/store/slices'
 import { MonitMonit } from '@shared/api/generated/rules/monit'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { nodeOf } from '@/lib/modelForm'
+import { settingsFields } from '../fields'
 import { useMonitServiceStore } from './service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The general settings (SettingsController `get_general`, and `set` with the
@@ -26,7 +16,7 @@ const fields = groupFields(settingsGroups)
 export const useMonitSettingsStore = defineStore('services/monit/settings', () => {
   const service = useMonitServiceStore()
 
-  const form = settingsFormSlice<ModelValues, ModelOptions>({
+  const form = modelSettingsSlice({
     errors: {
       load: msg('services.monit.settings.errors.load'),
       save: msg('services.monit.settings.errors.save'),
@@ -34,20 +24,15 @@ export const useMonitSettingsStore = defineStore('services/monit/settings', () =
     },
     saved: 'services.monit.settings.saved',
     id: 'settings:monit',
-    async read() {
-      // get_general answers the general node alone, without its name.
-      const general = nodeOf(await getJson('/monit/settings/get_general'), 'monit')
-      const { values, options } = readModel({ general }, fields)
-      return { form: values, options }
-    },
-    async write(values) {
-      return saveOutcome(
-        await postJson('/monit/settings/set', { monit: writeModel(values, fields) }),
-        'monit'
-      )
-    },
+    fields: settingsFields,
+    node: 'monit',
+    // get_general answers the general node alone, under the model's name.
+    get: async () => ({
+      monit: { general: nodeOf(await getJson('/monit/settings/get_general'), 'monit') },
+    }),
+    set: (body) => postJson('/monit/settings/set', body),
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, MonitMonit),
+    rules: MonitMonit,
   })
 
   /** As saved: null until loaded. */

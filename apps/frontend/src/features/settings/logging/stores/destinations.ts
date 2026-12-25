@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
+import { SyslogSyslogDestinationsDestinationItem } from '@shared/api/generated/rules/syslog'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema, selectedOf } from '@shared/zod/common.dto'
+import { selectedOf } from '@shared/zod/common.dto'
 import {
   DestinationItemSchema,
   DestinationSearchSchema,
@@ -65,64 +66,53 @@ async function readDestination(id?: string) {
 export const useSyslogDestinationsStore = defineStore('settings/logging/destinations', () => {
   const service = useSyslogServiceStore()
 
-  const list = listSlice<Destination>({
-    loadFailed: msg('settings.logging.remote.errors.load'),
-    async fetch() {
-      const { rows } = DestinationSearchSchema.parse(
-        await postSearch('/syslog/settings/search_destinations')
-      )
-      return rows.map(toDestination)
+  const { list, editor, removal } = recordSlices<Destination>({
+    apply: () => service.apply,
+    list: {
+      loadFailed: msg('settings.logging.remote.errors.load'),
+      async fetch() {
+        const { rows } = DestinationSearchSchema.parse(
+          await postSearch('/syslog/settings/search_destinations')
+        )
+        return rows.map(toDestination)
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(destinationModel),
-    verify: modelCheck({
-      module: 'syslog',
-      controller: 'settings',
-      path: 'destinations.destination',
-    }),
-    node: 'destination',
-    get: readDestination,
-    set(id, body, _form, _saved, choices) {
-      // Without options, configd could not list the applications: what is chosen is unknown, and ''
-      // would choose all of them.
-      if (!choices?.program?.length) delete (body.destination as Record<string, unknown>).program
-      return id
-        ? postJson('/syslog/settings/set_destination/{uuid}', body, { uuid: id })
-        : postJson('/syslog/settings/add_destination', body)
-    },
-    errors: {
-      load: msg('settings.logging.remote.errors.load_one'),
-      save: msg('settings.logging.remote.errors.save'),
-      rejected: msg('settings.logging.remote.errors.rejected'),
-    },
-    apply: service.apply,
-    notify: {
-      created: 'settings.logging.remote.notify.created',
-      saved: 'settings.logging.remote.notify.saved',
-    },
-    describe: (form) =>
-      destinationLabel({
-        description: String(form.description ?? ''),
-        hostname: String(form.hostname ?? ''),
+    editor: {
+      fields: schemaFields(destinationModel),
+      rules: SyslogSyslogDestinationsDestinationItem,
+      verify: modelCheck({
+        module: 'syslog',
+        controller: 'settings',
+        path: 'destinations.destination',
       }),
-    onSaved: () => list.load(),
-  })
-
-  /** `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('settings.logging.remote.errors.remove', { name }),
-    done: (_, name) => msg('settings.logging.remote.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/syslog/settings/del_destination/{uuid}', {}, { uuid })
-      )
-      // Refused, and the answer gives no reason.
-      if (result !== 'deleted') return []
-      await list.load()
+      node: 'destination',
+      get: readDestination,
+      set(id, body, _form, _saved, choices) {
+        // Without options, configd could not list the applications: what is chosen is unknown, and ''
+        // would choose all of them.
+        if (!choices?.program?.length) delete (body.destination as Record<string, unknown>).program
+        return id
+          ? postJson('/syslog/settings/set_destination/{uuid}', body, { uuid: id })
+          : postJson('/syslog/settings/add_destination', body)
+      },
+      errors: {
+        load: msg('settings.logging.remote.errors.load_one'),
+        save: msg('settings.logging.remote.errors.save'),
+        rejected: msg('settings.logging.remote.errors.rejected'),
+      },
+      notify: {
+        created: 'settings.logging.remote.notify.created',
+        saved: 'settings.logging.remote.notify.saved',
+      },
+      describe: (form) =>
+        destinationLabel({
+          description: String(form.description ?? ''),
+          hostname: String(form.hostname ?? ''),
+        }),
     },
+    remove: (uuid) => postJson('/syslog/settings/del_destination/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('settings.logging.remote.errors.remove', { name }),
+    removed: (name) => msg('settings.logging.remote.notify.removed', { name }),
   })
 
   return { list, editor, removal }

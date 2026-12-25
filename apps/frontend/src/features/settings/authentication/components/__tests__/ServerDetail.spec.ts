@@ -110,7 +110,7 @@ describe('ServerDetail', () => {
   it('adds an LDAP server, with the cards of its type', async () => {
     await openDrawer()
     expect(text($('.detail-drawer h2'))).toBe('Add server')
-    expect(all('.form-card > h3').map(text)).toEqual([
+    expect(all('.section-card > h3').map(text)).toEqual([
       'Server',
       'Bind credentials',
       'Search',
@@ -157,7 +157,7 @@ describe('ServerDetail', () => {
   it('shows the fields of RADIUS, and those its connector adds, for that type', async () => {
     await openDrawer()
     await choose('type', 'Radius')
-    expect(all('.form-card > h3').map(text)).toEqual(['Server', 'Users and groups', 'Options'])
+    expect(all('.section-card > h3').map(text)).toEqual(['Server', 'Users and groups', 'Options'])
     expect(labels()).toEqual(
       expect.arrayContaining([
         'Shared secret',
@@ -277,7 +277,7 @@ describe('ServerDetail of the local database', () => {
     await openDrawer('local')
     expect(getJson).toHaveBeenCalledWith('/tensense/auth_servers/get/{id}', { id: 'local' })
     expect(text($('.detail-drawer h2'))).toBe('Local Database')
-    expect(all('.form-card > h3').map(text)).toEqual(['Password policy'])
+    expect(all('.section-card > h3').map(text)).toEqual(['Password policy'])
     expect(labels()).toEqual(['Enable password policy constraints', ...dependent])
     expect(button('Remove server')).toBeUndefined()
   })

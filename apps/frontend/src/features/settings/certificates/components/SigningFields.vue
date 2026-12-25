@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import type { SelectBinding, TextBinding } from '@/features/app/composables/useModelForm'
+import type { SelectBinding, TextBinding } from '@/features/app/components/form/fieldBinding'
 
 /**
- * The fields that say who signs and for how long: put them in a `FormCard`,
+ * The fields that say who signs and for how long: put them in a `SectionCard`,
  * after `KeyFields` where there is a key. Pair them with `useIssuerPrefill`,
  * which acts when the issuer changes. Renders a fragment.
  */
@@ -25,8 +25,5 @@ const issuer = computed(() => {
 
 <template>
   <SelectField v-bind="issuer" />
-  <TextField
-    v-bind="form.text('lifetime')"
-    inputmode="numeric"
-  />
+  <TextField v-bind="form.text('lifetime')" />
 </template>

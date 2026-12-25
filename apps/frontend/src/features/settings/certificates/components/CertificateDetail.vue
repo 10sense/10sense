@@ -5,10 +5,9 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
@@ -40,12 +39,12 @@ const form = useModelForm({
   closeTo: settingsPaths.certificatesCertificates,
   idPrefix: 'certificate',
   textBase,
+  name: (saved) => saved.descr,
+  removal,
 })
 
 const saved = computed(() => form.saved)
-/** The name as saved, not as edited. */
-const name = computed(() => saved.value?.descr ?? '')
-const title = computed(() => name.value || t('settings.certificates.certificates.title_one'))
+const title = computed(() => form.name || t('settings.certificates.certificates.title_one'))
 /** Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it. */
 const external = computed(() => !props.id.includes('-'))
 const hasKey = computed(() => saved.value?.has_key === '1')
@@ -73,11 +72,7 @@ watch(
 )
 
 function saveFile(type: CertificateFile) {
-  void download.run(props.id, type, name.value, type === 'pkcs12' ? password.value : undefined)
-}
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
+  void download.run(props.id, type, form.name, type === 'pkcs12' ? password.value : undefined)
 }
 
 const fileButtons = computed(() =>
@@ -96,7 +91,7 @@ const fileButtons = computed(() =>
     :title="title"
     :read-only="external"
   >
-    <FormCard :title="text.section('certificate')">
+    <SectionCard :title="text.section('certificate')">
       <InfoList
         :items="[
           [
@@ -126,7 +121,7 @@ const fileButtons = computed(() =>
         v-else
         v-bind="form.text('descr')"
       />
-    </FormCard>
+    </SectionCard>
 
     <SubjectInfo
       v-if="subject"
@@ -140,7 +135,7 @@ const fileButtons = computed(() =>
       ]"
     />
 
-    <SettingsCard :title="text.section('pem')">
+    <SectionCard :title="text.section('pem')">
       <template #notice>
         <ActionError :action="download" />
         <Notice
@@ -180,9 +175,9 @@ const fileButtons = computed(() =>
           {{ $t(`settings.certificates.certificates.download.${type}`) }}
         </DownloadButton>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
-    <SettingsCard :title="text.section('info')">
+    <SectionCard :title="text.section('info')">
       <template #info>
         <OutputBlock
           v-if="saved?.info"
@@ -196,25 +191,21 @@ const fileButtons = computed(() =>
           {{ $t('settings.certificates.certificates.no_info') }}
         </Notice>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
     <CertificateReissue
       v-if="!external && offer"
       :id="id"
-      :name="name"
+      :name="form.name"
       :offer="offer"
       :run="form.closeAfter"
     />
 
     <RecordRemoval
       v-if="!external"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.certificates.certificates.remove.title', { name })"
-      :message="$t('settings.certificates.certificates.remove.message')"
-      :label="$t('settings.certificates.certificates.remove.label')"
+      v-bind="form.removal"
+      :title="$t('settings.certificates.certificates.remove.title', { name: form.name })"
       :disabled="inUse"
-      @confirm="remove(id)"
     >
       <template v-if="inUse">
         {{ $t('settings.certificates.certificates.remove.in_use') }}

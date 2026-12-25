@@ -4,8 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -33,6 +32,9 @@ const form = useModelForm({
   closeTo: routingPaths.gateways,
   idPrefix: 'gateway',
   textBase: 'routing.gateways',
+  name: (saved) => saved.name,
+  removal,
+  defaults: true,
   applies: {
     monitor_noroute: monitored,
     monitor_killstates: monitored,
@@ -62,14 +64,6 @@ const advancedKeys = [
   'loss_interval',
   'data_length',
 ] as const
-const advancedShown = computed(() => advancedKeys.some((key) => form.revealed(key)))
-
-/** The gateway as loaded or last saved, as messages name it. */
-const name = computed(() => form.saved?.name ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -77,11 +71,7 @@ function remove(id: string) {
     v-bind="form.drawer"
     :title="id ? t('routing.gateways.edit') : t('routing.gateways.new')"
   >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+    <SectionCard>
       <CheckField
         v-bind="enabled"
         switch
@@ -93,24 +83,21 @@ function remove(id: string) {
         :help="id ? t('routing.gateways.fields.name.hint') : undefined"
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('routing.gateways.sections.interface')">
+    <SectionCard :title="t('routing.gateways.sections.interface')">
       <SelectField v-bind="form.select('interface')" />
       <SelectField v-bind="form.select('ipprotocol')" />
       <TextField v-bind="form.text('gateway')" />
       <CheckField v-bind="form.check('fargw')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('routing.gateways.sections.default_gateway')">
-      <TextField
-        v-bind="form.text('priority')"
-        inputmode="numeric"
-      />
+    <SectionCard :title="t('routing.gateways.sections.default_gateway')">
+      <TextField v-bind="form.text('priority')" />
       <CheckField v-bind="form.check('defaultgw')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('routing.gateways.sections.monitoring')">
+    <SectionCard :title="t('routing.gateways.sections.monitoring')">
       <CheckField v-bind="form.check('monitor_disable')" />
       <CheckField
         v-if="form.applies('monitor_noroute')"
@@ -129,10 +116,11 @@ function remove(id: string) {
         v-bind="form.text('monitor')"
       />
       <CheckField v-bind="form.check('force_down')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
-      v-if="advancedShown"
+    <SectionCard
+      collapsible
+      v-bind="form.panel(...advancedKeys)"
       :title="t('routing.gateways.sections.advanced')"
     >
       <template
@@ -140,25 +128,19 @@ function remove(id: string) {
         :key="key"
       >
         <TextField
-          v-if="form.revealed(key)"
+          v-if="form.applies(key)"
           v-bind="form.text(key)"
-          inputmode="numeric"
         />
       </template>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard>
+    <SectionCard>
       <CheckField v-bind="form.check('nosync')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id && isStored(id)"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('routing.gateways.remove.title', { name })"
-      :message="t('routing.gateways.remove.message', { name })"
-      :label="t('routing.gateways.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

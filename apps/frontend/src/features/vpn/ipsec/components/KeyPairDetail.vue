@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -26,10 +26,9 @@ const form = useModelForm({
   closeTo: vpnPaths.ipsecKeyPairs,
   idPrefix: 'ipsec-key-pair',
   textBase: 'vpn.ipsec_key_pair',
+  name: (saved) => saved.name,
+  removal,
 })
-
-/** The key pair as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 
 const keyType = computed(() => form.draft?.keyType ?? 'rsa')
 
@@ -59,18 +58,11 @@ function generate() {
     keySize.value
   )
 }
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.ipsec_key_pair.title_one') : t('vpn.ipsec_key_pair.new')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <TextField v-bind="form.text('name')" />
       <SelectField v-bind="form.select('keyType')" />
       <SelectField
@@ -99,16 +91,11 @@ function remove(id: string) {
         :rows="6"
         monospace
       />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.ipsec_key_pair.remove.title')"
-      :message="t('vpn.ipsec_key_pair.remove.message')"
-      :label="t('vpn.ipsec_key_pair.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

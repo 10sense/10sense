@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { useActionError } from '@/features/app/composables/useActionError'
+import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { settingsPaths } from '@/features/settings/paths'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalVouchersStore } from '../stores/vouchers'
@@ -16,8 +17,8 @@ import { useCaptivePortalVouchersStore } from '../stores/vouchers'
  * with their passwords, once, and the store saves them as CSV.
  */
 const { t } = useTranslation()
-const router = useRouter()
 const store = useCaptivePortalVouchersStore()
+const closeAfter = useCloseAfter(servicesPaths.captivePortalVouchers)
 onMounted(() => {
   if (!store.providers.data) void store.providers.load()
 })
@@ -70,6 +71,25 @@ const expiryHours = ref('')
 const count = ref('10')
 const customCount = ref('')
 const group = ref('')
+
+// Provides `dirty` to the drawer. The voucher server is not among the values: it is the
+// page's choice, which closing the drawer keeps.
+const values = computed(() => ({
+  validity: validity.value,
+  validityMinutes: validityMinutes.value,
+  expiry: expiry.value,
+  expiryHours: expiryHours.value,
+  count: count.value,
+  customCount: customCount.value,
+  group: group.value,
+}))
+useFormChecks({
+  values,
+  saved: values.value,
+  validator: null,
+  verify: () => undefined,
+  validations: ref({}),
+})
 
 /** A whole number from `min` to `max`, else null. */
 const whole = (text: string, min: number, max = Number.MAX_SAFE_INTEGER) => {
@@ -131,13 +151,13 @@ const editor = computed(() => ({
 
 async function submit() {
   if (!ready.value || countValue.value === null) return
-  const done = await store.generate.run({
+  const request = {
     count: countValue.value,
     validity: validitySeconds.value,
     expiresIn: expirySeconds.value,
     group: group.value.trim(),
-  })
-  if (done) await router.push(servicesPaths.captivePortalVouchers)
+  }
+  await closeAfter(() => store.generate.run(request))
 }
 </script>
 
@@ -166,7 +186,7 @@ async function submit() {
     >
       <SelectField
         v-if="providerOptions.length > 1"
-        id="captive-portal-vouchers-provider"
+        id="captive-portal-vouchers-generate-provider"
         :model-value="store.provider"
         :label="$t('services.captive_portal.vouchers.generate.fields.provider.label')"
         :options="providerOptions"
@@ -174,7 +194,7 @@ async function submit() {
         @update:model-value="store.choose($event)"
       />
       <SelectField
-        id="captive-portal-vouchers-validity"
+        id="captive-portal-vouchers-generate-validity"
         v-model="validity"
         :label="$t('services.captive_portal.vouchers.generate.fields.validity.label')"
         :help="$t('services.captive_portal.vouchers.generate.fields.validity.help')"
@@ -183,7 +203,7 @@ async function submit() {
       />
       <TextField
         v-if="validity === CUSTOM"
-        id="captive-portal-vouchers-validity-minutes"
+        id="captive-portal-vouchers-generate-validity-minutes"
         v-model="validityMinutes"
         :label="$t('services.captive_portal.vouchers.generate.fields.validity_minutes.label')"
         :placeholder="$t('app.form.required_placeholder')"
@@ -192,7 +212,7 @@ async function submit() {
         :error="errors.validityMinutes"
       />
       <SelectField
-        id="captive-portal-vouchers-expiry"
+        id="captive-portal-vouchers-generate-expiry"
         v-model="expiry"
         :label="$t('services.captive_portal.vouchers.generate.fields.expiry.label')"
         :help="$t('services.captive_portal.vouchers.generate.fields.expiry.help')"
@@ -201,7 +221,7 @@ async function submit() {
       />
       <TextField
         v-if="expiry === CUSTOM"
-        id="captive-portal-vouchers-expiry-hours"
+        id="captive-portal-vouchers-generate-expiry-hours"
         v-model="expiryHours"
         :label="$t('services.captive_portal.vouchers.generate.fields.expiry_hours.label')"
         :placeholder="$t('app.form.required_placeholder')"
@@ -210,7 +230,7 @@ async function submit() {
         :error="errors.expiryHours"
       />
       <SelectField
-        id="captive-portal-vouchers-count"
+        id="captive-portal-vouchers-generate-count"
         v-model="count"
         :label="$t('services.captive_portal.vouchers.generate.fields.count.label')"
         :options="countOptions"
@@ -218,7 +238,7 @@ async function submit() {
       />
       <TextField
         v-if="count === CUSTOM"
-        id="captive-portal-vouchers-custom-count"
+        id="captive-portal-vouchers-generate-custom-count"
         v-model="customCount"
         :label="$t('services.captive_portal.vouchers.generate.fields.custom_count.label')"
         :placeholder="$t('app.form.required_placeholder')"
@@ -227,7 +247,7 @@ async function submit() {
         :error="errors.customCount"
       />
       <TextField
-        id="captive-portal-vouchers-group"
+        id="captive-portal-vouchers-generate-group"
         v-model="group"
         :label="$t('services.captive_portal.vouchers.generate.fields.group.label')"
         :help="$t('services.captive_portal.vouchers.generate.fields.group.help')"

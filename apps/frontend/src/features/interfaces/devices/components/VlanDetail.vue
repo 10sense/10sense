@@ -3,8 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -39,15 +38,8 @@ function remove(id: string) {
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.devices.vlan.title_one') : t('interfaces.devices.vlan.add')"
-  >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
         v-if="id && name"
         :name="name"
@@ -59,12 +51,9 @@ function remove(id: string) {
         inputmode="numeric"
       />
       <SelectField v-bind="form.select('pcp')" />
-      <SelectField
-        v-if="form.revealed('proto')"
-        v-bind="form.select('proto')"
-      />
+      <SelectField v-bind="form.select('proto')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

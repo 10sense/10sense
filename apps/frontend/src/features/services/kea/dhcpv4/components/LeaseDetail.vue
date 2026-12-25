@@ -5,12 +5,10 @@ import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { createPath, servicesPaths } from '../../../paths'
 import { leaseStateKey, leaseTypeKey, leaseVariant } from '../leaseText'
@@ -65,12 +63,15 @@ async function remove(lease: Lease4) {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!lease && !store.isLoaded && !store.list.error"
+  <RecordDrawer
+    :record="lease"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="$t('services.kea.dhcpv4.leases.gone')"
     :title="$t('services.kea.dhcpv4.leases.title_one')"
     :close-to="servicesPaths.keaDhcpv4Leases"
   >
-    <template v-if="lease">
+    <template #default="{ record: lease }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
@@ -220,11 +221,5 @@ async function remove(lease: Lease4) {
         </template>
       </DangerZoneSection>
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('services.kea.dhcpv4.leases.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

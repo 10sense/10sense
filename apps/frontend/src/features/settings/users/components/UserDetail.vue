@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -38,15 +38,15 @@ const form = useModelForm({
   closeTo: settingsPaths.usersUsers,
   idPrefix: 'user',
   textBase: 'settings.users.users',
+  name: (saved) => saved.name,
+  removal,
   // A rejected name or password may be about the shell or the scrambled one.
   dependsOn: { name: ['shell'], password: ['scrambled_password'] },
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() => form.saved?.name ?? '')
 const isSystem = computed(() => form.saved?.scope === 'system')
 const title = computed(() =>
-  props.id ? name.value || t('settings.users.users.title_one') : t('settings.users.users.add')
+  props.id ? form.name || t('settings.users.users.title_one') : t('settings.users.users.add')
 )
 
 const tabs = computed(() => [
@@ -63,10 +63,6 @@ const invalidTabs = computed(() => {
     key === 'otp_seed' ? 'otp' : key === 'authorizedkeys' ? 'ssh' : 'basic'
   return [...new Set(keys.map(tabOf))]
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -80,7 +76,7 @@ function remove(id: string) {
       :invalid="invalidTabs"
     >
       <template #basic>
-        <FormCard :title="text.section('user')">
+        <SectionCard :title="text.section('user')">
           <InfoList
             v-if="id"
             :items="[
@@ -102,25 +98,21 @@ function remove(id: string) {
           <SelectField v-bind="form.select('language')" />
           <SelectField v-bind="form.select('shell')" />
           <TextField v-bind="form.text('expires')" />
-        </FormCard>
+        </SectionCard>
 
-        <FormCard :title="text.section('membership')">
+        <SectionCard :title="text.section('membership')">
           <MultiSelectField v-bind="form.multi('group_memberships')" />
           <MultiSelectField
             v-bind="form.multi('priv')"
             :group-of="privilegeGroup"
           />
-        </FormCard>
+        </SectionCard>
 
         <RecordRemoval
           v-if="id"
-          :id="form.id('danger')"
-          :action="removal"
-          :title="$t('settings.users.users.remove.title', { name })"
-          :message="$t('settings.users.users.remove.message')"
+          v-bind="form.removal"
           :label="$t('settings.users.users.remove.button')"
           :disabled="isSystem"
-          @confirm="remove(id)"
         >
           <template
             v-if="isSystem"
@@ -154,7 +146,7 @@ function remove(id: string) {
       >
         <UserApiKeys
           :uuid="id"
-          :username="name"
+          :username="form.name"
         />
       </template>
     </DrawerTabs>

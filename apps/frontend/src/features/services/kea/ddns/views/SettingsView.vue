@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import { shownFields } from '@/features/app/components/form/shownFields'
-import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { settingsGroups } from '../fields'
+import { settingsFields, settingsGroups } from '../fields'
 import { useKeaDdnsSettingsStore } from '../stores/settings'
 
 /**
@@ -21,20 +20,10 @@ const { form } = useKeaDdnsSettingsStore()
 const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-// As upstream: in manual config the switch that turns it off is advanced, so show it.
-watch(
-  () => form.saved?.['general.manual_config'],
-  (manual) => {
-    if (manual === true) advanced.value = true
-  },
-  { immediate: true }
-)
-
 /** A card shows when it has a field to show; with manual config, the Service card only. */
 function isShown(group: FieldGroup, values: ModelValues, errors: Record<string, string>) {
   if (values['general.manual_config'] === true && group.id !== 'service') return false
-  return shownFields(group.fields, { values, errors, advanced: advanced.value }).length > 0
+  return shownFields(group.fields, { values, errors }).length > 0
 }
 
 const legend = (id: string) =>
@@ -42,7 +31,7 @@ const legend = (id: string) =>
     service: t('services.kea.ddns.settings.sections.service'),
     general: t('services.kea.ddns.settings.sections.general'),
   })[id] ?? ''
-const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', field, 'label'))
+const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.ddns.settings' }
 </script>
 
 <template>
@@ -56,35 +45,19 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
         :form="form"
         id-prefix="kea-ddns-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
+        :model="model"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="kea-ddns-settings-advanced"
-            v-model="advanced"
-            pinned
-          />
+        <template #default="{ form: values, errors }">
           <template
             v-for="group in settingsGroups"
             :key="group.id"
           >
-            <SettingsCard
+            <SectionCard
               v-if="isShown(group, values, errors)"
               :title="legend(group.id)"
             >
-              <ModelFields
-                :fields="group.fields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="kea-ddns-settings"
-                text-base="services.kea.ddns.settings"
-                :advanced="advanced"
-                @update="(key, value) => (values[key] = value)"
-              />
-            </SettingsCard>
+              <SettingsFields :keys="group.fields.map((field) => field.key)" />
+            </SectionCard>
           </template>
         </template>
       </SettingsForm>

@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { expectListedFields, isOpen } from '@/tests/advancedPanels'
 import { useSourceNatStore } from '../../stores/sourceNat'
 import SourceNatDetail from '../SourceNatDetail.vue'
 
@@ -86,7 +87,7 @@ const field = (name: string) =>
   document.querySelector<HTMLInputElement>(`#firewall-source-nat-${name}`)
 
 describe('SourceNatDetail', () => {
-  it("shows a rule in upstream's sections, the advanced fields hidden", async () => {
+  it("shows a rule in upstream's sections, the advanced fields in closed panels", async () => {
     await openDrawer('r1')
     const text = document.body.textContent
     for (const section of ['Interface', 'Source', 'Destination', 'Translation', 'Options']) {
@@ -96,8 +97,17 @@ describe('SourceNatDetail', () => {
     expect(field('destination_port')!.value).toBe('HTTPS (443)')
     expect(field('target')!.placeholder).toBe('Interface address')
     expect(field('endpoint-independent')!.checked).toBe(true)
-    expect(field('poolopts')).toBeNull()
-    expect(field('nonat')).toBeNull()
+    const panels = [...document.querySelectorAll('.v-expansion-panel')]
+    expect(panels.map(isOpen)).toEqual([false, false])
+    expect(field('sequence')!.closest('.v-expansion-panel')).toBeNull()
+    for (const [index, key] of ['poolopts', 'nonat'].entries()) {
+      expect(field(key)!.closest('.v-expansion-panel'), key).toBe(panels[index])
+    }
+  })
+
+  it('opens a panel for each of its fields that has to be corrected', async () => {
+    await openDrawer('r1')
+    await expectListedFields(useSourceNatStore().editor, 'firewall-source-nat', 5)
   })
 
   it('saves the rule and leaves it to apply', async () => {

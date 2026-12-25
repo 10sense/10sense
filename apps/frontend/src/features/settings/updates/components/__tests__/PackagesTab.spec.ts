@@ -62,8 +62,8 @@ const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.tr
 const button = (name: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === name)
 const cards = () =>
-  [...drawer().querySelectorAll('.settings-card')].map((c) =>
-    c.querySelector('h2, legend')?.textContent?.trim()
+  [...drawer().querySelectorAll('.section-card')].map((c) =>
+    c.querySelector('h3, legend')?.textContent?.trim()
   )
 const popover = () => document.querySelector('.confirm-popover')
 /** The text of a list item, without the tooltip that the lock icon keeps in it. */

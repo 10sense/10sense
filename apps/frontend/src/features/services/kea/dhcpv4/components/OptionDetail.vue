@@ -3,8 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -25,50 +24,33 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv4Options,
   idPrefix: 'kea4-option',
   textBase: 'services.kea.dhcpv4.options',
+  name: (saved) => saved.description,
+  removal,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.description ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.kea.dhcpv4.options.title_one') : t('services.kea.dhcpv4.options.add')"
-  >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.options.sections.match_dhcp_option')">
+    <SectionCard :title="t('services.kea.dhcpv4.options.sections.match_dhcp_option')">
       <SelectField v-bind="form.select('match_code')" />
       <SelectField v-bind="form.select('match_encoding')" />
       <TextField v-bind="form.text('match_data')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.options.sections.set_dhcp_option')">
+    <SectionCard :title="t('services.kea.dhcpv4.options.sections.set_dhcp_option')">
       <SelectField v-bind="form.select('code')" />
       <SelectField v-bind="form.select('encoding')" />
       <TextField v-bind="form.text('data')" />
-      <CheckField
-        v-if="form.revealed('force')"
-        v-bind="form.check('force')"
-      />
-    </FormCard>
+      <CheckField v-bind="form.check('force')" />
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv4.options.remove.title')"
-      :message="t('services.kea.dhcpv4.options.remove.message')"
-      :label="t('services.kea.dhcpv4.options.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

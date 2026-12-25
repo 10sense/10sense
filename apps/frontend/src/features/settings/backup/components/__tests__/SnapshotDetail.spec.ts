@@ -172,7 +172,7 @@ describe('SnapshotDetail: a snapshot that is not active', () => {
     button('Proceed').click()
     await flushPromises()
     const alerts = [
-      ...drawer().querySelectorAll('.danger-zone [role=alert], .settings-card [role=alert]'),
+      ...drawer().querySelectorAll('.danger-zone [role=alert], .section-card [role=alert]'),
     ].map((el) => el.textContent)
     expect(alerts).toContain('Could not remove the snapshot. dataset is busy')
     expect(router.currentRoute.value.path).toBe(`${list}/edit/u2`)
@@ -209,7 +209,7 @@ describe('SnapshotDetail: a snapshot that is not active', () => {
     button('Activate').click()
     await flushPromises()
     const alerts = [
-      ...drawer().querySelectorAll('.danger-zone [role=alert], .settings-card [role=alert]'),
+      ...drawer().querySelectorAll('.danger-zone [role=alert], .section-card [role=alert]'),
     ].map((el) => el.textContent)
     expect(alerts).toContain('Could not activate the snapshot. dataset is busy')
 

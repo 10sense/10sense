@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesTapTapItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { TapSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
@@ -25,6 +26,7 @@ export const useTapStore = defineStore('interfaces/devices/tap', () =>
     },
     node: 'tap',
     model: tapModel,
+    rules: InterfacesTapTapItem,
     check: { controller: 'tap_settings', path: 'tap' },
     rows: (answer) =>
       TapSearchSchema.parse(answer).rows.map((row) => ({

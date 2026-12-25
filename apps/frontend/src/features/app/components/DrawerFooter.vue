@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import SaveButton from './SaveButton.vue'
 
 /**
  * Buttons for the `footer` slot of a `DetailDrawer` that does not use
@@ -16,13 +16,6 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ close: [] }>()
 
-/** Not natively disabled while saving: that would lose the keyboard focus. */
-const saveAttrs = computed(() =>
-  props.saving
-    ? { 'aria-disabled': 'true' as const, class: 'v-btn--disabled pointer-events-auto' }
-    : {}
-)
-
 /** Also blocks Enter in a field, which clicks Save. */
 function blockWhileSaving(event: MouseEvent) {
   if (props.saving) event.preventDefault()
@@ -36,15 +29,11 @@ function blockWhileSaving(event: MouseEvent) {
   >
     {{ formId ? $t('common.cancel') : $t('common.close') }}
   </v-btn>
-  <v-btn
+  <SaveButton
     v-if="formId"
-    type="submit"
     :form="formId"
-    color="primary"
-    variant="flat"
-    v-bind="saveAttrs"
+    :busy="saving"
+    :label="saving ? $t('common.saving') : undefined"
     @click="blockWhileSaving"
-  >
-    {{ saving ? $t('common.saving') : $t('common.save') }}
-  </v-btn>
+  />
 </template>

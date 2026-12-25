@@ -31,7 +31,7 @@ export const $ = <E extends Element = HTMLElement>(selector: string) =>
   document.body.querySelector<E>(selector)
 export const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement>(selector)]
 export const text = (el: Element | null | undefined) => el?.textContent?.trim()
-export const sections = () => all('.form-card > h3').map(text)
+export const sections = () => all('.section-card h3').map(text)
 export const labels = () =>
   all('.detail-drawer input:not([type=hidden])').map((control) =>
     text((control as HTMLInputElement).labels?.[0])

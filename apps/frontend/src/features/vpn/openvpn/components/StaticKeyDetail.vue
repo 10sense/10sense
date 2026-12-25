@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -26,27 +25,19 @@ const form = useModelForm({
   closeTo: vpnPaths.openvpnStaticKeys,
   idPrefix: 'openvpn-static-key',
   textBase: 'vpn.openvpn_static_key',
+  name: (saved) => saved.description,
+  removal,
 })
-
-/** The key as loaded or last saved, by its description. */
-const name = computed(() => form.saved?.description ?? '')
 
 /** A new key of the chosen mode. */
 function generate() {
   void key.run(({ key }) => form.set('key', key), form.draft?.mode ?? '')
 }
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.openvpn_static_key.title_one') : t('vpn.openvpn_static_key.new')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('mode')" />
       <TextAreaField
@@ -64,16 +55,11 @@ function remove(id: string) {
         </v-btn>
         <ActionError :action="key" />
       </div>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.openvpn_static_key.remove.title')"
-      :message="t('vpn.openvpn_static_key.remove.message')"
-      :label="t('vpn.openvpn_static_key.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

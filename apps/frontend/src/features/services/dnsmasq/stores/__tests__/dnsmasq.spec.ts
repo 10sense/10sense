@@ -2,12 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { modelCheck } from '@/store/slices/modelRecord'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { useDnsmasqHostsStore } from '../hosts'
 import { useDnsmasqLeasesStore } from '../leases'
 import { useDnsmasqOptionsStore } from '../options'
-import { recordSlices } from '../records'
 import { useDnsmasqRangesStore } from '../ranges'
 import { useDnsmasqServiceStore } from '../service'
 import { useDnsmasqSettingsStore } from '../settings'
@@ -298,6 +297,7 @@ describe('record slices', () => {
   it('pass the firewall check through to the editor', async () => {
     const useStore = defineStore('test/dnsmasq/records', () =>
       recordSlices({
+        apply: () => useDnsmasqServiceStore().apply,
         list: { loadFailed: msg('services.dnsmasq.hosts.errors.load'), fetch: async () => [] },
         editor: {
           fields: [{ key: 'host', kind: 'text' }],

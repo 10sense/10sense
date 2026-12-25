@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import EnabledSwitch from './EnabledSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -18,7 +16,6 @@ import { fqdn, useUnboundOverridesStore } from '../stores/overrides'
 /** Drawer of a host override (upstream's dialogHostOverride.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useUnboundOverridesStore()
 
 /** Upstream's dialog shows only the fields of the record's type. */
@@ -36,6 +33,8 @@ const form = useModelForm({
   closeTo: servicesPaths.unboundOverrides,
   idPrefix: 'unbound-override',
   textBase: 'services.unbound.overrides',
+  name: (saved) => fqdn({ hostname: saved.hostname, domain: saved.domain }),
+  removal,
   applies: {
     mxprio: forTypes(types.mx),
     mx: forTypes(types.mx),
@@ -44,28 +43,16 @@ const form = useModelForm({
     addptr: forTypes(types.address),
   },
 })
-
-/** The override as loaded or last saved, by its FQDN. */
-const name = computed(() =>
-  form.saved ? fqdn({ hostname: form.saved.hostname, domain: form.saved.domain }) : ''
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')"
-  >
-    <RecordHeading :name="name">
+  <EditorDrawer v-bind="form.drawer">
+    <RecordHeading :name="form.name">
       <template #headerControl>
         <EnabledSwitch v-bind="form.check('enabled')" />
       </template>
     </RecordHeading>
-    <FormCard>
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('domain')" />
@@ -73,7 +60,6 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('mxprio')"
         v-bind="form.text('mxprio')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('mx')"
@@ -87,25 +73,17 @@ function remove(id: string) {
         v-if="form.applies('txtdata')"
         v-bind="form.text('txtdata')"
       />
-      <TextField
-        v-bind="form.text('ttl')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('ttl')" />
       <CheckField
         v-if="form.applies('addptr')"
         v-bind="form.check('addptr')"
       />
       <TagSelectField v-bind="form.tags('aliases')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.unbound.overrides.remove.title')"
-      :message="t('services.unbound.overrides.remove.message')"
-      :label="t('services.unbound.overrides.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

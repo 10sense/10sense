@@ -59,10 +59,18 @@ const labels = () =>
 describe('GroupDetail', () => {
   it("shows a group in upstream's fields", async () => {
     await openDrawer('g1')
-    expect(labels()).toEqual(expect.arrayContaining(['Name', 'Members', 'Sequence', 'Description']))
+    expect(labels()).toEqual(
+      expect.arrayContaining([
+        'Name(required)',
+        'Members(required)',
+        'Sequence(required)',
+        'Description',
+      ])
+    )
     expect(document.body.textContent).toContain('(no) GUI groups')
     expect(field('ifname')!.value).toBe('lans')
     expect(field('sequence')!.value).toBe('5')
+    expect(field('sequence')!.inputMode).toBe('numeric')
     expect(field('descr')!.value).toBe('Inside')
     expect(document.body.textContent).toContain('LAN')
   })

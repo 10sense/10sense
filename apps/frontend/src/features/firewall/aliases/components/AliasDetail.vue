@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -43,6 +43,8 @@ const form = useModelForm({
   closeTo: firewallPaths.aliasesList,
   idPrefix: 'firewall-alias',
   textBase: 'firewall.aliases',
+  name: (saved) => saved.name,
+  removal,
   applies: {
     proto: ({ type }) => type === 'geoip' || type === 'asn',
     updatefreq: ({ type }) => refreshedTypes.includes(type),
@@ -58,8 +60,6 @@ const form = useModelForm({
   },
 })
 
-/** The alias as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 const type = computed(() => form.draft?.type ?? '')
 const authtype = computed(() => form.draft?.authtype ?? '')
 
@@ -93,18 +93,11 @@ const contentOptions = computed(() =>
       ? (lookups.userGroups.data ?? [])
       : undefined
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.aliases.title_one') : t('firewall.aliases.new')"
-  >
-    <FormCard>
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('name')" />
       <SelectField
@@ -167,19 +160,13 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('expire')"
         v-bind="form.text('expire')"
-        inputmode="numeric"
       />
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('firewall.aliases.remove.title')"
-      :message="t('firewall.aliases.remove.message')"
-      :label="t('firewall.aliases.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

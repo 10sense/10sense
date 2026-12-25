@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -34,30 +33,19 @@ const form = useModelForm({
   closeTo: interfacesPaths.interfaces,
   idPrefix: 'interface-assignment',
   textBase: 'interfaces.assignment',
+  name: assignmentName,
+  removal,
+  defaults: true,
   applies: assignmentApplies,
 })
-
-/** The interface as loaded or last saved, by its description, else its device. */
-const name = computed(() => (form.saved ? assignmentName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.assignment.title_one') : t('interfaces.assignment.add')"
-  >
-    <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <CheckField v-bind="form.check('enable')" />
       <CheckField v-bind="form.check('lock')" />
@@ -65,22 +53,12 @@ function remove(id: string) {
 
       <FormGroup :title="t('interfaces.assignment.sections.device')">
         <SelectField v-bind="form.select('if')" />
-        <CheckField
-          v-if="form.revealed('promisc')"
-          v-bind="form.check('promisc')"
-        />
-        <TextField
-          v-if="form.revealed('spoofmac')"
-          v-bind="form.text('spoofmac')"
-        />
-        <TextField
-          v-bind="form.text('mtu')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('mss')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('mtu')" />
+        <TextField v-bind="form.text('mss')" />
+        <AdvancedFields v-bind="form.panel('promisc', 'spoofmac')">
+          <CheckField v-bind="form.check('promisc')" />
+          <TextField v-bind="form.text('spoofmac')" />
+        </AdvancedFields>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.hardware')">
@@ -122,7 +100,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('alias-subnet')"
           v-bind="form.text('alias-subnet')"
-          inputmode="numeric"
         />
         <TagSelectField
           v-if="form.applies('dhcprejectfrom')"
@@ -132,22 +109,26 @@ function remove(id: string) {
           v-if="form.applies('dhcphostname')"
           v-bind="form.text('dhcphostname')"
         />
-        <CheckField
-          v-if="form.revealed('dhcphonourmtu')"
-          v-bind="form.check('dhcphonourmtu')"
-        />
         <SelectField
           v-if="form.applies('dhcpvlanprio')"
           v-bind="form.select('dhcpvlanprio')"
         />
-        <TextAreaField
-          v-if="form.revealed('dhcp_send_options')"
-          v-bind="form.text('dhcp_send_options')"
-        />
-        <TextAreaField
-          v-if="form.revealed('dhcp_request_options')"
-          v-bind="form.text('dhcp_request_options')"
-        />
+        <AdvancedFields
+          v-bind="form.panel('dhcphonourmtu', 'dhcp_send_options', 'dhcp_request_options')"
+        >
+          <CheckField
+            v-if="form.applies('dhcphonourmtu')"
+            v-bind="form.check('dhcphonourmtu')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp_send_options')"
+            v-bind="form.text('dhcp_send_options')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp_request_options')"
+            v-bind="form.text('dhcp_request_options')"
+          />
+        </AdvancedFields>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.ipv6')">
@@ -167,10 +148,6 @@ function remove(id: string) {
         <CheckField
           v-if="form.applies('dhcp6prefixonly')"
           v-bind="form.check('dhcp6prefixonly')"
-        />
-        <CheckField
-          v-if="form.revealed('dhcp6-information-only')"
-          v-bind="form.check('dhcp6-information-only')"
         />
         <CheckField
           v-if="form.applies('dhcp6_request_dns')"
@@ -195,15 +172,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('dhcp6_assoc_pd')"
           v-bind="form.text('dhcp6_assoc_pd')"
-          inputmode="numeric"
-        />
-        <TextAreaField
-          v-if="form.revealed('dhcp6_send_options')"
-          v-bind="form.text('dhcp6_send_options')"
-        />
-        <TextAreaField
-          v-if="form.revealed('dhcp6_request_options')"
-          v-bind="form.text('dhcp6_request_options')"
         />
         <TextField
           v-if="form.applies('prefix-6rd')"
@@ -216,7 +184,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('prefix-6rd-v4plen')"
           v-bind="form.text('prefix-6rd-v4plen')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('prefix-6rd-v4addr')"
@@ -233,7 +200,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('track6_prefix_range')"
           v-bind="form.text('track6_prefix_range')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('track6_ifid')"
@@ -242,12 +208,29 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('track6_assoc_pd')"
           v-bind="form.text('track6_assoc_pd')"
-          inputmode="numeric"
         />
         <CheckField
           v-if="form.applies('dhcpd6track6allowoverride')"
           v-bind="form.check('dhcpd6track6allowoverride')"
         />
+        <AdvancedFields
+          v-bind="
+            form.panel('dhcp6-information-only', 'dhcp6_send_options', 'dhcp6_request_options')
+          "
+        >
+          <CheckField
+            v-if="form.applies('dhcp6-information-only')"
+            v-bind="form.check('dhcp6-information-only')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp6_send_options')"
+            v-bind="form.text('dhcp6_send_options')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp6_request_options')"
+            v-bind="form.text('dhcp6_request_options')"
+          />
+        </AdvancedFields>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.gateway')">
@@ -261,16 +244,11 @@ function remove(id: string) {
           v-bind="form.select('gatewayv6')"
         />
       </FormGroup>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('interfaces.assignment.remove.title')"
-      :message="t('interfaces.assignment.remove.message')"
-      :label="t('interfaces.assignment.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -20,6 +21,15 @@ watch(form, (current) => void current.load(), { immediate: true })
 
 const TEXTS = 'firewall.settings'
 const text = useFieldText(TEXTS)
+/** The tab's cards, each with the keys of its fields. */
+const sections = computed(() =>
+  settingsSections[props.tab].map(({ id, fields }) => ({ id, keys: fields.map(({ key }) => key) }))
+)
+const model = computed<SettingsModel>(() => ({
+  fields: settingsSections[props.tab].flatMap((section) => section.fields),
+  textBase: TEXTS,
+  hidden: hiddenFields,
+}))
 </script>
 
 <template>
@@ -35,12 +45,12 @@ const text = useFieldText(TEXTS)
         skeleton
         :form="form"
         id-prefix="firewall-settings"
-        :field-label="text.label"
+        :model="model"
         :submit-label="t('common.apply')"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <SettingsCard
-            v-for="section in settingsSections[tab]"
+        <template #default="{ form: values }">
+          <SectionCard
+            v-for="section in sections"
             :key="section.id"
             :title="text.section(section.id)"
           >
@@ -55,20 +65,9 @@ const text = useFieldText(TEXTS)
                 {{ t('firewall.settings.filtering_off') }}
               </v-alert>
             </template>
-            <ModelFields
-              :fields="section.fields"
-              :values="values"
-              :options="options"
-              :errors="errors"
-              :hidden="hiddenFields(values)"
-              :required="required"
-              :valid="valid"
-              id-prefix="firewall-settings"
-              :text-base="TEXTS"
-              @update="(key, value) => (values[key] = value)"
-            />
-          </SettingsCard>
-          <SettingsCard
+            <SettingsFields :keys="section.keys" />
+          </SectionCard>
+          <SectionCard
             v-if="tab === 'nat'"
             :title="t('firewall.settings.source_nat.title')"
             :description="t('firewall.settings.source_nat.text')"
@@ -82,7 +81,7 @@ const text = useFieldText(TEXTS)
                 {{ t('firewall.settings.source_nat.open') }}
               </v-btn>
             </template>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

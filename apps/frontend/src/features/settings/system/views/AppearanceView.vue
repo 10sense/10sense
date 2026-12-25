@@ -2,8 +2,7 @@
 import { onMounted } from 'vue'
 import { mdiGithub } from '@mdi/js'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import { useFieldText } from '@/features/app/composables/useFieldText'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import ThemeSelector from '@/features/app/components/ThemeSelector.vue'
@@ -20,7 +19,6 @@ const pluginDetails = editPath(settingsPaths.updatesPlugins, 'os-10sense')
 
 const store = useGeneralSettingsStore()
 onMounted(() => void store.appearance.load())
-const text = useFieldText('settings.general.appearance')
 </script>
 
 <template>
@@ -32,18 +30,11 @@ const text = useFieldText('settings.general.appearance')
       <SettingsForm
         :form="store.appearance"
         id-prefix="general"
-        :field-label="text.label"
+        text-base="settings.general.appearance"
       >
-        <template #default="{ form, options }">
-          <SettingsCard :title="$t('settings.general.appearance.sections.web_interface')">
-            <SelectField
-              id="general-language"
-              v-model="form.language"
-              :options="options.language"
-              :label="text.label('language')"
-              :help="text.help('language')"
-              name="language"
-            />
+        <template #default="{ bind }">
+          <SectionCard :title="$t('settings.general.appearance.sections.web_interface')">
+            <SelectField v-bind="bind.select('language')" />
             <ThemeSelector id-prefix="general" />
             <p class="mb-3">
               {{ $t('settings.general.appearance.version', { version: appVersion }) }}
@@ -66,7 +57,7 @@ const text = useFieldText('settings.general.appearance')
                 :aria-label="$t('settings.general.appearance.github')"
               />
             </template>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

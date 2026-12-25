@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { FirewallCategoryCategoriesCategoryItem } from '@shared/api/generated/rules/firewall'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
@@ -36,6 +37,7 @@ export const useCategoriesStore = defineStore('firewall/categories', () => {
     },
     editor: {
       fields: schemaFields(categoryModel),
+      rules: FirewallCategoryCategoriesCategoryItem,
       verify: modelCheck({
         module: 'firewall',
         controller: 'category',

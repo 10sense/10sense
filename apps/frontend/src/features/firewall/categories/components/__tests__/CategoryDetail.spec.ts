@@ -50,7 +50,7 @@ describe('CategoryDetail', () => {
   it("shows a category in upstream's fields: color, name, automatic", async () => {
     await openDrawer('c1')
     expect(getJson).toHaveBeenCalledWith('/firewall/category/get_item/{uuid}', { uuid: 'c1' })
-    expect(['color', 'name', 'auto'].map(label)).toEqual(['Color', 'Name', 'Automatic'])
+    expect(['color', 'name', 'auto'].map(label)).toEqual(['Color', 'Name*(required)', 'Automatic'])
     expect(field('color').value).toBe('ff0000')
     expect(field('name').value).toBe('web')
     expect(field('auto').checked).toBe(false)

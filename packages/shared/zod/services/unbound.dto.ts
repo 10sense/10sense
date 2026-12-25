@@ -76,11 +76,6 @@ export const AclSearchSchema = z.looseObject({
 })
 export type AclSearchRow = z.infer<typeof AclSearchSchema>['rows'][number]
 
-/** settings/get. */
-export const UnboundSettingsSchema = z.looseObject({
-  unbound: z.record(z.string(), z.unknown()),
-})
-
 /** settings/get_nameservers: the addresses, or a message when configd failed. */
 export const NameserversSchema = z.union([
   z.array(z.string()),

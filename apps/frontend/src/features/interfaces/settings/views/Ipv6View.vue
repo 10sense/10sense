@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
 import DuidField from '../components/DuidField.vue'
 import { ipv6Fields } from '../fields'
@@ -15,10 +14,9 @@ import { useInterfaceSettingsStore } from '../stores/settings'
 const store = useInterfaceSettingsStore()
 const { ipv6: form } = store
 const { duids } = storeToRefs(store)
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, 'label'))
+const model: SettingsModel = { fields: ipv6Fields, textBase: 'interfaces.settings' }
 </script>
 
 <template>
@@ -32,30 +30,18 @@ const fieldLabel = (field: string) => t(fieldKey('interfaces.settings', field, '
         :form="form"
         id-prefix="interface-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
+        :model="model"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <SettingsCard :title="$t('interfaces.settings.sections.ipv6')">
-            <ModelFields
-              :fields="ipv6Fields"
-              :values="values"
-              :options="options"
-              :errors="errors"
-              :required="required"
-              :valid="valid"
-              id-prefix="interface-settings"
-              text-base="interfaces.settings"
-              @update="(key, value) => (values[key] = value)"
-            >
-              <template #custom="custom">
-                <DuidField
-                  v-bind="custom"
-                  :duids="duids"
-                />
-              </template>
-            </ModelFields>
-          </SettingsCard>
-        </template>
+        <SectionCard :title="$t('interfaces.settings.sections.ipv6')">
+          <SettingsFields>
+            <template #custom="custom">
+              <DuidField
+                v-bind="custom"
+                :duids="duids"
+              />
+            </template>
+          </SettingsFields>
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

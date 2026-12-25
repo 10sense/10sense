@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { IPsecSwanctlPoolsPoolItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { PoolSearchSchema, type PoolSearchRow } from '@shared/zod/vpn/ipsec.dto'
 import { poolModel } from '../models'
@@ -41,6 +42,7 @@ export const usePoolsStore = defineStore('vpn/ipsec/pools', () => {
     editor: {
       fields: schemaFields(poolModel),
       verify: modelCheck({ module: 'ipsec', controller: 'pools', path: 'Pools.Pool' }),
+      rules: IPsecSwanctlPoolsPoolItem,
       node: 'pool',
       get: (id) =>
         id ? getJson('/ipsec/pools/get/{uuid}', { uuid: id }) : getJson('/ipsec/pools/get'),

@@ -75,6 +75,46 @@ describe('useFormChecks', () => {
     vi.useRealTimers()
   })
 
+  it("shows a failing rule of the model, and leaves Save to the firewall's check", async () => {
+    vi.useFakeTimers()
+    const { values, checks } = setup({ domain: 'lab', port: '53', ips: [] }, async () => ({}))
+    values.value = { ...values.value!, port: '70000' }
+    await vi.advanceTimersByTimeAsync(400)
+    await flushPromises()
+    expect(checks.errors.value.port).toBe('Enter a port from 1 to 65535.')
+    expect(checks.invalid.value).toBe(false)
+    vi.useRealTimers()
+  })
+
+  it("lets the firewall's answer to a save win over a rule of the model, where it checks too", async () => {
+    const never = () => new Promise<FieldMessages | null>(() => {})
+    const { values, validations, checks } = setup({ domain: 'lab', port: '53', ips: [] }, never)
+    values.value = { ...values.value!, port: '70000' }
+    await nextTick()
+    validations.value = { port: 'Rejected by the firewall.' }
+    checks.markSubmitted()
+    await nextTick()
+    expect(checks.errors.value.port).toBe('Rejected by the firewall.')
+  })
+
+  it('does not count a rule of the model as holding the save, where the firewall checks too', async () => {
+    const alone = setup({ domain: '', port: '70000', ips: [] })
+    expect(alone.checks.holding.value.required).toEqual(['domain'])
+    expect(Object.keys(alone.checks.holding.value.errors)).toEqual(['port'])
+
+    const checked = setup({ domain: '', port: '70000', ips: [] }, async () => ({}))
+    await flushPromises()
+    expect(checked.checks.errors.value.port).toBeDefined()
+    expect(checked.checks.holding.value).toEqual({ errors: {}, required: [] })
+  })
+
+  it('keeps Save disabled on a failing rule where the firewall does not check', async () => {
+    const { values, checks } = setup({ domain: 'lab', port: '53', ips: [] })
+    values.value = { ...values.value!, port: '70000' }
+    await nextTick()
+    expect(checks.invalid.value).toBe(true)
+  })
+
   it('provides required and valid by field name', async () => {
     const { values, context } = setup({ domain: '', port: '53', ips: [] })
     expect(context().isRequired('domain')).toBe(true)

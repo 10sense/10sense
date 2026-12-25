@@ -2,15 +2,14 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice } from '@/store/slices'
+import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { DnsmasqDnsmasqHostsItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { CsvImportResultSchema } from '@shared/zod/common.dto'
 import { HostSearchSchema, type HostSearchRow } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
 import { hostModel } from '../models'
-import { recordSlices } from './records'
 import { useDnsmasqServiceStore } from './service'
 
 export interface Host {
@@ -78,6 +77,7 @@ export const useDnsmasqHostsStore = defineStore('services/dnsmasq/hosts', () => 
   const prefill = ref<HostPrefill | null>(null)
 
   const { list, editor, removal } = recordSlices<Host>({
+    apply: () => service.apply,
     list: {
       loadFailed: msg('services.dnsmasq.hosts.errors.load'),
       async fetch() {
@@ -88,6 +88,7 @@ export const useDnsmasqHostsStore = defineStore('services/dnsmasq/hosts', () => 
     editor: {
       fields: schemaFields(hostModel),
       verify: modelCheck({ module: 'dnsmasq', controller: 'settings', path: 'hosts' }),
+      rules: DnsmasqDnsmasqHostsItem,
       node: 'host',
       get: (id) =>
         id

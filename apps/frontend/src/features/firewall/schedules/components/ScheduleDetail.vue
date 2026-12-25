@@ -6,7 +6,7 @@ import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import DetailItem from '@/features/app/components/facts/DetailItem.vue'
 import DetailList from '@/features/app/components/facts/DetailList.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import SampleNotice from '@/features/app/components/SampleNotice.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -31,24 +31,20 @@ const form = useModelForm({
   closeTo: firewallPaths.schedules,
   idPrefix: 'firewall-schedule',
   textBase: 'firewall.schedules',
+  removal,
 })
 
 const ranges = computed(() => list.rows.find(({ id }) => id === props.id)?.ranges ?? [])
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id))
-}
 </script>
 
 <template>
   <EditorDrawer
     v-bind="form.drawer"
-    :title="id ? t('firewall.schedules.title_one') : t('firewall.schedules.new')"
     save-disabled
     :save-hint="t('app.sample.save_hint')"
   >
     <SampleNotice />
-    <FormCard>
+    <SectionCard>
       <!-- Rules name the schedule: the firewall refuses to change it. -->
       <DetailList
         v-if="id"
@@ -61,9 +57,9 @@ function remove(id: string) {
         v-bind="form.text('name')"
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.schedule_ranges.title')">
+    <SectionCard :title="t('firewall.schedule_ranges.title')">
       <p
         v-if="!id"
         class="text-medium-emphasis my-0"
@@ -96,17 +92,13 @@ function remove(id: string) {
           {{ t('firewall.schedule_ranges.add') }}
         </AddButton>
       </template>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('firewall.schedules.remove.title')"
+      v-bind="form.removal"
       :message="t('firewall.schedules.remove.message', { count: ranges.length })"
-      :label="t('firewall.schedules.remove.label')"
       disabled
-      @confirm="remove(id)"
     >
       {{ t('app.sample.remove_hint') }}
     </RecordRemoval>

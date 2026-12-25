@@ -9,7 +9,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import TabPage from '../TabPage.vue'
 import PageFrame from '../PageFrame.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ReconfigureOrchestrator from '@/features/app/reconfigure/ReconfigureOrchestrator.vue'
@@ -97,7 +97,7 @@ const labels: Record<string, string> = { files: 'Preserved files', levels: 'Leve
 
 const components = {
   TabPage,
-  SettingsCard,
+  SectionCard,
   // A generic component is not assignable to Component.
   SettingsForm: SettingsForm as unknown as Component,
   TextField,
@@ -136,11 +136,11 @@ async function mountForm(slice = newSlice()) {
     `<TabPage :error="slice.loadError" :retry="slice.load">
       <SettingsForm :form="slice" id-prefix="log" :field-label="label">
         <template #default="{ form, options, errors }">
-          <SettingsCard title="Local">
+          <SectionCard title="Local">
             <MultiSelectField id="log-levels" v-model="form.levels" label="Levels" help="Which."
               :options="options.levels.map((value) => ({ value, label: value }))" :error="errors.levels" />
             <TextField id="log-files" v-model="form.files" label="Preserved files" :error="errors.files" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </TabPage>`,
@@ -303,8 +303,8 @@ describe('TabPage static tab', () => {
   const mountStatic = (attrs: string) =>
     mountTemplate(`
       <TabPage no-api ${attrs}>
-        <SettingsCard title="System"><TextField id="log-files" label="Files" model-value="" /></SettingsCard>
-        <SettingsCard title="Wizard"><template #actions><ConfirmingButton>Run</ConfirmingButton></template></SettingsCard>
+        <SectionCard title="System"><TextField id="log-files" label="Files" model-value="" /></SectionCard>
+        <SectionCard title="Wizard"><template #actions><ConfirmingButton>Run</ConfirmingButton></template></SectionCard>
       </TabPage>`)
 
   it('says once that there is no API and disables every control', () => {
@@ -334,7 +334,7 @@ describe('TabPage with samples', () => {
       <TabPage sample>
         <SettingsForm :form="form" id-prefix="log" :field-label="String">
           <template #default="{ form: values }">
-            <SettingsCard title="Local"><TextField id="log-files" label="Files" v-model="values.files" /></SettingsCard>
+            <SectionCard title="Local"><TextField id="log-files" label="Files" v-model="values.files" /></SectionCard>
           </template>
         </SettingsForm>
       </TabPage>`,

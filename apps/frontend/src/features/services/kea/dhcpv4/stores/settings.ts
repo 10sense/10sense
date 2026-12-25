@@ -1,22 +1,11 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelSettingsSlice } from '@/store/slices'
 import { KeaKeaDhcpv4 } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import {
-  groupFields,
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
-import { settingsGroups } from '../fields'
+import { settingsFields } from '../fields'
 import { useKeaServiceStore } from '../../stores/service'
-
-const fields = groupFields(settingsGroups)
 
 /**
  * The DHCPv4 settings (Dhcpv4Controller `get`/`set`). Saving applies them, and
@@ -25,7 +14,7 @@ const fields = groupFields(settingsGroups)
 export const useKeaDhcpv4SettingsStore = defineStore('services/kea/dhcpv4/settings', () => {
   const service = useKeaServiceStore()
 
-  const form = settingsFormSlice<ModelValues, ModelOptions>({
+  const form = modelSettingsSlice({
     errors: {
       load: msg('services.kea.dhcpv4.settings.errors.load'),
       save: msg('services.kea.dhcpv4.settings.errors.save'),
@@ -33,21 +22,12 @@ export const useKeaDhcpv4SettingsStore = defineStore('services/kea/dhcpv4/settin
     },
     saved: 'services.kea.dhcpv4.settings.saved',
     id: 'settings:kea-dhcpv4',
-    async read() {
-      const { values, options } = readModel(
-        nodeOf(await getJson('/kea/dhcpv4/get'), 'dhcpv4'),
-        fields
-      )
-      return { form: values, options }
-    },
-    async write(values) {
-      return saveOutcome(
-        await postJson('/kea/dhcpv4/set', { dhcpv4: writeModel(values, fields) }),
-        'dhcpv4'
-      )
-    },
+    fields: settingsFields,
+    node: 'dhcpv4',
+    get: () => getJson('/kea/dhcpv4/get'),
+    set: (body) => postJson('/kea/dhcpv4/set', body),
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(fields, KeaKeaDhcpv4),
+    rules: KeaKeaDhcpv4,
   })
 
   /** As saved: null until loaded. */

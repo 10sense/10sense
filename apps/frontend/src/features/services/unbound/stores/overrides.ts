@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { UnboundUnboundHostsHostItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import {
   HostOverrideImportSchema,
   HostOverrideSearchSchema,
@@ -89,57 +89,48 @@ const name = (form: ModelValues) =>
 export const useUnboundOverridesStore = defineStore('services/unbound/overrides', () => {
   const service = useUnboundServiceStore()
 
-  const list = listSlice<HostOverride>({
-    loadFailed: msg('services.unbound.overrides.errors.load'),
-    async fetch() {
-      const { rows } = HostOverrideSearchSchema.parse(
-        await postSearch('/unbound/settings/search_host_override')
-      )
-      return rows.map(toOverride)
+  const { list, editor, removal } = recordSlices<HostOverride>({
+    apply: () => service.apply,
+    list: {
+      loadFailed: msg('services.unbound.overrides.errors.load'),
+      async fetch() {
+        const { rows } = HostOverrideSearchSchema.parse(
+          await postSearch('/unbound/settings/search_host_override')
+        )
+        return rows.map(toOverride)
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(hostModel),
-    node: 'host',
-    get: (id) =>
-      id
-        ? getJson('/unbound/settings/get_host_override/{uuid}', { uuid: id })
-        : getJson('/unbound/settings/get_host_override'),
-    set: (id, body) =>
-      id
-        ? postJson('/unbound/settings/set_host_override/{uuid}', body, { uuid: id })
-        : postJson('/unbound/settings/add_host_override', body),
-    verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'hosts.host' }),
-    errors: {
-      load: msg('services.unbound.overrides.errors.load_one'),
-      save: msg('services.unbound.overrides.errors.save'),
-      rejected: msg('services.unbound.overrides.errors.rejected'),
+    editor: {
+      fields: schemaFields(hostModel),
+      node: 'host',
+      get: (id) =>
+        id
+          ? getJson('/unbound/settings/get_host_override/{uuid}', { uuid: id })
+          : getJson('/unbound/settings/get_host_override'),
+      set: (id, body) =>
+        id
+          ? postJson('/unbound/settings/set_host_override/{uuid}', body, { uuid: id })
+          : postJson('/unbound/settings/add_host_override', body),
+      verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'hosts.host' }),
+      rules: UnboundUnboundHostsHostItem,
+      errors: {
+        load: msg('services.unbound.overrides.errors.load_one'),
+        save: msg('services.unbound.overrides.errors.save'),
+        rejected: msg('services.unbound.overrides.errors.rejected'),
+      },
+      notify: {
+        created: 'services.unbound.overrides.notify.created',
+        saved: 'services.unbound.overrides.notify.saved',
+      },
+      describe: name,
+      // Upstream leaves the TTL empty (Unbound's default then applies); an hour
+      // is what most records want, and the user sees it.
+      initial: (form) => ({ ...form, ttl: form.ttl || '3600' }),
     },
-    apply: service.apply,
-    notify: {
-      created: 'services.unbound.overrides.notify.created',
-      saved: 'services.unbound.overrides.notify.saved',
-    },
-    describe: name,
-    // Upstream leaves the TTL empty (Unbound's default then applies); an hour
-    // is what most records want, and the user sees it.
-    initial: (form) => ({ ...form, ttl: form.ttl || '3600' }),
-    onSaved: () => list.load(),
-  })
-
-  /** Removes the override and its aliases; `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('services.unbound.overrides.errors.remove', { name }),
-    done: (_, name) => msg('services.unbound.overrides.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/unbound/settings/del_host_override/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    // Removes the override and its aliases.
+    remove: (uuid) => postJson('/unbound/settings/del_host_override/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.unbound.overrides.errors.remove', { name }),
+    removed: (name) => msg('services.unbound.overrides.notify.removed', { name }),
   })
 
   /** Downloads the overrides as CSV. */

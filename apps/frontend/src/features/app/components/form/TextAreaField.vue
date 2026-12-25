@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import RequiredMark from './RequiredMark.vue'
-import HelpTip from './HelpTip.vue'
+import FieldFrame from './FieldFrame.vue'
 import { useFieldState } from './useFieldState'
 
 /**
@@ -29,28 +28,19 @@ const props = withDefaults(
   { name: undefined, help: undefined, error: undefined, placeholder: undefined, rows: 4 }
 )
 const model = defineModel<string>({ required: true })
-const { error, required, valid, describedBy } = useFieldState(props)
+const { error, required, valid } = useFieldState(props)
 </script>
 
 <template>
-  <div class="field">
-    <div class="d-flex align-center ga-1 mb-1">
-      <label
-        :id="`${id}-label`"
-        :for="id"
-        class="field-label"
-        >{{ label
-        }}<RequiredMark
-          v-if="required"
-          :filled="model.trim() !== ''"
-      /></label>
-      <HelpTip
-        v-if="help"
-        :id="`${id}-help`"
-        :label="label"
-        :text="help"
-      />
-    </div>
+  <FieldFrame
+    :id="id"
+    v-slot="{ describedBy }"
+    :label="label"
+    :required="required"
+    :filled="model.trim() !== ''"
+    :help="help"
+    :error="error"
+  >
     <!-- No spell check for monospace: browsers may send the text to a service. -->
     <v-textarea
       :id="id"
@@ -70,11 +60,5 @@ const { error, required, valid, describedBy } = useFieldState(props)
       autocomplete="off"
       hide-details
     />
-    <div
-      :id="`${id}-error`"
-      class="field-message text-error"
-    >
-      {{ error || '\u00a0' }}
-    </div>
-  </div>
+  </FieldFrame>
 </template>

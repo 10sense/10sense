@@ -6,8 +6,8 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -36,49 +36,34 @@ const form = useModelForm({
   closeTo: firewallPaths.natDNat,
   idPrefix: 'firewall-d-nat',
   textBase: 'firewall.nat.d_nat',
+  name: ({ descr, sequence }) => ruleName({ description: descr, sequence: Number(sequence) }),
+  removal,
+  defaults: true,
 })
 
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.descr, sequence: Number(form.saved.sequence) })
-    : ''
-)
 const networkOptions = computed(() => networks.data ?? [])
 const portOptions = computed(() => ports.data ?? [])
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.nat.d_nat.title_one') : t('firewall.nat.d_nat.new')"
-  >
-    <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
+  <EditorDrawer v-bind="form.drawer">
+    <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('disabled')" />
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
       <TagSelectField v-bind="form.multi('category')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.interface')">
+    <SectionCard :title="t('firewall.rule_list.sections.interface')">
       <InterfacesField v-bind="form.interfaces('interface')" />
       <SelectField v-bind="form.select('ipprotocol')" />
       <SelectField v-bind="form.select('protocol')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.source')">
+    <SectionCard :title="t('firewall.rule_list.sections.source')">
       <CheckField v-bind="form.check('source.not')" />
       <SuggestField
         v-bind="form.text('source.network')"
@@ -88,9 +73,9 @@ function remove(id: string) {
         v-bind="form.text('source.port')"
         :options="portOptions"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.destination')">
+    <SectionCard :title="t('firewall.rule_list.sections.destination')">
       <CheckField v-bind="form.check('destination.not')" />
       <SuggestField
         v-bind="form.text('destination.network')"
@@ -100,9 +85,9 @@ function remove(id: string) {
         v-bind="form.text('destination.port')"
         :options="portOptions"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.translation')">
+    <SectionCard :title="t('firewall.rule_list.sections.translation')">
       <SuggestField
         v-bind="form.text('target')"
         :options="networkOptions"
@@ -111,36 +96,20 @@ function remove(id: string) {
         v-bind="form.text('local-port')"
         :options="portOptions"
       />
-      <SelectField
-        v-if="form.revealed('poolopts')"
-        v-bind="form.select('poolopts')"
-      />
-    </FormCard>
+      <SelectField v-bind="form.select('poolopts')" />
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.options')">
-      <CheckField
-        v-if="form.revealed('nordr')"
-        v-bind="form.check('nordr')"
-      />
+    <SectionCard :title="t('firewall.rule_list.sections.options')">
       <CheckField v-bind="form.check('log')" />
-      <CheckField
-        v-if="form.revealed('nosync')"
-        v-bind="form.check('nosync')"
-      />
-      <SelectField
-        v-if="form.revealed('natreflection')"
-        v-bind="form.select('natreflection')"
-      />
-      <TextField
-        v-if="form.revealed('tag')"
-        v-bind="form.text('tag')"
-      />
-      <TextField
-        v-if="form.revealed('tagged')"
-        v-bind="form.text('tagged')"
-      />
       <SelectField v-bind="form.select('pass')" />
-    </FormCard>
+      <AdvancedFields v-bind="form.panel('nordr', 'nosync', 'natreflection', 'tag', 'tagged')">
+        <CheckField v-bind="form.check('nordr')" />
+        <CheckField v-bind="form.check('nosync')" />
+        <SelectField v-bind="form.select('natreflection')" />
+        <TextField v-bind="form.text('tag')" />
+        <TextField v-bind="form.text('tagged')" />
+      </AdvancedFields>
+    </SectionCard>
 
     <RuleAudit
       :record="form.saved"
@@ -149,12 +118,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

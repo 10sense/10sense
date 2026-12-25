@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import type { SelectBinding } from '@/features/app/composables/useModelForm'
+import type { SelectBinding } from '@/features/app/components/form/fieldBinding'
 
 /**
  * The fields that say what key the firewall makes: put them in a
- * `FormCard`. Who signs is `SigningFields`, so that a form that signs
+ * `SectionCard`. Who signs is `SigningFields`, so that a form that signs
  * nothing, or makes no key, uses one of them. Renders a fragment: a caller's own
  * fields go above or below.
  */

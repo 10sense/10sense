@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import { firewallPaths, ruleEditPath } from '../../paths'
@@ -43,12 +41,15 @@ const closeTo = computed(
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!entry && !store.loaded && !store.error"
+  <RecordDrawer
     :title="$t('firewall.log_files.live.detail.title')"
     :close-to="closeTo"
+    :record="entry"
+    :loaded="store.loaded"
+    :failed="!!store.error"
+    :gone-text="$t('firewall.log_files.live.detail.gone')"
   >
-    <template v-if="entry">
+    <template #default="{ record: entry }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           {{ entry.fields.label || entry.fields.action }}
@@ -70,11 +71,5 @@ const closeTo = computed(
         :text="$t('firewall.log_files.live.detail.open_rule')"
       />
     </template>
-    <StateNotice
-      v-else-if="store.loaded"
-      state="empty"
-      :message="$t('firewall.log_files.live.detail.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

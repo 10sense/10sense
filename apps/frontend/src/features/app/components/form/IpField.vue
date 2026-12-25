@@ -4,8 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
-import HelpTip from './HelpTip.vue'
-import RequiredMark from './RequiredMark.vue'
+import FieldFrame from './FieldFrame.vue'
 import { anyNetworks, parseIp } from './ipToken'
 
 /**
@@ -178,24 +177,14 @@ const describedBy = computed(
 </script>
 
 <template>
-  <div class="field">
-    <div class="d-flex align-center ga-1 mb-1">
-      <label
-        :for="id"
-        class="field-label"
-        >{{ label
-        }}<RequiredMark
-          v-if="required"
-          :filled="tokens.length > 0"
-      /></label>
-      <HelpTip
-        v-if="help"
-        :id="`${id}-help`"
-        :label="label"
-        :text="help"
-      />
-    </div>
-
+  <FieldFrame
+    :id="id"
+    :label="label"
+    :required="required"
+    :filled="tokens.length > 0"
+    :help="help"
+    :error="error"
+  >
     <div
       class="ip-box rounded"
       :class="{ invalid: error || draftError }"
@@ -275,14 +264,7 @@ const describedBy = computed(
           : ''
       }}</span
     >
-
-    <div
-      :id="`${id}-error`"
-      class="field-message text-error"
-    >
-      {{ error || '\u00a0' }}
-    </div>
-  </div>
+  </FieldFrame>
 </template>
 
 <style scoped>

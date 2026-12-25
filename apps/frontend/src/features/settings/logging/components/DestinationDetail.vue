@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -33,6 +33,8 @@ const form = useModelForm({
   closeTo: settingsPaths.loggingRemote,
   idPrefix: 'destination',
   textBase: 'settings.logging.remote',
+  name: (saved) => destinationLabel(saved),
+  removal,
   // The address must be of the transport's IP version, and TLS needs a certificate.
   dependsOn: {
     transport: ['hostname', 'certificate'],
@@ -41,19 +43,9 @@ const form = useModelForm({
   },
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() =>
-  form.saved
-    ? destinationLabel({ description: form.saved.description, hostname: form.saved.hostname })
-    : ''
-)
 const title = computed(() =>
-  props.id ? name.value || t('settings.logging.remote.title_one') : t('settings.logging.remote.add')
+  props.id ? form.name || t('settings.logging.remote.title_one') : t('settings.logging.remote.add')
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -61,14 +53,11 @@ function remove(id: string) {
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard :title="$t('settings.logging.remote.sections.destination')">
+    <SectionCard :title="$t('settings.logging.remote.sections.destination')">
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('transport')" />
       <TextField v-bind="form.text('hostname')" />
-      <TextField
-        v-bind="form.text('port')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('port')" />
       <SelectField v-bind="form.select('certificate')" />
       <CheckField v-bind="form.check('rfc5424')" />
       <!-- Not in every release of the firewall. -->
@@ -77,22 +66,17 @@ function remove(id: string) {
         v-bind="form.check('suppress')"
       />
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="$t('settings.logging.remote.sections.what_to_send')">
+    <SectionCard :title="$t('settings.logging.remote.sections.what_to_send')">
       <MultiSelectField v-bind="form.multi('program')" />
       <MultiSelectField v-bind="form.multi('level')" />
       <MultiSelectField v-bind="form.multi('facility')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.logging.remote.remove.title', { name })"
-      :message="$t('settings.logging.remote.remove.message')"
-      :label="$t('settings.logging.remote.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -49,7 +49,7 @@ describe('a failed save in the captive portal’s drawers', () => {
     [
       'generating vouchers',
       GenerateVouchers,
-      'captive-portal-vouchers-group',
+      'captive-portal-vouchers-generate-group',
       'Could not create the vouchers.',
       () => {},
     ],

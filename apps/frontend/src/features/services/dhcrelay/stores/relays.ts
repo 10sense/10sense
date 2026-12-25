@@ -1,16 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices, toggleSlice } from '@/store/slices'
+import { DHCRelayDHCRelayRelaysItem } from '@shared/api/generated/rules/dhcrelay'
 import { msg } from '@shared/i18n/message'
-import {
-  RelaySearchSchema,
-  ToggleResultSchema,
-  type RelaySearchRow,
-} from '@shared/zod/services/dhcrelay.dto'
+import { RelaySearchSchema, type RelaySearchRow } from '@shared/zod/services/dhcrelay.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
 import { relayModel } from '../models'
-import { recordSlices } from './records'
+import { useDhcRelayServiceStore } from './service'
 
 /** The relay's daemon: running, not running, or not started (e.g. disabled). */
 export type RelayState = 'running' | 'stopped' | 'off'
@@ -42,7 +39,9 @@ function toRelay(row: RelaySearchRow): Relay {
 
 /** Relays (`*Relay`): an interface whose DHCP requests go to a destination. */
 export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', () => {
-  const { list, editor, removal, apply, reload } = recordSlices<Relay>({
+  const { apply } = useDhcRelayServiceStore()
+  const { list, editor, removal, reload } = recordSlices<Relay>({
+    apply: () => apply,
     list: {
       loadFailed: msg('services.dhcp_relay.relays.errors.load'),
       async fetch() {
@@ -55,6 +54,7 @@ export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', ()
     editor: {
       fields: schemaFields(relayModel),
       verify: modelCheck({ module: 'dhcrelay', controller: 'settings', path: 'relays' }),
+      rules: DHCRelayDHCRelayRelaysItem,
       node: 'relay',
       get: (id) =>
         id
@@ -87,21 +87,19 @@ export const useDhcRelayRelaysStore = defineStore('services/dhcrelay/relays', ()
   }
 
   /** Turns a relay on or off from the list, as upstream's row toggle; waits for an apply. */
-  const toggle = actionSlice<[id: string, enabled: boolean, name: string]>({
+  const toggle = toggleSlice({
     apply,
-    failed: (_, enabled, name) =>
-      enabled
-        ? msg('services.dhcp_relay.relays.errors.enable', { name })
-        : msg('services.dhcp_relay.relays.errors.disable', { name }),
-    async run(uuid, enabled) {
-      const response = await postJson(
+    post: (uuid, enabled) =>
+      postJson(
         '/dhcrelay/settings/toggle_relay/{uuid}/{enabled}',
         {},
         { uuid, enabled: enabled ? '1' : '0' }
-      )
-      if (ToggleResultSchema.parse(response).result === 'failed') return []
-      await reload()
+      ),
+    failed: {
+      enable: (name) => msg('services.dhcp_relay.relays.errors.enable', { name }),
+      disable: (name) => msg('services.dhcp_relay.relays.errors.disable', { name }),
     },
+    reload,
   })
 
   return { list, editor, removal, toggle, relayName }

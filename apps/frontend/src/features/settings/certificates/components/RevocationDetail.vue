@@ -13,7 +13,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import {
   revocationReasons,
@@ -159,7 +159,7 @@ function remove() {
       />
 
       <template v-if="isKnown">
-        <SettingsCard
+        <SectionCard
           :title="text.section('list')"
           :description="hasKey ? $t('settings.certificates.revocation.save_applies') : undefined"
         >
@@ -223,9 +223,9 @@ function remove() {
               name="text"
             />
           </template>
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard
+        <SectionCard
           v-if="method === 'internal'"
           :title="text.section('revoked')"
           :description="$t('settings.certificates.revocation.revoked.description', { name })"
@@ -276,9 +276,9 @@ function remove() {
               @update:model-value="setReason(certificate.id, $event)"
             />
           </template>
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard
+        <SectionCard
           v-if="detail.hasList"
           :title="text.section('info')"
         >
@@ -314,9 +314,9 @@ function remove() {
               {{ $t('settings.certificates.revocation.download_ocsp') }}
             </DownloadButton>
           </template>
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard
+        <SectionCard
           v-if="detail.hasList"
           :title="text.section('remove')"
         >
@@ -331,7 +331,7 @@ function remove() {
               @confirm="remove"
             />
           </template>
-        </SettingsCard>
+        </SectionCard>
       </template>
     </template>
   </EditorDrawer>

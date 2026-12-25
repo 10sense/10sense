@@ -4,7 +4,7 @@ import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { formatNumber } from '@/lib/format'
@@ -29,10 +29,10 @@ onMounted(() => void form.load())
         skeleton
         :form="form"
         id-prefix="firewall-geoip"
-        :field-label="text.label"
+        text-base="firewall.aliases.geoip"
       >
-        <template #default="{ form: values, options }">
-          <SettingsCard :title="$t('firewall.aliases.geoip.title')">
+        <template #default="{ options, bind }">
+          <SectionCard :title="$t('firewall.aliases.geoip.title')">
             <template #info>
               <div class="mb-4">
                 <FactList>
@@ -47,14 +47,8 @@ onMounted(() => void form.load())
                 </FactList>
               </div>
             </template>
-            <TextField
-              id="firewall-geoip-url"
-              v-model="values.url"
-              name="url"
-              :label="text.label('url')"
-              :help="text.help('url')"
-            />
-          </SettingsCard>
+            <TextField v-bind="bind.text('url')" />
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

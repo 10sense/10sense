@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { OpenVPNOpenVPNInstancesInstanceItem } from '@shared/api/generated/rules/openvpn'
 import { msg } from '@shared/i18n/message'
 import { InstanceSearchSchema, type InstanceSearchRow } from '@shared/zod/vpn/openvpn.dto'
 import { OpenvpnKeySchema } from '@shared/zod/vpn/record.dto'
@@ -50,6 +51,7 @@ export const useInstancesStore = defineStore('vpn/openvpn/instances', () => {
         controller: 'instances',
         path: 'Instances.Instance',
       }),
+      rules: OpenVPNOpenVPNInstancesInstanceItem,
       node: 'instance',
       get: (id) =>
         id

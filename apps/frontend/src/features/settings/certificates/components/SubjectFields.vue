@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import type { SelectBinding, TextBinding } from '@/features/app/composables/useModelForm'
+import type { SelectBinding, TextBinding } from '@/features/app/components/form/fieldBinding'
 
 /**
  * The fields of a subject, to create an authority or a certificate: put them in
- * a `FormCard`. Shared by the create drawers of both.
+ * a `SectionCard`. Shared by the create drawers of both.
  */
 defineProps<{
   form: {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Fields under a subheading, within a `FormCard`. */
+/** Fields under a subheading, within a `SectionCard`. */
 defineProps<{ title: string }>()
 defineSlots<{ default(): unknown }>()
 </script>

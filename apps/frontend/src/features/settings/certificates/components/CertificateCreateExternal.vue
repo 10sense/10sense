@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newCertificateModel } from '../models'
@@ -19,13 +19,13 @@ const text = useFieldText('settings.certificates.certificates')
 </script>
 
 <template>
-  <FormCard :title="text.section('key')">
+  <SectionCard :title="text.section('key')">
     <KeyFields :form="form" />
-  </FormCard>
-  <FormCard :title="text.section('general')">
+  </SectionCard>
+  <SectionCard :title="text.section('general')">
     <SubjectFields :form="form" />
-  </FormCard>
-  <FormCard :title="text.section('alt_names')">
+  </SectionCard>
+  <SectionCard :title="text.section('alt_names')">
     <AltNameFields :form="form" />
-  </FormCard>
+  </SectionCard>
 </template>

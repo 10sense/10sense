@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { shownFields } from '@/features/app/components/form/shownFields'
-import { fieldKey } from '@/features/app/composables/useFieldText'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import { onMounted } from 'vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import type { FieldGroup, ModelValues } from '@/lib/modelForm'
+import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { settingsGroups, settingsHidden } from '../fields'
+import { IDSIDSDefaults } from '@shared/api/generated/rules/ids'
+import { settingsFields, settingsHidden } from '../fields'
 import { useIdsSettingsStore } from '../stores/settings'
 
 /**
@@ -17,28 +15,14 @@ import { useIdsSettingsStore } from '../stores/settings'
  * applies them, with whatever rule changes were pending, as upstream's Apply.
  */
 const { form } = useIdsSettingsStore()
-const { t } = useTranslation()
 onMounted(() => void form.load())
 
-const advanced = ref(false)
-
-/** A card shows when it has a field to show. */
-const isShown = (group: FieldGroup, values: ModelValues, errors: Record<string, string>) =>
-  shownFields(group.fields, {
-    values,
-    errors,
-    advanced: advanced.value,
-    hidden: settingsHidden(values),
-  }).length > 0
-
-const legend = (id: string) =>
-  ({
-    general: t('services.intrusion_detection.settings.sections.general'),
-    detection: t('services.intrusion_detection.settings.sections.detection'),
-    logging: t('services.intrusion_detection.settings.sections.logging'),
-  })[id] ?? ''
-const fieldLabel = (field: string) =>
-  t(fieldKey('services.intrusion_detection.settings', field, 'label'))
+const model: SettingsModel = {
+  fields: settingsFields,
+  textBase: 'services.intrusion_detection.settings',
+  hidden: settingsHidden,
+  defaults: IDSIDSDefaults,
+}
 </script>
 
 <template>
@@ -50,40 +34,59 @@ const fieldLabel = (field: string) =>
       <SettingsForm
         skeleton
         :form="form"
+        :model="model"
         id-prefix="ids-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
-          <AdvancedSwitch
-            id="ids-settings-advanced"
-            v-model="advanced"
-            pinned
+        <SectionCard :title="$t('services.intrusion_detection.settings.sections.general')">
+          <SettingsFields
+            :keys="[
+              'general.enabled',
+              'general.mode',
+              'general.promisc',
+              'general.interfaces',
+              'general.divert_listeners',
+            ]"
           />
-          <template
-            v-for="group in settingsGroups"
-            :key="group.id"
-          >
-            <SettingsCard
-              v-if="isShown(group, values, errors)"
-              :title="legend(group.id)"
-            >
-              <ModelFields
-                :fields="group.fields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="ids-settings"
-                text-base="services.intrusion_detection.settings"
-                :advanced="advanced"
-                :hidden="settingsHidden(values)"
-                @update="(key, value) => (values[key] = value)"
-              />
-            </SettingsCard>
-          </template>
-        </template>
+        </SectionCard>
+
+        <SectionCard :title="$t('services.intrusion_detection.settings.sections.detection')">
+          <SettingsFields :keys="['general.MPMAlgo']" />
+          <SettingsPanel
+            :keys="[
+              'general.detect.Profile',
+              'general.detect.toclient_groups',
+              'general.detect.toserver_groups',
+              'general.homenet',
+              'general.defaultPacketSize',
+            ]"
+          />
+        </SectionCard>
+
+        <SectionCard :title="$t('services.intrusion_detection.settings.sections.logging')">
+          <SettingsFields
+            :keys="[
+              'general.syslog',
+              'general.syslog_eve',
+              'general.AlertLogrotate',
+              'general.AlertSaveLogs',
+            ]"
+          />
+          <SettingsPanel
+            :keys="[
+              'general.verbosity',
+              'general.LogPayload',
+              'general.eveLog.http.enable',
+              'general.eveLog.http.extended',
+              'general.eveLog.http.dumpAllHeaders',
+              'general.eveLog.tls.enable',
+              'general.eveLog.tls.extended',
+              'general.eveLog.tls.sessionResumption',
+              'general.eveLog.tls.custom',
+              'general.eveLog.quic.enable',
+            ]"
+          />
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

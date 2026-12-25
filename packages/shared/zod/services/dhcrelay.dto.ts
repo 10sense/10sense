@@ -34,6 +34,3 @@ export type RelaySearchRow = z.infer<typeof RelaySearchSchema>['rows'][number]
 export const DestinationSearchSchema = z.looseObject({
   rows: z.array(Row.extend({ name: text, server: text })),
 })
-
-/** toggle_relay: "Enabled", "Disabled" or "failed". */
-export const ToggleResultSchema = z.looseObject({ result: text })

@@ -1,12 +1,11 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelSettingsSlice } from '@/store/slices'
 import { IDSIDS } from '@shared/api/generated/rules/ids'
 import { msg } from '@shared/i18n/message'
 import { OptionListSchema, selectedListOf } from '@shared/zod/common.dto'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import { nodeOf } from '@/lib/modelForm'
 import { settingsFields } from '../fields'
 import { useIdsServiceStore } from './service'
 
@@ -19,7 +18,7 @@ export const useIdsSettingsStore = defineStore('services/ids/settings', () => {
   /** The cron job that downloads the rules, once the first apply has made it. */
   const updateCron = ref<string | null>(null)
 
-  const form = settingsFormSlice<ModelValues, ModelOptions>({
+  const form = modelSettingsSlice({
     errors: {
       load: msg('services.intrusion_detection.settings.errors.load'),
       save: msg('services.intrusion_detection.settings.errors.save'),
@@ -27,22 +26,18 @@ export const useIdsSettingsStore = defineStore('services/ids/settings', () => {
     },
     saved: 'services.intrusion_detection.settings.saved',
     id: 'settings:ids',
-    async read() {
-      const node = nodeOf(await getJson('/ids/settings/get'), 'ids')
-      const general = nodeOf(node, 'general')
+    fields: settingsFields,
+    node: 'ids',
+    async get() {
+      const settings = await getJson('/ids/settings/get')
+      const general = nodeOf(nodeOf(settings, 'ids'), 'general')
       updateCron.value =
         selectedListOf(OptionListSchema.parse(general.UpdateCron ?? {})).find(Boolean) ?? null
-      const { values, options } = readModel(node, settingsFields)
-      return { form: values, options }
+      return settings
     },
-    async write(values) {
-      return saveOutcome(
-        await postJson('/ids/settings/set', { ids: writeModel(values, settingsFields) }),
-        'ids'
-      )
-    },
+    set: (body) => postJson('/ids/settings/set', body),
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(settingsFields, IDSIDS),
+    rules: IDSIDS,
   })
 
   /** As saved: null until loaded. */

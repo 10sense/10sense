@@ -3,11 +3,18 @@ import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
+import { useFieldText } from '../composables/useFieldText'
 import SaveButton from './SaveButton.vue'
+import { fieldBinders, type FieldBinders } from './form/fieldBinders'
+import { isCustomized } from './form/isCustomized'
+import { formFieldsContext, type SettingsModel } from './form/settingsLayout'
+import type { ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
 
@@ -23,7 +30,16 @@ const props = defineProps<{
   form: SettingsFormSlice<Form, Options>
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
-  fieldLabel: (field: string) => string
+  /** A field's label in the error summary; with a `model` or a `textBase`, its own by default. */
+  fieldLabel?: (field: string) => string
+  /**
+   * For a form whose template places each control itself, without a `model`:
+   * the fields' texts are `<textBase>.fields.<key>`, which the slot's `bind`
+   * gives the controls.
+   */
+  textBase?: string
+  /** For a form of model fields: the slot places them with `SettingsFields`, `SettingsPanel` and `SettingsPanelCard`. */
+  model?: SettingsModel
   /** Until the values first arrive: a placeholder card instead of a spinner. */
   skeleton?: boolean
   /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
@@ -38,10 +54,17 @@ defineSlots<{
     required: readonly string[]
     /** The changed fields that pass their checks. */
     valid: readonly string[]
+    /** With a `model` or a `textBase`: the binders of the fields, as a drawer's form has them. */
+    bind: FieldBinders
   }): unknown
 }>()
 
 const { render } = useMessage()
+const { t } = useTranslation()
+// The base is fixed for the life of the form.
+const textBase = props.model?.textBase ?? props.textBase
+const text = textBase === undefined ? undefined : useFieldText(textBase)
+const labelOf = (field: string) => props.fieldLabel?.(field) ?? text?.label(field) ?? field
 const values = computed(() => props.form.form)
 /**
  * The slice outlives this component, and with it the errors of a save the user
@@ -55,20 +78,69 @@ const saveError = computed(() => (submitted.value ? props.form.saveError : null)
  * the firewall's checks shortly after (`SettingsFormSlice.verify`). The fields
  * in the slot read theirs by name; a failure keeps Save disabled.
  */
+/** The model's fields that do not apply to the values: not shown, so not checked either. */
+const hidden = computed(() =>
+  values.value ? (props.model?.hidden?.(values.value as ModelValues) ?? []) : []
+)
 const checks = useFormChecks({
   values,
   saved: () => props.form.saved,
   validator: () => props.form.validator,
   verify: () => props.form.verify,
   validations,
+  skip: () => hidden.value,
+  fields: () => (props.model && values.value ? fieldsContext : undefined),
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
-/** In the order of the form's fields; those a save got back, not those as the user types. */
+const fieldOf = (key: string) => props.model?.fields.find((field) => field.key === key)
+function update(key: string, value: ModelValue) {
+  if (values.value) (values.value as ModelValues)[key] = value
+}
+/** For what places the model's fields by key in the slot (`SettingsFields`, `SettingsPanel`). */
+const fieldsContext = formFieldsContext({
+  fields: () => props.model?.fields ?? [],
+  textBase: () => props.model?.textBase ?? '',
+  idPrefix: () => props.idPrefix,
+  values: () => values.value as ModelValues | null,
+  options: () => props.form.options as ModelOptions | null,
+  hidden: () => hidden.value,
+  checks,
+  isCustomized(key) {
+    const field = fieldOf(key)
+    const defaults = props.model?.defaults
+    return !!field && !!defaults && isCustomized(field, values.value as ModelValues, defaults)
+  },
+  update,
+})
+/** One control at a time in the slot, as in a drawer: `<TextField v-bind="bind.text('general.port')" />`. */
+const bind = (text &&
+  fieldBinders({
+    idPrefix: props.idPrefix,
+    text,
+    requiredPlaceholder: t('app.form.required_placeholder'),
+    valueOf: (key) => (values.value as ModelValues | null)?.[key],
+    errorOf: (key) => own(errors.value, key),
+    isRequired: (key) => required.value.includes(key),
+    isValid: (key) => valid.value.includes(key),
+    optionsOf: (key) => own((props.form.options ?? {}) as ModelOptions, key),
+    inputmodeOf: (key) => props.form.validator?.inputmode?.(key),
+    isReadonly: (key) => fieldOf(key)?.readonly === true,
+    update,
+  })) as FieldBinders
+/** The order on the page, which the template sets; a field not drawn yet comes last. */
+function byPosition(a: { id: string }, b: { id: string }) {
+  const [first, second] = [document.getElementById(a.id), document.getElementById(b.id)]
+  if (!first || !second) return Number(!first) - Number(!second)
+  return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+}
+/** Those a save got back, not those as the user types. */
 const fieldErrors = computed(() =>
-  Object.keys(values.value ?? {}).flatMap((field) => {
-    const message = checks.submitErrors.value[field]
-    return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
-  })
+  Object.keys(values.value ?? {})
+    .flatMap((field) => {
+      const message = checks.submitErrors.value[field]
+      return message ? [{ id: `${props.idPrefix}-${field}`, field, message }] : []
+    })
+    .sort(byPosition)
 )
 
 const hasErrors = computed(() => saveError.value !== null || fieldErrors.value.length > 0)
@@ -99,7 +171,7 @@ async function submit() {
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
-  await keepFocus(() => props.form.save(), focusFallback)
+  await keepFocus(() => props.form.save(hidden.value), focusFallback)
   if (props.form.pending || hasErrors.value) showFooter()
 }
 
@@ -145,6 +217,7 @@ function applyAgain() {
         :errors="errors"
         :required="required"
         :valid="valid"
+        :bind="bind"
       />
     </AsyncStateFeedback>
 
@@ -178,7 +251,7 @@ function applyAgain() {
               class="font-weight-bold"
               :href="`#${id}`"
               @click.prevent="focusField(id)"
-              >{{ fieldLabel(field) }}</a
+              >{{ labelOf(field) }}</a
             >
             <div>{{ message }}</div>
           </li>

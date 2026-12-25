@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { DnsmasqDnsmasqDhcp_tagsItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { TagSearchSchema } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { tagModel } from '../models'
-import { recordSlices } from './records'
+import { useDnsmasqServiceStore } from './service'
 import { useDnsmasqTagListStore } from './tagList'
 
 export interface Tag {
@@ -22,6 +23,7 @@ export const tagName = (form: ModelValues) => String(form.tag ?? '')
 export const useDnsmasqTagsStore = defineStore('services/dnsmasq/tags', () => {
   const tagList = useDnsmasqTagListStore()
   return recordSlices<Tag>({
+    apply: () => useDnsmasqServiceStore().apply,
     list: {
       loadFailed: msg('services.dnsmasq.tags.errors.load'),
       async fetch() {
@@ -32,6 +34,7 @@ export const useDnsmasqTagsStore = defineStore('services/dnsmasq/tags', () => {
     editor: {
       fields: schemaFields(tagModel),
       verify: modelCheck({ module: 'dnsmasq', controller: 'settings', path: 'dhcp_tags' }),
+      rules: DnsmasqDnsmasqDhcp_tagsItem,
       node: 'tag',
       get: (id) =>
         id

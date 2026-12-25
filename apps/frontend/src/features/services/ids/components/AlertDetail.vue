@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { severityColor } from '@/features/app/components/table/status'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
@@ -11,8 +11,9 @@ import { formatDateTime } from '@/lib/format'
 import { useInterfacesStore } from '@/store/interfacesStore'
 import { servicesPaths } from '../../paths'
 import { useIdsAlertsStore } from '../stores/alerts'
-import { useIdsRulesStore } from '../stores/rules'
+import { useIdsRulesStore, type RuleInfo } from '../stores/rules'
 import RuleActionForm from './RuleActionForm.vue'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
@@ -46,6 +47,21 @@ watch(
 const rule = computed(() =>
   alert.value && rules.info.data?.sid === alert.value.sid ? rules.info.data : null
 )
+/** The rule's state and action as edited; what the firewall has replaces them on each load. */
+const draft = ref<Pick<RuleInfo, 'enabled' | 'action'> | null>(null)
+watch(
+  rule,
+  (loaded) => (draft.value = loaded && { enabled: loaded.enabled, action: loaded.action }),
+  { immediate: true }
+)
+// Provides `dirty` to the drawer.
+useFormChecks({
+  values: draft,
+  saved: rule,
+  validator: null,
+  verify: () => undefined,
+  validations: ref({}),
+})
 
 onMounted(() => {
   if (interfaces.list.empty === null) void interfaces.list.load()
@@ -164,7 +180,9 @@ useLoadFailure(
           {{ $t('services.intrusion_detection.alerts.after_apply') }}
         </p>
         <RuleActionForm
-          v-if="rule"
+          v-if="rule && draft"
+          v-model:enabled="draft.enabled"
+          v-model:action="draft.action"
           :rule="rule"
           id-prefix="ids-alert-rule"
         />

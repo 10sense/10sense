@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { IPsecSwanctlConnectionsConnectionItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { ConnectionSearchSchema, type ConnectionSearchRow } from '@shared/zod/vpn/ipsec.dto'
@@ -57,6 +58,7 @@ export const useConnectionsStore = defineStore('vpn/ipsec/connections', () => {
         controller: 'connections',
         path: 'Connections.Connection',
       }),
+      rules: IPsecSwanctlConnectionsConnectionItem,
       node: 'connection',
       // get_connection also gives `uuid` and `org_uuid`, for upstream's copy;
       // only the model's fields are read, so add_connection numbers a new one.

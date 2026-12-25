@@ -1,10 +1,24 @@
-import { computed, ref, type Ref } from 'vue'
+import { computed, watch, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import type { ParseKeys } from 'i18next'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
-import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
+import { schemaFields, type ModelValuesOf, type ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
-import type { EditorSlice, ModelDetail } from '@/store/slices'
+import type { ActionSlice, EditorSlice, ModelDetail } from '@/store/slices'
+import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
+import { fieldBinders } from '../components/form/fieldBinders'
+import { panelState } from '../components/form/panelState'
+import { formFieldsContext } from '../components/form/settingsLayout'
+import { isSame } from './isSame'
+import type {
+  CheckBinding,
+  InterfacesBinding,
+  MultiBinding,
+  SelectBinding,
+  TagsBinding,
+  TextBinding,
+} from '../components/form/fieldBinding'
 import { useFieldText } from './useFieldText'
 import { useEditorDraft } from './useEditorDraft'
 
@@ -13,47 +27,6 @@ type KeysOf<F, V> = {
   [K in keyof F]-?: Exclude<F[K], undefined> extends V ? K : never
 }[keyof F] &
   string
-
-interface Binding<V> {
-  id: string
-  label: string
-  help?: string
-  error?: string
-  modelValue: V
-  'onUpdate:modelValue': (value: V) => void
-}
-
-/** The props of `CheckField`. */
-export type CheckBinding = Binding<boolean>
-/** The props of `TextField` and `TextAreaField`. */
-export interface TextBinding extends Binding<string> {
-  required: boolean
-  valid: boolean
-  placeholder?: string
-  readonly?: boolean
-}
-/** The props of `SelectField`. */
-export interface SelectBinding extends Binding<string> {
-  required: boolean
-  valid: boolean
-  placeholder?: string
-  options: Option[]
-}
-/** The props of `TagSelectField`: typed in, or chosen from the options when the field has some. */
-export interface TagsBinding extends Binding<string[]> {
-  required: boolean
-  placeholder?: string
-  options?: Option[]
-}
-/** The props of `MultiSelectField`. */
-export interface MultiBinding extends Binding<string[]> {
-  required: boolean
-  options: Option[]
-}
-/** The props of `InterfacesField`. */
-export interface InterfacesBinding extends MultiBinding {
-  placeholder?: string
-}
 
 export interface ModelFormOptions<S extends ModelSchema> {
   /** The record's model, which types the form. */
@@ -86,6 +59,28 @@ export interface ModelFormOptions<S extends ModelSchema> {
   applies?: {
     [K in Exclude<keyof ModelValuesOf<S>, 'constructor'>]?: (draft: ModelValuesOf<S>) => boolean
   }
+  /**
+   * Loads the defaults, those of a new record, once the record is there: a
+   * closed `panel` then tells how many of its fields differ from them.
+   */
+  defaults?: boolean
+  /**
+   * The record's name, from its values as loaded or last saved: `name`, for
+   * the heading, and what the removal's notification calls it.
+   */
+  name?: (saved: ModelValuesOf<S>) => string
+  /** The store's removal of the record (`recordSlices`): the drawer's `removal`. */
+  removal?: ActionSlice<[id: string, name: string]>
+}
+
+/** The props of `RecordRemoval`, and its `confirm` handler. */
+export interface RemovalBinding {
+  id: string
+  action: ActionSlice<[id: string, name: string]>
+  title: string
+  message: string
+  label: string
+  onConfirm: () => void
 }
 
 /**
@@ -95,19 +90,38 @@ export interface ModelFormOptions<S extends ModelSchema> {
  *     const form = useModelForm({ schema: aclModel, editor, … })
  *
  *     <TextField v-bind="form.text('name')" />
- *     <SelectField v-if="form.revealed('action')" v-bind="form.select('action')" />
+ *     <AdvancedFields v-bind="form.panel('action')">
+ *       <SelectField v-bind="form.select('action')" />
+ *     </AdvancedFields>
  *
- * Each binder returns exactly the props of its control, and takes only the keys
- * whose value that control edits: a check box on a text field does not type-check.
+ * Each binder returns exactly the props of its control (`fieldBinders`), and
+ * takes only the keys whose value that control edits: a check box on a text
+ * field does not type-check. Fields that take their codec's own control can
+ * also go by key, several at once: `<SettingsFields :keys="['name', 'port']" />`,
+ * and `<SettingsPanel :keys>` for advanced ones.
  * Loading, saving and the live checks are `useEditorDraft`'s.
+ *
+ * The drawer's title is `<textBase>.title_one`, or for a new record
+ * `<textBase>.new`, else `<textBase>.add`; a drawer with another passes its
+ * own `:title`. With `removal`, the
+ * record's danger zone is `<RecordRemoval v-if="id" v-bind="form.removal" />`,
+ * its texts `<textBase>.remove.title`, `.message` and `.label`.
  */
 export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>) {
   type F = ModelValuesOf<S>
   const { schema, editor, idPrefix, textBase } = options
   const conditions: Readonly<Record<string, ((draft: F) => boolean) | undefined>> =
     options.applies ?? {}
-  const { t } = useTranslation()
+  const { t, i18next } = useTranslation()
   const text = useFieldText(textBase)
+  /** A text of the form itself, `<textBase>.<part>`; undefined where the catalog has none. */
+  const formText = (part: string, params: Record<string, string> = {}): string | undefined => {
+    // Called for each use: `exists` narrows a variable to every key of the catalog.
+    const key = () => `${textBase}.${part}` as ParseKeys
+    // The key is made here, so `t` cannot tell which parameters its text takes.
+    const translate = t as (key: ParseKeys, params: Record<string, string>) => string
+    return i18next.exists(key()) ? translate(key(), params) : undefined
+  }
 
   /** Keys whose condition fails, which the checks skip. */
   const skipped = (): string[] => {
@@ -125,40 +139,43 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     next: options.next,
     dependsOn: options.dependsOn as Parameters<typeof useEditorDraft>[0]['dependsOn'],
     skip: skipped,
+    fields: () => (draft.value ? fieldsContext : undefined),
   })
   // The editor holds untyped values that `schema` read: typed here, once.
   const draft = record.draft as unknown as Ref<F | null>
   const saved = computed(() => editor.detail?.form as F | undefined)
-  const advanced = ref(false)
+  if (options.defaults) {
+    watch(
+      () => editor.detail,
+      (detail) => {
+        if (detail) void editor.loadDefaults?.()
+      },
+      { immediate: true }
+    )
+  }
 
   const valueOf = (key: string): ModelValue | undefined =>
     (draft.value as ModelValues | null)?.[key]
   const errorOf = (key: string) => own(record.errors.value, key)
   const isRequired = (key: string) => record.required.value.includes(key)
   const isValid = (key: string) => record.valid.value.includes(key)
-  const isEmpty = (key: string) => [valueOf(key) ?? ''].flat().join('').trim() === ''
   const optionsOf = (key: string) => own(editor.detail?.options ?? {}, key)
-  const placeholder = (key: string) =>
-    text.placeholder(key) ?? (isRequired(key) ? t('app.form.required_placeholder') : undefined)
-
   function update(key: string, value: ModelValue) {
     if (draft.value) draft.value = { ...draft.value, [key]: value }
   }
 
-  function base<V>(key: string, fallback: V): Binding<V> {
-    const value = valueOf(key)
-    return {
-      id: `${idPrefix}-${key}`,
-      label: text.label(key),
-      help: text.help(key),
-      error: errorOf(key),
-      modelValue: value === undefined ? fallback : (value as V),
-      'onUpdate:modelValue': (next: V) => update(key, next as ModelValue),
-    }
-  }
-  const entry = (key: string) => ({
-    required: isRequired(key),
-    placeholder: placeholder(key),
+  const bind = fieldBinders({
+    idPrefix,
+    text,
+    requiredPlaceholder: t('app.form.required_placeholder'),
+    valueOf,
+    errorOf,
+    isRequired,
+    isValid,
+    optionsOf,
+    inputmodeOf: (key) => editor.validator?.inputmode?.(key),
+    isReadonly: (key) => schema[key]?.readonly === true,
+    update,
   })
 
   /**
@@ -172,31 +189,82 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     return own(conditions, key)?.(values) ?? true
   }
 
-  /**
-   * An advanced field applies and shows: in advanced mode, or when it needs
-   * attention, with a message or empty though required.
-   */
-  function revealed(key: keyof F & string): boolean {
+  /** The field differs from a new record's, once the defaults are there (`options.defaults`). */
+  function isCustomized(key: string): boolean {
+    const defaults = editor.defaults
     return (
-      applies(key) &&
-      (advanced.value || errorOf(key) !== undefined || (isRequired(key) && isEmpty(key)))
+      !!defaults &&
+      key in defaults &&
+      // An auto-numbered field's default is the next free number, never the record's own.
+      !editor.validator?.numbered?.(key) &&
+      !isSame(valueOf(key), defaults[key as keyof F])
     )
   }
+
+  /**
+   * The props of `AdvancedFields`, or of a `collapsible` `SectionCard`, around the
+   * fields `keys`: all those in it, as one it is not told of would not open it.
+   */
+  function panel(...keys: (keyof F & string)[]): Required<AdvancedFieldsProps> {
+    return panelState(
+      keys.filter(applies),
+      { values: draft.value ?? {}, ...record.holding.value },
+      isCustomized
+    )
+  }
+
+  /** For what places the fields by key in the drawer (`SettingsFields`, `SettingsPanel`). */
+  const modelFields = schemaFields(schema)
+  const fieldsContext = formFieldsContext({
+    fields: () => modelFields,
+    textBase: () => textBase,
+    idPrefix: () => idPrefix,
+    values: () => draft.value as ModelValues | null,
+    options: () => editor.detail?.options,
+    hidden: skipped,
+    checks: record,
+    isCustomized,
+    update,
+  })
+
+  /** The record as loaded or last saved, by its name; empty for a new one. */
+  const name = computed(() => {
+    const values = editor.detail?.form
+    if (options.id() === undefined || values === undefined || !options.name) return ''
+    return options.name(values as unknown as F)
+  })
 
   return {
     get draft() {
       return draft.value
     },
+    /** The record's name (see `options.name`): `<RecordHeading v-if="form.name" :name="form.name" />`. */
+    get name() {
+      return name.value
+    },
+    /**
+     * The props of the record's `RecordRemoval`, for a form with
+     * `options.removal`: `<RecordRemoval v-if="id" v-bind="form.removal" />`.
+     */
+    get removal(): RemovalBinding {
+      const action = options.removal
+      if (!action) throw new Error(`The form ${idPrefix} has no removal.`)
+      return {
+        id: `${idPrefix}-danger`,
+        action,
+        // The texts may name the record.
+        title: formText('remove.title', { name: name.value }) ?? '',
+        message: formText('remove.message', { name: name.value }) ?? '',
+        label: formText('remove.label', { name: name.value }) ?? '',
+        onConfirm() {
+          const id = options.id()
+          if (id !== undefined) void record.closeAfter(() => action.run(id, name.value))
+        },
+      }
+    },
     /** The values as loaded or last saved: the record's name in the heading. */
     get saved() {
       return saved.value
-    },
-    /** Shows the advanced fields; see `revealed`. */
-    get advanced() {
-      return advanced.value
-    },
-    set advanced(value: boolean) {
-      advanced.value = value
     },
     /** The messages to show, by field. */
     get errors() {
@@ -214,9 +282,13 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     get dirty() {
       return record.dirty.value
     },
-    /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer" :title>`. */
+    /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer">`. */
     get drawer() {
-      return record.drawer(`${idPrefix}-form`)
+      const title =
+        (options.id() === undefined
+          ? (formText('new') ?? formText('add'))
+          : formText('title_one')) ?? ''
+      return { ...record.drawer(`${idPrefix}-form`), title }
     },
     save: record.save,
     closeAfter: record.closeAfter,
@@ -224,40 +296,18 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     id: (part: string) => `${idPrefix}-${part}`,
 
     applies,
-    revealed,
+    panel,
     /** Sets a field the user did not edit, e.g. one that follows another. */
     set: <K extends keyof F & string>(key: K, value: F[K]) => update(key, value as ModelValue),
     /** The options the firewall gives a field, to narrow them before passing them on. */
     options: (key: keyof F & string): Option[] => optionsOf(key) ?? [],
 
-    check: (key: KeysOf<F, boolean>): CheckBinding => base(key, false),
-    text: (key: KeysOf<F, string>): TextBinding => ({
-      ...base(key, ''),
-      ...entry(key),
-      valid: isValid(key),
-      ...(schema[key]?.readonly && { readonly: true }),
-    }),
-    select: (key: KeysOf<F, string>): SelectBinding => ({
-      ...base(key, ''),
-      ...entry(key),
-      valid: isValid(key),
-      options: optionsOf(key) ?? [],
-    }),
-    tags: (key: KeysOf<F, string[]>): TagsBinding => ({
-      ...base<string[]>(key, []),
-      ...entry(key),
-      options: optionsOf(key),
-    }),
-    multi: (key: KeysOf<F, string[]>): MultiBinding => ({
-      ...base<string[]>(key, []),
-      required: isRequired(key),
-      options: optionsOf(key) ?? [],
-    }),
-    interfaces: (key: KeysOf<F, string[]>): InterfacesBinding => ({
-      ...base<string[]>(key, []),
-      ...entry(key),
-      options: optionsOf(key) ?? [],
-    }),
+    check: (key: KeysOf<F, boolean>): CheckBinding => bind.check(key),
+    text: (key: KeysOf<F, string>): TextBinding => bind.text(key),
+    select: (key: KeysOf<F, string>): SelectBinding => bind.select(key),
+    tags: (key: KeysOf<F, string[]>): TagsBinding => bind.tags(key),
+    multi: (key: KeysOf<F, string[]>): MultiBinding => bind.multi(key),
+    interfaces: (key: KeysOf<F, string[]>): InterfacesBinding => bind.interfaces(key),
   }
 }
 

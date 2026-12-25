@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { OpenVPNOpenVPNOverwritesOverwriteItem } from '@shared/api/generated/rules/openvpn'
 import { msg } from '@shared/i18n/message'
 import { OverrideSearchSchema, type OverrideSearchRow } from '@shared/zod/vpn/openvpn.dto'
 import { overrideModel } from '../models'
@@ -46,6 +47,7 @@ export const useOverridesStore = defineStore('vpn/openvpn/overrides', () => {
         controller: 'client_overwrites',
         path: 'Overwrites.Overwrite',
       }),
+      rules: OpenVPNOpenVPNOverwritesOverwriteItem,
       node: 'cso',
       get: (id) =>
         id

@@ -2,9 +2,8 @@
 import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import { formatDateTime } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { monitStatus } from '../statusDot'
@@ -21,12 +20,14 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!service && !store.report.data && !store.report.error"
+  <RecordDrawer
+    :record="service"
+    :loaded="!!store.report.data"
+    :failed="!!store.report.error"
     :title="$t('services.monit.status.title_one')"
     :close-to="servicesPaths.monitStatus"
   >
-    <template v-if="service">
+    <template #default="{ record: service }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ service.name }}</CopyableLabel>
@@ -77,6 +78,5 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
         </FactList>
       </section>
     </template>
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>
