@@ -37,6 +37,8 @@ export interface EditorDraft<Form> {
   errors: ComputedRef<Record<string, string>>
   /** The fields that must have a value, given the others (see `FormValidator`). */
   required: ComputedRef<readonly string[]>
+  /** The messages and required fields that open a closed panel (see `useFormChecks`' `holding`). */
+  holding: ComputedRef<{ errors: Record<string, string>; required: readonly string[] }>
   /** The changed fields that pass their checks (see `useLiveChecks`). */
   valid: ComputedRef<readonly string[]>
   /** A check fails, the form's or the firewall's: Save stays disabled. */
@@ -117,6 +119,7 @@ export function useEditorDraft<
     draft,
     errors: checks.errors,
     required: checks.required,
+    holding: checks.holding,
     valid: checks.valid,
     invalid: checks.invalid,
     pending: checks.pending,

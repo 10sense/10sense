@@ -110,6 +110,19 @@ export function useFormChecks<F extends object>({
       remote.invalid.value ||
       held.value.size > 0
   )
+  /**
+   * What keeps a field from being out of sight (`needsAttention`): the
+   * messages and the required fields, without those of an advisory validator
+   * where the firewall checks too, which do not hold the save.
+   */
+  const holding = computed(() =>
+    holdsSave(toValue(validator), verify())
+      ? { errors: errors.value, required: required.value }
+      : {
+          errors: { ...answered.errors.value, ...remote.errors.value },
+          required: remote.required.value,
+        }
+  )
   /** A change waits for the firewall's answer: Save waits too. */
   const pending = computed(() => remote.pending.value)
   const dirty = computed(() => {
@@ -135,6 +148,7 @@ export function useFormChecks<F extends object>({
     /** Only the firewall's answer to the save, for the error summary. */
     submitErrors: answered.errors,
     required,
+    holding,
     valid,
     invalid,
     pending,

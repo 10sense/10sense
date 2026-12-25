@@ -56,7 +56,12 @@ async function open({ defaults = false } = {}) {
       }),
       write: async () => answer,
       describe: (values) => String(values.name),
-      validator: { check, required: () => ['description'], covers: () => true },
+      validator: {
+        check,
+        required: () => ['description'],
+        covers: () => true,
+        numbered: (key) => key === 'action',
+      },
       onSaved: async () => {},
     })
   ) as EditorSlice<ModelValues, ModelDetail>
@@ -194,7 +199,8 @@ describe('useModelForm', () => {
 
   it('counts the fields of a panel that differ from the defaults, once these are there', async () => {
     expect(form.panel('name').customized).toBe(0)
-    blank = { name: '', networks: [] }
+    // The firewall numbers `action` itself: a new record's is never this one's.
+    blank = { name: '', networks: [], action: 'next' }
     await open({ defaults: true })
     expect(form.panel('name', 'networks', 'action', 'later').customized).toBe(2)
     form.set('networks', [])

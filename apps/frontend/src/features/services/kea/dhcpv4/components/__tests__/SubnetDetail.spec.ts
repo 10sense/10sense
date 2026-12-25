@@ -57,7 +57,8 @@ it('has its advanced fields in panels, closed at first', () => {
   expect(panels.map(isOpen)).toEqual([false, false, false, false])
   expect(field('subnet').closest('.v-expansion-panel')).toBeNull()
   expect(toggle(panelOf(field('match_data'))).textContent).not.toContain('customized')
-  expect(toggle(panelOf(field('subnet_id'))).textContent).toContain('1 customized')
+  // A new subnet's id is the next free one: the stored subnet's own is not a change.
+  expect(toggle(panelOf(field('subnet_id'))).textContent).not.toContain('customized')
   expect(toggle(panelOf(field('option_data.v4_dnr'))).textContent).not.toContain('customized')
   expect(toggle(panelOf(field('ddns_dns_port'))).textContent).toContain('1 customized')
 })

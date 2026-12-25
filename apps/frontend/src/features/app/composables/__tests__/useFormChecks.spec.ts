@@ -97,6 +97,17 @@ describe('useFormChecks', () => {
     expect(checks.errors.value.port).toBe('Rejected by the firewall.')
   })
 
+  it('does not count a rule of the model as holding the save, where the firewall checks too', async () => {
+    const alone = setup({ domain: '', port: '70000', ips: [] })
+    expect(alone.checks.holding.value.required).toEqual(['domain'])
+    expect(Object.keys(alone.checks.holding.value.errors)).toEqual(['port'])
+
+    const checked = setup({ domain: '', port: '70000', ips: [] }, async () => ({}))
+    await flushPromises()
+    expect(checked.checks.errors.value.port).toBeDefined()
+    expect(checked.checks.holding.value).toEqual({ errors: {}, required: [] })
+  })
+
   it('keeps Save disabled on a failing rule where the firewall does not check', async () => {
     const { values, checks } = setup({ domain: 'lab', port: '53', ips: [] })
     values.value = { ...values.value!, port: '70000' }

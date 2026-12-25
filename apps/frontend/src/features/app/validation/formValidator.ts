@@ -22,6 +22,8 @@ export interface FormValidator<Form> {
    * its message and the firewall decides. Without it, a failure holds the save.
    */
   advisory?: boolean
+  /** The firewall numbers the field itself (AutoNumberField): a new record's value is the next free one. */
+  numbered?(key: string): boolean
   /** The keyboard for a field that only takes a number (`inputModeOf`). */
   inputmode?(key: string): 'numeric' | 'decimal' | undefined
 }
@@ -52,6 +54,7 @@ export function modelValidator(
     required: (form, skip) => requiredFields(form, edited, rules, skip),
     covers: (key) => own(rules, key) !== undefined,
     advisory: !strict,
+    numbered: (key) => own(rules, key)?.type === 'AutoNumberField',
     inputmode: (key) => {
       const rule = own(rules, key)
       return rule && inputModeOf(rule)

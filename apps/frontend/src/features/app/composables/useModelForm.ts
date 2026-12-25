@@ -196,10 +196,14 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
       keys.filter(applies),
       {
         values: draft.value ?? {},
-        errors: record.errors.value,
-        required: record.required.value,
+        ...record.holding.value,
       },
-      (key) => !!defaults && key in defaults && !isSame(valueOf(key), defaults[key as keyof F])
+      (key) =>
+        !!defaults &&
+        key in defaults &&
+        // An auto-numbered field's default is the next free number, never the record's own.
+        !editor.validator?.numbered?.(key) &&
+        !isSame(valueOf(key), defaults[key as keyof F])
     )
   }
 
