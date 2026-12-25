@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import { useMessage } from '@/lib/useMessage'
-import { msg } from '@shared/i18n/message'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import InfoList from '../../components/InfoList.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useSyslogStatisticsStore } from '../stores/statistics'
@@ -20,19 +16,10 @@ import { formatCounter } from './formatCounter'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const store = useSyslogStatisticsStore()
 const { list } = store
 
 const object = computed(() => list.rows.find(({ id }) => id === props.id))
-
-const state = computed(() => {
-  if (object.value) return undefined
-  if (list.loading || (!store.isLoaded && !list.error)) return { state: 'loading' as const }
-  // The page behind says that the list did not load.
-  if (list.error) return undefined
-  return { state: 'empty' as const, message: render(msg('settings.common.drawer.not_found')) }
-})
 
 const info = computed((): [label: string, value: string][] =>
   object.value
@@ -58,25 +45,23 @@ const counters = computed((): [label: string, value: string][] =>
 </script>
 
 <template>
-  <DetailDrawer
+  <RecordDrawer
     :title="object?.source || $t('settings.logging.statistics.title_one')"
     :close-to="settingsPaths.loggingStatistics"
+    :record="object"
+    :loaded="store.isLoaded && !list.error"
+    :failed="!!list.error"
+    :loading="list.loading"
   >
-    <StateNotice v-bind="state" />
-    <template v-if="object">
-      <SectionCard :title="$t('settings.logging.statistics.sections.object')">
-        <template #info>
-          <InfoList :items="info" />
-        </template>
-      </SectionCard>
-      <SectionCard :title="$t('settings.logging.statistics.sections.counters')">
-        <template #info>
-          <InfoList :items="counters" />
-        </template>
-      </SectionCard>
-    </template>
-    <template #footer="{ close }">
-      <DrawerFooter @close="close" />
-    </template>
-  </DetailDrawer>
+    <SectionCard :title="$t('settings.logging.statistics.sections.object')">
+      <template #info>
+        <InfoList :items="info" />
+      </template>
+    </SectionCard>
+    <SectionCard :title="$t('settings.logging.statistics.sections.counters')">
+      <template #info>
+        <InfoList :items="counters" />
+      </template>
+    </SectionCard>
+  </RecordDrawer>
 </template>

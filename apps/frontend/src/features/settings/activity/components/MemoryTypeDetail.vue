@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { formatList, formatNumber } from '@/lib/format'
-import { useMessage } from '@/lib/useMessage'
-import { msg } from '@shared/i18n/message'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useMemoryStore } from '../stores/memory'
@@ -21,19 +17,10 @@ import { memoryText } from './formatMemory'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const store = useMemoryStore()
 const { list } = store
 
 const type = computed(() => list.rows.find(({ id }) => id === props.id))
-
-const state = computed(() => {
-  if (type.value) return undefined
-  if (list.loading || (!store.isLoaded && !list.error)) return { state: 'loading' as const }
-  // The page behind says that the list did not load.
-  if (list.error) return undefined
-  return { state: 'empty' as const, message: render(msg('settings.common.drawer.not_found')) }
-})
 
 const title = computed(() => {
   const row = type.value
@@ -61,21 +48,18 @@ const info = computed((): [label: string, value: string][] =>
 </script>
 
 <template>
-  <DetailDrawer
+  <RecordDrawer
     :title="title"
     :close-to="settingsPaths.activityStatistics"
+    :record="type"
+    :loaded="store.isLoaded && !list.error"
+    :failed="!!list.error"
+    :loading="list.loading"
   >
-    <StateNotice v-bind="state" />
-    <SectionCard
-      v-if="type"
-      :title="$t('settings.activity.statistics.sections.type')"
-    >
+    <SectionCard :title="$t('settings.activity.statistics.sections.type')">
       <template #info>
         <InfoList :items="info" />
       </template>
     </SectionCard>
-    <template #footer="{ close }">
-      <DrawerFooter @close="close" />
-    </template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

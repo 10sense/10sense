@@ -2,11 +2,9 @@
 import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { createPath, servicesPaths } from '../../paths'
 import { useDnsmasqLeasesStore, type Lease } from '../stores/leases'
@@ -46,12 +44,15 @@ const findReservation = (lease: Lease) => ({
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!lease && !store.isLoaded && !store.list.error"
+  <RecordDrawer
+    :record="lease"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="$t('services.dnsmasq.leases.gone')"
     :title="$t('services.dnsmasq.leases.title_one')"
     :close-to="servicesPaths.dnsmasqLeases"
   >
-    <template v-if="lease">
+    <template #default="{ record: lease }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ lease.hostname || lease.ip }}</CopyableLabel>
@@ -151,11 +152,5 @@ const findReservation = (lease: Lease) => ({
         </v-btn>
       </div>
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('services.dnsmasq.leases.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

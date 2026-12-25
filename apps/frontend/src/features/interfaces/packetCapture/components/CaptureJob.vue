@@ -3,8 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
@@ -67,12 +66,15 @@ function remove() {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!job && !store.isLoaded && !store.list.error"
+  <RecordDrawer
     :title="t('interfaces.packet_capture.title_one')"
     :close-to="interfacesPaths.packetCapture"
+    :record="job"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="t('interfaces.packet_capture.gone')"
   >
-    <template v-if="job">
+    <template #default="{ record: job }">
       <section class="border rounded pa-4 mb-3">
         <div class="d-flex flex-wrap align-center ga-2 mb-3">
           <h2 class="text-title-large font-weight-semibold text-break flex-grow-1">
@@ -226,11 +228,5 @@ function remove() {
         @confirm="remove"
       />
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="t('interfaces.packet_capture.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { useHealthCategory } from '../composables/useHealthCategory'
 import { reportingPaths } from '../paths'
 import { useHealthGraphStore } from '../stores/healthGraph'
@@ -41,13 +39,16 @@ async function remove() {
 
 <template>
   <!-- No title: the card in it begins with the report's name. -->
-  <DetailDrawer
-    :loading="!report && !reports.isLoaded && !reports.list.error"
+  <RecordDrawer
     ref="drawer"
     title=""
     :close-to="reportingPaths.healthReports"
+    :record="report"
+    :loaded="reports.isLoaded"
+    :failed="!!reports.list.error"
+    :gone-text="$t('reporting.health.reports.gone')"
   >
-    <template v-if="report">
+    <template #default="{ record: report }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ report.id }}</h2>
         <FactList>
@@ -77,11 +78,5 @@ async function remove() {
         {{ $t('reporting.health.reports.remove.label') }}
       </ResetSection>
     </template>
-    <StateNotice
-      v-else-if="reports.isLoaded"
-      state="empty"
-      :message="$t('reporting.health.reports.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

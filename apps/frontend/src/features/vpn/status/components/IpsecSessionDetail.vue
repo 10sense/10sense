@@ -4,11 +4,9 @@ import { computed, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { vpnPaths } from '../../paths'
@@ -48,12 +46,15 @@ useLoadFailure(
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!session && !store.isLoaded && !store.list.error"
+  <RecordDrawer
+    :record="session"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="$t('vpn.status.gone')"
     :title="$t('vpn.status.ipsec.titles.connection')"
     :close-to="vpnPaths.statusIpsec"
   >
-    <template v-if="session">
+    <template #default="{ record: session }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ session.name }}</h2>
         <FactList>
@@ -250,11 +251,5 @@ useLoadFailure(
         </template>
       </DangerZoneSection>
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('vpn.status.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

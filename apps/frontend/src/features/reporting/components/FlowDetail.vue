@@ -2,9 +2,7 @@
 import { computed, ref } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { formatBytes } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { reportingPaths } from '../paths'
@@ -35,12 +33,15 @@ function lookUp(flow: Flow) {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!flow && !store.isLoaded && !store.list.error"
+  <RecordDrawer
     :title="$t('reporting.insight.details.flow.title')"
     :close-to="reportingPaths.insightDetails"
+    :record="flow"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="$t('reporting.insight.details.gone')"
   >
-    <template v-if="flow">
+    <template #default="{ record: flow }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           {{ flow.service || $t('reporting.common.other') }}
@@ -109,11 +110,5 @@ function lookUp(flow: Flow) {
         }}
       </v-btn>
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('reporting.insight.details.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

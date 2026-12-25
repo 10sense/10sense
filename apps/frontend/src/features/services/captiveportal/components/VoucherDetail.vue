@@ -4,11 +4,9 @@ import { computed, ref, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime, formatDuration } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalVouchersStore } from '../stores/vouchers'
@@ -40,12 +38,15 @@ async function expire(id: string) {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!voucher && !store.isLoaded && !store.list.error"
+  <RecordDrawer
+    :record="voucher"
+    :loaded="store.isLoaded"
+    :failed="!!store.list.error"
+    :gone-text="$t('services.captive_portal.vouchers.gone')"
     :title="$t('services.captive_portal.vouchers.title_one')"
     :close-to="servicesPaths.captivePortalVouchers"
   >
-    <template v-if="voucher">
+    <template #default="{ record: voucher }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">
           <CopyableLabel>{{ voucher.id }}</CopyableLabel>
@@ -123,11 +124,5 @@ async function expire(id: string) {
         </template>
       </DangerZoneSection>
     </template>
-    <StateNotice
-      v-else-if="store.isLoaded"
-      state="empty"
-      :message="$t('services.captive_portal.vouchers.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

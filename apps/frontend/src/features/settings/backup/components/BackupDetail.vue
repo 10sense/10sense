@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { formatBytes } from '@/lib/format'
-import { useMessage } from '@/lib/useMessage'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
-import { msg } from '@shared/i18n/message'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
@@ -26,7 +23,6 @@ import { useBackupDiff } from './useBackupDiff'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const store = useBackupHistoryStore()
 const { list, download, reversion, removal } = store
 const closeAfter = useCloseAfter(settingsPaths.backupHistory)
@@ -35,15 +31,6 @@ const closeAfter = useCloseAfter(settingsPaths.backupHistory)
 const index = computed(() => list.rows.findIndex(({ id }) => id === props.id))
 const backup = computed(() => list.rows[index.value])
 const isNewest = computed(() => index.value === 0)
-
-const isPending = computed(() => list.loading || (!store.isLoaded && !list.error))
-const state = computed(() => {
-  if (backup.value) return undefined
-  if (isPending.value) return { state: 'loading' as const }
-  // The page behind says that the list did not load.
-  if (list.error) return undefined
-  return { state: 'empty' as const, message: render(msg('settings.common.drawer.not_found')) }
-})
 
 /**
  * What it is compared with: the next older backup, unless the user chose another
@@ -126,12 +113,15 @@ const title = computed(() =>
 </script>
 
 <template>
-  <DetailDrawer
+  <RecordDrawer
     :title="title"
     :close-to="settingsPaths.backupHistory"
+    :record="backup"
+    :loaded="store.isLoaded && !list.error"
+    :failed="!!list.error"
+    :loading="list.loading"
   >
-    <StateNotice v-bind="state" />
-    <template v-if="backup">
+    <template #default="{ record: backup }">
       <SectionCard :title="$t('settings.backup.history.sections.backup')">
         <template #info>
           <InfoList :items="info" />
@@ -226,15 +216,12 @@ const title = computed(() =>
             :message="$t('settings.backup.history.remove.message')"
             :label="$t('settings.backup.history.remove.label')"
             :disabled="reversion.busy"
-            @confirm="closeAfter(() => removal.run(backup!.id, backup!.time))"
+            @confirm="closeAfter(() => removal.run(backup.id, backup.time))"
           />
         </template>
       </SectionCard>
     </template>
-    <template #footer="{ close }">
-      <DrawerFooter @close="close" />
-    </template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>
 
 <style scoped>

@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import { settingsPaths } from '../../paths'
 import { releaseDay, releaseUrl, useFirmwareInfoStore } from '../stores/firmwareInfo'
 import { useReleaseNotesStore } from '../stores/releaseNotes'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
-import ContentPlaceholder from './ContentPlaceholder.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import ReleaseNotesText from './ReleaseNotesText.vue'
 import { mdiOpenInNew } from '@mdi/js'
 
@@ -24,14 +21,6 @@ const info = useFirmwareInfoStore()
 const notes = useReleaseNotesStore()
 
 const release = computed(() => info.changelog.find(({ version }) => version === props.id))
-
-const loadState = computed(() => {
-  if (release.value) return undefined
-  // The page behind says that the list did not load.
-  if (info.error) return undefined
-  if (!info.isLoaded) return 'loading'
-  return 'empty'
-})
 
 const infoItems = computed<[label: string, value: string][]>(() => {
   if (!release.value) return []
@@ -60,21 +49,14 @@ watch(
 </script>
 
 <template>
-  <DetailDrawer
+  <RecordDrawer
     :title="$t('settings.updates.status.release.title', { version: id })"
     :close-to="settingsPaths.updatesStatus"
+    :record="release"
+    :loaded="info.isLoaded && !info.error"
+    :failed="!!info.error"
   >
-    <StateNotice
-      v-if="loadState === 'empty'"
-      state="empty"
-      :message="$t('settings.common.drawer.not_found')"
-    />
-    <ContentPlaceholder
-      v-else-if="loadState === 'loading'"
-      :lines="[40, 30, 50, 100, 90, 95]"
-    />
-
-    <template v-if="release">
+    <template #default="{ record: release }">
       <p
         v-if="installed"
         class="font-weight-semibold"
@@ -106,9 +88,5 @@ watch(
         class="mb-3"
       />
     </template>
-
-    <template #footer="{ close }">
-      <DrawerFooter @close="close" />
-    </template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>

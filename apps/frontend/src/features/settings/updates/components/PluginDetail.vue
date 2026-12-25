@@ -3,7 +3,7 @@ import { severityColor } from '@/features/app/components/table/status'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { settingsPaths } from '../../paths'
 import { useFirmwareInfoStore } from '../stores/firmwareInfo'
@@ -13,11 +13,9 @@ import { usePluginDetailsStore } from '../stores/pluginDetails'
 import { hasUnknownOrigin, isOffered, isThirdParty, pluginState } from '../stores/pluginState'
 import { mdiPlus } from '@mdi/js'
 import ContentPlaceholder from './ContentPlaceholder.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
-import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 
 /**
@@ -41,15 +39,6 @@ const state = computed(() =>
 )
 
 const isAddressable = computed(() => isAddressablePackageName(props.id))
-
-const loadState = computed(() => {
-  if (plugin.value) return undefined
-  if (info.loading) return 'loading'
-  // The page behind says that the list did not load.
-  if (info.error && !info.isLoaded) return undefined
-  if (!info.isLoaded) return 'loading'
-  return 'empty'
-})
 
 useLoadFailure(
   () => details.error,
@@ -159,21 +148,15 @@ const installConfirm = computed(() => {
 </script>
 
 <template>
-  <DetailDrawer
+  <RecordDrawer
     :title="$t('settings.updates.plugins.title_one')"
     :close-to="settingsPaths.updatesPlugins"
+    :record="plugin"
+    :loaded="info.isLoaded"
+    :failed="!!info.error"
+    :loading="info.loading"
   >
-    <StateNotice
-      v-if="loadState === 'empty'"
-      state="empty"
-      :message="$t('settings.common.drawer.not_found')"
-    />
-    <ContentPlaceholder
-      v-else-if="loadState === 'loading'"
-      :lines="[40, 30, 50, 100, 90, 95]"
-    />
-
-    <template v-if="plugin">
+    <template #default="{ record: plugin }">
       <SectionCard :title="`${plugin.name} ${plugin.version}`">
         <template #title>
           {{ plugin.name }}
@@ -262,11 +245,7 @@ const installConfirm = computed(() => {
         </ConfirmingButton>
       </div>
     </template>
-
-    <template #footer="{ close }">
-      <DrawerFooter @close="close" />
-    </template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>
 
 <style scoped>

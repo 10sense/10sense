@@ -3,9 +3,7 @@ import { useRouter } from 'vue-router'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
-import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
+import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import type { ActionSlice } from '@/store/slices'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
@@ -42,12 +40,15 @@ async function run(entry: Entry) {
 </script>
 
 <template>
-  <DetailDrawer
-    :loading="!entry && !loaded && !failed"
+  <RecordDrawer
+    :record="entry"
+    :loaded="loaded"
+    :failed="failed"
+    :gone-text="$t('vpn.ipsec_databases.gone')"
     :title="title"
     :close-to="closeTo"
   >
-    <template v-if="entry">
+    <template #default="{ record: entry }">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ heading }}</h2>
         <FactList>
@@ -105,11 +106,5 @@ async function run(entry: Entry) {
         </template>
       </DangerZoneSection>
     </template>
-    <StateNotice
-      v-else-if="loaded"
-      state="empty"
-      :message="$t('vpn.ipsec_databases.gone')"
-    />
-    <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RecordDrawer>
 </template>
