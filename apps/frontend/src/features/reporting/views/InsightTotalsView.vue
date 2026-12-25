@@ -174,6 +174,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
       <StatCards
         :stats="stats"
         :loading="store.top.loading"
+        :failed="!!store.top.error"
       />
       <ChartGrid>
         <v-col>
@@ -182,6 +183,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartIn.option"
             :empty="chartIn.empty"
             :loading="store.series.loading"
+            :failed="!!store.series.error"
           />
         </v-col>
         <v-col>
@@ -190,6 +192,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartOut.option"
             :empty="chartOut.empty"
             :loading="store.series.loading"
+            :failed="!!store.series.error"
           />
         </v-col>
       </ChartGrid>
@@ -205,6 +208,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.ports)"
             :format="formatBytes"
             :loading="store.top.loading"
+            :failed="!!store.top.error"
           />
         </v-col>
         <v-col>
@@ -213,6 +217,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.sources)"
             :format="formatBytes"
             :loading="store.top.loading"
+            :failed="!!store.top.error"
           >
             <template #label="{ label }">
               <!-- Not a name looked up, nor "Other". -->

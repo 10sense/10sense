@@ -123,12 +123,15 @@ async function dropExpired() {
     if (!(await store.dropExpired.run(name))) return
   }
 }
+
+/** The tab reports both: the vouchers and the voucher servers. */
+const reload = () => Promise.all([store.list.load(), store.providers.load()])
 </script>
 
 <template>
   <TabPage
     :error="store.list.error ?? store.providers.error"
-    :retry="store.list.load"
+    :retry="reload"
   >
     <TableContainer :empty="store.list.empty">
       <template #empty>

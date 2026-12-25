@@ -12,7 +12,7 @@ import StateNotice from '../StateNotice.vue'
  *
  * - a placeholder until the source has loaded (or while `loading`),
  * - "not found" once it has, as the record went away or never was,
- * - nothing when the load failed: the page behind says so.
+ * - that it could not be loaded when the load failed: the page behind says why.
  *
  * The default slot has the record, never undefined. The footer is Close,
  * unless the `footer` slot gives its own.

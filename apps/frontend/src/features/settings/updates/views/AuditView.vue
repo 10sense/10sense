@@ -48,7 +48,7 @@ onMounted(() => void info.load())
 <template>
   <TabPage
     :error="info.error"
-    :retry="info.load"
+    :retry="info.reload"
   >
     <v-menu>
       <template #activator="{ props: activator }">

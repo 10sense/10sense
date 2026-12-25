@@ -424,8 +424,9 @@ const cellSlots = (slots: Record<string, unknown>) =>
     </template>
     <!-- A list without entries never gets here (`TableContainer` says so instead). -->
     <template #no-data>
+      <!-- Not for a list that did not load; rows from before a failed reload can still be searched. -->
       <v-no-matches
-        v-if="!hasFailed"
+        v-if="!hasFailed || items.length > 0"
         :text="$t('app.table.no_matches')"
       />
     </template>

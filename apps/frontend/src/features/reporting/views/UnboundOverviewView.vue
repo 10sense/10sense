@@ -129,6 +129,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
       <StatCards
         :stats="stats"
         :loading="store.totals.loading || isPending"
+        :failed="!!store.totals.error"
       />
       <FilterBar>
         <template #end>
@@ -145,6 +146,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :config="queryChart.option"
             :empty="queryChart.empty"
             :loading="(store.queries.loading && !store.isRefreshing) || isPending"
+            :failed="!!store.queries.error"
           >
             <template #controls>
               <UnboundChartControls
@@ -161,6 +163,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :config="clientChart.option"
             :empty="clientChart.empty"
             :loading="(store.clients.loading && !store.isRefreshing) || isPending"
+            :failed="!!store.clients.error"
           >
             <template #controls>
               <UnboundChartControls
@@ -184,6 +187,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :bars="bars(store.totals.data?.passedDomains)"
             :format="formatNumber"
             :loading="store.totals.loading || isPending"
+            :failed="!!store.totals.error"
           />
         </v-col>
         <v-col>
@@ -192,6 +196,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :bars="bars(store.totals.data?.blockedDomains)"
             :format="formatNumber"
             :loading="store.totals.loading || isPending"
+            :failed="!!store.totals.error"
           />
         </v-col>
       </ChartGrid>

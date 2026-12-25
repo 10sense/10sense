@@ -156,7 +156,7 @@ export const useShaperStore = defineStore('firewall/shaper', () => {
   const reloadShown = async () => {
     await Promise.all(
       [pipes, queues, rules]
-        .filter(({ list }) => list.empty !== null)
+        .filter(({ list }) => list.loaded || list.error)
         .map(({ list }) => list.load())
     )
   }

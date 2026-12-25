@@ -152,6 +152,15 @@ describe('DataTable', () => {
     )
     expect(wrapper.text()).not.toContain('Nothing matches')
   })
+
+  it('still says so for a search of the rows kept from before a failed reload', async () => {
+    const { wrapper } = await mountTable(
+      { search: 'nowhere' },
+      {},
+      { [tabLoadFailedKey as symbol]: computed(() => true) }
+    )
+    expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
+  })
 })
 
 describe('DataTable, grouped', () => {
