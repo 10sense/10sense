@@ -61,3 +61,19 @@ export function addressContext(
   }
   return { name, ...Object.fromEntries(Object.entries(known).filter(([, value]) => value)) }
 }
+
+/**
+ * The one IP address in what `IpAddressLabel` shows, to look it up by: without
+ * its port, zone or full-length prefix. null for a network or a name.
+ */
+export function singleIp(text: string): string | null {
+  const ip = text
+    .trim()
+    .toLowerCase()
+    .replace(/^\[(.+)\](:\d+)?$/, '$1')
+    .replace(/^([\d.]+):\d+$/, '$1')
+    .replace(/^([\d.]+)\/32$/, '$1')
+    .replace(/^(.*:.*)\/128$/, '$1')
+    .replace(/%.*$/, '')
+  return isIp(ip) ? ip : null
+}
