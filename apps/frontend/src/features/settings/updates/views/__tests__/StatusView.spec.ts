@@ -184,6 +184,7 @@ describe('Updates / Status', () => {
     answers['/core/firmware/info'] = { ...info, changelog: [] }
     const { wrapper } = await mountView()
     expect(wrapper.text()).toContain('The firewall lists no releases.')
+    expect(wrapper.find('table').exists()).toBe(false)
   })
 
   describe('the check', () => {

@@ -82,6 +82,13 @@ describe('ServersView', () => {
     expect(wrapper.find('tbody a').exists()).toBe(false)
   })
 
+  it('says so when there are no servers, in place of the table', async () => {
+    vi.mocked(getJson).mockResolvedValue({ rows: [] })
+    const { wrapper } = await mountView()
+    expect(wrapper.get('.v-empty-state').text()).toBe('There are no authentication servers.')
+    expect(wrapper.find('table').exists()).toBe(false)
+  })
+
   it('does not say that there is no API', async () => {
     const { wrapper } = await mountView()
     expect(wrapper.find('[role=note].v-alert').exists()).toBe(false)

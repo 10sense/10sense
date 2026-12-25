@@ -107,6 +107,7 @@ describe('ProcessesView', () => {
     vi.mocked(getJson).mockResolvedValue({ headers: [], details: [] })
     const wrapper = await mountView()
     expect(wrapper.text()).toContain('The firewall reported no processes.')
+    expect(wrapper.find('table').exists()).toBe(false)
   })
 
   it('says that they could not be read, not that there are none, and reads again on Retry', async () => {

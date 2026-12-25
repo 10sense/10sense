@@ -61,7 +61,15 @@ describe('HistoryView', () => {
   it('says so when there are no backups', async () => {
     vi.mocked(getJson).mockResolvedValue({ items: [] })
     const wrapper = await mountView()
-    expect(wrapper.text()).toContain('No backups are available.')
+    expect(wrapper.get('.v-empty-state').text()).toBe('No backups are available.')
+    expect(wrapper.find('table').exists()).toBe(false)
+  })
+
+  it('shows placeholder rows until the firewall answers', async () => {
+    vi.mocked(getJson).mockReturnValue(new Promise(() => {}))
+    const wrapper = await mountView()
+    expect(wrapper.find('tbody[aria-hidden=true]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('No backups are available.')
   })
 
   it('says that the list could not be read, not that there are none, and reads again on Retry', async () => {

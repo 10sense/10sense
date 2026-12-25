@@ -29,12 +29,18 @@ const denied = pluginMode ? 'dashboard.errors.denied_user' : 'dashboard.errors.d
     >
       {{ error === 'denied' ? $t(denied) : $t('dashboard.errors.load') }}
     </v-alert>
-    <slot v-if="loaded" />
-    <p
-      v-else-if="!error"
-      class="mb-0"
+    <!-- The placeholder says nothing: this does, and is there before the card loads. -->
+    <span
+      class="d-sr-only"
+      role="status"
+      >{{ loaded || error ? '' : $t('dashboard.loading') }}</span
     >
-      {{ $t('dashboard.loading') }}
-    </p>
+    <slot v-if="loaded" />
+    <v-skeleton-loader
+      v-else-if="!error"
+      type="paragraph"
+      color="transparent"
+      aria-hidden="true"
+    />
   </section>
 </template>

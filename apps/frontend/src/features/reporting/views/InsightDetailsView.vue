@@ -5,6 +5,7 @@ import { watchDebounced } from '@vueuse/core'
 import DateField from '../components/DateField.vue'
 import InterfaceSelect from '../components/InterfaceSelect.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableTools from '@/features/app/components/table/TableTools.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
@@ -44,6 +45,15 @@ const retry = async () => {
   await insight.source.load()
   await refresh()
 }
+
+/** The firewall filters: a search without hits is not a list without flows. */
+const isFiltered = computed(() => {
+  const { device, port, destination, source } = store.filters
+  return [device, port, destination, source].some((value) => value.trim() !== '')
+})
+const empty = computed(() =>
+  isFiltered.value && store.list.empty !== null ? false : store.list.empty
+)
 
 const stats = computed(() => [
   {
@@ -174,27 +184,29 @@ const cells: Record<string, (row: Flow) => string> = {
         :stats="stats"
         :loading="store.list.loading"
       />
-      <DataTable
-        :headers="table.headers"
-        :items="store.list.rows"
-        item-value="id"
-        :caption="$t('reporting.insight.details.caption')"
-        :to="(row) => detailPath(reportingPaths.insightDetails, row.id)"
-        :loading="store.list.loading"
-        :empty-text="$t('reporting.insight.details.empty')"
-      >
-        <template #item.service="{ item: row, to }">
-          <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
-        </template>
-        <!-- The cells of plain text, as `cells` formats them. -->
-        <template
-          v-for="(format, key) in cells"
-          :key="key"
-          #[`item.${key}`]="{ item: row }"
+      <TableContainer :empty="empty">
+        <template #empty>{{ $t('reporting.insight.details.empty') }}</template>
+        <DataTable
+          :headers="table.headers"
+          :items="store.list.rows"
+          item-value="id"
+          :caption="$t('reporting.insight.details.caption')"
+          :to="(row) => detailPath(reportingPaths.insightDetails, row.id)"
+          :loading="store.list.loading"
         >
-          {{ format(row) }}
-        </template>
-      </DataTable>
+          <template #item.service="{ item: row, to }">
+            <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
+          </template>
+          <!-- The cells of plain text, as `cells` formats them. -->
+          <template
+            v-for="(format, key) in cells"
+            :key="key"
+            #[`item.${key}`]="{ item: row }"
+          >
+            {{ format(row) }}
+          </template>
+        </DataTable>
+      </TableContainer>
     </InsightGate>
   </TabPage>
 </template>

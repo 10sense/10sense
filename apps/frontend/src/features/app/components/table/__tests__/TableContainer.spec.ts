@@ -85,10 +85,9 @@ describe('TableContainer', () => {
       props: { empty: null },
       slots: { ...slots, default: () => h(Table) },
     })
-    // The Add button waits: whether it goes above the table or in the empty state is not known.
-    expect(shown(wrapper)).toEqual({ ...nothing, table: true, toolbar: true })
+    expect(shown(wrapper)).toEqual(list)
     expect(wrapper.get('#table').text()).toBe('placeholder rows')
-    expect(wrapper.find('[inert]').exists()).toBe(true)
+    expect(wrapper.findAll('[inert]')).toHaveLength(2)
 
     await wrapper.setProps({ empty: false })
     expect(wrapper.get('#table').text()).toBe('rows')

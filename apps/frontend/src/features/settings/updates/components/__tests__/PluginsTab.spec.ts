@@ -447,6 +447,7 @@ describe('no update check yet', () => {
     vi.mocked(getJson).mockImplementation(answer({ ...fixture, plugin: [] }))
     const { wrapper } = await open(LIST)
     expect(wrapper.get('main').text()).toContain('No plugins were found.')
+    expect(wrapper.find('main table').exists()).toBe(false)
     expect(document.querySelector('main .v-alert:not([class*=text-])')).not.toBeNull()
   })
 })

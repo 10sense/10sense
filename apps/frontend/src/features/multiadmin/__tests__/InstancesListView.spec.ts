@@ -99,6 +99,22 @@ describe('InstancesListView', () => {
     expect(table.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
+  it('says so when there is no instance, with Add instance and no table', async () => {
+    vi.mocked(listInstances).mockResolvedValue([])
+    const wrapper = await list()
+    expect(wrapper.text()).toContain('No instances yet.')
+    expect(wrapper.find('table').exists()).toBe(false)
+    expect(wrapper.find('a[href="/multiadmin/create"]').exists()).toBe(true)
+  })
+
+  it('says why the list did not load, once, in place of the table', async () => {
+    vi.mocked(listInstances).mockRejectedValue(new Error('down'))
+    const wrapper = await list()
+    expect(wrapper.find('table').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('No instances yet.')
+    expect(wrapper.findAll('button').filter((b) => b.text() === 'Retry')).toHaveLength(1)
+  })
+
   it('links to editing and adding', async () => {
     const wrapper = await list()
     expect(wrapper.get('a[aria-label="Edit fw02"]').attributes('href')).toBe('/multiadmin/edit/b')
