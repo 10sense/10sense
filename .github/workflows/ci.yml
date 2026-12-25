@@ -114,6 +114,54 @@ jobs:
           echo "::error::This pull request changes os-10sense, the frontend or packages/ but adds no changeset. Run pnpm changeset and commit the file. If the change needs no release entry, run pnpm changeset add --empty."
           exit 1
 
+  # Reports how risky a pull request is, from the git history: Omen's risk and
+  # health scores, and which changed files are hotspots (changed often and
+  # complex). It reports only: it fails when the analysis cannot run, never
+  # because of a score. Omen's risk level mostly follows the size of the pull
+  # request, so `check` stays off.
+  # Omen 5.1.0 does not read .vue files; the report says how many it left out.
+  churn:
+    if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+    # The Omen binary needs glibc 2.43, so Ubuntu 26.04 or later.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Churn is counted from the full history.
+          fetch-depth: 0
+          persist-credentials: false
+      # Writes the risk and health scores to the job summary and leaves `omen`
+      # on the PATH. Update the commit and `version` together.
+      - uses: panbanda/omen@15c4d845403247234614c4f58e4abd4dda4c3dc9 # omen-v5.1.0
+        with:
+          version: 5.1.0
+      - name: Hotspots in this pull request
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          # Rank against the whole repo, then keep the changed files. Omen's
+          # --changed-since would rank the changed files against each other.
+          omen -f json hotspot --top 0 --exclude '**/__tests__/**' > "$RUNNER_TEMP/hotspots.json"
+          git diff --name-only --diff-filter=d "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/changed.txt"
+          jq -r --rawfile changed "$RUNNER_TEMP/changed.txt" '
+            ($changed | split("\n") | map(select(. != ""))) as $files
+            | ($files | map(select(endswith(".vue"))) | length) as $vue
+            | [.hotspots[]
+                | select(.severity == "Critical" or .severity == "High")
+                | select(.file as $f | $files | index($f))] as $hot
+            | "### Hotspots in this pull request", "",
+              (if ($hot | length) == 0 then "None of the analyzed files is a hotspot."
+               else
+                 "Changed often in the last \(.churn_window.days) days and complex, compared with the rest of the repo.", "",
+                 "| File | Commits | Severity |", "|---|---|---|",
+                 ($hot | sort_by(-.score)[:20][] | "| `\(.file)` | \(.commits) | \(.severity) |"),
+                 (if ($hot | length) > 20 then "", "And \(($hot | length) - 20) more." else empty end)
+               end),
+              (if $vue > 0 then "", "Not analyzed: \($vue) changed `.vue` file(s), which Omen does not support." else empty end)
+          ' "$RUNNER_TEMP/hotspots.json" >> "$GITHUB_STEP_SUMMARY"
+
   package:
     needs: version
     if: needs.version.outputs.package == 'true'
