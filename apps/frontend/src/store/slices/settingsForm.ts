@@ -5,7 +5,7 @@ import { msg, type Message } from '@shared/i18n/message'
 import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
-import type { FormValidator } from '@/features/app/validation/formValidator'
+import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { withoutInvalid, type FieldMessages } from './editor'
 import { splitRejection } from './rejection'
 
@@ -105,7 +105,10 @@ export interface SettingsFormOptions<Form, Options = null> {
   prefix?: string
   /** Client-side validations. A non-empty result blocks the request. */
   check?(form: Form, skip?: readonly string[]): FieldMessages
-  /** Checks to run as the user types; also those before the request, without `check`. */
+  /**
+   * Checks to run as the user types; also those before the request, without
+   * `check`, where they hold the save (`holdsSave`).
+   */
   validator?: FormValidator<Form>
 }
 
@@ -194,7 +197,9 @@ export function settingsFormSlice<Form extends object, Options = null>(
       if (!edited || state.saving || state.applying) return false
       const check = (form: Form, skipped?: readonly string[]) =>
         (options.check ?? options.validator?.check)?.(form, skipped) ?? {}
-      const blocked = check(edited, skip)
+      // The firewall decides on what an advisory validator finds, when it checks too.
+      const holds = options.check !== undefined || holdsSave(options.validator, state.verify)
+      const blocked = holds ? check(edited, skip) : {}
       if (Object.keys(blocked).length > 0) {
         state.validations = blocked
         state.saveError = null

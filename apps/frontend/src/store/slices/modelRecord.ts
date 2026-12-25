@@ -54,7 +54,8 @@ export interface ModelEditorOptions {
   describe(form: ModelValues): string
   /**
    * What the firewall validates in the record (`@shared/api/generated/rules/<module>`):
-   * checked before the request, which a failure blocks.
+   * checked as the user types. A failure holds the save only without `verify`
+   * (see `FormValidator.advisory`).
    */
   rules?: ModelRules
   /** The form's own checks, instead of those of `rules`. */

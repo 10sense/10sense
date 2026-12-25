@@ -41,3 +41,36 @@ describe('modelEditorSlice initial', () => {
     expect(form).toEqual({ port: 'a' })
   })
 })
+
+describe("modelEditorSlice and the model's rules", () => {
+  const editorWith = async (verify: boolean) => {
+    const set = vi.fn(async () => ({ result: 'saved' }))
+    const editor = modelEditorSlice({
+      fields: [{ key: 'port', kind: 'text' }],
+      node: 'thing',
+      get: async () => ({ thing: { port: '53' } }),
+      set,
+      ...(verify && { verify: async () => ({ result: 'ok' }) }),
+      errors: { load: text('Load.'), save: text('Save.'), rejected: text('Rejected.') },
+      notify: { created: 'common.save', saved: 'common.save' },
+      describe: () => 'thing',
+      onSaved: async () => {},
+      rules: { port: { type: 'IntegerField', max: 100 } },
+    })
+    await editor.open('t1')
+    return { editor, set }
+  }
+
+  it('holds a save that fails a rule, where the firewall does not check the form', async () => {
+    const { editor, set } = await editorWith(false)
+    expect(await editor.save({ port: '500' })).toBe(false)
+    expect(set).not.toHaveBeenCalled()
+    expect(Object.keys(editor.validations)).toEqual(['port'])
+  })
+
+  it('leaves it to the firewall, where it checks the form too', async () => {
+    const { editor, set } = await editorWith(true)
+    expect(await editor.save({ port: '500' })).toBe(true)
+    expect(set).toHaveBeenCalledOnce()
+  })
+})

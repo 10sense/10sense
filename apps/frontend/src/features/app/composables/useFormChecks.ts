@@ -11,7 +11,7 @@ import {
 } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import type { FieldMessages } from '@/store/slices/editor'
-import type { FormValidator } from '@/features/app/validation/formValidator'
+import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { isSame } from './isSame'
 import { useFieldErrors } from './useFieldErrors'
 import { useLiveChecks } from './useLiveChecks'
@@ -97,8 +97,16 @@ export function useFormChecks<F extends object>({
     else next.delete(id)
     held.value = next
   }
-  /** A check fails, the form's or the firewall's: Save stays disabled. */
-  const invalid = computed(() => live.invalid.value || remote.invalid.value || held.value.size > 0)
+  /**
+   * A check fails, the form's or the firewall's: Save stays disabled. An
+   * advisory validator's failure only shows where the firewall checks too.
+   */
+  const invalid = computed(
+    () =>
+      (live.invalid.value && holdsSave(toValue(validator), verify())) ||
+      remote.invalid.value ||
+      held.value.size > 0
+  )
   /** A change waits for the firewall's answer: Save waits too. */
   const pending = computed(() => remote.pending.value)
   const dirty = computed(() => {

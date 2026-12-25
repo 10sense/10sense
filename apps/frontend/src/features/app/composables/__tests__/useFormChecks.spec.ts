@@ -75,6 +75,24 @@ describe('useFormChecks', () => {
     vi.useRealTimers()
   })
 
+  it("shows a failing rule of the model, and leaves Save to the firewall's check", async () => {
+    vi.useFakeTimers()
+    const { values, checks } = setup({ domain: 'lab', port: '53', ips: [] }, async () => ({}))
+    values.value = { ...values.value!, port: '70000' }
+    await vi.advanceTimersByTimeAsync(400)
+    await flushPromises()
+    expect(checks.errors.value.port).toBe('Enter a port from 1 to 65535.')
+    expect(checks.invalid.value).toBe(false)
+    vi.useRealTimers()
+  })
+
+  it('keeps Save disabled on a failing rule where the firewall does not check', async () => {
+    const { values, checks } = setup({ domain: 'lab', port: '53', ips: [] })
+    values.value = { ...values.value!, port: '70000' }
+    await nextTick()
+    expect(checks.invalid.value).toBe(true)
+  })
+
   it('provides required and valid by field name', async () => {
     const { values, context } = setup({ domain: '', port: '53', ips: [] })
     expect(context().isRequired('domain')).toBe(true)

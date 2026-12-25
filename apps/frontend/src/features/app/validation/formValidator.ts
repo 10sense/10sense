@@ -16,14 +16,34 @@ export interface FormValidator<Form> {
   required(form: Form, skip?: readonly string[]): readonly string[]
   /** Whether a field has any checks, so that passing them means something. */
   covers(key: string): boolean
+  /**
+   * The checks may be stricter than the firewall's (rules generated from its
+   * model): where the firewall checks the form too (`verify`), a failure shows
+   * its message and the firewall decides. Without it, a failure holds the save.
+   */
+  advisory?: boolean
   /** The keyboard for a field that only takes a number (`inputModeOf`). */
   inputmode?(key: string): 'numeric' | 'decimal' | undefined
 }
 
-/** The checks of model fields, with the rules generated from the model. */
+/**
+ * A validator's failure holds the save: always, or for an `advisory` one only
+ * while the firewall does not check the form itself (`verify`).
+ */
+export const holdsSave = (
+  validator: Pick<FormValidator<never>, 'advisory'> | null | undefined,
+  verify: unknown
+): boolean => !!validator && !(validator.advisory && verify !== undefined)
+
+/**
+ * The checks of model fields, with the rules generated from the model, which
+ * are `advisory`. `strict` is for rules written by hand to hold what the
+ * firewall would take.
+ */
 export function modelValidator(
   fields: readonly ModelField[],
-  rules: ModelRules
+  rules: ModelRules,
+  { strict = false }: { strict?: boolean } = {}
 ): FormValidator<ModelValues> {
   // The firewall fills in what the form only shows.
   const edited = fields.filter((field) => !field.readonly)
@@ -31,6 +51,7 @@ export function modelValidator(
     check: (form, skip) => validateModel(form, edited, rules, skip),
     required: (form, skip) => requiredFields(form, edited, rules, skip),
     covers: (key) => own(rules, key) !== undefined,
+    advisory: !strict,
     inputmode: (key) => {
       const rule = own(rules, key)
       return rule && inputModeOf(rule)

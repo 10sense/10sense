@@ -5,7 +5,7 @@ import { msg, type Message, type MessageParams } from '@shared/i18n/message'
 import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
-import type { FormValidator } from '@/features/app/validation/formValidator'
+import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { showsOn, splitRejection } from './rejection'
 
 /**
@@ -120,7 +120,10 @@ export interface EditorOptions<Form, Detail> {
    * does. A non-empty result blocks the request.
    */
   check?(form: Form, skip?: readonly string[]): FieldMessages
-  /** Checks to run as the user types; also those before the request, without `check`. */
+  /**
+   * Checks to run as the user types; also those before the request, without
+   * `check`, where they hold the save (`holdsSave`).
+   */
   validator?: FormValidator<Form>
   /** Rewrites field keys, e.g. folds several model fields into one control. */
   mapErrors?(errors: Record<string, string>): Record<string, string>
@@ -210,7 +213,9 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
       const call = latest
       state.saveError = null
       state.validations = {}
-      const blocked = check(form, skip)
+      // The firewall decides on what an advisory validator finds, when it checks too.
+      const holds = options.check !== undefined || holdsSave(options.validator, state.verify)
+      const blocked = holds ? check(form, skip) : {}
       if (Object.keys(blocked).length > 0) {
         state.validations = blocked
         return false

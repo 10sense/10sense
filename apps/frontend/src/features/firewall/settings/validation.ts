@@ -38,7 +38,7 @@ const rules: ModelRules = {
 
 /** The checks of a tab's fields, without those that do not apply. */
 export function settingsValidator(fields: readonly ModelField[]): FormValidator<ModelValues> {
-  const validator = modelValidator(fields, rules)
+  const validator = modelValidator(fields, rules, { strict: true })
   const skipped = (form: ModelValues, skip: readonly string[] = []) => [
     ...skip,
     ...hiddenFields(form),
