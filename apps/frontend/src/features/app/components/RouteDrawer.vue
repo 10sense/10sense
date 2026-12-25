@@ -27,8 +27,8 @@ import PlaceholderCard from './PlaceholderCard.vue'
  * (`useFormChecks().dirty`, from the form in it) the close button, Escape, a
  * click beside the drawer and any navigation ask first (`installLeaveGuard`);
  * Cancel discards them. While the form saves (`saving`) the drawer waits for
- * the answer, which closes it or shows why not: its own close does nothing, and
- * a navigation elsewhere asks nothing. Presentational only; the feature view
+ * the answer, which closes it or shows why not: its close button and Cancel are
+ * disabled and Escape does nothing, and a navigation elsewhere asks nothing. Presentational only; the feature view
  * supplies the fields and the footer buttons.
  *
  * However the drawer closes, the focus goes back to what opened it, or to the
@@ -99,6 +99,7 @@ async function close() {
 }
 
 async function cancel() {
+  if (props.saving) return
   await leaveUnasked(router, props.closeTo)
 }
 
@@ -133,6 +134,7 @@ defineExpose({ close })
           variant="text"
           size="small"
           :aria-label="$t('common.close')"
+          :disabled="saving"
           @click="close"
         />
       </div>

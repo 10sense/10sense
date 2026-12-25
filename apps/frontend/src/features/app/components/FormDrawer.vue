@@ -135,6 +135,7 @@ function submit() {
       <v-btn
         color="secondary"
         variant="plain"
+        :disabled="editor.saving"
         @click="cancel"
       >
         {{ readOnly ? $t('common.close') : $t('common.cancel') }}

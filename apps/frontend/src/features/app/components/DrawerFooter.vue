@@ -25,6 +25,7 @@ function blockWhileSaving(event: MouseEvent) {
 <template>
   <v-btn
     variant="outlined"
+    :disabled="saving"
     @click="emit('close')"
   >
     {{ formId ? $t('common.cancel') : $t('common.close') }}

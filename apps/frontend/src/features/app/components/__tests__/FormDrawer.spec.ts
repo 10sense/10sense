@@ -131,6 +131,11 @@ describe('FormDrawer', () => {
     await wrapper.setProps({ editor: editor({ saving: true }) })
     expect(save.textContent).toContain('Saving…')
     expect(save.getAttribute('aria-disabled')).toBe('true')
+    // Cancel and the close button wait for the save.
+    const others = [...body().querySelectorAll<HTMLButtonElement>('button')].filter((button) =>
+      ['Cancel', 'Close'].includes(button.textContent?.trim() || button.ariaLabel || '')
+    )
+    expect(others.map((button) => button.disabled)).toEqual([true, true])
     // A native `disabled` takes the focus away in a browser; jsdom leaves it.
     expect(save.hasAttribute('disabled')).toBe(false)
     expect(document.activeElement).toBe(save)

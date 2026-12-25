@@ -300,15 +300,18 @@ describe('RouteDrawer with unsaved edits', () => {
     expect(focused()).toBe(el('#row-a'))
   })
 
-  it.each(ways.slice(0, 4))('waits for a save on %s: neither asks nor closes', async (_, leave) => {
-    await edit()
-    saving.value = true
-    await flushPromises()
-    await leave()
-    expect(isAskingToLeave.value).toBe(false)
-    expect(path()).toBe('/list/edit/a')
-    expect((el('#field') as HTMLInputElement).value).toBe('edited')
-  })
+  it.each([...ways.slice(0, 4), ['Cancel', () => click('#cancel')] as const])(
+    'waits for a save on %s: neither asks nor closes',
+    async (_, leave) => {
+      await edit()
+      saving.value = true
+      await flushPromises()
+      await leave()
+      expect(isAskingToLeave.value).toBe(false)
+      expect(path()).toBe('/list/edit/a')
+      expect((el('#field') as HTMLInputElement).value).toBe('edited')
+    }
+  )
 
   it('does not ask about edits that are being saved when the user goes elsewhere', async () => {
     await edit()
