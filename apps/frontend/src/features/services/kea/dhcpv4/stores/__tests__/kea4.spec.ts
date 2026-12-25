@@ -221,7 +221,10 @@ describe('settings', () => {
         ha: { max_unacked_clients: '2' },
       },
     })
-    post.mockResolvedValueOnce({ result: 'saved' }).mockResolvedValueOnce({ status: 'ok' })
+    post
+      .mockResolvedValueOnce({ result: 'saved' })
+      .mockResolvedValueOnce({ result: 'saved' })
+      .mockResolvedValueOnce({ status: 'ok' })
     get.mockResolvedValue({ status: 'running' })
     const service = useKeaServiceStore()
     service.apply.mark()
