@@ -23,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # PR Metrics needs the full history to count the pull request's lines.
+          fetch-depth: 0
           persist-credentials: false
       - uses: microsoft/PR-Metrics@2cfdee42924bcebc3f843a646e68895591368fa5 # v1.8.5
         name: PR Metrics
