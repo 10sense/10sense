@@ -6,7 +6,7 @@ import { text as message } from '@shared/i18n/message'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValues } from '@/lib/modelForm'
 import { bool, defineModel, list, option, text, type ModelValuesOf } from '@/lib/modelSchema'
-import { editorSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
+import { actionSlice, editorSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
 import { useModelForm } from '../useModelForm'
 
 enableAutoUnmount(afterEach)
@@ -35,6 +35,11 @@ let answer: unknown
 let editor: EditorSlice<ModelValues, ModelDetail>
 /** What a new record has, where it differs from `saved`. */
 let blank: ModelValues
+const removed = vi.fn<(id: string, name: string) => Promise<void>>(async () => {})
+const removal = actionSlice<[id: string, name: string]>({
+  failed: message('Remove.'),
+  run: removed,
+})
 
 async function open({ defaults = false } = {}) {
   check.mockReset().mockReturnValue({})
@@ -68,6 +73,8 @@ async function open({ defaults = false } = {}) {
         applies: { networks: (draft: Form) => draft.enabled },
         dependsOn: { name: ['description'] },
         defaults,
+        name: (values) => values.name,
+        removal,
       })
       return () => h('p')
     },
@@ -142,6 +149,25 @@ describe('useModelForm', () => {
     await flushPromises()
     expect(form.drawer.saveDisabled).toBe(true)
     expect(form.drawer.saveHint).toEqual(expect.any(String))
+  })
+
+  it("names the record and titles its drawer from the form's texts", () => {
+    expect(form.name).toBe('lan')
+    expect(form.drawer.title).toBe('Access list')
+  })
+
+  it("gives the record's removal its texts, and removes the record by its name", async () => {
+    const binding = form.removal
+    expect(binding).toMatchObject({
+      id: 'acl-danger',
+      action: removal,
+      label: 'Remove access list',
+    })
+    expect(binding.title).not.toBe('')
+    expect(binding.message).not.toBe('')
+    binding.onConfirm()
+    await flushPromises()
+    expect(removed).toHaveBeenCalledExactlyOnceWith('a1', 'lan')
   })
 
   it('does not show a field the record lacks', () => {

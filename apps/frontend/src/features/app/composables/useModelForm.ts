@@ -1,10 +1,11 @@
 import { computed, watch, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import type { ParseKeys } from 'i18next'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
 import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
-import type { EditorSlice, ModelDetail } from '@/store/slices'
+import type { ActionSlice, EditorSlice, ModelDetail } from '@/store/slices'
 import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
 import { panelState } from '../components/form/panelState'
 import { isSame } from './isSame'
@@ -62,6 +63,23 @@ export interface ModelFormOptions<S extends ModelSchema> {
    * closed `panel` then tells how many of its fields differ from them.
    */
   defaults?: boolean
+  /**
+   * The record's name, from its values as loaded or last saved: `name`, for
+   * the heading, and what the removal's notification calls it.
+   */
+  name?: (saved: ModelValuesOf<S>) => string
+  /** The store's removal of the record (`recordSlices`): the drawer's `removal`. */
+  removal?: ActionSlice<[id: string, name: string]>
+}
+
+/** The props of `RecordRemoval`, and its `confirm` handler. */
+export interface RemovalBinding {
+  id: string
+  action: ActionSlice<[id: string, name: string]>
+  title: string
+  message: string
+  label: string
+  onConfirm: () => void
 }
 
 /**
@@ -78,14 +96,25 @@ export interface ModelFormOptions<S extends ModelSchema> {
  * Each binder returns exactly the props of its control, and takes only the keys
  * whose value that control edits: a check box on a text field does not type-check.
  * Loading, saving and the live checks are `useEditorDraft`'s.
+ *
+ * The drawer's title is `<textBase>.title_one`, or `<textBase>.add` for a new
+ * record; a drawer with another passes its own `:title`. With `removal`, the
+ * record's danger zone is `<RecordRemoval v-if="id" v-bind="form.removal" />`,
+ * its texts `<textBase>.remove.title`, `.message` and `.label`.
  */
 export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>) {
   type F = ModelValuesOf<S>
   const { schema, editor, idPrefix, textBase } = options
   const conditions: Readonly<Record<string, ((draft: F) => boolean) | undefined>> =
     options.applies ?? {}
-  const { t } = useTranslation()
+  const { t, i18next } = useTranslation()
   const text = useFieldText(textBase)
+  /** A text of the form itself, `<textBase>.<part>`; undefined where the catalog has none. */
+  const formText = (part: string) => {
+    // Called for each use: `exists` narrows a variable to every key of the catalog.
+    const key = () => `${textBase}.${part}` as ParseKeys
+    return i18next.exists(key()) ? t(key()) : undefined
+  }
 
   /** Keys whose condition fails, which the checks skip. */
   const skipped = (): string[] => {
@@ -174,9 +203,39 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     )
   }
 
+  /** The record as loaded or last saved, by its name; empty for a new one. */
+  const name = computed(() => {
+    const values = editor.detail?.form
+    if (options.id() === undefined || values === undefined || !options.name) return ''
+    return options.name(values as unknown as F)
+  })
+
   return {
     get draft() {
       return draft.value
+    },
+    /** The record's name (see `options.name`): `<RecordHeading v-if="form.name" :name="form.name" />`. */
+    get name() {
+      return name.value
+    },
+    /**
+     * The props of the record's `RecordRemoval`, for a form with
+     * `options.removal`: `<RecordRemoval v-if="id" v-bind="form.removal" />`.
+     */
+    get removal(): RemovalBinding {
+      const action = options.removal
+      if (!action) throw new Error(`The form ${idPrefix} has no removal.`)
+      return {
+        id: `${idPrefix}-danger`,
+        action,
+        title: formText('remove.title') ?? '',
+        message: formText('remove.message') ?? '',
+        label: formText('remove.label') ?? '',
+        onConfirm() {
+          const id = options.id()
+          if (id !== undefined) void record.closeAfter(() => action.run(id, name.value))
+        },
+      }
     },
     /** The values as loaded or last saved: the record's name in the heading. */
     get saved() {
@@ -198,9 +257,10 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     get dirty() {
       return record.dirty.value
     },
-    /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer" :title>`. */
+    /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer">`. */
     get drawer() {
-      return record.drawer(`${idPrefix}-form`)
+      const title = formText(options.id() === undefined ? 'add' : 'title_one') ?? ''
+      return { ...record.drawer(`${idPrefix}-form`), title }
     },
     save: record.save,
     closeAfter: record.closeAfter,

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
@@ -18,7 +16,6 @@ import { useMonitServicesStore } from '../stores/services'
 /** Drawer of a service (services.xml); adds one without `id`. Its fields follow its type. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useMonitServicesStore()
 
 /**
@@ -42,6 +39,8 @@ const form = useModelForm({
   closeTo: servicesPaths.monitServices,
   idPrefix: 'monit-service',
   textBase: 'services.monit.services',
+  name: (saved) => saved.name,
+  removal,
   defaults: true,
   applies: {
     pidfile: (draft) => process(draft) && (filled(draft.pidfile) || !filled(draft.match)),
@@ -57,24 +56,14 @@ const form = useModelForm({
     depends: startable,
   },
 })
-
-/** The service as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.monit.services.title_one') : t('services.monit.services.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('name')" />
@@ -126,12 +115,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.monit.services.remove.title')"
-      :message="t('services.monit.services.remove.message')"
-      :label="t('services.monit.services.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>
