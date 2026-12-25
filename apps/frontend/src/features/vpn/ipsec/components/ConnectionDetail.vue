@@ -66,10 +66,7 @@ function remove(id: string) {
       <CheckField v-bind="form.check('mobike')" />
       <TagSelectField v-bind="form.tags('local_addrs')" />
       <TagSelectField v-bind="form.tags('remote_addrs')" />
-      <TextField
-        v-bind="form.text('dpd_delay')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('dpd_delay')" />
       <MultiSelectField v-bind="form.multi('pools')" />
       <AdvancedFields
         v-bind="
@@ -94,28 +91,13 @@ function remove(id: string) {
         <SelectField v-bind="form.select('local_port')" />
         <SelectField v-bind="form.select('remote_port')" />
         <CheckField v-bind="form.check('encap')" />
-        <TextField
-          v-bind="form.text('reauth_time')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('rekey_time')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('over_time')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('dpd_timeout')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('reauth_time')" />
+        <TextField v-bind="form.text('rekey_time')" />
+        <TextField v-bind="form.text('over_time')" />
+        <TextField v-bind="form.text('dpd_timeout')" />
         <CheckField v-bind="form.check('send_certreq')" />
         <SelectField v-bind="form.select('send_cert')" />
-        <TextField
-          v-bind="form.text('keyingtries')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('keyingtries')" />
       </AdvancedFields>
     </FormCard>
 

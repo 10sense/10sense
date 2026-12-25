@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import type { ModelValues } from '@/lib/modelForm'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
+import { UnboundUnboundDotsDotItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { ServerSearchSchema, type ServerSearchRow } from '@shared/zod/services/unbound.dto'
 import { schemaFields } from '@/lib/modelSchema'
 import { serverModel } from '../models'
@@ -50,65 +50,58 @@ export const defaultPort = (tls: boolean) => (tls ? '853' : '53')
 export const useUnboundServersStore = defineStore('services/unbound/servers', () => {
   const service = useUnboundServiceStore()
 
-  /** DNS over TLS first: for the same domain, it is the one Unbound uses. */
-  const list = listSlice<Server>({
-    loadFailed: msg('services.unbound.servers.errors.load'),
-    async fetch() {
-      const [dot, forward] = await Promise.all([
-        postSearch('/unbound/settings/search_dot'),
-        postSearch('/unbound/settings/search_forward'),
-      ])
-      return [
-        ...ServerSearchSchema.parse(dot).rows.map(toServer(true)),
-        ...ServerSearchSchema.parse(forward).rows.map(toServer(false)),
-      ]
+  const { list, editor, removal } = recordSlices<Server>({
+    apply: () => service.apply,
+    // DNS over TLS first: for the same domain, it is the one Unbound uses.
+    list: {
+      loadFailed: msg('services.unbound.servers.errors.load'),
+      async fetch() {
+        const [dot, forward] = await Promise.all([
+          postSearch('/unbound/settings/search_dot'),
+          postSearch('/unbound/settings/search_forward'),
+        ])
+        return [
+          ...ServerSearchSchema.parse(dot).rows.map(toServer(true)),
+          ...ServerSearchSchema.parse(forward).rows.map(toServer(false)),
+        ]
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(serverModel),
-    node: 'dot',
-    // get reads any record, whatever its type.
-    get: (id) =>
-      id
-        ? getJson('/unbound/settings/get_forward/{uuid}', { uuid: id })
-        : getJson('/unbound/settings/get_forward'),
-    // A new record's type defaults to "dot" upstream; plain forwarding is the common case.
-    initial: (form) => ({ ...form, type: false, port: defaultPort(false) }),
-    set(id, body, form) {
-      if (form.type === true) {
+    editor: {
+      fields: schemaFields(serverModel),
+      node: 'dot',
+      // get reads any record, whatever its type.
+      get: (id) =>
+        id
+          ? getJson('/unbound/settings/get_forward/{uuid}', { uuid: id })
+          : getJson('/unbound/settings/get_forward'),
+      // A new record's type defaults to "dot" upstream; plain forwarding is the common case.
+      initial: (form) => ({ ...form, type: false, port: defaultPort(false) }),
+      set(id, body, form) {
+        if (form.type === true) {
+          return id
+            ? postJson('/unbound/settings/set_dot/{uuid}', body, { uuid: id })
+            : postJson('/unbound/settings/add_dot', body)
+        }
         return id
-          ? postJson('/unbound/settings/set_dot/{uuid}', body, { uuid: id })
-          : postJson('/unbound/settings/add_dot', body)
-      }
-      return id
-        ? postJson('/unbound/settings/set_forward/{uuid}', body, { uuid: id })
-        : postJson('/unbound/settings/add_forward', body)
+          ? postJson('/unbound/settings/set_forward/{uuid}', body, { uuid: id })
+          : postJson('/unbound/settings/add_forward', body)
+      },
+      verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'dots.dot' }),
+      rules: UnboundUnboundDotsDotItem,
+      errors: {
+        load: msg('services.unbound.servers.errors.load_one'),
+        save: msg('services.unbound.servers.errors.save'),
+        rejected: msg('services.unbound.servers.errors.rejected'),
+      },
+      notify: {
+        created: 'services.unbound.servers.notify.created',
+        saved: 'services.unbound.servers.notify.saved',
+      },
+      describe: serverFormName,
     },
-    verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'dots.dot' }),
-    errors: {
-      load: msg('services.unbound.servers.errors.load_one'),
-      save: msg('services.unbound.servers.errors.save'),
-      rejected: msg('services.unbound.servers.errors.rejected'),
-    },
-    apply: service.apply,
-    notify: {
-      created: 'services.unbound.servers.notify.created',
-      saved: 'services.unbound.servers.notify.saved',
-    },
-    describe: serverFormName,
-    onSaved: () => list.load(),
-  })
-
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('services.unbound.servers.errors.remove', { name }),
-    done: (_, name) => msg('services.unbound.servers.notify.removed', { name }),
-    async run(uuid) {
-      const response = await postJson('/unbound/settings/del_forward/{uuid}', {}, { uuid })
-      if (SaveResultSchema.parse(response).result !== 'deleted') return []
-      await list.load()
-    },
+    remove: (uuid) => postJson('/unbound/settings/del_forward/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.unbound.servers.errors.remove', { name }),
+    removed: (name) => msg('services.unbound.servers.notify.removed', { name }),
   })
 
   return { list, editor, removal }

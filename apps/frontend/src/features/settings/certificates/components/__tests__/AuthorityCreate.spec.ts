@@ -75,7 +75,11 @@ describe('AuthorityCreate', () => {
       'Create an OCSP signing certificate',
     ])
     expect(cards()).toEqual(['Authority', 'Key', 'General'])
-    expect(labels().slice(0, 3)).toEqual(['Method', 'Description', 'Key type'])
+    expect(labels().slice(0, 3)).toEqual([
+      'Method*(required)',
+      'Description*(required)',
+      'Key type*(required)',
+    ])
     expect(labels()).toContain('OCSP URI')
     expect(query<HTMLInputElement>('#authority-lifetime')!.value).toBe('825')
   })
@@ -85,7 +89,12 @@ describe('AuthorityCreate', () => {
 
     await enter('authority-action', 'existing')
     expect(cards()).toEqual(['Authority', 'Certificate (PEM format)'])
-    expect(labels()).toEqual(['Method', 'Description', 'Certificate data', 'Private key data'])
+    expect(labels()).toEqual([
+      'Method*(required)',
+      'Description*(required)',
+      'Certificate data',
+      'Private key data',
+    ])
 
     await enter('authority-action', 'ocsp')
     expect(cards()).toEqual(['Authority', 'Key', 'General'])
@@ -254,9 +263,11 @@ describe('AuthorityCreate', () => {
       validations: { 'ca.lifetime': ['Invalid integer value.'] },
     })
     await enter('authority-lifetime', 'abc')
+    // The rule's own message shows first, then the firewall's.
     await vi.waitFor(() =>
-      expect(query('#authority-lifetime')!.getAttribute('aria-invalid')).toBe('true')
+      expect(query('#authority-lifetime-error')?.textContent?.trim()).toBe('Invalid integer value.')
     )
+    expect(query('#authority-lifetime')!.getAttribute('aria-invalid')).toBe('true')
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}',
       { ca: expect.objectContaining({ action: 'internal', lifetime: 'abc' }) },

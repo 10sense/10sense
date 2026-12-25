@@ -56,10 +56,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('remote-addr')" />
       <TextField v-bind="form.text('tunnel-local-addr')" />
       <TextField v-bind="form.text('tunnel-remote-addr')" />
-      <TextField
-        v-bind="form.text('tunnel-remote-net')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('tunnel-remote-net')" />
       <TextField v-bind="form.text('descr')" />
     </FormCard>
 

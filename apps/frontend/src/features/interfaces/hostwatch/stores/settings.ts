@@ -1,11 +1,9 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelSettingsSlice } from '@/store/slices'
 import { HostdiscoveryHostwatch } from '@shared/api/generated/rules/hostdiscovery'
 import { msg } from '@shared/i18n/message'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
 import { hostwatchFields } from '../fields'
 import { useHostwatchServiceStore } from './service'
 
@@ -13,7 +11,7 @@ import { useHostwatchServiceStore } from './service'
 export const useHostwatchSettingsStore = defineStore('interfaces/hostwatch/settings', () => {
   const service = useHostwatchServiceStore()
 
-  const form = settingsFormSlice<ModelValues, ModelOptions>({
+  const form = modelSettingsSlice({
     errors: {
       load: msg('interfaces.hostwatch.settings.errors.load'),
       save: msg('interfaces.hostwatch.settings.errors.save'),
@@ -21,21 +19,12 @@ export const useHostwatchSettingsStore = defineStore('interfaces/hostwatch/setti
     },
     saved: 'interfaces.hostwatch.settings.saved',
     id: 'settings:hostwatch',
-    async read() {
-      const node = nodeOf(await getJson('/hostdiscovery/settings/get'), 'hostdiscovery')
-      const { values, options } = readModel(node, hostwatchFields)
-      return { form: values, options }
-    },
-    async write(values) {
-      return saveOutcome(
-        await postJson('/hostdiscovery/settings/set', {
-          hostdiscovery: writeModel(values, hostwatchFields),
-        }),
-        'hostdiscovery'
-      )
-    },
+    fields: hostwatchFields,
+    node: 'hostdiscovery',
+    get: () => getJson('/hostdiscovery/settings/get'),
+    set: (body) => postJson('/hostdiscovery/settings/set', body),
     reconfigure: () => service.reconfigure(),
-    validator: modelValidator(hostwatchFields, HostdiscoveryHostwatch),
+    rules: HostdiscoveryHostwatch,
   })
 
   /**

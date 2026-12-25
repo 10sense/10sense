@@ -111,13 +111,13 @@ describe('JobDetail', () => {
     const label = (name: string) => text($(`label[for="job-${name}"]`))
     expect(['enabled', 'command', ...texts].map(label)).toEqual([
       'Enabled',
-      'Command',
-      'Description',
-      'Minutes',
-      'Hours',
-      'Day of the month',
-      'Months',
-      'Days of the week',
+      'Command*(required)',
+      'Description*(required)',
+      'Minutes*(required)',
+      'Hours*(required)',
+      'Day of the month*(required)',
+      'Months*(required)',
+      'Days of the week*(required)',
       'Parameters',
     ])
     expect(describedBy(field('enabled'))).toContain('Select if job is enabled')
@@ -193,8 +193,11 @@ describe('JobDetail', () => {
       validations: { 'job.weekdays': 'Value needs to be between 0 and 7.' },
     })
     await type('weekdays', '8')
-    await vi.waitFor(() => expect(field('weekdays').getAttribute('aria-invalid')).toBe('true'))
-    expect(describedBy(field('weekdays'))).toContain('between 0 and 7')
+    // The rule's own message shows first, then the firewall's.
+    await vi.waitFor(() =>
+      expect(describedBy(field('weekdays'))).toContain('Value needs to be between 0 and 7.')
+    )
+    expect(field('weekdays').getAttribute('aria-invalid')).toBe('true')
     expect(checks().at(-1)![1]).toMatchObject({ job: { weekdays: '8' } })
     expect(button('Save')!.hasAttribute('disabled')).toBe(true)
     expect(calls()).toEqual([])

@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
+import { KeaKeaDhcpv4OptionsOptionItem } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { OptionSearchSchema, type OptionSearchRow } from '@shared/zod/services/kea.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
@@ -38,52 +38,43 @@ const name = (form: ModelValues) => String(form.description ?? '')
 export const useKeaOptions4Store = defineStore('services/kea/dhcpv4/options', () => {
   const service = useKeaServiceStore()
 
-  const list = listSlice<Option4>({
-    loadFailed: msg('services.kea.dhcpv4.options.errors.load'),
-    async fetch() {
-      const { rows } = OptionSearchSchema.parse(await postSearch('/kea/dhcpv4/search_option'))
-      return rows.map(toOption)
+  const { list, editor, removal } = recordSlices<Option4>({
+    apply: () => service.apply,
+    list: {
+      loadFailed: msg('services.kea.dhcpv4.options.errors.load'),
+      async fetch() {
+        const { rows } = OptionSearchSchema.parse(await postSearch('/kea/dhcpv4/search_option'))
+        return rows.map(toOption)
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(optionModel),
-    node: 'option',
-    get: (id) =>
-      id
-        ? getJson('/kea/dhcpv4/get_option/{uuid}', { uuid: id })
-        : getJson('/kea/dhcpv4/get_option'),
-    set: (id, body) =>
-      id
-        ? postJson('/kea/dhcpv4/set_option/{uuid}', body, { uuid: id })
-        : postJson('/kea/dhcpv4/add_option', body),
-    verify: modelCheck({ module: 'kea', controller: 'dhcpv4', path: 'options.option' }),
-    errors: {
-      load: msg('services.kea.dhcpv4.options.errors.load_one'),
-      save: msg('services.kea.dhcpv4.options.errors.save'),
-      rejected: msg('services.kea.dhcpv4.options.errors.rejected'),
+    editor: {
+      fields: schemaFields(optionModel),
+      node: 'option',
+      get: (id) =>
+        id
+          ? getJson('/kea/dhcpv4/get_option/{uuid}', { uuid: id })
+          : getJson('/kea/dhcpv4/get_option'),
+      set: (id, body) =>
+        id
+          ? postJson('/kea/dhcpv4/set_option/{uuid}', body, { uuid: id })
+          : postJson('/kea/dhcpv4/add_option', body),
+      verify: modelCheck({ module: 'kea', controller: 'dhcpv4', path: 'options.option' }),
+      rules: KeaKeaDhcpv4OptionsOptionItem,
+      errors: {
+        load: msg('services.kea.dhcpv4.options.errors.load_one'),
+        save: msg('services.kea.dhcpv4.options.errors.save'),
+        rejected: msg('services.kea.dhcpv4.options.errors.rejected'),
+      },
+      notify: {
+        created: 'services.kea.dhcpv4.options.notify.created',
+        saved: 'services.kea.dhcpv4.options.notify.saved',
+      },
+      describe: name,
     },
-    apply: service.apply,
-    notify: {
-      created: 'services.kea.dhcpv4.options.notify.created',
-      saved: 'services.kea.dhcpv4.options.notify.saved',
-    },
-    describe: name,
-    onSaved: () => list.load(),
-  })
-
-  /** Upstream refuses to remove an option that a subnet or reservation sends (safe delete). */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('services.kea.dhcpv4.options.errors.remove', { name }),
-    done: (_, name) => msg('services.kea.dhcpv4.options.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/kea/dhcpv4/del_option/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    // Upstream refuses to remove an option that a subnet or reservation sends (safe delete).
+    remove: (uuid) => postJson('/kea/dhcpv4/del_option/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.kea.dhcpv4.options.errors.remove', { name }),
+    removed: (name) => msg('services.kea.dhcpv4.options.notify.removed', { name }),
   })
 
   return { list, editor, removal }

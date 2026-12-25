@@ -59,10 +59,7 @@ function remove(id: string) {
         v-if="form.applies('verify')"
         v-bind="form.text('verify')"
       />
-      <TextField
-        v-bind="form.text('port')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('port')" />
       <CheckField v-bind="form.check('forward_first')" />
       <CheckField
         v-if="form.applies('forward_tcp_upstream')"

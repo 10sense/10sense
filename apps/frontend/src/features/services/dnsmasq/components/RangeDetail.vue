@@ -81,7 +81,6 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('prefix_len')"
         v-bind="form.text('prefix_len')"
-        inputmode="numeric"
       />
       <MultiSelectField
         v-if="form.applies('ra_mode')"
@@ -94,22 +93,16 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('ra_mtu')"
         v-bind="form.text('ra_mtu')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('ra_interval')"
         v-bind="form.text('ra_interval')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('ra_router_lifetime')"
         v-bind="form.text('ra_router_lifetime')"
-        inputmode="numeric"
       />
-      <TextField
-        v-bind="form.text('lease_time')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('lease_time')" />
       <TextField v-bind="form.text('domain')" />
       <CheckField v-bind="form.check('nosync')" />
       <AdvancedFields v-bind="form.panel('mode', 'domain_type')">

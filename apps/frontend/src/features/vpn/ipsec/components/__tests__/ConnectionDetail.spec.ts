@@ -23,6 +23,7 @@ beforeEach(async () => {
         : {
             connection: {
               description: 'Lab',
+              unique: { no: { value: 'No (default)', selected: 1 } },
               rekey_time: path.includes('{uuid}') ? '600' : '',
             },
           }

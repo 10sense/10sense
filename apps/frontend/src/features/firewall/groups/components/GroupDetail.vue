@@ -43,10 +43,7 @@ function remove(id: string) {
     <FormCard>
       <TextField v-bind="form.text('ifname')" />
       <InterfacesField v-bind="form.interfaces('members')" />
-      <TextField
-        v-bind="form.text('sequence')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('sequence')" />
       <CheckField v-bind="form.check('nogroup')" />
       <TextField v-bind="form.text('descr')" />
     </FormCard>

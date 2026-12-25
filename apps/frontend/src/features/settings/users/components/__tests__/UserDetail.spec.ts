@@ -155,7 +155,7 @@ describe('UserDetail', () => {
     await open()
     const texts = {
       disabled: 'Disabled',
-      name: 'Username',
+      name: 'Username*(required)',
       password: 'Password',
       scrambled_password: 'Scrambled password',
       descr: 'Full name',

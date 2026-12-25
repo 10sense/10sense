@@ -60,14 +60,8 @@ function remove(id: string) {
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('interface')" />
       <SelectField v-bind="form.select('mode')" />
-      <TextField
-        v-bind="form.text('MinRtrAdvInterval')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-bind="form.text('MaxRtrAdvInterval')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('MinRtrAdvInterval')" />
+      <TextField v-bind="form.text('MaxRtrAdvInterval')" />
 
       <FormGroup :title="t('services.router_advertisements.entries.sections.dns')">
         <TagSelectField v-bind="form.tags('RDNSS')" />
@@ -104,45 +98,18 @@ function remove(id: string) {
         <SelectField v-bind="form.select('AdvDefaultPreference')" />
         <SelectField v-bind="form.select('DeprecatePrefix')" />
         <SelectField v-bind="form.select('RemoveAdvOnExit')" />
-        <TextField
-          v-bind="form.text('AdvDefaultLifetime')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('AdvPreferredLifetime')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('AdvValidLifetime')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('AdvDefaultLifetime')" />
+        <TextField v-bind="form.text('AdvPreferredLifetime')" />
+        <TextField v-bind="form.text('AdvValidLifetime')" />
         <TextField v-bind="form.text('AdvRASrcAddress')" />
         <TextField v-bind="form.text('nat64prefix')" />
-        <TextField
-          v-bind="form.text('nat64prefixLifetime')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('AdvLinkMTU')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('AdvCurHopLimit')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('nat64prefixLifetime')" />
+        <TextField v-bind="form.text('AdvLinkMTU')" />
+        <TextField v-bind="form.text('AdvCurHopLimit')" />
         <CheckField v-bind="form.check('dns')" />
-        <TextField
-          v-bind="form.text('AdvRDNSSLifetime')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('AdvDNSSLLifetime')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('AdvRouteLifetime')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('AdvRDNSSLifetime')" />
+        <TextField v-bind="form.text('AdvDNSSLLifetime')" />
+        <TextField v-bind="form.text('AdvRouteLifetime')" />
         <SelectField v-bind="form.select('RemoveRoute')" />
       </AdvancedFields>
     </FormCard>

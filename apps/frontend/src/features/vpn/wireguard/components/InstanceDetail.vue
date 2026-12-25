@@ -88,20 +88,14 @@ function remove(id: string) {
       </TextField>
       <ActionError :action="keyPair" />
       <TextField v-bind="form.text('privkey')" />
-      <TextField
-        v-bind="form.text('port')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('port')" />
       <TagSelectField v-bind="form.tags('tunneladdress')" />
       <SelectField v-bind="form.select('carp_depend_on')" />
       <TagSelectField v-bind="form.tags('peers')" />
       <CheckField v-bind="form.check('disableroutes')" />
       <CheckField v-bind="form.check('debug')" />
       <AdvancedFields v-bind="form.panel('mtu', 'dns', 'gateway')">
-        <TextField
-          v-bind="form.text('mtu')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('mtu')" />
         <TagSelectField v-bind="form.tags('dns')" />
         <TextField v-bind="form.text('gateway')" />
       </AdvancedFields>

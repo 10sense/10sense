@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesVxLanVxlanItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { VxlanSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
@@ -27,6 +28,7 @@ export const useVxlanStore = defineStore('interfaces/devices/vxlan', () =>
     },
     node: 'vxlan',
     model: vxlanModel,
+    rules: InterfacesVxLanVxlanItem,
     check: { controller: 'vxlan_settings', path: 'vxlan' },
     rows: (answer) =>
       VxlanSearchSchema.parse(answer).rows.map((row) => ({

@@ -73,7 +73,6 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('mxprio')"
         v-bind="form.text('mxprio')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('mx')"
@@ -87,10 +86,7 @@ function remove(id: string) {
         v-if="form.applies('txtdata')"
         v-bind="form.text('txtdata')"
       />
-      <TextField
-        v-bind="form.text('ttl')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('ttl')" />
       <CheckField
         v-if="form.applies('addptr')"
         v-bind="form.check('addptr')"

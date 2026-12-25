@@ -92,15 +92,9 @@ function remove(id: string) {
       <ActionError :action="psk" />
       <TagSelectField v-bind="form.tags('tunneladdress')" />
       <TextField v-bind="form.text('serveraddress')" />
-      <TextField
-        v-bind="form.text('serverport')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('serverport')" />
       <TagSelectField v-bind="form.tags('servers')" />
-      <TextField
-        v-bind="form.text('keepalive')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('keepalive')" />
     </FormCard>
 
     <div

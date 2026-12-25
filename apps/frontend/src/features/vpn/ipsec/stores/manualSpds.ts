@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { IPsecSwanctlSPDsSPDItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { ManualSpdSearchSchema, type ManualSpdSearchRow } from '@shared/zod/vpn/ipsec.dto'
 import { manualSpdModel } from '../models'
@@ -51,6 +52,7 @@ export const useManualSpdsStore = defineStore('vpn/ipsec/manual-spds', () => {
     editor: {
       fields: schemaFields(manualSpdModel),
       verify: modelCheck({ module: 'ipsec', controller: 'manual_spd', path: 'SPDs.SPD' }),
+      rules: IPsecSwanctlSPDsSPDItem,
       node: 'spd',
       get: (id) =>
         id

@@ -117,7 +117,7 @@ describe('AuthorityDetail', () => {
       ['Usages', '1'],
     ])
     expect(fields()).toEqual([
-      ['Description', 'Lab CA'],
+      ['Description*(required)', 'Lab CA'],
       ['Serial for next certificate', '2'],
     ])
     expect(info().slice(7)).toEqual([
@@ -159,10 +159,11 @@ describe('AuthorityDetail', () => {
       validations: { 'ca.serial': ['Invalid integer value.'] },
     })
     await enter('authority-serial', 'abc')
+    // The rule's own message shows first, then the firewall's.
     await vi.waitFor(() =>
-      expect(query('#authority-serial')!.getAttribute('aria-invalid')).toBe('true')
+      expect(query('#authority-serial-error')?.textContent?.trim()).toBe('Invalid integer value.')
     )
-    expect(query('#authority-serial-error')?.textContent?.trim()).toBe('Invalid integer value.')
+    expect(query('#authority-serial')!.getAttribute('aria-invalid')).toBe('true')
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
       { ca: { action: 'existing', descr: 'Lab CA', serial: 'abc' } },
@@ -182,9 +183,12 @@ describe('AuthorityDetail', () => {
 
     const input = query('#authority-serial')!
     expect(input.getAttribute('aria-invalid')).toBe('true')
-    const error = document.getElementById('authority-serial-error')
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain('authority-serial-error')
-    expect(error?.textContent?.trim()).toBe('Please enter a valid number.')
+    await vi.waitFor(() =>
+      expect(document.getElementById('authority-serial-error')?.textContent?.trim()).toBe(
+        'Please enter a valid number.'
+      )
+    )
     expect(path()).toBe(edit)
   })
 

@@ -96,9 +96,11 @@ const all = <E extends HTMLElement>(selector: string) => [
 ]
 const textOf = (element: Element | null | undefined) => element?.textContent?.trim()
 const button = (label: string) => all('button').find((b) => textOf(b) === label)
-/** The control with this label. */
+/** The control with this label, less the mark of a required field. */
 function field<E extends HTMLElement = HTMLInputElement>(label: string): E {
-  const found = all<HTMLLabelElement>('label').find((l) => textOf(l) === label)
+  const found = all<HTMLLabelElement>('label').find(
+    (l) => textOf(l)?.replace('*(required)', '') === label
+  )
   return found?.control as unknown as E
 }
 /** The card or group with this heading. */
@@ -347,6 +349,7 @@ describe('destination drawer', () => {
     expect(chosenLabel(field('Transport'))).toBe('UDP(4)')
     expect(field('Hostname').value).toBe('192.0.2.20')
     expect(field('Port').value).toBe('514')
+    expect(field('Port').inputMode).toBe('numeric')
     expect(chosenLabel(field('Certificate'))).toBe('None')
     expect(field('RFC5424').checked).toBe(false)
     expect(field('Suppress duplicate messages').checked).toBe(true)

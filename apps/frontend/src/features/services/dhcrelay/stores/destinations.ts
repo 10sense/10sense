@@ -1,13 +1,14 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { DHCRelayDHCRelayDestinationsItem } from '@shared/api/generated/rules/dhcrelay'
 import { msg } from '@shared/i18n/message'
 import { DestinationSearchSchema } from '@shared/zod/services/dhcrelay.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { destinationModel } from '../models'
-import { recordSlices } from './records'
 import { useDhcRelayRelaysStore } from './relays'
+import { useDhcRelayServiceStore } from './service'
 
 export interface Destination {
   id: string
@@ -21,7 +22,9 @@ export const destinationName = (form: ModelValues) => String(form.name ?? '')
 /** Destinations (`*Dest`): the DHCP servers a relay sends requests to. */
 export const useDhcRelayDestinationsStore = defineStore('services/dhcrelay/destinations', () => {
   const relays = useDhcRelayRelaysStore()
+  const { apply } = useDhcRelayServiceStore()
   return recordSlices<Destination>({
+    apply: () => apply,
     list: {
       loadFailed: msg('services.dhcp_relay.destinations.errors.load'),
       async fetch() {
@@ -38,6 +41,7 @@ export const useDhcRelayDestinationsStore = defineStore('services/dhcrelay/desti
     editor: {
       fields: schemaFields(destinationModel),
       verify: modelCheck({ module: 'dhcrelay', controller: 'settings', path: 'destinations' }),
+      rules: DHCRelayDHCRelayDestinationsItem,
       node: 'destination',
       get: (id) =>
         id

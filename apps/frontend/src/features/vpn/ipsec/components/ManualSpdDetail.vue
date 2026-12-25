@@ -45,10 +45,7 @@ function remove(id: string) {
         v-bind="form.check('enabled')"
         switch
       />
-      <TextField
-        v-bind="form.text('reqid')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('reqid')" />
       <SelectField v-bind="form.select('connection_child')" />
       <TextField v-bind="form.text('source')" />
       <TextField v-bind="form.text('destination')" />

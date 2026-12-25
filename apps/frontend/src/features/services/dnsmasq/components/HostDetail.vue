@@ -75,10 +75,7 @@ function remove(id: string) {
       <FormGroup :title="t('services.dnsmasq.hosts.sections.dhcp')">
         <TextField v-bind="form.text('client_id')" />
         <TagSelectField v-bind="form.tags('hwaddr')" />
-        <TextField
-          v-bind="form.text('lease_time')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('lease_time')" />
         <SelectField v-bind="form.select('set_tag')" />
         <CheckField v-bind="form.check('ignore')" />
       </FormGroup>

@@ -181,7 +181,6 @@ function remove(id: string) {
           v-for="key in stateTimeouts"
           :key="key"
           v-bind="form.text(key)"
-          inputmode="numeric"
         />
       </AdvancedFields>
       <AdvancedFields
@@ -192,7 +191,6 @@ function remove(id: string) {
           v-for="key in stateLimits"
           :key="key"
           v-bind="form.text(key)"
-          inputmode="numeric"
         />
         <SelectField v-bind="form.select('overload')" />
       </AdvancedFields>
@@ -203,14 +201,8 @@ function remove(id: string) {
       v-bind="form.panel('max-pkt-rate-number', 'max-pkt-rate-seconds')"
       :title="t('firewall.rules.sections.rate_limiting')"
     >
-      <TextField
-        v-bind="form.text('max-pkt-rate-number')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-bind="form.text('max-pkt-rate-seconds')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('max-pkt-rate-number')" />
+      <TextField v-bind="form.text('max-pkt-rate-seconds')" />
     </FormCard>
 
     <FormCard

@@ -141,7 +141,9 @@ describe('TunableDetail of a configured tunable', () => {
     const input = query('#tunable-tunable')!
     expect(input.getAttribute('aria-invalid')).toBe('true')
     const describedBy = input.getAttribute('aria-describedby') ?? ''
-    expect(document.getElementById(describedBy)?.textContent?.trim()).toBe(message)
+    await vi.waitFor(() =>
+      expect(document.getElementById(describedBy)?.textContent?.trim()).toBe(message)
+    )
     expect(path()).toBe(configured)
   })
 
@@ -239,9 +241,13 @@ describe('TunableDetail live check', () => {
       validations: { 'sysctl.tunable': 'Text may not contain spaces or tabs.' },
     })
     await type('tunable-tunable', 'a b')
+    // The rule's own message shows first, then the firewall's.
     await vi.waitFor(() =>
-      expect(query('#tunable-tunable')!.getAttribute('aria-invalid')).toBe('true')
+      expect(query('#tunable-tunable-error')?.textContent?.trim()).toBe(
+        'Text may not contain spaces or tabs.'
+      )
     )
+    expect(query('#tunable-tunable')!.getAttribute('aria-invalid')).toBe('true')
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
       { sysctl: { tunable: 'a b', value: '0', descr: 'TCP Offload Engine' } },

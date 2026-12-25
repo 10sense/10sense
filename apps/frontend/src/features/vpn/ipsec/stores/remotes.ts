@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck } from '@/store/slices'
+import { IPsecSwanctlRemotesRemoteItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { AuthSearchSchema } from '@shared/zod/vpn/ipsec.dto'
 import { remoteModel } from '../models'
@@ -21,6 +22,7 @@ export const useRemotesStore = defineStore('vpn/ipsec/remotes', () =>
     editor: {
       fields: schemaFields(remoteModel),
       verify: modelCheck({ module: 'ipsec', controller: 'connections', path: 'remotes.remote' }),
+      rules: IPsecSwanctlRemotesRemoteItem,
       node: 'remote',
       get: (id, connection) =>
         id

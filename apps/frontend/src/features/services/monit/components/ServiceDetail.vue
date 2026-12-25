@@ -117,12 +117,8 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('timeout')"
           v-bind="form.text('timeout')"
-          inputmode="numeric"
         />
-        <TextField
-          v-bind="form.text('starttimeout')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('starttimeout')" />
         <TextField v-bind="form.text('polltime')" />
         <CheckField v-bind="form.check('invertpolltime')" />
       </AdvancedFields>

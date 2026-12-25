@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
+import { CoreTunablesItemItem } from '@shared/api/generated/rules/core'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { TunableSearchSchema } from '@shared/zod/settings/hardware/tunables.dto'
 import { tunableModel } from '../models'
 
@@ -40,25 +40,6 @@ export const typeOf = (type: string): TunableType => types[type] ?? 'environment
 
 /** Tunables (OPNsense\Core\Api\TunablesController). */
 export const useTunablesStore = defineStore('settings/tunables', () => {
-  const list = listSlice<Tunable>({
-    loadFailed: msg('settings.hardware.tunables.errors.load'),
-    async fetch() {
-      const { rows } = TunableSearchSchema.parse(await postSearch('/core/tunables/search_item'))
-      return (
-        rows
-          .map(({ uuid, tunable, value, default_value, descr }) => ({
-            id: uuid,
-            tunable,
-            value: value || default_value,
-            description: descr,
-            isSystemDefault: isSystemDefault(uuid),
-          }))
-          // Upstream sorts by a field that does not exist, so in effect by id.
-          .sort((a, b) => a.tunable.localeCompare(b.tunable))
-      )
-    },
-  })
-
   const apply = applySlice({
     applied: 'settings.hardware.tunables.apply.applied',
     id: 'apply:tunables',
@@ -70,47 +51,55 @@ export const useTunablesStore = defineStore('settings/tunables', () => {
 
   const check = modelCheck({ module: 'core', controller: 'tunables', path: 'item' })
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(tunableModel),
-    // A system default has a hash for its id, not a uuid: the firewall knows no such
-    // record and would answer nothing. Checked as a new one, which it is when saved.
-    verify: (id, body) => check(id?.includes('-') ? id : null, body),
-    node: 'sysctl',
-    get: (id) =>
-      id
-        ? getJson('/core/tunables/get_item/{uuid}', { uuid: id })
-        : getJson('/core/tunables/get_item'),
-    set: (id, body) =>
-      id
-        ? postJson('/core/tunables/set_item/{uuid}', body, { uuid: id })
-        : postJson('/core/tunables/add_item', body),
-    errors: {
-      load: msg('settings.hardware.tunables.errors.load_one'),
-      save: msg('settings.hardware.tunables.errors.save'),
-      rejected: msg('settings.hardware.tunables.errors.rejected'),
+  const { list, editor, removal } = recordSlices<Tunable>({
+    apply: () => apply,
+    list: {
+      loadFailed: msg('settings.hardware.tunables.errors.load'),
+      async fetch() {
+        const { rows } = TunableSearchSchema.parse(await postSearch('/core/tunables/search_item'))
+        return (
+          rows
+            .map(({ uuid, tunable, value, default_value, descr }) => ({
+              id: uuid,
+              tunable,
+              value: value || default_value,
+              description: descr,
+              isSystemDefault: isSystemDefault(uuid),
+            }))
+            // Upstream sorts by a field that does not exist, so in effect by id.
+            .sort((a, b) => a.tunable.localeCompare(b.tunable))
+        )
+      },
     },
-    apply: apply,
-    notify: {
-      created: 'settings.hardware.tunables.notify.created',
-      saved: 'settings.hardware.tunables.notify.saved',
+    editor: {
+      fields: schemaFields(tunableModel),
+      rules: CoreTunablesItemItem,
+      // A system default has a hash for its id, not a uuid: the firewall knows no such
+      // record and would answer nothing. Checked as a new one, which it is when saved.
+      verify: (id, body) => check(id?.includes('-') ? id : null, body),
+      node: 'sysctl',
+      get: (id) =>
+        id
+          ? getJson('/core/tunables/get_item/{uuid}', { uuid: id })
+          : getJson('/core/tunables/get_item'),
+      set: (id, body) =>
+        id
+          ? postJson('/core/tunables/set_item/{uuid}', body, { uuid: id })
+          : postJson('/core/tunables/add_item', body),
+      errors: {
+        load: msg('settings.hardware.tunables.errors.load_one'),
+        save: msg('settings.hardware.tunables.errors.save'),
+        rejected: msg('settings.hardware.tunables.errors.rejected'),
+      },
+      notify: {
+        created: 'settings.hardware.tunables.notify.created',
+        saved: 'settings.hardware.tunables.notify.saved',
+      },
+      describe: (form) => String(form.tunable ?? ''),
     },
-    describe: (form) => String(form.tunable ?? ''),
-    onSaved: () => list.load(),
-  })
-
-  /** `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: apply,
-    failed: (_, name) => msg('settings.hardware.tunables.errors.remove', { name }),
-    done: (_, name) => msg('settings.hardware.tunables.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/core/tunables/del_item/{uuid}', {}, { uuid })
-      )
-      // Refused, and the answer gives no reason.
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    remove: (uuid) => postJson('/core/tunables/del_item/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('settings.hardware.tunables.errors.remove', { name }),
+    removed: (name) => msg('settings.hardware.tunables.notify.removed', { name }),
   })
 
   return { list, apply, editor, removal }

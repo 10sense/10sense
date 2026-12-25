@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesLoopbackLoopbackItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { LoopbackSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords } from '../deviceRecords'
@@ -25,6 +26,7 @@ export const useLoopbackStore = defineStore('interfaces/devices/loopback', () =>
     },
     node: 'loopback',
     model: loopbackModel,
+    rules: InterfacesLoopbackLoopbackItem,
     check: { controller: 'loopback_settings', path: 'loopback' },
     rows: (answer) =>
       LoopbackSearchSchema.parse(answer).rows.map((row) => ({

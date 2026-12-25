@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { DnsmasqDnsmasqDhcp_bootItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { BootSearchSchema, type BootSearchRow } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { bootModel } from '../models'
-import { recordSlices } from './records'
+import { useDnsmasqServiceStore } from './service'
 
 export interface Boot {
   id: string
@@ -46,6 +47,7 @@ export const bootName = (form: ModelValues) => String(form.description || form.f
 /** DHCP boot options (`*Boot`): what network-booting clients load, and from where. */
 export const useDnsmasqBootsStore = defineStore('services/dnsmasq/boots', () =>
   recordSlices<Boot>({
+    apply: () => useDnsmasqServiceStore().apply,
     list: {
       loadFailed: msg('services.dnsmasq.boots.errors.load'),
       async fetch() {
@@ -56,6 +58,7 @@ export const useDnsmasqBootsStore = defineStore('services/dnsmasq/boots', () =>
     editor: {
       fields: schemaFields(bootModel),
       verify: modelCheck({ module: 'dnsmasq', controller: 'settings', path: 'dhcp_boot' }),
+      rules: DnsmasqDnsmasqDhcp_bootItem,
       node: 'boot',
       get: (id) =>
         id

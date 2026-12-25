@@ -61,10 +61,7 @@ function remove(id: string) {
       />
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('connection')" />
-      <TextField
-        v-bind="form.text('round')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('round')" />
       <SelectField v-bind="form.select('auth')" />
       <TextField v-bind="form.text('id')" />
       <TextField

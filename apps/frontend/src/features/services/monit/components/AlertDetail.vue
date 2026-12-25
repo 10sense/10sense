@@ -53,10 +53,7 @@ function remove(id: string) {
       <CheckField v-bind="form.check('noton')" />
       <TagSelectField v-bind="form.tags('events')" />
       <TextAreaField v-bind="form.text('format')" />
-      <TextField
-        v-bind="form.text('reminder')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('reminder')" />
     </FormCard>
 
     <RecordRemoval

@@ -98,10 +98,7 @@ function remove(id: string) {
     </FormCard>
 
     <FormCard :title="t('routing.gateways.sections.default_gateway')">
-      <TextField
-        v-bind="form.text('priority')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('priority')" />
       <CheckField v-bind="form.check('defaultgw')" />
     </FormCard>
 
@@ -138,7 +135,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies(key)"
           v-bind="form.text(key)"
-          inputmode="numeric"
         />
       </template>
     </FormCard>

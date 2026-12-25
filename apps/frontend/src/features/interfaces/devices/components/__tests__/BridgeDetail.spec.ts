@@ -10,7 +10,14 @@ import BridgeDetail from '../BridgeDetail.vue'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
 
-const bridge = { descr: 'Lab', maxage: '20', fwdelay: '15', maxaddr: '2000' }
+const bridge = {
+  members: { lan: { value: 'LAN', selected: 1 } },
+  descr: 'Lab',
+  proto: { rstp: { value: 'RSTP', selected: 1 }, stp: { value: 'STP', selected: 0 } },
+  maxage: '20',
+  fwdelay: '15',
+  maxaddr: '2000',
+}
 
 beforeEach(async () => {
   document.body.innerHTML = ''

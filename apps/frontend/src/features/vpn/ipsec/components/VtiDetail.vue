@@ -45,10 +45,7 @@ function remove(id: string) {
         switch
       />
       <TextField v-bind="form.text('description')" />
-      <TextField
-        v-bind="form.text('reqid')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('reqid')" />
       <TextField v-bind="form.text('local')" />
       <TextField v-bind="form.text('remote')" />
       <TextField v-bind="form.text('tunnel_local')" />

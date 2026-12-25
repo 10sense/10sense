@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck } from '@/store/slices'
+import { IPsecSwanctlLocalsLocalItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { AuthSearchSchema } from '@shared/zod/vpn/ipsec.dto'
 import { localModel } from '../models'
@@ -21,6 +22,7 @@ export const useLocalsStore = defineStore('vpn/ipsec/locals', () =>
     editor: {
       fields: schemaFields(localModel),
       verify: modelCheck({ module: 'ipsec', controller: 'connections', path: 'locals.local' }),
+      rules: IPsecSwanctlLocalsLocalItem,
       node: 'local',
       get: (id, connection) =>
         id

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { IPsecIPsecKeyPairsKeyPairItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { KeyPairSearchSchema } from '@shared/zod/vpn/ipsec.dto'
 import { IpsecKeyPairSchema } from '@shared/zod/vpn/record.dto'
@@ -39,6 +40,7 @@ export const useKeyPairsStore = defineStore('vpn/ipsec/keyPairs', () => {
     editor: {
       fields: schemaFields(keyPairModel),
       verify: modelCheck({ module: 'ipsec', controller: 'key_pairs', path: 'keyPairs.keyPair' }),
+      rules: IPsecIPsecKeyPairsKeyPairItem,
       node: 'keyPair',
       get: (id) =>
         id

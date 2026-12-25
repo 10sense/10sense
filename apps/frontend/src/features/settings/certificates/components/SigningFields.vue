@@ -25,8 +25,5 @@ const issuer = computed(() => {
 
 <template>
   <SelectField v-bind="issuer" />
-  <TextField
-    v-bind="form.text('lifetime')"
-    inputmode="numeric"
-  />
+  <TextField v-bind="form.text('lifetime')" />
 </template>

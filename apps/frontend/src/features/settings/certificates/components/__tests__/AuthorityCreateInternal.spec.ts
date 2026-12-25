@@ -28,11 +28,11 @@ describe('AuthorityCreateInternal', () => {
     await mountIt()
     expect(cards()).toEqual(['Key', 'General'])
     expect(labels()).toEqual([
-      'Key type',
-      'Digest algorithm',
+      'Key type*(required)',
+      'Digest algorithm*(required)',
       'Issuer',
-      'Lifetime (days)',
-      'Country code',
+      'Lifetime (days)*(required)',
+      'Country code*(required)',
       'State or province',
       'City',
       'Organization',
@@ -134,11 +134,12 @@ describe('AuthorityCreateInternal', () => {
       validations: { 'ca.lifetime': ['Invalid integer value.'] },
     })
     await enter('authority-lifetime', 'abc')
+    // The rule's own message shows first, then the firewall's.
     await vi.waitFor(() =>
-      expect(query('#authority-lifetime')!.getAttribute('aria-invalid')).toBe('true')
+      expect(query('#authority-lifetime-error')?.textContent?.trim()).toBe('Invalid integer value.')
     )
+    expect(query('#authority-lifetime')!.getAttribute('aria-invalid')).toBe('true')
     const input = query('#authority-lifetime')!
     expect(input.getAttribute('aria-describedby')).toBe('authority-lifetime-error')
-    expect(query('#authority-lifetime-error')?.textContent?.trim()).toBe('Invalid integer value.')
   })
 })

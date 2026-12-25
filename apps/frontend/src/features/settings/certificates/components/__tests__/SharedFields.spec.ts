@@ -16,7 +16,7 @@ const base = 'settings.certificates.authorities' as const
 describe('KeyFields', () => {
   it('is the key type and the digest, and nothing about who signs', async () => {
     await mountOnForm(KeyFields)
-    expect(labels()).toEqual(['Key type', 'Digest algorithm'])
+    expect(labels()).toEqual(['Key type*(required)', 'Digest algorithm*(required)'])
     expect(document.getElementById('authority-key_type')).not.toBeNull()
   })
 })
@@ -24,8 +24,9 @@ describe('KeyFields', () => {
 describe('SigningFields', () => {
   it('is the issuer and the lifetime, and nothing about the key', async () => {
     await mountOnForm(SigningFields)
-    expect(labels()).toEqual(['Issuer', 'Lifetime (days)'])
+    expect(labels()).toEqual(['Issuer', 'Lifetime (days)*(required)'])
     expect(document.getElementById('authority-caref')).not.toBeNull()
+    expect(document.getElementById('authority-lifetime')!.inputMode).toBe('numeric')
   })
 })
 

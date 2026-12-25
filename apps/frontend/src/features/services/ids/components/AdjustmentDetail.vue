@@ -51,10 +51,7 @@ function remove(id: string) {
         :name="name"
       />
       <CheckField v-bind="form.check('enabled')" />
-      <TextField
-        v-bind="form.text('sid')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('sid')" />
       <SelectField v-bind="form.select('action')" />
     </FormCard>
 

@@ -68,21 +68,12 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
         <SelectField v-bind="form.select('settings.protocol')" />
         <CheckField v-bind="form.check('settings.protocol_not')" />
         <TextField v-bind="form.text('settings.host')" />
-        <TextField
-          v-bind="form.text('settings.port')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('settings.port')" />
         <CheckField v-bind="form.check('settings.port_not')" />
       </FormGroup>
       <FormGroup :title="t('interfaces.packet_capture.sections.limits')">
-        <TextField
-          v-bind="form.text('settings.snaplen')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('settings.count')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('settings.snaplen')" />
+        <TextField v-bind="form.text('settings.count')" />
       </FormGroup>
     </FormCard>
   </EditorDrawer>

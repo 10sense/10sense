@@ -79,10 +79,7 @@ function remove(id: string) {
         ]"
       />
       <TextField v-bind="form.text('descr')" />
-      <TextField
-        v-bind="form.text('serial')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('serial')" />
     </FormCard>
 
     <SubjectInfo

@@ -60,7 +60,8 @@ export interface FormChecksOptions<F extends object> {
  * A form's validation state: the firewall's answer to a save
  * (`useFieldErrors`), the form's own checks as the user types
  * (`useLiveChecks`) and the firewall's checks shortly after
- * (`useRemoteChecks`), merged in that order, the later winning. The field
+ * (`useRemoteChecks`), merged in that order, the later winning; the checks of
+ * an advisory validator come first where the firewall checks too. The field
  * wrappers inside read their state by `name` from what this provides; Vuetify
  * shows a field's message from `error-messages` and runs no checks itself.
  */
@@ -77,11 +78,13 @@ export function useFormChecks<F extends object>({
   const live = useLiveChecks(values, saved, validator, skip)
   const remote = useRemoteChecks(values, saved, verify, skip)
 
-  const errors = computed<Record<string, string>>(() => ({
-    ...answered.errors.value,
-    ...live.errors.value,
-    ...remote.errors.value,
-  }))
+  // An advisory validator's message gives way to the firewall's own, also to
+  // its answer to a save: that one is about what it refused.
+  const errors = computed<Record<string, string>>(() =>
+    holdsSave(toValue(validator), verify())
+      ? { ...answered.errors.value, ...live.errors.value, ...remote.errors.value }
+      : { ...live.errors.value, ...answered.errors.value, ...remote.errors.value }
+  )
   const required = computed(() => [...new Set([...live.required.value, ...remote.required.value])])
   const valid = computed(() =>
     [...new Set([...live.valid.value, ...remote.valid.value])].filter(

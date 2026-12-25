@@ -10,7 +10,13 @@ import EntryDetail from '../EntryDetail.vue'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
 
-const record = { MinRtrAdvInterval: '200', dns: '1', AdvLinkMTU: '' }
+const record = {
+  MinRtrAdvInterval: '200',
+  AdvDefaultPreference: { medium: { value: 'Medium', selected: 1 } },
+  AdvCurHopLimit: '64',
+  dns: '1',
+  AdvLinkMTU: '',
+}
 
 beforeEach(async () => {
   document.body.innerHTML = ''

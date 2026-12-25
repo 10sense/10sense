@@ -60,14 +60,8 @@ function remove(id: string) {
       <MultiSelectField v-bind="form.multi('authservers')" />
       <CheckField v-bind="form.check('alwaysSendAccountingReqs')" />
       <SelectField v-bind="form.select('authEnforceGroup')" />
-      <TextField
-        v-bind="form.text('idletimeout')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-bind="form.text('hardtimeout')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('idletimeout')" />
+      <TextField v-bind="form.text('hardtimeout')" />
       <CheckField v-bind="form.check('concurrentlogins')" />
       <SelectField v-bind="form.select('certificate')" />
       <TextField v-bind="form.text('servername')" />
@@ -85,10 +79,7 @@ function remove(id: string) {
           )
         "
       >
-        <TextField
-          v-bind="form.text('zoneid')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('zoneid')" />
         <CheckField v-bind="form.check('disableRules')" />
         <SelectField
           v-if="form.applies('corsPolicy')"

@@ -47,15 +47,9 @@ function remove(id: string) {
       />
       <TextField v-bind="form.text('domain')" />
       <TextField v-bind="form.text('descr')" />
-      <TextField
-        v-bind="form.text('sequence')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('sequence')" />
       <TextField v-bind="form.text('ip')" />
-      <TextField
-        v-bind="form.text('port')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('port')" />
       <TextField v-bind="form.text('srcip')" />
       <SelectField v-bind="form.select('ipset')" />
     </FormCard>

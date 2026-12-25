@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { IPsecSwanctlVTIsVTIItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { VtiSearchSchema, type VtiSearchRow } from '@shared/zod/vpn/ipsec.dto'
 import { vtiModel } from '../models'
@@ -42,6 +43,7 @@ export const useVtisStore = defineStore('vpn/ipsec/vtis', () => {
     editor: {
       fields: schemaFields(vtiModel),
       verify: modelCheck({ module: 'ipsec', controller: 'vti', path: 'VTIs.VTI' }),
+      rules: IPsecSwanctlVTIsVTIItem,
       node: 'vti',
       get: (id) =>
         id ? getJson('/ipsec/vti/get/{uuid}', { uuid: id }) : getJson('/ipsec/vti/get'),

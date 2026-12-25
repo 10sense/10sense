@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { DnsmasqDnsmasqDomainoverridesItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { DomainSearchSchema, type DomainSearchRow } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { modelCheck } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
 import { domainModel } from '../models'
-import { recordSlices } from './records'
+import { useDnsmasqServiceStore } from './service'
 
 export interface Domain {
   id: string
@@ -38,6 +39,7 @@ export const domainName = (form: ModelValues) => String(form.domain ?? '')
 /** Domain overrides (`*Domain`): the servers that answer for a domain. */
 export const useDnsmasqDomainsStore = defineStore('services/dnsmasq/domains', () =>
   recordSlices<Domain>({
+    apply: () => useDnsmasqServiceStore().apply,
     list: {
       loadFailed: msg('services.dnsmasq.domains.errors.load'),
       async fetch() {
@@ -50,6 +52,7 @@ export const useDnsmasqDomainsStore = defineStore('services/dnsmasq/domains', ()
     editor: {
       fields: schemaFields(domainModel),
       verify: modelCheck({ module: 'dnsmasq', controller: 'settings', path: 'domainoverrides' }),
+      rules: DnsmasqDnsmasqDomainoverridesItem,
       node: 'domainoverride',
       get: (id) =>
         id

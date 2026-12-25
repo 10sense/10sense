@@ -1,9 +1,7 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
-import { modelValidator } from '@/features/app/validation/formValidator'
-import { actionSlice, saveOutcome, settingsFormSlice } from '@/store/slices'
+import { actionSlice, modelSettingsSlice } from '@/store/slices'
 import { IPsecIPsec } from '@shared/api/generated/rules/ipsec'
 import { msg, text } from '@shared/i18n/message'
 import { SwanctlFileSchema } from '@shared/zod/vpn/ipsec.dto'
@@ -23,7 +21,7 @@ function swanctlName(now = new Date()) {
  * other IPsec tabs, a save waits for IPsec's Apply.
  */
 export const useIpsecSettingsStore = defineStore('vpn/ipsec/settings', () => {
-  const form = settingsFormSlice<ModelValues, ModelOptions>({
+  const form = modelSettingsSlice({
     errors: {
       load: msg('vpn.ipsec_settings.errors.load'),
       save: msg('vpn.ipsec_settings.errors.save'),
@@ -32,18 +30,11 @@ export const useIpsecSettingsStore = defineStore('vpn/ipsec/settings', () => {
     saved: 'vpn.ipsec_settings.saved',
     apply: useIpsecServiceStore().apply,
     id: 'settings:ipsec',
-    async read() {
-      const node = nodeOf(await getJson('/ipsec/settings/get'), 'ipsec')
-      const { values, options } = readModel(node, settingsFields)
-      return { form: values, options }
-    },
-    async write(values) {
-      return saveOutcome(
-        await postJson('/ipsec/settings/set', { ipsec: writeModel(values, settingsFields) }),
-        'ipsec'
-      )
-    },
-    validator: modelValidator(settingsFields, IPsecIPsec),
+    fields: settingsFields,
+    node: 'ipsec',
+    get: () => getJson('/ipsec/settings/get'),
+    set: (body) => postJson('/ipsec/settings/set', body),
+    rules: IPsecIPsec,
   })
 
   /** Saves the swanctl.conf the firewall generated: keys and secrets included. */

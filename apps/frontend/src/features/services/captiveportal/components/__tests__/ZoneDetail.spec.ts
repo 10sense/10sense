@@ -12,6 +12,7 @@ enableAutoUnmount(afterEach)
 
 const record = {
   description: 'Guests',
+  zoneid: '0',
   corsPolicy: { listed: { value: 'Specific origins', selected: 1 } },
   corsOrigins: '',
 }

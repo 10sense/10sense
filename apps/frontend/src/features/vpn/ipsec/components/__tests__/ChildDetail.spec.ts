@@ -18,7 +18,11 @@ beforeEach(async () => {
   vi.mocked(getJson)
     .mockReset()
     .mockImplementation(async (path) => ({
-      child: { description: 'Lab', rekey_time: path.includes('{uuid}') ? '600' : '' },
+      child: {
+        description: 'Lab',
+        close_action: { none: { value: 'None', selected: 1 } },
+        rekey_time: path.includes('{uuid}') ? '600' : '3600',
+      },
     }))
   const router = createRouter({
     history: createMemoryHistory(),

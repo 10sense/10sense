@@ -50,23 +50,14 @@ function remove(id: string) {
         :name="name"
       />
       <TextField v-bind="form.text('deviceId')" />
-      <TextField
-        v-bind="form.text('vxlanid')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('vxlanid')" />
       <TextField v-bind="form.text('vxlanlocal')" />
       <TextField v-bind="form.text('vxlanremote')" />
       <TextField v-bind="form.text('vxlangroup')" />
       <SelectField v-bind="form.select('vxlandev')" />
       <AdvancedFields v-bind="form.panel('vxlanlocalport', 'vxlanremoteport')">
-        <TextField
-          v-bind="form.text('vxlanlocalport')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('vxlanremoteport')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('vxlanlocalport')" />
+        <TextField v-bind="form.text('vxlanremoteport')" />
       </AdvancedFields>
     </FormCard>
 

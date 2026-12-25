@@ -106,10 +106,7 @@ function remove(id: string) {
         switch
       />
       <SelectField v-bind="form.select('proto')" />
-      <TextField
-        v-bind="form.text('port')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('port')" />
       <TextField v-bind="form.text('local')" />
       <SelectField v-bind="form.select('dev_type')" />
       <TextField
@@ -157,16 +154,9 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('maxclients')"
           v-bind="form.text('maxclients')"
-          inputmode="numeric"
         />
-        <TextField
-          v-bind="form.text('keepalive_interval')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('keepalive_timeout')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('keepalive_interval')" />
+        <TextField v-bind="form.text('keepalive_timeout')" />
       </AdvancedFields>
     </FormCard>
 
@@ -220,14 +210,10 @@ function remove(id: string) {
         v-bind="form.text('password')"
         type="password"
       />
-      <TextField
-        v-bind="form.text('reneg-sec')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('reneg-sec')" />
       <TextField
         v-if="form.applies('auth-gen-token')"
         v-bind="form.text('auth-gen-token')"
-        inputmode="numeric"
       />
       <AdvancedFields
         v-bind="
@@ -246,7 +232,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('auth-gen-token-renewal')"
           v-bind="form.text('auth-gen-token-renewal')"
-          inputmode="numeric"
         />
         <template v-if="form.applies('auth-gen-token-secret')">
           <TextAreaField
@@ -331,21 +316,13 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('push_inactive')"
           v-bind="form.text('push_inactive')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('route_metric')"
           v-bind="form.text('route_metric')"
-          inputmode="numeric"
         />
-        <TextField
-          v-bind="form.text('tun_mtu')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('fragment')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('tun_mtu')" />
+        <TextField v-bind="form.text('fragment')" />
         <CheckField v-bind="form.check('mssfix')" />
         <CheckField
           v-if="form.applies('compress_migrate')"

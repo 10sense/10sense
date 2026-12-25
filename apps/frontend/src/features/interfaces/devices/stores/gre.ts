@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesGreGreItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { GreSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
@@ -29,6 +30,7 @@ export const useGreStore = defineStore('interfaces/devices/gre', () => ({
     },
     node: 'gre',
     model: greModel,
+    rules: InterfacesGreGreItem,
     check: { controller: 'gre_settings', path: 'gre', named: ['greif'] },
     rows: (answer) =>
       GreSearchSchema.parse(answer).rows.map((row) => ({

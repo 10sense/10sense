@@ -8,14 +8,14 @@ import {
   RouteSearchSchema,
   type RouteSearchRow,
 } from '@shared/zod/routing/route.dto'
+import { RoutesRouteRouteItem } from '@shared/api/generated/rules/routes'
 import { msg } from '@shared/i18n/message'
 import {
   actionSlice,
   applySlice,
-  listSlice,
   modelCheck,
-  modelEditorSlice,
   notifyBatch,
+  recordSlices,
   selectionSlice,
   type Batch,
 } from '@/store/slices'
@@ -68,27 +68,65 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
   /** Whether ECMP (net.route.multipath) is on; null when unknown. */
   const ecmpEnabled = ref<boolean | null>(null)
 
-  const list = listSlice<StaticRoute>({
-    loadFailed: msg('routing.routes.errors.load'),
-    async fetch() {
-      const { rows } = RouteSearchSchema.parse(await getJson('/routes/routes/searchroute'))
-      const routes = rows.map(toRoute)
-      // ECMP only matters for networks with several routes (see
-      // `sharedNetworks`), so skip the request otherwise. It is also absent on
-      // some firewall versions (404 on 26.1), where the state stays unknown.
-      const networks = routes.map((r) => r.network)
-      if (new Set(networks).size === networks.length) {
-        ecmpEnabled.value = null
-      } else {
-        try {
-          const { status } = EcmpStatusSchema.parse(await getJson('/routes/routes/ecmp_enabled'))
-          ecmpEnabled.value = status === 'failed' ? null : status === 'on'
-        } catch {
+  // Saved but not applied (reconfigure). Separate from the gateways' apply:
+  // routes have their own reconfigure endpoint.
+  const apply = applySlice({
+    applied: 'routing.routes.apply.applied',
+    id: 'apply:routes',
+    run: () =>
+      postJson('/routes/routes/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
+  })
+
+  const { list, editor, removal } = recordSlices<StaticRoute>({
+    apply: () => apply,
+    list: {
+      loadFailed: msg('routing.routes.errors.load'),
+      async fetch() {
+        const { rows } = RouteSearchSchema.parse(await getJson('/routes/routes/searchroute'))
+        const routes = rows.map(toRoute)
+        // ECMP only matters for networks with several routes (see
+        // `sharedNetworks`), so skip the request otherwise. It is also absent on
+        // some firewall versions (404 on 26.1), where the state stays unknown.
+        const networks = routes.map((r) => r.network)
+        if (new Set(networks).size === networks.length) {
           ecmpEnabled.value = null
+        } else {
+          try {
+            const { status } = EcmpStatusSchema.parse(await getJson('/routes/routes/ecmp_enabled'))
+            ecmpEnabled.value = status === 'failed' ? null : status === 'on'
+          } catch {
+            ecmpEnabled.value = null
+          }
         }
-      }
-      return routes
+        return routes
+      },
     },
+    editor: {
+      fields: schemaFields(routeModel),
+      rules: RoutesRouteRouteItem,
+      verify: modelCheck({ module: 'routes', controller: 'routes', path: 'route' }),
+      node: 'route',
+      get: (id) =>
+        id
+          ? getJson('/routes/routes/getroute/{uuid}', { uuid: id })
+          : getJson('/routes/routes/getroute'),
+      set: (id, body) =>
+        id
+          ? postJson('/routes/routes/setroute/{uuid}', body, { uuid: id })
+          : postJson('/routes/routes/addroute', body),
+      errors: {
+        load: msg('routing.routes.errors.load_one'),
+        save: msg('routing.routes.errors.save'),
+        rejected: msg('routing.routes.errors.rejected'),
+      },
+      notify: { created: 'routing.routes.notify.created', saved: 'routing.routes.notify.saved' },
+      describe: (form) =>
+        routeLabel({ description: String(form.descr ?? ''), network: String(form.network ?? '') }),
+    },
+    // From the drawer.
+    remove: (uuid) => postJson('/routes/routes/delroute/{uuid}', {}, { uuid }),
+    removeFailed: msg('routing.routes.errors.remove_one'),
+    removed: (name) => msg('routing.routes.batch.removed', { count: 1, name }),
   })
 
   /** Networks with more than one route: they need ECMP to all be used. */
@@ -119,15 +157,6 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
   // Manage mode. Only visible rows stay selected, so bulk actions never hit
   // hidden routes.
   const selection = selectionSlice(filtered, (r: StaticRoute) => r.id)
-
-  // Saved but not applied (reconfigure). Separate from the gateways' apply:
-  // routes have their own reconfigure endpoint.
-  const apply = applySlice({
-    applied: 'routing.routes.apply.applied',
-    id: 'apply:routes',
-    run: () =>
-      postJson('/routes/routes/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT }),
-  })
 
   /**
    * One request per route. Successes are notified (a partial failure as
@@ -191,44 +220,6 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
         (uuid) => postJson('/routes/routes/delroute/{uuid}', {}, { uuid }),
         (result) => result === 'deleted'
       ),
-  })
-
-  /** Removes the route of the drawer. */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply,
-    failed: msg('routing.routes.errors.remove_one'),
-    done: (_, name) => msg('routing.routes.batch.removed', { count: 1, name }),
-    async run(uuid) {
-      const { result } = RouteActionResultSchema.parse(
-        await postJson('/routes/routes/delroute/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(routeModel),
-    verify: modelCheck({ module: 'routes', controller: 'routes', path: 'route' }),
-    node: 'route',
-    get: (id) =>
-      id
-        ? getJson('/routes/routes/getroute/{uuid}', { uuid: id })
-        : getJson('/routes/routes/getroute'),
-    set: (id, body) =>
-      id
-        ? postJson('/routes/routes/setroute/{uuid}', body, { uuid: id })
-        : postJson('/routes/routes/addroute', body),
-    errors: {
-      load: msg('routing.routes.errors.load_one'),
-      save: msg('routing.routes.errors.save'),
-      rejected: msg('routing.routes.errors.rejected'),
-    },
-    apply,
-    notify: { created: 'routing.routes.notify.created', saved: 'routing.routes.notify.saved' },
-    describe: (form) =>
-      routeLabel({ description: String(form.descr ?? ''), network: String(form.network ?? '') }),
-    onSaved: () => list.load(),
   })
 
   return {

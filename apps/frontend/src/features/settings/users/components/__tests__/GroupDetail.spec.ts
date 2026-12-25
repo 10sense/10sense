@@ -98,7 +98,7 @@ describe('GroupDetail', () => {
     const labels = ['name', 'description', 'source_networks'].map((f) =>
       text($(`label[for="group-${f}"]`))
     )
-    expect(labels).toEqual(['Group name', 'Description', 'Source networks'])
+    expect(labels).toEqual(['Group name*(required)', 'Description', 'Source networks'])
     expect(['priv', 'member'].map((f) => text($(`#group-${f} > legend`)))).toEqual([
       'Privileges',
       'Members',
@@ -201,8 +201,11 @@ describe('GroupDetail', () => {
       },
     })
     await type('name', 'bad name!')
-    await vi.waitFor(() => expect(field('name').getAttribute('aria-invalid')).toBe('true'))
-    expect(describedBy(field('name'))).toContain('maximum of 32 alphanumeric characters')
+    // The rule's own message shows first, then the firewall's.
+    await vi.waitFor(() =>
+      expect(describedBy(field('name'))).toContain('maximum of 32 alphanumeric characters')
+    )
+    expect(field('name').getAttribute('aria-invalid')).toBe('true')
     expect(vi.mocked(postJson)).toHaveBeenCalledWith(
       validatePath,
       { group: expect.objectContaining({ name: 'bad name!' }) },

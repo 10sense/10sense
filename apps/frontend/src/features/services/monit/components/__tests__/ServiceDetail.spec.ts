@@ -10,7 +10,12 @@ import ServiceDetail from '../ServiceDetail.vue'
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
 
-const record = { name: 'Config', type: { file: { value: 'File', selected: 1 } }, timeout: '300' }
+const record = {
+  name: 'Config',
+  type: { file: { value: 'File', selected: 1 } },
+  timeout: '300',
+  starttimeout: '30',
+}
 
 beforeEach(async () => {
   document.body.innerHTML = ''

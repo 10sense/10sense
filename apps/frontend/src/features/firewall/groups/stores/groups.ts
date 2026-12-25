@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { FirewallGroupIfgroupentryItem } from '@shared/api/generated/rules/firewall'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
@@ -50,6 +51,7 @@ export const useGroupsStore = defineStore('firewall/groups', () => {
     },
     editor: {
       fields: schemaFields(groupModel),
+      rules: FirewallGroupIfgroupentryItem,
       verify: modelCheck({ module: 'firewall', controller: 'group', path: 'ifgroupentry' }),
       node: 'group',
       get: (id) =>

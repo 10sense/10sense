@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
+import { KeaKeaDhcpv4SubnetsSubnet4Item } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { Subnet4SearchSchema, type Subnet4SearchRow } from '@shared/zod/services/kea.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
@@ -37,52 +37,43 @@ const name = (form: ModelValues) => String(form.subnet ?? '')
 export const useKeaSubnets4Store = defineStore('services/kea/dhcpv4/subnets', () => {
   const service = useKeaServiceStore()
 
-  const list = listSlice<Subnet4>({
-    loadFailed: msg('services.kea.dhcpv4.subnets.errors.load'),
-    async fetch() {
-      const { rows } = Subnet4SearchSchema.parse(await postSearch('/kea/dhcpv4/search_subnet'))
-      return rows.map(toSubnet)
+  const { list, editor, removal } = recordSlices<Subnet4>({
+    apply: () => service.apply,
+    list: {
+      loadFailed: msg('services.kea.dhcpv4.subnets.errors.load'),
+      async fetch() {
+        const { rows } = Subnet4SearchSchema.parse(await postSearch('/kea/dhcpv4/search_subnet'))
+        return rows.map(toSubnet)
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(subnetModel),
-    node: 'subnet4',
-    get: (id) =>
-      id
-        ? getJson('/kea/dhcpv4/get_subnet/{uuid}', { uuid: id })
-        : getJson('/kea/dhcpv4/get_subnet'),
-    set: (id, body) =>
-      id
-        ? postJson('/kea/dhcpv4/set_subnet/{uuid}', body, { uuid: id })
-        : postJson('/kea/dhcpv4/add_subnet', body),
-    verify: modelCheck({ module: 'kea', controller: 'dhcpv4', path: 'subnets.subnet4' }),
-    errors: {
-      load: msg('services.kea.dhcpv4.subnets.errors.load_one'),
-      save: msg('services.kea.dhcpv4.subnets.errors.save'),
-      rejected: msg('services.kea.dhcpv4.subnets.errors.rejected'),
+    editor: {
+      fields: schemaFields(subnetModel),
+      node: 'subnet4',
+      get: (id) =>
+        id
+          ? getJson('/kea/dhcpv4/get_subnet/{uuid}', { uuid: id })
+          : getJson('/kea/dhcpv4/get_subnet'),
+      set: (id, body) =>
+        id
+          ? postJson('/kea/dhcpv4/set_subnet/{uuid}', body, { uuid: id })
+          : postJson('/kea/dhcpv4/add_subnet', body),
+      verify: modelCheck({ module: 'kea', controller: 'dhcpv4', path: 'subnets.subnet4' }),
+      rules: KeaKeaDhcpv4SubnetsSubnet4Item,
+      errors: {
+        load: msg('services.kea.dhcpv4.subnets.errors.load_one'),
+        save: msg('services.kea.dhcpv4.subnets.errors.save'),
+        rejected: msg('services.kea.dhcpv4.subnets.errors.rejected'),
+      },
+      notify: {
+        created: 'services.kea.dhcpv4.subnets.notify.created',
+        saved: 'services.kea.dhcpv4.subnets.notify.saved',
+      },
+      describe: name,
     },
-    apply: service.apply,
-    notify: {
-      created: 'services.kea.dhcpv4.subnets.notify.created',
-      saved: 'services.kea.dhcpv4.subnets.notify.saved',
-    },
-    describe: name,
-    onSaved: () => list.load(),
-  })
-
-  /** Upstream refuses to remove a subnet that reservations use (safe delete). */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('services.kea.dhcpv4.subnets.errors.remove', { name }),
-    done: (_, name) => msg('services.kea.dhcpv4.subnets.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/kea/dhcpv4/del_subnet/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    // Upstream refuses to remove a subnet that reservations use (safe delete).
+    remove: (uuid) => postJson('/kea/dhcpv4/del_subnet/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.kea.dhcpv4.subnets.errors.remove', { name }),
+    removed: (name) => msg('services.kea.dhcpv4.subnets.notify.removed', { name }),
   })
 
   return { list, editor, removal }

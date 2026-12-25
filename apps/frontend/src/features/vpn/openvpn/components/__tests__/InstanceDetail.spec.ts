@@ -23,7 +23,12 @@ async function open(role: string) {
   vi.mocked(getJson)
     .mockReset()
     .mockImplementation(async (path) => ({
-      instance: { role: roles(role), tun_mtu: path.includes('{uuid}') ? '1400' : '' },
+      instance: {
+        role: roles(role),
+        verb: { 3: { value: '3 (Normal)', selected: 1 } },
+        topology: { subnet: { value: 'subnet', selected: 1 } },
+        tun_mtu: path.includes('{uuid}') ? '1400' : '',
+      },
     }))
   const router = createRouter({
     history: createMemoryHistory(),

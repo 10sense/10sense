@@ -80,10 +80,7 @@ function remove(id: string) {
         v-if="form.applies('lacp_strict')"
         v-bind="form.select('lacp_strict')"
       />
-      <TextField
-        v-bind="form.text('mtu')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('mtu')" />
       <TextField v-bind="form.text('descr')" />
     </FormCard>
 

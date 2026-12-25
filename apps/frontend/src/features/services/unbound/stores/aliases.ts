@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { actionSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { UnboundUnboundAliasesAliasItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import type { ModelValues } from '@/lib/modelForm'
@@ -41,6 +42,7 @@ export const useUnboundAliasesStore = defineStore('services/unbound/aliases', ()
         ? postJson('/unbound/settings/set_host_alias/{uuid}', body, { uuid: id })
         : postJson('/unbound/settings/add_host_alias', body),
     verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'aliases.alias' }),
+    rules: UnboundUnboundAliasesAliasItem,
     errors: {
       load: msg('services.unbound.aliases.errors.load_one'),
       save: msg('services.unbound.aliases.errors.save'),

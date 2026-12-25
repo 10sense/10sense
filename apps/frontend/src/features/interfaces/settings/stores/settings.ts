@@ -1,19 +1,11 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { modelSettingsSlice } from '@/store/slices'
 import { InterfacesSettings } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { InterfaceSettingsSchema, type Duids } from '@shared/zod/interfaces/settings.dto'
-import {
-  nodeOf,
-  readModel,
-  writeModel,
-  type ModelField,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
+import type { ModelField } from '@/lib/modelForm'
 import { generalFields, ipv6Fields } from '../fields'
 
 /**
@@ -26,18 +18,17 @@ export const useInterfaceSettingsStore = defineStore('interfaces/settings', () =
   /** The DUIDs the IPv6 tab offers to insert; empty until loaded. */
   const duids = ref<Duids>({})
 
-  async function read(fields: readonly ModelField[]) {
+  async function get() {
     const response = await getJson('/interfaces/settings/get')
     duids.value = InterfaceSettingsSchema.parse(response).duids
-    const { values, options } = readModel(nodeOf(response, 'settings'), fields)
-    return { form: values, options }
+    return response
   }
 
   const reconfigure = () =>
     postJson('/interfaces/settings/reconfigure', {}, undefined, { timeout: RECONFIGURE_TIMEOUT })
 
   function tab(fields: readonly ModelField[], id: string) {
-    return settingsFormSlice<ModelValues, ModelOptions>({
+    return modelSettingsSlice({
       errors: {
         load: msg('interfaces.settings.errors.load'),
         save: msg('interfaces.settings.errors.save'),
@@ -45,15 +36,12 @@ export const useInterfaceSettingsStore = defineStore('interfaces/settings', () =
       },
       saved: 'interfaces.settings.saved',
       id,
-      read: () => read(fields),
-      async write(values) {
-        return saveOutcome(
-          await postJson('/interfaces/settings/set', { settings: writeModel(values, fields) }),
-          'settings'
-        )
-      },
+      fields,
+      node: 'settings',
+      get,
+      set: (body) => postJson('/interfaces/settings/set', body),
       reconfigure,
-      validator: modelValidator(fields, InterfacesSettings),
+      rules: InterfacesSettings,
     })
   }
 

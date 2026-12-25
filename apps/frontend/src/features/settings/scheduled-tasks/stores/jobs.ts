@@ -2,9 +2,10 @@ import { defineStore } from 'pinia'
 import { i18next } from '@shared/i18n'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
+import { CronCronJobsJobItem } from '@shared/api/generated/rules/cron'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema, selectedOf } from '@shared/zod/common.dto'
+import { selectedOf } from '@shared/zod/common.dto'
 import { JobItemSchema, JobSearchSchema } from '@shared/zod/settings/scheduled-tasks/jobs.dto'
 import { jobModel } from '../models'
 
@@ -34,19 +35,6 @@ const search = async () =>
  *   "*-*", which end up in the crontab.
  */
 export const useJobsStore = defineStore('settings/jobs', () => {
-  const list = listSlice<Job>({
-    loadFailed: msg('settings.scheduled_tasks.errors.load'),
-    async fetch() {
-      return (await search()).map((row) => ({
-        id: row.uuid,
-        command: row['%command'] ?? row.command,
-        minutes: row.minutes,
-        hours: row.hours,
-        description: row.description,
-      }))
-    },
-  })
-
   const apply = applySlice({
     applied: 'settings.scheduled_tasks.apply.applied',
     id: 'apply:jobs',
@@ -108,42 +96,44 @@ export const useJobsStore = defineStore('settings/jobs', () => {
     }
   }
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(jobModel),
-    verify: verifyJob,
-    node: 'job',
-    get: readJob,
-    set: (id, body) =>
-      id
-        ? postJson('/cron/settings/set_job/{uuid}', body, { uuid: id })
-        : postJson('/cron/settings/add_job', body),
-    errors: {
-      load: msg('settings.scheduled_tasks.errors.load_one'),
-      save: msg('settings.scheduled_tasks.errors.save'),
-      rejected: msg('settings.scheduled_tasks.errors.rejected'),
+  const { list, editor, removal } = recordSlices<Job>({
+    apply: () => apply,
+    list: {
+      loadFailed: msg('settings.scheduled_tasks.errors.load'),
+      async fetch() {
+        return (await search()).map((row) => ({
+          id: row.uuid,
+          command: row['%command'] ?? row.command,
+          minutes: row.minutes,
+          hours: row.hours,
+          description: row.description,
+        }))
+      },
     },
-    apply: apply,
-    notify: {
-      created: 'settings.scheduled_tasks.notify.created',
-      saved: 'settings.scheduled_tasks.notify.saved',
+    editor: {
+      fields: schemaFields(jobModel),
+      rules: CronCronJobsJobItem,
+      verify: verifyJob,
+      node: 'job',
+      get: readJob,
+      set: (id, body) =>
+        id
+          ? postJson('/cron/settings/set_job/{uuid}', body, { uuid: id })
+          : postJson('/cron/settings/add_job', body),
+      errors: {
+        load: msg('settings.scheduled_tasks.errors.load_one'),
+        save: msg('settings.scheduled_tasks.errors.save'),
+        rejected: msg('settings.scheduled_tasks.errors.rejected'),
+      },
+      notify: {
+        created: 'settings.scheduled_tasks.notify.created',
+        saved: 'settings.scheduled_tasks.notify.saved',
+      },
+      describe: (form) => String(form.description ?? ''),
     },
-    describe: (form) => String(form.description ?? ''),
-    onSaved: () => list.load(),
-  })
-
-  /** `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: apply,
-    failed: (_, name) => msg('settings.scheduled_tasks.errors.remove', { name }),
-    done: (_, name) => msg('settings.scheduled_tasks.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/cron/settings/del_job/{uuid}', {}, { uuid })
-      )
-      // Refused, and the answer gives no reason.
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    remove: (uuid) => postJson('/cron/settings/del_job/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('settings.scheduled_tasks.errors.remove', { name }),
+    removed: (name) => msg('settings.scheduled_tasks.notify.removed', { name }),
   })
 
   return { list, apply, editor, removal }

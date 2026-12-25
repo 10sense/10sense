@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
+import { UnboundUnboundDnsblBlocklistItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { BlocklistSearchSchema, type BlocklistSearchRow } from '@shared/zod/services/unbound.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
@@ -35,53 +35,44 @@ const name = (form: ModelValues) => String(form.description ?? '')
 export const useUnboundBlocklistsStore = defineStore('services/unbound/blocklists', () => {
   const service = useUnboundServiceStore()
 
-  const list = listSlice<Blocklist>({
-    loadFailed: msg('services.unbound.blocklists.errors.load'),
-    async fetch() {
-      const { rows } = BlocklistSearchSchema.parse(
-        await postSearch('/unbound/settings/search_dnsbl')
-      )
-      return rows.map(toBlocklist)
+  const { list, editor, removal } = recordSlices<Blocklist>({
+    apply: () => service.blocklists,
+    list: {
+      loadFailed: msg('services.unbound.blocklists.errors.load'),
+      async fetch() {
+        const { rows } = BlocklistSearchSchema.parse(
+          await postSearch('/unbound/settings/search_dnsbl')
+        )
+        return rows.map(toBlocklist)
+      },
     },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(blocklistModel),
-    node: 'blocklist',
-    get: (id) =>
-      id
-        ? getJson('/unbound/settings/get_dnsbl/{uuid}', { uuid: id })
-        : getJson('/unbound/settings/get_dnsbl'),
-    set: (id, body) =>
-      id
-        ? postJson('/unbound/settings/set_dnsbl/{uuid}', body, { uuid: id })
-        : postJson('/unbound/settings/add_dnsbl', body),
-    verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'dnsbl.blocklist' }),
-    errors: {
-      load: msg('services.unbound.blocklists.errors.load_one'),
-      save: msg('services.unbound.blocklists.errors.save'),
-      rejected: msg('services.unbound.blocklists.errors.rejected'),
+    editor: {
+      fields: schemaFields(blocklistModel),
+      node: 'blocklist',
+      get: (id) =>
+        id
+          ? getJson('/unbound/settings/get_dnsbl/{uuid}', { uuid: id })
+          : getJson('/unbound/settings/get_dnsbl'),
+      set: (id, body) =>
+        id
+          ? postJson('/unbound/settings/set_dnsbl/{uuid}', body, { uuid: id })
+          : postJson('/unbound/settings/add_dnsbl', body),
+      verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'dnsbl.blocklist' }),
+      rules: UnboundUnboundDnsblBlocklistItem,
+      errors: {
+        load: msg('services.unbound.blocklists.errors.load_one'),
+        save: msg('services.unbound.blocklists.errors.save'),
+        rejected: msg('services.unbound.blocklists.errors.rejected'),
+      },
+      notify: {
+        created: 'services.unbound.blocklists.notify.created',
+        saved: 'services.unbound.blocklists.notify.saved',
+      },
+      describe: name,
     },
-    apply: service.blocklists,
-    notify: {
-      created: 'services.unbound.blocklists.notify.created',
-      saved: 'services.unbound.blocklists.notify.saved',
-    },
-    describe: name,
-    onSaved: () => list.load(),
-  })
-
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.blocklists,
-    failed: (_, name) => msg('services.unbound.blocklists.errors.remove', { name }),
-    done: (_, name) => msg('services.unbound.blocklists.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/unbound/settings/del_dnsbl/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    remove: (uuid) => postJson('/unbound/settings/del_dnsbl/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.unbound.blocklists.errors.remove', { name }),
+    removed: (name) => msg('services.unbound.blocklists.notify.removed', { name }),
   })
 
   return { list, editor, removal }

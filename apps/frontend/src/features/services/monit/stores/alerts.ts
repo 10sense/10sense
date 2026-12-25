@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { MonitMonitAlertItem } from '@shared/api/generated/rules/monit'
 import { msg } from '@shared/i18n/message'
 import { AlertSearchSchema } from '@shared/zod/services/monit.dto'
 import type { ModelValues } from '@/lib/modelForm'
@@ -46,6 +47,7 @@ export const useMonitAlertsStore = defineStore('services/monit/alerts', () => {
     editor: {
       fields: schemaFields(alertModel),
       verify: modelCheck({ module: 'monit', controller: 'settings', path: 'alert' }),
+      rules: MonitMonitAlertItem,
       node: 'alert',
       get: (id) =>
         id

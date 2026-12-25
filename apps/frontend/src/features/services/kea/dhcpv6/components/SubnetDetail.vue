@@ -94,15 +94,9 @@ function remove(id: string) {
         v-if="form.applies('pools')"
         v-bind="form.text('pools')"
       />
-      <TextField
-        v-bind="form.text('valid_lifetime')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('valid_lifetime')" />
       <AdvancedFields v-bind="form.panel('subnet_id', 'allocator', 'pd-allocator')">
-        <TextField
-          v-bind="form.text('subnet_id')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('subnet_id')" />
         <SelectField v-bind="form.select('allocator')" />
         <SelectField v-bind="form.select('pd-allocator')" />
       </AdvancedFields>
@@ -147,10 +141,7 @@ function remove(id: string) {
         "
       >
         <TextField v-bind="form.text('ddns_reverse_zone')" />
-        <TextField
-          v-bind="form.text('ddns_dns_port')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('ddns_dns_port')" />
         <CheckField v-bind="form.check('ddns_override_no_update')" />
         <CheckField v-bind="form.check('ddns_override_client_update')" />
         <CheckField v-bind="form.check('ddns_update_on_renew')" />

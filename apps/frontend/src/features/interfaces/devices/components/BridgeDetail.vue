@@ -73,17 +73,14 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('maxage')"
           v-bind="form.text('maxage')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('fwdelay')"
           v-bind="form.text('fwdelay')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('holdcnt')"
           v-bind="form.text('holdcnt')"
-          inputmode="numeric"
         />
       </AdvancedFields>
       <AdvancedFields
@@ -105,12 +102,10 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('maxaddr')"
           v-bind="form.text('maxaddr')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('timeout')"
           v-bind="form.text('timeout')"
-          inputmode="numeric"
         />
         <SelectField
           v-if="form.applies('span')"

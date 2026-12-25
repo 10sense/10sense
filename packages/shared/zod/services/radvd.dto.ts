@@ -24,6 +24,3 @@ export const EntrySearchSchema = z.looseObject({
   ),
 })
 export type EntrySearchRow = z.infer<typeof EntrySearchSchema>['rows'][number]
-
-/** toggle_entry: "Enabled", "Disabled" or "failed". */
-export const ToggleResultSchema = z.looseObject({ result: text })

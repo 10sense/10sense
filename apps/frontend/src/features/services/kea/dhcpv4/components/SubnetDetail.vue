@@ -67,10 +67,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('subnet')" />
       <TextAreaField v-bind="form.text('pools')" />
-      <TextField
-        v-bind="form.text('valid_lifetime')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('valid_lifetime')" />
       <CheckField v-bind="form.check('match-client-id')" />
       <CheckField v-bind="form.check('ping_check')" />
       <AdvancedFields
@@ -96,10 +93,7 @@ function remove(id: string) {
         />
       </AdvancedFields>
       <AdvancedFields v-bind="form.panel('subnet_id', 'allocator')">
-        <TextField
-          v-bind="form.text('subnet_id')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('subnet_id')" />
         <SelectField v-bind="form.select('allocator')" />
       </AdvancedFields>
     </FormCard>
@@ -133,10 +127,7 @@ function remove(id: string) {
         <TagSelectField v-bind="form.tags('option')" />
       </FormGroup>
       <AdvancedFields v-bind="form.panel('option_data.v6_only_preferred', 'option_data.v4_dnr')">
-        <TextField
-          v-bind="form.text('option_data.v6_only_preferred')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('option_data.v6_only_preferred')" />
         <TextField v-bind="form.text('option_data.v4_dnr')" />
       </AdvancedFields>
     </FormCard>
@@ -173,10 +164,7 @@ function remove(id: string) {
         "
       >
         <TextField v-bind="form.text('ddns_reverse_zone')" />
-        <TextField
-          v-bind="form.text('ddns_dns_port')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('ddns_dns_port')" />
         <CheckField v-bind="form.check('ddns_override_no_update')" />
         <CheckField v-bind="form.check('ddns_override_client_update')" />
         <CheckField v-bind="form.check('ddns_update_on_renew')" />

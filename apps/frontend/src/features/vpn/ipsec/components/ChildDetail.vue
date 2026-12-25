@@ -61,10 +61,7 @@ function remove(id: string) {
       <CheckField v-bind="form.check('policies')" />
       <SelectField v-bind="form.select('start_action')" />
       <SelectField v-bind="form.select('dpd_action')" />
-      <TextField
-        v-bind="form.text('reqid')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('reqid')" />
       <MultiSelectField v-bind="form.multi('esp_proposals')" />
       <TagSelectField v-bind="form.tags('local_ts')" />
       <TagSelectField v-bind="form.tags('remote_ts')" />
@@ -73,14 +70,8 @@ function remove(id: string) {
       >
         <CheckField v-bind="form.check('sha256_96')" />
         <SelectField v-bind="form.select('close_action')" />
-        <TextField
-          v-bind="form.text('rekey_time')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('replay_window')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('rekey_time')" />
+        <TextField v-bind="form.text('replay_window')" />
       </AdvancedFields>
     </FormCard>
 

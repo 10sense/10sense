@@ -17,7 +17,8 @@ import { bus } from '@/lib/bus'
 import { downloadFailure, saveBase64, saveText } from '@/lib/download'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { actionSlice, modelCheck, modelEditorSlice, recordSlices } from '@/store/slices'
+import { TrustCertCertItem } from '@shared/api/generated/rules/trust'
 import { certificateModel, newCertificateModel } from '../models'
 import {
   certificateMethods,
@@ -71,97 +72,102 @@ const recordOf = (saved: ModelValues | undefined) => ({
  * itself.
  */
 export const useCertificatesStore = defineStore('settings/certificates', () => {
-  const list = listSlice<Certificate>({
-    loadFailed: msg('settings.certificates.certificates.errors.load'),
-    async fetch() {
-      const [{ rows }, issuers] = await Promise.all([
-        postSearch('/trust/cert/search').then((answer) => CertificateSearchSchema.parse(answer)),
-        // Only for the issuer's name: the rows are as usable without.
-        getJson('/trust/cert/ca_list')
-          .then((answer) => CertificateIssuersSchema.parse(answer).rows)
-          .catch(() => []),
-      ])
-      const names = new Map(issuers.map((issuer) => [issuer.caref, issuer.descr]))
-      return rows.map((row): Certificate => {
-        const issuerName = names.get(row.caref)
-        return {
-          id: row.uuid,
-          name: row.descr,
-          issuer: !row.caref
-            ? { kind: 'self_signed' }
-            : issuerName === undefined
-              ? { kind: 'unknown' }
-              : { kind: 'authority', name: issuerName },
-          validTo: epochOf(row.valid_to),
-        }
-      })
-    },
-  })
-
   const check = modelCheck({ module: 'trust', controller: 'cert', path: 'cert' })
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(certificateModel),
-    node: 'cert',
-    async get(id) {
-      if (!id) throw new Error('A certificate is opened by its id.')
-      const [item, dump] = await Promise.all([
-        getJson('/trust/cert/get/{uuid}', { uuid: id }),
-        // The rest of the drawer does not depend on it.
-        getJson('/trust/cert/raw_dump/{uuid}', { uuid: id })
-          .then((answer) => CertificateDumpSchema.parse(answer))
-          .catch(() => null),
-      ])
-      const { cert } = CertificateItemSchema.parse(item)
-      return {
-        cert: {
-          ...cert,
-          has_key: cert.has_key ? '1' : '',
-          key_encrypted: cert.key_encrypted ? '1' : '',
-          info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : '',
-        },
-      }
+  const { list, editor, removal, reload } = recordSlices<Certificate>({
+    list: {
+      loadFailed: msg('settings.certificates.certificates.errors.load'),
+      async fetch() {
+        const [{ rows }, issuers] = await Promise.all([
+          postSearch('/trust/cert/search').then((answer) => CertificateSearchSchema.parse(answer)),
+          // Only for the issuer's name: the rows are as usable without.
+          getJson('/trust/cert/ca_list')
+            .then((answer) => CertificateIssuersSchema.parse(answer).rows)
+            .catch(() => []),
+        ])
+        const names = new Map(issuers.map((issuer) => [issuer.caref, issuer.descr]))
+        return rows.map((row): Certificate => {
+          const issuerName = names.get(row.caref)
+          return {
+            id: row.uuid,
+            name: row.descr,
+            issuer: !row.caref
+              ? { kind: 'self_signed' }
+              : issuerName === undefined
+                ? { kind: 'unknown' }
+                : { kind: 'authority', name: issuerName },
+            validTo: epochOf(row.valid_to),
+          }
+        })
+      },
     },
-    // What a save of the description may post is decided in `descriptionWire`.
-    async set(id, _, form, saved) {
-      // Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it.
-      // Upstream answers as if it had saved, and writes nothing.
-      if (!id!.includes('-')) return { result: 'failed' }
-      const record = recordOf(saved)
-      // `manual` does not notice a record that has vanished, and `set` would
-      // create it: look first. (A short window remains. `import` needs no look.)
-      if (!record.hasCertificate) {
-        const found = await getJson('/trust/cert/get/{uuid}', { uuid: id! })
-        if (!CertificateItemSchema.safeParse(found).success) return { result: 'failed' }
-      }
-      return postJson(
-        '/trust/cert/set/{uuid}',
-        { cert: descriptionWire(record, String(form.descr)) },
-        { uuid: id! },
-        SLOW
-      )
+    editor: {
+      fields: schemaFields(certificateModel),
+      rules: TrustCertCertItem,
+      node: 'cert',
+      async get(id) {
+        if (!id) throw new Error('A certificate is opened by its id.')
+        const [item, dump] = await Promise.all([
+          getJson('/trust/cert/get/{uuid}', { uuid: id }),
+          // The rest of the drawer does not depend on it.
+          getJson('/trust/cert/raw_dump/{uuid}', { uuid: id })
+            .then((answer) => CertificateDumpSchema.parse(answer))
+            .catch(() => null),
+        ])
+        const { cert } = CertificateItemSchema.parse(item)
+        return {
+          cert: {
+            ...cert,
+            has_key: cert.has_key ? '1' : '',
+            key_encrypted: cert.key_encrypted ? '1' : '',
+            info: dump && !Array.isArray(dump) && dump.stdout?.trim() ? dump.stdout : '',
+          },
+        }
+      },
+      // What a save of the description may post is decided in `descriptionWire`.
+      async set(id, _, form, saved) {
+        // Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it.
+        // Upstream answers as if it had saved, and writes nothing.
+        if (!id!.includes('-')) return { result: 'failed' }
+        const record = recordOf(saved)
+        // `manual` does not notice a record that has vanished, and `set` would
+        // create it: look first. (A short window remains. `import` needs no look.)
+        if (!record.hasCertificate) {
+          const found = await getJson('/trust/cert/get/{uuid}', { uuid: id! })
+          if (!CertificateItemSchema.safeParse(found).success) return { result: 'failed' }
+        }
+        return postJson(
+          '/trust/cert/set/{uuid}',
+          { cert: descriptionWire(record, String(form.descr)) },
+          { uuid: id! },
+          SLOW
+        )
+      },
+      // What `set` would post: the record's own purpose, which the form does not edit, is
+      // what the firewall checks, and a blank one is replaced as it is when saving.
+      verify: (id, body, saved) =>
+        check(id, {
+          cert: descriptionWire(recordOf(saved), String((body.cert as { descr?: string }).descr)),
+        }),
+      errors: {
+        load: msg('settings.certificates.certificates.errors.load_one'),
+        save: msg('settings.certificates.certificates.errors.save'),
+        rejected: msg('settings.certificates.certificates.errors.rejected'),
+      },
+      notify: {
+        created: 'settings.certificates.certificates.notify.created',
+        saved: 'settings.certificates.certificates.notify.saved',
+      },
+      describe: (form) => String(form.descr),
     },
-    // What `set` would post: the record's own purpose, which the form does not edit, is
-    // what the firewall checks, and a blank one is replaced as it is when saving.
-    verify: (id, body, saved) =>
-      check(id, {
-        cert: descriptionWire(recordOf(saved), String((body.cert as { descr?: string }).descr)),
-      }),
-    errors: {
-      load: msg('settings.certificates.certificates.errors.load_one'),
-      save: msg('settings.certificates.certificates.errors.save'),
-      rejected: msg('settings.certificates.certificates.errors.rejected'),
-    },
-    notify: {
-      created: 'settings.certificates.certificates.notify.created',
-      saved: 'settings.certificates.certificates.notify.saved',
-    },
-    describe: (form) => String(form.descr),
-    onSaved: () => list.load(),
+    remove: (uuid) => postJson('/trust/cert/del/{uuids}', {}, { uuids: uuid }, SLOW),
+    removeFailed: (name) => msg('settings.certificates.certificates.errors.remove', { name }),
+    removed: (name) => msg('settings.certificates.certificates.notify.removed', { name }),
   })
 
   const creator = modelEditorSlice({
     fields: schemaFields(newCertificateModel),
+    rules: TrustCertCertItem,
     node: 'cert',
     async get() {
       const answer = (await getJson('/trust/cert/get')) as { cert?: { action?: OptionList } }
@@ -214,21 +220,7 @@ export const useCertificatesStore = defineStore('settings/certificates', () => {
       saved: 'settings.certificates.certificates.notify.saved',
     },
     describe: (form) => String(form.descr),
-    onSaved: () => list.load(),
-  })
-
-  /** `name` is for the messages. */
-  const removal = actionSlice<[id: string, name: string]>({
-    failed: (_, name) => msg('settings.certificates.certificates.errors.remove', { name }),
-    done: (_, name) => msg('settings.certificates.certificates.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/trust/cert/del/{uuids}', {}, { uuids: uuid }, SLOW)
-      )
-      // Refused, and the answer gives no reason.
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    onSaved: reload,
   })
 
   /**

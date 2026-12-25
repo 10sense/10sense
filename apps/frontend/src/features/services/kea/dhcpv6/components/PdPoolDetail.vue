@@ -67,12 +67,8 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('prefix_len')"
         v-bind="form.text('prefix_len')"
-        inputmode="numeric"
       />
-      <TextField
-        v-bind="form.text('delegated_len')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('delegated_len')" />
     </FormCard>
 
     <RecordRemoval

@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesLaggLaggItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { LaggSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
@@ -27,6 +28,7 @@ export const useLaggStore = defineStore('interfaces/devices/lagg', () =>
     },
     node: 'lagg',
     model: laggModel,
+    rules: InterfacesLaggLaggItem,
     check: { controller: 'lagg_settings', path: 'lagg', named: ['laggif'] },
     rows: (answer) =>
       LaggSearchSchema.parse(answer).rows.map((row) => ({

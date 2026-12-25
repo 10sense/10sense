@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { MonitMonitServiceItem } from '@shared/api/generated/rules/monit'
 import { msg } from '@shared/i18n/message'
 import { ServiceSearchSchema, type ServiceSearchRow } from '@shared/zod/services/monit.dto'
 import type { ModelValues } from '@/lib/modelForm'
@@ -52,6 +53,7 @@ export const useMonitServicesStore = defineStore('services/monit/services', () =
     editor: {
       fields: schemaFields(serviceModel),
       verify: modelCheck({ module: 'monit', controller: 'settings', path: 'service' }),
+      rules: MonitMonitServiceItem,
       node: 'service',
       get: (id) =>
         id

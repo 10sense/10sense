@@ -86,6 +86,17 @@ describe('useFormChecks', () => {
     vi.useRealTimers()
   })
 
+  it("lets the firewall's answer to a save win over a rule of the model, where it checks too", async () => {
+    const never = () => new Promise<FieldMessages | null>(() => {})
+    const { values, validations, checks } = setup({ domain: 'lab', port: '53', ips: [] }, never)
+    values.value = { ...values.value!, port: '70000' }
+    await nextTick()
+    validations.value = { port: 'Rejected by the firewall.' }
+    checks.markSubmitted()
+    await nextTick()
+    expect(checks.errors.value.port).toBe('Rejected by the firewall.')
+  })
+
   it('keeps Save disabled on a failing rule where the firewall does not check', async () => {
     const { values, checks } = setup({ domain: 'lab', port: '53', ips: [] })
     values.value = { ...values.value!, port: '70000' }

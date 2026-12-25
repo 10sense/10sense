@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { actionSlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import { modelCheck, recordSlices } from '@/store/slices'
+import { KeaKeaDhcpv6Pd_poolsPd_poolItem } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import { PdPoolSearchSchema, type PdPoolSearchRow } from '@shared/zod/services/kea.dto'
 import type { ModelValues } from '@/lib/modelForm'
 import { schemaFields } from '@/lib/modelSchema'
@@ -47,14 +47,6 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
   const service = useKeaServiceStore()
   const subnets = useKeaSubnets6Store()
 
-  const list = listSlice<PdPool>({
-    loadFailed: msg('services.kea.dhcpv6.pd_pools.errors.load'),
-    async fetch() {
-      const { rows } = PdPoolSearchSchema.parse(await postSearch('/kea/dhcpv6/search_pd_pool'))
-      return rows.map(toPdPool)
-    },
-  })
-
   /** The pool has a prefix of its own: its subnet's is not dynamic. */
   const ownPrefix = (form: Record<string, unknown>) =>
     !subnets.list.rows.some((subnet) => subnet.id === form.subnet && subnet.dynamicPrefix)
@@ -66,43 +58,42 @@ export const useKeaPdPoolsStore = defineStore('services/kea/dhcpv6/pd-pools', ()
     pd_pool: accepted(body.pd_pool as Record<string, unknown>),
   })
 
-  const editor = modelEditorSlice({
-    fields: schemaFields(pdPoolModel),
-    node: 'pd_pool',
-    get: (id) =>
-      id
-        ? getJson('/kea/dhcpv6/get_pd_pool/{uuid}', { uuid: id })
-        : getJson('/kea/dhcpv6/get_pd_pool'),
-    set: (id, body) =>
-      id
-        ? postJson('/kea/dhcpv6/set_pd_pool/{uuid}', wireOf(body), { uuid: id })
-        : postJson('/kea/dhcpv6/add_pd_pool', wireOf(body)),
-    verify: (id, body) => checkPdPool(id, wireOf(body)),
-    errors: {
-      load: msg('services.kea.dhcpv6.pd_pools.errors.load_one'),
-      save: msg('services.kea.dhcpv6.pd_pools.errors.save'),
-      rejected: msg('services.kea.dhcpv6.pd_pools.errors.rejected'),
+  const { list, editor, removal } = recordSlices<PdPool>({
+    apply: () => service.apply,
+    list: {
+      loadFailed: msg('services.kea.dhcpv6.pd_pools.errors.load'),
+      async fetch() {
+        const { rows } = PdPoolSearchSchema.parse(await postSearch('/kea/dhcpv6/search_pd_pool'))
+        return rows.map(toPdPool)
+      },
     },
-    apply: service.apply,
-    notify: {
-      created: 'services.kea.dhcpv6.pd_pools.notify.created',
-      saved: 'services.kea.dhcpv6.pd_pools.notify.saved',
+    editor: {
+      fields: schemaFields(pdPoolModel),
+      node: 'pd_pool',
+      get: (id) =>
+        id
+          ? getJson('/kea/dhcpv6/get_pd_pool/{uuid}', { uuid: id })
+          : getJson('/kea/dhcpv6/get_pd_pool'),
+      set: (id, body) =>
+        id
+          ? postJson('/kea/dhcpv6/set_pd_pool/{uuid}', wireOf(body), { uuid: id })
+          : postJson('/kea/dhcpv6/add_pd_pool', wireOf(body)),
+      verify: (id, body) => checkPdPool(id, wireOf(body)),
+      rules: KeaKeaDhcpv6Pd_poolsPd_poolItem,
+      errors: {
+        load: msg('services.kea.dhcpv6.pd_pools.errors.load_one'),
+        save: msg('services.kea.dhcpv6.pd_pools.errors.save'),
+        rejected: msg('services.kea.dhcpv6.pd_pools.errors.rejected'),
+      },
+      notify: {
+        created: 'services.kea.dhcpv6.pd_pools.notify.created',
+        saved: 'services.kea.dhcpv6.pd_pools.notify.saved',
+      },
+      describe: (form) => pdPoolName(accepted(form)),
     },
-    describe: (form) => pdPoolName(accepted(form)),
-    onSaved: () => list.load(),
-  })
-
-  const removal = actionSlice<[id: string, name: string]>({
-    apply: service.apply,
-    failed: (_, name) => msg('services.kea.dhcpv6.pd_pools.errors.remove', { name }),
-    done: (_, name) => msg('services.kea.dhcpv6.pd_pools.notify.removed', { name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/kea/dhcpv6/del_pd_pool/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
+    remove: (uuid) => postJson('/kea/dhcpv6/del_pd_pool/{uuid}', {}, { uuid }),
+    removeFailed: (name) => msg('services.kea.dhcpv6.pd_pools.errors.remove', { name }),
+    removed: (name) => msg('services.kea.dhcpv6.pd_pools.notify.removed', { name }),
   })
 
   return { list, ownPrefix, editor, removal }

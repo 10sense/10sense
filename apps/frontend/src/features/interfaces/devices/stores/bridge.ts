@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesBridgeBridgedItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { BridgeSearchSchema } from '@shared/zod/interfaces/devices.dto'
 import { deviceRecords, firstOf } from '../deviceRecords'
@@ -27,6 +28,7 @@ export const useBridgeStore = defineStore('interfaces/devices/bridge', () =>
     },
     node: 'bridge',
     model: bridgeModel,
+    rules: InterfacesBridgeBridgedItem,
     check: { controller: 'bridge_settings', path: 'bridged', named: ['bridgeif'] },
     rows: (answer) =>
       BridgeSearchSchema.parse(answer).rows.map((row) => ({

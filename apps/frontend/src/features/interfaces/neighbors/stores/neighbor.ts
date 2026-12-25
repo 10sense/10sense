@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { InterfacesNeighborNeighborItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { NeighborSearchSchema } from '@shared/zod/interfaces/neighbor.dto'
 import { deviceRecords, firstOf } from '../../devices/deviceRecords'
@@ -29,6 +30,7 @@ export const useNeighborStore = defineStore('interfaces/neighbor', () =>
     },
     node: 'neighbor',
     model: neighborModel,
+    rules: InterfacesNeighborNeighborItem,
     check: { controller: 'neighbor_settings', path: 'neighbor' },
     rows: (answer) =>
       NeighborSearchSchema.parse(answer).rows.map((row) => ({

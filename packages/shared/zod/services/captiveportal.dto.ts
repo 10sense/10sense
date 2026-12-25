@@ -28,8 +28,6 @@ export const ZoneSearchSchema = z.looseObject({
     })
   ),
 })
-/** toggle_zone: "Enabled" or "Disabled" once done, "failed" otherwise. */
-export const ToggleResultSchema = z.looseObject({ result: z.string() })
 
 export type ZoneSearchRow = z.infer<typeof ZoneSearchSchema>['rows'][number]
 

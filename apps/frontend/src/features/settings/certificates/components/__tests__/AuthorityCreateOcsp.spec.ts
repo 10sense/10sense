@@ -17,11 +17,11 @@ describe('AuthorityCreateOcsp', () => {
     await mountOnForm(AuthorityCreateOcsp, issuer)
     expect(cards()).toEqual(['Key', 'General'])
     expect(labels()).toEqual([
-      'Key type',
-      'Digest algorithm',
+      'Key type*(required)',
+      'Digest algorithm*(required)',
       'Issuer',
-      'Lifetime (days)',
-      'Country code',
+      'Lifetime (days)*(required)',
+      'Country code*(required)',
       'State or province',
       'City',
       'Organization',

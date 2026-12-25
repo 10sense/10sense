@@ -79,6 +79,3 @@ export const StatusXmlSchema = z.looseObject({
     })
     .catch({ service: [] }),
 })
-
-/** toggle_service, toggle_alert: "Enabled", "Disabled" or "failed". */
-export const ToggleResultSchema = z.looseObject({ result: text })

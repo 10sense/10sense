@@ -48,10 +48,7 @@ function remove(id: string) {
       <TagSelectField v-bind="form.tags('source_nets')" />
       <AdvancedFields v-bind="form.panel('lists', 'cache_ttl', 'address', 'nxdomain')">
         <TagSelectField v-bind="form.tags('lists')" />
-        <TextField
-          v-bind="form.text('cache_ttl')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('cache_ttl')" />
         <TextField v-bind="form.text('address')" />
         <CheckField v-bind="form.check('nxdomain')" />
       </AdvancedFields>

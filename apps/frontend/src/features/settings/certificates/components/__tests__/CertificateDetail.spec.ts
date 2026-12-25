@@ -162,7 +162,7 @@ describe('CertificateDetail', () => {
       ['Email addresses', '–'],
     ])
     expect(fields()).toEqual([
-      ['Description', 'Web GUI TLS certificate'],
+      ['Description*(required)', 'Web GUI TLS certificate'],
       ['PKCS #12 password', ''],
     ])
     expect(queryAll('pre').map((pre) => pre.textContent)).toEqual([
@@ -200,10 +200,11 @@ describe('CertificateDetail', () => {
       validations: { 'cert.descr': 'A value is required.' },
     })
     await enter('certificate-descr', '')
+    // The rule's own message shows first, then the firewall's.
     await vi.waitFor(() =>
-      expect(query('#certificate-descr')!.getAttribute('aria-invalid')).toBe('true')
+      expect(query('#certificate-descr-error')?.textContent?.trim()).toBe('A value is required.')
     )
-    expect(query('#certificate-descr-error')?.textContent?.trim()).toBe('A value is required.')
+    expect(query('#certificate-descr')!.getAttribute('aria-invalid')).toBe('true')
     expect(postJson).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
       { cert: { action: 'import', descr: '' } },
@@ -222,8 +223,10 @@ describe('CertificateDetail', () => {
     await submit()
 
     expect(query('#certificate-descr')!.getAttribute('aria-invalid')).toBe('true')
-    expect(document.getElementById('certificate-descr-error')?.textContent?.trim()).toBe(
-      'Please enter a description.'
+    await vi.waitFor(() =>
+      expect(document.getElementById('certificate-descr-error')?.textContent?.trim()).toBe(
+        'Please enter a description.'
+      )
     )
     expect(path()).toBe(edit)
   })

@@ -2,8 +2,8 @@ import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
+import { RoutingGatewaysGateway_itemItem } from '@shared/api/generated/rules/routing'
 import { msg, text, type Message } from '@shared/i18n/message'
-import { SaveResultSchema } from '@shared/zod/common.dto'
 import {
   GatewayActionResultSchema,
   GatewaySearchSchema,
@@ -11,10 +11,9 @@ import {
 } from '@shared/zod/routing/gateway.dto'
 import {
   actionSlice,
-  listSlice,
   modelCheck,
-  modelEditorSlice,
   notifyBatch,
+  recordSlices,
   selectionSlice,
   type Batch,
 } from '@/store/slices'
@@ -95,12 +94,48 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
   // Marked after a saved change that still needs to be applied.
   const { apply } = useGatewayApplyStore()
 
-  const list = listSlice<GatewayRow>({
-    loadFailed: msg('routing.gateways.errors.load'),
-    async fetch() {
-      const { rows } = GatewaySearchSchema.parse(await getJson('/routing/settings/search_gateway'))
-      return rows.map(toRow)
+  const { list, editor, removal } = recordSlices<GatewayRow>({
+    apply: () => apply,
+    list: {
+      loadFailed: msg('routing.gateways.errors.load'),
+      async fetch() {
+        const { rows } = GatewaySearchSchema.parse(
+          await getJson('/routing/settings/search_gateway')
+        )
+        return rows.map(toRow)
+      },
     },
+    editor: {
+      fields: schemaFields(gatewayModel),
+      rules: RoutingGatewaysGateway_itemItem,
+      // A dynamic or virtual gateway is saved as a new one.
+      verify: (id, body) => check(id && isStored(id) ? id : null, body),
+      node: 'gateway_item',
+      get: (id) =>
+        id
+          ? getJson('/routing/settings/get_gateway/{uuid}', { uuid: id })
+          : getJson('/routing/settings/get_gateway'),
+      // A dynamic or virtual gateway (no UUID) is saved under a new UUID, which
+      // the API generates (setGatewayAction).
+      set: (id, body) =>
+        id
+          ? postJson('/routing/settings/set_gateway/{uuid}', body, { uuid: id })
+          : postJson('/routing/settings/add_gateway', body),
+      errors: {
+        load: msg('routing.gateways.errors.load_one'),
+        save: msg('routing.gateways.errors.save'),
+        rejected: msg('routing.gateways.errors.rejected'),
+      },
+      notify: {
+        created: 'routing.gateways.notify.created',
+        saved: 'routing.gateways.notify.saved',
+      },
+      describe: (form) => String(form.name ?? ''),
+    },
+    // From the drawer; the firewall refuses one in use, and says where.
+    remove: (uuid) => postJson('/routing/settings/del_gateway/{uuid}', {}, { uuid }),
+    removeFailed: msg('routing.gateways.errors.remove_one'),
+    removed: (name) => msg('routing.gateways.batch.removed', { count: 1, name }),
   })
 
   const selectable = computed(() => list.rows.filter(isSelectable))
@@ -180,46 +215,6 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
         (uuid) => postJson('/routing/settings/del_gateway/{uuid}', {}, { uuid }),
         ({ result }) => ({ ok: result === 'deleted', changed: result === 'deleted' })
       ),
-  })
-
-  /** Removes the gateway of the drawer; the firewall refuses one in use, and says where. */
-  const removal = actionSlice<[id: string, name: string]>({
-    apply,
-    failed: msg('routing.gateways.errors.remove_one'),
-    done: (_, name) => msg('routing.gateways.batch.removed', { count: 1, name }),
-    async run(uuid) {
-      const { result } = SaveResultSchema.parse(
-        await postJson('/routing/settings/del_gateway/{uuid}', {}, { uuid })
-      )
-      if (result !== 'deleted') return []
-      await list.load()
-    },
-  })
-
-  const editor = modelEditorSlice({
-    fields: schemaFields(gatewayModel),
-    // A dynamic or virtual gateway is saved as a new one.
-    verify: (id, body) => check(id && isStored(id) ? id : null, body),
-    node: 'gateway_item',
-    get: (id) =>
-      id
-        ? getJson('/routing/settings/get_gateway/{uuid}', { uuid: id })
-        : getJson('/routing/settings/get_gateway'),
-    // A dynamic or virtual gateway (no UUID) is saved under a new UUID, which
-    // the API generates (setGatewayAction).
-    set: (id, body) =>
-      id
-        ? postJson('/routing/settings/set_gateway/{uuid}', body, { uuid: id })
-        : postJson('/routing/settings/add_gateway', body),
-    errors: {
-      load: msg('routing.gateways.errors.load_one'),
-      save: msg('routing.gateways.errors.save'),
-      rejected: msg('routing.gateways.errors.rejected'),
-    },
-    apply,
-    notify: { created: 'routing.gateways.notify.created', saved: 'routing.gateways.notify.saved' },
-    describe: (form) => String(form.name ?? ''),
-    onSaved: () => list.load(),
   })
 
   return { list, editor, selection, selectable, toggle, removeMany, removal }

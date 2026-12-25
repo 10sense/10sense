@@ -65,10 +65,7 @@ function remove(id: string) {
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('transport')" />
       <TextField v-bind="form.text('hostname')" />
-      <TextField
-        v-bind="form.text('port')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('port')" />
       <SelectField v-bind="form.select('certificate')" />
       <CheckField v-bind="form.check('rfc5424')" />
       <!-- Not in every release of the firewall. -->

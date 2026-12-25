@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/modelSchema'
 import { modelCheck, recordSlices } from '@/store/slices'
+import { IPsecIPsecPreSharedKeysPreSharedKeyItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'
 import { PreSharedKeySearchSchema } from '@shared/zod/vpn/ipsec.dto'
 import { preSharedKeyModel } from '../models'
@@ -43,6 +44,7 @@ export const usePreSharedKeysStore = defineStore('vpn/ipsec/preSharedKeys', () =
         controller: 'pre_shared_keys',
         path: 'preSharedKeys.preSharedKey',
       }),
+      rules: IPsecIPsecPreSharedKeysPreSharedKeyItem,
       node: 'preSharedKey',
       get: (id) =>
         id

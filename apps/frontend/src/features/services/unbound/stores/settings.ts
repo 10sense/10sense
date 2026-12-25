@@ -1,18 +1,11 @@
 import { defineStore } from 'pinia'
 import type { ParseKeys } from 'i18next'
 import { getJson, postJson } from '@/lib/api'
-import { dataSlice, saveOutcome, settingsFormSlice } from '@/store/slices'
-import { modelValidator } from '@/features/app/validation/formValidator'
+import { dataSlice, modelSettingsSlice } from '@/store/slices'
 import { UnboundUnbound } from '@shared/api/generated/rules/unbound'
 import { msg, type Message } from '@shared/i18n/message'
-import { NameserversSchema, UnboundSettingsSchema } from '@shared/zod/services/unbound.dto'
-import {
-  readModel,
-  writeModel,
-  type ModelField,
-  type ModelOptions,
-  type ModelValues,
-} from '@/lib/modelForm'
+import { NameserversSchema } from '@shared/zod/services/unbound.dto'
+import type { ModelField } from '@/lib/modelForm'
 import { defaultAclFields, forwardingFields, settingsFields } from '../fields'
 import { useUnboundServiceStore } from './service'
 
@@ -34,25 +27,17 @@ export const useUnboundSettingsStore = defineStore('services/unbound/settings', 
   const service = useUnboundServiceStore()
 
   function form(id: string, fields: readonly ModelField[], texts: FormTexts, general = false) {
-    return settingsFormSlice<ModelValues, ModelOptions>({
+    return modelSettingsSlice({
       errors: { load: texts.load, save: texts.save, rejected: texts.rejected },
       saved: texts.saved,
       id,
-      async read() {
-        const { unbound } = UnboundSettingsSchema.parse(await getJson('/unbound/settings/get'))
-        const { values, options } = readModel(unbound, fields)
-        return { form: values, options }
-      },
-      async write(values) {
-        const outcome = saveOutcome(
-          await postJson('/unbound/settings/set', { unbound: writeModel(values, fields) }),
-          'unbound'
-        )
-        return outcome
-      },
+      fields,
+      node: 'unbound',
+      get: () => getJson('/unbound/settings/get'),
+      set: (body) => postJson('/unbound/settings/set', body),
       reconfigure: general ? () => service.reconfigure(true) : undefined,
       apply: general ? undefined : service.apply,
-      validator: modelValidator(fields, UnboundUnbound),
+      rules: UnboundUnbound,
     })
   }
 

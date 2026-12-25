@@ -62,14 +62,8 @@ function remove(id: string) {
 
       <FormGroup :title="t('interfaces.assignment.sections.device')">
         <SelectField v-bind="form.select('if')" />
-        <TextField
-          v-bind="form.text('mtu')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('mss')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('mtu')" />
+        <TextField v-bind="form.text('mss')" />
         <AdvancedFields v-bind="form.panel('promisc', 'spoofmac')">
           <CheckField v-bind="form.check('promisc')" />
           <TextField v-bind="form.text('spoofmac')" />
@@ -115,7 +109,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('alias-subnet')"
           v-bind="form.text('alias-subnet')"
-          inputmode="numeric"
         />
         <TagSelectField
           v-if="form.applies('dhcprejectfrom')"
@@ -188,7 +181,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('dhcp6_assoc_pd')"
           v-bind="form.text('dhcp6_assoc_pd')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('prefix-6rd')"
@@ -201,7 +193,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('prefix-6rd-v4plen')"
           v-bind="form.text('prefix-6rd-v4plen')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('prefix-6rd-v4addr')"
@@ -218,7 +209,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('track6_prefix_range')"
           v-bind="form.text('track6_prefix_range')"
-          inputmode="numeric"
         />
         <TextField
           v-if="form.applies('track6_ifid')"
@@ -227,7 +217,6 @@ function remove(id: string) {
         <TextField
           v-if="form.applies('track6_assoc_pd')"
           v-bind="form.text('track6_assoc_pd')"
-          inputmode="numeric"
         />
         <CheckField
           v-if="form.applies('dhcpd6track6allowoverride')"

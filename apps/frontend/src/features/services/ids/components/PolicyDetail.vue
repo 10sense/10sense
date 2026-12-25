@@ -51,10 +51,7 @@ function remove(id: string) {
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
-      <TextField
-        v-bind="form.text('prio')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('prio')" />
       <TagSelectField v-bind="form.tags('rulesets')" />
       <MultiSelectField v-bind="form.multi('action')" />
       <SelectField v-bind="form.select('new_action')" />
