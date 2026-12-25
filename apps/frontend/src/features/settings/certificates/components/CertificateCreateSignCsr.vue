@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newCertificateModel } from '../models'
@@ -20,7 +20,7 @@ const text = useFieldText('settings.certificates.certificates')
 </script>
 
 <template>
-  <FormCard :title="text.section('key')">
+  <SectionCard :title="text.section('key')">
     <SelectField v-bind="form.select('cert_type')" />
     <SelectField v-bind="form.select('digest')" />
     <!-- A request cannot be signed by nobody: upstream answers "missing CA key". -->
@@ -28,15 +28,15 @@ const text = useFieldText('settings.certificates.certificates')
       :form="form"
       signed
     />
-  </FormCard>
-  <FormCard :title="text.section('csr')">
+  </SectionCard>
+  <SectionCard :title="text.section('csr')">
     <TextAreaField
       v-bind="form.text('csr_payload')"
       monospace
       :rows="8"
     />
-  </FormCard>
-  <FormCard :title="text.section('alt_names')">
+  </SectionCard>
+  <SectionCard :title="text.section('alt_names')">
     <AltNameFields :form="form" />
-  </FormCard>
+  </SectionCard>
 </template>

@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -97,7 +97,7 @@ function remove(id: string) {
         </p>
       </v-alert>
 
-      <FormCard>
+      <SectionCard>
         <!-- The help follows the model's Mask, which also allows "-" and 32 characters;
              upstream's ValidationMessage says "a-zA-Z0-9_" and "less than 32". -->
         <TextField
@@ -134,9 +134,9 @@ function remove(id: string) {
           :options="editor.detail.options.poolopts"
           name="poolopts"
         />
-      </FormCard>
+      </SectionCard>
 
-      <FormCard :title="text.section('tiers')">
+      <SectionCard :title="text.section('tiers')">
         <p class="text-medium-emphasis text-body-small mb-2">
           {{ $t('routing.gateway_groups.tiers.first_used') }}
         </p>
@@ -249,7 +249,7 @@ function remove(id: string) {
           />
           {{ $t('routing.gateway_groups.tiers.add_tier') }}
         </v-btn>
-      </FormCard>
+      </SectionCard>
 
       <RecordRemoval
         v-if="id"

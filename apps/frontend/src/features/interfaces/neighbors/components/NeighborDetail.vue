@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -28,7 +28,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -36,7 +36,7 @@ const form = useModelForm({
       <TextField v-bind="form.text('etheraddr')" />
       <TextField v-bind="form.text('ipaddress')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

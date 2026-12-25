@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useRestoreStore } from '../stores/restore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
@@ -43,7 +43,7 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
 </script>
 
 <template>
-  <SettingsCard
+  <SectionCard
     :title="$t('settings.backup.backups.sections.restore')"
     :description="$t('settings.backup.backups.restore.description')"
   >
@@ -163,5 +163,5 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
         {{ $t('settings.backup.backups.restore.submit') }}
       </ConfirmingButton>
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

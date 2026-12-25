@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
@@ -38,7 +38,7 @@ const model: SettingsModel = {
         id-prefix="ids-settings"
         :submit-label="$t('common.apply')"
       >
-        <SettingsCard :title="$t('services.intrusion_detection.settings.sections.general')">
+        <SectionCard :title="$t('services.intrusion_detection.settings.sections.general')">
           <SettingsFields
             :keys="[
               'general.enabled',
@@ -48,9 +48,9 @@ const model: SettingsModel = {
               'general.divert_listeners',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard :title="$t('services.intrusion_detection.settings.sections.detection')">
+        <SectionCard :title="$t('services.intrusion_detection.settings.sections.detection')">
           <SettingsFields :keys="['general.MPMAlgo']" />
           <SettingsPanel
             :keys="[
@@ -61,9 +61,9 @@ const model: SettingsModel = {
               'general.defaultPacketSize',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard :title="$t('services.intrusion_detection.settings.sections.logging')">
+        <SectionCard :title="$t('services.intrusion_detection.settings.sections.logging')">
           <SettingsFields
             :keys="[
               'general.syslog',
@@ -86,7 +86,7 @@ const model: SettingsModel = {
               'general.eveLog.quic.enable',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

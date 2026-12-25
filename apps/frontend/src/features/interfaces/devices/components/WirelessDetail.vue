@@ -10,7 +10,7 @@ import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -104,7 +104,7 @@ const invalidTabs = computed(() => {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -136,7 +136,7 @@ const invalidTabs = computed(() => {
         required
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <DrawerTabs
       :id-prefix="form.id('tabs')"
@@ -144,7 +144,7 @@ const invalidTabs = computed(() => {
       :invalid="invalidTabs"
     >
       <template #network>
-        <FormCard>
+        <SectionCard>
           <SelectField v-bind="form.select('mode')" />
           <TextField v-bind="form.text('ssid')" />
           <AdvancedFields v-bind="form.panel('hidessid', 'apbridge', 'wme', 'pureg', 'puren')">
@@ -160,9 +160,9 @@ const invalidTabs = computed(() => {
             <CheckField v-bind="form.check('pureg')" />
             <CheckField v-bind="form.check('puren')" />
           </AdvancedFields>
-        </FormCard>
+        </SectionCard>
 
-        <FormCard
+        <SectionCard
           v-if="form.applies('wpa.enable')"
           :title="t('interfaces.wireless.devices.sections.wpa')"
         >
@@ -239,9 +239,9 @@ const invalidTabs = computed(() => {
               v-bind="form.check('wpa.wpa_strict_rekey')"
             />
           </AdvancedFields>
-        </FormCard>
+        </SectionCard>
 
-        <FormCard
+        <SectionCard
           collapsible
           v-bind="form.panel(...wepKeys)"
           :title="t('interfaces.wireless.devices.sections.wep')"
@@ -258,7 +258,7 @@ const invalidTabs = computed(() => {
             v-if="!isHostapd && form.applies('wpa.auth_algs')"
             v-bind="form.select('wpa.auth_algs')"
           />
-        </FormCard>
+        </SectionCard>
       </template>
 
       <template #common>
@@ -285,7 +285,7 @@ const invalidTabs = computed(() => {
             </v-btn>
           </template>
         </Notice>
-        <FormCard v-else>
+        <SectionCard v-else>
           <p
             v-if="common === 'none'"
             class="text-medium-emphasis mb-0"
@@ -325,7 +325,7 @@ const invalidTabs = computed(() => {
               <SelectField v-bind="form.select('rxantenna')" />
             </FormGroup>
           </template>
-        </FormCard>
+        </SectionCard>
       </template>
     </DrawerTabs>
 

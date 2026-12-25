@@ -202,7 +202,7 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   }
 
   /**
-   * The props of `AdvancedFields`, or of a `collapsible` `FormCard`, around the
+   * The props of `AdvancedFields`, or of a `collapsible` `SectionCard`, around the
    * fields `keys`: all those in it, as one it is not told of would not open it.
    */
   function panel(...keys: (keyof F & string)[]): Required<AdvancedFieldsProps> {

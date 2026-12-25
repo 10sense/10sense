@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -40,7 +40,7 @@ function remove(id: string) {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="id && name"
         :name="name"
@@ -55,7 +55,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('tunnel-remote-addr')" />
       <TextField v-bind="form.text('tunnel-remote-net')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

@@ -5,10 +5,9 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
@@ -62,7 +61,7 @@ function saveFile(type: 'crt' | 'prv') {
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard :title="text.section('authority')">
+    <SectionCard :title="text.section('authority')">
       <InfoList
         :items="[
           [text.label('caref'), labelOf('caref')],
@@ -76,7 +75,7 @@ function saveFile(type: 'crt' | 'prv') {
       />
       <TextField v-bind="form.text('descr')" />
       <TextField v-bind="form.text('serial')" />
-    </FormCard>
+    </SectionCard>
 
     <SubjectInfo
       v-if="subject"
@@ -84,7 +83,7 @@ function saveFile(type: 'crt' | 'prv') {
       :subject="subject"
     />
 
-    <SettingsCard :title="text.section('pem')">
+    <SectionCard :title="text.section('pem')">
       <template #notice>
         <ActionError :action="download" />
         <Notice
@@ -117,9 +116,9 @@ function saveFile(type: 'crt' | 'prv') {
           {{ $t('settings.certificates.authorities.download_key') }}
         </DownloadButton>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
-    <SettingsCard :title="text.section('info')">
+    <SectionCard :title="text.section('info')">
       <template #info>
         <OutputBlock
           v-if="saved?.info"
@@ -133,7 +132,7 @@ function saveFile(type: 'crt' | 'prv') {
           {{ $t('settings.certificates.authorities.no_info') }}
         </Notice>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
     <RecordRemoval
       v-bind="form.removal"

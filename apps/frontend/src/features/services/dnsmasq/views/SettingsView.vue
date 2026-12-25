@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
@@ -33,25 +33,25 @@ const model: SettingsModel = {
         :model="model"
         id-prefix="dnsmasq-settings"
       >
-        <SettingsCard :title="$t('services.dnsmasq.settings.sections.general')">
+        <SectionCard :title="$t('services.dnsmasq.settings.sections.general')">
           <SettingsFields :keys="['enable', 'interface', 'strictbind']" />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard :title="$t('services.dnsmasq.settings.sections.dns')">
+        <SectionCard :title="$t('services.dnsmasq.settings.sections.dns')">
           <SettingsFields :keys="['port', 'dnssec', 'no_hosts', 'expand_hosts']" />
           <SettingsPanel
             :keys="['log_queries', 'dns_forward_max', 'cache_size', 'local_ttl', 'no_ident']"
           />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard :title="$t('services.dnsmasq.settings.sections.dns_query_forwarding')">
+        <SectionCard :title="$t('services.dnsmasq.settings.sections.dns_query_forwarding')">
           <SettingsFields
             :keys="['strict_order', 'domain_needed', 'no_resolv', 'no_private_reverse']"
           />
           <SettingsPanel :keys="['add_mac', 'add_subnet', 'strip_subnet']" />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard :title="$t('services.dnsmasq.settings.sections.dhcp')">
+        <SectionCard :title="$t('services.dnsmasq.settings.sections.dhcp')">
           <SettingsFields
             :keys="[
               'dhcp.fqdn',
@@ -73,11 +73,11 @@ const model: SettingsModel = {
               'dhcp.log_quiet',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard :title="$t('services.dnsmasq.settings.sections.isc_kea_dhcp_legacy')">
+        <SectionCard :title="$t('services.dnsmasq.settings.sections.isc_kea_dhcp_legacy')">
           <SettingsFields :keys="['regdhcp', 'regdhcpdomain', 'regdhcpstatic', 'dhcpfirst']" />
-        </SettingsCard>
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

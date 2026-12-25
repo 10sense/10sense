@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import { shownFields } from '@/features/app/components/form/shownFields'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -52,12 +52,12 @@ const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.d
             v-for="group in settingsGroups"
             :key="group.id"
           >
-            <SettingsCard
+            <SectionCard
               v-if="isShown(group, values, errors)"
               :title="legend(group.id)"
             >
               <SettingsFields :keys="group.fields.map((field) => field.key)" />
-            </SettingsCard>
+            </SectionCard>
           </template>
         </template>
       </SettingsForm>

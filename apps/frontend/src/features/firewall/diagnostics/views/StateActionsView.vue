@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useStatesStore } from '../stores/states'
 
@@ -12,7 +12,7 @@ const { flushStates, flushSources } = useStatesStore()
 <template>
   <TabPage>
     <v-form-column class="default-form-width">
-      <SettingsCard
+      <SectionCard
         :title="$t('firewall.diagnostics.states.actions.states.title')"
         :description="$t('firewall.diagnostics.states.actions.states.description')"
         danger
@@ -31,8 +31,8 @@ const { flushStates, flushSources } = useStatesStore()
             {{ $t('firewall.diagnostics.states.actions.states.title') }}
           </ConfirmingButton>
         </template>
-      </SettingsCard>
-      <SettingsCard
+      </SectionCard>
+      <SectionCard
         :title="$t('firewall.diagnostics.states.actions.sources.title')"
         :description="$t('firewall.diagnostics.states.actions.sources.description')"
         danger
@@ -51,7 +51,7 @@ const { flushStates, flushSources } = useStatesStore()
             {{ $t('firewall.diagnostics.states.actions.sources.title') }}
           </ConfirmingButton>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </v-form-column>
   </TabPage>
 </template>

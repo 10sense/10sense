@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { mdiGithub } from '@mdi/js'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import ThemeSelector from '@/features/app/components/ThemeSelector.vue'
@@ -33,7 +33,7 @@ onMounted(() => void store.appearance.load())
         text-base="settings.general.appearance"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.general.appearance.sections.web_interface')">
+          <SectionCard :title="$t('settings.general.appearance.sections.web_interface')">
             <SelectField v-bind="bind.select('language')" />
             <ThemeSelector id-prefix="general" />
             <p class="mb-3">
@@ -57,7 +57,7 @@ onMounted(() => void store.appearance.load())
                 :aria-label="$t('settings.general.appearance.github')"
               />
             </template>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

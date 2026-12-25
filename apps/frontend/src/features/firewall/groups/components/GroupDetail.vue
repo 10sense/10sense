@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -29,13 +29,13 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <TextField v-bind="form.text('ifname')" />
       <InterfacesField v-bind="form.interfaces('members')" />
       <TextField v-bind="form.text('sequence')" />
       <CheckField v-bind="form.check('nogroup')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

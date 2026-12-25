@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useHasyncStore } from '../stores/hasync'
@@ -25,7 +25,7 @@ onMounted(() => void store.settings.load())
         text-base="settings.high_availability.configuration"
       >
         <template #default="{ bind, options }">
-          <SettingsCard :title="$t('settings.high_availability.configuration.sections.state_sync')">
+          <SectionCard :title="$t('settings.high_availability.configuration.sections.state_sync')">
             <SelectField
               v-bind="bind.select('pfsyncinterface')"
               :options="options.interfaces"
@@ -34,10 +34,8 @@ onMounted(() => void store.settings.load())
             <CheckField v-bind="bind.check('disablepreempt')" />
             <CheckField v-bind="bind.check('disconnectppps')" />
             <CheckField v-bind="bind.check('pfsyncdefer')" />
-          </SettingsCard>
-          <SettingsCard
-            :title="$t('settings.high_availability.configuration.sections.config_sync')"
-          >
+          </SectionCard>
+          <SectionCard :title="$t('settings.high_availability.configuration.sections.config_sync')">
             <TextField v-bind="bind.text('synchronizetoip')" />
             <TextField v-bind="bind.text('username')" />
             <TextField
@@ -49,7 +47,7 @@ onMounted(() => void store.settings.load())
               v-bind="bind.multi('syncitems')"
               :options="options.services"
             />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

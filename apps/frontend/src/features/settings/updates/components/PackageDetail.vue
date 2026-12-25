@@ -16,7 +16,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
 
 /**
@@ -156,7 +156,7 @@ const reinstallConfirm = computed(() => {
     />
 
     <template v-if="pkg">
-      <SettingsCard :title="pkg.name">
+      <SectionCard :title="pkg.name">
         <template #info>
           <!-- The lock state is an icon after the name, its hint a tooltip and its name. -->
           <InfoList
@@ -225,9 +225,9 @@ const reinstallConfirm = computed(() => {
             />
           </CollapsibleSection>
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         :title="$t('settings.updates.packages.sections.actions')"
         :description="pkg.locked ? undefined : $t('settings.updates.packages.actions.lock_help')"
       >
@@ -266,7 +266,7 @@ const reinstallConfirm = computed(() => {
             {{ $t('settings.updates.packages.actions.reinstall') }}
           </ConfirmingButton>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </template>
 
     <template #footer="{ close }">

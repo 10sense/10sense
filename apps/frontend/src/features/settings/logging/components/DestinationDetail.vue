@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -53,7 +53,7 @@ const title = computed(() =>
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard :title="$t('settings.logging.remote.sections.destination')">
+    <SectionCard :title="$t('settings.logging.remote.sections.destination')">
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('transport')" />
       <TextField v-bind="form.text('hostname')" />
@@ -66,13 +66,13 @@ const title = computed(() =>
         v-bind="form.check('suppress')"
       />
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="$t('settings.logging.remote.sections.what_to_send')">
+    <SectionCard :title="$t('settings.logging.remote.sections.what_to_send')">
       <MultiSelectField v-bind="form.multi('program')" />
       <MultiSelectField v-bind="form.multi('level')" />
       <MultiSelectField v-bind="form.multi('facility')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

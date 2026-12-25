@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -34,7 +34,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard :title="t('firewall.rule_list.sections.organization')">
+    <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TextField
         v-bind="form.text('sequence')"
@@ -42,21 +42,21 @@ const form = useModelForm({
       />
       <TagSelectField v-bind="form.multi('categories')" />
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.interface')">
+    <SectionCard :title="t('firewall.rule_list.sections.interface')">
       <SelectField v-bind="form.select('interface')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.mapping')">
+    <SectionCard :title="t('firewall.rule_list.sections.mapping')">
       <TextField v-bind="form.text('source_net')" />
       <TextField v-bind="form.text('destination_net')" />
       <SelectField v-bind="form.select('trackif')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.options')">
+    <SectionCard :title="t('firewall.rule_list.sections.options')">
       <CheckField v-bind="form.check('log')" />
-    </FormCard>
+    </SectionCard>
 
     <RuleAudit
       :record="form.saved"

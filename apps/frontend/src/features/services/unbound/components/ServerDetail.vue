@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -39,7 +39,7 @@ function followPort(on: boolean) {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('domain')" />
@@ -58,7 +58,7 @@ function followPort(on: boolean) {
         v-if="form.applies('forward_tcp_upstream')"
         v-bind="form.check('forward_tcp_upstream')"
       />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

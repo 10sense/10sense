@@ -8,7 +8,7 @@ import { msg } from '@shared/i18n/message'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useMemoryStore } from '../stores/memory'
 import { memoryText } from './formatMemory'
@@ -66,14 +66,14 @@ const info = computed((): [label: string, value: string][] =>
     :close-to="settingsPaths.activityStatistics"
   >
     <StateNotice v-bind="state" />
-    <SettingsCard
+    <SectionCard
       v-if="type"
       :title="$t('settings.activity.statistics.sections.type')"
     >
       <template #info>
         <InfoList :items="info" />
       </template>
-    </SettingsCard>
+    </SectionCard>
     <template #footer="{ close }">
       <DrawerFooter @close="close" />
     </template>

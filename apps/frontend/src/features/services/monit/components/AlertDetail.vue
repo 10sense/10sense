@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -31,7 +31,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -43,7 +43,7 @@ const form = useModelForm({
       <TagSelectField v-bind="form.tags('events')" />
       <TextAreaField v-bind="form.text('format')" />
       <TextField v-bind="form.text('reminder')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

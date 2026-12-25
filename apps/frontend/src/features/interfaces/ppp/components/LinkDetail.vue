@@ -9,7 +9,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { panelState } from '@/features/app/components/form/panelState'
@@ -187,7 +187,7 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="id"
         :name="id"
@@ -211,9 +211,9 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
         required
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="text.section('connection')">
+    <SectionCard :title="text.section('connection')">
       <TextField
         v-bind="form.text('username')"
         required
@@ -228,9 +228,9 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
         <TextField v-bind="form.text('provider')" />
         <TextField v-bind="form.text('hostuniq')" />
       </template>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       v-if="ports.length > 0"
       :title="text.section('links')"
     >
@@ -275,9 +275,9 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
           </AdvancedFields>
         </template>
       </DrawerTabs>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel('ondemand', 'idletimeout', ...flags)"
       :title="text.section('advanced')"
@@ -293,7 +293,7 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
         :key="key"
         v-bind="form.check(key)"
       />
-    </FormCard>
+    </SectionCard>
 
     <PppRemoval
       v-if="id"

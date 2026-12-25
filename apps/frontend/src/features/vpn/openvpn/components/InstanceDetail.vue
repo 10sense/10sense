@@ -7,7 +7,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -89,7 +89,7 @@ function generateToken() {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <SelectField v-bind="form.select('role')" />
       <TextField v-bind="form.text('description')" />
       <CheckField
@@ -149,9 +149,9 @@ function generateToken() {
         <TextField v-bind="form.text('keepalive_interval')" />
         <TextField v-bind="form.text('keepalive_timeout')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('vpn.openvpn_instance.sections.trust')">
+    <SectionCard :title="t('vpn.openvpn_instance.sections.trust')">
       <SelectField v-bind="form.select('cert')" />
       <CheckField v-bind="form.check('remote_cert_tls')" />
       <SelectField
@@ -177,9 +177,9 @@ function generateToken() {
         <MultiSelectField v-bind="form.multi('data-ciphers')" />
         <SelectField v-bind="form.select('data-ciphers-fallback')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('vpn.openvpn_instance.sections.authentication')">
+    <SectionCard :title="t('vpn.openvpn_instance.sections.authentication')">
       <MultiSelectField
         v-if="form.applies('authmode')"
         v-bind="form.multi('authmode')"
@@ -245,18 +245,18 @@ function generateToken() {
           v-bind="form.check('provision_exclusive')"
         />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('vpn.openvpn_instance.sections.routing')">
+    <SectionCard :title="t('vpn.openvpn_instance.sections.routing')">
       <TagSelectField v-bind="form.tags('push_route')" />
       <TagSelectField v-bind="form.tags('route')" />
       <TagSelectField
         v-if="form.applies('push_excluded_routes')"
         v-bind="form.tags('push_excluded_routes')"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('vpn.openvpn_instance.sections.miscellaneous')">
+    <SectionCard :title="t('vpn.openvpn_instance.sections.miscellaneous')">
       <MultiSelectField v-bind="form.multi('various_flags')" />
       <MultiSelectField
         v-if="form.applies('various_push_flags')"
@@ -325,7 +325,7 @@ function generateToken() {
         />
         <TextField v-bind="form.text('verify-x509-name')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

@@ -5,7 +5,7 @@ import type { SelectBinding, TextBinding } from '@/features/app/components/form/
 
 /**
  * The fields of a subject, to create an authority or a certificate: put them in
- * a `FormCard`. Shared by the create drawers of both.
+ * a `SectionCard`. Shared by the create drawers of both.
  */
 defineProps<{
   form: {

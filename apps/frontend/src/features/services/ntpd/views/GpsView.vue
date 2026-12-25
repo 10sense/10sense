@@ -7,7 +7,7 @@ import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { needsAttention } from '@/features/app/components/form/shownFields'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -49,7 +49,7 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
       >
         <template #default="{ form, errors, required, bind }">
           <Notice variant="secondary">{{ $t('services.network_time.gps.notice') }}</Notice>
-          <SettingsCard :title="text.section('gps')">
+          <SectionCard :title="text.section('gps')">
             <SelectField
               v-bind="bind.select('type')"
               @update:model-value="applyPreset($event, form)"
@@ -68,8 +68,8 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
               inputmode="numeric"
             />
             <TextField v-bind="bind.text('refid')" />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             :title="text.section('flags')"
             :description="text.section('flags_description')"
           >
@@ -87,8 +87,8 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
               :key="key"
               v-bind="bind.check(key)"
             />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             collapsible
             :attention="needsAttention(['initcmd'], { values: form, errors, required })"
             :title="text.section('initialization')"
@@ -113,7 +113,7 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
                   : $t('services.network_time.gps.checksum.empty')
               }}
             </p>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

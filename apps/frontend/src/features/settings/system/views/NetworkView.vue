@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useGeneralSettingsStore } from '../stores/general'
@@ -26,18 +26,18 @@ onMounted(() => void store.network.load())
         text-base="settings.general.network"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.general.network.sections.networking')">
+          <SectionCard :title="$t('settings.general.network.sections.networking')">
             <CheckField v-bind="bind.check('prefer_ipv4')" />
-          </SettingsCard>
-          <SettingsCard :title="$t('settings.general.network.sections.dns')">
+          </SectionCard>
+          <SectionCard :title="$t('settings.general.network.sections.dns')">
             <TextField v-bind="bind.text('dnsservers')" />
             <TextField v-bind="bind.text('dnssearchdomain')" />
             <CheckField v-bind="bind.check('dnsallowoverride')" />
             <CheckField v-bind="bind.check('dnslocalhost')" />
-          </SettingsCard>
-          <SettingsCard :title="$t('settings.general.network.sections.gateways')">
+          </SectionCard>
+          <SectionCard :title="$t('settings.general.network.sections.gateways')">
             <CheckField v-bind="bind.check('gw_switch_default')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

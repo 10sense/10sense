@@ -6,7 +6,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -58,7 +58,7 @@ async function showConfig(id: string) {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -87,7 +87,7 @@ async function showConfig(id: string) {
       <TextField v-bind="form.text('serverport')" />
       <TagSelectField v-bind="form.tags('servers')" />
       <TextField v-bind="form.text('keepalive')" />
-    </FormCard>
+    </SectionCard>
 
     <div
       v-if="id && keyStored"

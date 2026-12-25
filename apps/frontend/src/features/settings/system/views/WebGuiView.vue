@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -34,26 +34,26 @@ onMounted(() => void store.web.load())
         text-base="settings.management.web"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.management.web.sections.web_gui')">
+          <SectionCard :title="$t('settings.management.web.sections.web_gui')">
             <SelectField v-bind="bind.select('ssl_certref')" />
             <TextField v-bind="bind.text('webguiport')" />
             <InterfacesField v-bind="bind.interfaces('webguiinterfaces')" />
             <CheckField v-bind="bind.check('http_redirect')" />
             <TextField v-bind="bind.text('session_timeout')" />
             <CheckField v-bind="bind.check('login_messages')" />
-          </SettingsCard>
-          <SettingsCard :title="$t('settings.management.web.sections.security')">
+          </SectionCard>
+          <SectionCard :title="$t('settings.management.web.sections.security')">
             <MultiSelectField v-bind="bind.multi('ssl_ciphers')" />
             <CheckField v-bind="bind.check('ssl_hsts')" />
             <CheckField v-bind="bind.check('dns_rebind_check')" />
             <TextField v-bind="bind.text('althostnames')" />
             <CheckField v-bind="bind.check('http_referer_check')" />
-          </SettingsCard>
-          <SettingsCard :title="$t('settings.management.web.sections.server')">
+          </SectionCard>
+          <SectionCard :title="$t('settings.management.web.sections.server')">
             <SelectField v-bind="bind.select('compression')" />
             <CheckField v-bind="bind.check('httpaccesslog')" />
             <CheckField v-bind="bind.check('loglighttpd')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

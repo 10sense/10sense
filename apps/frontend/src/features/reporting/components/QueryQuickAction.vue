@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -21,7 +21,7 @@ onMounted(() => void store.policies.load())
 </script>
 
 <template>
-  <SettingsCard
+  <SectionCard
     :title="$t('reporting.unbound.quick_action.title')"
     :description="
       policies.length === 0
@@ -118,5 +118,5 @@ onMounted(() => void store.policies.load())
         }}
       </v-btn>
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

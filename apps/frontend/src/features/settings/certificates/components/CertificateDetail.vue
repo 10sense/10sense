@@ -5,10 +5,9 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import InfoList from '../../components/InfoList.vue'
@@ -92,7 +91,7 @@ const fileButtons = computed(() =>
     :title="title"
     :read-only="external"
   >
-    <FormCard :title="text.section('certificate')">
+    <SectionCard :title="text.section('certificate')">
       <InfoList
         :items="[
           [
@@ -122,7 +121,7 @@ const fileButtons = computed(() =>
         v-else
         v-bind="form.text('descr')"
       />
-    </FormCard>
+    </SectionCard>
 
     <SubjectInfo
       v-if="subject"
@@ -136,7 +135,7 @@ const fileButtons = computed(() =>
       ]"
     />
 
-    <SettingsCard :title="text.section('pem')">
+    <SectionCard :title="text.section('pem')">
       <template #notice>
         <ActionError :action="download" />
         <Notice
@@ -176,9 +175,9 @@ const fileButtons = computed(() =>
           {{ $t(`settings.certificates.certificates.download.${type}`) }}
         </DownloadButton>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
-    <SettingsCard :title="text.section('info')">
+    <SectionCard :title="text.section('info')">
       <template #info>
         <OutputBlock
           v-if="saved?.info"
@@ -192,7 +191,7 @@ const fileButtons = computed(() =>
           {{ $t('settings.certificates.certificates.no_info') }}
         </Notice>
       </template>
-    </SettingsCard>
+    </SectionCard>
 
     <CertificateReissue
       v-if="!external && offer"

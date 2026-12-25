@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { generalFields } from '../fields'
@@ -28,9 +28,9 @@ const model: SettingsModel = { fields: generalFields, textBase: 'interfaces.sett
         :submit-label="$t('common.apply')"
         :model="model"
       >
-        <SettingsCard :title="$t('interfaces.settings.sections.general')">
+        <SectionCard :title="$t('interfaces.settings.sections.general')">
           <SettingsFields />
-        </SettingsCard>
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

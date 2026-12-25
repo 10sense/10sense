@@ -186,9 +186,7 @@ describe('privilege drawer', () => {
     expect(drawer().querySelector('pre')?.textContent).toBe('*')
     expect(drawer().querySelector('pre')?.getAttribute('aria-label')).toBe('Match')
     expect(
-      [...drawer().querySelectorAll('.settings-card > h2, legend')].map((l) =>
-        l.textContent?.trim()
-      )
+      [...drawer().querySelectorAll('.section-card > h3, legend')].map((l) => l.textContent?.trim())
     ).toEqual(['Privilege', 'Match', 'Assigned to', 'Users', 'Groups'])
     expect(drawer().textContent).toContain('Saving applies the change at once.')
     expect(checked()).toEqual(['u2', 'g1'])

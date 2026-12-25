@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -27,12 +27,12 @@ onMounted(() => void store.policy.load())
         text-base="settings.authentication.policy"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.authentication.policy.sections.authentication')">
+          <SectionCard :title="$t('settings.authentication.policy.sections.authentication')">
             <MultiSelectField v-bind="bind.multi('authmode')" />
             <SelectField v-bind="bind.select('sudo_allow_wheel')" />
             <MultiSelectField v-bind="bind.multi('user_allow_gen_token')" />
             <CheckField v-bind="bind.check('noroot')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

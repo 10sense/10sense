@@ -18,7 +18,7 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 
 /**
  * Read-only drawer of one plugin, installed or not. The plugin comes from the
@@ -174,7 +174,7 @@ const installConfirm = computed(() => {
     />
 
     <template v-if="plugin">
-      <SettingsCard :title="`${plugin.name} ${plugin.version}`">
+      <SectionCard :title="`${plugin.name} ${plugin.version}`">
         <template #title>
           {{ plugin.name }}
           <span class="font-weight-regular text-medium-emphasis ms-1">{{ plugin.version }}</span>
@@ -221,7 +221,7 @@ const installConfirm = computed(() => {
           />
           <InfoList :items="infoItems" />
         </template>
-      </SettingsCard>
+      </SectionCard>
 
       <Notice
         v-if="!isAddressable"

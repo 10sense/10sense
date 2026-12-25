@@ -5,7 +5,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -39,7 +39,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -99,7 +99,7 @@ const form = useModelForm({
         <TextField v-bind="form.text('AdvRouteLifetime')" />
         <SelectField v-bind="form.select('RemoveRoute')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

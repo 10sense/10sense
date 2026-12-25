@@ -3,37 +3,45 @@ import { computed, inject, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
 import AdvancedFields, { type AdvancedFieldsProps } from './form/AdvancedFields.vue'
 import { tabNoticeKey } from './apiNotice'
+import { cardFrameKey } from './cardFrame'
 import { mdiAlert } from '@mdi/js'
 
 /**
- * One card of a settings tab or drawer. With fields (the default slot) it is a
- * fieldset, otherwise a section with a heading.
+ * One titled card of a page, a settings tab or a drawer: a box of form fields
+ * or of read-only content under a heading. The frame around sets the
+ * heading (`cardFrame`): large on a page, small in a drawer. A card of
+ * a form's fields may go without a title, as the first of a drawer does.
  *
  * It has no width of its own: a tab puts its cards in a `v-form-column`, a
  * drawer sets the width of its content.
  *
- * A disabled card is always a fieldset: that disables every control in it, the
- * buttons included, as the form fields cannot be disabled one by one. On a
- * static tab (`TabPage no-api`) every card is disabled and described by the
- * tab's notice, so `disabled` is only for a single card without an API.
+ * A titled card is a fieldset. A disabled card always is: that disables every
+ * control in it, the buttons included, as the form fields cannot be disabled
+ * one by one. On a static tab (`TabPage no-api`) every card is disabled and
+ * described by the tab's notice, so `disabled` is only for a single card
+ * without an API.
  *
  * A card of only advanced fields is `collapsible`: its title, in the card,
- * opens and closes the description and the fields.
+ * opens and closes the description and the fields, given what a form's panel
+ * binder returns (`useModelForm`'s `panel`, `useSettingsPanel`).
  */
-const props = defineProps<
-  Pick<AdvancedFieldsProps, 'attention' | 'customized'> & {
-    title: string
-    collapsible?: boolean
-    /** Names the card for screen readers only, where the page around it says enough. */
-    titleHidden?: boolean
-    /** A sentence under the title. */
-    description?: string
-    /** The firewall has no API for this card: disables it and says so. */
-    disabled?: boolean
-    /** Holds destructive actions. Give those `color="error"` and `variant="outlined"`. */
-    danger?: boolean
-  }
->()
+const props = withDefaults(
+  defineProps<
+    AdvancedFieldsProps & {
+      title?: string
+      collapsible?: boolean
+      /** Names the card for screen readers only, where the page around it says enough. */
+      titleHidden?: boolean
+      /** A sentence under the title. */
+      description?: string
+      /** The firewall has no API for this card: disables it and says so. */
+      disabled?: boolean
+      /** Holds destructive actions. Give those `color="error"` and `variant="outlined"`. */
+      danger?: boolean
+    }
+  >(),
+  { shown: true }
+)
 defineSlots<{
   /** The card's form fields. */
   default?(): unknown
@@ -48,7 +56,11 @@ defineSlots<{
 }>()
 
 const id = useId()
-const tabNotice = inject(tabNoticeKey, undefined)
+const frame = inject(cardFrameKey, 'page')
+// A drawer over a tab is not part of the tab: its notice is not about the drawer's cards.
+const tabNotice = frame === 'page' ? inject(tabNoticeKey, undefined) : undefined
+const level = frame === 'page' ? 2 : 3
+const heading = frame === 'page' ? 'text-title-large' : 'text-title-small'
 
 const isDisabled = computed(() => props.disabled || tabNotice?.value !== undefined)
 const noticeId = computed(() => tabNotice?.value ?? `${id}-notice`)
@@ -61,18 +73,21 @@ const describedBy = computed(
 </script>
 
 <template>
-  <fieldset
-    class="settings-card"
-    :disabled="isDisabled"
-    :aria-labelledby="`${id}-title`"
+  <component
+    :is="title || isDisabled ? 'fieldset' : 'div'"
+    v-if="shown"
+    class="section-card"
+    :disabled="isDisabled || undefined"
+    :aria-labelledby="title ? `${id}-title` : undefined"
     :aria-describedby="describedBy"
   >
     <!-- The heading above the box, the content in it. -->
-    <h2
-      v-if="!collapsible"
+    <component
+      :is="`h${level}`"
+      v-if="title && !collapsible"
       :id="`${id}-title`"
-      class="text-title-large mt-0 mb-2"
-      :class="{ 'd-sr-only': titleHidden }"
+      class="mt-0 mb-2"
+      :class="[heading, { 'd-sr-only': titleHidden }]"
     >
       <span
         v-if="danger"
@@ -84,7 +99,7 @@ const describedBy = computed(
           aria-hidden="true"
       /></span>
       <slot name="title">{{ title }}</slot>
-    </h2>
+    </component>
     <p
       v-if="description && !collapsible"
       :id="`${id}-description`"
@@ -96,7 +111,7 @@ const describedBy = computed(
       <v-card-item v-if="collapsible">
         <AdvancedFields
           card
-          :level="2"
+          :level="level"
           :title="title"
           :title-id="`${id}-title`"
           :attention="attention"
@@ -129,11 +144,12 @@ const describedBy = computed(
         </div>
       </v-card-item>
     </v-card>
-  </fieldset>
+  </component>
 </template>
 
 <style scoped>
-/* A fieldset draws no frame of its own: the box under the legend does. */
+/* CSS kept: no Vuetify utility resets a fieldset's own frame and minimum
+   width. The box under the heading is the card's frame. */
 fieldset {
   border: 0;
   padding: 0;

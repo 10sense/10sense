@@ -8,7 +8,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -88,7 +88,7 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard :title="t('firewall.rule_list.sections.organization')">
+    <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TagSelectField v-bind="form.multi('categories')" />
       <TextField v-bind="form.text('description')" />
@@ -98,16 +98,16 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         inputmode="numeric"
       />
       <CheckField v-bind="form.check('nosync')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.interface')">
+    <SectionCard :title="t('firewall.rule_list.sections.interface')">
       <CheckField v-bind="form.check('interfacenot')" />
       <InterfacesField v-bind="form.interfaces('interface')" />
       <CheckField v-bind="form.check('received-on-not')" />
       <InterfacesField v-bind="form.interfaces('received-on')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rules.sections.filter')">
+    <SectionCard :title="t('firewall.rules.sections.filter')">
       <CheckField v-bind="form.check('quick')" />
       <SelectField v-bind="form.select('action')" />
       <SelectField v-bind="form.select('direction')" />
@@ -154,9 +154,9 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         <SelectField v-bind="form.select('sched')" />
         <SelectField v-bind="form.select('divert-to')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rules.sections.stateful')">
+    <SectionCard :title="t('firewall.rules.sections.stateful')">
       <SelectField v-bind="form.select('statetype')" />
       <AdvancedFields v-bind="form.panel('state-policy', 'nopfsync')">
         <SelectField v-bind="form.select('state-policy')" />
@@ -183,35 +183,35 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         />
         <SelectField v-bind="form.select('overload')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel('max-pkt-rate-number', 'max-pkt-rate-seconds')"
       :title="t('firewall.rules.sections.rate_limiting')"
     >
       <TextField v-bind="form.text('max-pkt-rate-number')" />
       <TextField v-bind="form.text('max-pkt-rate-seconds')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel('shaper1', 'shaper2')"
       :title="t('firewall.rules.sections.traffic_shaping')"
     >
       <SelectField v-bind="form.select('shaper1')" />
       <SelectField v-bind="form.select('shaper2')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rules.sections.source_routing')">
+    <SectionCard :title="t('firewall.rules.sections.source_routing')">
       <SelectField v-bind="form.select('gateway')" />
       <AdvancedFields v-bind="form.panel('disablereplyto', 'replyto')">
         <CheckField v-bind="form.check('disablereplyto')" />
         <SelectField v-bind="form.select('replyto')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel(...priorities)"
       :title="t('firewall.rules.sections.priority')"
@@ -221,16 +221,16 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         :key="key"
         v-bind="form.select(key)"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel('tag', 'tagged')"
       :title="t('firewall.rules.sections.tagging')"
     >
       <TextField v-bind="form.text('tag')" />
       <TextField v-bind="form.text('tagged')" />
-    </FormCard>
+    </SectionCard>
 
     <RuleAudit
       :record="form.saved"

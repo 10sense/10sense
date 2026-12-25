@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -31,7 +31,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -43,7 +43,7 @@ const form = useModelForm({
         v-if="form.applies('path')"
         v-bind="form.text('path')"
       />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

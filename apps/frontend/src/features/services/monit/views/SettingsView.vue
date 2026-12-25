@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
@@ -39,7 +39,7 @@ const model: SettingsModel = {
         id-prefix="monit-settings"
         :submit-label="$t('common.apply')"
       >
-        <SettingsCard :title="$t('services.monit.settings.sections.general')">
+        <SectionCard :title="$t('services.monit.settings.sections.general')">
           <SettingsFields
             :keys="[
               'general.enabled',
@@ -62,7 +62,7 @@ const model: SettingsModel = {
               'general.eventqueueSlots',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
         <SettingsPanelCard
           :title="$t('services.monit.settings.sections.httpd')"

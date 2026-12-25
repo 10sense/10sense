@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useProcessesStore } from '../stores/processes'
@@ -26,7 +26,7 @@ const summary = computed(() => store.summary.join('\n'))
     :retry="list.load"
   >
     <v-form-column class="default-form-width">
-      <SettingsCard
+      <SectionCard
         v-if="store.isLoaded"
         :title="$t('settings.activity.processes.sections.summary')"
       >
@@ -36,7 +36,7 @@ const summary = computed(() => store.summary.join('\n'))
             :text="summary"
           />
         </template>
-      </SettingsCard>
+      </SectionCard>
     </v-form-column>
     <ListTable
       :caption="$t('settings.activity.processes.caption')"

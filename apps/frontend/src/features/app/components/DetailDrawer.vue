@@ -1,10 +1,20 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, ref, useId } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onUnmounted,
+  provide,
+  ref,
+  useId,
+} from 'vue'
 import { useRouter } from 'vue-router'
 import { useDefaults, useDisplay } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 import { holdsFocus, returnFocus, useDrawerEscape } from '../composables/modalDrawer'
 import { useFormContext } from '../composables/useFormChecks'
+import { cardFrameKey } from './cardFrame'
 import PlaceholderCard from './PlaceholderCard.vue'
 
 /**
@@ -30,6 +40,8 @@ const props = defineProps<{
 }>()
 
 useDefaults()
+// The cards in it sit under its title: small headings (`SectionCard`).
+provide(cardFrameKey, 'drawer')
 
 // The whole window up to sm; from md a fixed width, as side panels for a form have
 // (Fluent 592, Atlassian 600, Carbon 640). In pixels: the drawer's width is a number

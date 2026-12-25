@@ -17,7 +17,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useBackupHistoryStore } from '../stores/history'
 import { useBackupDiff } from './useBackupDiff'
@@ -132,13 +132,13 @@ const title = computed(() =>
   >
     <StateNotice v-bind="state" />
     <template v-if="backup">
-      <SettingsCard :title="$t('settings.backup.history.sections.backup')">
+      <SectionCard :title="$t('settings.backup.history.sections.backup')">
         <template #info>
           <InfoList :items="info" />
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         :title="$t('settings.backup.history.sections.changes')"
         :description="compareWith ? $t('settings.backup.history.changes.description') : undefined"
       >
@@ -179,9 +179,9 @@ const title = computed(() =>
             />
           </template>
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard :title="$t('settings.backup.history.sections.download')">
+      <SectionCard :title="$t('settings.backup.history.sections.download')">
         <template #notice>
           <ActionError :action="download" />
         </template>
@@ -193,9 +193,9 @@ const title = computed(() =>
             {{ $t('settings.backup.history.download.label') }}
           </DownloadButton>
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         :title="
           isNewest
             ? $t('settings.backup.history.sections.remove')
@@ -229,7 +229,7 @@ const title = computed(() =>
             @confirm="closeAfter(() => removal.run(backup!.id, backup!.time))"
           />
         </template>
-      </SettingsCard>
+      </SectionCard>
     </template>
     <template #footer="{ close }">
       <DrawerFooter @close="close" />

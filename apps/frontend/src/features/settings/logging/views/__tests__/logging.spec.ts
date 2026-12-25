@@ -105,7 +105,7 @@ function field<E extends HTMLElement = HTMLInputElement>(label: string): E {
 }
 /** The card or group with this heading. */
 const group = (legend: string) =>
-  all('legend, .settings-card > h2').find((l) => textOf(l) === legend)?.parentElement
+  all('legend, .section-card > h2').find((l) => textOf(l) === legend)?.parentElement
 const checkbox = (legend: string, label: string) =>
   [...group(legend)!.querySelectorAll('label')].find((l) => textOf(l) === label)!
     .control as HTMLInputElement
@@ -338,7 +338,9 @@ describe('destination drawer', () => {
     await open(editUrl)
     expect(title()).toBe('Central syslog')
     expect(
-      all('.detail-drawer :is(.settings-card > h2, .form-card > h3, .danger-zone > h2)').map(textOf)
+      all('.detail-drawer :is(.section-card > h2, .section-card > h3, .danger-zone > h2)').map(
+        textOf
+      )
     ).toEqual(['Destination', 'What to send', 'Danger zone'])
     expect(all('.detail-drawer fieldset > legend').map(textOf)).toEqual([
       'Applications',

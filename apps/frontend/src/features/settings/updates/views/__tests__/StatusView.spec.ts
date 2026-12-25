@@ -65,29 +65,29 @@ describe('Updates / Status', () => {
   it('shows the firmware status card with the installed version', async () => {
     const { wrapper } = await mountView()
     // Named for screen readers only.
-    expect(wrapper.get('.settings-card h2').text()).toBe('Firmware status')
-    expect(wrapper.get('.settings-card h2').classes()).toContain('d-sr-only')
-    expect(wrapper.get('.settings-card dt').text()).toBe('Installed version')
-    expect(wrapper.get('.settings-card dd').text()).toBe('OPNsense 26.1.2')
+    expect(wrapper.get('.section-card h2').text()).toBe('Firmware status')
+    expect(wrapper.get('.section-card h2').classes()).toContain('d-sr-only')
+    expect(wrapper.get('.section-card dt').text()).toBe('Installed version')
+    expect(wrapper.get('.section-card dd').text()).toBe('OPNsense 26.1.2')
   })
 
   it('shows placeholders, not a spinner, while the version and the result load', async () => {
     vi.mocked(getJson).mockImplementation(() => new Promise(() => {}))
     const { wrapper } = await mountView()
-    expect(wrapper.findAll('.settings-card dt').map((dt) => dt.text())).toEqual([
+    expect(wrapper.findAll('.section-card dt').map((dt) => dt.text())).toEqual([
       'Installed version',
       'Mirror',
     ])
-    expect(wrapper.findAll('.settings-card dd .v-skeleton-loader')).toHaveLength(2)
-    expect(wrapper.find('.settings-card .v-progress-circular').exists()).toBe(false)
-    expect(wrapper.find('.settings-card [role="status"] .v-alert').exists()).toBe(false)
+    expect(wrapper.findAll('.section-card dd .v-skeleton-loader')).toHaveLength(2)
+    expect(wrapper.find('.section-card .v-progress-circular').exists()).toBe(false)
+    expect(wrapper.find('.section-card [role="status"] .v-alert').exists()).toBe(false)
   })
 
   it('always renders the firmware job panel, also without a job, below the status', async () => {
     const { wrapper } = await mountView()
     const panel = wrapper.findComponent(FirmwareJobPanel)
     expect(panel.exists()).toBe(true)
-    const card = wrapper.get('.settings-card').element
+    const card = wrapper.get('.section-card').element
     expect(card.compareDocumentPosition(panel.element) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
       0
     )
@@ -98,7 +98,7 @@ describe('Updates / Status', () => {
     const panel = wrapper.findComponent(FirmwareJobPanel)
     expect(panel.props('compact')).toBe(true)
     // The status card's column, not the card: the view gives the card its width.
-    const column = wrapper.get('.settings-card').element.parentElement!
+    const column = wrapper.get('.section-card').element.parentElement!
     expect(panel.element.parentElement).toBe(column.parentElement)
     // Stacked below the `lg` breakpoint.
     expect([...column.parentElement!.classList]).toEqual(
@@ -244,7 +244,7 @@ describe('Updates / Status', () => {
       const link = showButton(wrapper, 'Details...')!
       expect(link.attributes('href')).toBe('/settings/updates/status/update')
       // No alert around it, and not the firewall's words.
-      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
+      expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('There are 3 updates available')
       // It does not install anything itself.
       expect(wrapper.text()).not.toContain('Update to')
@@ -272,7 +272,7 @@ describe('Updates / Status', () => {
   describe('what the firewall says of the check', () => {
     it('shows no notice for a firewall that has not checked', async () => {
       const { wrapper } = await mountView()
-      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
+      expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('Last checked')
     })
 
@@ -283,19 +283,19 @@ describe('Updates / Status', () => {
         status_msg: 'There are no updates available on the selected mirror.',
       }
       const { wrapper } = await mountView()
-      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
-      expect(wrapper.find('.settings-card a.v-btn').exists()).toBe(false)
+      expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
+      expect(wrapper.find('.section-card a.v-btn').exists()).toBe(false)
       expect(wrapper.text()).not.toContain('no updates')
     })
 
     it('shows no time of the check', async () => {
       answers['/core/firmware/status'] = updates
       const { wrapper } = await mountView()
-      expect(wrapper.findAll('.settings-card dt').map((dt) => dt.text())).toEqual([
+      expect(wrapper.findAll('.section-card dt').map((dt) => dt.text())).toEqual([
         'Installed version',
         'Mirror',
       ])
-      expect(wrapper.find('.settings-card time').exists()).toBe(false)
+      expect(wrapper.find('.section-card time').exists()).toBe(false)
     })
 
     it('shows the mirror of the check by its name and URL, with a dot for its state', async () => {
@@ -306,7 +306,7 @@ describe('Updates / Status', () => {
         mirrors: { 'https://pkg.opnsense.org': 'OPNsense (HTTPS, Amsterdam, NL)' },
       }
       const { wrapper } = await mountView()
-      const dd = wrapper.findAll('.settings-card dd')[1]!
+      const dd = wrapper.findAll('.section-card dd')[1]!
       expect(dd.text()).toContain('OPNsense (HTTPS, Amsterdam, NL)')
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
       expect(dd.get('.status-dot').classes()).toContain('text-success')
@@ -316,7 +316,7 @@ describe('Updates / Status', () => {
     it('shows a mirror that the check could not reach in red, and the URL alone without a name', async () => {
       answers['/core/firmware/status'] = { ...updates, status: 'error', connection: 'unresolved' }
       const { wrapper } = await mountView()
-      const dd = wrapper.findAll('.settings-card dd')[1]!
+      const dd = wrapper.findAll('.section-card dd')[1]!
       expect(dd.text()).toContain('https://pkg.opnsense.org/FreeBSD:15:amd64/26.7')
       // Without a name the URL is the only line.
       expect(dd.find('.d-block').exists()).toBe(false)
@@ -329,7 +329,7 @@ describe('Updates / Status', () => {
       const { wrapper, job } = await mountView()
       job.status = 'running'
       await flushPromises()
-      expect(wrapper.get('.settings-card .status-dot').classes()).toContain('text-disabled')
+      expect(wrapper.get('.section-card .status-dot').classes()).toContain('text-disabled')
     })
 
     it('shows an error of the check as an error', async () => {
@@ -339,7 +339,7 @@ describe('Updates / Status', () => {
         status_msg: 'No address record found for the selected mirror.',
       }
       const { wrapper } = await mountView()
-      expect(wrapper.get('.settings-card .v-alert.text-error').text()).toContain(
+      expect(wrapper.get('.section-card .v-alert.text-error').text()).toContain(
         'No address record found for the selected mirror.'
       )
     })
@@ -347,7 +347,7 @@ describe('Updates / Status', () => {
     it('keeps the old result, faded, while a job runs', async () => {
       answers['/core/firmware/status'] = updates
       const { wrapper, job } = await mountView()
-      const faded = () => wrapper.findAll('.settings-card .opacity-50').map((e) => e.text())
+      const faded = () => wrapper.findAll('.section-card .opacity-50').map((e) => e.text())
       expect(faded()).toEqual([])
       job.status = 'running'
       await flushPromises()
@@ -384,7 +384,7 @@ describe('Updates / Status', () => {
       // One toast, none in the card.
       expect(errors()).toHaveLength(1)
       expect(errors()[0]).toContain('Could not read the result of the update check.')
-      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
+      expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
       vi.mocked(getJson).mockClear()
       vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
       restoreConnection()
@@ -412,7 +412,7 @@ describe('Updates / Status', () => {
       const { wrapper } = await mountView()
       const row = checkButton(wrapper).element.parentElement!
       expect(row.textContent).toContain('The system is up to date.')
-      expect(wrapper.find('.settings-card .v-alert').exists()).toBe(false)
+      expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
     })
 
     it('says nothing is up to date when there are updates', async () => {
@@ -546,6 +546,6 @@ describe('Updates / Status', () => {
     expect(errors().join(' ')).toContain('Could not load the package information.')
     restoreConnection()
     await flushPromises()
-    expect(wrapper.get('.settings-card dd').text()).toBe('OPNsense 26.1.2')
+    expect(wrapper.get('.section-card dd').text()).toBe('OPNsense 26.1.2')
   })
 })

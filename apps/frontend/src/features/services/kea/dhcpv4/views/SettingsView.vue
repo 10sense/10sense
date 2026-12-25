@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
@@ -39,13 +39,13 @@ const model: SettingsModel = {
         id-prefix="kea4-settings"
       >
         <template #default="{ form: values }">
-          <SettingsCard :title="$t('services.kea.dhcpv4.settings.sections.service')">
+          <SectionCard :title="$t('services.kea.dhcpv4.settings.sections.service')">
             <SettingsFields :keys="['general.enabled', 'general.manual_config']" />
-          </SettingsCard>
+          </SectionCard>
 
           <!-- Their fields are hidden then (`settingsHidden`): no cards without fields. -->
           <template v-if="values['general.manual_config'] !== true">
-            <SettingsCard :title="$t('services.kea.dhcpv4.settings.sections.general')">
+            <SectionCard :title="$t('services.kea.dhcpv4.settings.sections.general')">
               <SettingsFields
                 :keys="[
                   'general.interfaces',
@@ -62,9 +62,9 @@ const model: SettingsModel = {
                   'general.compatibility',
                 ]"
               />
-            </SettingsCard>
+            </SectionCard>
 
-            <SettingsCard :title="$t('services.kea.dhcpv4.settings.sections.lease_expiration')">
+            <SectionCard :title="$t('services.kea.dhcpv4.settings.sections.lease_expiration')">
               <SettingsFields
                 :keys="['lexpire.hold_reclaimed_time', 'lexpire.reclaim_timer_wait_time']"
               />
@@ -76,13 +76,13 @@ const model: SettingsModel = {
                   'lexpire.unwarned_reclaim_cycles',
                 ]"
               />
-            </SettingsCard>
+            </SectionCard>
 
-            <SettingsCard :title="$t('services.kea.dhcpv4.settings.sections.high_availability')">
+            <SectionCard :title="$t('services.kea.dhcpv4.settings.sections.high_availability')">
               <SettingsFields
                 :keys="['ha.enabled', 'ha.this_server_name', 'ha.max_unacked_clients']"
               />
-            </SettingsCard>
+            </SectionCard>
           </template>
         </template>
       </SettingsForm>

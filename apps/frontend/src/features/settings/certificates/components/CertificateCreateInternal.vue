@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newCertificateModel } from '../models'
@@ -26,17 +26,17 @@ useIssuerPrefill(props.form, issuerSubject)
 </script>
 
 <template>
-  <FormCard :title="text.section('key')">
+  <SectionCard :title="text.section('key')">
     <SelectField v-bind="form.select('cert_type')" />
     <SelectField v-bind="form.select('private_key_location')" />
     <KeyFields :form="form" />
     <SigningFields :form="form" />
-  </FormCard>
-  <FormCard :title="text.section('general')">
+  </SectionCard>
+  <SectionCard :title="text.section('general')">
     <SubjectFields :form="form" />
     <TextField v-bind="form.text('ocsp_uri')" />
-  </FormCard>
-  <FormCard :title="text.section('alt_names')">
+  </SectionCard>
+  <SectionCard :title="text.section('alt_names')">
     <AltNameFields :form="form" />
-  </FormCard>
+  </SectionCard>
 </template>

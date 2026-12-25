@@ -5,7 +5,7 @@ import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { needsAttention } from '@/features/app/components/form/shownFields'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -52,7 +52,7 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
         :submit-label="$t('common.apply')"
       >
         <template #default="{ form, errors, required, bind }">
-          <SettingsCard :title="text.section('general')">
+          <SectionCard :title="text.section('general')">
             <CheckField
               v-for="key in general"
               :key="key"
@@ -68,8 +68,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
               inputmode="numeric"
             />
             <CheckField v-bind="bind.check('statsgraph')" />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             :title="text.section('syslog')"
             :description="text.section('syslog_description')"
           >
@@ -78,8 +78,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
               :key="key"
               v-bind="bind.check(key)"
             />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             collapsible
             :attention="needsAttention(statistics, { values: form, errors, required })"
             :title="text.section('statistics')"
@@ -90,8 +90,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
               :key="key"
               v-bind="bind.check(key)"
             />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             collapsible
             :attention="needsAttention(restrictions, { values: form, errors, required })"
             :title="text.section('restrictions')"
@@ -102,8 +102,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
               :key="key"
               v-bind="bind.check(key)"
             />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             collapsible
             :attention="needsAttention(['leapsec'], { values: form, errors, required })"
             :title="text.section('leap_seconds')"
@@ -124,8 +124,8 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
                 @update:model-value="readLeapFile($event, form)"
               />
             </div>
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             v-if="form.custom_options !== undefined"
             collapsible
             :attention="needsAttention(['custom_options'], { values: form, errors, required })"
@@ -135,7 +135,7 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
               v-bind="bind.text('custom_options')"
               monospace
             />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

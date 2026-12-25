@@ -76,7 +76,7 @@ const calls = () =>
 
 /** The texts of the alerts in the drawer's cards. */
 const alerts = () =>
-  queryAll('.danger-zone [role=alert], .settings-card [role=alert]').map((el) =>
+  queryAll('.danger-zone [role=alert], .section-card [role=alert]').map((el) =>
     el.textContent?.trim()
   )
 

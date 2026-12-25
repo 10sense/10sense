@@ -9,7 +9,7 @@ import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useHasyncStatusStore, type ServiceAction } from '../stores/status'
 
@@ -61,7 +61,7 @@ const isRunning = (action: ServiceAction) =>
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="state === 'error' ? { state, message: stateMessage } : { state }" />
     <template v-if="service">
-      <SettingsCard :title="$t('settings.high_availability.status.sections.service')">
+      <SectionCard :title="$t('settings.high_availability.status.sections.service')">
         <template #info>
           <InfoList
             :items="[
@@ -87,9 +87,9 @@ const isRunning = (action: ServiceAction) =>
             ]"
           />
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         :title="$t('settings.high_availability.status.sections.backup')"
         :description="$t('settings.high_availability.status.sections.backup_description')"
       >
@@ -162,7 +162,7 @@ const isRunning = (action: ServiceAction) =>
             {{ $t('settings.high_availability.status.actions.start.label') }}
           </ConfirmingButton>
         </template>
-      </SettingsCard>
+      </SectionCard>
     </template>
     <template #footer="{ close }">
       <DrawerFooter @close="close" />

@@ -7,7 +7,7 @@ import DetailList from '@/features/app/components/facts/DetailList.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import SampleNotice from '@/features/app/components/SampleNotice.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -83,7 +83,7 @@ function setStart(value: string) {
       <DetailItem :label="t('firewall.schedule_ranges.schedule')">{{ scheduleName }}</DetailItem>
     </DetailList>
 
-    <FormCard>
+    <SectionCard>
       <span
         :id="form.id('repeats')"
         class="field-label"
@@ -123,7 +123,7 @@ function setStart(value: string) {
         {{ t('firewall.schedule_ranges.past_midnight') }}
       </p>
       <TextField v-bind="form.text('rangedescr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

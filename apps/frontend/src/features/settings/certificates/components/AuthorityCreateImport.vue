@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newAuthorityModel } from '../models'
@@ -21,7 +21,7 @@ const text = useFieldText('settings.certificates.authorities')
 </script>
 
 <template>
-  <FormCard :title="text.section('import')">
+  <SectionCard :title="text.section('import')">
     <TextAreaField
       v-bind="form.text('crt_payload')"
       monospace
@@ -32,5 +32,5 @@ const text = useFieldText('settings.certificates.authorities')
       monospace
       :rows="8"
     />
-  </FormCard>
+  </SectionCard>
 </template>

@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useHardwareSettingsStore } from '../stores/hardware'
@@ -26,12 +26,12 @@ onMounted(() => void store.storage.load())
         text-base="settings.hardware.storage"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.hardware.storage.sections.disk_memory')">
+          <SectionCard :title="$t('settings.hardware.storage.sections.disk_memory')">
             <CheckField v-bind="bind.check('use_mfs_var')" />
             <TextField v-bind="bind.text('max_mfs_var')" />
             <CheckField v-bind="bind.check('use_mfs_tmp')" />
             <TextField v-bind="bind.text('max_mfs_tmp')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

@@ -19,7 +19,7 @@ export interface AdvancedFieldsProps {
  * The advanced fields of a card, together under a heading that opens and
  * closes them; closed at first. In a card with other fields it is usually the
  * last thing, titled "Advanced". A card of only advanced fields is a `collapsible`
- * `FormCard` or `SettingsCard`, which draw their title with it (`card`).
+ * `SectionCard`, which draws its title with it (`card`).
  *
  * The fields are rendered from the start (`eager`), as those of `DrawerTabs`:
  * the form has all its fields, and what was typed stays.

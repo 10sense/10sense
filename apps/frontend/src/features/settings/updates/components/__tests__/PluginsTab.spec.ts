@@ -70,8 +70,8 @@ const mainButton = (name: string) => buttonIn(document.querySelector('main')!, n
 /** The plugin's details, under its name. */
 const details = () => drawer().querySelector('.plugin-details')
 const cards = () =>
-  [...drawer().querySelectorAll('.settings-card')].map((c) =>
-    c.querySelector('h2, legend')?.textContent?.trim()
+  [...drawer().querySelectorAll('.section-card')].map((c) =>
+    c.querySelector('h3, legend')?.textContent?.trim()
   )
 const popover = () => document.querySelector('.confirm-popover')
 const proceed = (label: string) =>
@@ -83,7 +83,7 @@ const info = (name: string) =>
     ?.textContent
 
 /** The state badge after the plugin's name and version. */
-const badge = () => drawer().querySelector('.settings-card h2 .v-chip')?.textContent?.trim()
+const badge = () => drawer().querySelector('.section-card h3 .v-chip')?.textContent?.trim()
 
 const nothingRuns = { status: 'ready', log: '' }
 const answer = (infoAnswer: unknown) => (path: string) =>
@@ -451,7 +451,7 @@ describe('plugin drawer', () => {
     expect([...button('Uninstall')!.classList]).toEqual(
       expect.arrayContaining(['v-btn--variant-outlined', 'text-error'])
     )
-    expect(drawer().querySelectorAll('.settings-card')).toHaveLength(1)
+    expect(drawer().querySelectorAll('.section-card')).toHaveLength(1)
   })
 
   it('shows Install for a plugin that is not installed', async () => {

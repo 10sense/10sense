@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -46,7 +46,7 @@ const portOptions = computed(() => ports.data ?? [])
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard :title="t('firewall.rule_list.sections.organization')">
+    <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TagSelectField v-bind="form.multi('categories')" />
       <TextField v-bind="form.text('description')" />
@@ -56,15 +56,15 @@ const portOptions = computed(() => ports.data ?? [])
         inputmode="numeric"
       />
       <CheckField v-bind="form.check('nosync')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.interface')">
+    <SectionCard :title="t('firewall.rule_list.sections.interface')">
       <SelectField v-bind="form.select('interface')" />
       <SelectField v-bind="form.select('ipprotocol')" />
       <SelectField v-bind="form.select('protocol')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.source')">
+    <SectionCard :title="t('firewall.rule_list.sections.source')">
       <CheckField v-bind="form.check('source_not')" />
       <SuggestField
         v-bind="form.text('source_net')"
@@ -74,9 +74,9 @@ const portOptions = computed(() => ports.data ?? [])
         v-bind="form.text('source_port')"
         :options="portOptions"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.destination')">
+    <SectionCard :title="t('firewall.rule_list.sections.destination')">
       <CheckField v-bind="form.check('destination_not')" />
       <SuggestField
         v-bind="form.text('destination_net')"
@@ -86,9 +86,9 @@ const portOptions = computed(() => ports.data ?? [])
         v-bind="form.text('destination_port')"
         :options="portOptions"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.translation')">
+    <SectionCard :title="t('firewall.rule_list.sections.translation')">
       <SuggestField
         v-bind="form.text('target')"
         :options="networkOptions"
@@ -104,16 +104,16 @@ const portOptions = computed(() => ports.data ?? [])
         <SelectField v-bind="form.select('poolopts')" />
         <TextField v-bind="form.text('poolopts_sourcehashkey')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('firewall.rule_list.sections.options')">
+    <SectionCard :title="t('firewall.rule_list.sections.options')">
       <CheckField v-bind="form.check('log')" />
       <AdvancedFields v-bind="form.panel('nonat', 'tag', 'tagged')">
         <CheckField v-bind="form.check('nonat')" />
         <TextField v-bind="form.text('tag')" />
         <TextField v-bind="form.text('tagged')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
     <RuleAudit
       :record="form.saved"

@@ -4,7 +4,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import EnabledSwitch from './EnabledSwitch.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -52,7 +52,7 @@ const form = useModelForm({
         <EnabledSwitch v-bind="form.check('enabled')" />
       </template>
     </RecordHeading>
-    <FormCard>
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('domain')" />
@@ -79,7 +79,7 @@ const form = useModelForm({
         v-bind="form.check('addptr')"
       />
       <TagSelectField v-bind="form.tags('aliases')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

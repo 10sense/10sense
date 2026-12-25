@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -49,7 +49,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -60,9 +60,9 @@ const form = useModelForm({
       <TextField v-bind="form.text('ip_address')" />
       <TextField v-bind="form.text('hw_address')" />
       <TextField v-bind="form.text('client_id')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.reservations.sections.dhcp_option_data')">
+    <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.dhcp_option_data')">
       <TagSelectField v-bind="form.tags('option_data.routers')" />
       <TextField v-bind="form.text('option_data.static_routes')" />
       <TextField v-bind="form.text('option_data.classless_static_route')" />
@@ -74,9 +74,9 @@ const form = useModelForm({
       <TextField v-bind="form.text('option_data.tftp_server_name')" />
       <TextField v-bind="form.text('option_data.boot_file_name')" />
       <TagSelectField v-bind="form.tags('option')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.reservations.sections.boot_settings')">
+    <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.boot_settings')">
       <TextField v-bind="form.text('next_server')" />
       <TextField
         v-if="form.applies('server_hostname')"
@@ -86,7 +86,7 @@ const form = useModelForm({
         v-if="form.applies('boot_file_name')"
         v-bind="form.text('boot_file_name')"
       />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

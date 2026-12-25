@@ -6,7 +6,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -54,7 +54,7 @@ const interfaces = useListeningInterfaceOptions(
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -91,9 +91,9 @@ const interfaces = useListeningInterfaceOptions(
         <TextField v-bind="form.text('subnet_id')" />
         <SelectField v-bind="form.select('allocator')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.subnets.sections.dhcp_options_common')">
+    <SectionCard :title="t('services.kea.dhcpv4.subnets.sections.dhcp_options_common')">
       <CheckField v-bind="form.check('option_data_autocollect')" />
       <TagSelectField
         v-if="form.applies('option_data.routers')"
@@ -125,9 +125,9 @@ const interfaces = useListeningInterfaceOptions(
         <TextField v-bind="form.text('option_data.v6_only_preferred')" />
         <TextField v-bind="form.text('option_data.v4_dnr')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.subnets.sections.boot_settings')">
+    <SectionCard :title="t('services.kea.dhcpv4.subnets.sections.boot_settings')">
       <TextField v-bind="form.text('next_server')" />
       <TextField
         v-if="form.applies('server_hostname')"
@@ -137,9 +137,9 @@ const interfaces = useListeningInterfaceOptions(
         v-if="form.applies('boot_file_name')"
         v-bind="form.text('boot_file_name')"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv4.subnets.sections.dynamic_dns')">
+    <SectionCard :title="t('services.kea.dhcpv4.subnets.sections.dynamic_dns')">
       <TextField v-bind="form.text('ddns_forward_zone')" />
       <TextField v-bind="form.text('ddns_qualifying_suffix')" />
       <TextField v-bind="form.text('ddns_dns_server')" />
@@ -165,7 +165,7 @@ const interfaces = useListeningInterfaceOptions(
         <CheckField v-bind="form.check('ddns_update_on_renew')" />
         <SelectField v-bind="form.select('ddns_conflict_resolution_mode')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

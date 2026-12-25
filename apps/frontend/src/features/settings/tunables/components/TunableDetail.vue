@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -47,7 +47,7 @@ const title = computed(() =>
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard :title="text.section('tunable')">
+    <SectionCard :title="text.section('tunable')">
       <InfoList
         v-if="id"
         :items="[
@@ -58,7 +58,7 @@ const title = computed(() =>
       <TextField v-bind="form.text('tunable')" />
       <TextField v-bind="form.text('value')" />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

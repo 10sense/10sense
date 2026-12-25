@@ -61,7 +61,7 @@ const button = (name: string) => all('button').find((b) => text(b) === name)
 const field = (name: string) => $<HTMLInputElement>(`#job-${name}`)!
 const command = () => $<HTMLInputElement>('#job-command')!
 const chosen = () => chosenLabel(command()) || command().placeholder
-const cards = () => all('.settings-card > h2, .form-card > h3, .danger-zone > h2').map(text)
+const cards = () => all('.section-card > h2, .section-card > h3, .danger-zone > h2').map(text)
 const describedBy = (el: Element) =>
   el
     .getAttribute('aria-describedby')
@@ -279,7 +279,7 @@ describe('JobDetail for a job of another module', () => {
     await openDrawer(idsId)
     expect(text($('.detail-drawer h2'))).toBe('ids rule updates')
     expect(cards()).toEqual(['Job', 'Schedule'])
-    expect(text($('.settings-card .v-alert:not([class*=text-])'))).toBe(
+    expect(text($('.section-card .v-alert:not([class*=text-])'))).toBe(
       'This job belongs to IDS. Change it there; it cannot be edited or removed here.'
     )
     const terms = all('dt').map(text)

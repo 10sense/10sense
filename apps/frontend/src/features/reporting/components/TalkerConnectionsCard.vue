@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { formatBitrate, formatBytes } from '@/lib/format'
 import { PEER_TTL, type RecentPeer } from '../composables/useTalkerHistory'
 
@@ -9,7 +9,7 @@ defineProps<{ peers: RecentPeer[] }>()
 </script>
 
 <template>
-  <SettingsCard :title="$t('reporting.traffic.top_talkers.connections.title')">
+  <SectionCard :title="$t('reporting.traffic.top_talkers.connections.title')">
     <template #info>
       <v-table class="connections mb-0">
         <caption class="d-sr-only">
@@ -58,7 +58,7 @@ defineProps<{ peers: RecentPeer[] }>()
         </tbody>
       </v-table>
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>
 
 <style scoped>

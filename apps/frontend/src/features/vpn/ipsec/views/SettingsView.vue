@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { mdiDownload } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
@@ -41,7 +41,7 @@ const model: SettingsModel = {
         :model="model"
         id-prefix="ipsec-settings"
       >
-        <SettingsCard :title="$t('vpn.ipsec_settings.sections.general')">
+        <SectionCard :title="$t('vpn.ipsec_settings.sections.general')">
           <SettingsFields
             :keys="[
               'general.preferred_oldsa',
@@ -50,9 +50,9 @@ const model: SettingsModel = {
             ]"
           />
           <SettingsPanel :keys="['general.user_source', 'general.local_group']" />
-        </SettingsCard>
+        </SectionCard>
 
-        <SettingsCard
+        <SectionCard
           :title="$t('vpn.ipsec_settings.sections.eap_radius')"
           :description="$t('vpn.ipsec_settings.section_descriptions.eap_radius')"
         >
@@ -63,7 +63,7 @@ const model: SettingsModel = {
               'charon.plugins.eap-radius.class_group',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
         <SettingsPanelCard
           :title="$t('vpn.ipsec_settings.sections.xauth_pam')"
@@ -75,7 +75,7 @@ const model: SettingsModel = {
           ]"
         />
 
-        <SettingsCard :title="$t('vpn.ipsec_settings.sections.charon')">
+        <SectionCard :title="$t('vpn.ipsec_settings.sections.charon')">
           <SettingsFields
             :keys="[
               'charon.make_before_break',
@@ -95,7 +95,7 @@ const model: SettingsModel = {
               'charon.reqid_base',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
         <SettingsPanelCard
           :title="$t('vpn.ipsec_settings.sections.retransmission')"
@@ -109,11 +109,11 @@ const model: SettingsModel = {
           ]"
         />
 
-        <SettingsCard :title="$t('vpn.ipsec_settings.sections.syslog')">
+        <SectionCard :title="$t('vpn.ipsec_settings.sections.syslog')">
           <SettingsFields
             :keys="['charon.syslog.daemon.ike_name', 'charon.syslog.daemon.log_level']"
           />
-        </SettingsCard>
+        </SectionCard>
 
         <SettingsPanelCard
           :title="$t('vpn.ipsec_settings.sections.log_levels')"
@@ -121,7 +121,7 @@ const model: SettingsModel = {
           :keys="logLevelKeys"
         />
 
-        <SettingsCard
+        <SectionCard
           :title="$t('vpn.ipsec_settings.sections.attr')"
           :description="$t('vpn.ipsec_settings.section_descriptions.attr')"
         >
@@ -132,7 +132,7 @@ const model: SettingsModel = {
               'charon.plugins.attr.nbns',
             ]"
           />
-        </SettingsCard>
+        </SectionCard>
 
         <SettingsPanelCard
           :title="$t('vpn.ipsec_settings.sections.cisco_unity')"
@@ -146,7 +146,7 @@ const model: SettingsModel = {
           ]"
         />
 
-        <SettingsCard
+        <SectionCard
           :title="$t('vpn.ipsec_settings.sections.swanctl')"
           :description="$t('vpn.ipsec_settings.swanctl.description')"
         >
@@ -162,7 +162,7 @@ const model: SettingsModel = {
             @confirm="swanctl.run()"
             >{{ $t('vpn.ipsec_settings.swanctl.download') }}</ConfirmingButton
           >
-        </SettingsCard>
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

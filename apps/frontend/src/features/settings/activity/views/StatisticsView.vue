@@ -6,7 +6,7 @@ import MemoryValue from '../components/MemoryValue.vue'
 import MemoryZonesTable from '../components/MemoryZonesTable.vue'
 import { memoryText } from '../components/formatMemory'
 import InfoList from '../../components/InfoList.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { useMemoryStore } from '../stores/memory'
@@ -29,7 +29,7 @@ onMounted(() => void list.load())
     :retry="list.load"
   >
     <v-form-column class="default-form-width">
-      <SettingsCard
+      <SectionCard
         v-if="store.isLoaded"
         :title="$t('settings.activity.statistics.sections.totals')"
         :description="$t('settings.activity.statistics.intro')"
@@ -48,7 +48,7 @@ onMounted(() => void list.load())
             ]"
           />
         </template>
-      </SettingsCard>
+      </SectionCard>
     </v-form-column>
     <ListTable
       :caption="$t('settings.activity.statistics.caption')"

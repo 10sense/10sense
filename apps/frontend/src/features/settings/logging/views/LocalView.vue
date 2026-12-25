@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useSyslogServiceStore } from '../stores/service'
@@ -29,7 +29,7 @@ onMounted(() => void settings.load())
         text-base="settings.logging.local"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.logging.local.sections.local')">
+          <SectionCard :title="$t('settings.logging.local.sections.local')">
             <template #notice>
               <ActionError :action="reset" />
             </template>
@@ -55,7 +55,7 @@ onMounted(() => void settings.load())
                 {{ $t('settings.logging.local.reset.label') }}
               </ConfirmingButton>
             </template>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

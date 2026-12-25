@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -29,7 +29,7 @@ const form = useModelForm({
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -39,7 +39,7 @@ const form = useModelForm({
       <TextField v-bind="form.text('source')" />
       <TextField v-bind="form.text('destination')" />
       <TextField v-bind="form.text('description')" />
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

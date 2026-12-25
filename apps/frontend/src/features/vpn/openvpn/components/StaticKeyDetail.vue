@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -37,7 +37,7 @@ function generate() {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('mode')" />
       <TextAreaField
@@ -55,7 +55,7 @@ function generate() {
         </v-btn>
         <ActionError :action="key" />
       </div>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import FormCard from '@/features/app/components/record/FormCard.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import { cardFrameKey } from '../../cardFrame'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import AdvancedFields from '../AdvancedFields.vue'
 
@@ -62,11 +62,15 @@ describe('AdvancedFields', () => {
   })
 })
 
+/** As in a drawer, whose frame makes the cards' headings small. */
+const inDrawer = { provide: { [cardFrameKey as symbol]: 'drawer' } }
+
 describe('a collapsible card', () => {
   it('opens and closes a form card by its title', async () => {
-    const wrapper = mount(FormCard, {
+    const wrapper = mount(SectionCard, {
       props: { title: 'Priority', collapsible: true, customized: 1 },
       slots,
+      global: inDrawer,
       attachTo: document.body,
     })
     expect(wrapper.findAll('h3')).toHaveLength(1)
@@ -74,17 +78,25 @@ describe('a collapsible card', () => {
     await wrapper.get('button').trigger('click')
     expect(wrapper.get('#field').isVisible()).toBe(true)
     await wrapper.setProps({ shown: false })
-    expect(wrapper.find('.form-card').exists()).toBe(false)
+    expect(wrapper.find('.section-card').exists()).toBe(false)
   })
 
-  it('is a plain form card otherwise', () => {
-    const wrapper = mount(FormCard, { props: { title: 'Mapping' }, slots })
+  it('is a plain card otherwise: a small heading in a drawer, a large one on a page', () => {
+    const wrapper = mount(SectionCard, { props: { title: 'Mapping' }, slots, global: inDrawer })
     expect(wrapper.find('button').exists()).toBe(false)
     expect(wrapper.get('h3').text()).toBe('Mapping')
+    const onPage = mount(SectionCard, { props: { title: 'Mapping' }, slots })
+    expect(onPage.get('h2').classes()).toContain('text-title-large')
+  })
+
+  it('is a plain box without a title', () => {
+    const wrapper = mount(SectionCard, { slots })
+    expect(wrapper.find('fieldset, h2, h3').exists()).toBe(false)
+    expect(wrapper.find('#field').exists()).toBe(true)
   })
 
   it('names a settings card by its title, without the hint', () => {
-    const wrapper = mount(SettingsCard, {
+    const wrapper = mount(SectionCard, {
       props: { title: 'Statistics', description: 'What to log.', collapsible: true, customized: 2 },
       slots,
       attachTo: document.body,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
@@ -32,7 +32,7 @@ const model: SettingsModel = { fields: ipv6Fields, textBase: 'interfaces.setting
         :submit-label="$t('common.apply')"
         :model="model"
       >
-        <SettingsCard :title="$t('interfaces.settings.sections.ipv6')">
+        <SectionCard :title="$t('interfaces.settings.sections.ipv6')">
           <SettingsFields>
             <template #custom="custom">
               <DuidField
@@ -41,7 +41,7 @@ const model: SettingsModel = { fields: ipv6Fields, textBase: 'interfaces.setting
               />
             </template>
           </SettingsFields>
-        </SettingsCard>
+        </SectionCard>
       </SettingsForm>
     </v-form-column>
   </TabPage>

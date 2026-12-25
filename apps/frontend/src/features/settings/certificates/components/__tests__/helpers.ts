@@ -23,7 +23,7 @@ export const button = (label: string) =>
 export const title = () => query('[role="dialog"] h2')?.textContent
 
 export const cards = () =>
-  queryAll('legend, .settings-card > h2, .form-card > h3, .danger-zone > h2').map((el) =>
+  queryAll('legend, .section-card > h2, .section-card > h3, .danger-zone > h2').map((el) =>
     el.textContent?.replace(/\s+/g, ' ').trim()
   )
 

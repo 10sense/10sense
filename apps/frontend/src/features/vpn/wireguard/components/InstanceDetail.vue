@@ -7,7 +7,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -54,7 +54,7 @@ async function generatePeer(id: string) {
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -90,7 +90,7 @@ async function generatePeer(id: string) {
         <TagSelectField v-bind="form.tags('dns')" />
         <TextField v-bind="form.text('gateway')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
     <div
       v-if="id"

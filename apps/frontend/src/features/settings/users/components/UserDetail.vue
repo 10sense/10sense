@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -76,7 +76,7 @@ const invalidTabs = computed(() => {
       :invalid="invalidTabs"
     >
       <template #basic>
-        <FormCard :title="text.section('user')">
+        <SectionCard :title="text.section('user')">
           <InfoList
             v-if="id"
             :items="[
@@ -98,15 +98,15 @@ const invalidTabs = computed(() => {
           <SelectField v-bind="form.select('language')" />
           <SelectField v-bind="form.select('shell')" />
           <TextField v-bind="form.text('expires')" />
-        </FormCard>
+        </SectionCard>
 
-        <FormCard :title="text.section('membership')">
+        <SectionCard :title="text.section('membership')">
           <MultiSelectField v-bind="form.multi('group_memberships')" />
           <MultiSelectField
             v-bind="form.multi('priv')"
             :group-of="privilegeGroup"
           />
-        </FormCard>
+        </SectionCard>
 
         <RecordRemoval
           v-if="id"

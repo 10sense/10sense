@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -61,20 +61,20 @@ const commandLabel = computed(() => {
       :command="commandLabel"
     />
     <template v-else>
-      <FormCard :title="$t('settings.scheduled_tasks.sections.job')">
+      <SectionCard :title="$t('settings.scheduled_tasks.sections.job')">
         <CheckField v-bind="form.check('enabled')" />
         <TextField v-bind="form.text('description')" />
         <SelectField v-bind="form.select('command')" />
-      </FormCard>
+      </SectionCard>
 
-      <FormCard :title="$t('settings.scheduled_tasks.sections.schedule')">
+      <SectionCard :title="$t('settings.scheduled_tasks.sections.schedule')">
         <TextField v-bind="form.text('minutes')" />
         <TextField v-bind="form.text('hours')" />
         <TextField v-bind="form.text('days')" />
         <TextField v-bind="form.text('months')" />
         <TextField v-bind="form.text('weekdays')" />
         <TextAreaField v-bind="form.text('parameters')" />
-      </FormCard>
+      </SectionCard>
 
       <RecordRemoval
         v-if="id"

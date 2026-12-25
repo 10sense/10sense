@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import InfoList from '../../components/InfoList.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { usePrivilegesStore } from '../stores/privileges'
 
@@ -63,7 +63,7 @@ const knownEditor = computed(() =>
     @submit="save"
   >
     <template v-if="privilege">
-      <SettingsCard :title="$t('settings.users.privileges.sections.privilege')">
+      <SectionCard :title="$t('settings.users.privileges.sections.privilege')">
         <template #info>
           <InfoList
             :items="[
@@ -73,9 +73,9 @@ const knownEditor = computed(() =>
             ]"
           />
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         :title="$t('settings.users.privileges.sections.match')"
         :description="$t('settings.users.privileges.sections.match_description')"
       >
@@ -85,9 +85,9 @@ const knownEditor = computed(() =>
             :text="privilege.match"
           />
         </template>
-      </SettingsCard>
+      </SectionCard>
 
-      <SettingsCard
+      <SectionCard
         v-if="draft && editor.detail"
         :title="$t('settings.users.privileges.sections.assigned')"
         :description="$t('settings.users.privileges.sections.assigned_description')"
@@ -106,7 +106,7 @@ const knownEditor = computed(() =>
           :options="editor.detail.groups"
           name="groups"
         />
-      </SettingsCard>
+      </SectionCard>
     </template>
   </EditorDrawer>
 </template>

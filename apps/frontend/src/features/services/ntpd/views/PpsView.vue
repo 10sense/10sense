@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -32,7 +32,7 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
       >
         <template #default="{ bind }">
           <Notice variant="secondary">{{ $t('services.network_time.pps.notice') }}</Notice>
-          <SettingsCard :title="text.section('pps')">
+          <SectionCard :title="text.section('pps')">
             <SelectField v-bind="bind.select('port')" />
             <TextField
               v-bind="bind.text('fudge1')"
@@ -43,8 +43,8 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
               inputmode="numeric"
             />
             <TextField v-bind="bind.text('refid')" />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             :title="text.section('flags')"
             :description="text.section('flags_description')"
           >
@@ -53,7 +53,7 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
               :key="key"
               v-bind="bind.check(key)"
             />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import type { ReissueOffer } from '../stores/certificateWire'
 import { useCertificatesStore } from '../stores/certificates'
 
@@ -34,7 +34,7 @@ function start() {
 </script>
 
 <template>
-  <SettingsCard
+  <SectionCard
     :title="text.section('reissue')"
     :description="$t('settings.certificates.certificates.reissue.description')"
   >
@@ -61,5 +61,5 @@ function start() {
         {{ t(`settings.certificates.certificates.reissue.unavailable.${offer.reason}`) }}
       </p>
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

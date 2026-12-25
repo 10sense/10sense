@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -29,14 +29,14 @@ onMounted(() => void store.ssh.load())
         text-base="settings.management.ssh"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.management.ssh.sections.secure_shell')">
+          <SectionCard :title="$t('settings.management.ssh.sections.secure_shell')">
             <CheckField v-bind="bind.check('enablesshd')" />
             <TextField v-bind="bind.text('sshport')" />
             <InterfacesField v-bind="bind.interfaces('sshinterfaces')" />
             <CheckField v-bind="bind.check('sshdpermitrootlogin')" />
             <CheckField v-bind="bind.check('sshpasswordauth')" />
-          </SettingsCard>
-          <SettingsCard :title="$t('settings.management.ssh.sections.algorithms')">
+          </SectionCard>
+          <SectionCard :title="$t('settings.management.ssh.sections.algorithms')">
             <MultiSelectField
               collapsed
               v-bind="bind.multi('ssh_kex')"
@@ -58,7 +58,7 @@ onMounted(() => void store.ssh.load())
               v-bind="bind.multi('ssh_keysig')"
             />
             <SelectField v-bind="bind.select('ssh_rekeylimit')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

@@ -3,7 +3,7 @@ import { mdiDownload } from '@mdi/js'
 import { computed, onMounted, shallowRef, toRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import { formFieldsContext } from '@/features/app/components/form/settingsLayout'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -135,13 +135,13 @@ function save(account: ExportAccount) {
         md="6"
       >
         <v-form-column class="default-form-width">
-          <SettingsCard
+          <SectionCard
             v-if="draft"
             :title="$t('vpn.openvpn_export.sections.settings')"
             :description="$t('vpn.openvpn_export.sections.settings_description')"
           >
             <SettingsFields />
-          </SettingsCard>
+          </SectionCard>
         </v-form-column>
       </v-col>
       <v-col

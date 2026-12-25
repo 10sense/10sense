@@ -4,7 +4,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import DownloadCard from '../components/DownloadCard.vue'
 import FactoryDefaultsCard from '../components/FactoryDefaultsCard.vue'
 import RestoreCard from '../components/RestoreCard.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFactoryDefaultsStore } from '../stores/defaults'
@@ -39,9 +39,9 @@ onMounted(() => {
         text-base="settings.backup.backups.retention"
       >
         <template #default="{ bind }">
-          <SettingsCard :title="$t('settings.backup.backups.sections.retention')">
+          <SectionCard :title="$t('settings.backup.backups.sections.retention')">
             <TextField v-bind="bind.text('count')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
 

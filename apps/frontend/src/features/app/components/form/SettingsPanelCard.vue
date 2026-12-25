@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import SettingsCard from '../SettingsCard.vue'
+import SectionCard from '../SectionCard.vue'
 import SettingsFields from './SettingsFields.vue'
 import type { CustomFieldProps } from './customField'
 import { useSettingsPanel } from './settingsLayout'
@@ -25,7 +25,7 @@ const state = computed(() => ({
 </script>
 
 <template>
-  <SettingsCard
+  <SectionCard
     v-if="panel.shown"
     collapsible
     v-bind="state"
@@ -40,5 +40,5 @@ const state = computed(() => ({
         />
       </template>
     </SettingsFields>
-  </SettingsCard>
+  </SectionCard>
 </template>

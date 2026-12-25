@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFirmwareSettingsStore } from '../stores/firmwareSettings'
@@ -24,7 +24,7 @@ onMounted(() => void store.settings.load())
         text-base="settings.updates.settings"
       >
         <template #default="{ bind, options }">
-          <SettingsCard
+          <SectionCard
             :title="$t('settings.updates.settings.sections.firmware')"
             :description="$t('settings.updates.settings.usage')"
           >
@@ -46,7 +46,7 @@ onMounted(() => void store.settings.load())
             />
             <CheckField v-bind="bind.check('reboot')" />
             <CheckField v-bind="bind.check('aux')" />
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

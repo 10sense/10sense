@@ -7,7 +7,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsPaths } from '../../paths'
 import { useHasyncStatusStore, type Service } from '../stores/status'
@@ -67,7 +67,7 @@ const isEmpty = computed(
 
     <template v-if="store.peer">
       <v-form-column class="default-form-width">
-        <SettingsCard :title="$t('settings.high_availability.status.sections.versions')">
+        <SectionCard :title="$t('settings.high_availability.status.sections.versions')">
           <template #info>
             <InfoList
               :items="[
@@ -77,7 +77,7 @@ const isEmpty = computed(
               ]"
             />
           </template>
-        </SettingsCard>
+        </SectionCard>
       </v-form-column>
       <Notice
         v-if="store.peer.differs"

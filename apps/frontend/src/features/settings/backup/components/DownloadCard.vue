@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useMessage } from '@/lib/useMessage'
 import ActionError from '@/features/app/components/ActionError.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useBackupDownloadStore } from '../stores/download'
 
 /**
@@ -16,7 +16,7 @@ const store = useBackupDownloadStore()
 </script>
 
 <template>
-  <SettingsCard
+  <SectionCard
     :title="$t('settings.backup.backups.sections.download')"
     :description="$t('settings.backup.backups.download.description')"
   >
@@ -61,5 +61,5 @@ const store = useBackupDownloadStore()
         {{ $t('settings.backup.backups.download.label') }}
       </ConfirmingButton>
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

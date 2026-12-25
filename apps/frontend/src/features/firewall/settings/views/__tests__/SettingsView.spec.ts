@@ -62,7 +62,7 @@ describe('SettingsView', () => {
     ['aliases', 1, 3],
   ] as const)('shows the %s tab in %i cards, as samples', async (tab, cards, fields) => {
     const wrapper = await open(tab)
-    expect(wrapper.findAll('fieldset.settings-card')).toHaveLength(cards)
+    expect(wrapper.findAll('fieldset.section-card')).toHaveLength(cards)
     expect(tabFields(tab)).toHaveLength(fields)
     for (const { key } of tabFields(tab)) expect(field(key), key).not.toBeNull()
     expect(wrapper.text()).toContain('Sample data.')

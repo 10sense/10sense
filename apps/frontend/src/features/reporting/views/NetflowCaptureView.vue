@@ -5,7 +5,7 @@ import FieldFrame from '@/features/app/components/form/FieldFrame.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import { needsAttention } from '@/features/app/components/form/shownFields'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -30,7 +30,7 @@ onMounted(() => void store.settings.load())
         text-base="reporting.netflow.capture"
       >
         <template #default="{ form, options, errors, required, bind }">
-          <SettingsCard :title="$t('reporting.netflow.capture.card')">
+          <SectionCard :title="$t('reporting.netflow.capture.card')">
             <TagSelectField v-bind="bind.tags('interfaces')" />
             <TagSelectField v-bind="bind.tags('egress_only')" />
             <FieldFrame
@@ -67,7 +67,7 @@ onMounted(() => void store.settings.load())
                 inputmode="numeric"
               />
             </AdvancedFields>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
       <ResetSection

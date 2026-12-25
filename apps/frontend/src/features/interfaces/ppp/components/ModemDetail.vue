@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -64,7 +64,7 @@ const title = computed(() =>
     v-bind="form.drawer"
     :title="title"
   >
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="id"
         :name="id"
@@ -76,9 +76,9 @@ const title = computed(() =>
         required
       />
       <TextField v-bind="form.text('descr')" />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="text.section('connection')">
+    <SectionCard :title="text.section('connection')">
       <div class="d-flex justify-end">
         <ProviderConfigTemplate
           :id-prefix="form.id('provider')"
@@ -101,9 +101,9 @@ const title = computed(() =>
         v-if="hasPassword && !form.draft?.password"
         v-bind="form.check('password_clear')"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel(...portParameters)"
       :title="text.section('parameters')"
@@ -114,9 +114,9 @@ const title = computed(() =>
         v-bind="form.text(field)"
         inputmode="numeric"
       />
-    </FormCard>
+    </SectionCard>
 
-    <FormCard
+    <SectionCard
       collapsible
       v-bind="form.panel(...modemOptions, 'ondemand', 'idletimeout', ...flags)"
       :title="text.section('advanced')"
@@ -136,7 +136,7 @@ const title = computed(() =>
         :key="key"
         v-bind="form.check(key)"
       />
-    </FormCard>
+    </SectionCard>
 
     <PppRemoval
       v-if="id"

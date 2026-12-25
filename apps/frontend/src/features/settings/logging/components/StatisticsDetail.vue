@@ -7,7 +7,7 @@ import { msg } from '@shared/i18n/message'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
 import { useSyslogStatisticsStore } from '../stores/statistics'
 import { formatCounter } from './formatCounter'
@@ -64,16 +64,16 @@ const counters = computed((): [label: string, value: string][] =>
   >
     <StateNotice v-bind="state" />
     <template v-if="object">
-      <SettingsCard :title="$t('settings.logging.statistics.sections.object')">
+      <SectionCard :title="$t('settings.logging.statistics.sections.object')">
         <template #info>
           <InfoList :items="info" />
         </template>
-      </SettingsCard>
-      <SettingsCard :title="$t('settings.logging.statistics.sections.counters')">
+      </SectionCard>
+      <SectionCard :title="$t('settings.logging.statistics.sections.counters')">
         <template #info>
           <InfoList :items="counters" />
         </template>
-      </SettingsCard>
+      </SectionCard>
     </template>
     <template #footer="{ close }">
       <DrawerFooter @close="close" />

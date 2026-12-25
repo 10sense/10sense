@@ -3,7 +3,7 @@ import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -49,7 +49,7 @@ const model = computed<SettingsModel>(() => ({
         :submit-label="t('common.apply')"
       >
         <template #default="{ form: values }">
-          <SettingsCard
+          <SectionCard
             v-for="section in sections"
             :key="section.id"
             :title="text.section(section.id)"
@@ -66,8 +66,8 @@ const model = computed<SettingsModel>(() => ({
               </v-alert>
             </template>
             <SettingsFields :keys="section.keys" />
-          </SettingsCard>
-          <SettingsCard
+          </SectionCard>
+          <SectionCard
             v-if="tab === 'nat'"
             :title="t('firewall.settings.source_nat.title')"
             :description="t('firewall.settings.source_nat.text')"
@@ -81,7 +81,7 @@ const model = computed<SettingsModel>(() => ({
                 {{ t('firewall.settings.source_nat.open') }}
               </v-btn>
             </template>
-          </SettingsCard>
+          </SectionCard>
         </template>
       </SettingsForm>
     </v-form-column>

@@ -6,7 +6,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -62,7 +62,7 @@ const interfaces = useListeningInterfaceOptions(
 
 <template>
   <EditorDrawer v-bind="form.drawer">
-    <FormCard>
+    <SectionCard>
       <RecordHeading
         v-if="form.name"
         :name="form.name"
@@ -91,9 +91,9 @@ const interfaces = useListeningInterfaceOptions(
         <SelectField v-bind="form.select('allocator')" />
         <SelectField v-bind="form.select('pd-allocator')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv6.subnets.sections.dhcp_options_common')">
+    <SectionCard :title="t('services.kea.dhcpv6.subnets.sections.dhcp_options_common')">
       <CheckField v-bind="form.check('option_data_autocollect')" />
       <TagSelectField
         v-if="form.applies('option_data.dns_servers')"
@@ -110,9 +110,9 @@ const interfaces = useListeningInterfaceOptions(
       <AdvancedFields v-bind="form.panel('option_data.v6_dnr')">
         <TextField v-bind="form.text('option_data.v6_dnr')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
-    <FormCard :title="t('services.kea.dhcpv6.subnets.sections.dynamic_dns')">
+    <SectionCard :title="t('services.kea.dhcpv6.subnets.sections.dynamic_dns')">
       <TextField v-bind="form.text('ddns_forward_zone')" />
       <TextField v-bind="form.text('ddns_qualifying_suffix')" />
       <TextField v-bind="form.text('ddns_dns_server')" />
@@ -138,7 +138,7 @@ const interfaces = useListeningInterfaceOptions(
         <CheckField v-bind="form.check('ddns_update_on_renew')" />
         <SelectField v-bind="form.select('ddns_conflict_resolution_mode')" />
       </AdvancedFields>
-    </FormCard>
+    </SectionCard>
 
     <RecordRemoval
       v-if="id"

@@ -6,7 +6,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ClipboardCopyButton from '@/features/app/components/ClipboardCopyButton.vue'
-import SettingsCard from '@/features/app/components/SettingsCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { saveBase64 } from '@/lib/download'
 import { useUsersStore } from '../stores/users'
 
@@ -86,7 +86,7 @@ function generate() {
 </script>
 
 <template>
-  <SettingsCard :title="text.section('otp')">
+  <SectionCard :title="text.section('otp')">
     <template #notice>
       <ActionError :action="newSeed" />
     </template>
@@ -159,5 +159,5 @@ function generate() {
         {{ $t('settings.users.users.seed.generate') }}
       </v-btn>
     </template>
-  </SettingsCard>
+  </SectionCard>
 </template>

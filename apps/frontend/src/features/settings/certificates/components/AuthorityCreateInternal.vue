@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import TextField from '@/features/app/components/form/TextField.vue'
-import FormCard from '@/features/app/components/record/FormCard.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
 import type { newAuthorityModel } from '../models'
@@ -23,12 +23,12 @@ useIssuerPrefill(props.form, issuerSubject)
 </script>
 
 <template>
-  <FormCard :title="text.section('key')">
+  <SectionCard :title="text.section('key')">
     <KeyFields :form="form" />
     <SigningFields :form="form" />
-  </FormCard>
-  <FormCard :title="text.section('general')">
+  </SectionCard>
+  <SectionCard :title="text.section('general')">
     <SubjectFields :form="form" />
     <TextField v-bind="form.text('ocsp_uri')" />
-  </FormCard>
+  </SectionCard>
 </template>
