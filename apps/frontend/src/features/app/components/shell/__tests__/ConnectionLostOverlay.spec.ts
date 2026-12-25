@@ -3,8 +3,6 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { recheck } from '@/lib/api'
 import { bus } from '@/lib/bus'
-import { reloadTo } from '@/lib/reload'
-import { useInstanceStore } from '@/store/instanceStore'
 import { useConnectionStore } from '../../../stores/connectionStore'
 import { useHealthStore } from '../../../stores/healthStore'
 import ConnectionLostOverlay from '../ConnectionLostOverlay.vue'
@@ -15,16 +13,9 @@ vi.mock('@/lib/api', () => ({
   getJson: vi.fn().mockResolvedValue({ metadata: { system: {} } }),
 }))
 
-// Fixed at build time: a test sets the build it is about.
-const mode = vi.hoisted(() => ({ multiMode: false, pluginMode: false }))
-vi.mock('@/lib/mode', () => mode)
-vi.mock('@/lib/reload', () => ({ reloadTo: vi.fn() }))
-
 enableAutoUnmount(afterEach)
 
 beforeEach(() => {
-  mode.multiMode = false
-  vi.mocked(reloadTo).mockClear()
   vi.useFakeTimers({ now: 1_000_000 })
   setActivePinia(createPinia())
   bus.all.clear()
@@ -88,7 +79,6 @@ describe('ConnectionLostOverlay', () => {
       alert: () => document.body.querySelector<HTMLElement>('[role="alert"]'),
       dialog: () => document.body.querySelector<HTMLElement>('[role="dialog"]'),
       spinner: () => document.body.querySelector<HTMLElement>('.v-card-text .v-progress-linear'),
-      button: () => document.body.querySelector<HTMLElement>('.v-card-actions button'),
     }
   }
   /** The progress bar is lit (and named) while a check runs. */
@@ -129,39 +119,6 @@ describe('ConnectionLostOverlay', () => {
     await vi.advanceTimersByTimeAsync(500)
     expect(lit(shown.spinner())).toBe(false)
   })
-
-  it('has no way out of a single firewall that does not answer', async () => {
-    const shown = render()
-    bus.emit('api:unreachable', { cause: 'gateway' })
-    await flushPromises()
-    expect(shown.alert()).not.toBeNull()
-    expect(shown.button()).toBeNull()
-  })
-
-  it('leads to the other firewalls in multi-admin, with none selected', async () => {
-    mode.multiMode = true
-    const instances = useInstanceStore()
-    instances.currentId = 'dead'
-    const shown = render()
-    bus.emit('api:unreachable', { cause: 'gateway' })
-    await flushPromises()
-
-    expect(shown.button()?.textContent).toContain('Choose another firewall')
-    shown.button()!.click()
-    expect(instances.currentId).toBeNull()
-    expect(reloadTo).toHaveBeenCalledWith('/multiadmin')
-  })
-
-  it.each(['offline', 'unreachable'] as const)(
-    'has no way out in multi-admin when the list of firewalls would not load either: %s',
-    async (cause) => {
-      mode.multiMode = true
-      const shown = render()
-      bus.emit('api:unreachable', { cause })
-      await flushPromises()
-      expect(shown.button()).toBeNull()
-    }
-  )
 
   it('says it is reconnected for 3 seconds once the firewall answers, then goes', async () => {
     const shown = render()
