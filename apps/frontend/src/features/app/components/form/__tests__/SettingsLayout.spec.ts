@@ -2,9 +2,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import type { ModelOptions, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValues } from '@/lib/modelForm'
 import { msg } from '@shared/i18n/message'
 import { settingsFormSlice } from '@/store/slices'
+import type { FormValidator } from '@/features/app/validation/formValidator'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import SettingsForm from '../../SettingsForm.vue'
 import SettingsFields from '../SettingsFields.vue'
@@ -13,7 +14,10 @@ import SettingsPanel from '../SettingsPanel.vue'
 enableAutoUnmount(afterEach)
 beforeEach(() => setActivePinia(createPinia()))
 
-const fields = ['a', 'b', 'c', 'd', 'e'].map((key) => ({ key, kind: 'text' as const }))
+const fields: ModelField[] = [
+  ...['a', 'b', 'c', 'd', 'e'].map((key) => ({ key, kind: 'text' as const })),
+  ...['f', 'g'].map((key) => ({ key, kind: 'custom' as const })),
+]
 const input = (key: string) => document.getElementById(`x-${key}`)!
 const drawn = () =>
   [...document.querySelectorAll('[id^="x-"]')].map(({ id }) => id).filter((id) => /^x-.$/.test(id))
@@ -26,7 +30,8 @@ async function mountForm(
     h(SettingsPanel, { keys: ['c', 'a'], title: 'Middle' }),
     h(SettingsFields, { keys: ['b'] }),
     h(SettingsPanel, { keys: ['e'] }),
-  ]
+  ],
+  validator?: FormValidator<ModelValues>
 ) {
   const form = settingsFormSlice<ModelValues, ModelOptions>({
     errors: {
@@ -36,8 +41,12 @@ async function mountForm(
     },
     saved: 'routing.routes.apply.applied',
     id: 'settings:test',
-    read: async () => ({ form: { a: '1', b: '2', c: '3', d: '4', e: '5' }, options: {} }),
+    read: async () => ({
+      form: { a: '1', b: '2', c: '3', d: '4', e: '5', f: '6', g: '7' },
+      options: {},
+    }),
     write: async () => ({ saved: false, validations: { a: 'A?', b: 'B?', d: 'D?' } }),
+    validator,
   })
   await form.load()
   mount(
@@ -81,6 +90,36 @@ describe('the layout of a settings form', () => {
     await mountForm(() => ['a', 'e'])
     expect(drawn()).toEqual(['x-d', 'x-c', 'x-b'])
     expect(document.querySelectorAll('.v-expansion-panel')).toHaveLength(1)
+  })
+
+  it('does not check a hidden field, which would keep Save disabled out of sight', async () => {
+    /** `a` and `b` fail their checks, but for those skipped. */
+    const validator: FormValidator<ModelValues> = {
+      check: (_, skip = []) =>
+        Object.fromEntries(
+          ['a', 'b']
+            .filter((key) => !skip.includes(key))
+            .map((key) => [key, msg('routing.routes.errors.rejected')])
+        ),
+      required: () => [],
+      covers: () => true,
+    }
+    const save = () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!
+    await mountForm(() => ['a', 'b'], undefined, validator)
+    expect(save().disabled).toBe(false)
+    document.body.innerHTML = ''
+    await mountForm(() => ['a'], undefined, validator)
+    expect(save().disabled).toBe(true)
+  })
+
+  it("gives a custom field's control to the template, in a panel too", async () => {
+    const custom = ({ id }: { id: string }) => h('output', { id })
+    await mountForm(undefined, () => [
+      h(SettingsFields, { keys: ['d', 'f'] }, { custom }),
+      h(SettingsPanel, { keys: ['g'] }, { custom }),
+    ])
+    expect(input('f').tagName).toBe('OUTPUT')
+    expect(panelOf(input('g'))).not.toBeNull()
   })
 
   it('opens the panel of a rejected field, and lists the errors in the order of the page', async () => {

@@ -64,12 +64,17 @@ const saveError = computed(() => (submitted.value ? props.form.saveError : null)
  * the firewall's checks shortly after (`SettingsFormSlice.verify`). The fields
  * in the slot read theirs by name; a failure keeps Save disabled.
  */
+/** The model's fields that do not apply to the values: not shown, so not checked either. */
+const hidden = computed(() =>
+  values.value ? (props.model?.hidden?.(values.value as ModelValues) ?? []) : []
+)
 const checks = useFormChecks({
   values,
   saved: () => props.form.saved,
   validator: () => props.form.validator,
   verify: () => props.form.verify,
   validations,
+  skip: () => hidden.value,
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
 // Only read by what the slot draws, so once there are values.
@@ -85,6 +90,9 @@ provide(settingsLayoutKey, {
   },
   get options() {
     return props.form.options as ModelOptions
+  },
+  get hidden() {
+    return hidden.value
   },
   get errors() {
     return errors.value
@@ -140,7 +148,7 @@ async function submit() {
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
-  await keepFocus(() => props.form.save(), focusFallback)
+  await keepFocus(() => props.form.save(hidden.value), focusFallback)
   if (props.form.pending || hasErrors.value) showFooter()
 }
 

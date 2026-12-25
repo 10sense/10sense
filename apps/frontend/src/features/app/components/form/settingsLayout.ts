@@ -1,15 +1,16 @@
 import { computed, inject, type InjectionKey } from 'vue'
 import type { ModelDefaults } from '@shared/api/modelRules'
 import type { ModelField, ModelOptions, ModelValues } from '@/lib/modelForm'
-import { countCustomized } from './countCustomized'
-import { needsAttention, shownFields } from './shownFields'
+import { isCustomized } from './isCustomized'
+import { panelState } from './panelState'
+import { shownFields } from './shownFields'
 
 /** The fields a settings form has, not where they are: its template places them by key. */
 export interface SettingsModel {
   fields: readonly ModelField[]
   /** Their texts are `<textBase>.fields.<key>`. */
   textBase: string
-  /** Keys that do not apply to the values being edited, and so do not show. */
+  /** Keys that do not apply to the values being edited: they do not show and are not checked. */
   hidden?: (values: ModelValues) => readonly string[]
   /** For a closed panel to tell how many of its fields differ. */
   defaults?: ModelDefaults
@@ -21,6 +22,8 @@ export interface SettingsLayoutContext {
   readonly idPrefix: string
   readonly values: ModelValues
   readonly options: ModelOptions
+  /** The model's `hidden` keys, for the values as they are. */
+  readonly hidden: readonly string[]
   readonly errors: Record<string, string>
   readonly required: readonly string[]
   readonly valid: readonly string[]
@@ -41,23 +44,19 @@ export function useSettingsLayout(keys: () => readonly string[]) {
       return field
     })
   )
-  const hidden = computed(() => model.hidden?.(form.values) ?? [])
-  return { form, model, fields, hidden }
+  return { form, model, fields }
 }
 
 /** The props of `AdvancedFields` around the fields of the given keys. */
 export function useSettingsPanel(keys: () => readonly string[]) {
-  const { form, model, fields, hidden } = useSettingsLayout(keys)
+  const { form, model, fields } = useSettingsLayout(keys)
   return computed(() => {
-    const { values, errors, required } = form
-    const shown = shownFields(fields.value, { values, errors, hidden: hidden.value })
-    return {
-      shown: shown.length > 0,
-      attention: needsAttention(
-        shown.map((field) => field.key),
-        { values, errors, required }
-      ),
-      customized: model.defaults ? countCustomized(shown, values, model.defaults) : 0,
-    }
+    const { values, errors, required, hidden } = form
+    const shown = shownFields(fields.value, { values, errors, hidden })
+    const byKey = new Map(shown.map((field) => [field.key, field]))
+    const { defaults } = model
+    return panelState([...byKey.keys()], { values, errors, required }, (key) =>
+      defaults ? isCustomized(byKey.get(key)!, values, defaults) : false
+    )
   })
 }

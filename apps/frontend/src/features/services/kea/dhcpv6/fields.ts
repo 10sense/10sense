@@ -1,4 +1,4 @@
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/modelForm'
 
 // The fields of the Kea DHCPv6 settings form, in the order of upstream's form
 // XML (controllers/OPNsense/Kea/forms/generalSettings6.xml). Keys are the
@@ -27,3 +27,14 @@ export const settingsFields: readonly ModelField[] = [
   { key: 'ha.this_server_name', kind: 'text' },
   { key: 'ha.max_unacked_clients', kind: 'number' },
 ]
+
+const serviceFields = ['general.enabled', 'general.manual_config']
+
+/**
+ * The settings that do not apply to the values being edited: with "Manual
+ * config" on, all but the Service card's, as upstream hides the rest.
+ */
+export function settingsHidden(values: ModelValues): readonly string[] {
+  if (values['general.manual_config'] !== true) return []
+  return settingsFields.map(({ key }) => key).filter((key) => !serviceFields.includes(key))
+}

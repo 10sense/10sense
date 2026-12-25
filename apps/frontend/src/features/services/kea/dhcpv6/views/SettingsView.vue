@@ -7,7 +7,7 @@ import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { KeaKeaDhcpv6Defaults } from '@shared/api/generated/rules/kea'
-import { settingsFields } from '../fields'
+import { settingsFields, settingsHidden } from '../fields'
 import { useKeaDhcpv6SettingsStore } from '../stores/settings'
 
 /**
@@ -21,6 +21,7 @@ onMounted(() => void form.load())
 const model: SettingsModel = {
   fields: settingsFields,
   textBase: 'services.kea.dhcpv6.settings',
+  hidden: settingsHidden,
   defaults: KeaKeaDhcpv6Defaults,
 }
 </script>
@@ -42,6 +43,7 @@ const model: SettingsModel = {
             <SettingsFields :keys="['general.enabled', 'general.manual_config']" />
           </SettingsCard>
 
+          <!-- Their fields are hidden then (`settingsHidden`): no cards without fields. -->
           <template v-if="values['general.manual_config'] !== true">
             <SettingsCard :title="$t('services.kea.dhcpv6.settings.sections.general')">
               <SettingsFields

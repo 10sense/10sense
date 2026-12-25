@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ModelFields from './ModelFields.vue'
+import type { CustomFieldProps } from './customField'
 import { useSettingsLayout } from './settingsLayout'
 
 /**
@@ -7,8 +8,12 @@ import { useSettingsLayout } from './settingsLayout'
  * template of a settings tab is its layout; advanced fields go in a `SettingsPanel`.
  */
 const props = defineProps<{ keys: readonly string[] }>()
+defineSlots<{
+  /** The control of a `custom` field, as `ModelFields` has it. */
+  custom?(props: CustomFieldProps): unknown
+}>()
 
-const { form, model, fields, hidden } = useSettingsLayout(() => props.keys)
+const { form, model, fields } = useSettingsLayout(() => props.keys)
 </script>
 
 <template>
@@ -19,9 +24,16 @@ const { form, model, fields, hidden } = useSettingsLayout(() => props.keys)
     :errors="form.errors"
     :required="form.required"
     :valid="form.valid"
-    :hidden="hidden"
+    :hidden="form.hidden"
     :id-prefix="form.idPrefix"
     :text-base="model.textBase"
     @update="(key, value) => (form.values[key] = value)"
-  />
+  >
+    <template #custom="custom">
+      <slot
+        name="custom"
+        v-bind="custom"
+      />
+    </template>
+  </ModelFields>
 </template>

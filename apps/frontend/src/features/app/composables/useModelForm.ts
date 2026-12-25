@@ -6,7 +6,7 @@ import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
 import type { EditorSlice, ModelDetail } from '@/store/slices'
 import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
-import { needsAttention } from '../components/form/shownFields'
+import { panelState } from '../components/form/panelState'
 import { isSame } from './isSame'
 import { useFieldText } from './useFieldText'
 import { useEditorDraft } from './useEditorDraft'
@@ -207,19 +207,16 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
    * fields `keys`: all those in it, as one it is not told of would not open it.
    */
   function panel(...keys: (keyof F & string)[]): Required<AdvancedFieldsProps> {
-    const shown = keys.filter(applies)
     const defaults = editor.defaults
-    return {
-      shown: shown.length > 0,
-      attention: needsAttention(shown, {
+    return panelState(
+      keys.filter(applies),
+      {
         values: draft.value ?? {},
         errors: record.errors.value,
         required: record.required.value,
-      }),
-      customized: defaults
-        ? shown.filter((key) => key in defaults && !isSame(valueOf(key), defaults[key])).length
-        : 0,
-    }
+      },
+      (key) => !!defaults && key in defaults && !isSame(valueOf(key), defaults[key as keyof F])
+    )
   }
 
   return {
