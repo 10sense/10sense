@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // Dnsmasq DNS & DHCP (OPNsense\Dnsmasq\Api\SettingsController,
 // LeasesController, ServiceController). The record `get_*` endpoints are read
-// field by field with `readModel` (lib/modelForm), so only their wrapper is
+// field by field with `readModel` (lib/model/wire), so only their wrapper is
 // described here. A `%field` holds the display name of an option, interface or
 // relation field; upstream leaves it out when the field is empty.
 

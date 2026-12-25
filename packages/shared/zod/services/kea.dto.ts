@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // Kea DHCP (OPNsense\Kea\Api\Dhcpv4Controller, Dhcpv6Controller,
 // Leases4Controller, Leases6Controller, ServiceController). The record `get_*` endpoints are read field by field
-// with `readModel` (lib/modelForm), so only their wrapper is described here.
+// with `readModel` (lib/model/wire), so only their wrapper is described here.
 // A `%field` holds the display name of an option or relation field.
 
 const text = z.string().catch('')
