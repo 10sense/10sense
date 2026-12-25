@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import InfoList from '../../components/InfoList.vue'
@@ -54,7 +54,7 @@ const knownEditor = computed(() =>
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     :title="privilege?.name ?? $t('settings.users.privileges.title_one')"
     :close-to="settingsPaths.usersPrivileges"
     form-id="privilege-form"
@@ -108,5 +108,5 @@ const knownEditor = computed(() =>
         />
       </SectionCard>
     </template>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

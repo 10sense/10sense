@@ -8,7 +8,7 @@ import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { firewallPaths } from '../../paths'
@@ -46,7 +46,7 @@ const portOptions = computed(() => ports.data ?? [])
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('disabled')" />
       <TextField
@@ -123,5 +123,5 @@ const portOptions = computed(() => ports.data ?? [])
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

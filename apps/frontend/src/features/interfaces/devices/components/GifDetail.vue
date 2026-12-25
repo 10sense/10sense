@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -40,7 +40,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <RecordHeading
         v-if="id && name"
@@ -70,5 +70,5 @@ function remove(id: string) {
       :label="t('interfaces.tunnels.gif.remove.label')"
       @confirm="remove(id)"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

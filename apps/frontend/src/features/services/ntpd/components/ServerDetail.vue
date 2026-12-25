@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
@@ -46,7 +46,7 @@ const pool = computed(() =>
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-bind="form.drawer"
     :title="form.name || form.drawer.title"
   >
@@ -63,5 +63,5 @@ const pool = computed(() =>
       v-bind="form.removal"
       :title="$t('services.network_time.servers.remove.title', { host: form.name })"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

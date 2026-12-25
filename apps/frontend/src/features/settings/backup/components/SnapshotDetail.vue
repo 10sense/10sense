@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -85,7 +85,7 @@ function activate(id: string) {
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     :title="title"
     :close-to="settingsPaths.backupSnapshots"
     form-id="snapshot-form"
@@ -160,5 +160,5 @@ function activate(id: string) {
         </template>
       </SectionCard>
     </template>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

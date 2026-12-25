@@ -5,7 +5,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -43,7 +43,7 @@ const title = computed(() =>
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-bind="form.drawer"
     :title="title"
   >
@@ -75,5 +75,5 @@ const title = computed(() =>
     >
       <template v-if="isSystem">{{ $t('settings.users.groups.remove.system') }}</template>
     </RecordRemoval>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

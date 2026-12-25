@@ -282,7 +282,7 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     get dirty() {
       return record.dirty.value
     },
-    /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer">`. */
+    /** The props of the form's `FormDrawer`: `<FormDrawer v-bind="form.drawer">`. */
     get drawer() {
       const title =
         (options.id() === undefined

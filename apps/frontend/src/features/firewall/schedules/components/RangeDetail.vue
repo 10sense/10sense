@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import DetailItem from '@/features/app/components/facts/DetailItem.vue'
 import DetailList from '@/features/app/components/facts/DetailList.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -73,7 +73,7 @@ function setStart(value: string) {
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-bind="form.drawer"
     save-disabled
     :save-hint="t('app.sample.save_hint')"
@@ -132,5 +132,5 @@ function setStart(value: string) {
     >
       {{ t('app.sample.remove_hint') }}
     </RecordRemoval>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

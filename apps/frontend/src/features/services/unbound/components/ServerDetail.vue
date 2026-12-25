@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
@@ -38,7 +38,7 @@ function followPort(on: boolean) {
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
@@ -64,5 +64,5 @@ function followPort(on: boolean) {
       v-if="id"
       v-bind="form.removal"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

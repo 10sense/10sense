@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { gatewayModel } from '../models'
@@ -67,7 +67,7 @@ const advancedKeys = [
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-bind="form.drawer"
     :title="id ? t('routing.gateways.edit') : t('routing.gateways.new')"
   >
@@ -142,5 +142,5 @@ const advancedKeys = [
       v-if="id && isStored(id)"
       v-bind="form.removal"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

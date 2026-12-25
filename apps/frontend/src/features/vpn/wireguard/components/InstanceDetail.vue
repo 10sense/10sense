@@ -8,7 +8,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -53,7 +53,7 @@ async function generatePeer(id: string) {
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -109,5 +109,5 @@ async function generatePeer(id: string) {
       v-if="id"
       v-bind="form.removal"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

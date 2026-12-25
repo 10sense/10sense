@@ -6,7 +6,7 @@ import DownloadButton from '../../components/DownloadButton.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
@@ -86,7 +86,7 @@ const fileButtons = computed(() =>
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-bind="form.drawer"
     :title="title"
     :read-only="external"
@@ -211,5 +211,5 @@ const fileButtons = computed(() =>
         {{ $t('settings.certificates.certificates.remove.in_use') }}
       </template>
     </RecordRemoval>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

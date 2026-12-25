@@ -111,7 +111,7 @@ function submit() {
       v-else-if="editor.detail"
       :id="formId"
       ref="form"
-      class="editor-drawer-form"
+      class="form-drawer-form"
       :readonly="editor.saving"
       @submit.prevent="submit"
     >
@@ -158,7 +158,7 @@ function submit() {
 </template>
 
 <style scoped>
-.editor-drawer-form {
+.form-drawer-form {
   /* CSS kept: Vuetify has no scroll-margin utility. The drawer's padding, so
      that it scrolls all the way up. */
   scroll-margin-top: 1rem;

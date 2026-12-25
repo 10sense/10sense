@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { servicesPaths } from '../../paths'
@@ -27,7 +27,7 @@ const form = useModelForm({
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <TextField v-bind="form.text('tag')" />
     </SectionCard>
@@ -36,5 +36,5 @@ const form = useModelForm({
       v-if="id"
       v-bind="form.removal"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

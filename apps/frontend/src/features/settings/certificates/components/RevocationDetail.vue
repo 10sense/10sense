@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -22,7 +22,7 @@ import {
   type RevocationReason,
 } from '../stores/revocation'
 
-// TODO(live-validation): stays on `EditorDrawer` and `useEditorDraft`, as `useModelForm` needs a
+// TODO(live-validation): stays on `FormDrawer` and `useEditorDraft`, as `useModelForm` needs a
 // model editor and a revocation list is not a model record (its form holds a reason per
 // certificate). Move it to `useModelForm` with the live check of the non-MVC pages: see
 // `stores/revocation.ts`.
@@ -142,7 +142,7 @@ function remove() {
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-slot="{ detail }"
     :title="name || $t('settings.certificates.revocation.title_one')"
     :close-to="settingsPaths.certificatesRevocation"
@@ -334,5 +334,5 @@ function remove() {
         </SectionCard>
       </template>
     </template>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

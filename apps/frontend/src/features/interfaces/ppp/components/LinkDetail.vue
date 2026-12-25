@@ -10,7 +10,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { panelState } from '@/features/app/components/form/panelState'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -186,7 +186,7 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <RecordHeading
         v-if="id"
@@ -302,5 +302,5 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
       :assigned="assigned"
       @confirm="remove(id)"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

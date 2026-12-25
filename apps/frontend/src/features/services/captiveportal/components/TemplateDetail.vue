@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import RequiredMark from '@/features/app/components/form/RequiredMark.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -61,7 +61,7 @@ const { error: saveError } = useActionError(
   store.save,
   () => !props.id || (!!template.value && !store.list.loading)
 )
-/** `EditorDrawer`'s view: a saved template comes from the list. */
+/** `FormDrawer`'s view: a saved template comes from the list. */
 const editor = computed(() => ({
   detail: !props.id || template.value ? {} : null,
   loading: !!props.id && store.list.loading,
@@ -89,7 +89,7 @@ function remove() {
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     :title="
       id
         ? $t('services.captive_portal.templates.title_one')
@@ -193,5 +193,5 @@ function remove() {
         </template>
       </DangerZoneSection>
     </template>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

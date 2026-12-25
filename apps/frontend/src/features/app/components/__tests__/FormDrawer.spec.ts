@@ -4,7 +4,7 @@ import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { recordToasts } from '@/tests/toasts'
-import EditorDrawer from '../EditorDrawer.vue'
+import FormDrawer from '../FormDrawer.vue'
 import RemoveButton from '../RemoveButton.vue'
 import type { DrawerEditor } from '../editorDrawer'
 
@@ -40,7 +40,7 @@ function mountForm(
     onSubmit?: () => void
   } = {}
 ) {
-  return mount(EditorDrawer, {
+  return mount(FormDrawer, {
     props: { title: 'Edit', closeTo: '/list', formId: 'f', editor: ed, ...props },
     slots: {
       default: '<template #default="{ detail }"><p id="body">{{ detail.name }}</p></template>',
@@ -52,7 +52,7 @@ function mountForm(
 
 const body = () => document.body
 
-describe('EditorDrawer', () => {
+describe('FormDrawer', () => {
   it('shows a loading status instead of the form', async () => {
     const wrapper = mountForm(editor({ loading: true, detail: null }))
     await flushPromises()
@@ -187,7 +187,7 @@ describe('EditorDrawer', () => {
   })
 })
 
-describe('EditorDrawer after a save', () => {
+describe('FormDrawer after a save', () => {
   /** The elements scrolled into view. jsdom has no scrollIntoView. */
   let scrolled: Element[]
   beforeEach(() => {

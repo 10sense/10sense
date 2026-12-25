@@ -7,7 +7,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -103,7 +103,7 @@ const invalidTabs = computed(() => {
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <RecordHeading
         v-if="form.name"
@@ -356,5 +356,5 @@ const invalidTabs = computed(() => {
         "
       />
     </template>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

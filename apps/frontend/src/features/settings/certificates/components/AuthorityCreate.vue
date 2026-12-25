@@ -3,7 +3,7 @@ import { watch } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { settingsPaths } from '../../paths'
@@ -58,7 +58,7 @@ watch(
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard :title="text.section('authority')">
       <SelectField v-bind="form.select('action')" />
       <TextField v-bind="form.text('descr')" />
@@ -76,5 +76,5 @@ watch(
       v-else-if="form.draft?.action === 'ocsp'"
       :form="form"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>
