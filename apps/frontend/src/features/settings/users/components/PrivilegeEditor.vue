@@ -29,7 +29,7 @@ const privilege = computed(() => list.rows.find(({ id }) => id === props.id))
 const { t } = useTranslation()
 const isPending = computed(() => list.loading || (!store.isLoaded && !list.error))
 const missing = computed(() =>
-  !privilege.value && store.isLoaded && !list.loading
+  !privilege.value && store.isLoaded && !list.loading && !list.error
     ? t('settings.common.drawer.not_found')
     : undefined
 )

@@ -9,12 +9,14 @@ import { tabLoadFailedKey } from '../components/apiNotice'
  */
 export type LoadState = 'placeholder' | 'reloading' | 'ready' | 'empty' | 'failed'
 
-/** A load that runs wins over one that failed: a retry shows placeholders again. */
+/**
+ * A load that failed stays failed while the next attempt runs, where the
+ * caller keeps the error until the answer (as the slices do): a tab that is
+ * polled does not flicker, and Retry shows that it is busy.
+ */
 export const loadState = (loading: boolean, hasData: boolean, failed = false): LoadState =>
   failed
-    ? loading
-      ? 'placeholder'
-      : 'failed'
+    ? 'failed'
     : hasData
       ? loading
         ? 'reloading'

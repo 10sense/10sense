@@ -1,14 +1,20 @@
-import { onScopeDispose, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 
 /** An outage is on: the app shell's overlay explains it, so no toast says it again. */
-let outage = false
-bus.on('api:unreachable', () => (outage = true))
-bus.on('api:restored', () => (outage = false))
+const outage = shallowRef(false)
+bus.on('api:unreachable', () => (outage.value = true))
+bus.on('api:restored', () => (outage.value = false))
 /** The plugin is missing: its overlay explains it until the reload (lib/api). */
-let pluginMissing = false
-bus.on('plugin:missing', () => (pluginMissing = true))
+const pluginMissing = shallowRef(false)
+bus.on('plugin:missing', () => (pluginMissing.value = true))
+
+/**
+ * The app shell explains why loads fail (an outage, a missing plugin): nothing
+ * says a failed load again then, neither a toast nor a notice in its place.
+ */
+export const loadFailuresExplained = computed(() => outage.value || pluginMissing.value)
 
 /**
  * What a page or drawer does with a failed load: an error toast when it fails,
@@ -30,7 +36,7 @@ export function useLoadFailure(
     watch(
       () => toValue(error) ?? null,
       (failed, before) => {
-        if (!failed || before || outage || pluginMissing) return
+        if (!failed || before || loadFailuresExplained.value) return
         bus.emit('notify', { severity: 'danger', message: failed })
       },
       { immediate: true }

@@ -55,7 +55,7 @@ describe('AsyncStateFeedback', () => {
     const failed = mountWith({ loading: false, hasData: false, failed: true })
     expect(failed.find('.content, .empty, .placeholder-card').exists()).toBe(false)
     const retrying = mountWith({ loading: true, hasData: false, failed: true })
-    expect(retrying.find('.placeholder-card').exists()).toBe(true)
+    expect(retrying.find('.content, .empty, .placeholder-card').exists()).toBe(false)
     const stale = mountWith({ loading: false, hasData: true, failed: true })
     expect(stale.find('.content').exists()).toBe(false)
   })

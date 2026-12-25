@@ -1,9 +1,18 @@
 <script setup lang="ts">
-/** Headline numbers. A value that is not there yet is a placeholder while loading, else "–". */
-defineProps<{
+import { useLoadFailed } from '@/features/app/composables/useLoadState'
+
+/**
+ * Headline numbers. A value that is not there yet is a placeholder while
+ * loading, else "–"; so is every value when they did not load, as one from
+ * before may no longer be true.
+ */
+const { failed = undefined } = defineProps<{
   stats: { label: string; value?: string; note?: string }[]
   loading?: boolean
+  /** The numbers did not load; by default, whether the tab's load failed. */
+  failed?: boolean
 }>()
+const hasFailed = useLoadFailed(() => failed)
 </script>
 
 <template>
@@ -24,7 +33,7 @@ defineProps<{
     >
       <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
       <dd
-        v-if="stat.value === undefined && loading"
+        v-if="stat.value === undefined && loading && !hasFailed"
         class="text-headline-small mb-0"
         aria-hidden="true"
       >
@@ -36,12 +45,12 @@ defineProps<{
       <template v-else>
         <dd
           class="text-headline-small font-weight-semibold mb-0"
-          :class="{ reloading: loading }"
+          :class="{ reloading: loading && !hasFailed }"
         >
-          {{ stat.value ?? '–' }}
+          {{ hasFailed ? '–' : (stat.value ?? '–') }}
         </dd>
         <dd
-          v-if="stat.note"
+          v-if="stat.note && !hasFailed"
           class="text-body-small text-medium-emphasis mb-0"
           :class="{ reloading: loading }"
         >

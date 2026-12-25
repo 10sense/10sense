@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, provide, reactive, useId } from 'vue'
+import { computed, provide, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
 import LoadError from './LoadError.vue'
 import SampleNotice from './SampleNotice.vue'
-import { tabLoadErrorKey, tabLoadFailedKey, tabNoticeKey, tabSampleKey } from './apiNotice'
+import { tabNoticeKey, tabSampleKey } from './apiNotice'
+import { provideLoadError } from '../composables/useTabLoadError'
 import type { Message } from '@shared/i18n/message'
 
 /**
@@ -46,16 +47,10 @@ provide(
   tabSampleKey,
   computed(() => props.sample)
 )
-provide(
-  tabLoadFailedKey,
-  computed(() => !!props.error)
+const { isClaimed } = provideLoadError(
+  () => props.error,
+  () => props.retry
 )
-const claimed = reactive(new Set<symbol>())
-provide(tabLoadErrorKey, {
-  error: computed(() => props.error ?? null),
-  retry: computed(() => props.retry),
-  claimed,
-})
 </script>
 
 <template>
@@ -70,7 +65,7 @@ provide(tabLoadErrorKey, {
     <SampleNotice v-if="sample" />
     <v-form-column>
       <LoadError
-        v-if="claimed.size === 0"
+        v-if="!isClaimed"
         :error="error"
         :retry="retry"
       />

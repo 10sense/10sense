@@ -99,7 +99,9 @@ function remove() {
     :editor="editor"
     :retry="store.list.load"
     :unavailable="
-      id && !template && store.isLoaded ? $t('services.captive_portal.templates.gone') : undefined
+      id && !template && store.isLoaded && !store.list.error
+        ? $t('services.captive_portal.templates.gone')
+        : undefined
     "
     :save-disabled="!ready"
     :clean="!dirty"

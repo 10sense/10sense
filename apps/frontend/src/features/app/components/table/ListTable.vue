@@ -99,8 +99,8 @@ function handleClick(row: T, event: Event) {
     >
     <LoadError
       v-if="hasFailed"
-      :error="loadError.error?.value"
-      :retry="loadError.retry?.value"
+      :error="loadError.error.value"
+      :retry="loadError.retry.value"
     />
     <v-table
       v-else

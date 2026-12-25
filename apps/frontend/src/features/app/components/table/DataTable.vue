@@ -279,8 +279,8 @@ const cellSlots = (slots: Record<string, unknown>) =>
 <template>
   <LoadError
     v-if="hasFailed"
-    :error="loadError.error?.value"
-    :retry="loadError.retry?.value"
+    :error="loadError.error.value"
+    :retry="loadError.retry.value"
   />
   <!-- Hidden, not gone, when the load failed: the firewall's page is asked for from here. -->
   <component

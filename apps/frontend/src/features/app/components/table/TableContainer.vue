@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, provide, reactive } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { useLoadFailed } from '@/features/app/composables/useLoadState'
-import { tabLoadErrorKey, tabLoadFailedKey } from '../apiNotice'
+import { provideLoadError } from '@/features/app/composables/useTabLoadError'
 import EmptyListCard from '../EmptyListCard.vue'
 import LoadError from '../LoadError.vue'
 
@@ -35,18 +34,12 @@ const props = defineProps<{
 }>()
 
 const isOwn = props.error !== undefined
-const claimed = reactive(new Set<symbol>())
-if (isOwn) {
-  provide(tabLoadErrorKey, {
-    error: computed(() => props.error ?? null),
-    retry: computed(() => props.retry),
-    claimed,
-  })
-  provide(
-    tabLoadFailedKey,
-    computed(() => !!props.error)
-  )
-}
+const own = isOwn
+  ? provideLoadError(
+      () => props.error,
+      () => props.retry
+    )
+  : undefined
 const hasFailed = useLoadFailed(() => (isOwn ? !!props.error : undefined))
 defineSlots<{
   /** What shows without entries, e.g. "There are no host overrides yet." */
@@ -114,7 +107,7 @@ defineSlots<{
       <slot name="toolbar" />
       <!-- Its own error, where nothing in the frame says it. -->
       <LoadError
-        v-if="isOwn && claimed.size === 0"
+        v-if="own && !own.isClaimed.value"
         :error="error"
         :retry="retry"
       />
