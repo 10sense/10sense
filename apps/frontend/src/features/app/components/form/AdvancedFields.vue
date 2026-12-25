@@ -60,6 +60,16 @@ watch(
   { immediate: true }
 )
 
+/**
+ * Whether the title has the keyboard's focus. Vuetify tints the title on hover and on
+ * keyboard focus with one prop (`hover`): only the focus tint is wanted, as the title
+ * has no other focus mark.
+ */
+const keyboardFocus = shallowRef(false)
+function onFocus(event: FocusEvent) {
+  keyboardFocus.value = (event.target as HTMLElement).matches(':focus-visible')
+}
+
 const titleClass = computed(() => {
   if (!card) return 'text-body-large font-weight-semibold'
   return level === 2 ? 'text-title-large' : 'text-title-small'
@@ -82,7 +92,10 @@ const titleClass = computed(() => {
         <!-- The chevron is in front of the title, where Vuetify's own can't be. -->
         <v-expansion-panel-title
           hide-actions
+          :hover="keyboardFocus"
           :readonly="attention"
+          @focus="onFocus"
+          @blur="keyboardFocus = false"
           :aria-controls="id"
           :aria-disabled="attention || undefined"
         >
