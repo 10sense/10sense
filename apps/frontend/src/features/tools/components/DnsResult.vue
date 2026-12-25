@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import { isIp } from '@/features/app/validation/net'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -52,14 +53,14 @@ const key = (r: DnsRecord) => `${r.type}/${r.name}/${r.data}`
           <IpAddressLabel
             v-if="isIp(row.data)"
             :address="row.data"
-            context="address"
+            :context="addressContext('address', { hostname: row.name })"
           /><template v-else>{{ row.data }}</template>
         </td>
         <td>
           <IpAddressLabel
             v-if="row.server"
             :address="row.server"
-            context="address"
+            :context="{ name: 'address' }"
           />
         </td>
         <td class="text-no-wrap">{{ row.queryTime }}</td>

@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
@@ -126,14 +127,14 @@ const routeName = (r: RoutingTableEntry) =>
         <template #item.destination="{ item: row }">
           <IpAddressLabel
             :address="row.destination"
-            context="where-used"
+            :context="{ name: 'where-used' }"
           />
         </template>
         <template #item.gateway="{ item: row }">
           <IpAddressLabel
             v-if="row.gateway"
             :address="row.gateway"
-            context="gateway"
+            :context="addressContext('gateway', { interfaceName: row.interfaceName })"
           />
         </template>
         <template #item.actions="{ item: row }">

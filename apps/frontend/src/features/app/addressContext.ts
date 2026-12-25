@@ -1,3 +1,5 @@
+import { isIp } from './validation/net'
+
 /**
  * The question that an address raises where it is shown, one per use case of
  * context intelligence (docs/features/context-intelligence.md in 10sense-dev):
@@ -9,10 +11,50 @@
  * - `ids-alert`: which device is this alert about?
  * - `gateway`: what depends on this gateway?
  */
-export type AddressContext =
+export type AddressContextName =
   | 'address'
   | 'blocked-connection'
   | 'vpn-peer'
   | 'where-used'
   | 'ids-alert'
   | 'gateway'
+
+/**
+ * What the screen that shows an address knows about it. An absent fact is
+ * unknown there. Only facts about the address itself: not the interface a
+ * packet passed, nor the rule or the other end of a connection.
+ */
+export interface AddressContext {
+  name: AddressContextName
+  /** From DHCP, reverse DNS or a DNS answer: the device may have chosen it. */
+  hostname?: string
+  mac?: string
+  /** The maker of the network card, from the MAC address. */
+  vendor?: string
+  /** The DHCP client identifier; for DHCPv6 the DUID. */
+  clientId?: string
+  /** The interface the address is on, as the screen names it: to show, not to join by. */
+  interfaceName?: string
+  /** Who it logged in as: a user name, a certificate's name or an IKE identity. */
+  identity?: string
+  /** What the firewall's configuration calls it, e.g. the tunnel or WireGuard peer. */
+  description?: string
+}
+
+type Facts = Omit<AddressContext, 'name'>
+
+/**
+ * A context with the facts that are there: stores say '' for none and null
+ * while a lookup runs. A hostname that is only an IP is none, and loses the dot
+ * that DNS ends names with.
+ *
+ * Name each fact, never spread a record: they may be copied out of the app.
+ */
+export function addressContext(
+  name: AddressContextName,
+  facts: { [K in keyof Facts]: string | null | undefined }
+): AddressContext {
+  const hostname = facts.hostname?.replace(/\.$/, '')
+  const known = { ...facts, hostname: hostname && !isIp(hostname) ? hostname : '' }
+  return { name, ...Object.fromEntries(Object.entries(known).filter(([, value]) => value)) }
+}

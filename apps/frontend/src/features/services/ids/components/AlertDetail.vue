@@ -143,7 +143,7 @@ useLoadFailure(
             <IpAddressLabel
               v-if="alert.source"
               :address="alert.source"
-              context="ids-alert"
+              :context="{ name: 'ids-alert' }"
             />
             <template v-else>–</template>
           </FactItem>
@@ -154,7 +154,7 @@ useLoadFailure(
             <IpAddressLabel
               v-if="alert.destination"
               :address="alert.destination"
-              context="ids-alert"
+              :context="{ name: 'ids-alert' }"
             />
             <template v-else>–</template>
           </FactItem>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -62,7 +63,7 @@ function iconOf(row: VipStatus) {
           <td class="text-break">
             <IpAddressLabel
               :address="row.address"
-              context="where-used"
+              :context="addressContext('where-used', { interfaceName: row.interfaceName })"
             />
           </td>
           <td>

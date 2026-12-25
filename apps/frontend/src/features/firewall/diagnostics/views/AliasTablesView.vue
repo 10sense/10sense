@@ -219,7 +219,7 @@ const table = useColumns(columns)
         <template #item.ip="{ item }">
           <IpAddressLabel
             :address="item.address"
-            context="address"
+            :context="{ name: 'address' }"
           />
         </template>
         <template

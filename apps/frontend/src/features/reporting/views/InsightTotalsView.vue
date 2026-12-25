@@ -219,7 +219,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
               <IpAddressLabel
                 v-if="isIp(label)"
                 :address="label"
-                context="address"
+                :context="{ name: 'address' }"
               />
               <template v-else>{{ label }}</template>
             </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -91,14 +92,18 @@ const table = useColumns(columns)
         <template #item.network="{ item: row }">
           <IpAddressLabel
             :address="row.network"
-            context="vpn-peer"
+            :context="
+              addressContext('vpn-peer', { identity: row.commonName, description: row.name })
+            "
           />
         </template>
         <template #item.real_address="{ item: row }">
           <IpAddressLabel
             v-if="row.realAddress"
             :address="row.realAddress"
-            context="vpn-peer"
+            :context="
+              addressContext('vpn-peer', { identity: row.commonName, description: row.name })
+            "
           />
         </template>
         <template #item.type="{ item: row }">

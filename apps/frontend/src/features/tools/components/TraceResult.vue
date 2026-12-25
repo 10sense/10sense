@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import type { TraceSlice } from '../stores/toolsStore'
@@ -55,14 +56,14 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
           <IpAddressLabel
             v-if="row.host"
             :address="row.host"
-            context="address"
+            :context="{ name: 'address' }"
           />
         </td>
         <td class="text-break">
           <IpAddressLabel
             v-if="row.address"
             :address="row.address"
-            context="address"
+            :context="addressContext('address', { hostname: row.host })"
           />
         </td>
         <td class="text-mono">{{ row.probes }}</td>

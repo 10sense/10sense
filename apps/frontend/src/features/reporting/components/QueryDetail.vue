@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import { formatDateTime, formatNumber } from '@/lib/format'
@@ -61,7 +62,7 @@ const facts = computed((): [string, string][] => {
           <FactItem :label="$t('reporting.unbound.details.columns.client')">
             <IpAddressLabel
               :address="query.client"
-              context="address"
+              :context="addressContext('address', { hostname: query.client })"
             />
           </FactItem>
           <!-- The full date and time is what is copied. -->

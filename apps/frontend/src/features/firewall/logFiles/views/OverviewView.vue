@@ -114,7 +114,7 @@ const option = computed(() => pie(logCountsSource(counts.data ?? [], title.value
                     <IpAddressLabel
                       v-if="isIp(row.label)"
                       :address="row.label"
-                      context="address"
+                      :context="{ name: 'address' }"
                     />
                     <template v-else>{{ row.label }}</template>
                   </th>

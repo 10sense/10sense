@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import { vpnPaths } from '../../paths'
@@ -38,7 +39,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
       >
         <IpAddressLabel
           :address="policy.source"
-          context="vpn-peer"
+          :context="addressContext('vpn-peer', { description: policy.tunnel.phase1 })"
         />
       </FactItem>
       <FactItem
@@ -47,7 +48,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
       >
         <IpAddressLabel
           :address="policy.destination"
-          context="vpn-peer"
+          :context="addressContext('vpn-peer', { description: policy.tunnel.phase1 })"
         />
       </FactItem>
       <FactItem
@@ -98,7 +99,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
           >
           <IpAddressLabel
             :address="endpoint"
-            context="vpn-peer"
+            :context="addressContext('vpn-peer', { description: policy.tunnel.phase1 })"
           />
         </template>
       </FactItem>

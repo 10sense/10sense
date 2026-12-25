@@ -100,7 +100,7 @@ onMounted(() => void store.policies.load())
               >
                 <IpAddressLabel
                   :address="net"
-                  context="where-used"
+                  :context="{ name: 'where-used' }"
                 />
               </div>
               <template v-if="policy.sourceNets.length === 0">–</template>

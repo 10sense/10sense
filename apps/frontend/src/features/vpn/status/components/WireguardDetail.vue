@@ -2,13 +2,14 @@
 import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { vpnPaths } from '../../paths'
-import { useWireguardStatusStore } from '../stores/wireguard'
+import { useWireguardStatusStore, type WireguardEntry } from '../stores/wireguard'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 
@@ -18,6 +19,10 @@ const store = useWireguardStatusStore()
 const { render } = useMessage()
 
 const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
+
+/** Of an allowed IP: it is reached over the tunnel's device, unlike the endpoint. */
+const allowedContext = ({ name, device }: WireguardEntry) =>
+  addressContext('vpn-peer', { description: name, interfaceName: device })
 </script>
 
 <template>
@@ -58,7 +63,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
             <IpAddressLabel
               v-if="entry.kind === 'peer'"
               :address="entry.endpoint"
-              context="vpn-peer"
+              :context="addressContext('vpn-peer', { description: entry.name })"
             />
             <!-- An instance has only the port it listens on. -->
             <CopyableLabel v-else>{{ entry.endpoint }}</CopyableLabel>
@@ -75,7 +80,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
               >
                 <IpAddressLabel
                   :address="ip"
-                  context="vpn-peer"
+                  :context="allowedContext(entry)"
                 />
               </div>
             </FactItem>

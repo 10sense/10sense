@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
@@ -33,7 +34,8 @@ const facts = computed(() =>
     })
 )
 
-const addressContext = computed(() =>
+/** What an address of the entry raises: its host name is there once Live View looked it up. */
+const contextName = computed(() =>
   entry.value?.fields.action === 'pass' ? 'address' : 'blocked-connection'
 )
 
@@ -69,7 +71,7 @@ const closeTo = computed(
             <IpAddressLabel
               v-if="key === 'src' || key === 'dst'"
               :address="value"
-              :context="addressContext"
+              :context="addressContext(contextName, { hostname: store.hosts.names.get(value) })"
             />
             <span
               v-else

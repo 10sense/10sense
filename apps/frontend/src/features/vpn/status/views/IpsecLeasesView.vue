@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -98,7 +99,7 @@ const table = useColumns(columns)
           <StatusDot :status="row.status" />
           <IpAddressLabel
             :address="row.address"
-            context="vpn-peer"
+            :context="addressContext('vpn-peer', { identity: row.user })"
           />
         </template>
         <template #item.status="{ item: row }">

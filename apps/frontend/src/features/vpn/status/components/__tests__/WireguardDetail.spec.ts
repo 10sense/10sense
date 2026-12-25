@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import { useWireguardStatusStore } from '../../stores/wireguard'
 import WireguardDetail from '../WireguardDetail.vue'
 
@@ -22,6 +23,7 @@ beforeEach(async () => {
         {
           ...wg,
           type: 'peer',
+          name: 'laptop',
           endpoint: '192.0.2.1:51820',
           'allowed-ips': '10.0.0.2/32',
           'latest-handshake-age': null,
@@ -38,10 +40,15 @@ async function mountDrawer(kind: 'instance' | 'peer') {
   })
   await router.push('/')
   const { id } = useWireguardStatusStore().list.rows.find((row) => row.kind === kind)!
-  mount(WireguardDetail, { props: { id }, attachTo: document.body, global: { plugins: [router] } })
+  const wrapper = mount(WireguardDetail, {
+    props: { id },
+    attachTo: document.body,
+    global: { plugins: [router] },
+  })
   await flushPromises()
   const drawer = document.querySelector('.route-drawer')!
   return {
+    contexts: wrapper.findAllComponents(IpAddressLabel).map((label) => label.props('context')),
     text: drawer.textContent,
     codes: [...drawer.querySelectorAll('code')].map((code) => code.textContent),
   }
@@ -51,6 +58,14 @@ describe('WireguardDetail', () => {
   it("marks a peer's endpoint and allowed IPs as addresses", async () => {
     const { codes } = await mountDrawer('peer')
     expect(codes).toEqual(['192.0.2.1:51820', '10.0.0.2/32'])
+  })
+
+  it('places only the allowed IPs on the tunnel', async () => {
+    const { contexts } = await mountDrawer('peer')
+    expect(contexts).toStrictEqual([
+      { name: 'vpn-peer', description: 'laptop' },
+      { name: 'vpn-peer', description: 'laptop', interfaceName: 'wg1' },
+    ])
   })
 
   it("does not take an instance's listen port for an address", async () => {

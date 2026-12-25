@@ -69,7 +69,7 @@ const closeTo = computed(
           <IpAddressLabel
             v-if="session.source"
             v-bind="session.source"
-            context="address"
+            :context="{ name: 'address' }"
           />
         </FactItem>
         <FactItem
@@ -80,7 +80,7 @@ const closeTo = computed(
           <IpAddressLabel
             v-if="session.destination"
             v-bind="session.destination"
-            context="address"
+            :context="{ name: 'address' }"
           />
         </FactItem>
         <FactItem
@@ -91,7 +91,7 @@ const closeTo = computed(
           <IpAddressLabel
             v-if="session.gateway"
             v-bind="session.gateway"
-            context="gateway"
+            :context="{ name: 'gateway' }"
           />
         </FactItem>
         <FactList>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
@@ -66,7 +67,7 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
       >
         <StatusDot :status="health(row)" /><IpAddressLabel
           :address="row.hostname"
-          context="address"
+          :context="addressContext('address', { description: row.description })"
         />
         <div
           v-if="row.description"
@@ -87,7 +88,7 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
         <IpAddressLabel
           v-if="row.source"
           :address="row.source"
-          context="address"
+          :context="{ name: 'address' }"
         />
       </td>
       <td>{{ row.sent }}</td>

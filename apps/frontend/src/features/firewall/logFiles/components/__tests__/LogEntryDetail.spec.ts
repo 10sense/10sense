@@ -65,13 +65,25 @@ describe('LogEntryDetail', () => {
   it.each([
     ['generated', 'address'],
     ['blocked', 'blocked-connection'],
-  ])('marks the ends of the %s entry as %s', async (id, context) => {
+  ])('marks the ends of the %s entry as %s', async (id, name) => {
     const wrapper = await mountDrawer(id)
     const ends = wrapper.findAllComponents(IpAddressLabel).map((label) => label.props())
     expect(ends).toMatchObject([
-      { address: '192.0.2.10', context },
-      { address: '10.0.0.3', context },
+      { address: '192.0.2.10', context: { name } },
+      { address: '10.0.0.3', context: { name } },
     ])
+  })
+
+  it('knows the host names that Live View looked up', async () => {
+    const { names } = useLiveLogStore().hosts
+    names.set('10.0.0.3', 'fw.lan')
+    // Its lookup still runs.
+    names.set('192.0.2.10', null)
+    const wrapper = await mountDrawer('generated')
+    const contexts = wrapper
+      .findAllComponents(IpAddressLabel)
+      .map((label) => label.props('context'))
+    expect(contexts).toStrictEqual([{ name: 'address' }, { name: 'address', hostname: 'fw.lan' }])
   })
 
   it('opens a rule made here in Rules', async () => {

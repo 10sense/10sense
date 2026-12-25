@@ -17,7 +17,7 @@ describe('IpAddressLabel', () => {
     [{ address: '2001:db8::1', port: '443' }, '2001:db8::1:[443]'],
     [{ address: '192.0.2.1', port: '' }, '192.0.2.1'],
   ])('shows and copies %o as %s', async (props, text) => {
-    const wrapper = mount(IpAddressLabel, { props: { ...props, context: 'address' } })
+    const wrapper = mount(IpAddressLabel, { props: { ...props, context: { name: 'address' } } })
     expect(wrapper.get('code').text()).toBe(text)
     await wrapper.get('button').trigger('click')
     await flushPromises()

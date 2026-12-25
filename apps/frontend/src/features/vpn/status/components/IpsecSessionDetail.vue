@@ -3,6 +3,7 @@ import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
@@ -83,7 +84,9 @@ useLoadFailure(
           >
             <IpAddressLabel
               :address="session.localAddress"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', { identity: session.localId, description: session.name })
+              "
             />
           </FactItem>
           <FactItem
@@ -92,7 +95,12 @@ useLoadFailure(
           >
             <IpAddressLabel
               :address="session.remoteAddress"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', {
+                  identity: session.remoteId,
+                  description: session.name,
+                })
+              "
             />
           </FactItem>
           <FactItem
@@ -179,7 +187,7 @@ useLoadFailure(
                 >
                   <IpAddressLabel
                     :address="subnet"
-                    context="vpn-peer"
+                    :context="addressContext('vpn-peer', { description: child.name })"
                   />
                 </div>
               </FactItem>
@@ -193,7 +201,7 @@ useLoadFailure(
                 >
                   <IpAddressLabel
                     :address="subnet"
-                    context="vpn-peer"
+                    :context="addressContext('vpn-peer', { description: child.name })"
                   />
                 </div>
               </FactItem>
