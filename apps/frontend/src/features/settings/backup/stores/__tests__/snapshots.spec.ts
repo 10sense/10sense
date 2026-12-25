@@ -182,6 +182,8 @@ describe('snapshots: editor', () => {
     expect(store.editor.detail).toEqual({
       id: null,
       form: { name: '20261210091400', note: '' },
+      // The proposal can be saved as it is.
+      seeded: true,
       snapshot: null,
       unavailable: null,
     })

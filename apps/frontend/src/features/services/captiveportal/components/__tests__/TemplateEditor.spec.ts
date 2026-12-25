@@ -80,8 +80,10 @@ describe.each([
     let answer!: (value: unknown) => void
     vi.mocked(postJson).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const drawer = await open('t1')
-    if (action === 'save') await drawer.wrapper.get('form').trigger('submit')
-    else drawer.wrapper.findComponent(ConfirmingButton).vm.$emit('confirm')
+    if (action === 'save') {
+      await drawer.wrapper.get('#captive-portal-template-name').setValue('Hall')
+      await drawer.wrapper.get('form').trigger('submit')
+    } else drawer.wrapper.findComponent(ConfirmingButton).vm.$emit('confirm')
     await flushPromises()
     expect(postJson).toHaveBeenCalled()
     return {

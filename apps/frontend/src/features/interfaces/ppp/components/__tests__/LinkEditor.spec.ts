@@ -4,6 +4,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson } from '@/lib/api'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { INVALID_HINT, isHeld, saveHint, verified } from '@/tests/saveButton'
 import { useLinkStore } from '../../stores/link'
 import { usePppListStore } from '../../stores/ppps'
 import LinkEditor from '../LinkEditor.vue'
@@ -102,7 +103,7 @@ describe('LinkEditor', () => {
     await tick('em1')
     // Its remote address is the server: no prefix length beside it.
     expect(input('remotenet-0')).toBeNull()
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    await vi.waitFor(() => expect(saveHint()).toBe(INVALID_HINT))
     const field = () => text(input('gateway-0')!.closest('.field'))
     expect(field()).toContain('(required)')
     expect(field()).not.toContain(message)
@@ -111,7 +112,8 @@ describe('LinkEditor', () => {
 
     await type('gateway-0', '10.0.0.1')
     input('gateway-0')!.dispatchEvent(new FocusEvent('blur'))
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
     $<HTMLButtonElement>('[aria-label="Remove 10.0.0.1"]')!.click()
     await vi.waitFor(() => expect(field()).toContain(message))
     expect(text(all('[role=tab]')[0])).toContain('to correct')
@@ -141,13 +143,17 @@ describe('LinkEditor', () => {
 
   it('keeps Save disabled while an address field holds text that is no address', async () => {
     await open('pppoe1')
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    // Another edit, or Save would have nothing to save.
+    await type('username', 'other')
+    await verified()
+    expect(isHeld()).toBe(false)
     await type('localip-0', 'nonsense')
     input('localip-0')!.dispatchEvent(new FocusEvent('blur'))
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    await vi.waitFor(() => expect(saveHint()).toBe(INVALID_HINT))
     expect(text(all('[role=tab]')[0])).toContain('to correct')
     await type('localip-0', '')
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
     expect(text(all('[role=tab]')[0])).not.toContain('to correct')
   })
 
@@ -177,7 +183,8 @@ describe('LinkEditor', () => {
     await tick('em1')
     await type('username', 'user')
     await type('password', 'secret')
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
     button('Save')!.click()
     await vi.waitFor(() => expect(path()).toBe(list))
     const [url, body] = vi.mocked(postJson).mock.calls.at(-1)!
@@ -260,7 +267,7 @@ describe('LinkEditor', () => {
       validations: { 'ppp.idletimeout': 'This field is required.' },
     })
     await open('pppoe1')
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    await vi.waitFor(() => expect(saveHint()).toBe(INVALID_HINT))
     await vi.waitFor(() => expect(isOpen(panelOf(input('idletimeout')!))).toBe(true))
   })
 })

@@ -6,6 +6,7 @@ import { getJson, postJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import FormFields from '@/features/app/components/form/FormFields.vue'
+import { verified } from '@/tests/saveButton'
 import { settingsFields } from '../../fields'
 import { useIdsSettingsStore } from '../../stores/settings'
 import SettingsView from '../SettingsView.vue'
@@ -95,10 +96,12 @@ describe('SettingsView', () => {
 
   it('saves the advanced values of closed panels', async () => {
     vi.mocked(postJson).mockResolvedValue({ result: 'saved' })
+    field('syslog').click()
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(postJson).toHaveBeenCalledWith('/ids/settings/set', {
-      ids: { general: expect.objectContaining({ verbosity: 'vv', LogPayload: '1' }) },
+      ids: { general: expect.objectContaining({ syslog: '1', verbosity: 'vv', LogPayload: '1' }) },
     })
   })
 })

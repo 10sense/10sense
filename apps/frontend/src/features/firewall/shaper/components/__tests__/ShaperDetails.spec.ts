@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { expectListedFields, isOpen } from '@/tests/advancedPanels'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useShaperStore } from '../../stores/shaper'
 import PipeEditor from '../PipeEditor.vue'
 import QueueEditor from '../QueueEditor.vue'
@@ -113,6 +114,7 @@ async function openDrawer(drawer: typeof PipeEditor, path: string, id: string) {
 
 const field = (id: string) => document.querySelector<HTMLInputElement>(`#${id}`)
 const submit = async () => {
+  await verified()
   document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
 }
@@ -150,6 +152,7 @@ describe('PipeEditor', () => {
 
   it('saves the pipe and leaves it to the apply', async () => {
     const { apply } = await openDrawer(PipeEditor, '/firewall/shaper/pipes', 'p-1')
+    await typeInto(field('firewall-shaper-pipe-description'), 'Downstream')
     await submit()
     expect(calls()).toEqual([
       [
@@ -161,7 +164,7 @@ describe('PipeEditor', () => {
             bandwidthMetric: 'Mbit',
             mask: 'dst-ip',
             scheduler: '',
-            description: 'Download',
+            description: 'Downstream',
           }),
         },
         { uuid: 'p-1' },
@@ -182,6 +185,7 @@ describe('ShaperRuleEditor', () => {
 
   it('saves the networks as a list, as the firewall takes them', async () => {
     await openDrawer(ShaperRuleEditor, '/firewall/shaper/rules', 'r-1')
+    await typeInto(field('firewall-shaper-rule-description'), 'Incoming')
     await submit()
     expect(calls()).toEqual([
       [
@@ -193,6 +197,7 @@ describe('ShaperRuleEditor', () => {
             destination: '10.0.0.0/24,10.0.1.0/24',
             target: 'q-1',
             dscp: '',
+            description: 'Incoming',
           }),
         },
         { uuid: 'r-1' },

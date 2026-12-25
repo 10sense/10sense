@@ -4,6 +4,7 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { interfacesPaths } from '../../../paths'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { isHeld, verified } from '@/tests/saveButton'
 import { useModemStore } from '../../stores/modem'
 import ModemEditor from '../ModemEditor.vue'
 import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
@@ -134,7 +135,8 @@ describe('ModemEditor', () => {
     const { path } = await open('ppp3')
     await fillIn('Germany', 'Telekom', 'Open')
     expect(input('password_clear')!.checked).toBe(true)
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
     button('Save')!.click()
     await vi.waitFor(() => expect(path()).toBe(list))
     const [url, body, params] = vi.mocked(postJson).mock.calls.at(-1)!

@@ -42,6 +42,36 @@ describe('modelEditorSlice initial', () => {
   })
 })
 
+describe('modelEditorSlice seeded', () => {
+  const open = async (seeded: (() => boolean) | undefined, id?: string) => {
+    const editor = modelEditorSlice({
+      fields: [{ key: 'port', kind: 'text' }],
+      node: 'thing',
+      get: async () => ({ thing: { port: '53' } }),
+      set: async () => ({ result: 'saved' }),
+      errors: { load: text('Load.'), save: text('Save.'), rejected: text('Rejected.') },
+      notify: { created: 'common.save', saved: 'common.save' },
+      describe: () => 'thing',
+      onSaved: async () => {},
+      seeded,
+    })
+    await editor.open(id)
+    return editor.detail!
+  }
+
+  it('marks a new record that has values of its context', async () => {
+    expect((await open(() => true)).seeded).toBe(true)
+  })
+
+  it.each([
+    ['a new record without them', () => false, undefined],
+    ['a new record of a model that has none', undefined, undefined],
+    ['an existing record', () => true, 't1'],
+  ])('does not mark %s', async (_, seeded, id) => {
+    expect((await open(seeded, id)).seeded).toBeFalsy()
+  })
+})
+
 describe("modelEditorSlice and the model's rules", () => {
   const editorWith = async (verify: boolean) => {
     const set = vi.fn(async () => ({ result: 'saved' }))

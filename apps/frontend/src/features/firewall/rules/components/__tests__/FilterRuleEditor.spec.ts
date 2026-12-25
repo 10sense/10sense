@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useFilterRulesStore } from '../../stores/filterRules'
 import FilterRuleEditor from '../FilterRuleEditor.vue'
 
@@ -100,6 +101,7 @@ const field = (name: string) =>
   document.getElementById(`firewall-rule-${name}`) as HTMLInputElement | null
 const text = () => document.body.textContent ?? ''
 const submit = async () => {
+  await verified()
   document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
 }
@@ -163,6 +165,7 @@ describe('FilterRuleEditor', () => {
   it('saves the rule as the firewall keeps it, and leaves it to apply', async () => {
     answer = rule({ source_net: 'lan,10.0.0.0/8' })
     const { apply } = await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    await typeInto(field('description'), 'Website')
     await submit()
     expect(calls()).toEqual([
       [
@@ -170,7 +173,7 @@ describe('FilterRuleEditor', () => {
         {
           rule: expect.objectContaining({
             enabled: '1',
-            description: 'Web',
+            description: 'Website',
             interface: 'lan',
             action: 'pass',
             protocol: 'TCP',
@@ -190,6 +193,7 @@ describe('FilterRuleEditor', () => {
     answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
     await openDrawer('/firewall/rules/wan/create')
     expect(text()).toContain('New rule')
+    await typeInto(field('description'), 'Website')
     await submit()
     expect(calls()[0]![0]).toBe('/firewall/filter/add_rule')
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: 'wan' } })
@@ -198,6 +202,7 @@ describe('FilterRuleEditor', () => {
   it('adds a floating rule on no interface', async () => {
     answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
     await openDrawer('/firewall/rules/floating-rules/create')
+    await typeInto(field('description'), 'Website')
     await submit()
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: '' } })
   })
@@ -206,10 +211,7 @@ describe('FilterRuleEditor', () => {
     answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
     const { dirty } = await openDrawer('/firewall/rules/wan/create')
     expect(dirty()).toBe(false)
-    const description = field('description')!
-    description.value = 'Web'
-    description.dispatchEvent(new Event('input', { bubbles: true }))
-    await flushPromises()
+    await typeInto(field('description'), 'Web')
     expect(dirty()).toBe(true)
   })
 
@@ -228,12 +230,14 @@ describe('FilterRuleEditor', () => {
   it('adds a rule on no interface from a view the firewall does not offer', async () => {
     answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
     await openDrawer('/firewall/rules/nonsense/create')
+    await typeInto(field('description'), 'Website')
     await submit()
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: '' } })
   })
 
   it('keeps the interfaces of an existing rule, whichever view it is opened from', async () => {
     await openDrawer('/firewall/rules/wan/edit/r1', 'r1')
+    await typeInto(field('description'), 'Website')
     await submit()
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: 'lan' } })
   })

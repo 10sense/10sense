@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { enableAutoUnmount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { isHeld, saveButton, verified } from '@/tests/saveButton'
 import { all, fields, openDrawer, text } from '../../../ppp/components/__tests__/drawer'
 import { useInterfacesAssignmentStore } from '../../stores/assignment'
 import AssignmentForm from '../AssignmentForm.vue'
@@ -20,7 +21,7 @@ const stored = {
 }
 
 let pinia: Pinia
-const { input } = fields('interface-assignment')
+const { input, type } = fields('interface-assignment')
 
 /** Opens the stored one with `values`; a new one has the defaults. */
 async function open(values: object = {}) {
@@ -63,4 +64,30 @@ it('has no panel for an address type without advanced fields', async () => {
 it('opens a panel for each of its fields that has to be corrected', async () => {
   await open()
   await expectListedFields(useInterfacesAssignmentStore().editor, 'interface-assignment', 8)
+})
+
+it('can be saved as it opens with a device to assign', async () => {
+  vi.mocked(getJson).mockResolvedValue({
+    interface: { if: { vtnet2: { value: 'vtnet2', selected: 0 } } },
+  })
+  useInterfacesAssignmentStore().device = 'vtnet2'
+  await openDrawer(AssignmentForm, pinia, '/list')
+  await verified()
+  expect(isHeld()).toBe(false)
+  saveButton().click()
+  await flushPromises()
+  expect(postJson).toHaveBeenCalledWith('/interfaces/assignment/add_item', {
+    interface: expect.objectContaining({ if: 'vtnet2' }),
+  })
+})
+
+it('waits for an edit when it opens without a device', async () => {
+  vi.mocked(getJson).mockResolvedValue({
+    interface: { if: { vtnet2: { value: 'vtnet2', selected: 0 } } },
+  })
+  await openDrawer(AssignmentForm, pinia, '/list')
+  expect(isHeld()).toBe(true)
+  await type('descr', 'DMZ')
+  await verified()
+  expect(isHeld()).toBe(false)
 })

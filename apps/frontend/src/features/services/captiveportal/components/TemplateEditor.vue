@@ -43,7 +43,7 @@ watch(
 )
 
 // Provides `dirty` to the drawer.
-useFormChecks({
+const { dirty } = useFormChecks({
   // A cleared file input gives undefined.
   values: computed(() => ({ name: name.value, file: file.value ?? null })),
   saved: () => ({ name: template.value?.name ?? '', file: null }),
@@ -102,6 +102,7 @@ function remove() {
       id && !template && store.isLoaded ? $t('services.captive_portal.templates.gone') : undefined
     "
     :save-disabled="!ready"
+    :clean="!dirty"
     :save-hint="ready ? undefined : $t('services.captive_portal.templates.hint')"
     @submit="submit"
   >

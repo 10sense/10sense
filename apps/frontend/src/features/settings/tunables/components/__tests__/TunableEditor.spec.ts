@@ -7,6 +7,7 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import defaultItem from '@/tests/fixtures/settings/core-tunables-get_item.json'
 import configuredItem from '@/tests/fixtures/settings/core-tunables-configured-get_item.handmade.json'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
+import { INVALID_HINT, saveHint, verified } from '@/tests/saveButton'
 import TunableEditor from '../TunableEditor.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -81,7 +82,9 @@ async function type(id: string, value: string) {
   await flushPromises()
 }
 
+/** Submits the form once the firewall has checked the last edit. */
 async function submit() {
+  await verified()
   query('form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))
   await flushPromises()
 }
@@ -130,13 +133,16 @@ describe('TunableEditor of a configured tunable', () => {
 
   it('ties a rejected field to its message, announces it and stays open', async () => {
     const message = 'Text may not contain spaces or tabs.'
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'sysctl.tunable': message },
-    })
+    // The check passes; only the save is refused.
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      isCheck(path)
+        ? { result: 'ok' }
+        : { result: 'failed', validations: { 'sysctl.tunable': message } }
+    )
     const { path } = await open(configured)
     await type('tunable-tunable', 'a b')
     await submit()
+    expect(calls()).toHaveLength(1)
 
     const input = query('#tunable-tunable')!
     expect(input.getAttribute('aria-invalid')).toBe('true')
@@ -259,7 +265,7 @@ describe('TunableEditor live check', () => {
       }
     )
     expect(calls()).toEqual([])
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
   })
 })
 

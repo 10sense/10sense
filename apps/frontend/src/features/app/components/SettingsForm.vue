@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
-import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useTranslation } from 'i18next-vue'
@@ -161,6 +160,11 @@ const wasRejected = computed(
 /** The tab shows samples: the fields can be tried, not saved. */
 const sample = inject(tabSampleKey, undefined)
 
+/**
+ * Nothing to save. A button that does more than save (`submitLabel`, e.g. Apply,
+ * which also reconfigures the service) always has something to do.
+ */
+const isClean = computed(() => !checks.dirty.value && props.submitLabel === undefined)
 const isBlocked = computed(() => props.form.loading || props.form.saving)
 const isSaveBusy = computed(() => isBlocked.value || props.form.applying)
 const save = computed(() => ({ busy: isSaveBusy.value }))
@@ -177,6 +181,8 @@ function showFooter() {
 
 async function submit() {
   if (isSaveBusy.value || !values.value || sample?.value) return
+  // Enter in a field comes here without Save.
+  if (isClean.value || checks.pending.value || invalid.value) return
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
@@ -304,18 +310,17 @@ function applyAgain() {
       </v-alert>
 
       <div class="d-flex justify-end mb-3">
-        <DisabledHint
+        <SaveButton
+          ref="saveButton"
+          v-bind="save"
+          :label="submitLabel"
+          :disabled="!values || sample || (invalid && !checks.pending.value)"
           :hint="
             sample ? $t('app.sample.save_hint') : invalid ? $t('app.form.invalid_hint') : undefined
           "
-        >
-          <SaveButton
-            ref="saveButton"
-            v-bind="save"
-            :label="submitLabel"
-            :disabled="!values || sample || invalid || checks.pending.value"
-          />
-        </DisabledHint>
+          :clean="isClean"
+          :verifying="checks.pending.value"
+        />
       </div>
     </div>
   </v-form>

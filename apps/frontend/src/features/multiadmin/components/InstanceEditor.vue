@@ -31,7 +31,7 @@ const instances = useInstanceStore()
 
 const draft = ref<InstanceForm | null>(null)
 // Provides `dirty` to the drawer. The backend checks an instance only when it is tested or saved.
-const { errors, markSubmitted } = useFormChecks({
+const { errors, markSubmitted, dirty } = useFormChecks({
   values: draft,
   saved: () => editor.detail?.form,
   validator: null,
@@ -132,6 +132,7 @@ async function remove() {
     :editor="editor"
     :unavailable="editor.unavailable ? render(editor.unavailable) : undefined"
     :save-disabled="!draft || !editor.canSave(draft)"
+    :clean="!dirty"
     @submit="save"
   >
     <template #actions>

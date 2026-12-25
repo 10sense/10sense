@@ -28,7 +28,7 @@ watch(
   { immediate: true }
 )
 // Provides `dirty` to the drawer.
-useFormChecks({
+const { dirty } = useFormChecks({
   values: computed(() => (ruleset.value ? { enabled: enabled.value } : null)),
   saved: () => ruleset.value && { enabled: ruleset.value.enabled },
   validator: null,
@@ -117,6 +117,7 @@ function save() {
       <DrawerFooter
         :form-id="ruleset ? 'ids-ruleset-form' : undefined"
         :saving="store.toggle.busy"
+        :clean="!dirty"
         @close="cancel"
       />
     </template>

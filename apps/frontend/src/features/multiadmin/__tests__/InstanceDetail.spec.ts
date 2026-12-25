@@ -14,6 +14,7 @@ import {
 } from '@/lib/multiadminApi'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { bus } from '@/lib/bus'
+import { isHeld } from '@/tests/saveButton'
 import InstanceEditor from '../components/InstanceEditor.vue'
 
 vi.mock('@/lib/multiadminApi', () => ({
@@ -203,17 +204,17 @@ describe('adding', () => {
 
   it('Save waits for a passing test, and again after the key or URL changes', async () => {
     await drawer()
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
     await readyToSave()
-    expect(button('Save').disabled).toBe(false)
+    expect(isHeld()).toBe(false)
     await fill('instance-key-file', keyFile('other'))
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
     expect(text()).not.toContain('Connection successful.')
     await submit()
     expect(createInstance).not.toHaveBeenCalled()
     await click('Test connection')
     await fill('instance-url', 'https://10.0.0.9')
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
   })
 
   it('keeps Save disabled when the test fails, and says why', async () => {
@@ -223,7 +224,7 @@ describe('adding', () => {
     await drawer()
     await readyToSave()
     await vi.waitFor(() => expect(alert()).toContain('The firewall rejected the API key.'))
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
   })
 
   it('shows name_taken under Name', async () => {
@@ -250,7 +251,7 @@ describe('adding', () => {
       expect(alert()).toContain('The firewall rejected the username or password.')
     )
     expect($('#instance-password')?.value).toBe('wrong')
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
   })
 
   it("quotes the firewall's explanation", async () => {
@@ -370,9 +371,10 @@ describe('editing', () => {
     expect($('input[type=radio][value=keep]')?.checked).toBe(true)
     expect($('#instance-key-file')).toBeNull()
 
+    await fill('instance-name', 'renamed')
     await submit()
     expect(updateInstance).toHaveBeenCalledWith('a', {
-      name: 'fw01',
+      name: 'renamed',
       url: 'https://10.0.0.1',
       enabled: true,
     })
@@ -383,7 +385,7 @@ describe('editing', () => {
     await fill('instance-name', 'renamed')
     $('#instance-enabled')!.click()
     await flushPromises()
-    expect(button('Save').disabled).toBe(false)
+    expect(isHeld()).toBe(false)
     await submit()
     expect(testConnection).not.toHaveBeenCalled()
     expect(updateInstance).toHaveBeenCalledWith('a', {
@@ -396,23 +398,23 @@ describe('editing', () => {
   it('needs a test after the URL changes', async () => {
     await drawer('a')
     await fill('instance-url', 'https://10.0.0.9')
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
     await click('Test connection')
     expect(testConnection).toHaveBeenCalledWith({ id: 'a', url: 'https://10.0.0.9' })
-    expect(button('Save').disabled).toBe(false)
+    expect(isHeld()).toBe(false)
   })
 
   it('needs a test after the key changes', async () => {
     await drawer('a')
     await choose('login')
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
     await choose('key')
     await fill('instance-key-file', keyFile())
-    expect(button('Save').disabled).toBe(true)
+    expect(isHeld()).toBe(true)
     await click('Test connection')
-    expect(button('Save').disabled).toBe(false)
+    expect(isHeld()).toBe(false)
     await choose('keep')
-    expect(button('Save').disabled).toBe(false)
+    expect(isHeld()).toBe(false)
   })
 
   it('says so when the instance does not exist', async () => {
@@ -425,8 +427,11 @@ describe('editing', () => {
     let finish: (value: typeof fw01) => void = () => {}
     vi.mocked(updateInstance).mockReturnValue(new Promise((resolve) => (finish = resolve)))
     const { wrapper, router } = await drawer('a')
+    // An edit that keeps the name.
+    $('#instance-enabled')!.click()
     await click('Test connection')
     await submit()
+    expect(updateInstance).toHaveBeenCalledOnce()
     await router.push('/multiadmin/edit/b')
     await wrapper.setProps({ id: 'b' })
     await flushPromises()
@@ -442,8 +447,11 @@ describe('editing', () => {
     let finish: (value: typeof fw01) => void = () => {}
     vi.mocked(updateInstance).mockReturnValue(new Promise((resolve) => (finish = resolve)))
     const { wrapper: mounted, router } = await drawer('a')
+    // An edit that keeps the name.
+    $('#instance-enabled')!.click()
     await click('Test connection')
     await submit()
+    expect(updateInstance).toHaveBeenCalledOnce()
     mounted.unmount()
     wrapper = undefined
     const push = vi.spyOn(router, 'push')
@@ -459,6 +467,8 @@ describe('editing', () => {
     const notify = vi.fn()
     bus.on('notify', notify)
     const { wrapper: mounted } = await drawer('a')
+    // An edit that keeps the name.
+    $('#instance-enabled')!.click()
     await click('Test connection')
     await submit()
     mounted.unmount()

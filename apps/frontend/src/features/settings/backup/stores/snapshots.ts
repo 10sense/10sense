@@ -34,6 +34,8 @@ export interface SnapshotForm {
 interface SnapshotRecord {
   /** null for a new one. */
   id: string | null
+  /** A new one opens with the name the firewall proposes: it can be saved as it opens. */
+  seeded?: boolean
   form: SnapshotForm
   /** As it was when it was opened; null for a new one. */
   snapshot: Snapshot | null
@@ -136,6 +138,7 @@ export const useSnapshotsStore = defineStore('settings/snapshots', () => {
       return {
         id: id ?? null,
         form: { name, note },
+        ...(!id && name !== '' && { seeded: true }),
         snapshot: id ? toSnapshot(SnapshotRowSchema.parse(answer)) : null,
         unavailable: null,
       }

@@ -16,6 +16,7 @@ import LocalView from '../LocalView.vue'
 import RemoteView from '../RemoteView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
 import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { INVALID_HINT, saveHint, verified } from '@/tests/saveButton'
 
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(),
@@ -127,6 +128,11 @@ async function click(element: HTMLElement | undefined) {
   element!.click()
   await flushPromises()
 }
+/** Presses Save once the firewall has checked the last edit. */
+async function save() {
+  await verified()
+  await click(button('Save'))
+}
 async function type(input: HTMLInputElement, value: string) {
   input.value = value
   input.dispatchEvent(new Event('input'))
@@ -162,8 +168,7 @@ describe('Logging / Local', () => {
     await open(loggingLocal)
     await click(field('Enable local logging'))
     await type(field('Maximum file size (MB)'), '10')
-    await vi.waitFor(() => expect((button('Save') as HTMLButtonElement).disabled).toBe(false))
-    await click(button('Save'))
+    await save()
     expect(saves()[0]).toEqual([
       '/syslog/settings/set',
       { syslog: { general: { loglocal: '0', maxpreserve: '31', maxfilesize: '10' } } },
@@ -184,7 +189,7 @@ describe('Logging / Local', () => {
     await vi.waitFor(() =>
       expect(description(field('Maximum preserved files'))).toContain('Invalid integer value.')
     )
-    expect((button('Save') as HTMLButtonElement).disabled).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
     expect(vi.mocked(postJson)).toHaveBeenLastCalledWith(
       '/tensense/model/validate/{module}/{controller}/{path}',
       { general: { loglocal: '1', maxpreserve: '9', maxfilesize: '' } },
@@ -203,7 +208,8 @@ describe('Logging / Local', () => {
       validations: { [`syslog.general.${name}`]: 'Bad value.' },
     }
     await open(loggingLocal)
-    await click(button('Save'))
+    await type(field('Maximum preserved files'), '30')
+    await save()
     expect(field(label).getAttribute('aria-invalid')).toBe('true')
     expect(description(field(label))).toContain('Bad value.')
     // The summary opens with a transition.
@@ -216,7 +222,8 @@ describe('Logging / Local', () => {
   it('offers to apply again what is saved but not active', async () => {
     answers['/syslog/service/reconfigure'] = { status: 'failed' }
     await open(loggingLocal)
-    await click(button('Save'))
+    await type(field('Maximum preserved files'), '30')
+    await save()
     const notice = 'The settings are saved, but not active yet.'
     expect(document.body.textContent).toContain(notice)
 
@@ -317,7 +324,8 @@ describe('Logging / Remote', () => {
 
   it('applies saved changes on request', async () => {
     await open(editUrl)
-    await click(button('Save'))
+    await type(field('Description'), 'Archive')
+    await save()
     expect(router.currentRoute.value.path).toBe(loggingRemote)
     // With the count of what is saved: the destination.
     const apply = all('button').find((b) => textOf(b) === 'Apply changes 1')
@@ -390,8 +398,7 @@ describe('destination drawer', () => {
     await click(checkbox('Levels', 'debug'))
     await openFacilities()
     await click(checkbox('Facilities', 'mail system'))
-    await vi.waitFor(() => expect(button('Save')!.hasAttribute('disabled')).toBe(false))
-    await click(button('Save'))
+    await save()
     expect(saves()).toEqual([
       [
         '/syslog/settings/set_destination/{uuid}',
@@ -429,8 +436,10 @@ describe('destination drawer', () => {
     await open(url)
     expect(field('RFC5424')).toBeDefined()
     expect(field('Suppress duplicate messages')).toBeUndefined()
-    await click(button('Save'))
-    expect(vi.mocked(postJson).mock.calls[0]?.[1]).not.toHaveProperty('destination.suppress')
+    await type(field('Description'), 'Archive')
+    await save()
+    expect(saves()[0]?.[1]).toHaveProperty('destination.description', 'Archive')
+    expect(saves()[0]?.[1]).not.toHaveProperty('destination.suppress')
     expect(router.currentRoute.value.path).toBe(loggingRemote)
   })
 
@@ -438,7 +447,8 @@ describe('destination drawer', () => {
     await open(`${loggingRemote}/create`)
     expect(title()).toBe('Add destination')
     expect(button('Remove destination')).toBeUndefined()
-    await click(button('Save'))
+    await type(field('Description'), 'Archive')
+    await save()
     expect(posts()).toEqual(['/syslog/settings/add_destination'])
   })
 
@@ -457,7 +467,8 @@ describe('destination drawer', () => {
       validations: { [`destination.${name}`]: 'Bad value.' },
     }
     await open(editUrl)
-    await click(button('Save'))
+    await type(field('Description'), 'Archive')
+    await save()
     expect(control().getAttribute('aria-invalid')).toBe('true')
     expect(description(control())).toContain('Bad value.')
     expect(router.currentRoute.value.path).toBe(editUrl)
@@ -473,7 +484,8 @@ describe('destination drawer', () => {
       validations: { [`destination.${name}`]: 'Bad value.' },
     }
     await open(editUrl)
-    await click(button('Save'))
+    await type(field('Description'), 'Archive')
+    await save()
     expect(description(group(legend))).toContain('Bad value.')
     // A closed group has its error on the button that opens it.
     const control = group(legend)!.querySelector(`#destination-${name}-toggle, input`)
@@ -487,7 +499,8 @@ describe('destination drawer', () => {
       validations: { 'destination.hostname': message },
     }
     await open(editUrl)
-    await click(button('Save'))
+    await type(field('Description'), 'Archive')
+    await save()
     expect(description(field('Hostname'))).toContain(message)
     await choose(field('Transport'), 'UDP(6)')
     expect(field('Hostname').hasAttribute('aria-invalid')).toBe(false)

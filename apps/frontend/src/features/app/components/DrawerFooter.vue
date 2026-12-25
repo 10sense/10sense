@@ -11,8 +11,10 @@ const props = withDefaults(
     /** The id of the form that Save submits. Without it there is nothing to save. */
     formId?: string
     saving?: boolean
+    /** The form has no edits: Save has nothing to save. */
+    clean?: boolean
   }>(),
-  { formId: undefined, saving: false }
+  { formId: undefined, saving: false, clean: false }
 )
 const emit = defineEmits<{ close: [] }>()
 
@@ -34,6 +36,7 @@ function blockWhileSaving(event: MouseEvent) {
     v-if="formId"
     :form="formId"
     :busy="saving"
+    :clean="clean"
     :label="saving ? $t('common.saving') : undefined"
     @click="blockWhileSaving"
   />

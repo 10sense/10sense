@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/core-hasync-get.json'
+import { verified } from '@/tests/saveButton'
 import ConfigurationView from '../ConfigurationView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -73,10 +74,19 @@ const openServices = (wrapper: View) => wrapper.get('#hasync-syncitems-toggle').
 
 const saveButtons = (wrapper: View) => wrapper.findAll('button').filter((b) => b.text() === 'Save')
 
+/** Submits the form once the firewall has checked the last edit. */
 async function save(wrapper: View) {
+  await verified()
   await wrapper.get('form').trigger('submit')
   await flushPromises()
 }
+/** The check passes; only the save is refused. */
+const refuseSaves = (validations: Record<string, string>) =>
+  vi
+    .mocked(postJson)
+    .mockImplementation(async (path) =>
+      path === '/core/hasync/set' ? { result: 'failed', validations } : { result: 'ok' }
+    )
 const sent = () => {
   const call = vi.mocked(postJson).mock.calls.find(([path]) => path === '/core/hasync/set')
   return (call?.[1] as { hasync: Record<string, string> } | undefined)?.hasync
@@ -115,6 +125,11 @@ describe('High availability / Configuration', () => {
   it('has one Save button', async () => {
     const wrapper = await mountView()
     expect(saveButtons(wrapper)).toHaveLength(1)
+    // Loaded, there is nothing to save yet.
+    expect(saveButtons(wrapper)[0]?.attributes('aria-disabled')).toBe('true')
+    await control(wrapper, 'Remote system username').setValue('sync')
+    await verified()
+    expect(saveButtons(wrapper)[0]?.attributes('aria-disabled')).toBeUndefined()
     expect(saveButtons(wrapper)[0]?.attributes('disabled')).toBeUndefined()
   })
 
@@ -159,7 +174,9 @@ describe('High availability / Configuration', () => {
       placeholder: 'Leave empty to keep the current password',
     })
     expect(password.element.value).toBe('')
+    await control(wrapper, 'Remote system username').setValue('sync')
     await save(wrapper)
+    expect(sent()).toMatchObject({ username: 'sync' })
     expect(sent()).not.toHaveProperty('password')
   })
 
@@ -193,12 +210,9 @@ describe('High availability / Configuration', () => {
   })
 
   it('ties the messages of a rejected save to their fields and sums them up', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: {
-        'hasync.syncitems': 'Specify valid list of applications to sync.',
-        'hasync.pfsyncpeerip': 'Please specify a valid network segment or IP address.',
-      },
+    refuseSaves({
+      'hasync.syncitems': 'Specify valid list of applications to sync.',
+      'hasync.pfsyncpeerip': 'Please specify a valid network segment or IP address.',
     })
     const wrapper = await mountView()
     await control(wrapper, 'Synchronize peer IP').setValue('nonsense')
@@ -233,11 +247,9 @@ describe('High availability / Configuration', () => {
     ['password', 'Remote system password'],
     ['verifypeer', 'Verify peer'],
   ])('shows a message about %s on its control', async (field, label) => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { [`hasync.${field}`]: 'Not like that.' },
-    })
+    refuseSaves({ [`hasync.${field}`]: 'Not like that.' })
     const wrapper = await mountView()
+    await control(wrapper, 'Synchronize peer IP').setValue('10.0.0.2')
     await save(wrapper)
     const found = control(wrapper, label)
     expect(found.attributes('aria-invalid')).toBe('true')

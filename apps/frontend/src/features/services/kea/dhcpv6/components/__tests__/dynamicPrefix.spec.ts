@@ -7,6 +7,7 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
+import { isHeld, saveButton, typeInto, verified } from '@/tests/saveButton'
 import { useKeaLeases6Store } from '../../stores/leases'
 import { useKeaReservations6Store } from '../../stores/reservations'
 import { useKeaServiceStore } from '../../../stores/service'
@@ -139,6 +140,44 @@ describe('a reservation', () => {
   })
 })
 
+describe('Save of a new reservation', () => {
+  it('can be pressed at once when it was opened from a lease', async () => {
+    vi.mocked(postJson).mockImplementation(async (path) => ({
+      result: isCheck(path) ? 'ok' : 'saved',
+    }))
+    await open(ReservationEditor, undefined, {
+      subnet: 'static',
+      ip_address: '2001:db8:10::5',
+      duid: '00:01',
+    })
+    await verified()
+    expect(isHeld()).toBe(false)
+    saveButton().click()
+    await flushPromises()
+    const saves = vi.mocked(postJson).mock.calls.filter(([path]) => !isCheck(path))
+    expect(saves).toEqual([
+      [
+        '/kea/dhcpv6/add_reservation',
+        {
+          reservation: expect.objectContaining({
+            subnet: 'static',
+            ip_address: '2001:db8:10::5',
+            duid: '00:01',
+          }),
+        },
+      ],
+    ])
+  })
+
+  it('waits for an edit when it was not', async () => {
+    await open(ReservationEditor)
+    expect(isHeld()).toBe(true)
+    await enter('hostname', 'printer')
+    await verified()
+    expect(isHeld()).toBe(false)
+  })
+})
+
 describe('a reservation moved to a dynamic subnet', () => {
   it('drops the message of a save refused in the other', async () => {
     vi.mocked(postJson).mockImplementation(async (path) =>
@@ -150,6 +189,8 @@ describe('a reservation moved to a dynamic subnet', () => {
           }
     )
     await open(ReservationEditor)
+    await enter('hostname', 'printer')
+    await verified()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(field('ip_address').props('error')).toBe('Address not in specified subnet')
@@ -165,6 +206,7 @@ describe('a reservation moved to a dynamic subnet', () => {
     const mark = vi.spyOn(useKeaServiceStore().apply, 'mark')
     await enter('subnet', 'dynamic')
     await enter('ip_address_suffix', '::7')
+    await verified()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(JSON.stringify(mark.mock.calls)).toContain('"name":"::7"')
@@ -250,6 +292,8 @@ describe('the dynamic prefix of a subnet', () => {
           }
     )
     await open(SubnetEditor)
+    await typeInto(document.getElementById('kea6-subnet-description'), 'Lab')
+    await verified()
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(document.body.textContent).toContain('Invalid pool.')
