@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -33,14 +33,14 @@ const model: SettingsModel = { fields: ipv6Fields, textBase: 'interfaces.setting
         :model="model"
       >
         <SectionCard :title="$t('interfaces.settings.sections.ipv6')">
-          <SettingsFields>
+          <FormFields>
             <template #custom="custom">
               <DuidField
                 v-bind="custom"
                 :duids="duids"
               />
             </template>
-          </SettingsFields>
+          </FormFields>
         </SectionCard>
       </SettingsForm>
     </v-form-column>

@@ -21,7 +21,7 @@ export interface ToolFormSource {
   validator: FormValidator<ModelValues>
 }
 
-/** The tool's fields, which the template places with `SettingsFields`. */
+/** The tool's fields, which the template places with `FormFields`. */
 export interface ToolFormModel {
   fields: readonly ModelField[]
   /** Their texts are `<textBase>.fields.<key>`. */

@@ -4,7 +4,7 @@ import { mdiDownload } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
 import SettingsPanelCard from '@/features/app/components/form/SettingsPanelCard.vue'
@@ -42,7 +42,7 @@ const model: SettingsModel = {
         id-prefix="ipsec-settings"
       >
         <SectionCard :title="$t('vpn.ipsec_settings.sections.general')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'general.preferred_oldsa',
               'general.disablevpnrules',
@@ -56,7 +56,7 @@ const model: SettingsModel = {
           :title="$t('vpn.ipsec_settings.sections.eap_radius')"
           :description="$t('vpn.ipsec_settings.section_descriptions.eap_radius')"
         >
-          <SettingsFields
+          <FormFields
             :keys="[
               'charon.plugins.eap-radius.servers',
               'charon.plugins.eap-radius.accounting',
@@ -76,7 +76,7 @@ const model: SettingsModel = {
         />
 
         <SectionCard :title="$t('vpn.ipsec_settings.sections.charon')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'charon.make_before_break',
               'charon.install_routes',
@@ -110,9 +110,7 @@ const model: SettingsModel = {
         />
 
         <SectionCard :title="$t('vpn.ipsec_settings.sections.syslog')">
-          <SettingsFields
-            :keys="['charon.syslog.daemon.ike_name', 'charon.syslog.daemon.log_level']"
-          />
+          <FormFields :keys="['charon.syslog.daemon.ike_name', 'charon.syslog.daemon.log_level']" />
         </SectionCard>
 
         <SettingsPanelCard
@@ -125,7 +123,7 @@ const model: SettingsModel = {
           :title="$t('vpn.ipsec_settings.sections.attr')"
           :description="$t('vpn.ipsec_settings.section_descriptions.attr')"
         >
-          <SettingsFields
+          <FormFields
             :keys="[
               'charon.plugins.attr.subnet',
               'charon.plugins.attr.dns',

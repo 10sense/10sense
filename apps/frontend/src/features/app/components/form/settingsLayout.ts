@@ -18,7 +18,7 @@ export interface SettingsModel {
 
 /**
  * The model fields of a form, for what places them by key in it
- * (`SettingsFields`, `SettingsPanel`, `SettingsPanelCard`): a form of model
+ * (`FormFields`, `SettingsPanel`, `SettingsPanelCard`): a form of model
  * fields has them in its context (`FormChecksContext.fields`), whether it is a
  * settings tab (`SettingsForm` with a `model`) or a record's drawer
  * (`useModelForm`).

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import SectionCard from '../SectionCard.vue'
-import SettingsFields from './SettingsFields.vue'
+import FormFields from './FormFields.vue'
 import type { CustomFieldProps } from './customField'
 import { useSettingsPanel } from './settingsLayout'
 
@@ -32,13 +32,13 @@ const state = computed(() => ({
     :title="title"
     :description="description"
   >
-    <SettingsFields :keys="keys">
+    <FormFields :keys="keys">
       <template #custom="custom">
         <slot
           name="custom"
           v-bind="custom"
         />
       </template>
-    </SettingsFields>
+    </FormFields>
   </SectionCard>
 </template>

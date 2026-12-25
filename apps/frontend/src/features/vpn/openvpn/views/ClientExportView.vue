@@ -4,7 +4,7 @@ import { computed, onMounted, shallowRef, toRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import { formFieldsContext } from '@/features/app/components/form/settingsLayout'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -70,7 +70,7 @@ const checks = useFormChecks({
   fields: () => (draft.value ? fields : undefined),
 })
 const { invalid } = checks
-/** The settings' fields, which the template places with `SettingsFields`. */
+/** The settings' fields, which the template places with `FormFields`. */
 const fields = formFieldsContext({
   fields: () => exportFields,
   textBase: () => 'vpn.openvpn_export',
@@ -140,7 +140,7 @@ function save(account: ExportAccount) {
             :title="$t('vpn.openvpn_export.sections.settings')"
             :description="$t('vpn.openvpn_export.sections.settings_description')"
           >
-            <SettingsFields />
+            <FormFields />
           </SectionCard>
         </v-form-column>
       </v-col>

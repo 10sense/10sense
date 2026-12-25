@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
@@ -46,7 +46,7 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
         class="mb-5"
       >
         <v-card-item>
-          <SettingsFields />
+          <FormFields />
         </v-card-item>
       </v-card>
     </SettingsForm>

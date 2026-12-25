@@ -97,7 +97,7 @@ export interface RemovalBinding {
  * Each binder returns exactly the props of its control (`fieldBinders`), and
  * takes only the keys whose value that control edits: a check box on a text
  * field does not type-check. Fields that take their codec's own control can
- * also go by key, several at once: `<SettingsFields :keys="['name', 'port']" />`,
+ * also go by key, several at once: `<FormFields :keys="['name', 'port']" />`,
  * and `<SettingsPanel :keys>` for advanced ones.
  * Loading, saving and the live checks are `useEditorDraft`'s.
  *
@@ -213,7 +213,7 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     )
   }
 
-  /** For what places the fields by key in the drawer (`SettingsFields`, `SettingsPanel`). */
+  /** For what places the fields by key in the drawer (`FormFields`, `SettingsPanel`). */
   const modelFields = schemaFields(schema)
   const fieldsContext = formFieldsContext({
     fields: () => modelFields,

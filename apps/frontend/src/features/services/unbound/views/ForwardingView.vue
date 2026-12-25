@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
@@ -62,7 +62,7 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
             cols="2"
             sm="6"
           >
-            <SettingsFields />
+            <FormFields />
           </v-col>
           <v-col
             cols="2"

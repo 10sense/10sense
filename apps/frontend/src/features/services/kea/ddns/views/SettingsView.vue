@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import { shownFields } from '@/features/app/components/form/shownFields'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -56,7 +56,7 @@ const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.d
               v-if="isShown(group, values, errors)"
               :title="legend(group.id)"
             >
-              <SettingsFields :keys="group.fields.map((field) => field.key)" />
+              <FormFields :keys="group.fields.map((field) => field.key)" />
             </SectionCard>
           </template>
         </template>

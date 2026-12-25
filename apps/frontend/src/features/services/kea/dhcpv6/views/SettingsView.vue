@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
@@ -40,13 +40,13 @@ const model: SettingsModel = {
       >
         <template #default="{ form: values }">
           <SectionCard :title="$t('services.kea.dhcpv6.settings.sections.service')">
-            <SettingsFields :keys="['general.enabled', 'general.manual_config']" />
+            <FormFields :keys="['general.enabled', 'general.manual_config']" />
           </SectionCard>
 
           <!-- Their fields are hidden then (`settingsHidden`): no cards without fields. -->
           <template v-if="values['general.manual_config'] !== true">
             <SectionCard :title="$t('services.kea.dhcpv6.settings.sections.general')">
-              <SettingsFields
+              <FormFields
                 :keys="[
                   'general.interfaces',
                   'general.valid_lifetime',
@@ -64,7 +64,7 @@ const model: SettingsModel = {
             </SectionCard>
 
             <SectionCard :title="$t('services.kea.dhcpv6.settings.sections.lease_expiration')">
-              <SettingsFields
+              <FormFields
                 :keys="['lexpire.hold_reclaimed_time', 'lexpire.reclaim_timer_wait_time']"
               />
               <SettingsPanel
@@ -78,9 +78,7 @@ const model: SettingsModel = {
             </SectionCard>
 
             <SectionCard :title="$t('services.kea.dhcpv6.settings.sections.high_availability')">
-              <SettingsFields
-                :keys="['ha.enabled', 'ha.this_server_name', 'ha.max_unacked_clients']"
-              />
+              <FormFields :keys="['ha.enabled', 'ha.this_server_name', 'ha.max_unacked_clients']" />
             </SectionCard>
           </template>
         </template>

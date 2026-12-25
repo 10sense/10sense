@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import AdvancedPanel from './AdvancedPanel.vue'
-import SettingsFields from './SettingsFields.vue'
+import FormFields from './FormFields.vue'
 import type { CustomFieldProps } from './customField'
 import { useSettingsPanel } from './settingsLayout'
 
-/** `SettingsFields` in a panel that opens and closes (`AdvancedPanel`), anywhere in a card. */
+/** `FormFields` in a panel that opens and closes (`AdvancedPanel`), anywhere in a card. */
 const props = defineProps<{
   keys: readonly string[]
   /** "Advanced" by default. */
@@ -23,13 +23,13 @@ const panel = useSettingsPanel(() => props.keys)
     v-bind="panel"
     :title="title"
   >
-    <SettingsFields :keys="keys">
+    <FormFields :keys="keys">
       <template #custom="custom">
         <slot
           name="custom"
           v-bind="custom"
         />
       </template>
-    </SettingsFields>
+    </FormFields>
   </AdvancedPanel>
 </template>

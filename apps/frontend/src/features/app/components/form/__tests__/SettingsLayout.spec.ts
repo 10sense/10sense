@@ -8,7 +8,7 @@ import { settingsFormSlice } from '@/store/slices'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import SettingsForm from '../../SettingsForm.vue'
-import SettingsFields from '../SettingsFields.vue'
+import FormFields from '../FormFields.vue'
 import SettingsPanel from '../SettingsPanel.vue'
 
 enableAutoUnmount(afterEach)
@@ -26,9 +26,9 @@ const drawn = () =>
 async function mountForm(
   hidden: (values: ModelValues) => readonly string[] = () => [],
   layout = () => [
-    h(SettingsFields, { keys: ['d'] }),
+    h(FormFields, { keys: ['d'] }),
     h(SettingsPanel, { keys: ['c', 'a'], title: 'Middle' }),
-    h(SettingsFields, { keys: ['b'] }),
+    h(FormFields, { keys: ['b'] }),
     h(SettingsPanel, { keys: ['e'] }),
   ],
   validator?: FormValidator<ModelValues>
@@ -115,7 +115,7 @@ describe('the layout of a settings form', () => {
   it("gives a custom field's control to the template, in a panel too", async () => {
     const custom = ({ id }: { id: string }) => h('output', { id })
     await mountForm(undefined, () => [
-      h(SettingsFields, { keys: ['d', 'f'] }, { custom }),
+      h(FormFields, { keys: ['d', 'f'] }, { custom }),
       h(SettingsPanel, { keys: ['g'] }, { custom }),
     ])
     expect(input('f').tagName).toBe('OUTPUT')
@@ -136,7 +136,7 @@ describe('the layout of a settings form', () => {
   })
 
   it('does not take a key the form does not have', async () => {
-    await expect(mountForm(undefined, () => [h(SettingsFields, { keys: ['z'] })])).rejects.toThrow(
+    await expect(mountForm(undefined, () => [h(FormFields, { keys: ['z'] })])).rejects.toThrow(
       "The form has no field 'z'"
     )
   })

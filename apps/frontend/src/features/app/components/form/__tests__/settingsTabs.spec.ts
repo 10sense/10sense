@@ -19,7 +19,7 @@ import { settingsFields as unboundFields } from '@/features/services/unbound/fie
 import UnboundView from '@/features/services/unbound/views/SettingsView.vue'
 import { settingsFields as ipsecFields } from '@/features/vpn/ipsec/fields'
 import IpsecView from '@/features/vpn/ipsec/views/SettingsView.vue'
-import SettingsFields from '../SettingsFields.vue'
+import FormFields from '../FormFields.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -66,7 +66,7 @@ beforeEach(() => {
 
 /** The keys that the template places within `wrapper`. */
 const placedIn = (wrapper: Pick<VueWrapper, 'findAllComponents'>): string[] =>
-  wrapper.findAllComponents(SettingsFields).flatMap((fields) => [...(fields.props('keys') ?? [])])
+  wrapper.findAllComponents(FormFields).flatMap((fields) => [...(fields.props('keys') ?? [])])
 
 /** Per tab, the titles of its panels, with how many fields each has. */
 const tabs: [string, Component, string, readonly ModelField[], [string, number][]][] = [

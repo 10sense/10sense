@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
 import SettingsPanelCard from '@/features/app/components/form/SettingsPanelCard.vue'
@@ -40,7 +40,7 @@ const model: SettingsModel = {
         :submit-label="$t('common.apply')"
       >
         <SectionCard :title="$t('services.monit.settings.sections.general')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'general.enabled',
               'general.interval',

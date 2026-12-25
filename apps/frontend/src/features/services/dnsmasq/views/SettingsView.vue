@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
@@ -34,25 +34,25 @@ const model: SettingsModel = {
         id-prefix="dnsmasq-settings"
       >
         <SectionCard :title="$t('services.dnsmasq.settings.sections.general')">
-          <SettingsFields :keys="['enable', 'interface', 'strictbind']" />
+          <FormFields :keys="['enable', 'interface', 'strictbind']" />
         </SectionCard>
 
         <SectionCard :title="$t('services.dnsmasq.settings.sections.dns')">
-          <SettingsFields :keys="['port', 'dnssec', 'no_hosts', 'expand_hosts']" />
+          <FormFields :keys="['port', 'dnssec', 'no_hosts', 'expand_hosts']" />
           <SettingsPanel
             :keys="['log_queries', 'dns_forward_max', 'cache_size', 'local_ttl', 'no_ident']"
           />
         </SectionCard>
 
         <SectionCard :title="$t('services.dnsmasq.settings.sections.dns_query_forwarding')">
-          <SettingsFields
+          <FormFields
             :keys="['strict_order', 'domain_needed', 'no_resolv', 'no_private_reverse']"
           />
           <SettingsPanel :keys="['add_mac', 'add_subnet', 'strip_subnet']" />
         </SectionCard>
 
         <SectionCard :title="$t('services.dnsmasq.settings.sections.dhcp')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'dhcp.fqdn',
               'dhcp.domain',
@@ -76,7 +76,7 @@ const model: SettingsModel = {
         </SectionCard>
 
         <SectionCard :title="$t('services.dnsmasq.settings.sections.isc_kea_dhcp_legacy')">
-          <SettingsFields :keys="['regdhcp', 'regdhcpdomain', 'regdhcpstatic', 'dhcpfirst']" />
+          <FormFields :keys="['regdhcp', 'regdhcpdomain', 'regdhcpstatic', 'dhcpfirst']" />
         </SectionCard>
       </SettingsForm>
     </v-form-column>
