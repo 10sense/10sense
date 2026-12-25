@@ -14,6 +14,7 @@ import { useDefaults, useDisplay } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 import { holdsFocus, returnFocus, useDrawerEscape } from '../composables/modalDrawer'
 import { useFormContext } from '../composables/useFormChecks'
+import { keepsDrawer, leaveUnasked, useUnsavedChanges } from '../leaveGuard'
 import { cardFrameKey } from './cardFrame'
 import PlaceholderCard from './PlaceholderCard.vue'
 
@@ -22,11 +23,11 @@ import PlaceholderCard from './PlaceholderCard.vue'
  * focus trap are the `RouteDrawer` defaults.
  *
  * The route owns the open state: the drawer opens when a create/edit route
- * mounts it, and closing it navigates to `closeTo`. The close button, Cancel
- * and Escape discard unsaved edits without asking; a click beside the drawer
- * closes it only while there are none (`useFormChecks().dirty`, from the form
- * in it). Presentational only; the feature view supplies the fields and the
- * footer buttons.
+ * mounts it, and closing it navigates to `closeTo`. With unsaved edits
+ * (`useFormChecks().dirty`, from the form in it) the close button, Escape, a
+ * click beside the drawer and any navigation ask first (`installLeaveGuard`);
+ * Cancel discards them. Presentational only; the feature view supplies the
+ * fields and the footer buttons.
  *
  * However the drawer closes, the focus goes back to what opened it, or to the
  * page's heading.
@@ -37,6 +38,11 @@ const props = defineProps<{
   closeTo: string
   /** What it shows is not there yet: a placeholder card instead of its content. */
   loading?: boolean
+}>()
+defineSlots<{
+  default?(): unknown
+  /** The buttons: `cancel` discards unsaved edits, `close` asks about them first. */
+  footer?(props: { close: () => Promise<void>; cancel: () => Promise<void> }): unknown
 }>()
 
 useDefaults()
@@ -53,8 +59,9 @@ const width = computed(() => (display.smAndDown.value ? display.width.value : WI
 const router = useRouter()
 const id = useId()
 const open = ref(false)
-/** Unsaved edits: a click on the scrim does nothing. Drawers without a form have none. */
+/** Drawers without a form have no unsaved edits. */
 const form = useFormContext()
+useUnsavedChanges({ dirty: () => form?.dirty.value ?? false, stays: keepsDrawer })
 
 /** What opened the drawer; the body when that was its URL. */
 let trigger: Element | null = null
@@ -82,6 +89,10 @@ async function close() {
   await router.push(props.closeTo)
 }
 
+async function cancel() {
+  await leaveUnasked(router, props.closeTo)
+}
+
 useDrawerEscape(() => void close())
 
 defineExpose({ close })
@@ -91,7 +102,6 @@ defineExpose({ close })
   <v-navigation-drawer
     :id="id"
     :model-value="open"
-    :persistent="form?.dirty.value"
     :width="width"
     class="route-drawer"
     tag="div"
@@ -127,6 +137,7 @@ defineExpose({ close })
         <slot
           name="footer"
           :close="close"
+          :cancel="cancel"
         />
       </div>
     </template>

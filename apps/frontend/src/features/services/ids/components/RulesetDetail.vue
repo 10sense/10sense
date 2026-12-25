@@ -112,11 +112,11 @@ function save() {
       state="empty"
       :message="$t('services.intrusion_detection.rulesets.gone')"
     />
-    <template #footer="{ close }">
+    <template #footer="{ cancel }">
       <DrawerFooter
         :form-id="ruleset ? 'ids-ruleset-form' : undefined"
         :saving="store.toggle.busy"
-        @close="close"
+        @close="cancel"
       />
     </template>
   </RouteDrawer>

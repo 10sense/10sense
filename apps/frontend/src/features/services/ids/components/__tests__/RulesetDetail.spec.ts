@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { VNavigationDrawer } from 'vuetify/components'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { postJson } from '@/lib/api'
 import { servicesPaths } from '../../../paths'
 import { useIdsRulesetsStore } from '../../stores/rulesets'
@@ -21,7 +21,7 @@ beforeEach(() => {
     })
 })
 
-it('stays open on a click beside it while the ruleset is switched but not saved', async () => {
+it('has unsaved edits while the ruleset is switched but not saved', async () => {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
@@ -35,11 +35,11 @@ it('stays open on a click beside it while the ruleset is switched but not saved'
   // The list arrives after the drawer when that was opened by its URL.
   await useIdsRulesetsStore().list.load()
   await flushPromises()
-  const persistent = () => !!wrapper.findComponent(VNavigationDrawer).props('persistent')
+  const dirty = () => hasUnsavedChanges(wrapper)
   const enabled = wrapper.get('#ids-ruleset-enabled')
-  expect(persistent()).toBe(false)
+  expect(dirty()).toBe(false)
   await enabled.setValue(false)
-  expect(persistent()).toBe(true)
+  expect(dirty()).toBe(true)
   await enabled.setValue(true)
-  expect(persistent()).toBe(false)
+  expect(dirty()).toBe(false)
 })

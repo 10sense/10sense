@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { defineComponent, ref, type Ref } from 'vue'
+import { computed, defineComponent, ref, type Ref } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
+import { VNavigationDrawer } from 'vuetify/components'
+import { useFormChecks } from '../../composables/useFormChecks'
+import { answerLeave, installLeaveGuard, isAskingToLeave } from '../../leaveGuard'
+import DiscardDialog from '../DiscardDialog.vue'
 import RouteDrawer from '../RouteDrawer.vue'
 
 enableAutoUnmount(afterEach)
@@ -157,5 +161,156 @@ describe('RouteDrawer focus', () => {
     el('#nav').focus()
     await flushPromises()
     expect(focused()).toBe(el('#nav'))
+  })
+})
+
+describe('RouteDrawer with unsaved edits', () => {
+  /** The value of the drawer's field; it opens as `saved`. */
+  let value: Ref<string>
+  let app: ReturnType<typeof mount>
+
+  beforeEach(async () => {
+    value = ref('saved')
+    const Drawer = defineComponent({
+      components: { RouteDrawer },
+      setup() {
+        useFormChecks({
+          values: computed(() => ({ field: value.value })),
+          saved: { field: 'saved' },
+          validator: null,
+          verify: () => undefined,
+          validations: ref({}),
+        })
+        return { value }
+      },
+      template: `
+        <RouteDrawer title="Thing" close-to="/list">
+          <input id="field" v-model="value" aria-label="Field" />
+          <template #footer="{ close, cancel }">
+            <button id="done" @click="close">Close</button>
+            <button id="cancel" @click="cancel">Cancel</button>
+          </template>
+        </RouteDrawer>`,
+    })
+    const List = {
+      template:
+        '<h1 tabindex="-1">Things</h1><RouterLink id="row-a" to="/list/edit/a">a</RouterLink>',
+    }
+    router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/list', component: List },
+        { path: '/list/edit/:id', components: { default: List, detail: Drawer } },
+        { path: '/other', component: { template: '<h1 id="other" tabindex="-1">Other</h1>' } },
+      ],
+    })
+    installLeaveGuard(router)
+    await router.push('/list')
+    const Shell = defineComponent({
+      components: { App, DiscardDialog },
+      template: '<App /><DiscardDialog />',
+    })
+    app = mount(Shell, { attachTo: document.body, global: { plugins: [router] } })
+    el('#row-a').focus()
+    await router.push('/list/edit/a')
+    await flushPromises()
+    el('#field').focus()
+  })
+  afterEach(() => answerLeave(false))
+
+  const edit = async () => {
+    value.value = 'edited'
+    await flushPromises()
+  }
+  const answer = async (label: string) => {
+    const button = [...document.querySelectorAll<HTMLElement>('.v-dialog button')].find(
+      (b) => b.textContent?.trim() === label
+    )!
+    button.focus()
+    button.click()
+    await flushPromises()
+  }
+  const escape = async () => {
+    el('#field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await flushPromises()
+  }
+  const path = () => router.currentRoute.value.path
+
+  const ways: [string, () => Promise<unknown>][] = [
+    ['the close button', () => click('button[aria-label="Close"]')],
+    ['a footer Close', () => click('#done')],
+    ['Escape', escape],
+    [
+      // The layout stub has no scrim: this is what a click on it emits.
+      'a click beside it',
+      async () => {
+        app.findComponent(VNavigationDrawer).vm.$emit('update:modelValue', false)
+        await flushPromises()
+      },
+    ],
+    [
+      'a navigation elsewhere',
+      async () => {
+        void router.push('/list/edit/b')
+        await flushPromises()
+      },
+    ],
+  ]
+
+  it.each(ways)('asks on %s, and keeps the edits and the focus', async (_, leave) => {
+    await edit()
+    await leave()
+    expect(isAskingToLeave.value).toBe(true)
+    await answer('Keep editing')
+    expect(path()).toBe('/list/edit/a')
+    expect((el('#field') as HTMLInputElement).value).toBe('edited')
+    expect(el('.route-drawer').contains(focused())).toBe(true)
+  })
+
+  it.each(ways.slice(0, 4))('closes on %s without edits', async (_, leave) => {
+    await leave()
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/list')
+  })
+
+  it('gives the focus back to what had it', async () => {
+    await edit()
+    await escape()
+    await answer('Keep editing')
+    expect(focused()).toBe(el('#field'))
+  })
+
+  it('gives the focus to its title when nothing had it', async () => {
+    await edit()
+    el('#field').blur()
+    void router.push('/other')
+    await flushPromises()
+    await answer('Keep editing')
+    expect(focused()).toBe(el('.route-drawer h2'))
+  })
+
+  it('discards, and the focus goes back to the row', async () => {
+    await edit()
+    await escape()
+    await answer('Discard')
+    expect(path()).toBe('/list')
+    expect(focused()).toBe(el('#row-a'))
+  })
+
+  it('does not ask on Cancel', async () => {
+    await edit()
+    await click('#cancel')
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/list')
+    expect(focused()).toBe(el('#row-a'))
+  })
+
+  it('an Escape that comes before the dialog has the focus does not close it', async () => {
+    await edit()
+    void router.push('/other')
+    await flushPromises()
+    await escape()
+    expect(path()).toBe('/list/edit/a')
+    expect(isAskingToLeave.value).toBe(false)
   })
 })

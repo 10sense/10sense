@@ -1,0 +1,93 @@
+import { onScopeDispose, readonly, shallowRef, toValue, type MaybeRefOrGetter } from 'vue'
+import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router'
+import { isSame } from './composables/isSame'
+
+/** A form whose edits a navigation would throw away. */
+export interface UnsavedChanges {
+  /** The form has unsaved edits. */
+  dirty: MaybeRefOrGetter<boolean>
+  /** The form survives this navigation, edits and all: nothing to ask. */
+  stays: (to: RouteLocationNormalized, from: RouteLocationNormalized) => boolean
+}
+
+const forms = new Set<UnsavedChanges>()
+const asking = shallowRef(false)
+/** Tells the navigation that waits for the user whether it may go on. */
+let answer: ((leave: boolean) => void) | null = null
+/** Where `leaveUnasked` is going, while it does. */
+let unasked: { fullPath: string } | null = null
+
+/** "Discard changes?" is open (`DiscardDialog`). */
+export const isAskingToLeave = readonly(asking)
+
+/** The user's answer to "Discard changes?": leave, or keep editing. */
+export function answerLeave(leave: boolean): void {
+  const reply = answer
+  answer = null
+  // Closed first: the dialog gives the focus back before the page changes.
+  asking.value = false
+  reply?.(leave)
+}
+
+/** Asks before a navigation throws away this form's edits, while the calling component lives. */
+export function useUnsavedChanges(form: UnsavedChanges): void {
+  forms.add(form)
+  onScopeDispose(() => forms.delete(form))
+}
+
+/**
+ * Navigates without asking: the edits are saved, or given up on purpose (Cancel).
+ * Only this one navigation: another that starts meanwhile asks as usual.
+ */
+export async function leaveUnasked(router: Router, to: RouteLocationRaw) {
+  const mine = { fullPath: router.resolve(to).fullPath }
+  unasked = mine
+  try {
+    return await router.push(to)
+  } finally {
+    if (unasked === mine) unasked = null
+  }
+}
+
+const isUnasked = (to: RouteLocationNormalized) =>
+  unasked !== null && (to.redirectedFrom ?? to).fullPath === unasked.fullPath
+
+/**
+ * One question for the whole app: a navigation that would throw away unsaved
+ * edits waits for the user's answer. After the next page's components have
+ * loaded, as whether a form stays depends on them.
+ */
+export function installLeaveGuard(router: Router): void {
+  router.beforeResolve((to, from) => {
+    const asks =
+      to.path !== from.path &&
+      // Signed out: nothing could be saved any more.
+      to.name !== 'Login' &&
+      !isUnasked(to) &&
+      [...forms].some((form) => toValue(form.dirty) && !form.stays(to, from))
+    if (!asks) {
+      // The navigation that still waited is over: this one takes its place.
+      answerLeave(false)
+      return true
+    }
+    // The dialog stays open, now about this navigation.
+    answer?.(false)
+    asking.value = true
+    return new Promise<boolean>((resolve) => (answer = resolve))
+  })
+}
+
+const isSameRecord = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+  Object.keys({ ...a, ...b }).every((key) => isSame(a[key], b[key]))
+
+/** The drawer over a page: a view of the innermost route. */
+const drawerOf = (route: RouteLocationNormalized) => route.matched.at(-1)?.components?.detail
+
+/**
+ * A drawer's form stays only for the same record, on the same page. The drawer of
+ * another record is the same component, which then loads that one over the edits.
+ */
+export const keepsDrawer: UnsavedChanges['stays'] = (to, from) =>
+  drawerOf(to) === drawerOf(from) &&
+  to.matched.at(-2) === from.matched.at(-2) &&
+  isSameRecord(to.params, from.params)

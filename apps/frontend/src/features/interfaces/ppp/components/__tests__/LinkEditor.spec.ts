@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
-import { VNavigationDrawer } from 'vuetify/components'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson } from '@/lib/api'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import { useLinkStore } from '../../stores/link'
@@ -151,15 +151,14 @@ describe('LinkEditor', () => {
     expect(text(all('[role=tab]')[0])).not.toContain('to correct')
   })
 
-  it('ignores a click beside it while an address field holds text that is no address', async () => {
+  it('has unsaved edits while an address field holds text that is no address', async () => {
     const { wrapper } = await open('pppoe1')
-    // The scrim itself does not render here: `persistent` is what makes it ignore the click.
-    const persistent = () => wrapper.findComponent(VNavigationDrawer).props('persistent')
-    expect(persistent()).toBe(false)
+    const dirty = () => hasUnsavedChanges(wrapper)
+    expect(dirty()).toBe(false)
     await type('localip-0', 'nonsense')
-    expect(persistent()).toBe(true)
+    expect(dirty()).toBe(true)
     await type('localip-0', '')
-    expect(persistent()).toBe(false)
+    expect(dirty()).toBe(false)
   })
 
   it('keeps the values of a port when another is removed', async () => {

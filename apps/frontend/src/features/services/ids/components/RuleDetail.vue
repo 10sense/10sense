@@ -75,11 +75,11 @@ useLoadFailure(
       state="empty"
       :message="$t('services.intrusion_detection.rules.gone')"
     />
-    <template #footer="{ close }">
+    <template #footer="{ cancel }">
       <DrawerFooter
         :form-id="rules.info.data?.sid === id ? 'ids-rule-form' : undefined"
         :saving="rules.save.busy"
-        @close="close"
+        @close="cancel"
       />
     </template>
   </RouteDrawer>

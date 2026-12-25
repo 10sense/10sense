@@ -130,11 +130,11 @@ function submit() {
       />
     </v-form>
 
-    <template #footer="{ close }">
+    <template #footer="{ cancel }">
       <v-btn
         color="secondary"
         variant="plain"
-        @click="close"
+        @click="cancel"
       >
         {{ readOnly ? $t('common.close') : $t('common.cancel') }}
       </v-btn>
