@@ -8,6 +8,15 @@ import type { EditorSlice, ModelDetail } from '@/store/slices'
 import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
 import { panelState } from '../components/form/panelState'
 import { isSame } from './isSame'
+import type {
+  CheckBinding,
+  FieldBinding,
+  InterfacesBinding,
+  MultiBinding,
+  SelectBinding,
+  TagsBinding,
+  TextBinding,
+} from '../components/form/fieldBinding'
 import { useFieldText } from './useFieldText'
 import { useEditorDraft } from './useEditorDraft'
 
@@ -16,47 +25,6 @@ type KeysOf<F, V> = {
   [K in keyof F]-?: Exclude<F[K], undefined> extends V ? K : never
 }[keyof F] &
   string
-
-interface Binding<V> {
-  id: string
-  label: string
-  help?: string
-  error?: string
-  modelValue: V
-  'onUpdate:modelValue': (value: V) => void
-}
-
-/** The props of `CheckField`. */
-export type CheckBinding = Binding<boolean>
-/** The props of `TextField` and `TextAreaField`. */
-export interface TextBinding extends Binding<string> {
-  required: boolean
-  valid: boolean
-  placeholder?: string
-  readonly?: boolean
-}
-/** The props of `SelectField`. */
-export interface SelectBinding extends Binding<string> {
-  required: boolean
-  valid: boolean
-  placeholder?: string
-  options: Option[]
-}
-/** The props of `TagSelectField`: typed in, or chosen from the options when the field has some. */
-export interface TagsBinding extends Binding<string[]> {
-  required: boolean
-  placeholder?: string
-  options?: Option[]
-}
-/** The props of `MultiSelectField`. */
-export interface MultiBinding extends Binding<string[]> {
-  required: boolean
-  options: Option[]
-}
-/** The props of `InterfacesField`. */
-export interface InterfacesBinding extends MultiBinding {
-  placeholder?: string
-}
 
 export interface ModelFormOptions<S extends ModelSchema> {
   /** The record's model, which types the form. */
@@ -162,7 +130,7 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     if (draft.value) draft.value = { ...draft.value, [key]: value }
   }
 
-  function base<V>(key: string, fallback: V): Binding<V> {
+  function base<V>(key: string, fallback: V): FieldBinding<V> {
     const value = valueOf(key)
     return {
       id: `${idPrefix}-${key}`,

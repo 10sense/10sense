@@ -1,7 +1,6 @@
 import { computed, toRef } from 'vue'
 import { useDraft } from '@/features/app/composables/useDraft'
-import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
-import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
 
@@ -18,39 +17,40 @@ export interface ToolFormSource {
 
 /**
  * The script of a tool's form, as `SettingsForm` and `useEditorDraft` do it:
- * the draft (seeded once from the last run's form, else the defaults), the
- * firewall's messages (`useFieldErrors`) and the form's own checks as the user
- * types (`useLiveChecks`). While a check fails, `invalid` keeps submit disabled.
+ * the draft (seeded once from the last run's form, else the defaults) and its
+ * checks (`useFormChecks`): the firewall's messages and the form's own checks
+ * as the user types. While a check fails, `invalid` keeps submit disabled.
  */
 export function useToolForm(tool: ToolFormSource, run: (form: ModelValues) => void) {
   const seed = computed(() => tool.lastForm ?? tool.defaults)
   const { draft } = useDraft(seed)
-  const answered = useFieldErrors(
-    draft,
-    toRef(() => tool.validations)
-  )
-  const live = useLiveChecks(draft, seed, () => tool.validator)
-  const errors = computed(() => ({ ...answered.errors.value, ...live.errors.value }))
+  const checks = useFormChecks({
+    values: draft,
+    saved: seed,
+    validator: () => tool.validator,
+    verify: () => undefined,
+    validations: toRef(() => tool.validations),
+  })
 
   function update(key: string, value: ModelValue) {
     if (draft.value) draft.value = { ...draft.value, [key]: value }
   }
 
   function submit() {
-    if (!draft.value || live.invalid.value) return
-    answered.markSubmitted()
+    if (!draft.value || checks.invalid.value) return
+    checks.markSubmitted()
     run(draft.value)
   }
 
   return {
     draft,
     /** For the fields: the firewall's messages and the checks'. */
-    errors,
+    errors: checks.errors,
     /** For the summary: what the firewall refused. */
-    rejected: answered.errors,
-    required: live.required,
-    valid: live.valid,
-    invalid: live.invalid,
+    rejected: checks.submitErrors,
+    required: checks.required,
+    valid: checks.valid,
+    invalid: checks.invalid,
     update,
     submit,
   }

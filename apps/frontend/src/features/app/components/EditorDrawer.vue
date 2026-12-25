@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="D extends object">
-import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
+import { useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useLoadFailure } from '../composables/useLoadFailure'
 import DetailDrawer from './DetailDrawer.vue'
 import DisabledHint from './DisabledHint.vue'
+import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
 import type { DrawerEditor } from './editorDrawer'
 
@@ -61,13 +62,6 @@ defineSlots<{
   /** Footer buttons between Cancel and Save. */
   actions?(): unknown
 }>()
-
-/** Not natively disabled while saving: that would lose the keyboard focus. */
-const saveAttrs = computed(() =>
-  props.editor.saving
-    ? { 'aria-disabled': 'true' as const, class: 'v-btn--disabled pointer-events-auto' }
-    : {}
-)
 
 const form = useTemplateRef<ComponentPublicInstance>('form')
 /**
@@ -152,18 +146,12 @@ function submit() {
         v-if="editor.detail && !readOnly"
         :hint="saveDisabled ? saveHint : undefined"
       >
-        <v-btn
-          type="submit"
+        <SaveButton
           :form="formId"
-          color="primary"
-          variant="flat"
+          :busy="editor.saving"
           :disabled="saveDisabled"
-          v-bind="saveAttrs"
-        >
-          {{
-            editor.saving ? (busyLabel ?? $t('common.saving')) : (submitLabel ?? $t('common.save'))
-          }}
-        </v-btn>
+          :label="editor.saving ? (busyLabel ?? $t('common.saving')) : submitLabel"
+        />
       </DisabledHint>
     </template>
   </DetailDrawer>

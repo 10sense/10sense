@@ -2,8 +2,7 @@
 import { computed } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
 import { selectOnFocus } from '@/features/app/composables/selectOnFocus'
-import RequiredMark from './RequiredMark.vue'
-import HelpTip from './HelpTip.vue'
+import FieldFrame from './FieldFrame.vue'
 import { useFieldState } from './useFieldState'
 
 /**
@@ -29,7 +28,7 @@ const props = defineProps<{
   width?: string
 }>()
 const model = defineModel<string>({ required: true })
-const { error, required, valid, describedBy } = useFieldState(props)
+const { error, required, valid } = useFieldState(props)
 // A value no option has (e.g. '' without a "None" option) is no choice: Vuetify
 // would show it as a chosen option without a label, and no placeholder.
 const chosen = computed(() =>
@@ -38,24 +37,15 @@ const chosen = computed(() =>
 </script>
 
 <template>
-  <div class="field">
-    <div class="d-flex align-center ga-1 mb-1">
-      <label
-        :id="`${id}-label`"
-        :for="id"
-        class="field-label"
-        >{{ label
-        }}<RequiredMark
-          v-if="required"
-          :filled="model !== ''"
-      /></label>
-      <HelpTip
-        v-if="help"
-        :id="`${id}-help`"
-        :label="label"
-        :text="help"
-      />
-    </div>
+  <FieldFrame
+    :id="id"
+    v-slot="{ describedBy }"
+    :label="label"
+    :required="required"
+    :filled="model !== ''"
+    :help="help"
+    :error="error"
+  >
     <!-- Escape closes the list, not the drawer around it. -->
     <div @keydown.esc.stop>
       <v-autocomplete
@@ -77,11 +67,5 @@ const chosen = computed(() =>
         @update:model-value="model = $event ?? ''"
       />
     </div>
-    <div
-      :id="`${id}-error`"
-      class="field-message text-error"
-    >
-      {{ error || '\u00a0' }}
-    </div>
-  </div>
+  </FieldFrame>
 </template>

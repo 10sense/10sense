@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * A settings form's submit button. Busy, it is not natively disabled, as that
- * would lose the keyboard focus. The form shows the progress by fading its fields.
+ * A form's submit button: of a settings form, or in a drawer's footer, where
+ * `form` (passed on to the button) names the form it submits. Busy, it is not
+ * natively disabled, as that would lose the keyboard focus.
  */
 defineProps<{ busy: boolean; disabled?: boolean; label?: string }>()
 </script>

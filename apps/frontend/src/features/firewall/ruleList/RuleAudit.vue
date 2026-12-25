@@ -4,7 +4,7 @@ import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
-import type { TextBinding } from '@/features/app/composables/useModelForm'
+import type { TextBinding } from '@/features/app/components/form/fieldBinding'
 
 /**
  * The Audit section of a rule's drawer (upstream's dialogs): who created and
