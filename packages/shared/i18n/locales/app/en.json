@@ -12991,6 +12991,12 @@
         "saved": "Saved {name}."
       },
       "parts": {
+        "discard": {
+          "confirm": "Discard changes",
+          "keep": "Keep editing",
+          "message": "Your changes to this connection are not saved. Opening its authentication or children discards them.",
+          "title": "Discard unsaved changes?"
+        },
         "save_first": "Save the connection to add authentication and children."
       },
       "remove": {

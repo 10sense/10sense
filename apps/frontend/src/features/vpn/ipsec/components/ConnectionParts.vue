@@ -1,27 +1,56 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { nextTick, shallowRef, useId, watch } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+import AppDialog from '@/features/app/components/AppDialog.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
-import { connectionPartPath } from '../../paths'
+import { connectionPartPath, editPath, vpnPaths } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
+import { returnFocus } from '@/features/app/composables/modalDrawer'
+import { useFormContext } from '@/features/app/composables/useFormChecks'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The authentication rounds and children of a saved IPsec connection, each opening its drawer.
- *
- * TODO: opening or adding a part discards unsaved edits of the connection without asking. The
- * part's route renders in the same `detail` view, so the connection's drawer unmounts, and
- * nothing guards a navigation away from a dirty drawer (no `onBeforeRouteLeave` anywhere; the
- * same holds for the menu, a link to another record and browser back, in every drawer). The app
- * has no "discard changes?" dialog or text yet: Cancel, the close button and Escape discard on
- * purpose (`RouteDrawer`). A guard would go in `RouteDrawer`, and must let its own close and
- * `useCloseAfter`'s closes after a save or a removal through.
+ * A part's drawer takes the place of the connection's, so opening one with unsaved
+ * edits of the connection asks first: they would be lost.
  */
 const props = defineProps<{ connection: string }>()
+
+/** The connection's form, around this. */
+const form = useFormContext()
+const messageId = useId()
+const asking = shallowRef(false)
+let answer: ((leave: boolean) => void) | null = null
+/** The link that was followed. */
+let trigger: Element | null = null
+
+function reply(leave: boolean) {
+  asking.value = false
+  answer?.(leave)
+  answer = null
+}
+
+/** Back to the link: the dialog has no activator to give the focus back to. */
+async function stay() {
+  reply(false)
+  await nextTick()
+  returnFocus(trigger)
+}
+
+// Only on the way to a part: closing the drawer discards on purpose (`RouteDrawer`).
+onBeforeRouteLeave((to) => {
+  const parts = `${editPath(vpnPaths.ipsecConnections, props.connection)}/`
+  if (!form?.dirty.value || !to.path.startsWith(parts)) return true
+  reply(false)
+  trigger = document.activeElement
+  asking.value = true
+  return new Promise<boolean>((resolve) => (answer = resolve))
+})
 
 const locals = useLocalsStore()
 const remotes = useRemotesStore()
@@ -168,4 +197,28 @@ useLoadFailure(
       </template>
     </TableContainer>
   </section>
+
+  <AppDialog
+    :model-value="asking"
+    :title="$t('vpn.ipsec_connection.parts.discard.title')"
+    :aria-describedby="messageId"
+    @update:model-value="!$event && stay()"
+  >
+    <p :id="messageId">{{ $t('vpn.ipsec_connection.parts.discard.message') }}</p>
+    <template #footer="{ cancel }">
+      <v-btn
+        variant="outlined"
+        @click="cancel"
+      >
+        {{ $t('vpn.ipsec_connection.parts.discard.keep') }}
+      </v-btn>
+      <v-btn
+        color="error"
+        variant="flat"
+        @click="reply(true)"
+      >
+        {{ $t('vpn.ipsec_connection.parts.discard.confirm') }}
+      </v-btn>
+    </template>
+  </AppDialog>
 </template>
