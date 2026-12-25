@@ -1,0 +1,61 @@
+name: PR Metrics
+
+# Adds size and test-coverage indicators to each pull request: a size label,
+# a test-status label, a title prefix and a breakdown comment. It never fails
+# the build; see continue-on-error below.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pr-metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    concurrency:
+      # The action updates labels in several requests that are not atomic, so
+      # runs for one pull request must not overlap.
+      group: pr-metrics-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: microsoft/PR-Metrics@2cfdee42924bcebc3f843a646e68895591368fa5 # v1.8.5
+        name: PR Metrics
+        env:
+          PR_METRICS_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # Keep the title unchanged: squash merges use it as the commit subject.
+          update-title: false
+          # Everything counts except the lock file and the planning notes.
+          file-matching-patterns: |
+            **/*
+            !pnpm-lock.yaml
+            !plans/**
+          # Tests are named *.spec.* / *.test.*, or live in a tests folder.
+          # Listed explicitly: the default "*test*" also matches names such as
+          # "latest.ts" and "tester.ts".
+          test-matching-patterns: |
+            **/*.spec.{ts,tsx,js,mjs}
+            **/*.test.{ts,tsx,js,mjs}
+            **/tests/**
+            **/__tests__/**
+          # The default list omits Vue, which this repo is full of.
+          code-file-extensions: |
+            ts
+            tsx
+            vue
+            js
+            mjs
+            php
+            py
+            sh
+            sql
+            css
+            html
+            prisma
+        continue-on-error: true
