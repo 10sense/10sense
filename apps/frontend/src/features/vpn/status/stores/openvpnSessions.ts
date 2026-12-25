@@ -9,7 +9,7 @@ import {
   OpenvpnKillSchema,
   OpenvpnSessionsSchema,
 } from '@shared/zod/vpn/status.dto'
-import { count, epoch, openvpnType, states, text } from './values'
+import { count, epoch, openvpnName, openvpnType, states, text } from './values'
 
 export type SessionAction = 'start' | 'restart' | 'stop' | 'kill'
 
@@ -21,8 +21,10 @@ export interface OpenvpnSession {
   instance: string
   /** A client connected to a server instance. */
   isClient: boolean
-  /** The instance's description. */
+  /** The instance's description, else its id. */
   name: string
+  /** As configured: empty without one. */
+  description: string
   type: Message
   commonName: string
   username: string
@@ -58,14 +60,16 @@ export const useOpenvpnSessionsStore = defineStore('vpn/status/openvpn-sessions'
         const reported = text(row.status)
         const isClient = !!row.is_client
         const instance = row.id.split('_')[0] ?? row.id
+        const description = text(row.description)
         return {
           id: row.id,
           instance,
           isClient,
-          name: text(row.description) || instance,
+          name: description || instance,
+          description,
           type: openvpnType(row.type),
-          commonName: text(row.common_name),
-          username: text(row.username),
+          commonName: openvpnName(row.common_name),
+          username: openvpnName(row.username),
           realAddress: text(row.real_address),
           virtualAddress: text(row.virtual_address),
           virtualIpv6: text(row.virtual_ipv6_address),

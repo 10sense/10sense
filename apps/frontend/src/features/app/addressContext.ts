@@ -35,7 +35,7 @@ export interface AddressContext {
   clientId?: string
   /** The interface the address is on, as the screen names it: to show, not to join by. */
   interfaceName?: string
-  /** Who it logged in as: a user name, a certificate's name or an IKE identity. */
+  /** Who it logged in as (a user or certificate name), or its configured IKE ID. */
   identity?: string
   /** What the firewall's configuration calls it, e.g. the tunnel or WireGuard peer. */
   description?: string
@@ -45,8 +45,8 @@ type Facts = Omit<AddressContext, 'name'>
 
 /**
  * A context with the facts that are there: stores say '' for none and null
- * while a lookup runs. A hostname that is only an IP is none, and loses the dot
- * that DNS ends names with.
+ * while a lookup runs. A hostname that is only an IP, with a zone or not, is
+ * none; any other loses the dot that DNS ends names with.
  *
  * Name each fact, never spread a record: they may be copied out of the app.
  */
@@ -55,6 +55,9 @@ export function addressContext(
   facts: { [K in keyof Facts]: string | null | undefined }
 ): AddressContext {
   const hostname = facts.hostname?.replace(/\.$/, '')
-  const known = { ...facts, hostname: hostname && !isIp(hostname) ? hostname : '' }
+  const known = {
+    ...facts,
+    hostname: hostname && !isIp(hostname.replace(/%.*$/, '')) ? hostname : '',
+  }
   return { name, ...Object.fromEntries(Object.entries(known).filter(([, value]) => value)) }
 }

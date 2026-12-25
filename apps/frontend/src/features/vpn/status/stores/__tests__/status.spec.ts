@@ -105,6 +105,28 @@ describe('OpenVPN status', () => {
     ])
   })
 
+  it('takes "UNDEF" for no name, and an instance without a description as such', async () => {
+    const { list } = useOpenvpnSessionsStore()
+    vi.mocked(getJson).mockResolvedValue({
+      rows: [
+        {
+          id: 'a_192.0.2.1:5000',
+          type: 'server',
+          is_client: true,
+          common_name: 'laptop',
+          username: 'UNDEF',
+        },
+      ],
+    })
+    await list.load()
+    expect(list.rows[0]).toMatchObject({
+      commonName: 'laptop',
+      username: '',
+      name: 'a',
+      description: '',
+    })
+  })
+
   it('kills by address, then by common name, then reloads', async () => {
     const store = useOpenvpnSessionsStore()
     vi.mocked(getJson).mockResolvedValue({

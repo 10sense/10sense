@@ -87,7 +87,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
               :context="
                 addressContext('vpn-peer', {
                   identity: session.username || session.commonName,
-                  description: session.name,
+                  description: session.description,
                 })
               "
             />
@@ -101,7 +101,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
               :context="
                 addressContext('vpn-peer', {
                   identity: session.username || session.commonName,
-                  description: session.name,
+                  description: session.description,
                 })
               "
             />
@@ -115,7 +115,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
               :context="
                 addressContext('vpn-peer', {
                   identity: session.username || session.commonName,
-                  description: session.name,
+                  description: session.description,
                 })
               "
             />

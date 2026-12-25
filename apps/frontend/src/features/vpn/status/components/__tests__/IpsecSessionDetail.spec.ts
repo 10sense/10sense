@@ -56,4 +56,13 @@ describe('IpsecSessionDetail', () => {
       { address: '198.51.100.1', context: { ...shared, identity: 'branch.example' } },
     ])
   })
+
+  it('knows neither an unnamed connection nor a peer that may be anyone', async () => {
+    vi.mocked(getJson).mockResolvedValue({
+      rows: [{ name: 'c1', connected: false, 'remote-id': '%any', 'remote-addrs': '%any' }],
+    })
+    await useIpsecSessionsStore().list.load()
+    const remote = (await labels('c1')).at(-1)
+    expect(remote?.context).toStrictEqual({ name: 'vpn-peer' })
+  })
 })

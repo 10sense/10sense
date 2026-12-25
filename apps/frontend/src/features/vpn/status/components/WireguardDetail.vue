@@ -21,8 +21,8 @@ const { render } = useMessage()
 const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
 
 /** Of an allowed IP: it is reached over the tunnel's device, unlike the endpoint. */
-const allowedContext = ({ name, device }: WireguardEntry) =>
-  addressContext('vpn-peer', { description: name, interfaceName: device })
+const allowedContext = ({ description, device }: WireguardEntry) =>
+  addressContext('vpn-peer', { description, interfaceName: device })
 </script>
 
 <template>
@@ -63,7 +63,7 @@ const allowedContext = ({ name, device }: WireguardEntry) =>
             <IpAddressLabel
               v-if="entry.kind === 'peer'"
               :address="entry.endpoint"
-              :context="addressContext('vpn-peer', { description: entry.name })"
+              :context="addressContext('vpn-peer', { description: entry.description })"
             />
             <!-- An instance has only the port it listens on. -->
             <CopyableLabel v-else>{{ entry.endpoint }}</CopyableLabel>

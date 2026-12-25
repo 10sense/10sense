@@ -68,6 +68,15 @@ describe('WireguardDetail', () => {
     ])
   })
 
+  it('does not pass off the key of an unnamed peer as its name', async () => {
+    vi.mocked(getJson).mockResolvedValue({
+      rows: [{ ...wg, type: 'peer', endpoint: '192.0.2.1:51820' }],
+    })
+    await useWireguardStatusStore().list.load()
+    const { contexts } = await mountDrawer('peer')
+    expect(contexts).toStrictEqual([{ name: 'vpn-peer' }])
+  })
+
   it("does not take an instance's listen port for an address", async () => {
     const { text, codes } = await mountDrawer('instance')
     expect(text).toContain('17000')

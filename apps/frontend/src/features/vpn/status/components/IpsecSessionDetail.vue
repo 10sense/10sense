@@ -45,6 +45,9 @@ useLoadFailure(
   () => store.children.error,
   () => session.value?.connected && store.children.load(session.value.id)
 )
+
+/** An end's configured IKE ID; "%any" lets a peer give any, so it names nobody. */
+const identityOf = (id: string) => (id === '%any' ? '' : id)
 </script>
 
 <template>
@@ -85,7 +88,10 @@ useLoadFailure(
             <IpAddressLabel
               :address="session.localAddress"
               :context="
-                addressContext('vpn-peer', { identity: session.localId, description: session.name })
+                addressContext('vpn-peer', {
+                  identity: identityOf(session.localId),
+                  description: session.description,
+                })
               "
             />
           </FactItem>
@@ -97,8 +103,8 @@ useLoadFailure(
               :address="session.remoteAddress"
               :context="
                 addressContext('vpn-peer', {
-                  identity: session.remoteId,
-                  description: session.name,
+                  identity: identityOf(session.remoteId),
+                  description: session.description,
                 })
               "
             />
@@ -187,7 +193,7 @@ useLoadFailure(
                 >
                   <IpAddressLabel
                     :address="subnet"
-                    :context="addressContext('vpn-peer', { description: child.name })"
+                    :context="addressContext('vpn-peer', { description: child.description })"
                   />
                 </div>
               </FactItem>
@@ -201,7 +207,7 @@ useLoadFailure(
                 >
                   <IpAddressLabel
                     :address="subnet"
-                    :context="addressContext('vpn-peer', { description: child.name })"
+                    :context="addressContext('vpn-peer', { description: child.description })"
                   />
                 </div>
               </FactItem>

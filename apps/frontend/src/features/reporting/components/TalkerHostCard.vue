@@ -35,9 +35,7 @@ const sourceOut = computed(() => talkerSource(props.samples, 'out', line.value))
     <h2 class="text-title-large font-weight-semibold text-break mb-1">
       <IpAddressLabel
         :address="host.address"
-        :context="
-          addressContext('address', { hostname: host.hostname, interfaceName: host.interfaceName })
-        "
+        :context="addressContext('address', { hostname: host.hostname })"
       />
     </h2>
     <p

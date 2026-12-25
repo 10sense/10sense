@@ -13,7 +13,10 @@ export interface WireguardEntry {
   kind: 'instance' | 'peer'
   /** The interface, e.g. wg0. */
   device: string
+  /** As configured, else the public key. */
   name: string
+  /** As configured: empty without one. */
+  description: string
   publicKey: string
   /** A peer's address and port; an instance's listen port. */
   endpoint: string
@@ -36,13 +39,15 @@ export const useWireguardStatusStore = defineStore('vpn/status/wireguard', () =>
         const peer = row.type === 'peer'
         const publicKey = text(row['public-key'])
         const peerStatus = row['peer-status']
+        // Upstream looks names up by public key alone, so an instance sharing
+        // its key with a peer gets the peer's name: use `ifname` for those.
+        const description = text(peer ? row.name : row.ifname || row.name)
         return {
           id: `${row.if}:${row.type}:${publicKey}`,
           kind: peer ? 'peer' : 'instance',
           device: row.if,
-          // Upstream looks names up by public key alone, so an instance sharing
-          // its key with a peer gets the peer's name: use `ifname` for those.
-          name: text(peer ? row.name : row.ifname || row.name) || publicKey,
+          name: description || publicKey,
+          description,
           publicKey,
           // `wg` writes "(none)" for a peer it hasn't heard from.
           endpoint: row.endpoint === '(none)' ? '' : text(row.endpoint),
