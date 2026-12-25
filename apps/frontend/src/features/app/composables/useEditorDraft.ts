@@ -4,6 +4,7 @@ import type { EditorSlice } from '@/store/slices'
 import type { EditorDrawerBinding } from '../components/editorDrawer'
 import { useCloseAfter } from './useCloseAfter'
 import { useFormChecks } from './useFormChecks'
+import type { FormFieldsContext } from '../components/form/settingsLayout'
 
 export interface EditorDraftOptions<Form, Detail> {
   /** The store's editor. */
@@ -21,6 +22,8 @@ export interface EditorDraftOptions<Form, Detail> {
    * checks and the save leave out (see `EditorSlice.save`).
    */
   skip?: () => readonly string[]
+  /** The form's model fields, as in `useFormChecks`. */
+  fields?: () => FormFieldsContext | undefined
 }
 
 export interface EditorDraft<Form> {
@@ -78,6 +81,7 @@ export function useEditorDraft<
   next,
   dependsOn,
   skip = () => [],
+  fields,
 }: EditorDraftOptions<Form, Detail>): EditorDraft<Form> {
   const { t } = useTranslation()
   const closeAfter = useCloseAfter(closeTo)
@@ -91,6 +95,7 @@ export function useEditorDraft<
     validations: computed(() => editor.validations),
     dependsOn,
     skip,
+    fields,
   })
 
   watch(

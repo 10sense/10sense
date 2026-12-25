@@ -1,7 +1,7 @@
-import { computed, inject, type InjectionKey } from 'vue'
+import { computed } from 'vue'
 import type { ModelDefaults } from '@shared/api/modelRules'
-import type { ModelField, ModelOptions, ModelValues } from '@/lib/modelForm'
-import { isCustomized } from './isCustomized'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import { useFormContext } from '@/features/app/composables/useFormChecks'
 import { panelState } from './panelState'
 import { shownFields } from './shownFields'
 
@@ -16,47 +16,63 @@ export interface SettingsModel {
   defaults?: ModelDefaults
 }
 
-/** What `SettingsForm` gives the `SettingsFields`, `SettingsPanel` and `SettingsPanelCard` in it. */
-export interface SettingsLayoutContext {
-  readonly model: SettingsModel | undefined
+/**
+ * The model fields of a form, for what places them by key in it
+ * (`SettingsFields`, `SettingsPanel`, `SettingsPanelCard`): a form of model
+ * fields has them in its context (`FormChecksContext.fields`), whether it is a
+ * settings tab (`SettingsForm` with a `model`) or a record's drawer
+ * (`useModelForm`).
+ */
+export interface FormFieldsContext {
+  readonly fields: readonly ModelField[]
+  /** The fields' texts are `<textBase>.fields.<key>`. */
+  readonly textBase: string
   readonly idPrefix: string
   readonly values: ModelValues
   readonly options: ModelOptions
-  /** The model's `hidden` keys, for the values as they are. */
+  /** Keys that do not apply to the values as they are. */
   readonly hidden: readonly string[]
   readonly errors: Record<string, string>
   readonly required: readonly string[]
   readonly valid: readonly string[]
+  /** What keeps a closed panel from hiding a field (`useFormChecks`' `holding`). */
+  readonly holding: { errors: Record<string, string>; required: readonly string[] }
+  /** Whether the field differs from its default, where the form knows the defaults. */
+  isCustomized(key: string): boolean
+  /** Sets a field's value. */
+  update(key: string, value: ModelValue): void
 }
-
-export const settingsLayoutKey: InjectionKey<SettingsLayoutContext> = Symbol('settingsLayout')
 
 /** The form around, and its fields of the given keys, in that order. */
 export function useSettingsLayout(keys: () => readonly string[]) {
-  const form = inject(settingsLayoutKey)
-  const model = form?.model
-  if (!form || !model) throw new Error('Not in a SettingsForm with a `model`')
-  const byKey = new Map(model.fields.map((field) => [field.key, field]))
-  const fields = computed(() =>
-    keys().map((key) => {
+  const context = useFormContext()
+  // Read on each use: the fields are there once the form has its values.
+  const form = (): FormFieldsContext => {
+    const fields = context?.fields
+    if (!fields) throw new Error('Not in a form of model fields')
+    return fields
+  }
+  const fields = computed(() => {
+    const byKey = new Map(form().fields.map((field) => [field.key, field]))
+    return keys().map((key) => {
       const field = byKey.get(key)
       if (!field) throw new Error(`The form has no field '${key}'`)
       return field
     })
-  )
-  return { form, model, fields }
+  })
+  return { form, fields }
 }
 
 /** The props of `AdvancedFields` around the fields of the given keys. */
 export function useSettingsPanel(keys: () => readonly string[]) {
-  const { form, model, fields } = useSettingsLayout(keys)
+  const { form, fields } = useSettingsLayout(keys)
   return computed(() => {
-    const { values, errors, required, hidden } = form
+    const { values, errors, hidden, holding, isCustomized } = form()
     const shown = shownFields(fields.value, { values, errors, hidden })
-    const byKey = new Map(shown.map((field) => [field.key, field]))
-    const { defaults } = model
-    return panelState([...byKey.keys()], { values, errors, required }, (key) =>
-      defaults ? isCustomized(byKey.get(key)!, values, defaults) : false
+    return panelState(
+      shown.map((field) => field.key),
+      { values, ...holding },
+      isCustomized
     )
   })
 }

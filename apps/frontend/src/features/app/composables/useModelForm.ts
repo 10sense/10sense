@@ -3,15 +3,16 @@ import { useTranslation } from 'i18next-vue'
 import type { ParseKeys } from 'i18next'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
-import type { ModelValuesOf, ModelSchema } from '@/lib/modelSchema'
+import { schemaFields, type ModelValuesOf, type ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
 import type { ActionSlice, EditorSlice, ModelDetail } from '@/store/slices'
 import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
+import { fieldBinders } from '../components/form/fieldBinders'
 import { panelState } from '../components/form/panelState'
+import type { FormFieldsContext } from '../components/form/settingsLayout'
 import { isSame } from './isSame'
 import type {
   CheckBinding,
-  FieldBinding,
   InterfacesBinding,
   MultiBinding,
   SelectBinding,
@@ -93,8 +94,11 @@ export interface RemovalBinding {
  *       <SelectField v-bind="form.select('action')" />
  *     </AdvancedFields>
  *
- * Each binder returns exactly the props of its control, and takes only the keys
- * whose value that control edits: a check box on a text field does not type-check.
+ * Each binder returns exactly the props of its control (`fieldBinders`), and
+ * takes only the keys whose value that control edits: a check box on a text
+ * field does not type-check. Fields that take their codec's own control can
+ * also go by key, several at once: `<SettingsFields :keys="['name', 'port']" />`,
+ * and `<SettingsPanel :keys>` for advanced ones.
  * Loading, saving and the live checks are `useEditorDraft`'s.
  *
  * The drawer's title is `<textBase>.title_one`, or for a new record
@@ -135,6 +139,7 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     next: options.next,
     dependsOn: options.dependsOn as Parameters<typeof useEditorDraft>[0]['dependsOn'],
     skip: skipped,
+    fields: () => (draft.value ? fieldsContext : undefined),
   })
   // The editor holds untyped values that `schema` read: typed here, once.
   const draft = record.draft as unknown as Ref<F | null>
@@ -155,27 +160,22 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   const isRequired = (key: string) => record.required.value.includes(key)
   const isValid = (key: string) => record.valid.value.includes(key)
   const optionsOf = (key: string) => own(editor.detail?.options ?? {}, key)
-  const placeholder = (key: string) =>
-    text.placeholder(key) ?? (isRequired(key) ? t('app.form.required_placeholder') : undefined)
-
   function update(key: string, value: ModelValue) {
     if (draft.value) draft.value = { ...draft.value, [key]: value }
   }
 
-  function base<V>(key: string, fallback: V): FieldBinding<V> {
-    const value = valueOf(key)
-    return {
-      id: `${idPrefix}-${key}`,
-      label: text.label(key),
-      help: text.help(key),
-      error: errorOf(key),
-      modelValue: value === undefined ? fallback : (value as V),
-      'onUpdate:modelValue': (next: V) => update(key, next as ModelValue),
-    }
-  }
-  const entry = (key: string) => ({
-    required: isRequired(key),
-    placeholder: placeholder(key),
+  const bind = fieldBinders({
+    idPrefix,
+    text,
+    requiredPlaceholder: t('app.form.required_placeholder'),
+    valueOf,
+    errorOf,
+    isRequired,
+    isValid,
+    optionsOf,
+    inputmodeOf: (key) => editor.validator?.inputmode?.(key),
+    isReadonly: (key) => schema[key]?.readonly === true,
+    update,
   })
 
   /**
@@ -189,25 +189,59 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     return own(conditions, key)?.(values) ?? true
   }
 
+  /** The field differs from a new record's, once the defaults are there (`options.defaults`). */
+  function isCustomized(key: string): boolean {
+    const defaults = editor.defaults
+    return (
+      !!defaults &&
+      key in defaults &&
+      // An auto-numbered field's default is the next free number, never the record's own.
+      !editor.validator?.numbered?.(key) &&
+      !isSame(valueOf(key), defaults[key as keyof F])
+    )
+  }
+
   /**
    * The props of `AdvancedFields`, or of a `collapsible` `FormCard`, around the
    * fields `keys`: all those in it, as one it is not told of would not open it.
    */
   function panel(...keys: (keyof F & string)[]): Required<AdvancedFieldsProps> {
-    const defaults = editor.defaults
     return panelState(
       keys.filter(applies),
-      {
-        values: draft.value ?? {},
-        ...record.holding.value,
-      },
-      (key) =>
-        !!defaults &&
-        key in defaults &&
-        // An auto-numbered field's default is the next free number, never the record's own.
-        !editor.validator?.numbered?.(key) &&
-        !isSame(valueOf(key), defaults[key as keyof F])
+      { values: draft.value ?? {}, ...record.holding.value },
+      isCustomized
     )
+  }
+
+  /** For what places the fields by key in the drawer (`SettingsFields`, `SettingsPanel`). */
+  const modelFields = schemaFields(schema)
+  const fieldsContext: FormFieldsContext = {
+    fields: modelFields,
+    textBase,
+    idPrefix,
+    get values() {
+      return (draft.value ?? {}) as ModelValues
+    },
+    get options() {
+      return editor.detail?.options ?? {}
+    },
+    get hidden() {
+      return skipped()
+    },
+    get errors() {
+      return record.errors.value
+    },
+    get required() {
+      return record.required.value
+    },
+    get valid() {
+      return record.valid.value
+    },
+    get holding() {
+      return record.holding.value
+    },
+    isCustomized,
+    update,
   }
 
   /** The record as loaded or last saved, by its name; empty for a new one. */
@@ -285,38 +319,12 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     /** The options the firewall gives a field, to narrow them before passing them on. */
     options: (key: keyof F & string): Option[] => optionsOf(key) ?? [],
 
-    check: (key: KeysOf<F, boolean>): CheckBinding => base(key, false),
-    text: (key: KeysOf<F, string>): TextBinding => {
-      const inputmode = editor.validator?.inputmode?.(key)
-      return {
-        ...base(key, ''),
-        ...entry(key),
-        valid: isValid(key),
-        ...(schema[key]?.readonly && { readonly: true }),
-        ...(inputmode && { inputmode }),
-      }
-    },
-    select: (key: KeysOf<F, string>): SelectBinding => ({
-      ...base(key, ''),
-      ...entry(key),
-      valid: isValid(key),
-      options: optionsOf(key) ?? [],
-    }),
-    tags: (key: KeysOf<F, string[]>): TagsBinding => ({
-      ...base<string[]>(key, []),
-      ...entry(key),
-      options: optionsOf(key),
-    }),
-    multi: (key: KeysOf<F, string[]>): MultiBinding => ({
-      ...base<string[]>(key, []),
-      required: isRequired(key),
-      options: optionsOf(key) ?? [],
-    }),
-    interfaces: (key: KeysOf<F, string[]>): InterfacesBinding => ({
-      ...base<string[]>(key, []),
-      ...entry(key),
-      options: optionsOf(key) ?? [],
-    }),
+    check: (key: KeysOf<F, boolean>): CheckBinding => bind.check(key),
+    text: (key: KeysOf<F, string>): TextBinding => bind.text(key),
+    select: (key: KeysOf<F, string>): SelectBinding => bind.select(key),
+    tags: (key: KeysOf<F, string[]>): TagsBinding => bind.tags(key),
+    multi: (key: KeysOf<F, string[]>): MultiBinding => bind.multi(key),
+    interfaces: (key: KeysOf<F, string[]>): InterfacesBinding => bind.interfaces(key),
   }
 }
 

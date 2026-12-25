@@ -12,6 +12,7 @@ import {
 import type { Message } from '@shared/i18n/message'
 import type { FieldMessages } from '@/store/slices/editor'
 import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
+import type { FormFieldsContext } from '@/features/app/components/form/settingsLayout'
 import { isSame } from './isSame'
 import { useFieldErrors } from './useFieldErrors'
 import { useLiveChecks } from './useLiveChecks'
@@ -32,6 +33,8 @@ export interface FormChecksContext {
    * until it lets go, as the text is fixed, cleared or the field goes.
    */
   hold(id: string, held: boolean): void
+  /** The form's model fields, for what places them by key; undefined in a form without. */
+  readonly fields: FormFieldsContext | undefined
 }
 
 export const formChecksKey: InjectionKey<FormChecksContext> = Symbol('formChecks')
@@ -54,6 +57,8 @@ export interface FormChecksOptions<F extends object> {
   dependsOn?: Partial<Record<keyof F & string, (keyof F & string)[]>>
   /** Fields that do not apply to the values, which the checks leave out. */
   skip?: () => readonly string[]
+  /** The form's model fields (`FormChecksContext.fields`), read when a field in it asks. */
+  fields?: () => FormFieldsContext | undefined
 }
 
 /**
@@ -73,6 +78,7 @@ export function useFormChecks<F extends object>({
   validations,
   dependsOn,
   skip = () => [],
+  fields,
 }: FormChecksOptions<F>) {
   const answered = useFieldErrors(values, validations, dependsOn)
   const live = useLiveChecks(values, saved, validator, skip)
@@ -141,6 +147,9 @@ export function useFormChecks<F extends object>({
     inputmodeOf: (field) => toValue(validator)?.inputmode?.(field),
     dirty,
     hold,
+    get fields() {
+      return fields?.()
+    },
   })
 
   return {

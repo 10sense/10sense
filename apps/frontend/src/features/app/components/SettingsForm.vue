@@ -2,15 +2,19 @@
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
-import { computed, inject, provide, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import { useFieldText } from '../composables/useFieldText'
 import SaveButton from './SaveButton.vue'
-import { settingsLayoutKey, type SettingsModel } from './form/settingsLayout'
-import type { ModelOptions, ModelValues } from '@/lib/modelForm'
+import { fieldBinders, type FieldBinders } from './form/fieldBinders'
+import { isCustomized } from './form/isCustomized'
+import type { FormFieldsContext, SettingsModel } from './form/settingsLayout'
+import type { ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
 
@@ -44,10 +48,13 @@ defineSlots<{
     required: readonly string[]
     /** The changed fields that pass their checks. */
     valid: readonly string[]
+    /** With a `model`: the binders of its fields, as a drawer's form has them. */
+    bind: FieldBinders | undefined
   }): unknown
 }>()
 
 const { render } = useMessage()
+const { t } = useTranslation()
 // The base is fixed for the life of the form.
 const text = props.model && useFieldText(props.model.textBase)
 const labelOf = (field: string) => props.fieldLabel?.(field) ?? text?.label(field) ?? field
@@ -75,12 +82,20 @@ const checks = useFormChecks({
   verify: () => props.form.verify,
   validations,
   skip: () => hidden.value,
+  fields: () => (props.model && values.value ? fieldsContext : undefined),
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
-// Only read by what the slot draws, so once there are values.
-provide(settingsLayoutKey, {
-  get model() {
-    return props.model
+const fieldOf = (key: string) => props.model?.fields.find((field) => field.key === key)
+function update(key: string, value: ModelValue) {
+  if (values.value) (values.value as ModelValues)[key] = value
+}
+/** For what places the model's fields by key in the slot (`SettingsFields`, `SettingsPanel`). */
+const fieldsContext: FormFieldsContext = {
+  get fields() {
+    return props.model?.fields ?? []
+  },
+  get textBase() {
+    return props.model?.textBase ?? ''
   },
   get idPrefix() {
     return props.idPrefix
@@ -103,7 +118,32 @@ provide(settingsLayoutKey, {
   get valid() {
     return valid.value
   },
-})
+  get holding() {
+    return checks.holding.value
+  },
+  isCustomized(key) {
+    const field = fieldOf(key)
+    const defaults = props.model?.defaults
+    return !!field && !!defaults && isCustomized(field, values.value as ModelValues, defaults)
+  },
+  update,
+}
+/** One control at a time in the slot, as in a drawer: `<TextField v-bind="bind.text('general.port')" />`. */
+const bind =
+  text &&
+  fieldBinders({
+    idPrefix: props.idPrefix,
+    text,
+    requiredPlaceholder: t('app.form.required_placeholder'),
+    valueOf: (key) => (values.value as ModelValues | null)?.[key],
+    errorOf: (key) => own(errors.value, key),
+    isRequired: (key) => required.value.includes(key),
+    isValid: (key) => valid.value.includes(key),
+    optionsOf: (key) => own((props.form.options ?? {}) as ModelOptions, key),
+    inputmodeOf: (key) => props.form.validator?.inputmode?.(key),
+    isReadonly: (key) => fieldOf(key)?.readonly === true,
+    update,
+  })
 /** The order on the page, which the template sets; a field not drawn yet comes last. */
 function byPosition(a: { id: string }, b: { id: string }) {
   const [first, second] = [document.getElementById(a.id), document.getElementById(b.id)]
@@ -194,6 +234,7 @@ function applyAgain() {
         :errors="errors"
         :required="required"
         :valid="valid"
+        :bind="bind"
       />
     </AsyncStateFeedback>
 
