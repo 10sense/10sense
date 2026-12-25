@@ -15,8 +15,8 @@ import { useRemotesStore } from '../stores/remotes'
 import { eapMethods } from './authMethods'
 
 /**
- * Drawer of a round of the other side's authentication (dialogRemote.xml), over its
- * connection's drawer; adds one to `connection` without `id`.
+ * Drawer of a round of the other side's authentication (dialogRemote.xml), in
+ * place of its connection's drawer; adds one to `connection` without `id`.
  */
 const props = defineProps<{ connection: string; id?: string }>()
 

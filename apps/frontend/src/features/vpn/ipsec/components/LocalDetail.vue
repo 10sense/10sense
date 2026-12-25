@@ -15,8 +15,8 @@ import { useLocalsStore } from '../stores/locals'
 import { eapMethods } from './authMethods'
 
 /**
- * Drawer of a round of this side's authentication (dialogLocal.xml), over its
- * connection's drawer; adds one to `connection` without `id`.
+ * Drawer of a round of this side's authentication (dialogLocal.xml), in
+ * place of its connection's drawer; adds one to `connection` without `id`.
  */
 const props = defineProps<{ connection: string; id?: string }>()
 

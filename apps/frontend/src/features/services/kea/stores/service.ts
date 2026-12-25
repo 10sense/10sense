@@ -18,6 +18,11 @@ export const useKeaServiceStore = defineStore('services/kea/service', () => {
     },
   })
 
+  // TODO: test on a firewall whether a DHCPv4 subnet with "Auto collect option data" gets its
+  // routers, DNS and NTP when it is saved and applied here. Upstream's Apply posts
+  // `/kea/dhcpv4/set` before the reconfigure (views/OPNsense/Kea/dhcpv4.volt), and only that
+  // request collects them (KeaDhcpv4::setNodes); a subnet's own add and set do not. If they are
+  // missing until the DHCPv4 settings are saved, this apply has to post the settings first.
   const apply = applySlice({
     applied: 'services.kea.applied',
     id: 'apply:kea',

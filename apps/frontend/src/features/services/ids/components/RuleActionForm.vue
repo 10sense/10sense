@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -10,21 +10,14 @@ import { useIdsRulesStore } from '../stores/rules'
  * A rule's state and action, as upstream's rule dialog and an alert's
  * "Configured action". Saved as a rule adjustment, which waits for an apply.
  * With `formId` the drawer's footer saves it; without, its own button does.
+ * The drawer holds the edited values, to know of unsaved edits.
  */
 const props = defineProps<{ rule: RuleInfo; idPrefix: string; formId?: string }>()
 const emit = defineEmits<{ saved: [] }>()
+const enabled = defineModel<boolean>('enabled', { required: true })
+const action = defineModel<string>('action', { required: true })
 
 const rules = useIdsRulesStore()
-const enabled = ref(false)
-const action = ref('')
-watch(
-  () => props.rule,
-  (rule) => {
-    enabled.value = rule.enabled
-    action.value = rule.action
-  },
-  { immediate: true }
-)
 
 const changed = computed(
   () => enabled.value !== props.rule.enabled || action.value !== props.rule.action
