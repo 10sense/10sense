@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, shallowRef, useId, watch } from 'vue'
+import { nextTick, shallowRef, useId, useTemplateRef, watch } from 'vue'
+import { useEventListener } from '@vueuse/core'
 import { onBeforeRouteLeave } from 'vue-router'
 import AppDialog from '@/features/app/components/AppDialog.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -8,6 +9,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { connectionPartPath, editPath, vpnPaths } from '../../paths'
 import { useChildrenStore } from '../stores/children'
+import { useConnectionsStore } from '../stores/connections'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
 import { returnFocus } from '@/features/app/composables/modalDrawer'
@@ -23,10 +25,12 @@ const props = defineProps<{ connection: string }>()
 
 /** The connection's form, around this. */
 const form = useFormContext()
+const { editor, removal } = useConnectionsStore()
+const root = useTemplateRef('root')
 const messageId = useId()
 const asking = shallowRef(false)
 let answer: ((leave: boolean) => void) | null = null
-/** The link that was followed. */
+/** What gets the focus back: the link that was followed, or the drawer's title. */
 let trigger: Element | null = null
 
 function reply(leave: boolean) {
@@ -35,7 +39,7 @@ function reply(leave: boolean) {
   answer = null
 }
 
-/** Back to the link: the dialog has no activator to give the focus back to. */
+/** The dialog has no activator to give the focus back to. */
 async function stay() {
   reply(false)
   await nextTick()
@@ -46,11 +50,27 @@ async function stay() {
 onBeforeRouteLeave((to) => {
   const parts = `${editPath(vpnPaths.ipsecConnections, props.connection)}/`
   if (!form?.dirty.value || !to.path.startsWith(parts)) return true
+  // Sent already: nothing to keep, and the answer must find the user gone (`useCloseAfter`).
+  if (editor.saving || removal.busy) return true
   reply(false)
-  trigger = document.activeElement
+  // A click on a row, beside its link, leaves the focus on the page.
+  const drawer = root.value?.closest('[role="dialog"]')
+  const focused = document.activeElement
+  trigger = drawer?.contains(focused) ? focused : (drawer?.querySelector('h2') ?? null)
   asking.value = true
   return new Promise<boolean>((resolve) => (answer = resolve))
 })
+
+// The focus enters the dialog only once it is open: until then Escape would reach the
+// drawer too (`useDrawerEscape`), and close it with the edits.
+useEventListener(
+  document,
+  'keydown',
+  (event: KeyboardEvent) => {
+    if (asking.value && event.key === 'Escape') event.preventDefault()
+  },
+  { capture: true }
+)
 
 const locals = useLocalsStore()
 const remotes = useRemotesStore()
@@ -69,7 +89,10 @@ useLoadFailure(
 </script>
 
 <template>
-  <section class="mb-3">
+  <section
+    ref="root"
+    class="mb-3"
+  >
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_local.part_title') }}
     </h2>
