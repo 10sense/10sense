@@ -71,6 +71,11 @@ watch([isOn, range], loadInterfaces, { immediate: true })
 watch([isOn, range], loadSeries, { immediate: true })
 watch([isOn, range, device, lookUp, count], loadTop, { immediate: true })
 const load = () => Promise.all([loadInterfaces(), loadSeries(), loadTop()])
+const error = computed(
+  () => insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error
+)
+/** Nothing of its own, not "no data", for a source that had not answered when the tab failed. */
+const unanswered = (source: { data: unknown }) => !!error.value && source.data == null
 const retry = async () => {
   await insight.source.load()
   await load()
@@ -127,7 +132,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
 
 <template>
   <TabPage
-    :error="insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error"
+    :error="error"
     :retry="retry"
   >
     <InsightGate>
@@ -174,7 +179,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
       <StatCards
         :stats="stats"
         :loading="store.top.loading"
-        :failed="!!store.top.error"
+        :failed="unanswered(store.top)"
       />
       <ChartGrid>
         <v-col>
@@ -183,7 +188,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartIn.option"
             :empty="chartIn.empty"
             :loading="store.series.loading"
-            :failed="!!store.series.error"
+            :failed="unanswered(store.series)"
           />
         </v-col>
         <v-col>
@@ -192,7 +197,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartOut.option"
             :empty="chartOut.empty"
             :loading="store.series.loading"
-            :failed="!!store.series.error"
+            :failed="unanswered(store.series)"
           />
         </v-col>
       </ChartGrid>
@@ -208,7 +213,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.ports)"
             :format="formatBytes"
             :loading="store.top.loading"
-            :failed="!!store.top.error"
+            :failed="unanswered(store.top)"
           />
         </v-col>
         <v-col>
@@ -217,7 +222,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.sources)"
             :format="formatBytes"
             :loading="store.top.loading"
-            :failed="!!store.top.error"
+            :failed="unanswered(store.top)"
           >
             <template #label="{ label }">
               <!-- Not a name looked up, nor "Other". -->
