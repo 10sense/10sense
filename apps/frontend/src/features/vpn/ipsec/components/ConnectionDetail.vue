@@ -5,7 +5,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -59,7 +59,7 @@ const form = useModelForm({
       <TagSelectField v-bind="form.tags('remote_addrs')" />
       <TextField v-bind="form.text('dpd_delay')" />
       <MultiSelectField v-bind="form.multi('pools')" />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel(
             'unique',
@@ -89,7 +89,7 @@ const form = useModelForm({
         <CheckField v-bind="form.check('send_certreq')" />
         <SelectField v-bind="form.select('send_cert')" />
         <TextField v-bind="form.text('keyingtries')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <ConnectionParts

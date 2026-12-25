@@ -3,16 +3,16 @@ import { enableAutoUnmount, mount } from '@vue/test-utils'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { cardFrameKey } from '../../cardFrame'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
-import AdvancedFields from '../AdvancedFields.vue'
+import AdvancedPanel from '../AdvancedPanel.vue'
 
 enableAutoUnmount(afterEach)
 
 const slots = { default: '<input id="field" />' }
-const mountFields = (props: InstanceType<typeof AdvancedFields>['$props'] = {}) =>
-  mount(AdvancedFields, { props, slots, attachTo: document.body })
+const mountFields = (props: InstanceType<typeof AdvancedPanel>['$props'] = {}) =>
+  mount(AdvancedPanel, { props, slots, attachTo: document.body })
 const field = () => document.getElementById('field')!
 
-describe('AdvancedFields', () => {
+describe('AdvancedPanel', () => {
   it('is closed at first, with its fields rendered but not visible', async () => {
     const wrapper = mountFields()
     const button = wrapper.get('h3 > button')

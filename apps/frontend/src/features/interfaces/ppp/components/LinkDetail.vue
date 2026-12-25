@@ -7,7 +7,7 @@ import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import IpField from '@/features/app/components/form/IpField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -262,7 +262,7 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
               width="8rem"
             />
           </div>
-          <AdvancedFields
+          <AdvancedPanel
             v-bind="parametersPanel(i)"
             :title="text.section('parameters')"
           >
@@ -272,7 +272,7 @@ const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as con
               v-bind="portBinding(field, i)"
               inputmode="numeric"
             />
-          </AdvancedFields>
+          </AdvancedPanel>
         </template>
       </DrawerTabs>
     </SectionCard>

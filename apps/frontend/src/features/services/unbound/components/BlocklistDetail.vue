@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -39,12 +39,12 @@ const form = useModelForm({
       <TagSelectField v-bind="form.tags('blocklists')" />
       <TagSelectField v-bind="form.tags('wildcards')" />
       <TagSelectField v-bind="form.tags('source_nets')" />
-      <AdvancedFields v-bind="form.panel('lists', 'cache_ttl', 'address', 'nxdomain')">
+      <AdvancedPanel v-bind="form.panel('lists', 'cache_ttl', 'address', 'nxdomain')">
         <TagSelectField v-bind="form.tags('lists')" />
         <TextField v-bind="form.text('cache_ttl')" />
         <TextField v-bind="form.text('address')" />
         <CheckField v-bind="form.check('nxdomain')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

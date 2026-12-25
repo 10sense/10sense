@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -102,13 +102,13 @@ const portOptions = computed(() => ports.data ?? [])
     <SectionCard :title="t('firewall.rule_list.sections.options')">
       <CheckField v-bind="form.check('log')" />
       <SelectField v-bind="form.select('pass')" />
-      <AdvancedFields v-bind="form.panel('nordr', 'nosync', 'natreflection', 'tag', 'tagged')">
+      <AdvancedPanel v-bind="form.panel('nordr', 'nosync', 'natreflection', 'tag', 'tagged')">
         <CheckField v-bind="form.check('nordr')" />
         <CheckField v-bind="form.check('nosync')" />
         <SelectField v-bind="form.select('natreflection')" />
         <TextField v-bind="form.text('tag')" />
         <TextField v-bind="form.text('tagged')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RuleAudit

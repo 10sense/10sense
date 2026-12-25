@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -58,7 +58,7 @@ const form = useModelForm({
       <FormGroup :title="t('services.router_advertisements.entries.sections.routes')">
         <TagSelectField v-bind="form.tags('routes')" />
       </FormGroup>
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel(
             'Base6Interface',
@@ -98,7 +98,7 @@ const form = useModelForm({
         <TextField v-bind="form.text('AdvDNSSLLifetime')" />
         <TextField v-bind="form.text('AdvRouteLifetime')" />
         <SelectField v-bind="form.select('RemoveRoute')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

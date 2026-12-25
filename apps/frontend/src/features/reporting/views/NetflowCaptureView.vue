@@ -6,7 +6,7 @@ import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import { needsAttention } from '@/features/app/components/form/shownFields'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -49,7 +49,7 @@ onMounted(() => void store.settings.load())
             </FieldFrame>
             <CheckField v-bind="bind.check('enable')" />
             <TagSelectField v-bind="bind.tags('targets')" />
-            <AdvancedFields
+            <AdvancedPanel
               :attention="
                 needsAttention(['activeTimeout', 'inactiveTimeout'], {
                   values: form,
@@ -66,7 +66,7 @@ onMounted(() => void store.settings.load())
                 v-bind="bind.text('inactiveTimeout')"
                 inputmode="numeric"
               />
-            </AdvancedFields>
+            </AdvancedPanel>
           </SectionCard>
         </template>
       </SettingsForm>

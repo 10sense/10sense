@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -100,19 +100,19 @@ const portOptions = computed(() => ports.data ?? [])
       />
       <CheckField v-bind="form.check('staticnatport')" />
       <CheckField v-bind="form.check('endpoint-independent')" />
-      <AdvancedFields v-bind="form.panel('poolopts', 'poolopts_sourcehashkey')">
+      <AdvancedPanel v-bind="form.panel('poolopts', 'poolopts_sourcehashkey')">
         <SelectField v-bind="form.select('poolopts')" />
         <TextField v-bind="form.text('poolopts_sourcehashkey')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard :title="t('firewall.rule_list.sections.options')">
       <CheckField v-bind="form.check('log')" />
-      <AdvancedFields v-bind="form.panel('nonat', 'tag', 'tagged')">
+      <AdvancedPanel v-bind="form.panel('nonat', 'tag', 'tagged')">
         <CheckField v-bind="form.check('nonat')" />
         <TextField v-bind="form.text('tag')" />
         <TextField v-bind="form.text('tagged')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RuleAudit

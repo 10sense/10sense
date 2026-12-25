@@ -148,7 +148,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     VSpinner: { indeterminate: true, size: 16, width: 2 },
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     // In a card, which has the surface and the shadow; the fields are there from the start.
-    AdvancedFields: { VExpansionPanels: { flat: true, static: true, eager: true } },
+    AdvancedPanel: { VExpansionPanels: { flat: true, static: true, eager: true } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.

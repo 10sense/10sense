@@ -2,7 +2,7 @@ import { expect } from 'vitest'
 import { nextTick } from 'vue'
 import type { EditorSlice } from '@/store/slices'
 
-/** The panel of advanced fields (`AdvancedFields`) around a control. */
+/** The panel of advanced fields (`AdvancedPanel`) around a control. */
 export const panelOf = (control: Element) => control.closest('.v-expansion-panel')!
 /** The button in the panel's title. */
 export const toggle = (panel: Element) =>

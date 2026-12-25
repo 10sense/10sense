@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -132,7 +132,7 @@ function generateToken() {
         v-if="form.applies('carp_depend_on')"
         v-bind="form.select('carp_depend_on')"
       />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel('port-share', 'verb', 'maxclients', 'keepalive_interval', 'keepalive_timeout')
         "
@@ -148,7 +148,7 @@ function generateToken() {
         />
         <TextField v-bind="form.text('keepalive_interval')" />
         <TextField v-bind="form.text('keepalive_timeout')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard :title="t('vpn.openvpn_instance.sections.trust')">
@@ -171,12 +171,12 @@ function generateToken() {
         v-bind="form.select('cert_depth')"
       />
       <SelectField v-bind="form.select('tls_key')" />
-      <AdvancedFields v-bind="form.panel('ca', 'auth', 'data-ciphers', 'data-ciphers-fallback')">
+      <AdvancedPanel v-bind="form.panel('ca', 'auth', 'data-ciphers', 'data-ciphers-fallback')">
         <SelectField v-bind="form.select('ca')" />
         <SelectField v-bind="form.select('auth')" />
         <MultiSelectField v-bind="form.multi('data-ciphers')" />
         <SelectField v-bind="form.select('data-ciphers-fallback')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard :title="t('vpn.openvpn_instance.sections.authentication')">
@@ -206,7 +206,7 @@ function generateToken() {
         v-if="form.applies('auth-gen-token')"
         v-bind="form.text('auth-gen-token')"
       />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel(
             'username_as_common_name',
@@ -244,7 +244,7 @@ function generateToken() {
           v-if="form.applies('provision_exclusive')"
           v-bind="form.check('provision_exclusive')"
         />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard :title="t('vpn.openvpn_instance.sections.routing')">
@@ -290,7 +290,7 @@ function generateToken() {
         v-if="form.applies('http-proxy')"
         v-bind="form.text('http-proxy')"
       />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel(
             'push_inactive',
@@ -324,7 +324,7 @@ function generateToken() {
           v-bind="form.check('ifconfig-pool-persist')"
         />
         <TextField v-bind="form.text('verify-x509-name')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

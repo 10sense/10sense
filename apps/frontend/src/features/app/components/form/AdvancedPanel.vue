@@ -3,7 +3,7 @@ import { computed, shallowRef, useId, watch } from 'vue'
 import { useDefaults } from 'vuetify'
 import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
 
-export interface AdvancedFieldsProps {
+export interface AdvancedPanelProps {
   /** Whether it has a field to show; without one it is not there. */
   shown?: boolean
   /**
@@ -32,7 +32,7 @@ const {
   card = false,
   level = 3,
 } = defineProps<
-  AdvancedFieldsProps & {
+  AdvancedPanelProps & {
     /** "Advanced" by default. */
     title?: string
     /** It is all there is in its card: no line above it, and the title is the card's. */

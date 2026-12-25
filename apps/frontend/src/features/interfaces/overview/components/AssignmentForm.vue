@@ -5,7 +5,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -55,10 +55,10 @@ const form = useModelForm({
         <SelectField v-bind="form.select('if')" />
         <TextField v-bind="form.text('mtu')" />
         <TextField v-bind="form.text('mss')" />
-        <AdvancedFields v-bind="form.panel('promisc', 'spoofmac')">
+        <AdvancedPanel v-bind="form.panel('promisc', 'spoofmac')">
           <CheckField v-bind="form.check('promisc')" />
           <TextField v-bind="form.text('spoofmac')" />
-        </AdvancedFields>
+        </AdvancedPanel>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.hardware')">
@@ -113,7 +113,7 @@ const form = useModelForm({
           v-if="form.applies('dhcpvlanprio')"
           v-bind="form.select('dhcpvlanprio')"
         />
-        <AdvancedFields
+        <AdvancedPanel
           v-bind="form.panel('dhcphonourmtu', 'dhcp_send_options', 'dhcp_request_options')"
         >
           <CheckField
@@ -128,7 +128,7 @@ const form = useModelForm({
             v-if="form.applies('dhcp_request_options')"
             v-bind="form.text('dhcp_request_options')"
           />
-        </AdvancedFields>
+        </AdvancedPanel>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.ipv6')">
@@ -213,7 +213,7 @@ const form = useModelForm({
           v-if="form.applies('dhcpd6track6allowoverride')"
           v-bind="form.check('dhcpd6track6allowoverride')"
         />
-        <AdvancedFields
+        <AdvancedPanel
           v-bind="
             form.panel('dhcp6-information-only', 'dhcp6_send_options', 'dhcp6_request_options')
           "
@@ -230,7 +230,7 @@ const form = useModelForm({
             v-if="form.applies('dhcp6_request_options')"
             v-bind="form.text('dhcp6_request_options')"
           />
-        </AdvancedFields>
+        </AdvancedPanel>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.gateway')">

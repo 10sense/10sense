@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -52,10 +52,10 @@ function remove(id: string) {
       <TextField v-bind="form.text('vxlanremote')" />
       <TextField v-bind="form.text('vxlangroup')" />
       <SelectField v-bind="form.select('vxlandev')" />
-      <AdvancedFields v-bind="form.panel('vxlanlocalport', 'vxlanremoteport')">
+      <AdvancedPanel v-bind="form.panel('vxlanlocalport', 'vxlanremoteport')">
         <TextField v-bind="form.text('vxlanlocalport')" />
         <TextField v-bind="form.text('vxlanremoteport')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

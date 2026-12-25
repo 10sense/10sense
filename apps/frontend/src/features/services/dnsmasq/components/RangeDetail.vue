@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -98,10 +98,10 @@ const interfaces = useDhcpInterfaceOptions(
       <TextField v-bind="form.text('lease_time')" />
       <TextField v-bind="form.text('domain')" />
       <CheckField v-bind="form.check('nosync')" />
-      <AdvancedFields v-bind="form.panel('mode', 'domain_type')">
+      <AdvancedPanel v-bind="form.panel('mode', 'domain_type')">
         <MultiSelectField v-bind="form.multi('mode')" />
         <SelectField v-bind="form.select('domain_type')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

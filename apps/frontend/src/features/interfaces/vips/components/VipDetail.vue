@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -93,14 +93,14 @@ const form = useModelForm({
         v-bind="form.check('nosync')"
       />
       <TextField v-bind="form.text('descr')" />
-      <AdvancedFields v-bind="form.panel('gateway', 'advskew')">
+      <AdvancedPanel v-bind="form.panel('gateway', 'advskew')">
         <TextField v-bind="form.text('gateway')" />
         <TextField
           v-if="form.applies('advskew')"
           v-bind="form.text('advskew')"
           inputmode="numeric"
         />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

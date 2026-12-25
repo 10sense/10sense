@@ -5,7 +5,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -54,7 +54,7 @@ const form = useModelForm({
       <TextField v-bind="form.text('servername')" />
       <TagSelectField v-bind="form.tags('allowedAddresses')" />
       <SelectField v-bind="form.select('template')" />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel(
             'zoneid',
@@ -78,7 +78,7 @@ const form = useModelForm({
         />
         <TagSelectField v-bind="form.tags('allowedMACAddresses')" />
         <CheckField v-bind="form.check('extendedPreAuthData')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

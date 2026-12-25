@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
-import AdvancedFields, { type AdvancedFieldsProps } from './form/AdvancedFields.vue'
+import AdvancedPanel, { type AdvancedPanelProps } from './form/AdvancedPanel.vue'
 import { tabNoticeKey } from './apiNotice'
 import { cardFrameKey } from './cardFrame'
 import { mdiAlert } from '@mdi/js'
@@ -27,7 +27,7 @@ import { mdiAlert } from '@mdi/js'
  */
 const props = withDefaults(
   defineProps<
-    AdvancedFieldsProps & {
+    AdvancedPanelProps & {
       title?: string
       collapsible?: boolean
       /** Names the card for screen readers only, where the page around it says enough. */
@@ -109,7 +109,7 @@ const describedBy = computed(
     </p>
     <v-card :class="{ 'border-error border-opacity-100': danger }">
       <v-card-item v-if="collapsible">
-        <AdvancedFields
+        <AdvancedPanel
           card
           :level="level"
           :title="title"
@@ -125,7 +125,7 @@ const describedBy = computed(
             {{ description }}
           </p>
           <slot />
-        </AdvancedFields>
+        </AdvancedPanel>
       </v-card-item>
       <v-card-item v-else>
         <ApiNotice

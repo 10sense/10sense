@@ -7,7 +7,7 @@ import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -142,7 +142,7 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         :options="portOptions"
       />
       <CheckField v-bind="form.check('log')" />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel('allowopts', 'tcpflags1', 'tcpflags2', 'tcpflags_any', 'sched', 'divert-to')
         "
@@ -153,16 +153,16 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         <CheckField v-bind="form.check('tcpflags_any')" />
         <SelectField v-bind="form.select('sched')" />
         <SelectField v-bind="form.select('divert-to')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard :title="t('firewall.rules.sections.stateful')">
       <SelectField v-bind="form.select('statetype')" />
-      <AdvancedFields v-bind="form.panel('state-policy', 'nopfsync')">
+      <AdvancedPanel v-bind="form.panel('state-policy', 'nopfsync')">
         <SelectField v-bind="form.select('state-policy')" />
         <CheckField v-bind="form.check('nopfsync')" />
-      </AdvancedFields>
-      <AdvancedFields
+      </AdvancedPanel>
+      <AdvancedPanel
         v-bind="form.panel(...stateTimeouts)"
         :title="t('firewall.rules.sections.state_timeouts')"
       >
@@ -171,8 +171,8 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
           :key="key"
           v-bind="form.text(key)"
         />
-      </AdvancedFields>
-      <AdvancedFields
+      </AdvancedPanel>
+      <AdvancedPanel
         v-bind="form.panel(...stateLimits, 'overload')"
         :title="t('firewall.rules.sections.state_limits')"
       >
@@ -182,7 +182,7 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
           v-bind="form.text(key)"
         />
         <SelectField v-bind="form.select('overload')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard
@@ -205,10 +205,10 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
 
     <SectionCard :title="t('firewall.rules.sections.source_routing')">
       <SelectField v-bind="form.select('gateway')" />
-      <AdvancedFields v-bind="form.panel('disablereplyto', 'replyto')">
+      <AdvancedPanel v-bind="form.panel('disablereplyto', 'replyto')">
         <CheckField v-bind="form.check('disablereplyto')" />
         <SelectField v-bind="form.select('replyto')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <SectionCard

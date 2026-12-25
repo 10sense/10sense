@@ -6,7 +6,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
@@ -147,7 +147,7 @@ const invalidTabs = computed(() => {
         <SectionCard>
           <SelectField v-bind="form.select('mode')" />
           <TextField v-bind="form.text('ssid')" />
-          <AdvancedFields v-bind="form.panel('hidessid', 'apbridge', 'wme', 'pureg', 'puren')">
+          <AdvancedPanel v-bind="form.panel('hidessid', 'apbridge', 'wme', 'pureg', 'puren')">
             <CheckField
               v-if="form.applies('hidessid')"
               v-bind="form.check('hidessid')"
@@ -159,7 +159,7 @@ const invalidTabs = computed(() => {
             <CheckField v-bind="form.check('wme')" />
             <CheckField v-bind="form.check('pureg')" />
             <CheckField v-bind="form.check('puren')" />
-          </AdvancedFields>
+          </AdvancedPanel>
         </SectionCard>
 
         <SectionCard
@@ -221,7 +221,7 @@ const invalidTabs = computed(() => {
             v-bind="form.text('auth_server_shared_secret')"
             type="password"
           />
-          <AdvancedFields
+          <AdvancedPanel
             v-bind="form.panel('wpa.wpa_group_rekey', 'wpa.wpa_gmk_rekey', 'wpa.wpa_strict_rekey')"
           >
             <TextField
@@ -238,7 +238,7 @@ const invalidTabs = computed(() => {
               v-if="form.applies('wpa.wpa_strict_rekey')"
               v-bind="form.check('wpa.wpa_strict_rekey')"
             />
-          </AdvancedFields>
+          </AdvancedPanel>
         </SectionCard>
 
         <SectionCard

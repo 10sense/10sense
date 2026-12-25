@@ -4,7 +4,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -54,14 +54,14 @@ const form = useModelForm({
       <MultiSelectField v-bind="form.multi('esp_proposals')" />
       <TagSelectField v-bind="form.tags('local_ts')" />
       <TagSelectField v-bind="form.tags('remote_ts')" />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="form.panel('sha256_96', 'close_action', 'rekey_time', 'replay_window')"
       >
         <CheckField v-bind="form.check('sha256_96')" />
         <SelectField v-bind="form.select('close_action')" />
         <TextField v-bind="form.text('rekey_time')" />
         <TextField v-bind="form.text('replay_window')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

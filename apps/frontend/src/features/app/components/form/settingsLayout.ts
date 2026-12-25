@@ -123,7 +123,7 @@ export function useSettingsLayout(keys: () => readonly string[] | undefined) {
   return { form, fields }
 }
 
-/** The props of `AdvancedFields` around the fields of the given keys. */
+/** The props of `AdvancedPanel` around the fields of the given keys. */
 export function useSettingsPanel(keys: () => readonly string[]) {
   const { form, fields } = useSettingsLayout(keys)
   return computed(() => {

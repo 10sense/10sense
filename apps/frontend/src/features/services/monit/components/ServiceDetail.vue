@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -102,7 +102,7 @@ const form = useModelForm({
         v-if="form.applies('depends')"
         v-bind="form.tags('depends')"
       />
-      <AdvancedFields v-bind="form.panel('timeout', 'starttimeout', 'polltime', 'invertpolltime')">
+      <AdvancedPanel v-bind="form.panel('timeout', 'starttimeout', 'polltime', 'invertpolltime')">
         <TextField
           v-if="form.applies('timeout')"
           v-bind="form.text('timeout')"
@@ -110,7 +110,7 @@ const form = useModelForm({
         <TextField v-bind="form.text('starttimeout')" />
         <TextField v-bind="form.text('polltime')" />
         <CheckField v-bind="form.check('invertpolltime')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

@@ -6,7 +6,7 @@ import type { ModelValue, ModelValues } from '@/lib/modelForm'
 import { schemaFields, type ModelValuesOf, type ModelSchema } from '@/lib/modelSchema'
 import { own } from '@/lib/own'
 import type { ActionSlice, EditorSlice, ModelDetail } from '@/store/slices'
-import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
+import type { AdvancedPanelProps } from '../components/form/AdvancedPanel.vue'
 import { fieldBinders } from '../components/form/fieldBinders'
 import { panelState } from '../components/form/panelState'
 import { formFieldsContext } from '../components/form/settingsLayout'
@@ -90,9 +90,9 @@ export interface RemovalBinding {
  *     const form = useModelForm({ schema: aclModel, editor, … })
  *
  *     <TextField v-bind="form.text('name')" />
- *     <AdvancedFields v-bind="form.panel('action')">
+ *     <AdvancedPanel v-bind="form.panel('action')">
  *       <SelectField v-bind="form.select('action')" />
- *     </AdvancedFields>
+ *     </AdvancedPanel>
  *
  * Each binder returns exactly the props of its control (`fieldBinders`), and
  * takes only the keys whose value that control edits: a check box on a text
@@ -202,10 +202,10 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   }
 
   /**
-   * The props of `AdvancedFields`, or of a `collapsible` `SectionCard`, around the
+   * The props of `AdvancedPanel`, or of a `collapsible` `SectionCard`, around the
    * fields `keys`: all those in it, as one it is not told of would not open it.
    */
-  function panel(...keys: (keyof F & string)[]): Required<AdvancedFieldsProps> {
+  function panel(...keys: (keyof F & string)[]): Required<AdvancedPanelProps> {
     return panelState(
       keys.filter(applies),
       { values: draft.value ?? {}, ...record.holding.value },

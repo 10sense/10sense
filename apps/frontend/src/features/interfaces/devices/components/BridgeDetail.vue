@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -51,7 +51,7 @@ function remove(id: string) {
       <InterfacesField v-bind="form.interfaces('members')" />
       <TextField v-bind="form.text('descr')" />
       <CheckField v-bind="form.check('linklocal')" />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="form.panel('enablestp', 'proto', 'stp', 'maxage', 'fwdelay', 'holdcnt')"
         :title="t('interfaces.devices.bridge.sections.stp')"
       >
@@ -79,8 +79,8 @@ function remove(id: string) {
           v-if="form.applies('holdcnt')"
           v-bind="form.text('holdcnt')"
         />
-      </AdvancedFields>
-      <AdvancedFields
+      </AdvancedPanel>
+      <AdvancedPanel
         v-bind="
           form.panel(
             'maxaddr',
@@ -132,7 +132,7 @@ function remove(id: string) {
           v-if="form.applies('private')"
           v-bind="form.interfaces('private')"
         />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

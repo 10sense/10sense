@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -39,7 +39,7 @@ const form = useModelForm({
       <CheckField v-bind="form.check('codel_enable')" />
       <CheckField v-bind="form.check('pie_enable')" />
       <TextField v-bind="form.text('description')" />
-      <AdvancedFields
+      <AdvancedPanel
         v-bind="
           form.panel(
             'queue',
@@ -65,7 +65,7 @@ const form = useModelForm({
         <TextField v-bind="form.text('fqcodel_limit')" />
         <TextField v-bind="form.text('fqcodel_flows')" />
         <TextField v-bind="form.text('delay')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <RecordRemoval

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import AdvancedFields from './AdvancedFields.vue'
+import AdvancedPanel from './AdvancedPanel.vue'
 import SettingsFields from './SettingsFields.vue'
 import type { CustomFieldProps } from './customField'
 import { useSettingsPanel } from './settingsLayout'
 
-/** `SettingsFields` in a panel that opens and closes (`AdvancedFields`), anywhere in a card. */
+/** `SettingsFields` in a panel that opens and closes (`AdvancedPanel`), anywhere in a card. */
 const props = defineProps<{
   keys: readonly string[]
   /** "Advanced" by default. */
@@ -19,7 +19,7 @@ const panel = useSettingsPanel(() => props.keys)
 </script>
 
 <template>
-  <AdvancedFields
+  <AdvancedPanel
     v-bind="panel"
     :title="title"
   >
@@ -31,5 +31,5 @@ const panel = useSettingsPanel(() => props.keys)
         />
       </template>
     </SettingsFields>
-  </AdvancedFields>
+  </AdvancedPanel>
 </template>

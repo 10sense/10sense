@@ -6,7 +6,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -85,11 +85,11 @@ async function generatePeer(id: string) {
       <TagSelectField v-bind="form.tags('peers')" />
       <CheckField v-bind="form.check('disableroutes')" />
       <CheckField v-bind="form.check('debug')" />
-      <AdvancedFields v-bind="form.panel('mtu', 'dns', 'gateway')">
+      <AdvancedPanel v-bind="form.panel('mtu', 'dns', 'gateway')">
         <TextField v-bind="form.text('mtu')" />
         <TagSelectField v-bind="form.tags('dns')" />
         <TextField v-bind="form.text('gateway')" />
-      </AdvancedFields>
+      </AdvancedPanel>
     </SectionCard>
 
     <div
