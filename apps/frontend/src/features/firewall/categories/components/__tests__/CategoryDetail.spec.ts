@@ -76,6 +76,6 @@ describe('CategoryDetail', () => {
   it('adds a category without an id', async () => {
     await openDrawer()
     expect(getJson).toHaveBeenCalledWith('/firewall/category/get_item')
-    expect(document.querySelector('.detail-drawer h2')?.textContent).toBe('New category')
+    expect(document.querySelector('.route-drawer h2')?.textContent).toBe('New category')
   })
 })

@@ -87,7 +87,7 @@ async function choose(id: string, value: string) {
 }
 
 const labels = () =>
-  [...document.querySelectorAll('.detail-drawer .field-label, .detail-drawer legend')].map((l) =>
+  [...document.querySelectorAll('.route-drawer .field-label, .route-drawer legend')].map((l) =>
     l.textContent?.replace(/\*|\(required\)/g, '').trim()
   )
 const field = (name: string) => document.querySelector(`#firewall-alias-${name}`)

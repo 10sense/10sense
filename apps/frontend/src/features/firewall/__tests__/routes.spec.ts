@@ -213,7 +213,7 @@ async function open(path: string) {
   await flushPromises()
 }
 
-const drawer = () => document.querySelector('.detail-drawer')
+const drawer = () => document.querySelector('.route-drawer')
 
 describe('firewall routes', () => {
   it('covers exactly the pages built so far', () => {

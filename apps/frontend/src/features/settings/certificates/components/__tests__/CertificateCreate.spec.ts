@@ -421,7 +421,7 @@ describe('CertificateCreate', () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
     expect(errors().join()).toContain('Could not load the options for a new certificate.')
-    expect(query('.detail-drawer [role=alert]')).toBeNull()
+    expect(query('.route-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
   })
 })

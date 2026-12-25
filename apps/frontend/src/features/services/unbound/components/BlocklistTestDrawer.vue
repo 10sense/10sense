@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import { servicesPaths } from '../../paths'
 import { useUnboundBlocklistsStore } from '../stores/blocklists'
@@ -15,12 +15,12 @@ const empty = computed(() => !list.rows.some((row) => row.enabled))
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :loading="list.loading && list.rows.length === 0"
     :title="$t('services.unbound.tester.sections.tester')"
     :close-to="servicesPaths.unboundBlocklists"
   >
     <BlocklistTester :empty="empty" />
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

@@ -2,7 +2,7 @@
 import { useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useLoadFailure } from '../composables/useLoadFailure'
-import DetailDrawer from './DetailDrawer.vue'
+import RouteDrawer from './RouteDrawer.vue'
 import DisabledHint from './DisabledHint.vue'
 import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
@@ -90,7 +90,7 @@ function submit() {
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :title="title"
     :close-to="closeTo"
     :loading="skeleton && editor.loading"
@@ -154,7 +154,7 @@ function submit() {
         />
       </DisabledHint>
     </template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>
 
 <style scoped>

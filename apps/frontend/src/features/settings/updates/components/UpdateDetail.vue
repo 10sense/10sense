@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import { formatBytes } from '@/lib/format'
 import { settingsPaths } from '../../paths'
 import { releaseOf, useFirmwareInfoStore } from '../stores/firmwareInfo'
@@ -150,7 +150,7 @@ async function install() {
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :title="title"
     :close-to="settingsPaths.updatesStatus"
   >
@@ -226,5 +226,5 @@ async function install() {
     <template #footer="{ close }">
       <DrawerFooter @close="close" />
     </template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

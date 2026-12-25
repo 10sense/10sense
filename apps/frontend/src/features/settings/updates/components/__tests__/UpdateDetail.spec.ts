@@ -55,7 +55,7 @@ async function open(status: unknown = updates) {
   return { job, start }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const text = () => drawer().textContent?.replace(/\s+/g, ' ') ?? ''
 const button = (label: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
@@ -74,7 +74,7 @@ const tables = () =>
 describe('Updates / Status / update drawer', () => {
   it("sums up the update in its own words, not the firewall's", async () => {
     await open()
-    expect(drawer().querySelector('.detail-drawer h2')?.textContent?.trim()).toBe('Firmware update')
+    expect(drawer().querySelector('.route-drawer h2')?.textContent?.trim()).toBe('Firmware update')
     expect(text()).toContain('An update to 26.7.8 is available.')
     expect(text()).toContain(
       '2 packages to update, 1 to install, 0 to remove. The total download size is 12.4 MiB.'
@@ -375,9 +375,7 @@ describe('Updates / Status / update drawer', () => {
         { name: 'base', current_version: '26.7.7', new_version: '27.1', repository: 'OPNsense' },
       ],
     })
-    expect(drawer().querySelector('.detail-drawer h2')?.textContent?.trim()).toBe(
-      'Firmware upgrade'
-    )
+    expect(drawer().querySelector('.route-drawer h2')?.textContent?.trim()).toBe('Firmware upgrade')
     expect(text()).toContain('An upgrade to 27.1 is available.')
     expect(text()).toContain('Upgrade instructions')
     expect(text()).toContain('Read the notes first.')

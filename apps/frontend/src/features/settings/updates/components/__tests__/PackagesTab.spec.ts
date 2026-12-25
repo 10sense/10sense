@@ -57,8 +57,8 @@ async function open(path: string) {
   return { wrapper, job: useFirmwareJobStore() }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
-const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
+const title = () => drawer().querySelector('.route-drawer h2')?.textContent?.trim()
 const button = (name: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === name)
 const cards = () =>
@@ -218,7 +218,7 @@ describe('package drawer', () => {
     )
     expect(drawer().querySelector('pre')?.textContent).toBe('MIT license')
     expect(drawer().textContent).toContain('Lock a package to keep updates from changing it.')
-    expect(drawer().querySelector('.detail-drawer-footer')?.textContent?.trim()).toBe('Close')
+    expect(drawer().querySelector('.route-drawer-footer')?.textContent?.trim()).toBe('Close')
   })
 
   it('waits for the list when opened by its URL', async () => {

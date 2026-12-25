@@ -68,7 +68,7 @@ async function openDrawer(id: string) {
   return router
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const findButton = (label: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
 const button = (label: string) => {
@@ -109,7 +109,7 @@ async function choose(value: string) {
 describe('BackupDetail: a backup that is not the newest', () => {
   it('shows what it is', async () => {
     await openDrawer(second.id)
-    expect(drawer().querySelector('.detail-drawer h2')?.textContent).toMatch(/Dec 9, 2026/)
+    expect(drawer().querySelector('.route-drawer h2')?.textContent).toMatch(/Dec 9, 2026/)
     expect(info()).toMatchObject({
       User: second.username,
       Change: second.description,

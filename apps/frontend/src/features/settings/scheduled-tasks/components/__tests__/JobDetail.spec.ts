@@ -89,7 +89,7 @@ async function submit() {
 describe('JobDetail', () => {
   it('shows a job in the cards of the mock', async () => {
     await openDrawer(nightlyId)
-    expect(text($('.detail-drawer h2'))).toBe('Nightly update')
+    expect(text($('.route-drawer h2'))).toBe('Nightly update')
     expect(cards()).toEqual(['Job', 'Schedule', 'Danger zone'])
     expect(field('enabled').checked).toBe(true)
     expect(chosen()).toBe('Automatic firmware update')
@@ -161,7 +161,7 @@ describe('JobDetail', () => {
       item({ description: '', hours: '0', command: noneSelected })
     )
     const { path } = await openDrawer()
-    expect(text($('.detail-drawer h2'))).toBe('Add job')
+    expect(text($('.route-drawer h2'))).toBe('Add job')
     expect(cards()).toEqual(['Job', 'Schedule'])
     expect(chosen()).toBe('Select a command')
     vi.mocked(postJson).mockImplementation(async (path, body) =>
@@ -261,7 +261,7 @@ describe('JobDetail', () => {
     await vi.waitFor(() => expect($('.confirm-popover')).not.toBeNull())
     popoverButton('Remove job').click()
     await flushPromises()
-    expect(text($('.detail-drawer [role="alert"]'))).toBe('Could not remove job "Nightly update".')
+    expect(text($('.route-drawer [role="alert"]'))).toBe('Could not remove job "Nightly update".')
     expect(path()).toBe(`${list}/edit/${nightlyId}`)
   })
 })
@@ -277,7 +277,7 @@ describe('JobDetail for a job of another module', () => {
   it('says whose job it is and shows its values as text', async () => {
     vi.mocked(getJson).mockResolvedValue(foreign)
     await openDrawer(idsId)
-    expect(text($('.detail-drawer h2'))).toBe('ids rule updates')
+    expect(text($('.route-drawer h2'))).toBe('ids rule updates')
     expect(cards()).toEqual(['Job', 'Schedule'])
     expect(text($('.section-card .v-alert:not([class*=text-])'))).toBe(
       'This job belongs to IDS. Change it there; it cannot be edited or removed here.'
@@ -302,9 +302,9 @@ describe('JobDetail for a job of another module', () => {
     const { path } = await openDrawer(idsId)
     expect(all('input, select, textarea')).toEqual([])
     // The first is the × in the header.
-    expect(
-      all('.detail-drawer button').map((b) => b.getAttribute('aria-label') ?? text(b))
-    ).toEqual(['Close', 'Close'])
+    expect(all('.route-drawer button').map((b) => b.getAttribute('aria-label') ?? text(b))).toEqual(
+      ['Close', 'Close']
+    )
     await submit()
     expect(calls()).toEqual([])
     button('Close')!.click()

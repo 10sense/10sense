@@ -312,7 +312,7 @@ const otherDrawers: Record<string, string> = {
 const listOf = (path: string) => otherDrawers[path] ?? path.replace(/\/(create|edit\/:id)$/, '')
 const isTab = (path: string) => listOf(path) === path
 
-const drawer = () => document.querySelector('.detail-drawer')
+const drawer = () => document.querySelector('.route-drawer')
 
 describe('settings routes', () => {
   it('covers exactly the URLs of the mock', () => {
@@ -363,9 +363,9 @@ describe('settings routes', () => {
 
   it.each(Object.entries(creates))('%s/create opens the drawer "%s"', async (list, title) => {
     await open(`${list}/create`)
-    expect(drawer()?.querySelector('.detail-drawer h2')?.textContent).toBe(title)
+    expect(drawer()?.querySelector('.route-drawer h2')?.textContent).toBe(title)
 
-    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
+    document.querySelector<HTMLButtonElement>('.route-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 
@@ -377,7 +377,7 @@ describe('settings routes', () => {
     expect(drawer()).not.toBeNull()
     expect(router.currentRoute.value.params.id).toBe(id)
 
-    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
+    document.querySelector<HTMLButtonElement>('.route-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 

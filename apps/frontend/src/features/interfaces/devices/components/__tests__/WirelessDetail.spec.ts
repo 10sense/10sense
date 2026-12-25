@@ -108,7 +108,7 @@ describe('WirelessDetail', () => {
     await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
     expect(input('if')!.readOnly).toBe(true)
     expect(input('if')!.value).toBe('ath0')
-    expect($('.detail-drawer')!.textContent).toContain('ath0_wlan1')
+    expect($('.route-drawer')!.textContent).toContain('ath0_wlan1')
   })
 
   it("shows the fields of the device's mode", async () => {
@@ -219,7 +219,7 @@ describe('WirelessDetail', () => {
 
   it('says that there is no adapter', async () => {
     await open(device({ if: [] }), [])
-    expect($('.detail-drawer')!.textContent).toContain('The firewall found no wireless adapter.')
+    expect($('.route-drawer')!.textContent).toContain('The firewall found no wireless adapter.')
   })
 
   it('marks the tab of a field the firewall refuses, and opens the panel it is in', async () => {
@@ -287,7 +287,7 @@ describe('WirelessDetail', () => {
     it('is named from the list, and the settings of its devices still show', async () => {
       await open(lost(), rows, 'a')
       expect(input('if')!.value).toBe('ath0')
-      expect($('.detail-drawer')!.textContent).toContain("did not find this device's adapter")
+      expect($('.route-drawer')!.textContent).toContain("did not find this device's adapter")
       expect(panel('common')!.textContent).toContain(
         'These settings apply to every device on ath0.'
       )

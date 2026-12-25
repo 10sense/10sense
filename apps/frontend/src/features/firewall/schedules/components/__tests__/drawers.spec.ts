@@ -32,7 +32,7 @@ async function open(drawer: Component, props: Record<string, string>) {
   await flushPromises()
 }
 
-const drawer = () => document.querySelector('.detail-drawer')!
+const drawer = () => document.querySelector('.route-drawer')!
 const text = () => drawer().textContent!.replace(/\s+/g, ' ')
 const button = (label: string) =>
   [...drawer().querySelectorAll('button')].find((b) => b.textContent?.trim() === label)

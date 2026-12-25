@@ -56,7 +56,7 @@ async function open(path: string) {
 const query = <E extends Element>(selector: string) => document.querySelector<E>(selector)
 const button = (label: string) =>
   [...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === label)
-const title = () => query('.detail-drawer h2')?.textContent
+const title = () => query('.route-drawer h2')?.textContent
 const cards = () =>
   [...document.querySelectorAll('.section-card > h2, .section-card > h3, .danger-zone > h2')].map(
     (el) => el.textContent?.replace(/\s+/g, ' ').trim()
@@ -202,7 +202,7 @@ describe('TunableDetail of a system default', () => {
     expect(cards()).toEqual(['Tunable', 'Danger zone'])
     const remove = button('Remove tunable')!
     expect(remove.hasAttribute('disabled')).toBe(true)
-    expect(query('.detail-drawer')?.textContent).toContain(
+    expect(query('.route-drawer')?.textContent).toContain(
       'This is a system default. Saving it stores your value as a new entry; there is nothing to remove.'
     )
 
@@ -305,6 +305,6 @@ it('says why a tunable could not be loaded, and has nothing to save', async () =
   vi.mocked(getJson).mockRejectedValue(new Error('down'))
   await open(configured)
   expect(errors().join()).toContain('Could not load the tunable.')
-  expect(query('.detail-drawer [role=alert]')).toBeNull()
+  expect(query('.route-drawer [role=alert]')).toBeNull()
   expect(button('Save')).toBeUndefined()
 })

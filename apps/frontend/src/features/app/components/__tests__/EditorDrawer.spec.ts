@@ -67,7 +67,7 @@ describe('EditorDrawer', () => {
     const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
     await flushPromises()
     expect(errors()).toEqual(['Could not load'])
-    expect(body().querySelector('.detail-drawer')?.textContent).not.toContain('Could not load')
+    expect(body().querySelector('.route-drawer')?.textContent).not.toContain('Could not load')
     expect(body().querySelector('form')).toBeNull()
     wrapper.unmount()
   })
@@ -76,7 +76,7 @@ describe('EditorDrawer', () => {
     const { errors } = recordToasts()
     const wrapper = mountForm(editor({ detail: null }), { unavailable: 'Not found.' })
     await flushPromises()
-    const notes = [...body().querySelectorAll('.detail-drawer [role=status]')]
+    const notes = [...body().querySelectorAll('.route-drawer [role=status]')]
     expect(notes.map((n) => n.textContent).join()).toContain('Not found.')
     expect(body().querySelector('form')).toBeNull()
     expect(errors()).toEqual([])
@@ -150,7 +150,7 @@ describe('EditorDrawer', () => {
     const wrapper = mountForm(editor(), { readOnly: true })
     await flushPromises()
     const labels = () =>
-      [...body().querySelectorAll('.detail-drawer button')].map((b) => b.textContent?.trim())
+      [...body().querySelectorAll('.route-drawer button')].map((b) => b.textContent?.trim())
     expect(labels()).not.toContain('Cancel')
     expect(body().querySelector('button[type=submit]')).toBeNull()
     // Without a submit button, Enter in the only text field still submits.
@@ -159,7 +159,7 @@ describe('EditorDrawer', () => {
       .dispatchEvent(new Event('submit', { cancelable: true }))
     expect(wrapper.emitted('submit')).toBeUndefined()
 
-    const buttons = [...body().querySelectorAll<HTMLElement>('.detail-drawer button')]
+    const buttons = [...body().querySelectorAll<HTMLElement>('.route-drawer button')]
     const close = buttons.find((b) => b.textContent?.trim() === 'Close')!
     close.focus()
     // Whether the record is read-only can be known only once it has loaded.

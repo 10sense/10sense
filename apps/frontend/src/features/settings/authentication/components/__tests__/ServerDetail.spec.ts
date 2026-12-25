@@ -78,7 +78,7 @@ const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement
 const text = (el: Element | null | undefined) => el?.textContent?.trim()
 const input = (name: string) => $<HTMLInputElement>(`#server-${name}`)
 const labels = () =>
-  all('.detail-drawer input:not([type=hidden])').map((control) =>
+  all('.route-drawer input:not([type=hidden])').map((control) =>
     text((control as HTMLInputElement).labels?.[0])
   )
 const button = (name: string) =>
@@ -109,7 +109,7 @@ async function choose(name: string, label: string) {
 describe('ServerDetail', () => {
   it('adds an LDAP server, with the cards of its type', async () => {
     await openDrawer()
-    expect(text($('.detail-drawer h2'))).toBe('Add server')
+    expect(text($('.route-drawer h2'))).toBe('Add server')
     expect(all('.section-card > h3').map(text)).toEqual([
       'Server',
       'Bind credentials',
@@ -213,10 +213,10 @@ describe('ServerDetail', () => {
   it('edits a server: its name and type stay, and no secret is shown', async () => {
     await openDrawer('a1')
     expect(getJson).toHaveBeenCalledWith('/tensense/auth_servers/get/{id}', { id: 'a1' })
-    expect(text($('.detail-drawer h2'))).toBe('Directory')
+    expect(text($('.route-drawer h2'))).toBe('Directory')
     expect(input('name')!.readOnly).toBe(true)
     expect(input('type')).toBeNull()
-    expect(text($('.detail-drawer'))).toContain('LDAP')
+    expect(text($('.route-drawer'))).toContain('LDAP')
     expect(input('host')!.value).toBe('ldap.example.com')
     expect(input('ldap_bindpw')!.value).toBe('')
     expect(labels()).not.toContain('Initial template')
@@ -276,7 +276,7 @@ describe('ServerDetail of the local database', () => {
     answer(policy)
     await openDrawer('local')
     expect(getJson).toHaveBeenCalledWith('/tensense/auth_servers/get/{id}', { id: 'local' })
-    expect(text($('.detail-drawer h2'))).toBe('Local Database')
+    expect(text($('.route-drawer h2'))).toBe('Local Database')
     expect(all('.section-card > h3').map(text)).toEqual(['Password policy'])
     expect(labels()).toEqual(['Enable password policy constraints', ...dependent])
     expect(button('Remove server')).toBeUndefined()

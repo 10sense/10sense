@@ -332,17 +332,17 @@ describe('destination drawer', () => {
   /** The facilities are a long list: it starts closed, with its checkboxes not in the document. */
   const openFacilities = () => click(document.getElementById('destination-facility-toggle')!)
 
-  const title = () => textOf(all('.detail-drawer h2')[0])
+  const title = () => textOf(all('.route-drawer h2')[0])
 
   it('shows the destination', async () => {
     await open(editUrl)
     expect(title()).toBe('Central syslog')
     expect(
-      all('.detail-drawer :is(.section-card > h2, .section-card > h3, .danger-zone > h2)').map(
+      all('.route-drawer :is(.section-card > h2, .section-card > h3, .danger-zone > h2)').map(
         textOf
       )
     ).toEqual(['Destination', 'What to send', 'Danger zone'])
-    expect(all('.detail-drawer fieldset > legend').map(textOf)).toEqual([
+    expect(all('.route-drawer fieldset > legend').map(textOf)).toEqual([
       'Applications',
       'Levels',
       'Facilities',

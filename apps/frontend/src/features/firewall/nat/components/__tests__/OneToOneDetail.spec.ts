@@ -81,7 +81,7 @@ async function openDrawer(id: string) {
 const field = (name: string) =>
   document.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#firewall-one-to-one-${name}`)
 const labels = () =>
-  [...document.querySelectorAll('.detail-drawer .field-label, .detail-drawer legend')].map((l) =>
+  [...document.querySelectorAll('.route-drawer .field-label, .route-drawer legend')].map((l) =>
     l.textContent?.replace('*', '').replace('(required)', '').trim()
   )
 

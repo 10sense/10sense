@@ -66,7 +66,7 @@ async function openPage(path = list) {
 }
 
 const page = () => document.querySelector<HTMLElement>('main, body')!
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const rows = () =>
   [...document.querySelectorAll('tbody tr')].map((tr) =>
     [...tr.querySelectorAll('th, td')].map((cell) => cell.textContent?.trim())
@@ -271,7 +271,7 @@ describe('StatusView', () => {
 describe('ServiceDetail', () => {
   it('shows a running service with Synchronize and restart and Stop', async () => {
     await openPage(`${list}/edit/unbound`)
-    expect(drawer().querySelector('.detail-drawer h2')?.textContent).toBe('Unbound DNS')
+    expect(drawer().querySelector('.route-drawer h2')?.textContent).toBe('Unbound DNS')
     expect(info()).toEqual({
       Service: 'unbound',
       Description: 'Unbound DNS',

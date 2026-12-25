@@ -33,7 +33,7 @@ export const all = (selector: string) => [...document.body.querySelectorAll<HTML
 export const text = (el: Element | null | undefined) => el?.textContent?.trim()
 export const sections = () => all('.section-card h3').map(text)
 export const labels = () =>
-  all('.detail-drawer input:not([type=hidden])').map((control) =>
+  all('.route-drawer input:not([type=hidden])').map((control) =>
     text((control as HTMLInputElement).labels?.[0])
   )
 export const button = (name: string) =>

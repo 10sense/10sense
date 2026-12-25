@@ -73,7 +73,7 @@ beforeEach(() => {
 describe('ModemDetail', () => {
   it('adds a modem: its serial device, what it dials, no type and no addresses', async () => {
     await open()
-    expect(text($('.detail-drawer h2'))).toBe('Add modem')
+    expect(text($('.route-drawer h2'))).toBe('Add modem')
     expect(sections()).toEqual(['Connection', 'Link parameters', 'Advanced'])
     expect(labels()).toEqual(expect.arrayContaining(['Phone number*(required)', 'Username']))
     expect(labels()).not.toContain('Link type')

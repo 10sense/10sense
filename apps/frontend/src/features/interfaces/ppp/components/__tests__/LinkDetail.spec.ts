@@ -57,7 +57,7 @@ beforeEach(() => {
 describe('LinkDetail', () => {
   it("adds a PPPoE link: its network ports and its service name, no modem's fields", async () => {
     await open()
-    expect(text(document.querySelector('.detail-drawer h2'))).toBe('Add link')
+    expect(text(document.querySelector('.route-drawer h2'))).toBe('Add link')
     expect(sections()).toEqual(['Connection', 'Advanced'])
     // A PPPoE link needs its credentials: their labels say so.
     expect(labels()).toEqual(

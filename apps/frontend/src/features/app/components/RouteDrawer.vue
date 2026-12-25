@@ -19,7 +19,7 @@ import PlaceholderCard from './PlaceholderCard.vue'
 
 /**
  * Tier D frame: a modal drawer on the right, over the list. Its look and the
- * focus trap are the `DetailDrawer` defaults.
+ * focus trap are the `RouteDrawer` defaults.
  *
  * The route owns the open state: the drawer opens when a create/edit route
  * mounts it, and closing it navigates to `closeTo`. The close button, Cancel
@@ -93,7 +93,7 @@ defineExpose({ close })
     :model-value="open"
     :persistent="form?.dirty.value"
     :width="width"
-    class="detail-drawer"
+    class="route-drawer"
     tag="div"
     role="dialog"
     aria-modal="true"
@@ -123,7 +123,7 @@ defineExpose({ close })
       <slot v-else />
     </div>
     <template #append>
-      <div class="detail-drawer-footer d-flex justify-end ga-2 pa-3">
+      <div class="route-drawer-footer d-flex justify-end ga-2 pa-3">
         <slot
           name="footer"
           :close="close"
@@ -137,7 +137,7 @@ defineExpose({ close })
 /* CSS kept: Vuetify has no outline utility. The title takes the focus when the
    drawer opens, so that screen readers start there; it is not a control, so no
    focus ring. */
-.detail-drawer h2:focus {
+.route-drawer h2:focus {
   outline: none;
 }
 </style>

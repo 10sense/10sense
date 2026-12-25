@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { defineComponent, ref, type Ref } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
-import DetailDrawer from '../DetailDrawer.vue'
+import RouteDrawer from '../RouteDrawer.vue'
 
 enableAutoUnmount(afterEach)
 
@@ -25,16 +25,16 @@ beforeEach(() => {
   })
   const Other = { template: '<h1 id="other" tabindex="-1">Other</h1>' }
   const Drawer = defineComponent({
-    components: { DetailDrawer },
+    components: { RouteDrawer },
     setup: () => ({ save: () => router.push('/list') }),
     template: `
-      <DetailDrawer title="Thing" close-to="/list">
+      <RouteDrawer title="Thing" close-to="/list">
         <input id="field" aria-label="Field" />
         <template #footer="{ close }">
           <button id="cancel" @click="close">Cancel</button>
           <button id="save" @click="save">Save</button>
         </template>
-      </DetailDrawer>`,
+      </RouteDrawer>`,
   })
   router = createRouter({
     history: createMemoryHistory(),
@@ -86,7 +86,7 @@ async function click(selector: string) {
 
 const focused = () => document.activeElement
 
-describe('DetailDrawer focus', () => {
+describe('RouteDrawer focus', () => {
   it.each(['#cancel', '#save', 'button[aria-label="Close"]'])(
     'goes back to the row after %s',
     async (button) => {

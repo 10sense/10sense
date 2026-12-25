@@ -61,13 +61,13 @@ async function open(version: string) {
   await flushPromises()
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const text = () => drawer().textContent?.replace(/\s+/g, ' ') ?? ''
 
 describe('Updates / Status / release drawer', () => {
   it('shows the date and series of the release, and reads its notes at once', async () => {
     await open('25.7.11')
-    expect(drawer().querySelector('.detail-drawer h2')?.textContent?.trim()).toBe('Release 25.7.11')
+    expect(drawer().querySelector('.route-drawer h2')?.textContent?.trim()).toBe('Release 25.7.11')
     expect([...drawer().querySelectorAll('dt')].map((dt) => dt.textContent?.trim())).toEqual([
       'Date',
       'Series',

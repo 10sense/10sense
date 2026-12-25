@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
@@ -48,7 +48,7 @@ function save() {
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :loading="!ruleset && store.list.empty === null && !store.list.error"
     :title="$t('services.intrusion_detection.rulesets.title_one')"
     :close-to="servicesPaths.idsRulesets"
@@ -119,5 +119,5 @@ function save() {
         @close="close"
       />
     </template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

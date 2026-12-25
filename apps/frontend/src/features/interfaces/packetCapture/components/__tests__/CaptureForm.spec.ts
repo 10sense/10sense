@@ -46,9 +46,7 @@ async function openDrawer() {
   await flushPromises()
 }
 
-const buttons = () => [
-  ...document.body.querySelectorAll<HTMLButtonElement>('.detail-drawer button'),
-]
+const buttons = () => [...document.body.querySelectorAll<HTMLButtonElement>('.route-drawer button')]
 const button = (label: string) => buttons().find((b) => b.textContent?.trim() === label)
 
 describe('CaptureForm', () => {
@@ -61,7 +59,7 @@ describe('CaptureForm', () => {
   it('selects all the interfaces, and none again', async () => {
     await openDrawer()
     // The chosen interfaces show as badges, by their labels.
-    const field = () => document.body.querySelector('.detail-drawer .v-autocomplete')?.textContent
+    const field = () => document.body.querySelector('.route-drawer .v-autocomplete')?.textContent
     expect(field()).not.toContain('vtnet0 [LAN]')
     button('Select all')!.click()
     await flushPromises()

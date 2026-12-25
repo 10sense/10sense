@@ -82,7 +82,7 @@ describe('GroupDetail', () => {
   it('shows a group in the cards of the mock', async () => {
     vi.mocked(getJson).mockResolvedValue(systemGroup)
     await openDrawer('a')
-    expect(text($('.detail-drawer h2'))).toBe('admins')
+    expect(text($('.route-drawer h2'))).toBe('admins')
     expect(headings()).toEqual(['Group', 'Access', 'Danger zone'])
     expect(all('dl dt, dl dd').map(text)).toEqual(['Defined by', 'system', 'GID', '1999'])
     expect(field('name').value).toBe('admins')
@@ -113,7 +113,7 @@ describe('GroupDetail', () => {
       group: { ...userGroup.group, name: '', description: '', priv: {}, member: [] },
     })
     const { path } = await openDrawer()
-    expect(text($('.detail-drawer h2'))).toBe('Add group')
+    expect(text($('.route-drawer h2'))).toBe('Add group')
     expect($('dl')).toBeNull()
     expect(headings()).toEqual(['Group', 'Access'])
     await type('name', 'ops')
@@ -221,7 +221,7 @@ describe('GroupDetail', () => {
     await openDrawer('a')
     const remove = button('Remove group')!
     expect(remove.hasAttribute('disabled')).toBe(true)
-    expect($('.detail-drawer')?.textContent).toContain(
+    expect($('.route-drawer')?.textContent).toContain(
       'This group is defined by the system and cannot be removed.'
     )
     remove.click()

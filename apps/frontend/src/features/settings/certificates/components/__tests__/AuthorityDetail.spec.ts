@@ -197,7 +197,7 @@ describe('AuthorityDetail', () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
     expect(errors().join()).toContain('Could not load the authority.')
-    expect(query('.detail-drawer [role=alert]')).toBeNull()
+    expect(query('.route-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
   })
 
@@ -229,7 +229,7 @@ describe('AuthorityDetail', () => {
       await open()
       expect(button('Download certificate')).toBeDefined()
       expect(button('Download private key')).toBeUndefined()
-      expect(query('.detail-drawer')?.textContent).toContain(
+      expect(query('.route-drawer')?.textContent).toContain(
         'The private key is not stored on this firewall.'
       )
     })
@@ -262,7 +262,7 @@ describe('AuthorityDetail', () => {
     it('is not offered for an authority in use', async () => {
       await open()
       expect(button('Remove authority')!.hasAttribute('disabled')).toBe(true)
-      expect(query('.detail-drawer')?.textContent).toContain(
+      expect(query('.route-drawer')?.textContent).toContain(
         'This authority is in use and cannot be removed.'
       )
       button('Remove authority')!.click()
@@ -313,7 +313,7 @@ describe('AuthorityDetail', () => {
       structuredClone(path === '/trust/ca/raw_dump/{uuid}' ? [] : record)
     )
     await open()
-    expect(query('.detail-drawer')?.textContent).toContain(
+    expect(query('.route-drawer')?.textContent).toContain(
       'No certificate information is available.'
     )
   })

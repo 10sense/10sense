@@ -61,7 +61,7 @@ async function mountDrawer(id = SESSION) {
   return wrapper
 }
 
-const drawer = () => document.querySelector('.detail-drawer')!
+const drawer = () => document.querySelector('.route-drawer')!
 const facts = () =>
   [...drawer().querySelectorAll('dt')].map((dt) => [
     dt.textContent?.trim(),
