@@ -7,7 +7,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -32,6 +32,7 @@ const form = useModelForm({
   closeTo: servicesPaths.captivePortalZones,
   idPrefix: 'captive-portal-zone',
   textBase: 'services.captive_portal.zones',
+  defaults: true,
   // As upstream's dialog: the allowed origins apply only to "Specific origins".
   applies: { corsOrigins: (zone) => zone.corsPolicy === 'listed' },
 })
@@ -52,22 +53,9 @@ function remove(id: string) {
     "
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
-      <TextField
-        v-if="form.revealed('zoneid')"
-        v-bind="form.text('zoneid')"
-        inputmode="numeric"
-      />
       <InterfacesField v-bind="form.interfaces('interfaces')" />
-      <CheckField
-        v-if="form.revealed('disableRules')"
-        v-bind="form.check('disableRules')"
-      />
       <CheckField v-bind="form.check('roaming')" />
       <MultiSelectField v-bind="form.multi('authservers')" />
       <CheckField v-bind="form.check('alwaysSendAccountingReqs')" />
@@ -83,24 +71,36 @@ function remove(id: string) {
       <CheckField v-bind="form.check('concurrentlogins')" />
       <SelectField v-bind="form.select('certificate')" />
       <TextField v-bind="form.text('servername')" />
-      <SelectField
-        v-if="form.revealed('corsPolicy')"
-        v-bind="form.select('corsPolicy')"
-      />
-      <TagSelectField
-        v-if="form.revealed('corsOrigins')"
-        v-bind="form.tags('corsOrigins')"
-      />
       <TagSelectField v-bind="form.tags('allowedAddresses')" />
-      <TagSelectField
-        v-if="form.revealed('allowedMACAddresses')"
-        v-bind="form.tags('allowedMACAddresses')"
-      />
-      <CheckField
-        v-if="form.revealed('extendedPreAuthData')"
-        v-bind="form.check('extendedPreAuthData')"
-      />
       <SelectField v-bind="form.select('template')" />
+      <AdvancedFields
+        v-bind="
+          form.panel(
+            'zoneid',
+            'disableRules',
+            'corsPolicy',
+            'corsOrigins',
+            'allowedMACAddresses',
+            'extendedPreAuthData'
+          )
+        "
+      >
+        <TextField
+          v-bind="form.text('zoneid')"
+          inputmode="numeric"
+        />
+        <CheckField v-bind="form.check('disableRules')" />
+        <SelectField
+          v-if="form.applies('corsPolicy')"
+          v-bind="form.select('corsPolicy')"
+        />
+        <TagSelectField
+          v-if="form.applies('corsOrigins')"
+          v-bind="form.tags('corsOrigins')"
+        />
+        <TagSelectField v-bind="form.tags('allowedMACAddresses')" />
+        <CheckField v-bind="form.check('extendedPreAuthData')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

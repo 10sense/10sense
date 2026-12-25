@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
@@ -37,6 +37,7 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv6Subnets,
   idPrefix: 'kea6-subnet',
   textBase: 'services.kea.dhcpv6.subnets',
+  defaults: true,
   applies: {
     subnet: staticPrefix,
     pools: staticPrefix,
@@ -75,16 +76,7 @@ function remove(id: string) {
         v-if="id && name"
         :name="name"
       />
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <TextField v-bind="form.text('description')" />
-      <TextField
-        v-if="form.revealed('subnet_id')"
-        v-bind="form.text('subnet_id')"
-        inputmode="numeric"
-      />
       <SelectField
         v-bind="form.select('interface')"
         :options="interfaces"
@@ -98,14 +90,6 @@ function remove(id: string) {
         v-if="form.applies('subnet')"
         v-bind="form.text('subnet')"
       />
-      <SelectField
-        v-if="form.revealed('allocator')"
-        v-bind="form.select('allocator')"
-      />
-      <SelectField
-        v-if="form.revealed('pd-allocator')"
-        v-bind="form.select('pd-allocator')"
-      />
       <TextAreaField
         v-if="form.applies('pools')"
         v-bind="form.text('pools')"
@@ -114,6 +98,14 @@ function remove(id: string) {
         v-bind="form.text('valid_lifetime')"
         inputmode="numeric"
       />
+      <AdvancedFields v-bind="form.panel('subnet_id', 'allocator', 'pd-allocator')">
+        <TextField
+          v-bind="form.text('subnet_id')"
+          inputmode="numeric"
+        />
+        <SelectField v-bind="form.select('allocator')" />
+        <SelectField v-bind="form.select('pd-allocator')" />
+      </AdvancedFields>
     </FormCard>
 
     <FormCard :title="t('services.kea.dhcpv6.subnets.sections.dhcp_options_common')">
@@ -128,46 +120,42 @@ function remove(id: string) {
       />
 
       <FormGroup :title="t('services.kea.dhcpv6.subnets.sections.dhcp_options_other')">
-        <TextField
-          v-if="form.revealed('option_data.v6_dnr')"
-          v-bind="form.text('option_data.v6_dnr')"
-        />
         <TagSelectField v-bind="form.tags('option')" />
       </FormGroup>
+      <AdvancedFields v-bind="form.panel('option_data.v6_dnr')">
+        <TextField v-bind="form.text('option_data.v6_dnr')" />
+      </AdvancedFields>
     </FormCard>
 
     <FormCard :title="t('services.kea.dhcpv6.subnets.sections.dynamic_dns')">
       <TextField v-bind="form.text('ddns_forward_zone')" />
-      <TextField
-        v-if="form.revealed('ddns_reverse_zone')"
-        v-bind="form.text('ddns_reverse_zone')"
-      />
       <TextField v-bind="form.text('ddns_qualifying_suffix')" />
       <TextField v-bind="form.text('ddns_dns_server')" />
-      <TextField
-        v-if="form.revealed('ddns_dns_port')"
-        v-bind="form.text('ddns_dns_port')"
-        inputmode="numeric"
-      />
       <TextField v-bind="form.text('ddns_domain_key_name')" />
       <TextField v-bind="form.text('ddns_domain_key_secret')" />
       <SelectField v-bind="form.select('ddns_domain_key_algorithm')" />
-      <CheckField
-        v-if="form.revealed('ddns_override_no_update')"
-        v-bind="form.check('ddns_override_no_update')"
-      />
-      <CheckField
-        v-if="form.revealed('ddns_override_client_update')"
-        v-bind="form.check('ddns_override_client_update')"
-      />
-      <CheckField
-        v-if="form.revealed('ddns_update_on_renew')"
-        v-bind="form.check('ddns_update_on_renew')"
-      />
-      <SelectField
-        v-if="form.revealed('ddns_conflict_resolution_mode')"
-        v-bind="form.select('ddns_conflict_resolution_mode')"
-      />
+      <AdvancedFields
+        v-bind="
+          form.panel(
+            'ddns_reverse_zone',
+            'ddns_dns_port',
+            'ddns_override_no_update',
+            'ddns_override_client_update',
+            'ddns_update_on_renew',
+            'ddns_conflict_resolution_mode'
+          )
+        "
+      >
+        <TextField v-bind="form.text('ddns_reverse_zone')" />
+        <TextField
+          v-bind="form.text('ddns_dns_port')"
+          inputmode="numeric"
+        />
+        <CheckField v-bind="form.check('ddns_override_no_update')" />
+        <CheckField v-bind="form.check('ddns_override_client_update')" />
+        <CheckField v-bind="form.check('ddns_update_on_renew')" />
+        <SelectField v-bind="form.select('ddns_conflict_resolution_mode')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

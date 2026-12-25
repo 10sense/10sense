@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -36,6 +36,7 @@ const form = useModelForm({
   closeTo: firewallPaths.natDNat,
   idPrefix: 'firewall-d-nat',
   textBase: 'firewall.nat.d_nat',
+  defaults: true,
 })
 
 /** The rule as loaded or last saved. */
@@ -58,13 +59,8 @@ function remove(id: string) {
     :title="id ? t('firewall.nat.d_nat.title_one') : t('firewall.nat.d_nat.new')"
   >
     <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('disabled')" />
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
@@ -111,35 +107,19 @@ function remove(id: string) {
         v-bind="form.text('local-port')"
         :options="portOptions"
       />
-      <SelectField
-        v-if="form.revealed('poolopts')"
-        v-bind="form.select('poolopts')"
-      />
+      <SelectField v-bind="form.select('poolopts')" />
     </FormCard>
 
     <FormCard :title="t('firewall.rule_list.sections.options')">
-      <CheckField
-        v-if="form.revealed('nordr')"
-        v-bind="form.check('nordr')"
-      />
       <CheckField v-bind="form.check('log')" />
-      <CheckField
-        v-if="form.revealed('nosync')"
-        v-bind="form.check('nosync')"
-      />
-      <SelectField
-        v-if="form.revealed('natreflection')"
-        v-bind="form.select('natreflection')"
-      />
-      <TextField
-        v-if="form.revealed('tag')"
-        v-bind="form.text('tag')"
-      />
-      <TextField
-        v-if="form.revealed('tagged')"
-        v-bind="form.text('tagged')"
-      />
       <SelectField v-bind="form.select('pass')" />
+      <AdvancedFields v-bind="form.panel('nordr', 'nosync', 'natreflection', 'tag', 'tagged')">
+        <CheckField v-bind="form.check('nordr')" />
+        <CheckField v-bind="form.check('nosync')" />
+        <SelectField v-bind="form.select('natreflection')" />
+        <TextField v-bind="form.text('tag')" />
+        <TextField v-bind="form.text('tagged')" />
+      </AdvancedFields>
     </FormCard>
 
     <RuleAudit

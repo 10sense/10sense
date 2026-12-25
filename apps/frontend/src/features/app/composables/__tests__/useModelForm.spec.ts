@@ -148,13 +148,6 @@ describe('useModelForm', () => {
     expect(form.applies('later')).toBe(false)
   })
 
-  it('reveals an advanced field in advanced mode, or while it is required and empty', () => {
-    expect(form.revealed('name')).toBe(false)
-    expect(form.revealed('description')).toBe(true)
-    form.advanced = true
-    expect(form.revealed('name')).toBe(true)
-  })
-
   it('shows a panel while one of its fields applies', async () => {
     expect(form.panel('networks').shown).toBe(true)
     form.check('enabled')['onUpdate:modelValue'](false)

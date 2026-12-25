@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -42,6 +42,7 @@ const form = useModelForm({
   closeTo: servicesPaths.monitServices,
   idPrefix: 'monit-service',
   textBase: 'services.monit.services',
+  defaults: true,
   applies: {
     pidfile: (draft) => process(draft) && (filled(draft.pidfile) || !filled(draft.match)),
     match: (draft) => process(draft) && !filled(draft.pidfile),
@@ -71,10 +72,6 @@ function remove(id: string) {
     :title="id ? t('services.monit.services.title_one') : t('services.monit.services.add')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <RecordHeading
         v-if="id && name"
         :name="name"
@@ -94,16 +91,6 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('path')"
         v-bind="form.text('path')"
-      />
-      <TextField
-        v-if="form.revealed('timeout')"
-        v-bind="form.text('timeout')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('starttimeout')"
-        v-bind="form.text('starttimeout')"
-        inputmode="numeric"
       />
       <TextField
         v-if="form.applies('address')"
@@ -126,14 +113,19 @@ function remove(id: string) {
         v-if="form.applies('depends')"
         v-bind="form.tags('depends')"
       />
-      <TextField
-        v-if="form.revealed('polltime')"
-        v-bind="form.text('polltime')"
-      />
-      <CheckField
-        v-if="form.revealed('invertpolltime')"
-        v-bind="form.check('invertpolltime')"
-      />
+      <AdvancedFields v-bind="form.panel('timeout', 'starttimeout', 'polltime', 'invertpolltime')">
+        <TextField
+          v-if="form.applies('timeout')"
+          v-bind="form.text('timeout')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('starttimeout')"
+          inputmode="numeric"
+        />
+        <TextField v-bind="form.text('polltime')" />
+        <CheckField v-bind="form.check('invertpolltime')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

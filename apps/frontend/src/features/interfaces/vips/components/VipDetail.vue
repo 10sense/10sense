@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -31,6 +31,7 @@ const form = useModelForm({
   closeTo: interfacesPaths.vipAddresses,
   idPrefix: 'vip',
   textBase: 'interfaces.vips.addresses',
+  defaults: true,
   // As upstream's dialog: the fields of the chosen mode only (`mode_<mode>`).
   applies: {
     peer: carp,
@@ -59,10 +60,6 @@ function remove(id: string) {
     :title="id ? t('interfaces.vips.addresses.title_one') : t('interfaces.vips.addresses.add')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <RecordHeading
         v-if="id && name"
         :name="name"
@@ -70,10 +67,6 @@ function remove(id: string) {
       <SelectField v-bind="form.select('mode')" />
       <SelectField v-bind="form.select('interface')" />
       <TextField v-bind="form.text('network')" />
-      <TextField
-        v-if="form.revealed('gateway')"
-        v-bind="form.text('gateway')"
-      />
       <TextField
         v-if="form.applies('peer')"
         v-bind="form.text('peer')"
@@ -106,16 +99,19 @@ function remove(id: string) {
         v-bind="form.text('advbase')"
         inputmode="numeric"
       />
-      <TextField
-        v-if="form.revealed('advskew')"
-        v-bind="form.text('advskew')"
-        inputmode="numeric"
-      />
       <CheckField
         v-if="form.applies('nosync')"
         v-bind="form.check('nosync')"
       />
       <TextField v-bind="form.text('descr')" />
+      <AdvancedFields v-bind="form.panel('gateway', 'advskew')">
+        <TextField v-bind="form.text('gateway')" />
+        <TextField
+          v-if="form.applies('advskew')"
+          v-bind="form.text('advskew')"
+          inputmode="numeric"
+        />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

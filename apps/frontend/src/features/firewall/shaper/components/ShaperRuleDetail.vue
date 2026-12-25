@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -30,6 +30,7 @@ const form = useModelForm({
   closeTo: firewallPaths.shaperRules,
   idPrefix: 'firewall-shaper-rule',
   textBase: 'firewall.shaper.rules',
+  defaults: true,
 })
 
 /** The rule as loaded or last saved: its description, else its sequence. */
@@ -46,42 +47,30 @@ function remove(id: string) {
     :title="id ? t('firewall.shaper.rules.title_one') : t('firewall.shaper.rules.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
       <TextField
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
       <SelectField v-bind="form.select('interface')" />
-      <SelectField
-        v-if="form.revealed('interface2')"
-        v-bind="form.select('interface2')"
-      />
       <SelectField v-bind="form.select('proto')" />
-      <TextField
-        v-if="form.revealed('iplen')"
-        v-bind="form.text('iplen')"
-        inputmode="numeric"
-      />
       <TagSelectField v-bind="form.tags('source')" />
       <CheckField v-bind="form.check('source_not')" />
       <TextField v-bind="form.text('src_port')" />
       <TagSelectField v-bind="form.tags('destination')" />
       <CheckField v-bind="form.check('destination_not')" />
       <TextField v-bind="form.text('dst_port')" />
-      <TagSelectField
-        v-if="form.revealed('dscp')"
-        v-bind="form.multi('dscp')"
-      />
-      <SelectField
-        v-if="form.revealed('direction')"
-        v-bind="form.select('direction')"
-      />
       <SelectField v-bind="form.select('target')" />
       <TextField v-bind="form.text('description')" />
+      <AdvancedFields v-bind="form.panel('interface2', 'iplen', 'dscp', 'direction')">
+        <SelectField v-bind="form.select('interface2')" />
+        <TextField
+          v-bind="form.text('iplen')"
+          inputmode="numeric"
+        />
+        <TagSelectField v-bind="form.multi('dscp')" />
+        <SelectField v-bind="form.select('direction')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

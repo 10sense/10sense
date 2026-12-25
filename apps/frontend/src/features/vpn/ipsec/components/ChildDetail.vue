@@ -6,7 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -16,8 +16,8 @@ import { childModel } from '../models'
 import { useChildrenStore } from '../stores/children'
 
 /**
- * Drawer of a child SA (dialogChild.xml), over its connection's drawer; adds
- * one to `connection` without `id`.
+ * Drawer of a child SA (dialogChild.xml), in place of its connection's
+ * drawer; adds one to `connection` without `id`.
  */
 const props = defineProps<{ connection: string; id?: string }>()
 
@@ -34,6 +34,7 @@ const form = useModelForm({
   closeTo: editPath(vpnPaths.ipsecConnections, props.connection),
   idPrefix: 'ipsec-child',
   textBase: 'vpn.ipsec_child',
+  defaults: true,
 })
 
 /** The child as loaded or last saved, by its description. */
@@ -50,27 +51,15 @@ function remove(id: string) {
     :title="id ? t('vpn.ipsec_child.title_one') : t('vpn.ipsec_child.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField
         v-bind="form.check('enabled')"
         switch
       />
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('connection')" />
-      <CheckField
-        v-if="form.revealed('sha256_96')"
-        v-bind="form.check('sha256_96')"
-      />
       <SelectField v-bind="form.select('mode')" />
       <CheckField v-bind="form.check('policies')" />
       <SelectField v-bind="form.select('start_action')" />
-      <SelectField
-        v-if="form.revealed('close_action')"
-        v-bind="form.select('close_action')"
-      />
       <SelectField v-bind="form.select('dpd_action')" />
       <TextField
         v-bind="form.text('reqid')"
@@ -79,16 +68,20 @@ function remove(id: string) {
       <MultiSelectField v-bind="form.multi('esp_proposals')" />
       <TagSelectField v-bind="form.tags('local_ts')" />
       <TagSelectField v-bind="form.tags('remote_ts')" />
-      <TextField
-        v-if="form.revealed('rekey_time')"
-        v-bind="form.text('rekey_time')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('replay_window')"
-        v-bind="form.text('replay_window')"
-        inputmode="numeric"
-      />
+      <AdvancedFields
+        v-bind="form.panel('sha256_96', 'close_action', 'rekey_time', 'replay_window')"
+      >
+        <CheckField v-bind="form.check('sha256_96')" />
+        <SelectField v-bind="form.select('close_action')" />
+        <TextField
+          v-bind="form.text('rekey_time')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('replay_window')"
+          inputmode="numeric"
+        />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

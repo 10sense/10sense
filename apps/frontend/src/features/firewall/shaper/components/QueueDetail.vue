@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -26,6 +26,7 @@ const form = useModelForm({
   closeTo: firewallPaths.shaperQueues,
   idPrefix: 'firewall-shaper-queue',
   textBase: 'firewall.shaper.queues',
+  defaults: true,
 })
 
 /** The queue as loaded or last saved, by its description. */
@@ -42,10 +43,6 @@ function remove(id: string) {
     :title="id ? t('firewall.shaper.queues.title_one') : t('firewall.shaper.queues.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('pipe')" />
       <TextField
@@ -53,28 +50,26 @@ function remove(id: string) {
         inputmode="numeric"
       />
       <SelectField v-bind="form.select('mask')" />
-      <TextField
-        v-if="form.revealed('buckets')"
-        v-bind="form.text('buckets')"
-        inputmode="numeric"
-      />
       <CheckField v-bind="form.check('codel_enable')" />
-      <TextField
-        v-if="form.revealed('codel_target')"
-        v-bind="form.text('codel_target')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('codel_interval')"
-        v-bind="form.text('codel_interval')"
-        inputmode="numeric"
-      />
-      <CheckField
-        v-if="form.revealed('codel_ecn_enable')"
-        v-bind="form.check('codel_ecn_enable')"
-      />
       <CheckField v-bind="form.check('pie_enable')" />
       <TextField v-bind="form.text('description')" />
+      <AdvancedFields
+        v-bind="form.panel('buckets', 'codel_target', 'codel_interval', 'codel_ecn_enable')"
+      >
+        <TextField
+          v-bind="form.text('buckets')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('codel_target')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('codel_interval')"
+          inputmode="numeric"
+        />
+        <CheckField v-bind="form.check('codel_ecn_enable')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

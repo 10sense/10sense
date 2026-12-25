@@ -5725,7 +5725,6 @@
       }
     },
     "common": {
-      "advanced": "Advanced",
       "danger_zone": "Danger zone",
       "no_matches": "Nothing matches the search or the filters.",
       "status": {

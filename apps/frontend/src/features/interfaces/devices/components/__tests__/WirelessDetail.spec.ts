@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import {
   $,
   all,
@@ -116,10 +117,6 @@ describe('WirelessDetail', () => {
       expect.arrayContaining(['Passphrase', 'WPA mode', '802.11 authentication'])
     )
     expect(shown()).not.toContain('EAP method')
-    expect(shown()).not.toContain('Hide SSID')
-    expect(shown()).not.toContain('Enable WEP')
-
-    await click(input('advanced'))
     expect(shown()).toEqual(
       expect.arrayContaining(['Hide SSID', 'Group key renewal', 'Enable WEP'])
     )
@@ -138,6 +135,30 @@ describe('WirelessDetail', () => {
     await pick('mode', 'adhoc')
     expect(shown()).not.toContain('Enable WPA')
     expect(shown()).not.toContain('Password')
+  })
+
+  it('has the advanced fields of each card in a panel, and WEP in its own, closed at first', async () => {
+    await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
+    const panels = all('.v-expansion-panel')
+    expect(panels.map((el) => text(toggle(el)))).toEqual(['Advanced', 'Advanced', 'WEP'])
+    expect(panels.map(isOpen)).toEqual([false, false, false])
+    // The access point's own, on the WPA card.
+    expect(input('wpa\\.auth_algs')!.closest('.v-expansion-panel')).toBeNull()
+  })
+
+  it.each([
+    ['an access point with WPA', device({ wep: { enable: '1', keys: '' } }), 10],
+    [
+      'a client without WPA',
+      device(
+        { mode: choice('bss', 'bss', 'hostap'), wep: { enable: '1', keys: '' } },
+        { enable: '0' }
+      ),
+      6,
+    ],
+  ])('opens the panel of a field to correct, of %s', async (_, answer, count) => {
+    await open(answer, [row('a', 'ath0_wlan1', true)], 'a')
+    await expectListedFields(useWirelessStore().editor, 'device-wireless', count)
   })
 
   it('shows the common settings of the device that holds them', async () => {
@@ -201,7 +222,7 @@ describe('WirelessDetail', () => {
     expect($('.detail-drawer')!.textContent).toContain('The firewall found no wireless adapter.')
   })
 
-  it("marks the tab of a field the firewall refuses, and shows a hidden one's message", async () => {
+  it('marks the tab of a field the firewall refuses, and opens the panel it is in', async () => {
     await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
     vi.mocked(postJson).mockImplementation(async (path) =>
       path.includes('set_item')
@@ -217,6 +238,7 @@ describe('WirelessDetail', () => {
     expect(network).toContain('(has fields to correct)')
     expect(common).not.toContain('(has fields to correct)')
     expect(panel('network')!.textContent).toContain('Invalid integer value.')
+    expect(isOpen(panelOf(input('wpa\\.wpa_group_rekey')!))).toBe(true)
   })
 
   it('clones the saved device with the common settings and opens the clone', async () => {

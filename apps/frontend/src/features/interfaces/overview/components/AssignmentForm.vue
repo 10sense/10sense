@@ -6,7 +6,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
@@ -34,6 +34,7 @@ const form = useModelForm({
   closeTo: interfacesPaths.interfaces,
   idPrefix: 'interface-assignment',
   textBase: 'interfaces.assignment',
+  defaults: true,
   applies: assignmentApplies,
 })
 
@@ -51,10 +52,6 @@ function remove(id: string) {
     :title="id ? t('interfaces.assignment.title_one') : t('interfaces.assignment.add')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <RecordHeading
         v-if="id && name"
         :name="name"
@@ -65,14 +62,6 @@ function remove(id: string) {
 
       <FormGroup :title="t('interfaces.assignment.sections.device')">
         <SelectField v-bind="form.select('if')" />
-        <CheckField
-          v-if="form.revealed('promisc')"
-          v-bind="form.check('promisc')"
-        />
-        <TextField
-          v-if="form.revealed('spoofmac')"
-          v-bind="form.text('spoofmac')"
-        />
         <TextField
           v-bind="form.text('mtu')"
           inputmode="numeric"
@@ -81,6 +70,10 @@ function remove(id: string) {
           v-bind="form.text('mss')"
           inputmode="numeric"
         />
+        <AdvancedFields v-bind="form.panel('promisc', 'spoofmac')">
+          <CheckField v-bind="form.check('promisc')" />
+          <TextField v-bind="form.text('spoofmac')" />
+        </AdvancedFields>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.hardware')">
@@ -132,22 +125,26 @@ function remove(id: string) {
           v-if="form.applies('dhcphostname')"
           v-bind="form.text('dhcphostname')"
         />
-        <CheckField
-          v-if="form.revealed('dhcphonourmtu')"
-          v-bind="form.check('dhcphonourmtu')"
-        />
         <SelectField
           v-if="form.applies('dhcpvlanprio')"
           v-bind="form.select('dhcpvlanprio')"
         />
-        <TextAreaField
-          v-if="form.revealed('dhcp_send_options')"
-          v-bind="form.text('dhcp_send_options')"
-        />
-        <TextAreaField
-          v-if="form.revealed('dhcp_request_options')"
-          v-bind="form.text('dhcp_request_options')"
-        />
+        <AdvancedFields
+          v-bind="form.panel('dhcphonourmtu', 'dhcp_send_options', 'dhcp_request_options')"
+        >
+          <CheckField
+            v-if="form.applies('dhcphonourmtu')"
+            v-bind="form.check('dhcphonourmtu')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp_send_options')"
+            v-bind="form.text('dhcp_send_options')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp_request_options')"
+            v-bind="form.text('dhcp_request_options')"
+          />
+        </AdvancedFields>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.ipv6')">
@@ -167,10 +164,6 @@ function remove(id: string) {
         <CheckField
           v-if="form.applies('dhcp6prefixonly')"
           v-bind="form.check('dhcp6prefixonly')"
-        />
-        <CheckField
-          v-if="form.revealed('dhcp6-information-only')"
-          v-bind="form.check('dhcp6-information-only')"
         />
         <CheckField
           v-if="form.applies('dhcp6_request_dns')"
@@ -196,14 +189,6 @@ function remove(id: string) {
           v-if="form.applies('dhcp6_assoc_pd')"
           v-bind="form.text('dhcp6_assoc_pd')"
           inputmode="numeric"
-        />
-        <TextAreaField
-          v-if="form.revealed('dhcp6_send_options')"
-          v-bind="form.text('dhcp6_send_options')"
-        />
-        <TextAreaField
-          v-if="form.revealed('dhcp6_request_options')"
-          v-bind="form.text('dhcp6_request_options')"
         />
         <TextField
           v-if="form.applies('prefix-6rd')"
@@ -248,6 +233,24 @@ function remove(id: string) {
           v-if="form.applies('dhcpd6track6allowoverride')"
           v-bind="form.check('dhcpd6track6allowoverride')"
         />
+        <AdvancedFields
+          v-bind="
+            form.panel('dhcp6-information-only', 'dhcp6_send_options', 'dhcp6_request_options')
+          "
+        >
+          <CheckField
+            v-if="form.applies('dhcp6-information-only')"
+            v-bind="form.check('dhcp6-information-only')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp6_send_options')"
+            v-bind="form.text('dhcp6_send_options')"
+          />
+          <TextAreaField
+            v-if="form.applies('dhcp6_request_options')"
+            v-bind="form.text('dhcp6_request_options')"
+          />
+        </AdvancedFields>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.gateway')">

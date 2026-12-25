@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, watch, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/modelForm'
@@ -139,7 +139,6 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   // The editor holds untyped values that `schema` read: typed here, once.
   const draft = record.draft as unknown as Ref<F | null>
   const saved = computed(() => editor.detail?.form as F | undefined)
-  const advanced = ref(false)
   if (options.defaults) {
     watch(
       () => editor.detail,
@@ -155,7 +154,6 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   const errorOf = (key: string) => own(record.errors.value, key)
   const isRequired = (key: string) => record.required.value.includes(key)
   const isValid = (key: string) => record.valid.value.includes(key)
-  const isEmpty = (key: string) => [valueOf(key) ?? ''].flat().join('').trim() === ''
   const optionsOf = (key: string) => own(editor.detail?.options ?? {}, key)
   const placeholder = (key: string) =>
     text.placeholder(key) ?? (isRequired(key) ? t('app.form.required_placeholder') : undefined)
@@ -192,17 +190,6 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   }
 
   /**
-   * An advanced field applies and shows: in advanced mode, or when it needs
-   * attention, with a message or empty though required.
-   */
-  function revealed(key: keyof F & string): boolean {
-    return (
-      applies(key) &&
-      (advanced.value || errorOf(key) !== undefined || (isRequired(key) && isEmpty(key)))
-    )
-  }
-
-  /**
    * The props of `AdvancedFields`, or of a `collapsible` `FormCard`, around the
    * fields `keys`: all those in it, as one it is not told of would not open it.
    */
@@ -226,13 +213,6 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     /** The values as loaded or last saved: the record's name in the heading. */
     get saved() {
       return saved.value
-    },
-    /** Shows the advanced fields; see `revealed`. */
-    get advanced() {
-      return advanced.value
-    },
-    set advanced(value: boolean) {
-      advanced.value = value
     },
     /** The messages to show, by field. */
     get errors() {
@@ -260,7 +240,6 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     id: (part: string) => `${idPrefix}-${part}`,
 
     applies,
-    revealed,
     panel,
     /** Sets a field the user did not edit, e.g. one that follows another. */
     set: <K extends keyof F & string>(key: K, value: F[K]) => update(key, value as ModelValue),

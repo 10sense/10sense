@@ -7,11 +7,12 @@ import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import IpField from '@/features/app/components/form/IpField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
+import { panelState } from '@/features/app/components/form/panelState'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useModelForm } from '@/features/app/composables/useModelForm'
 import { interfacesPaths } from '../../paths'
@@ -53,6 +54,7 @@ const form = useModelForm({
   closeTo: interfacesPaths.pointToPoint,
   idPrefix: 'ppp',
   textBase: 'interfaces.ppp',
+  defaults: true,
   applies: Object.fromEntries(
     Object.entries(linkApplies).map(([key, holds]) => [
       key,
@@ -118,6 +120,23 @@ function portBinding(field: PortField, i: number) {
     },
   }
 }
+
+/**
+ * The panel of a port's parameters. The firewall's messages are on the port's own
+ * values, `<field>.<i>`, which `form.panel` does not know.
+ */
+function parametersPanel(i: number) {
+  const values = Object.fromEntries(
+    portParameters.map((field) => [`${field}.${i}`, form.draft?.[field]?.[i] ?? ''])
+  )
+  return panelState(
+    Object.keys(values),
+    { values, errors: form.errors },
+    // A port just chosen has none of them.
+    (key) => values[key] !== ''
+  )
+}
+
 const prefixes = prefixLengths.map((value) => ({ value, label: `/${value}` }))
 /**
  * Each address beside its prefix length. A tunnel's remote address is the
@@ -176,10 +195,6 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
       <RecordHeading
         v-if="id"
         :name="id"
-      />
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
       />
       <TextField
         v-if="assigned"
@@ -251,20 +266,24 @@ const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('inte
               width="8rem"
             />
           </div>
-          <template v-if="form.advanced">
+          <AdvancedFields
+            v-bind="parametersPanel(i)"
+            :title="text.section('parameters')"
+          >
             <TextField
               v-for="field in portParameters"
               :key="field"
               v-bind="portBinding(field, i)"
               inputmode="numeric"
             />
-          </template>
+          </AdvancedFields>
         </template>
       </DrawerTabs>
     </FormCard>
 
     <FormCard
-      v-if="form.advanced"
+      collapsible
+      v-bind="form.panel('ondemand', 'idletimeout', ...flags)"
       :title="text.section('advanced')"
     >
       <CheckField v-bind="form.check('ondemand')" />

@@ -3,8 +3,10 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { expectListedFields, isOpen } from '@/tests/advancedPanels'
 import { useShaperStore } from '../../stores/shaper'
 import PipeDetail from '../PipeDetail.vue'
+import QueueDetail from '../QueueDetail.vue'
 import ShaperRuleDetail from '../ShaperRuleDetail.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -42,6 +44,21 @@ const pipe = {
     description: 'Download',
   },
 }
+const queue = {
+  queue: {
+    enabled: '1',
+    pipe: pick({ 'p-1': 'Download' }, 'p-1'),
+    weight: '100',
+    mask: pick(masks, 'none'),
+    buckets: '',
+    codel_enable: '0',
+    codel_target: '',
+    codel_interval: '',
+    codel_ecn_enable: '0',
+    pie_enable: '0',
+    description: 'Bulk',
+  },
+}
 const rule = {
   rule: {
     enabled: '1',
@@ -71,7 +88,10 @@ beforeEach(() => {
   localStorage.clear()
   vi.mocked(getJson)
     .mockReset()
-    .mockImplementation(async (path) => (String(path).includes('get_pipe') ? pipe : rule))
+    .mockImplementation(async (path) => {
+      if (String(path).includes('get_pipe')) return pipe
+      return String(path).includes('get_queue') ? queue : rule
+    })
   vi.mocked(postJson)
     .mockReset()
     .mockImplementation(async (path) => (isCheck(path) ? { result: 'ok' } : { result: 'saved' }))
@@ -97,16 +117,29 @@ const submit = async () => {
   await flushPromises()
 }
 
+describe('the advanced fields', () => {
+  it.each([
+    ['pipe', PipeDetail, 'pipes', 10],
+    ['queue', QueueDetail, 'queues', 4],
+    ['rule', ShaperRuleDetail, 'rules', 4],
+  ] as const)(
+    'of a %s are in a panel, closed until one has to be corrected',
+    async (kind, drawer, many, count) => {
+      const store = await openDrawer(drawer, `/firewall/shaper/${many}`, 'x-1')
+      const panels = [...document.querySelectorAll('.v-expansion-panel')]
+      expect(panels.map(isOpen)).toEqual([false])
+      expect(field(`firewall-shaper-${kind}-description`)!.closest('.v-expansion-panel')).toBeNull()
+      await expectListedFields(store[many].editor, `firewall-shaper-${kind}`, count)
+    }
+  )
+})
+
 describe('PipeDetail', () => {
-  it('shows a pipe, its advanced fields behind the switch', async () => {
+  it('shows a pipe', async () => {
     await openDrawer(PipeDetail, '/firewall/shaper/pipes', 'p-1')
     expect(field('firewall-shaper-pipe-bandwidth')!.value).toBe('100')
     expect(document.body.textContent).toContain('Mbit/s')
     expect(document.body.textContent).toContain('Total bandwidth for this pipe')
-    expect(field('firewall-shaper-pipe-delay')).toBeNull()
-    field('firewall-shaper-pipe-advanced')!.click()
-    await flushPromises()
-    expect(field('firewall-shaper-pipe-delay')).not.toBeNull()
   })
 
   it('saves the pipe and leaves it to the apply', async () => {

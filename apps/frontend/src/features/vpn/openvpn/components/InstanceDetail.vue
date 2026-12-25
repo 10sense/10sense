@@ -7,7 +7,7 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -40,6 +40,7 @@ const form = useModelForm({
   closeTo: vpnPaths.openvpnInstances,
   idPrefix: 'openvpn-instance',
   textBase: 'vpn.openvpn_instance',
+  defaults: true,
   applies: {
     'port-share': server,
     maxclients: server,
@@ -98,10 +99,6 @@ function remove(id: string) {
     :title="id ? t('vpn.openvpn_instance.title_one') : t('vpn.openvpn_instance.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <SelectField v-bind="form.select('role')" />
       <TextField v-bind="form.text('description')" />
       <CheckField
@@ -114,30 +111,7 @@ function remove(id: string) {
         inputmode="numeric"
       />
       <TextField v-bind="form.text('local')" />
-      <TextField
-        v-if="form.revealed('port-share')"
-        v-bind="form.text('port-share')"
-      />
       <SelectField v-bind="form.select('dev_type')" />
-      <SelectField
-        v-if="form.revealed('verb')"
-        v-bind="form.select('verb')"
-      />
-      <TextField
-        v-if="form.revealed('maxclients')"
-        v-bind="form.text('maxclients')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('keepalive_interval')"
-        v-bind="form.text('keepalive_interval')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('keepalive_timeout')"
-        v-bind="form.text('keepalive_timeout')"
-        inputmode="numeric"
-      />
       <TextField
         v-if="form.applies('server')"
         v-bind="form.text('server')"
@@ -170,15 +144,35 @@ function remove(id: string) {
         v-if="form.applies('carp_depend_on')"
         v-bind="form.select('carp_depend_on')"
       />
+      <AdvancedFields
+        v-bind="
+          form.panel('port-share', 'verb', 'maxclients', 'keepalive_interval', 'keepalive_timeout')
+        "
+      >
+        <TextField
+          v-if="form.applies('port-share')"
+          v-bind="form.text('port-share')"
+        />
+        <SelectField v-bind="form.select('verb')" />
+        <TextField
+          v-if="form.applies('maxclients')"
+          v-bind="form.text('maxclients')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('keepalive_interval')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('keepalive_timeout')"
+          inputmode="numeric"
+        />
+      </AdvancedFields>
     </FormCard>
 
     <FormCard :title="t('vpn.openvpn_instance.sections.trust')">
       <SelectField v-bind="form.select('cert')" />
       <CheckField v-bind="form.check('remote_cert_tls')" />
-      <SelectField
-        v-if="form.revealed('ca')"
-        v-bind="form.select('ca')"
-      />
       <SelectField
         v-if="form.applies('crl')"
         v-bind="form.select('crl')"
@@ -196,18 +190,12 @@ function remove(id: string) {
         v-bind="form.select('cert_depth')"
       />
       <SelectField v-bind="form.select('tls_key')" />
-      <SelectField
-        v-if="form.revealed('auth')"
-        v-bind="form.select('auth')"
-      />
-      <MultiSelectField
-        v-if="form.revealed('data-ciphers')"
-        v-bind="form.multi('data-ciphers')"
-      />
-      <SelectField
-        v-if="form.revealed('data-ciphers-fallback')"
-        v-bind="form.select('data-ciphers-fallback')"
-      />
+      <AdvancedFields v-bind="form.panel('ca', 'auth', 'data-ciphers', 'data-ciphers-fallback')">
+        <SelectField v-bind="form.select('ca')" />
+        <SelectField v-bind="form.select('auth')" />
+        <MultiSelectField v-bind="form.multi('data-ciphers')" />
+        <SelectField v-bind="form.select('data-ciphers-fallback')" />
+      </AdvancedFields>
     </FormCard>
 
     <FormCard :title="t('vpn.openvpn_instance.sections.authentication')">
@@ -218,10 +206,6 @@ function remove(id: string) {
       <SelectField
         v-if="form.applies('local_group')"
         v-bind="form.select('local_group')"
-      />
-      <CheckField
-        v-if="form.revealed('username_as_common_name')"
-        v-bind="form.check('username_as_common_name')"
       />
       <SelectField
         v-if="form.applies('strictusercn')"
@@ -245,31 +229,46 @@ function remove(id: string) {
         v-bind="form.text('auth-gen-token')"
         inputmode="numeric"
       />
-      <TextField
-        v-if="form.revealed('auth-gen-token-renewal')"
-        v-bind="form.text('auth-gen-token-renewal')"
-        inputmode="numeric"
-      />
-      <template v-if="form.revealed('auth-gen-token-secret')">
-        <TextAreaField
-          v-bind="form.text('auth-gen-token-secret')"
-          monospace
+      <AdvancedFields
+        v-bind="
+          form.panel(
+            'username_as_common_name',
+            'auth-gen-token-renewal',
+            'auth-gen-token-secret',
+            'provision_exclusive'
+          )
+        "
+      >
+        <CheckField
+          v-if="form.applies('username_as_common_name')"
+          v-bind="form.check('username_as_common_name')"
         />
-        <div class="mb-3">
-          <v-btn
-            variant="outlined"
-            :disabled="authToken.busy"
-            @click="generateToken"
-          >
-            {{ t('vpn.generate.new_auth_token') }}
-          </v-btn>
-          <ActionError :action="authToken" />
-        </div>
-      </template>
-      <CheckField
-        v-if="form.revealed('provision_exclusive')"
-        v-bind="form.check('provision_exclusive')"
-      />
+        <TextField
+          v-if="form.applies('auth-gen-token-renewal')"
+          v-bind="form.text('auth-gen-token-renewal')"
+          inputmode="numeric"
+        />
+        <template v-if="form.applies('auth-gen-token-secret')">
+          <TextAreaField
+            v-bind="form.text('auth-gen-token-secret')"
+            monospace
+          />
+          <div class="mb-3">
+            <v-btn
+              variant="outlined"
+              :disabled="authToken.busy"
+              @click="generateToken"
+            >
+              {{ t('vpn.generate.new_auth_token') }}
+            </v-btn>
+            <ActionError :action="authToken" />
+          </div>
+        </template>
+        <CheckField
+          v-if="form.applies('provision_exclusive')"
+          v-bind="form.check('provision_exclusive')"
+        />
+      </AdvancedFields>
     </FormCard>
 
     <FormCard :title="t('vpn.openvpn_instance.sections.routing')">
@@ -287,19 +286,9 @@ function remove(id: string) {
         v-if="form.applies('various_push_flags')"
         v-bind="form.multi('various_push_flags')"
       />
-      <TextField
-        v-if="form.revealed('push_inactive')"
-        v-bind="form.text('push_inactive')"
-        inputmode="numeric"
-      />
       <MultiSelectField
         v-if="form.applies('redirect_gateway')"
         v-bind="form.multi('redirect_gateway')"
-      />
-      <TextField
-        v-if="form.revealed('route_metric')"
-        v-bind="form.text('route_metric')"
-        inputmode="numeric"
       />
       <CheckField
         v-if="form.applies('register_dns')"
@@ -322,35 +311,52 @@ function remove(id: string) {
         v-bind="form.tags('ntp_servers')"
       />
       <TextField
-        v-if="form.revealed('tun_mtu')"
-        v-bind="form.text('tun_mtu')"
-        inputmode="numeric"
-      />
-      <TextField
-        v-if="form.revealed('fragment')"
-        v-bind="form.text('fragment')"
-        inputmode="numeric"
-      />
-      <CheckField
-        v-if="form.revealed('mssfix')"
-        v-bind="form.check('mssfix')"
-      />
-      <CheckField
-        v-if="form.revealed('compress_migrate')"
-        v-bind="form.check('compress_migrate')"
-      />
-      <CheckField
-        v-if="form.revealed('ifconfig-pool-persist')"
-        v-bind="form.check('ifconfig-pool-persist')"
-      />
-      <TextField
         v-if="form.applies('http-proxy')"
         v-bind="form.text('http-proxy')"
       />
-      <TextField
-        v-if="form.revealed('verify-x509-name')"
-        v-bind="form.text('verify-x509-name')"
-      />
+      <AdvancedFields
+        v-bind="
+          form.panel(
+            'push_inactive',
+            'route_metric',
+            'tun_mtu',
+            'fragment',
+            'mssfix',
+            'compress_migrate',
+            'ifconfig-pool-persist',
+            'verify-x509-name'
+          )
+        "
+      >
+        <TextField
+          v-if="form.applies('push_inactive')"
+          v-bind="form.text('push_inactive')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-if="form.applies('route_metric')"
+          v-bind="form.text('route_metric')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('tun_mtu')"
+          inputmode="numeric"
+        />
+        <TextField
+          v-bind="form.text('fragment')"
+          inputmode="numeric"
+        />
+        <CheckField v-bind="form.check('mssfix')" />
+        <CheckField
+          v-if="form.applies('compress_migrate')"
+          v-bind="form.check('compress_migrate')"
+        />
+        <CheckField
+          v-if="form.applies('ifconfig-pool-persist')"
+          v-bind="form.check('ifconfig-pool-persist')"
+        />
+        <TextField v-bind="form.text('verify-x509-name')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

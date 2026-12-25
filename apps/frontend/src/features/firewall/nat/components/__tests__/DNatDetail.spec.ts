@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { expectListedFields, isOpen } from '@/tests/advancedPanels'
 import { useDNatStore } from '../../stores/dNat'
 import DNatDetail from '../DNatDetail.vue'
 
@@ -91,6 +92,20 @@ describe('DNatDetail', () => {
     expect(field('destination.port')!.value).toBe('HTTPS (443)')
     expect(field('local-port')!.value).toBe('8443')
     expect(document.body.textContent).toContain('DMZ')
+  })
+
+  it('has its advanced options in a panel, closed at first', async () => {
+    await openDrawer('r1')
+    const panels = [...document.querySelectorAll('.v-expansion-panel')]
+    expect(panels.map(isOpen)).toEqual([false])
+    for (const key of ['sequence', 'poolopts', 'log', 'pass']) {
+      expect(field(key)!.closest('.v-expansion-panel'), key).toBeNull()
+    }
+  })
+
+  it('opens the panel for each of its fields that has to be corrected', async () => {
+    await openDrawer('r1')
+    await expectListedFields(useDNatStore().editor, 'firewall-d-nat', 5)
   })
 
   it('saves the rule nested as the firewall keeps it, and leaves it to apply', async () => {

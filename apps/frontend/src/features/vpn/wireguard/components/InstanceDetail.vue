@@ -7,7 +7,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -33,6 +33,7 @@ const form = useModelForm({
   closeTo: vpnPaths.wireguardInstances,
   idPrefix: 'wireguard-instance',
   textBase: 'vpn.wireguard_instance',
+  defaults: true,
 })
 
 /** The instance as loaded or last saved, by its name. */
@@ -63,10 +64,6 @@ function remove(id: string) {
     :title="id ? t('vpn.wireguard_instance.title_one') : t('vpn.wireguard_instance.new')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField
         v-bind="form.check('enabled')"
         switch
@@ -95,24 +92,19 @@ function remove(id: string) {
         v-bind="form.text('port')"
         inputmode="numeric"
       />
-      <TextField
-        v-if="form.revealed('mtu')"
-        v-bind="form.text('mtu')"
-        inputmode="numeric"
-      />
-      <TagSelectField
-        v-if="form.revealed('dns')"
-        v-bind="form.tags('dns')"
-      />
       <TagSelectField v-bind="form.tags('tunneladdress')" />
       <SelectField v-bind="form.select('carp_depend_on')" />
       <TagSelectField v-bind="form.tags('peers')" />
       <CheckField v-bind="form.check('disableroutes')" />
-      <TextField
-        v-if="form.revealed('gateway')"
-        v-bind="form.text('gateway')"
-      />
       <CheckField v-bind="form.check('debug')" />
+      <AdvancedFields v-bind="form.panel('mtu', 'dns', 'gateway')">
+        <TextField
+          v-bind="form.text('mtu')"
+          inputmode="numeric"
+        />
+        <TagSelectField v-bind="form.tags('dns')" />
+        <TextField v-bind="form.text('gateway')" />
+      </AdvancedFields>
     </FormCard>
 
     <div

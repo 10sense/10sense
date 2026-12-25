@@ -4,7 +4,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -37,6 +37,7 @@ const form = useModelForm({
   closeTo: servicesPaths.dnsmasqRanges,
   idPrefix: 'dnsmasq-range',
   textBase: 'services.dnsmasq.ranges',
+  defaults: true,
   applies: {
     subnet_mask: v4,
     prefix_len: v6,
@@ -64,10 +65,6 @@ function remove(id: string) {
     :title="id ? t('services.dnsmasq.ranges.title_one') : t('services.dnsmasq.ranges.add')"
   >
     <FormCard>
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <TextField v-bind="form.text('description')" />
       <SelectField
         v-bind="form.select('interface')"
@@ -109,20 +106,16 @@ function remove(id: string) {
         v-bind="form.text('ra_router_lifetime')"
         inputmode="numeric"
       />
-      <MultiSelectField
-        v-if="form.revealed('mode')"
-        v-bind="form.multi('mode')"
-      />
       <TextField
         v-bind="form.text('lease_time')"
         inputmode="numeric"
       />
-      <SelectField
-        v-if="form.revealed('domain_type')"
-        v-bind="form.select('domain_type')"
-      />
       <TextField v-bind="form.text('domain')" />
       <CheckField v-bind="form.check('nosync')" />
+      <AdvancedFields v-bind="form.panel('mode', 'domain_type')">
+        <MultiSelectField v-bind="form.multi('mode')" />
+        <SelectField v-bind="form.select('domain_type')" />
+      </AdvancedFields>
     </FormCard>
 
     <RecordRemoval

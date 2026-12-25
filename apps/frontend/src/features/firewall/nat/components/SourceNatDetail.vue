@@ -5,7 +5,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedSwitch from '@/features/app/components/form/AdvancedSwitch.vue'
+import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -35,6 +35,7 @@ const form = useModelForm({
   closeTo: firewallPaths.natSourceNat,
   idPrefix: 'firewall-source-nat',
   textBase: 'firewall.nat.source_nat',
+  defaults: true,
 })
 
 /** The rule as loaded or last saved. */
@@ -57,22 +58,15 @@ function remove(id: string) {
     :title="id ? t('firewall.nat.source_nat.title_one') : t('firewall.nat.source_nat.new')"
   >
     <FormCard :title="t('firewall.rule_list.sections.organization')">
-      <AdvancedSwitch
-        :id="form.id('advanced')"
-        v-model="form.advanced"
-      />
       <CheckField v-bind="form.check('enabled')" />
+      <TagSelectField v-bind="form.multi('categories')" />
+      <TextField v-bind="form.text('description')" />
+      <!-- Not in a panel: a stored rule's sequence always differs from a new one's. -->
       <TextField
-        v-if="form.revealed('sequence')"
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
-      <TagSelectField v-bind="form.multi('categories')" />
-      <CheckField
-        v-if="form.revealed('nosync')"
-        v-bind="form.check('nosync')"
-      />
-      <TextField v-bind="form.text('description')" />
+      <CheckField v-bind="form.check('nosync')" />
     </FormCard>
 
     <FormCard :title="t('firewall.rule_list.sections.interface')">
@@ -115,32 +109,21 @@ function remove(id: string) {
         v-bind="form.text('target_port')"
         :options="portOptions"
       />
-      <SelectField
-        v-if="form.revealed('poolopts')"
-        v-bind="form.select('poolopts')"
-      />
-      <TextField
-        v-if="form.revealed('poolopts_sourcehashkey')"
-        v-bind="form.text('poolopts_sourcehashkey')"
-      />
       <CheckField v-bind="form.check('staticnatport')" />
       <CheckField v-bind="form.check('endpoint-independent')" />
+      <AdvancedFields v-bind="form.panel('poolopts', 'poolopts_sourcehashkey')">
+        <SelectField v-bind="form.select('poolopts')" />
+        <TextField v-bind="form.text('poolopts_sourcehashkey')" />
+      </AdvancedFields>
     </FormCard>
 
     <FormCard :title="t('firewall.rule_list.sections.options')">
-      <CheckField
-        v-if="form.revealed('nonat')"
-        v-bind="form.check('nonat')"
-      />
       <CheckField v-bind="form.check('log')" />
-      <TextField
-        v-if="form.revealed('tag')"
-        v-bind="form.text('tag')"
-      />
-      <TextField
-        v-if="form.revealed('tagged')"
-        v-bind="form.text('tagged')"
-      />
+      <AdvancedFields v-bind="form.panel('nonat', 'tag', 'tagged')">
+        <CheckField v-bind="form.check('nonat')" />
+        <TextField v-bind="form.text('tag')" />
+        <TextField v-bind="form.text('tagged')" />
+      </AdvancedFields>
     </FormCard>
 
     <RuleAudit

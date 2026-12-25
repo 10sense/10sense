@@ -3,6 +3,8 @@ import { enableAutoUnmount } from '@vue/test-utils'
 import { createPinia, setActivePinia, type Pinia } from 'pinia'
 import { VNavigationDrawer } from 'vuetify/components'
 import { getJson, postJson } from '@/lib/api'
+import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { useLinkStore } from '../../stores/link'
 import { usePppListStore } from '../../stores/ppps'
 import LinkDetail from '../LinkDetail.vue'
 import { $, all, button, fields, labels, list, openDrawer, sections, text } from './drawer'
@@ -56,7 +58,7 @@ describe('LinkDetail', () => {
   it("adds a PPPoE link: its network ports and its service name, no modem's fields", async () => {
     await open()
     expect(text(document.querySelector('.detail-drawer h2'))).toBe('Add link')
-    expect(sections()).toEqual(['Connection'])
+    expect(sections()).toEqual(['Connection', 'Advanced'])
     // A PPPoE link needs its credentials: their labels say so.
     expect(labels()).toEqual(
       expect.arrayContaining(['Username*(required)', 'Password*(required)', 'Service name'])
@@ -72,7 +74,13 @@ describe('LinkDetail', () => {
     await open()
     await tick('LAN')
     await tick('em1')
-    expect(sections()).toEqual(['Connection', 'Links'])
+    expect(sections()).toEqual([
+      'Connection',
+      'Links',
+      'Link parameters',
+      'Link parameters',
+      'Advanced',
+    ])
     expect(all('[role=tab]').map(text)).toEqual(['LAN', 'em1'])
     expect(labels()).toEqual(expect.arrayContaining(['Local IP', 'Remote IP']))
     expect(input('localip-1')!.closest('[role=tabpanel]')!.getAttribute('aria-labelledby')).toBe(
@@ -201,5 +209,59 @@ describe('LinkDetail', () => {
     expect(input('type')!.value).toBe('PPPoE')
     expect(input('password')!.placeholder).toBe('Unchanged')
     expect(button('Remove link')!.disabled).toBe(true)
+  })
+
+  it("has each port's parameters and the options of mpd in panels, closed at first", async () => {
+    await open('pppoe1')
+    const panels = all('.v-expansion-panel')
+    expect(panels.map(isOpen)).toEqual([false, false])
+    const parameters = panelOf(input('mtu-0')!)
+    // The MTU, which a port just chosen has none of.
+    expect(text(toggle(parameters))).toBe('Link parameters1 customized')
+    expect(text(toggle(panelOf(input('ondemand')!)))).toBe('Advanced')
+    for (const field of ['bandwidth', 'mru', 'mrru']) {
+      expect(panelOf(input(`${field}-0`)!)).toBe(parameters)
+    }
+  })
+
+  it('opens the card for each of the options that has to be corrected', async () => {
+    await open('pppoe1')
+    await expectListedFields(useLinkStore().editor, 'ppp', 7)
+  })
+
+  it.each(['bandwidth', 'mtu', 'mru', 'mrru'])(
+    "opens the panel of the port whose %s has to be corrected, not another port's",
+    async (field) => {
+      vi.mocked(getJson).mockImplementation(async (path) =>
+        path === '/tensense/ppps/get'
+          ? { ports }
+          : { ppp: { ...dsl, ports: ['em0', 'em1'], [field]: ['1500', '1'] }, ports }
+      )
+      vi.mocked(postJson).mockResolvedValue({
+        result: 'failed',
+        validations: { [`ppp.${field}.1`]: 'Not that.' },
+      })
+      await open('pppoe1')
+      const panel = (i: number) => panelOf(input(`${field}-${i}`)!)
+      await vi.waitFor(() => expect(isOpen(panel(1))).toBe(true))
+      expect(toggle(panel(1)).getAttribute('aria-disabled')).toBe('true')
+      expect(text(panel(1))).toContain('Not that.')
+      expect(isOpen(panel(0))).toBe(false)
+    }
+  )
+
+  it('opens the options when a tunnel dialled on demand lacks its idle timeout', async () => {
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      path === '/tensense/ppps/get'
+        ? { ports }
+        : { ppp: { ...dsl, type: 'pptp', ondemand: '1', idletimeout: '' }, ports }
+    )
+    vi.mocked(postJson).mockResolvedValue({
+      result: 'failed',
+      validations: { 'ppp.idletimeout': 'This field is required.' },
+    })
+    await open('pppoe1')
+    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(true))
+    await vi.waitFor(() => expect(isOpen(panelOf(input('idletimeout')!))).toBe(true))
   })
 })
