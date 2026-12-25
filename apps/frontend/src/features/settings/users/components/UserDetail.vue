@@ -10,7 +10,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import DrawerTabs from '@/features/app/components/record/DrawerTabs.vue'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
@@ -31,7 +31,7 @@ const { t } = useTranslation()
 const text = useFieldText('settings.users.users')
 const { editor, removal } = useUsersStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: userModel,
   editor,
   id: () => props.id,

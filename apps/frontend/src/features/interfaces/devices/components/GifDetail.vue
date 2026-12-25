@@ -7,7 +7,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { gifModel } from '../models'
 import { useGifStore } from '../stores/gif'
@@ -20,7 +20,7 @@ const { t } = useTranslation()
 const { list, editor, removal, addresses } = useGifStore()
 onMounted(() => void addresses.load())
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: gifModel,
   editor,
   id: () => props.id,

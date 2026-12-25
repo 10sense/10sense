@@ -6,7 +6,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { relayModel } from '../models'
 import { useDhcRelayRelaysStore } from '../stores/relays'
@@ -16,7 +16,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal, relayName } = useDhcRelayRelaysStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: relayModel,
   editor,
   id: () => props.id,

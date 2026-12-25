@@ -28,7 +28,7 @@ type KeysOf<F, V> = {
 }[keyof F] &
   string
 
-export interface ModelFormOptions<S extends ModelSchema> {
+export interface RecordFormOptions<S extends ModelSchema> {
   /** The record's model, which types the form. */
   schema: S
   /** The store's editor of the record. */
@@ -87,7 +87,7 @@ export interface RemovalBinding {
  * The state of a record's form in a drawer, and the bindings of its fields.
  * The form draws its fields itself, one control per line:
  *
- *     const form = useModelForm({ schema: aclModel, editor, … })
+ *     const form = useRecordForm({ schema: aclModel, editor, … })
  *
  *     <TextField v-bind="form.text('name')" />
  *     <AdvancedPanel v-bind="form.panel('action')">
@@ -107,7 +107,7 @@ export interface RemovalBinding {
  * record's danger zone is `<RecordRemoval v-if="id" v-bind="form.removal" />`,
  * its texts `<textBase>.remove.title`, `.message` and `.label`.
  */
-export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>) {
+export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<S>) {
   type F = ModelValuesOf<S>
   const { schema, editor, idPrefix, textBase } = options
   const conditions: Readonly<Record<string, ((draft: F) => boolean) | undefined>> =
@@ -311,4 +311,4 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   }
 }
 
-export type ModelFormHandle<S extends ModelSchema> = ReturnType<typeof useModelForm<S>>
+export type RecordFormHandle<S extends ModelSchema> = ReturnType<typeof useRecordForm<S>>

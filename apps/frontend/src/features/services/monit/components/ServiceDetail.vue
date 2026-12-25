@@ -8,7 +8,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { serviceModel, type ServiceForm } from '../models'
 import { useMonitServicesStore } from '../stores/services'
@@ -32,7 +32,7 @@ const network = (draft: ServiceForm) => draft.type === 'network'
 const checksPath = (draft: ServiceForm) => !located(draft)
 const startable = (draft: ServiceForm) => draft.type !== 'system'
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: serviceModel,
   editor,
   id: () => props.id,

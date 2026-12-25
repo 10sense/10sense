@@ -6,7 +6,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import InfoList from '../../components/InfoList.vue'
 import { settingsPaths } from '../../paths'
 import { tunableModel } from '../models'
@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const text = useFieldText('settings.hardware.tunables')
 const { editor, removal } = useTunablesStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: tunableModel,
   editor,
   id: () => props.id,

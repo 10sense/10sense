@@ -14,7 +14,7 @@ import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { panelState } from '@/features/app/components/form/panelState'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import {
@@ -47,7 +47,7 @@ const text = useFieldText('interfaces.ppp')
 const tunnelText = useFieldText('interfaces.ppp.tunnel')
 const { editor } = useLinkStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: linkModel,
   editor,
   id: () => props.id,

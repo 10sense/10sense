@@ -9,7 +9,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { editPath, vpnPaths } from '../../paths'
 import { connectionModel } from '../models'
 import { useConnectionsStore } from '../stores/connections'
@@ -26,7 +26,7 @@ const { t } = useTranslation()
 const store = useConnectionsStore()
 const { editor, removal } = store
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: connectionModel,
   editor,
   id: () => props.id,

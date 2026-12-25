@@ -10,7 +10,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { vpnPaths } from '../../paths'
 import { instanceModel } from '../models'
@@ -25,7 +25,7 @@ const router = useRouter()
 const { editor, removal, keyPair } = useInstancesStore()
 const generator = usePeerGeneratorStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: instanceModel,
   editor,
   id: () => props.id,

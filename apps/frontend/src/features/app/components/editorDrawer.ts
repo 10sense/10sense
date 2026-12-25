@@ -16,7 +16,7 @@ export interface DrawerEditor<Detail extends object = object> {
 
 /**
  * The props of `FormDrawer` that a form's script provides, with its `submit`
- * handler: bound with `v-bind`, as `useModelForm().drawer`. The caller adds the
+ * handler: bound with `v-bind`, as `useRecordForm().drawer`. The caller adds the
  * title and the rest.
  */
 export interface FormDrawerBinding {

@@ -8,7 +8,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { vxlanModel } from '../models'
 import { useVxlanStore } from '../stores/vxlan'
@@ -19,7 +19,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { list, editor, removal } = useVxlanStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: vxlanModel,
   editor,
   id: () => props.id,

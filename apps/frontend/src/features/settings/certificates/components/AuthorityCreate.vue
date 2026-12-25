@@ -5,7 +5,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { settingsPaths } from '../../paths'
 import { newAuthorityModel } from '../models'
 import { useAuthoritiesStore } from '../stores/authorities'
@@ -21,7 +21,7 @@ import AuthorityCreateOcsp from './AuthorityCreateOcsp.vue'
  */
 const text = useFieldText('settings.certificates.authorities')
 const { creator } = useAuthoritiesStore()
-const form = useModelForm({
+const form = useRecordForm({
   schema: newAuthorityModel,
   editor: creator,
   id: () => undefined,

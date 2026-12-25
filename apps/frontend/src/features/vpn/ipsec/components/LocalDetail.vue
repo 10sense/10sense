@@ -6,7 +6,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { editPath, vpnPaths } from '../../paths'
 import { localModel } from '../models'
 import { useLocalsStore } from '../stores/locals'
@@ -23,7 +23,7 @@ const store = useLocalsStore()
 store.connection = props.connection
 const { editor, removal } = store
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: localModel,
   editor,
   id: () => props.id,

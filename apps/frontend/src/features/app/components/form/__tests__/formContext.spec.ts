@@ -8,7 +8,7 @@ import type { ModelRules } from '@shared/api/modelRules'
 import type { ModelOptions, ModelValues } from '@/lib/modelForm'
 import { bool, defineModel, option, schemaFields, text } from '@/lib/modelSchema'
 import { modelValidator } from '@/features/app/validation/formValidator'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { editorSlice, settingsFormSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
 import { isOpen, panelOf } from '@/tests/advancedPanels'
 import SettingsForm from '../../SettingsForm.vue'
@@ -65,10 +65,10 @@ async function inDrawer() {
       onSaved: async () => {},
     })
   ) as EditorSlice<ModelValues, ModelDetail>
-  let form!: ReturnType<typeof useModelForm<typeof model>>
+  let form!: ReturnType<typeof useRecordForm<typeof model>>
   const Drawer = defineComponent({
     setup() {
-      form = useModelForm({
+      form = useRecordForm({
         schema: model,
         editor,
         id: () => 'a1',

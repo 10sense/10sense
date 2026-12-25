@@ -6,7 +6,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { aclModel } from '../models'
 import { useUnboundAclsStore } from '../stores/acls'
@@ -16,7 +16,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = useUnboundAclsStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: aclModel,
   editor,
   id: () => props.id,

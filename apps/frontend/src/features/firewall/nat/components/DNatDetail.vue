@@ -10,7 +10,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { firewallPaths } from '../../paths'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
@@ -29,7 +29,7 @@ onMounted(() => {
   if (!ports.data) void ports.load()
 })
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: dnatModel,
   editor,
   id: () => props.id,

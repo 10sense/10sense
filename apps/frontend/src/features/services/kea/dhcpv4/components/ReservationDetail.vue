@@ -8,7 +8,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../../paths'
 import { reservationModel } from '../models'
 import {
@@ -35,7 +35,7 @@ store.prefill = Object.fromEntries(
   keys.flatMap((key) => (typeof query[key] === 'string' ? [[key, query[key]]] : []))
 ) as ReservationPrefill
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: reservationModel,
   editor,
   id: () => props.id,

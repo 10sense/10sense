@@ -5,7 +5,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { domainModel } from '../models'
 import { useDnsmasqDomainsStore } from '../stores/domains'
@@ -15,7 +15,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = useDnsmasqDomainsStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: domainModel,
   editor,
   id: () => props.id,

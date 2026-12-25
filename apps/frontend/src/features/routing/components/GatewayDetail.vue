@@ -7,7 +7,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { gatewayModel } from '../models'
 import { routingPaths } from '../paths'
 import { isStored, useGatewaysStore } from '../stores/gateways'
@@ -25,7 +25,7 @@ const { editor, removal } = useGatewaysStore()
 /** Upstream hides the monitoring options while monitoring is disabled. */
 const monitored = (draft: { monitor_disable: boolean }) => !draft.monitor_disable
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: gatewayModel,
   editor,
   id: () => props.id,

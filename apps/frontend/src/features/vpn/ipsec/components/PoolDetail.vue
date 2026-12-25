@@ -5,7 +5,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { vpnPaths } from '../../paths'
 import { poolModel } from '../models'
 import { usePoolsStore } from '../stores/pools'
@@ -15,7 +15,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = usePoolsStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: poolModel,
   editor,
   id: () => props.id,

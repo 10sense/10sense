@@ -7,7 +7,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { vpnPaths } from '../../paths'
 import { keyPairModel } from '../models'
@@ -19,7 +19,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal, keyPair } = useKeyPairsStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: keyPairModel,
   editor,
   id: () => props.id,

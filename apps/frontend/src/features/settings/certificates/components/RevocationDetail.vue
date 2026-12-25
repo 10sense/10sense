@@ -22,9 +22,9 @@ import {
   type RevocationReason,
 } from '../stores/revocation'
 
-// TODO(live-validation): stays on `FormDrawer` and `useEditorDraft`, as `useModelForm` needs a
+// TODO(live-validation): stays on `FormDrawer` and `useEditorDraft`, as `useRecordForm` needs a
 // model editor and a revocation list is not a model record (its form holds a reason per
-// certificate). Move it to `useModelForm` with the live check of the non-MVC pages: see
+// certificate). Move it to `useRecordForm` with the live check of the non-MVC pages: see
 // `stores/revocation.ts`.
 
 /**

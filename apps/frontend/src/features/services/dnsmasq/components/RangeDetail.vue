@@ -7,7 +7,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { useDhcpInterfaceOptions } from '../composables/useDhcpInterfaces'
 import { rangeModel, type RangeForm } from '../models'
@@ -28,7 +28,7 @@ const v6 = (draft: RangeForm) => draft.start_addr.includes(':')
 const v4 = (draft: RangeForm) => !v6(draft)
 const advertises = (draft: RangeForm) => v6(draft) && draft.ra_mode.length > 0
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: rangeModel,
   editor,
   id: () => props.id,

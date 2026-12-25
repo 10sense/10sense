@@ -21,7 +21,7 @@ export interface SettingsModel {
  * (`FormFields`, `SettingsPanel`, `SettingsPanelCard`): a form of model
  * fields has them in its context (`FormChecksContext.fields`), whether it is a
  * settings tab (`SettingsForm` with a `model`) or a record's drawer
- * (`useModelForm`).
+ * (`useRecordForm`).
  */
 export interface FormFieldsContext {
   readonly fields: readonly ModelField[]

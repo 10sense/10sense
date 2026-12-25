@@ -10,7 +10,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { bridgeModel } from '../models'
 import { useBridgeStore } from '../stores/bridge'
@@ -21,7 +21,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { list, editor, removal } = useBridgeStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: bridgeModel,
   editor,
   id: () => props.id,

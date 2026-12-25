@@ -7,7 +7,7 @@ import type { FormValidator } from '@/features/app/validation/formValidator'
 import type { ModelValues } from '@/lib/modelForm'
 import { bool, defineModel, list, option, text, type ModelValuesOf } from '@/lib/modelSchema'
 import { actionSlice, editorSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
-import { useModelForm } from '../useModelForm'
+import { useRecordForm } from '../useRecordForm'
 
 enableAutoUnmount(afterEach)
 
@@ -29,7 +29,7 @@ const saved: ModelValues = {
   networks: ['10.0.0.0/8'],
 }
 const check = vi.fn<FormValidator<ModelValues>['check']>()
-let form: ReturnType<typeof useModelForm<typeof model>>
+let form: ReturnType<typeof useRecordForm<typeof model>>
 /** What the firewall answers to a save. */
 let answer: unknown
 let editor: EditorSlice<ModelValues, ModelDetail>
@@ -68,7 +68,7 @@ async function open({ defaults = false } = {}) {
 
   const Drawer = defineComponent({
     setup() {
-      form = useModelForm({
+      form = useRecordForm({
         schema: model,
         editor,
         id: () => 'a1',
@@ -98,7 +98,7 @@ beforeEach(() => {
   return open()
 })
 
-describe('useModelForm', () => {
+describe('useRecordForm', () => {
   it('binds a field: its id, texts, value and updates', () => {
     const name = form.text('name')
     expect(name).toMatchObject({

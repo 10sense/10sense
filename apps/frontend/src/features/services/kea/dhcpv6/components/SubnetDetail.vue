@@ -11,7 +11,7 @@ import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../../paths'
 import { useListeningInterfaceOptions } from '../../composables/useListeningInterfaces'
 import { subnetModel, type SubnetForm } from '../models'
@@ -29,7 +29,7 @@ const typedIn = (draft: SubnetForm) => !draft.option_data_autocollect
 /** With a dynamic prefix, the interface supplies the subnet and its pools. */
 const staticPrefix = (draft: SubnetForm) => !draft.dynamic_prefix
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: subnetModel,
   editor,
   id: () => props.id,

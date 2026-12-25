@@ -11,7 +11,7 @@ import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { assignmentApplies } from '../assignmentForm'
 import { assignmentModel } from '../models'
 import { interfacesPaths } from '../../paths'
@@ -26,7 +26,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal, assignmentName } = useInterfacesAssignmentStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: assignmentModel,
   editor,
   id: () => props.id,

@@ -23,7 +23,7 @@ import { mdiAlert } from '@mdi/js'
  *
  * A card of only advanced fields is `collapsible`: its title, in the card,
  * opens and closes the description and the fields, given what a form's panel
- * binder returns (`useModelForm`'s `panel`, `useSettingsPanel`).
+ * binder returns (`useRecordForm`'s `panel`, `useSettingsPanel`).
  */
 const props = withDefaults(
   defineProps<

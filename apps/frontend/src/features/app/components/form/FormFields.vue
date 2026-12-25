@@ -6,7 +6,7 @@ import { useSettingsLayout } from './settingsLayout'
 /**
  * Fields of the form around, by key: here, in this order; without `keys`, all
  * of them in the model's order. The form is one of model fields: a
- * `SettingsForm` with a `model`, a drawer on `useModelForm`, a tool's form.
+ * `SettingsForm` with a `model`, a drawer on `useRecordForm`, a tool's form.
  * The template is the layout; advanced fields go in a `SettingsPanel`.
  */
 const props = defineProps<{ keys?: readonly string[] }>()

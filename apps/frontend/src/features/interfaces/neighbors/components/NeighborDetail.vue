@@ -4,7 +4,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { neighborModel } from '../models'
 import { useNeighborStore } from '../stores/neighbor'
@@ -14,7 +14,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = useNeighborStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: neighborModel,
   editor,
   id: () => props.id,

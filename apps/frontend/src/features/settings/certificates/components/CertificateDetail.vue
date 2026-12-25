@@ -9,7 +9,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import InfoList from '../../components/InfoList.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { settingsPaths } from '../../paths'
@@ -32,7 +32,7 @@ const textBase = 'settings.certificates.certificates'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { editor, removal, download } = useCertificatesStore()
-const form = useModelForm({
+const form = useRecordForm({
   schema: certificateModel,
   editor,
   id: () => props.id,

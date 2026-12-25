@@ -8,7 +8,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { captureModel } from '../models'
 import { usePacketCaptureStore } from '../stores/packetCapture'
@@ -20,7 +20,7 @@ import { usePacketCaptureStore } from '../stores/packetCapture'
 const { t } = useTranslation()
 const { editor } = usePacketCaptureStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: captureModel,
   editor,
   id: () => undefined,

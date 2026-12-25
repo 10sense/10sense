@@ -9,7 +9,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { zoneModel } from '../models'
 import { useCaptivePortalZonesStore } from '../stores/zones'
@@ -22,7 +22,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = useCaptivePortalZonesStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: zoneModel,
   editor,
   id: () => props.id,

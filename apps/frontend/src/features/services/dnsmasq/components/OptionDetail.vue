@@ -6,7 +6,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { servicesPaths } from '../../paths'
 import { useDhcpInterfaceOptions } from '../composables/useDhcpInterfaces'
 import { optionModel, type OptionForm } from '../models'
@@ -26,7 +26,7 @@ const { editor, removal } = useDnsmasqOptionsStore()
 const sent = (draft: OptionForm) => draft.type !== 'match'
 const matched = (draft: OptionForm) => draft.type === 'match'
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: optionModel,
   editor,
   id: () => props.id,

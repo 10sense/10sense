@@ -5,7 +5,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { firewallPaths } from '../../paths'
 import { categoryModel } from '../models'
 import { useCategoriesStore } from '../stores/categories'
@@ -15,7 +15,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = useCategoriesStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: categoryModel,
   editor,
   id: () => props.id,

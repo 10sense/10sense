@@ -10,7 +10,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import ActionError from '@/features/app/components/ActionError.vue'
 import type { ModelValuesOf } from '@/lib/modelSchema'
 import { vpnPaths } from '../../paths'
@@ -32,7 +32,7 @@ const client = (draft: Draft) => draft.role === 'client'
 const routed = (draft: Draft) => server(draft) && ['tun', 'ovpn'].includes(draft.dev_type)
 const bridged = (draft: Draft) => server(draft) && draft.dev_type === 'tap'
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: instanceModel,
   editor,
   id: () => props.id,

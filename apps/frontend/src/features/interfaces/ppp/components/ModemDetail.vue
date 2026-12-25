@@ -8,7 +8,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { usePppRecord } from '../composables/usePppRecord'
 import { modemModel, portParameters, withChosen } from '../models'
@@ -28,7 +28,7 @@ const { t } = useTranslation()
 const text = useFieldText('interfaces.ppp')
 const { editor } = useModemStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: modemModel,
   editor,
   id: () => props.id,

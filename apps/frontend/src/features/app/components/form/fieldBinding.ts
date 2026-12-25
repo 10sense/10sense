@@ -2,7 +2,7 @@ import type { Option } from '@shared/zod/common.dto'
 
 /**
  * What a form gives a field's control: every field wrapper takes these as its
- * props, and a feature's own control of a field should too. `useModelForm`'s
+ * props, and a feature's own control of a field should too. `useRecordForm`'s
  * binders return them.
  */
 export interface FieldBinding<V> {

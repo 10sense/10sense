@@ -9,7 +9,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { firewallPaths } from '../../paths'
 import { aliasModel, aliasTypes, fetchedTypes, refreshedTypes } from '../models'
 import { useAliasLookupsStore } from '../stores/aliasLookups'
@@ -36,7 +36,7 @@ onMounted(() => {
 
 const fetched = (type: string) => fetchedTypes.includes(type)
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: aliasModel,
   editor,
   id: () => props.id,

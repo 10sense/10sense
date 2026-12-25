@@ -10,7 +10,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import SampleNotice from '@/features/app/components/SampleNotice.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { firewallPaths } from '../../paths'
 import { startOptions, stopOptions } from '../calendar'
 import { rangeModel } from '../models'
@@ -30,7 +30,7 @@ const { list, rangeEditor, rangeRemoval } = useSchedulesStore()
 type Repeats = 'weekly' | 'yearly'
 const repeats = ref<Repeats>('weekly')
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: rangeModel,
   editor: rangeEditor,
   id: () => props.id,

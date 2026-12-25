@@ -34,7 +34,7 @@ export interface BinderSource {
 /**
  * The binders of a form's fields: each returns exactly the props of its
  * control, for `<TextField v-bind="bind.text('name')" />`. The same in a
- * record's drawer (`useModelForm`, which types the keys) and in a settings tab
+ * record's drawer (`useRecordForm`, which types the keys) and in a settings tab
  * (`SettingsForm`'s slot), so a field gets the same props either way.
  */
 export function fieldBinders(source: BinderSource) {

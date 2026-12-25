@@ -14,7 +14,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { editPath, interfacesPaths } from '../../paths'
 import { commonFields, eap, hostapd, wirelessApplies, wirelessModel } from '../models'
 import { useWirelessStore } from '../stores/wireless'
@@ -30,7 +30,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { list, editor, removal } = useWirelessStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: wirelessModel,
   editor,
   id: () => props.id,

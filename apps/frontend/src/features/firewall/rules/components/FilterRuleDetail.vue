@@ -11,7 +11,7 @@ import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { rulesPath } from '../../paths'
 import RuleAudit from '../../ruleList/RuleAudit.vue'
 import SuggestField from '../../ruleList/SuggestField.vue'
@@ -48,7 +48,7 @@ const closeTo = computed(() => props.closeTo ?? rulesPath(view.value))
 // Before the form below loads a new rule, which starts on the view's interface or group.
 watch(view, (value) => (store.newRuleView = value), { immediate: true })
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: filterModel,
   editor,
   id: () => props.id,

@@ -10,7 +10,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import SampleNotice from '@/features/app/components/SampleNotice.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { createPath, editPath, firewallPaths, scheduleRangesPath } from '../../paths'
 import { scheduleModel } from '../models'
 import { useSchedulesStore } from '../stores/schedules'
@@ -24,7 +24,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { list, editor, removal } = useSchedulesStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: scheduleModel,
   editor,
   id: () => props.id,

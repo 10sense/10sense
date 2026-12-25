@@ -4,7 +4,7 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { vpnPaths } from '../../paths'
 import { vtiModel } from '../models'
 import { useVtisStore } from '../stores/vtis'
@@ -14,7 +14,7 @@ const props = defineProps<{ id?: string }>()
 
 const { editor, removal } = useVtisStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: vtiModel,
   editor,
   id: () => props.id,
