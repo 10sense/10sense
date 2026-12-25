@@ -3,7 +3,11 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTimeoutFn } from '@vueuse/core'
 import { mdiLanConnect, mdiLanDisconnect } from '@mdi/js'
+import { instancesPath } from '@/features/multiadmin/paths'
 import type { OutageCause } from '@/lib/bus'
+import { multiMode } from '@/lib/mode'
+import { reloadTo } from '@/lib/reload'
+import { useInstanceStore } from '@/store/instanceStore'
 import { useConnectionStore } from '../../stores/connectionStore'
 
 /**
@@ -15,7 +19,8 @@ import { useConnectionStore } from '../../stores/connectionStore'
  *
  * A modal dialog: it keeps the focus and sits above every other overlay,
  * drawer and dialog of the app (theirs start at 2400), so nothing under it
- * can be used until the firewall answers.
+ * can be used until the firewall answers. Multi-admin has a way out: the
+ * firewall that does not answer is one of several.
  */
 const { outage } = storeToRefs(useConnectionStore())
 
@@ -65,6 +70,16 @@ const causes = {
   gateway: 'app.connection.cause.gateway',
 } as const satisfies Record<OutageCause, string>
 const causeKey = computed(() => causes[outage.value?.cause ?? 'unreachable'])
+
+/**
+ * Multi-admin: to the list of firewalls, with none selected, so that nothing
+ * asks the one that does not answer. A new page, as when switching firewalls:
+ * what waits for this one is dropped.
+ */
+function chooseOther() {
+  useInstanceStore().clear()
+  reloadTo(instancesPath)
+}
 
 /** "Reconnected" takes the height of the card it replaces, so the dialog keeps its size. */
 const lostCard = useTemplateRef<{ $el: HTMLElement }>('lostCard')
@@ -144,6 +159,17 @@ function onHidden() {
           :aria-hidden="!checking || undefined"
         />
       </v-card-text>
+      <v-card-actions
+        v-if="multiMode"
+        class="justify-end px-4 pb-4"
+      >
+        <v-btn
+          variant="text"
+          @click="chooseOther"
+        >
+          {{ $t('app.connection.choose_other') }}
+        </v-btn>
+      </v-card-actions>
     </v-card>
     <v-card
       v-else
