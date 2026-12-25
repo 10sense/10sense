@@ -36,6 +36,8 @@ export interface Codec<V, Optional extends boolean = boolean> {
   readonly readonly?: boolean
   /** A `bool` over an OptionField: checked is `on`, unchecked `off`. */
   readonly option?: { on: string; off: string }
+  /** A `bool` of a field that turns something off ("Disable …"): checked while the firewall has "0". */
+  readonly inverted?: boolean
   /** A `list` whose values are joined by something else than a comma. */
   readonly separator?: string
   /** Only for typing: the value in the form. */
@@ -62,7 +64,10 @@ export const list = <Optional extends boolean = false>(
   modifiers: Modifiers<Optional> & { separator?: string } = {}
 ): Codec<string[], Optional> => ({ type: 'list', ...modifiers })
 export const bool = <Optional extends boolean = false>(
-  modifiers: Modifiers<Optional> & { option?: { on: string; off: string } } = {}
+  modifiers: Modifiers<Optional> & {
+    option?: { on: string; off: string }
+    inverted?: boolean
+  } = {}
 ): Codec<boolean, Optional> => ({ type: 'bool', ...modifiers })
 
 export type ModelSchema = Readonly<Record<string, Codec<unknown>>>
@@ -93,12 +98,15 @@ const kinds: Record<CodecType, ModelFieldKind> = {
  * `modelValidator`, which read only the codec of a field's kind.
  */
 export function schemaFields(schema: ModelSchema): ModelField[] {
-  return Object.entries(schema).map(([key, { type, optional, readonly, option, separator }]) => ({
-    key,
-    kind: kinds[type],
-    ...(optional && { optional }),
-    ...(readonly && { readonly }),
-    ...(option && { option }),
-    ...(separator && { separator }),
-  }))
+  return Object.entries(schema).map(
+    ([key, { type, optional, readonly, option, inverted, separator }]) => ({
+      key,
+      kind: kinds[type],
+      ...(optional && { optional }),
+      ...(readonly && { readonly }),
+      ...(option && { option }),
+      ...(inverted && { inverted }),
+      ...(separator && { separator }),
+    })
+  )
 }
