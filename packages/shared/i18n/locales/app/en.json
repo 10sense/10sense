@@ -8516,7 +8516,7 @@
         "saved": "Saved and applied the Monit settings.",
         "sections": {
           "general": "General",
-          "httpd": "HTTPD settings"
+          "httpd": "HTTPD"
         }
       },
       "status": {
@@ -9735,10 +9735,10 @@
         "saved": "Unbound settings saved and applied.",
         "sections": {
           "advanced": "Advanced",
-          "cache": "Cache Settings",
+          "cache": "Cache",
           "general": "General",
-          "logging": "Logging Settings",
-          "serve_expired": "Serve Expired Settings"
+          "logging": "Logging",
+          "serve_expired": "Serve Expired"
         }
       },
       "statistics": {

@@ -77,9 +77,9 @@ const tabs: [string, Component, string, readonly ModelField[], [string, number][
     unboundFields,
     [
       ['Advanced', 16],
-      ['Serve Expired Settings', 5],
-      ['Logging Settings', 8],
-      ['Cache Settings', 10],
+      ['Serve Expired', 5],
+      ['Logging', 8],
+      ['Cache', 10],
     ],
   ],
   [
@@ -100,7 +100,7 @@ const tabs: [string, Component, string, readonly ModelField[], [string, number][
     monitFields,
     [
       ['Advanced', 4],
-      ['HTTPD settings', 8],
+      ['HTTPD', 8],
     ],
   ],
   [
