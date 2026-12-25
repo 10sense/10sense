@@ -48,7 +48,7 @@ const isChoice = (kind: SettingKind) => kind === 'select' || kind === 'multi'
  * the order of what is selected (it matters for the authentication servers), so
  * sending an untouched field back could reorder it.
  */
-export function systemTab<const F extends Fields>(
+export function pluginSettingsForm<const F extends Fields>(
   page: string,
   tab: string,
   fields: F,

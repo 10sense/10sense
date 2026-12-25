@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
-import { systemTab } from '@/features/app/stores/systemTab'
+import { pluginSettingsForm } from '@/features/app/stores/pluginSettingsForm'
 
 /** Management access (legacy system_advanced_admin.php), through the os-10sense plugin. */
 export const useManagementSettingsStore = defineStore('settings/system/management', () => ({
-  web: systemTab('management', 'web', {
+  web: pluginSettingsForm('management', 'web', {
     ssl_certref: 'select',
     webguiport: 'text',
     webguiinterfaces: 'multi',
@@ -19,7 +19,7 @@ export const useManagementSettingsStore = defineStore('settings/system/managemen
     httpaccesslog: 'flag',
     loglighttpd: 'flag',
   }),
-  ssh: systemTab('management', 'ssh', {
+  ssh: pluginSettingsForm('management', 'ssh', {
     enablesshd: 'flag',
     sshport: 'text',
     sshinterfaces: 'multi',
@@ -32,7 +32,7 @@ export const useManagementSettingsStore = defineStore('settings/system/managemen
     ssh_keysig: 'multi',
     ssh_rekeylimit: 'select',
   }),
-  console: systemTab('management', 'console', {
+  console: pluginSettingsForm('management', 'console', {
     primaryconsole: 'select',
     secondaryconsole: 'select',
     serialspeed: 'select',
