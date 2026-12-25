@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, h, onMounted, type Component } from 'vue'
+import { computed, defineComponent, h, onMounted, ref, type Component } from 'vue'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { settingsFormSlice, type SaveOutcome, type SettingsFormSlice } from '@/store/slices'
 import { framePerPage } from '../../composables/pageFrame'
+import { tabSampleKey } from '../apiNotice'
 import { answerLeave, installLeaveGuard, isAskingToLeave } from '../../leaveGuard'
 import SettingsForm from '../SettingsForm.vue'
 
@@ -14,6 +15,8 @@ const read = vi.fn<() => Promise<{ form: { name: string }; options: null }>>()
 const write = vi.fn<() => Promise<SaveOutcome>>()
 let slice: SettingsFormSlice<{ name: string }>
 let router: Router
+/** The tab shows samples (`TabPage`). */
+const sample = ref(false)
 const path = () => router.currentRoute.value.path
 const field = () => document.querySelector<HTMLInputElement>('#name')
 
@@ -30,6 +33,7 @@ async function edit() {
 /** A page of tabs as the features build it (`pageRoutes`): its frame, the tabs and their drawers. */
 beforeEach(async () => {
   document.body.innerHTML = ''
+  sample.value = false
   read.mockReset().mockImplementation(async () => ({ form: { name: 'saved' }, options: null }))
   write.mockReset().mockResolvedValue({ saved: true })
   const error = text('Failed.')
@@ -79,7 +83,10 @@ beforeEach(async () => {
   await router.push('/page/tab')
   mount(defineComponent({ render: () => h(RouterView) }), {
     attachTo: document.body,
-    global: { plugins: [router] },
+    global: {
+      plugins: [router],
+      provide: { [tabSampleKey as symbol]: computed(() => sample.value) },
+    },
   })
   await flushPromises()
 })
@@ -126,6 +133,14 @@ it('does not ask about edits of an earlier visit, which the load replaces', asyn
   await flushPromises()
   read.mockReturnValue(new Promise(() => {}))
   await go('/page/tab')
+  await go('/page/other')
+  expect(isAskingToLeave.value).toBe(false)
+  expect(path()).toBe('/page/other')
+})
+
+it('does not ask about edits of samples, which cannot be saved', async () => {
+  sample.value = true
+  await edit()
   await go('/page/other')
   expect(isAskingToLeave.value).toBe(false)
   expect(path()).toBe('/page/other')
