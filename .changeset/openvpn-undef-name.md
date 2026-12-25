@@ -2,4 +2,4 @@
 'os-10sense': patch
 ---
 
-VPN status: an OpenVPN client without a user name no longer shows "UNDEF" as its name.
+IP addresses: the context says what the screen knows
