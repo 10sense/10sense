@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
@@ -94,8 +94,19 @@ const columns = computed((): DataColumn<Talker>[] => [
   },
 ])
 const table = useColumns(columns)
-/** No host seen, whatever the search; null until the hosts were measured once. */
-const empty = computed(() => (store.hostsLoaded ? store.talkers.length === 0 : null))
+/**
+ * No host seen yet, whatever the search; null until the hosts were measured
+ * once. Once one was seen the table stays, as the poll may find none for a while.
+ */
+const wasSeen = shallowRef(false)
+watch(
+  () => store.talkers.length > 0,
+  (some) => (wasSeen.value ||= some),
+  { immediate: true }
+)
+const empty = computed(() =>
+  store.hostsLoaded ? !wasSeen.value && store.talkers.length === 0 : null
+)
 
 const cells: Record<string, (row: Talker) => string> = {
   in: (row) => formatBitrate(row.in),
@@ -114,31 +125,30 @@ const cells: Record<string, (row: Talker) => string> = {
     :error="error"
     :retry="refresh"
   >
+    <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
+    <TableToolbar
+      :table="table"
+      refreshable
+      :loading="isRefreshing"
+      @refresh="refresh"
+    >
+      <SearchField v-model="query" />
+      <label
+        for="top-talkers-interfaces"
+        class="d-sr-only"
+        >{{ $t('reporting.common.interface') }}</label
+      >
+      <InterfaceMultiselect
+        id="top-talkers-interfaces"
+        v-model="picked"
+        width="18rem"
+        :options="names"
+        :placeholder="$t('reporting.common.all_interfaces')"
+        small
+      />
+    </TableToolbar>
     <TableContainer :empty="empty">
       <template #empty>{{ $t('reporting.traffic.top_talkers.empty') }}</template>
-      <template #toolbar>
-        <TableToolbar
-          :table="table"
-          refreshable
-          :loading="isRefreshing"
-          @refresh="refresh"
-        >
-          <SearchField v-model="query" />
-          <label
-            for="top-talkers-interfaces"
-            class="d-sr-only"
-            >{{ $t('reporting.common.interface') }}</label
-          >
-          <InterfaceMultiselect
-            id="top-talkers-interfaces"
-            v-model="picked"
-            width="18rem"
-            :options="names"
-            :placeholder="$t('reporting.common.all_interfaces')"
-            small
-          />
-        </TableToolbar>
-      </template>
       <DataTable
         :headers="table.headers"
         :items="rows"

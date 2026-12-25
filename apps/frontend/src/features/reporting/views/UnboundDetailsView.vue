@@ -148,29 +148,28 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
     :retry="retry"
   >
     <UnboundGate>
+      <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
+      <TableToolbar
+        :table="table"
+        refreshable
+        :loading="store.list.loading"
+        @refresh="load"
+      >
+        <SearchField v-model="search" />
+        <label
+          for="unbound-action"
+          class="d-sr-only"
+          >{{ $t('reporting.unbound.details.action_filter') }}</label
+        >
+        <OptionSelect
+          id="unbound-action"
+          v-model="action"
+          :options="actions"
+          small
+        />
+      </TableToolbar>
       <TableContainer :empty="store.list.empty">
         <template #empty>{{ $t('reporting.unbound.details.empty') }}</template>
-        <template #toolbar>
-          <TableToolbar
-            :table="table"
-            refreshable
-            :loading="store.list.loading"
-            @refresh="load"
-          >
-            <SearchField v-model="search" />
-            <label
-              for="unbound-action"
-              class="d-sr-only"
-              >{{ $t('reporting.unbound.details.action_filter') }}</label
-            >
-            <OptionSelect
-              id="unbound-action"
-              v-model="action"
-              :options="actions"
-              small
-            />
-          </TableToolbar>
-        </template>
         <DataTable
           :headers="table.headers"
           :items="rows"

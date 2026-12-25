@@ -67,13 +67,15 @@ defineSlots<{
     <div
       v-if="((empty === false || isPending) && $slots.add) || $slots.actions"
       class="d-flex flex-wrap align-center justify-end ga-2 mb-2"
-      :inert="isPending || undefined"
     >
       <slot name="actions" />
-      <slot
-        v-if="empty === false || isPending"
-        name="add"
-      />
+      <!-- Out of reach until it is known where it goes; the list's own actions are not. -->
+      <div
+        v-if="(empty === false || isPending) && $slots.add"
+        :inert="isPending || undefined"
+      >
+        <slot name="add" />
+      </div>
     </div>
     <v-list-empty
       v-if="empty === true && !hasFailed"

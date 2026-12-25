@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import DateField from '../components/DateField.vue'
@@ -51,8 +51,14 @@ const isFiltered = computed(() => {
   const { device, port, destination, source } = store.filters
   return [device, port, destination, source].some((value) => value.trim() !== '')
 })
+/**
+ * Once a filter was used the table stays: the list's answer is to the filters
+ * of its request, which are no longer those of the form when one is cleared.
+ */
+const wasFiltered = shallowRef(false)
+watch(isFiltered, (filtered) => (wasFiltered.value ||= filtered), { immediate: true })
 const empty = computed(() =>
-  isFiltered.value && store.list.empty !== null ? false : store.list.empty
+  wasFiltered.value && store.list.empty !== null ? false : store.list.empty
 )
 
 const stats = computed(() => [

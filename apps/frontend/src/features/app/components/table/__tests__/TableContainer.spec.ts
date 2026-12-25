@@ -87,7 +87,9 @@ describe('TableContainer', () => {
     })
     expect(shown(wrapper)).toEqual(list)
     expect(wrapper.get('#table').text()).toBe('placeholder rows')
+    // The Add button and the frame; not the list's own actions.
     expect(wrapper.findAll('[inert]')).toHaveLength(2)
+    expect(wrapper.get('#add').element.closest('[inert]')).not.toBeNull()
 
     await wrapper.setProps({ empty: false })
     expect(wrapper.get('#table').text()).toBe('rows')
