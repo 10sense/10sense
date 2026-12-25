@@ -6,6 +6,7 @@ import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/compone
 import type { TableOptions } from '@/lib/api'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
+import { useLoadFailed } from '@/features/app/composables/useLoadState'
 import type { DataColumn } from './useColumns'
 import type { GroupHeaderScope, RowGroup } from './rowGroup'
 import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
@@ -88,6 +89,9 @@ defineSlots<{
 }>()
 
 useDefaults()
+
+/** The tab's load failed: without rows, that is not "no matches" (the tab says why). */
+const hasFailed = useLoadFailed()
 
 const router = useRouter()
 const currentId = useCurrentId()
@@ -420,7 +424,10 @@ const cellSlots = (slots: Record<string, unknown>) =>
     </template>
     <!-- A list without entries never gets here (`TableContainer` says so instead). -->
     <template #no-data>
-      <v-no-matches :text="$t('app.table.no_matches')" />
+      <v-no-matches
+        v-if="!hasFailed"
+        :text="$t('app.table.no_matches')"
+      />
     </template>
   </component>
 </template>

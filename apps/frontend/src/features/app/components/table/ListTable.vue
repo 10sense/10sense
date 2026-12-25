@@ -10,29 +10,35 @@ import { useCurrentId } from '@/features/app/composables/useCurrentId'
  * each row's cells. A click on a row (not on a control in it) opens its detail
  * view; the row's own link does the same for keyboard and screen-reader users.
  */
-const props = defineProps<{
-  /** Names the table for screen readers. */
-  caption: string
-  rows: readonly T[]
-  rowKey: (row: T) => string
-  /** The row's detail view; a row is clickable only when this returns a location. */
-  to?: (row: T) => RouteLocationRaw | undefined
-  /** Called on a click on a row instead of opening its detail view; makes rows clickable. */
-  onRowClick?: (row: T) => void
-  /** Whether a row is the open record; by default its key is the route's `id`. */
-  isCurrent?: (row: T) => boolean
-  /** Classes for a row's `<tr>`. */
-  rowClass?: (row: T) => string | Record<string, boolean>
-  /** Rows that can be on or off: an off row is faded (its `RowLink` takes `enabled` too). */
-  rowEnabled?: (row: T) => boolean
-  /** Attributes and event handlers for a row's `<tr>`. */
-  rowAttrs?: (row: T) => Record<string, unknown>
-  loading?: boolean
-  /** Shown below the table when there are no rows and nothing is loading. */
-  emptyText?: string
-  /** The column headers are read out but not shown, for a table that a heading names. */
-  headerHidden?: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    /** Names the table for screen readers. */
+    caption: string
+    rows: readonly T[]
+    rowKey: (row: T) => string
+    /** The row's detail view; a row is clickable only when this returns a location. */
+    to?: (row: T) => RouteLocationRaw | undefined
+    /** Called on a click on a row instead of opening its detail view; makes rows clickable. */
+    onRowClick?: (row: T) => void
+    /** Whether a row is the open record; by default its key is the route's `id`. */
+    isCurrent?: (row: T) => boolean
+    /** Classes for a row's `<tr>`. */
+    rowClass?: (row: T) => string | Record<string, boolean>
+    /** Rows that can be on or off: an off row is faded (its `RowLink` takes `enabled` too). */
+    rowEnabled?: (row: T) => boolean
+    /** Attributes and event handlers for a row's `<tr>`. */
+    rowAttrs?: (row: T) => Record<string, unknown>
+    loading?: boolean
+    /** The rows did not load; by default, whether the tab's load failed. Without rows, no table then. */
+    failed?: boolean
+    /** Shown below the table when there are no rows and nothing is loading. */
+    emptyText?: string
+    /** The column headers are read out but not shown, for a table that a heading names. */
+    headerHidden?: boolean
+  }>(),
+  // Not false when left out: the tab's state then.
+  { failed: undefined }
+)
 
 defineSlots<{
   /** The `<th scope="col">` cells. */
@@ -51,7 +57,8 @@ const PLACEHOLDERS = [85, 70, 78, 60, 72]
 
 const state = useLoadState(
   () => props.loading,
-  () => props.rows.length > 0
+  () => props.rows.length > 0,
+  () => props.failed
 )
 
 const router = useRouter()
@@ -82,7 +89,10 @@ function handleClick(row: T, event: Event) {
       role="status"
       >{{ loading ? $t('common.loading') : '' }}</span
     >
-    <v-table :aria-busy="loading === true || undefined">
+    <v-table
+      v-if="state !== 'failed'"
+      :aria-busy="loading === true || undefined"
+    >
       <caption class="d-sr-only">
         {{
           caption

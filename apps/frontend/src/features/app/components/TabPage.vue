@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, provide, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
+import LoadError from './LoadError.vue'
 import SampleNotice from './SampleNotice.vue'
-import { tabNoticeKey, tabSampleKey } from './apiNotice'
-import { useLoadFailure } from '../composables/useLoadFailure'
+import { tabLoadFailedKey, tabNoticeKey, tabSampleKey } from './apiNotice'
 import type { Message } from '@shared/i18n/message'
 
 /**
  * A tab of a page of tabs, under its page's `PageFrame` (the parent route),
  * which has the title and tabs; the tab's buttons are a view of the route
- * (`withActions`). Reports why the tab could not load. The tab passes its
- * store's state and loads it when it is mounted.
+ * (`withActions`). Says above the tab's content why it could not load, with a
+ * Retry button; what the tab shows then leaves out what it has no data for
+ * (`tabLoadFailedKey`). The tab passes its store's state and loads it when it
+ * is mounted.
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
  * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
@@ -21,7 +23,7 @@ import type { Message } from '@shared/i18n/message'
  */
 const props = defineProps<{
   error?: Message[] | null
-  /** Loads again what failed, once the firewall answers after an outage. */
+  /** Loads again what failed: on Retry, and once the firewall answers after an outage. */
   retry?: () => Promise<unknown>
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
@@ -43,10 +45,9 @@ provide(
   tabSampleKey,
   computed(() => props.sample)
 )
-
-useLoadFailure(
-  () => props.error,
-  () => props.retry?.()
+provide(
+  tabLoadFailedKey,
+  computed(() => !!props.error)
 )
 </script>
 
@@ -60,6 +61,12 @@ useLoadFailure(
       />
     </v-form-column>
     <SampleNotice v-if="sample" />
+    <v-form-column>
+      <LoadError
+        :error="error"
+        :retry="retry"
+      />
+    </v-form-column>
 
     <slot />
     <v-form-column

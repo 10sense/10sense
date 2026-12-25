@@ -115,16 +115,23 @@ describe('Updates / Status / release drawer', () => {
     expect(drawer().querySelector('.release-notes')?.textContent).toContain('Fixes')
   })
 
-  it('leaves a list that failed to load to the page: one toast, nothing in the drawer', async () => {
+  it('says in the drawer that the release could not be loaded when the list failed, the reason on the page', async () => {
     const { errors } = recordToasts()
     vi.mocked(getJson).mockImplementation(async (path) => {
       if ((path as string) === '/core/firmware/info') throw new Error('down')
       return (path as string) === '/core/firmware/status' ? none : { status: 'ready', log: '' }
     })
     await open('25.7.11')
-    expect(errors()).toHaveLength(1)
+    expect(errors()).toEqual([])
+    expect(document.querySelector('main [role="alert"]')?.textContent).toContain(
+      'Could not load the package information.'
+    )
     expect(text()).not.toContain('This entry was not found.')
-    expect(drawer().querySelector('[role=alert]')).toBeNull()
+    expect(text()).not.toContain('Could not load the package information.')
+    expect(drawer().querySelector('[role="alert"]')?.textContent).toContain(
+      'This entry could not be loaded.'
+    )
+    expect(postJson).not.toHaveBeenCalled()
   })
 
   it('says so when the release is not in the list', async () => {

@@ -12,7 +12,8 @@ bus.on('plugin:missing', () => (pluginMissing = true))
 
 /**
  * What a page or drawer does with a failed load: an error toast when it fails,
- * and `retry` once the firewall answers again after an outage.
+ * and `retry` once the firewall answers again after an outage. `toast: false`
+ * for what shows the failure itself, where it happened (`LoadError`).
  *
  * Reads that fail on the way to the firewall never get here: they wait for it
  * under the app shell's overlay (lib/apiRetry). What gets here is the
@@ -21,17 +22,20 @@ bus.on('plugin:missing', () => (pluginMissing = true))
  */
 export function useLoadFailure(
   error: MaybeRefOrGetter<Message[] | null | undefined>,
-  retry?: () => unknown
+  retry?: () => unknown,
+  { toast = true }: { toast?: boolean } = {}
 ) {
   // Once per failure, not per failed poll.
-  watch(
-    () => toValue(error) ?? null,
-    (failed, before) => {
-      if (!failed || before || outage || pluginMissing) return
-      bus.emit('notify', { severity: 'danger', message: failed })
-    },
-    { immediate: true }
-  )
+  if (toast) {
+    watch(
+      () => toValue(error) ?? null,
+      (failed, before) => {
+        if (!failed || before || outage || pluginMissing) return
+        bus.emit('notify', { severity: 'danger', message: failed })
+      },
+      { immediate: true }
+    )
+  }
 
   function onRestored() {
     if (toValue(error)) void retry?.()

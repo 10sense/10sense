@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { h, ref, type VNode } from 'vue'
+import { computed, h, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import DataTable from '../DataTable.vue'
 import type { DataColumn } from '../useColumns'
 
@@ -17,7 +18,7 @@ const items: Row[] = [
   { sid: '2', msg: 'two' },
 ]
 
-async function mountTable(props: Record<string, unknown> = {}, slots = {}) {
+async function mountTable(props: Record<string, unknown> = {}, slots = {}, provide = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -36,7 +37,7 @@ async function mountTable(props: Record<string, unknown> = {}, slots = {}) {
       ...props,
     },
     slots,
-    global: { plugins: [router] },
+    global: { plugins: [router], provide },
     attachTo: document.body,
   })
   await flushPromises()
@@ -141,6 +142,15 @@ describe('DataTable', () => {
   it('says that nothing matches when there are no rows', async () => {
     const { wrapper } = await mountTable({ items: [] })
     expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
+  })
+
+  it('does not say that nothing matches when the tab could not load', async () => {
+    const { wrapper } = await mountTable(
+      { items: [] },
+      {},
+      { [tabLoadFailedKey as symbol]: computed(() => true) }
+    )
+    expect(wrapper.text()).not.toContain('Nothing matches')
   })
 })
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch } from 'vue'
+import { computed, watch } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -8,7 +8,7 @@ import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import LoadError from '@/features/app/components/LoadError.vue'
 
 /**
  * The authentication rounds and children of a saved IPsec connection, each opening its drawer.
@@ -26,18 +26,23 @@ watch(
   { immediate: true }
 )
 
-useLoadFailure(
-  () => locals.list.error ?? remotes.list.error ?? children.list.error,
-  () => Promise.all([locals.list.load(), remotes.list.load(), children.list.load()])
-)
+const loadError = computed(() => locals.list.error ?? remotes.list.error ?? children.list.error)
+const reload = () => Promise.all([locals.list.load(), remotes.list.load(), children.list.load()])
 </script>
 
 <template>
+  <LoadError
+    :error="loadError"
+    :retry="reload"
+  />
   <section class="mb-3">
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_local.part_title') }}
     </h2>
-    <TableContainer :empty="locals.list.empty">
+    <TableContainer
+      :empty="locals.list.empty"
+      :failed="!!locals.list.error"
+    >
       <template #empty>{{ $t('vpn.ipsec_local.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_local.caption', { title: $t('vpn.ipsec.title') })"
@@ -80,7 +85,10 @@ useLoadFailure(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_remote.part_title') }}
     </h2>
-    <TableContainer :empty="remotes.list.empty">
+    <TableContainer
+      :empty="remotes.list.empty"
+      :failed="!!remotes.list.error"
+    >
       <template #empty>{{ $t('vpn.ipsec_remote.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_remote.caption', { title: $t('vpn.ipsec.title') })"
@@ -123,7 +131,10 @@ useLoadFailure(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_child.part_title') }}
     </h2>
-    <TableContainer :empty="children.list.empty">
+    <TableContainer
+      :empty="children.list.empty"
+      :failed="!!children.list.error"
+    >
       <template #empty>{{ $t('vpn.ipsec_child.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_child.caption', { title: $t('vpn.ipsec.title') })"

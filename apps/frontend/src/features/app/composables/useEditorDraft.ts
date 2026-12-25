@@ -32,6 +32,8 @@ export interface EditorDraft<Form> {
    * A shallow copy: replace an array in it, don't change it in place.
    */
   draft: Ref<Form | null>
+  /** Loads the record again, e.g. for the drawer's Retry after a load that failed. */
+  reload(): Promise<void>
   /**
    * The field messages to show: the firewall's answer to a save, the form's own
    * checks as the user types and, where the store has it, the firewall's own
@@ -103,20 +105,21 @@ export function useEditorDraft<
     fields,
   })
 
-  watch(
-    id,
-    async (current, _, onCleanup) => {
-      let isStale = false
-      onCleanup(() => (isStale = true))
-      draft.value = null
-      await editor.open(current)
-      // Once stale, `editor.detail` may be that of another record.
-      if (!isStale && editor.detail) draft.value = { ...editor.detail.form }
-    },
-    { immediate: true }
-  )
+  /** Counts the loads: only the newest one fills the draft. */
+  let loads = 0
+  async function load(current: string | undefined) {
+    const call = ++loads
+    draft.value = null
+    await editor.open(current)
+    // Once stale, `editor.detail` may be that of another record.
+    if (call === loads && editor.detail) draft.value = { ...editor.detail.form }
+  }
+  watch(id, load, { immediate: true })
 
-  onScopeDispose(() => editor.close())
+  onScopeDispose(() => {
+    loads++
+    editor.close()
+  })
 
   const clean = computed(() => !checks.dirty.value && !editor.detail?.seeded)
 
@@ -127,8 +130,10 @@ export function useEditorDraft<
     await closeAfter(() => editor.save(form, skip()), next)
   }
 
+  const reload = () => load(id())
   return {
     draft,
+    reload,
     errors: checks.errors,
     required: checks.required,
     holding: checks.holding,
@@ -144,6 +149,7 @@ export function useEditorDraft<
       formId,
       editor,
       skeleton: true,
+      retry: reload,
       saveDisabled: checks.invalid.value,
       saveHint: checks.invalid.value ? t('app.form.invalid_hint') : undefined,
       clean: clean.value,

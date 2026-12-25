@@ -3,7 +3,7 @@ import { Fragment, h } from 'vue'
 import { mount } from '@vue/test-utils'
 import AsyncStateFeedback from '../AsyncStateFeedback.vue'
 
-type Props = { loading: boolean; hasData: boolean; busy?: boolean }
+type Props = { loading: boolean; hasData: boolean; busy?: boolean; failed?: boolean }
 
 const mountWith = (props: Props, empty = true) =>
   mount(AsyncStateFeedback, {
@@ -49,6 +49,15 @@ describe('AsyncStateFeedback', () => {
       slots: { default: () => [h(Fragment, [h('p', { class: 'a' }), h('p', { class: 'b' })])] },
     })
     expect(wrapper.findAll('.reloading').map((p) => p.classes()[0])).toEqual(['a', 'b'])
+  })
+
+  it('shows nothing for a first load that failed, and keeps content it has', () => {
+    const failed = mountWith({ loading: false, hasData: false, failed: true })
+    expect(failed.find('.content, .empty, .placeholder-card').exists()).toBe(false)
+    const retrying = mountWith({ loading: true, hasData: false, failed: true })
+    expect(retrying.find('.placeholder-card').exists()).toBe(true)
+    const stale = mountWith({ loading: false, hasData: true, failed: true })
+    expect(stale.find('.content').exists()).toBe(true)
   })
 
   it('shows the empty slot when loaded without data, else the content', () => {

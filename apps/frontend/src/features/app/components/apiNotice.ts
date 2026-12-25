@@ -9,3 +9,10 @@ export const tabNoticeKey: InjectionKey<ComputedRef<string | undefined>> =
 
 /** Whether the tab shows samples (`TabPage`'s `sample`): its form cannot be saved. */
 export const tabSampleKey: InjectionKey<ComputedRef<boolean>> = Symbol('settings-tab-sample')
+
+/**
+ * Whether the tab's load failed (`TabPage`'s `error`). The tab says so itself,
+ * above its content, so what is inside shows nothing in place of the data it
+ * does not have (`useLoadFailed`).
+ */
+export const tabLoadFailedKey: InjectionKey<ComputedRef<boolean>> = Symbol('tab-load-failed')

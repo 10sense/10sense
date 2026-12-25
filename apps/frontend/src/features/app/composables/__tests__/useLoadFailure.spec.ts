@@ -70,6 +70,17 @@ describe('useLoadFailure', () => {
     expect(retry).toHaveBeenCalledOnce()
   })
 
+  it('only loads again, without a toast, where the failure is shown in place', () => {
+    const error = ref<Message[] | null>(failed)
+    const retry = vi.fn()
+    const scope = effectScope()
+    scope.run(() => useLoadFailure(error, retry, { toast: false }))
+    expect(toasts).toEqual([])
+    bus.emit('api:restored')
+    expect(retry).toHaveBeenCalledOnce()
+    scope.stop()
+  })
+
   it('leaves a missing plugin to its overlay, until the reload', async () => {
     // Fresh modules: the flag lasts for the life of the page.
     vi.resetModules()

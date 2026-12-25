@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLoadFailed } from '@/features/app/composables/useLoadState'
 import EmptyListCard from '../EmptyListCard.vue'
 
 /**
@@ -6,15 +7,23 @@ import EmptyListCard from '../EmptyListCard.vue'
  * Add button, then its controls (`TableToolbar`), its table (`ListTable` or
  * `DataTable`) and what goes with it. When `empty`, an empty state with the
  * `empty` sentence and the Add button instead of the controls and the table;
- * before the first answer, a placeholder line.
+ * before the first answer, a placeholder line, or nothing when the list did
+ * not load (what reports that says why, e.g. the tab).
  */
-defineProps<{
-  /**
-   * The list has no entries (`ListSlice.empty`). null while that is not known
-   * yet: a placeholder line in place of both the table and the sentence.
-   */
-  empty: boolean | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    /**
+     * The list has no entries (`ListSlice.empty`). null while that is not known
+     * yet: a placeholder line in place of both the table and the sentence.
+     */
+    empty: boolean | null
+    /** The list did not load; by default, whether the tab's load failed. */
+    failed?: boolean
+  }>(),
+  // Not false when left out: the tab's state then.
+  { failed: undefined }
+)
+const hasFailed = useLoadFailed(() => props.failed)
 defineSlots<{
   /** What shows without entries, e.g. "There are no host overrides yet." */
   empty(): unknown
@@ -42,12 +51,12 @@ defineSlots<{
       />
     </div>
     <v-skeleton-loader
-      v-if="empty === null"
+      v-if="empty === null && !hasFailed"
       type="text"
       max-width="40%"
     />
     <v-list-empty
-      v-else-if="empty"
+      v-else-if="empty === true"
       text-width="100%"
       class="align-stretch"
     >

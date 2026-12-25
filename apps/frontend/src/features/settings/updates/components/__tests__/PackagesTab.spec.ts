@@ -57,6 +57,11 @@ async function open(path: string) {
   return { wrapper, job: useFirmwareJobStore() }
 }
 
+/** The tab's notice of a failed load: the job panel keeps an alert of its own, empty at rest. */
+const loadError = (wrapper: ReturnType<typeof mount>) =>
+  wrapper
+    .findAll('main [role="alert"]')
+    .find((el) => el.text().includes('Could not load the package information.'))
 const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const title = () => drawer().querySelector('.route-drawer h2')?.textContent?.trim()
 const button = (name: string) =>
@@ -171,12 +176,26 @@ describe('packages tab', () => {
     const { errors } = recordToasts()
     failListOnce(403)
     const { wrapper } = await open(LIST)
-    await vi.waitFor(() =>
-      expect(errors().join(' ')).toContain('Could not load the package information.')
-    )
+    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
+    expect(errors()).toEqual([])
     expect(wrapper.text()).not.toContain('No packages were found')
+    expect(wrapper.find('main table').exists()).toBe(false)
     restoreConnection()
     await flushPromises()
+    expect(loadError(wrapper)).toBeUndefined()
+    expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
+  })
+
+  it('loads a failed list again with Retry', async () => {
+    failListOnce(500)
+    const { wrapper } = await open(LIST)
+    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
+    const retry = loadError(wrapper)!
+      .findAll('button')
+      .find((b) => b.text() === 'Retry')!
+    await retry.trigger('click')
+    await flushPromises()
+    expect(loadError(wrapper)).toBeUndefined()
     expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
   })
 
@@ -245,12 +264,15 @@ describe('package drawer', () => {
   it('leaves a failed list to the page, and shows the package once it loads again', async () => {
     const { errors } = recordToasts()
     failListOnce(500)
-    await open(`${LIST}/edit/curl`)
-    await vi.waitFor(() =>
-      expect(errors().join()).toContain('Could not load the package information.')
-    )
+    const { wrapper } = await open(`${LIST}/edit/curl`)
+    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
     expect(drawer().textContent).not.toContain('Could not load the package information.')
-    expect(errors()).toHaveLength(1)
+    expect(drawer().querySelector('[role="alert"]')?.textContent).toContain(
+      'This entry could not be loaded.'
+    )
+    expect(drawer().textContent).not.toContain('This entry was not found.')
+    expect(cards()).toEqual([])
+    expect(errors()).toEqual([])
     restoreConnection()
     await flushPromises()
     expect(cards()[0]).toBe('curl')

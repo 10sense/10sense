@@ -142,6 +142,16 @@ describe('ListTable', () => {
     expect(mountTable({ emptyText: 'Nothing here.' }).text()).not.toContain('Nothing here.')
   })
 
+  it('shows neither a table nor the empty text for a load that failed, but keeps rows it has', () => {
+    const failed = mountTable({ rows: [], emptyText: 'Nothing here.', failed: true })
+    expect(failed.find('table').exists()).toBe(false)
+    expect(failed.text()).not.toContain('Nothing here.')
+    // The next attempt has its placeholder rows.
+    const retrying = mountTable({ rows: [], failed: true, loading: true })
+    expect(retrying.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
+    expect(mountTable({ failed: true }).findAll('tbody tr')).toHaveLength(rows.length)
+  })
+
   it('says that it is loading and marks the table busy', () => {
     const idle = mountTable()
     expect(idle.find('[role="status"]').text()).toBe('')

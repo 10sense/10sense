@@ -6,7 +6,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import LoadError from '@/features/app/components/LoadError.vue'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
@@ -25,10 +25,8 @@ onMounted(() => {
   void checkPending()
 })
 
-useLoadFailure(
-  () => list.error ?? devices.error,
-  () => Promise.all([list.load(), devices.load()])
-)
+const loadError = computed(() => list.error ?? devices.error)
+const reload = () => Promise.all([list.load(), devices.load()])
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
   list.empty === null || devices.empty === null ? null : assignment.unassigned.length === 0
@@ -57,8 +55,15 @@ function stateOf(row: InterfaceRow): string {
       </h1>
       <PendingChangesButton />
     </div>
+    <LoadError
+      :error="loadError"
+      :retry="reload"
+    />
 
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :empty="list.empty"
+      :failed="!!list.error"
+    >
       <template #empty>{{ $t('interfaces.overview.empty') }}</template>
       <template #toolbar>
         <TableToolbar
@@ -105,7 +110,10 @@ function stateOf(row: InterfaceRow): string {
     </TableContainer>
 
     <h2 class="text-title-medium mt-4">{{ $t('interfaces.unassigned.title') }}</h2>
-    <TableContainer :empty="unassignedEmpty">
+    <TableContainer
+      :empty="unassignedEmpty"
+      :failed="!!loadError"
+    >
       <template #empty>{{ $t('interfaces.unassigned.empty') }}</template>
       <ListTable
         :caption="$t('interfaces.unassigned.caption')"

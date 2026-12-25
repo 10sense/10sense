@@ -70,6 +70,31 @@ describe('listSlice', () => {
     expect(list.empty).toBe(false)
   })
 
+  it('does not know whether it is empty after a first load that failed', async () => {
+    const fetch = vi.fn<() => Promise<number[]>>().mockRejectedValueOnce(new Error('down'))
+    const list = listSlice<number>({ loadFailed: msg('routing.routes.errors.load'), fetch })
+    await list.load()
+    expect(list).toMatchObject({ empty: null, loaded: false })
+    expect(list.error).not.toBeNull()
+    fetch.mockResolvedValue([])
+    await list.load()
+    expect(list).toMatchObject({ empty: true, loaded: true, error: null })
+  })
+
+  it('clears back to before the first answer, dropping a load that runs', async () => {
+    const late = deferred<number[]>()
+    const fetch = vi.fn<() => Promise<number[]>>().mockResolvedValueOnce([1])
+    const list = listSlice<number>({ loadFailed: msg('routing.routes.errors.load'), fetch })
+    await list.load()
+    fetch.mockReturnValueOnce(late.promise)
+    const load = list.load()
+    list.clear()
+    expect(list).toMatchObject({ rows: [], empty: null, loaded: false, loading: false })
+    late.resolve([2])
+    await load
+    expect(list).toMatchObject({ rows: [], empty: null, loaded: false })
+  })
+
   it('reports a failure and keeps the rows', async () => {
     let fail = false
     const list = listSlice<number>({

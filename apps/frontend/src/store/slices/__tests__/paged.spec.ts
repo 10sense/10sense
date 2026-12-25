@@ -29,6 +29,28 @@ describe('pagedSlice', () => {
     expect(list.empty).toBe(false)
   })
 
+  it('does not know whether it is empty after a first load that failed', async () => {
+    let fail = true
+    const list = pagedSlice<number>({
+      loadFailed: msg('routing.routes.errors.load'),
+      fetch: async () => {
+        if (fail) throw new Error('down')
+        return { rows: [1], total: 1 }
+      },
+    })
+    await list.load(page(1))
+    expect(list).toMatchObject({ empty: null, loaded: false })
+    expect(list.error).not.toBeNull()
+    fail = false
+    await list.reload()
+    expect(list).toMatchObject({ empty: false, loaded: true, error: null })
+    // A reload that fails keeps what the firewall last said.
+    fail = true
+    await list.reload()
+    expect(list).toMatchObject({ empty: false, loaded: true })
+    expect(list.error).not.toBeNull()
+  })
+
   it('clears back to before the first answer, dropping a load that runs', async () => {
     const late = deferred<{ rows: number[]; total: number }>()
     const list = pagedSlice<number>({

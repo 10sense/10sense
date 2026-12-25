@@ -8,13 +8,17 @@ export interface ListSlice<Row> {
   /**
    * Whether the list has no entries, as the firewall last answered: null until
    * its first answer, so a view shows neither a table nor "There are none"
-   * before it knows. A reload keeps the last answer; a failed load is false
-   * (the table stays, and the page says why).
+   * before it knows. A reload keeps the last answer, and so does a failed one;
+   * a first load that fails leaves it null (`error` says why).
    */
   readonly empty: boolean | null
+  /** The firewall has answered at least once: a record that is not in `rows` is gone. */
+  readonly loaded: boolean
   error: Message[] | null
   /** Only the newest call may write state. */
   load(): Promise<void>
+  /** Back to before the first answer, e.g. for another list in its place; a load still running is dropped. */
+  clear(): void
 }
 
 export interface ListOptions<Row> {
@@ -35,8 +39,10 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
     loading: false,
     error: null as Message[] | null,
     get empty(): boolean | null {
-      if (state.error) return false
       return answered.value ? state.rows.length === 0 : null
+    },
+    get loaded(): boolean {
+      return answered.value
     },
     async load() {
       const call = ++latest
@@ -53,6 +59,13 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
       } finally {
         if (call === latest) state.loading = false
       }
+    },
+    clear() {
+      latest++
+      state.rows = []
+      answered.value = false
+      state.loading = false
+      state.error = null
     },
   }) as unknown as ListSlice<Row>
   return state

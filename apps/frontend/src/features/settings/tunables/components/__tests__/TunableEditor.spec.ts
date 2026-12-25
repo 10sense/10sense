@@ -310,7 +310,14 @@ it('says why a tunable could not be loaded, and has nothing to save', async () =
   const { errors } = recordToasts()
   vi.mocked(getJson).mockRejectedValue(new Error('down'))
   await open(configured)
-  expect(errors().join()).toContain('Could not load the tunable.')
-  expect(query('.route-drawer [role=alert]')).toBeNull()
+  // Inline in the drawer, not as a toast.
+  expect(errors()).toEqual([])
+  const alert = [...document.querySelectorAll('.route-drawer [role=alert]')].find((el) =>
+    el.textContent?.includes('Could not load the tunable.')
+  )
+  expect(alert).toBeDefined()
+  expect([...alert!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
+    'Retry',
+  ])
   expect(button('Save')).toBeUndefined()
 })
