@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { mdiCog } from '@mdi/js'
-import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
@@ -33,11 +32,10 @@ const form = useModelForm({
   closeTo: vpnPaths.wireguardInstances,
   idPrefix: 'wireguard-instance',
   textBase: 'vpn.wireguard_instance',
+  name: (saved) => saved.name,
+  removal,
   defaults: true,
 })
-
-/** The instance as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 
 function generateKeys() {
   void keyPair.run(({ pubkey, privkey }) => {
@@ -52,17 +50,10 @@ async function generatePeer(id: string) {
   await router.push(vpnPaths.wireguardInstances)
   await generator.openGenerator(id)
 }
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.wireguard_instance.title_one') : t('vpn.wireguard_instance.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -116,12 +107,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.wireguard_instance.remove.title')"
-      :message="t('vpn.wireguard_instance.remove.message')"
-      :label="t('vpn.wireguard_instance.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

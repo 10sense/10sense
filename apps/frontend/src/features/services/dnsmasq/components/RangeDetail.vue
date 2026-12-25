@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -18,7 +17,6 @@ import { rangeName, useDnsmasqRangesStore } from '../stores/ranges'
  * description names it, so the card has no heading. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useDnsmasqRangesStore()
 
 /**
@@ -37,6 +35,8 @@ const form = useModelForm({
   closeTo: servicesPaths.dnsmasqRanges,
   idPrefix: 'dnsmasq-range',
   textBase: 'services.dnsmasq.ranges',
+  name: rangeName,
+  removal,
   defaults: true,
   applies: {
     subnet_mask: v4,
@@ -53,17 +53,10 @@ const interfaces = useDhcpInterfaceOptions(
   () => form.options('interface'),
   () => form.saved?.interface
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved ? rangeName(form.saved) : ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.dnsmasq.ranges.title_one') : t('services.dnsmasq.ranges.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <TextField v-bind="form.text('description')" />
       <SelectField
@@ -113,12 +106,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.dnsmasq.ranges.remove.title')"
-      :message="t('services.dnsmasq.ranges.remove.message')"
-      :label="t('services.dnsmasq.ranges.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

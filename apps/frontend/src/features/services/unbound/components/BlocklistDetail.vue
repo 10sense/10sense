@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -15,7 +14,6 @@ import { useUnboundBlocklistsStore } from '../stores/blocklists'
 /** Drawer of a blocklist policy (dnsbl.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useUnboundBlocklistsStore()
 
 const form = useModelForm({
@@ -25,19 +23,14 @@ const form = useModelForm({
   closeTo: servicesPaths.unboundBlocklists,
   idPrefix: 'unbound-blocklist',
   textBase: 'services.unbound.blocklists',
+  name: (saved) => saved.description,
+  removal,
   defaults: true,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.description ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.unbound.blocklists.title_one') : t('services.unbound.blocklists.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
@@ -56,12 +49,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.unbound.blocklists.remove.title')"
-      :message="t('services.unbound.blocklists.remove.message')"
-      :label="t('services.unbound.blocklists.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

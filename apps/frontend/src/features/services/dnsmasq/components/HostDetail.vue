@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import CheckField from '@/features/app/components/form/CheckField.vue'
@@ -45,25 +44,17 @@ const form = useModelForm({
   closeTo: servicesPaths.dnsmasqHosts,
   idPrefix: 'dnsmasq-host',
   textBase: 'services.dnsmasq.hosts',
+  name: hostName,
+  removal,
 })
-
-/** The host as loaded or last saved, by its FQDN, else its first address. */
-const name = computed(() => (form.saved ? hostName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.dnsmasq.hosts.title_one') : t('services.dnsmasq.hosts.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField v-bind="form.text('host')" />
       <TextField v-bind="form.text('domain')" />
@@ -88,12 +79,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.dnsmasq.hosts.remove.title')"
-      :message="t('services.dnsmasq.hosts.remove.message')"
-      :label="t('services.dnsmasq.hosts.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -39,10 +39,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.tunnels.gre.title_one') : t('interfaces.tunnels.gre.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
         v-if="id && name"

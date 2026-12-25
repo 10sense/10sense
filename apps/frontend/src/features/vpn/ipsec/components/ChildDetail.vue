@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -21,7 +19,6 @@ import { useChildrenStore } from '../stores/children'
  */
 const props = defineProps<{ connection: string; id?: string }>()
 
-const { t } = useTranslation()
 const store = useChildrenStore()
 // Before the form loads: a new child comes with its connection chosen.
 store.connection = props.connection
@@ -34,22 +31,14 @@ const form = useModelForm({
   closeTo: editPath(vpnPaths.ipsecConnections, props.connection),
   idPrefix: 'ipsec-child',
   textBase: 'vpn.ipsec_child',
+  name: (saved) => saved.description,
+  removal,
   defaults: true,
 })
-
-/** The child as loaded or last saved, by its description. */
-const name = computed(() => form.saved?.description ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.ipsec_child.title_one') : t('vpn.ipsec_child.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -77,12 +66,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.ipsec_child.remove.title')"
-      :message="t('vpn.ipsec_child.remove.message')"
-      :label="t('vpn.ipsec_child.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

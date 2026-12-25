@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
@@ -20,7 +18,6 @@ import { useShaperStore } from '../stores/shaper'
  */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useShaperStore().rules
 
 const form = useModelForm({
@@ -30,22 +27,15 @@ const form = useModelForm({
   closeTo: firewallPaths.shaperRules,
   idPrefix: 'firewall-shaper-rule',
   textBase: 'firewall.shaper.rules',
+  // Its description, else its sequence.
+  name: ({ description, sequence }) => description || `#${sequence}`,
+  removal,
   defaults: true,
 })
-
-/** The rule as loaded or last saved: its description, else its sequence. */
-const name = computed(() => (form.saved ? form.saved.description || `#${form.saved.sequence}` : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.shaper.rules.title_one') : t('firewall.shaper.rules.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('sequence')" />
@@ -69,12 +59,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('firewall.shaper.rules.remove.title')"
-      :message="t('firewall.shaper.rules.remove.message')"
-      :label="t('firewall.shaper.rules.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

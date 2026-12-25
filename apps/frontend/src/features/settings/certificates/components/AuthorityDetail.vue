@@ -38,11 +38,11 @@ const form = useModelForm({
   closeTo: settingsPaths.certificatesAuthorities,
   idPrefix: 'authority',
   textBase,
+  name: (saved) => saved.descr,
+  removal,
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() => form.saved?.descr ?? '')
-const title = computed(() => name.value || t('settings.certificates.authorities.title_one'))
+const title = computed(() => form.name || t('settings.certificates.authorities.title_one'))
 const saved = computed(() => form.saved)
 const hasKey = computed(() => saved.value?.has_key === '1')
 const usages = computed(() => Number(saved.value?.refcount) || 0)
@@ -53,11 +53,7 @@ const labelOf = (key: 'caref' | 'key_type' | 'digest') =>
   form.options(key).find(({ value }) => value === saved.value?.[key])?.label ?? ''
 
 function saveFile(type: 'crt' | 'prv') {
-  void download.run(props.id, type, name.value)
-}
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
+  void download.run(props.id, type, form.name)
 }
 </script>
 
@@ -140,13 +136,9 @@ function remove(id: string) {
     </SettingsCard>
 
     <RecordRemoval
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.certificates.authorities.remove.title', { name })"
-      :message="$t('settings.certificates.authorities.remove.message')"
-      :label="$t('settings.certificates.authorities.remove.label')"
+      v-bind="form.removal"
+      :title="$t('settings.certificates.authorities.remove.title', { name: form.name })"
       :disabled="usages > 0"
-      @confirm="remove(id)"
     >
       <template v-if="usages > 0">
         {{ $t('settings.certificates.authorities.remove.in_use') }}

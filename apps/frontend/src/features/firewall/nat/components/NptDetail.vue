@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -28,25 +27,13 @@ const form = useModelForm({
   closeTo: firewallPaths.natNpt,
   idPrefix: 'firewall-npt',
   textBase: 'firewall.nat.npt',
+  name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
+  removal,
 })
-
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
-    : ''
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.nat.npt.title_one') : t('firewall.nat.npt.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TextField
@@ -78,12 +65,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

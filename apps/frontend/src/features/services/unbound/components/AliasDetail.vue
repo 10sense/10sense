@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import EnabledSwitch from './EnabledSwitch.vue'
 
@@ -21,7 +19,6 @@ import { useUnboundAliasesStore } from '../stores/aliases'
  */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const store = useUnboundAliasesStore()
 const { editor, removal } = store
 // Before the drawer reads the new record.
@@ -35,24 +32,14 @@ const form = useModelForm({
   closeTo: servicesPaths.unboundOverrides,
   idPrefix: 'unbound-alias',
   textBase: 'services.unbound.aliases',
+  name: (saved) => [saved.hostname, saved.domain].filter(Boolean).join('.'),
+  removal,
 })
-
-/** The alias as loaded or last saved, by its hostname and domain. */
-const name = computed(() =>
-  form.saved ? [form.saved.hostname, form.saved.domain].filter(Boolean).join('.') : ''
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.unbound.aliases.title_one') : t('services.unbound.aliases.add')"
-  >
-    <RecordHeading :name="name">
+  <EditorDrawer v-bind="form.drawer">
+    <RecordHeading :name="form.name">
       <template #headerControl>
         <EnabledSwitch v-bind="form.check('enabled')" />
       </template>
@@ -66,12 +53,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.unbound.aliases.remove.title')"
-      :message="t('services.unbound.aliases.remove.message')"
-      :label="t('services.unbound.aliases.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

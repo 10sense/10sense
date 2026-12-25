@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
@@ -18,7 +16,6 @@ import { fqdn, useUnboundOverridesStore } from '../stores/overrides'
 /** Drawer of a host override (upstream's dialogHostOverride.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useUnboundOverridesStore()
 
 /** Upstream's dialog shows only the fields of the record's type. */
@@ -36,6 +33,8 @@ const form = useModelForm({
   closeTo: servicesPaths.unboundOverrides,
   idPrefix: 'unbound-override',
   textBase: 'services.unbound.overrides',
+  name: (saved) => fqdn({ hostname: saved.hostname, domain: saved.domain }),
+  removal,
   applies: {
     mxprio: forTypes(types.mx),
     mx: forTypes(types.mx),
@@ -44,23 +43,11 @@ const form = useModelForm({
     addptr: forTypes(types.address),
   },
 })
-
-/** The override as loaded or last saved, by its FQDN. */
-const name = computed(() =>
-  form.saved ? fqdn({ hostname: form.saved.hostname, domain: form.saved.domain }) : ''
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.unbound.overrides.title_one') : t('services.unbound.overrides.add')"
-  >
-    <RecordHeading :name="name">
+  <EditorDrawer v-bind="form.drawer">
+    <RecordHeading :name="form.name">
       <template #headerControl>
         <EnabledSwitch v-bind="form.check('enabled')" />
       </template>
@@ -96,12 +83,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.unbound.overrides.remove.title')"
-      :message="t('services.unbound.overrides.remove.message')"
-      :label="t('services.unbound.overrides.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

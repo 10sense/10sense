@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -37,6 +36,8 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv6Subnets,
   idPrefix: 'kea6-subnet',
   textBase: 'services.kea.dhcpv6.subnets',
+  name: subnetName,
+  removal,
   defaults: true,
   applies: {
     subnet: staticPrefix,
@@ -57,24 +58,14 @@ const interfaces = useListeningInterfaceOptions(
   () => form.options('interface'),
   () => form.saved?.interface
 )
-
-/** The subnet as loaded or last saved, by its prefix, else its description. */
-const name = computed(() => (form.saved ? subnetName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.kea.dhcpv6.subnets.title_one') : t('services.kea.dhcpv6.subnets.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField v-bind="form.text('description')" />
       <SelectField
@@ -151,12 +142,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv6.subnets.remove.title')"
-      :message="t('services.kea.dhcpv6.subnets.remove.message')"
-      :label="t('services.kea.dhcpv6.subnets.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

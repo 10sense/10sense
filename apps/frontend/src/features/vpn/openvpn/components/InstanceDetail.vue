@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -40,6 +39,8 @@ const form = useModelForm({
   closeTo: vpnPaths.openvpnInstances,
   idPrefix: 'openvpn-instance',
   textBase: 'vpn.openvpn_instance',
+  name: (saved) => saved.description,
+  removal,
   defaults: true,
   applies: {
     'port-share': server,
@@ -81,23 +82,13 @@ const form = useModelForm({
   },
 })
 
-/** The instance as loaded or last saved, by its description. */
-const name = computed(() => form.saved?.description ?? '')
-
 function generateToken() {
   void authToken.run(({ key }) => form.set('auth-gen-token-secret', key))
-}
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
 }
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.openvpn_instance.title_one') : t('vpn.openvpn_instance.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <SelectField v-bind="form.select('role')" />
       <TextField v-bind="form.text('description')" />
@@ -338,12 +329,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.openvpn_instance.remove.title')"
-      :message="t('vpn.openvpn_instance.remove.message')"
-      :label="t('vpn.openvpn_instance.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

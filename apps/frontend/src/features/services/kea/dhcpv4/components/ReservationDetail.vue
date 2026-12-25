@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -43,29 +42,17 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv4Reservations,
   idPrefix: 'kea4-reservation',
   textBase: 'services.kea.dhcpv4.reservations',
+  name: reservationName,
+  removal,
 })
-
-/** The reservation as loaded or last saved, by its hostname, else its address. */
-const name = computed(() => (form.saved ? reservationName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id
-        ? t('services.kea.dhcpv4.reservations.title_one')
-        : t('services.kea.dhcpv4.reservations.add')
-    "
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField v-bind="form.text('hostname')" />
       <TextField v-bind="form.text('description')" />
@@ -103,12 +90,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv4.reservations.remove.title')"
-      :message="t('services.kea.dhcpv4.reservations.remove.message')"
-      :label="t('services.kea.dhcpv4.reservations.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

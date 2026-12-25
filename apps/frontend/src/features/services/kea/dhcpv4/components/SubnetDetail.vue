@@ -34,6 +34,8 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv4Subnets,
   idPrefix: 'kea4-subnet',
   textBase: 'services.kea.dhcpv4.subnets',
+  name: (saved) => saved.subnet,
+  removal,
   defaults: true,
   applies: {
     'option_data.routers': typedIn,
@@ -48,21 +50,14 @@ const interfaces = useListeningInterfaceOptions(
   () => form.options('interface'),
   () => form.saved?.interface
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.subnet ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.kea.dhcpv4.subnets.title_one') : t('services.kea.dhcpv4.subnets.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && form.saved?.subnet"
-        :name="form.saved.subnet"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('subnet')" />
@@ -174,12 +169,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv4.subnets.remove.title')"
-      :message="t('services.kea.dhcpv4.subnets.remove.message')"
-      :label="t('services.kea.dhcpv4.subnets.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

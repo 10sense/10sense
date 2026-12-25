@@ -38,10 +38,9 @@ const form = useModelForm({
   closeTo: props.closeTo,
   idPrefix: 'wireguard-peer',
   textBase: 'vpn.wireguard_peer',
+  name: (saved) => saved.name,
+  removal,
 })
-
-/** The peer as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 
 /** The firewall stores its private key: its configuration can be shown again. */
 const keyStored = computed(() => peers.list.rows.find((p) => p.id === props.id)?.keyStored)
@@ -55,17 +54,10 @@ async function showConfig(id: string) {
   await router.push(props.closeTo)
   await generator.openPeerConfig(id)
 }
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.wireguard_peer.title_one') : t('vpn.wireguard_peer.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -112,12 +104,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.wireguard_peer.remove.title')"
-      :message="t('vpn.wireguard_peer.remove.message')"
-      :label="t('vpn.wireguard_peer.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -15,7 +13,6 @@ import { usePoolsStore } from '../stores/pools'
 /** Drawer of an address pool (dialogPool.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = usePoolsStore()
 
 const form = useModelForm({
@@ -25,21 +22,13 @@ const form = useModelForm({
   closeTo: vpnPaths.ipsecPools,
   idPrefix: 'ipsec-pool',
   textBase: 'vpn.ipsec_pool',
+  name: (saved) => saved.name,
+  removal,
 })
-
-/** The pool as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.ipsec_pool.title_one') : t('vpn.ipsec_pool.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -52,12 +41,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.ipsec_pool.remove.title')"
-      :message="t('vpn.ipsec_pool.remove.message')"
-      :label="t('vpn.ipsec_pool.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

@@ -33,26 +33,15 @@ const form = useModelForm({
   closeTo: firewallPaths.natOneToOne,
   idPrefix: 'firewall-one-to-one',
   textBase: 'firewall.nat.one_to_one',
+  name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
+  removal,
 })
 
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
-    : ''
-)
 const networkOptions = computed(() => networks.data ?? [])
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.nat.one_to_one.title_one') : t('firewall.nat.one_to_one.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TextField
@@ -97,12 +86,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

@@ -43,6 +43,8 @@ const form = useModelForm({
   closeTo: firewallPaths.aliasesList,
   idPrefix: 'firewall-alias',
   textBase: 'firewall.aliases',
+  name: (saved) => saved.name,
+  removal,
   applies: {
     proto: ({ type }) => type === 'geoip' || type === 'asn',
     updatefreq: ({ type }) => refreshedTypes.includes(type),
@@ -58,8 +60,6 @@ const form = useModelForm({
   },
 })
 
-/** The alias as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 const type = computed(() => form.draft?.type ?? '')
 const authtype = computed(() => form.draft?.authtype ?? '')
 
@@ -93,17 +93,10 @@ const contentOptions = computed(() =>
       ? (lookups.userGroups.data ?? [])
       : undefined
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.aliases.title_one') : t('firewall.aliases.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('name')" />
@@ -173,12 +166,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('firewall.aliases.remove.title')"
-      :message="t('firewall.aliases.remove.message')"
-      :label="t('firewall.aliases.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

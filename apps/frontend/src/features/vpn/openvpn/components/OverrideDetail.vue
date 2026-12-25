@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -26,21 +25,13 @@ const form = useModelForm({
   closeTo: vpnPaths.openvpnOverrides,
   idPrefix: 'openvpn-override',
   textBase: 'vpn.openvpn_override',
+  name: (saved) => saved.common_name,
+  removal,
 })
-
-/** The override as loaded or last saved, by its common name. */
-const name = computed(() => form.saved?.common_name ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.openvpn_override.title_one') : t('vpn.openvpn_override.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -73,12 +64,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.openvpn_override.remove.title')"
-      :message="t('vpn.openvpn_override.remove.message')"
-      :label="t('vpn.openvpn_override.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

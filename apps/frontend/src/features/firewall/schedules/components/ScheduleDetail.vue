@@ -31,19 +31,15 @@ const form = useModelForm({
   closeTo: firewallPaths.schedules,
   idPrefix: 'firewall-schedule',
   textBase: 'firewall.schedules',
+  removal,
 })
 
 const ranges = computed(() => list.rows.find(({ id }) => id === props.id)?.ranges ?? [])
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id))
-}
 </script>
 
 <template>
   <EditorDrawer
     v-bind="form.drawer"
-    :title="id ? t('firewall.schedules.title_one') : t('firewall.schedules.new')"
     save-disabled
     :save-hint="t('app.sample.save_hint')"
   >
@@ -100,13 +96,9 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('firewall.schedules.remove.title')"
+      v-bind="form.removal"
       :message="t('firewall.schedules.remove.message', { count: ranges.length })"
-      :label="t('firewall.schedules.remove.label')"
       disabled
-      @confirm="remove(id)"
     >
       {{ t('app.sample.remove_hint') }}
     </RecordRemoval>

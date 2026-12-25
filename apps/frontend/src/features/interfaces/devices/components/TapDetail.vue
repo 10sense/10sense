@@ -37,10 +37,7 @@ function remove(id: string) {
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.devices.tap.title_one') : t('interfaces.devices.tap.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
         v-if="id && name"

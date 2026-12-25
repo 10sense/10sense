@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -16,7 +14,6 @@ import { useDhcRelayRelaysStore } from '../stores/relays'
 /** Drawer of a relay (dialogRelay.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal, relayName } = useDhcRelayRelaysStore()
 
 const form = useModelForm({
@@ -26,25 +23,17 @@ const form = useModelForm({
   closeTo: servicesPaths.dhcpRelayRelays,
   idPrefix: 'dhcrelay-relay',
   textBase: 'services.dhcp_relay.relays',
+  name: relayName,
+  removal,
 })
-
-/** The relay as loaded or last saved, by its interface's name. */
-const name = computed(() => (form.saved ? relayName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.dhcp_relay.relays.title_one') : t('services.dhcp_relay.relays.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('interface')" />
@@ -57,12 +46,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.dhcp_relay.relays.remove.title')"
-      :message="t('services.dhcp_relay.relays.remove.message')"
-      :label="t('services.dhcp_relay.relays.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

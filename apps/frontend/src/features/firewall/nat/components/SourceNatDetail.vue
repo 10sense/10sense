@@ -35,28 +35,17 @@ const form = useModelForm({
   closeTo: firewallPaths.natSourceNat,
   idPrefix: 'firewall-source-nat',
   textBase: 'firewall.nat.source_nat',
+  name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
+  removal,
   defaults: true,
 })
 
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
-    : ''
-)
 const networkOptions = computed(() => networks.data ?? [])
 const portOptions = computed(() => ports.data ?? [])
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.nat.source_nat.title_one') : t('firewall.nat.source_nat.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TagSelectField v-bind="form.multi('categories')" />
@@ -133,12 +122,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

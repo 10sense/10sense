@@ -29,22 +29,17 @@ const form = useModelForm({
   closeTo: settingsPaths.hardwareTunables,
   idPrefix: 'tunable',
   textBase: 'settings.hardware.tunables',
+  // As in the list when it has none.
+  name: (saved) => saved.tunable || '–',
+  removal,
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() => form.saved?.tunable ?? '')
-/** For the messages about removing it: as in the list when it has none. */
-const shownName = computed(() => name.value || '–')
 const systemDefault = computed(() => props.id !== undefined && isSystemDefault(props.id))
 const title = computed(() =>
   props.id
-    ? name.value || t('settings.hardware.tunables.title_one')
+    ? form.saved?.tunable || t('settings.hardware.tunables.title_one')
     : t('settings.hardware.tunables.add')
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, shownName.value))
-}
 </script>
 
 <template>
@@ -67,13 +62,8 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.hardware.tunables.remove.title', { name: shownName })"
-      :message="$t('settings.hardware.tunables.remove.message')"
-      :label="$t('settings.hardware.tunables.remove.label')"
+      v-bind="form.removal"
       :disabled="systemDefault"
-      @confirm="remove(id)"
     >
       <template v-if="systemDefault">{{
         $t('settings.hardware.tunables.system_default')

@@ -97,8 +97,9 @@ export interface RemovalBinding {
  * whose value that control edits: a check box on a text field does not type-check.
  * Loading, saving and the live checks are `useEditorDraft`'s.
  *
- * The drawer's title is `<textBase>.title_one`, or `<textBase>.add` for a new
- * record; a drawer with another passes its own `:title`. With `removal`, the
+ * The drawer's title is `<textBase>.title_one`, or for a new record
+ * `<textBase>.new`, else `<textBase>.add`; a drawer with another passes its
+ * own `:title`. With `removal`, the
  * record's danger zone is `<RecordRemoval v-if="id" v-bind="form.removal" />`,
  * its texts `<textBase>.remove.title`, `.message` and `.label`.
  */
@@ -110,10 +111,12 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
   const { t, i18next } = useTranslation()
   const text = useFieldText(textBase)
   /** A text of the form itself, `<textBase>.<part>`; undefined where the catalog has none. */
-  const formText = (part: string) => {
+  const formText = (part: string, params: Record<string, string> = {}): string | undefined => {
     // Called for each use: `exists` narrows a variable to every key of the catalog.
     const key = () => `${textBase}.${part}` as ParseKeys
-    return i18next.exists(key()) ? t(key()) : undefined
+    // The key is made here, so `t` cannot tell which parameters its text takes.
+    const translate = t as (key: ParseKeys, params: Record<string, string>) => string
+    return i18next.exists(key()) ? translate(key(), params) : undefined
   }
 
   /** Keys whose condition fails, which the checks skip. */
@@ -232,9 +235,10 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
       return {
         id: `${idPrefix}-danger`,
         action,
-        title: formText('remove.title') ?? '',
-        message: formText('remove.message') ?? '',
-        label: formText('remove.label') ?? '',
+        // The texts may name the record.
+        title: formText('remove.title', { name: name.value }) ?? '',
+        message: formText('remove.message', { name: name.value }) ?? '',
+        label: formText('remove.label', { name: name.value }) ?? '',
         onConfirm() {
           const id = options.id()
           if (id !== undefined) void record.closeAfter(() => action.run(id, name.value))
@@ -263,7 +267,10 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     },
     /** The props of the form's `EditorDrawer`: `<EditorDrawer v-bind="form.drawer">`. */
     get drawer() {
-      const title = formText(options.id() === undefined ? 'add' : 'title_one') ?? ''
+      const title =
+        (options.id() === undefined
+          ? (formText('new') ?? formText('add'))
+          : formText('title_one')) ?? ''
       return { ...record.drawer(`${idPrefix}-form`), title }
     },
     save: record.save,

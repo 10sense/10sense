@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -22,7 +20,6 @@ import { useCaptivePortalZonesStore } from '../stores/zones'
  */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useCaptivePortalZonesStore()
 
 const form = useModelForm({
@@ -32,26 +29,16 @@ const form = useModelForm({
   closeTo: servicesPaths.captivePortalZones,
   idPrefix: 'captive-portal-zone',
   textBase: 'services.captive_portal.zones',
+  name: (saved) => saved.description,
+  removal,
   defaults: true,
   // As upstream's dialog: the allowed origins apply only to "Specific origins".
   applies: { corsOrigins: (zone) => zone.corsPolicy === 'listed' },
 })
-
-/** The zone as loaded or last saved, by its description. */
-const name = computed(() => form.saved?.description ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id ? t('services.captive_portal.zones.title_one') : t('services.captive_portal.zones.add')
-    "
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
@@ -96,12 +83,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.captive_portal.zones.remove.title')"
-      :message="t('services.captive_portal.zones.remove.message')"
-      :label="t('services.captive_portal.zones.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

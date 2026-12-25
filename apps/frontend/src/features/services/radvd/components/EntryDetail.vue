@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -32,30 +31,18 @@ const form = useModelForm({
   closeTo: servicesPaths.routerAdvertisementsInterfaces,
   idPrefix: 'radvd-entry',
   textBase: 'services.router_advertisements.entries',
+  name: entryName,
+  removal,
   defaults: true,
 })
-
-/** The entry as loaded or last saved, by its interface's name. */
-const name = computed(() => (form.saved ? entryName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id
-        ? t('services.router_advertisements.entries.title_one')
-        : t('services.router_advertisements.entries.add')
-    "
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('interface')" />
@@ -116,12 +103,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.router_advertisements.entries.remove.title')"
-      :message="t('services.router_advertisements.entries.remove.message')"
-      :label="t('services.router_advertisements.entries.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

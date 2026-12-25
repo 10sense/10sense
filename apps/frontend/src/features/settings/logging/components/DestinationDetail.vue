@@ -33,6 +33,8 @@ const form = useModelForm({
   closeTo: settingsPaths.loggingRemote,
   idPrefix: 'destination',
   textBase: 'settings.logging.remote',
+  name: (saved) => destinationLabel(saved),
+  removal,
   // The address must be of the transport's IP version, and TLS needs a certificate.
   dependsOn: {
     transport: ['hostname', 'certificate'],
@@ -41,19 +43,9 @@ const form = useModelForm({
   },
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() =>
-  form.saved
-    ? destinationLabel({ description: form.saved.description, hostname: form.saved.hostname })
-    : ''
-)
 const title = computed(() =>
-  props.id ? name.value || t('settings.logging.remote.title_one') : t('settings.logging.remote.add')
+  props.id ? form.name || t('settings.logging.remote.title_one') : t('settings.logging.remote.add')
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -84,12 +76,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.logging.remote.remove.title', { name })"
-      :message="$t('settings.logging.remote.remove.message')"
-      :label="$t('settings.logging.remote.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

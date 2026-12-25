@@ -40,12 +40,12 @@ const form = useModelForm({
   closeTo: settingsPaths.certificatesCertificates,
   idPrefix: 'certificate',
   textBase,
+  name: (saved) => saved.descr,
+  removal,
 })
 
 const saved = computed(() => form.saved)
-/** The name as saved, not as edited. */
-const name = computed(() => saved.value?.descr ?? '')
-const title = computed(() => name.value || t('settings.certificates.certificates.title_one'))
+const title = computed(() => form.name || t('settings.certificates.certificates.title_one'))
 /** Its id is a hash, not a uuid: kept outside the configuration, upstream never writes it. */
 const external = computed(() => !props.id.includes('-'))
 const hasKey = computed(() => saved.value?.has_key === '1')
@@ -73,11 +73,7 @@ watch(
 )
 
 function saveFile(type: CertificateFile) {
-  void download.run(props.id, type, name.value, type === 'pkcs12' ? password.value : undefined)
-}
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
+  void download.run(props.id, type, form.name, type === 'pkcs12' ? password.value : undefined)
 }
 
 const fileButtons = computed(() =>
@@ -201,20 +197,16 @@ const fileButtons = computed(() =>
     <CertificateReissue
       v-if="!external && offer"
       :id="id"
-      :name="name"
+      :name="form.name"
       :offer="offer"
       :run="form.closeAfter"
     />
 
     <RecordRemoval
       v-if="!external"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.certificates.certificates.remove.title', { name })"
-      :message="$t('settings.certificates.certificates.remove.message')"
-      :label="$t('settings.certificates.certificates.remove.label')"
+      v-bind="form.removal"
+      :title="$t('settings.certificates.certificates.remove.title', { name: form.name })"
       :disabled="inUse"
-      @confirm="remove(id)"
     >
       <template v-if="inUse">
         {{ $t('settings.certificates.certificates.remove.in_use') }}

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
+import { onMounted } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import FormCard from '@/features/app/components/record/FormCard.vue'
@@ -20,7 +19,6 @@ import { useKeaSubnets6Store } from '../stores/subnets'
  */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal, ownPrefix } = useKeaPdPoolsStore()
 const subnets = useKeaSubnets6Store()
 onMounted(() => {
@@ -34,29 +32,19 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv6PdPools,
   idPrefix: 'kea6-pd-pool',
   textBase: 'services.kea.dhcpv6.pd_pools',
+  name: pdPoolName,
+  removal,
   applies: { prefix: ownPrefix, prefix_len: ownPrefix },
   dependsOn: { prefix: ['subnet'], prefix_len: ['subnet'] },
 })
-
-/** The pool as loaded or last saved, by its prefix, else its description. */
-const name = computed(() => (form.saved ? pdPoolName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id ? t('services.kea.dhcpv6.pd_pools.title_one') : t('services.kea.dhcpv6.pd_pools.add')
-    "
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <TextField
         v-if="form.applies('prefix')"
@@ -73,12 +61,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv6.pd_pools.remove.title')"
-      :message="t('services.kea.dhcpv6.pd_pools.remove.message')"
-      :label="t('services.kea.dhcpv6.pd_pools.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

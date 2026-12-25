@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -28,16 +27,9 @@ const form = useModelForm({
   closeTo: routingPaths.staticRoutes,
   idPrefix: 'route',
   textBase: 'routing.routes',
+  name: (saved) => routeLabel({ description: saved.descr, network: saved.network }),
+  removal,
 })
-
-/** The route as loaded or last saved, as messages name it. */
-const name = computed(() =>
-  routeLabel({ description: form.saved?.descr ?? '', network: form.saved?.network ?? '' })
-)
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -57,12 +49,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('routing.routes.remove.title', { name })"
-      :message="t('routing.routes.remove.message', { name })"
-      :label="t('routing.routes.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

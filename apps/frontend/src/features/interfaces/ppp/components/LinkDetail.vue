@@ -183,14 +183,10 @@ const invalidPorts = computed(() =>
 )
 
 const flags = ['vjcomp', 'tcpmssfix', 'shortseq', 'acfcomp', 'protocomp'] as const
-const title = computed(() => (props.id ? t('interfaces.ppp.title_one') : t('interfaces.ppp.add')))
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="title"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
         v-if="id"

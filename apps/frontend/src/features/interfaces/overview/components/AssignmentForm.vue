@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -34,27 +33,19 @@ const form = useModelForm({
   closeTo: interfacesPaths.interfaces,
   idPrefix: 'interface-assignment',
   textBase: 'interfaces.assignment',
+  name: assignmentName,
+  removal,
   defaults: true,
   applies: assignmentApplies,
 })
-
-/** The interface as loaded or last saved, by its description, else its device. */
-const name = computed(() => (form.saved ? assignmentName(form.saved) : ''))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.assignment.title_one') : t('interfaces.assignment.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <CheckField v-bind="form.check('enable')" />
       <CheckField v-bind="form.check('lock')" />
@@ -257,12 +248,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('interfaces.assignment.remove.title')"
-      :message="t('interfaces.assignment.remove.message')"
-      :label="t('interfaces.assignment.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

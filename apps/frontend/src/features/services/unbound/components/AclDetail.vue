@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
@@ -15,7 +14,6 @@ import { useUnboundAclsStore } from '../stores/acls'
 /** Drawer of an access list (dialogAcl.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useUnboundAclsStore()
 
 const form = useModelForm({
@@ -25,18 +23,13 @@ const form = useModelForm({
   closeTo: servicesPaths.unboundAcls,
   idPrefix: 'unbound-acl',
   textBase: 'services.unbound.acls',
+  name: (saved) => saved.name,
+  removal,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.name ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.unbound.acls.title_one') : t('services.unbound.acls.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <!-- No heading: the name is the second field. -->
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
@@ -48,12 +41,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.unbound.acls.remove.title')"
-      :message="t('services.unbound.acls.remove.message')"
-      :label="t('services.unbound.acls.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

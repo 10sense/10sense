@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
@@ -39,22 +38,14 @@ const form = useModelForm({
       : vpnPaths.ipsecConnections,
   idPrefix: 'ipsec-connection',
   textBase: 'vpn.ipsec_connection',
+  name: (saved) => saved.description,
+  removal,
   defaults: true,
 })
-
-/** The connection as loaded or last saved, by its description. */
-const name = computed(() => form.saved?.description ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.ipsec_connection.title_one') : t('vpn.ipsec_connection.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -114,12 +105,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.ipsec_connection.remove.title')"
-      :message="t('vpn.ipsec_connection.remove.message')"
-      :label="t('vpn.ipsec_connection.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

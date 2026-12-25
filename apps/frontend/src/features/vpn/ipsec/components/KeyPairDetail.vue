@@ -26,10 +26,9 @@ const form = useModelForm({
   closeTo: vpnPaths.ipsecKeyPairs,
   idPrefix: 'ipsec-key-pair',
   textBase: 'vpn.ipsec_key_pair',
+  name: (saved) => saved.name,
+  removal,
 })
-
-/** The key pair as loaded or last saved, by its name. */
-const name = computed(() => form.saved?.name ?? '')
 
 const keyType = computed(() => form.draft?.keyType ?? 'rsa')
 
@@ -59,17 +58,10 @@ function generate() {
     keySize.value
   )
 }
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.ipsec_key_pair.title_one') : t('vpn.ipsec_key_pair.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <TextField v-bind="form.text('name')" />
       <SelectField v-bind="form.select('keyType')" />
@@ -103,12 +95,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.ipsec_key_pair.remove.title')"
-      :message="t('vpn.ipsec_key_pair.remove.message')"
-      :label="t('vpn.ipsec_key_pair.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

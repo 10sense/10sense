@@ -32,6 +32,8 @@ const form = useModelForm({
   closeTo: routingPaths.gateways,
   idPrefix: 'gateway',
   textBase: 'routing.gateways',
+  name: (saved) => saved.name,
+  removal,
   defaults: true,
   applies: {
     monitor_noroute: monitored,
@@ -62,13 +64,6 @@ const advancedKeys = [
   'loss_interval',
   'data_length',
 ] as const
-
-/** The gateway as loaded or last saved, as messages name it. */
-const name = computed(() => form.saved?.name ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -145,12 +140,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id && isStored(id)"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('routing.gateways.remove.title', { name })"
-      :message="t('routing.gateways.remove.message', { name })"
-      :label="t('routing.gateways.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

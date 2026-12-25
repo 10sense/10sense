@@ -30,15 +30,15 @@ const form = useModelForm({
   closeTo: settingsPaths.scheduledTasks,
   idPrefix: 'job',
   textBase: 'settings.scheduled_tasks',
+  name: (saved) => saved.description,
+  removal,
 })
 
-/** The name as saved, not as edited. */
-const name = computed(() => form.saved?.description ?? '')
 /** Another module created it: its values are text. */
 const foreign = computed(() => !!form.saved && form.saved.origin !== ownOrigin)
 const title = computed(() =>
   props.id
-    ? name.value || t('settings.scheduled_tasks.title_one')
+    ? form.name || t('settings.scheduled_tasks.title_one')
     : t('settings.scheduled_tasks.add')
 )
 
@@ -47,10 +47,6 @@ const commandLabel = computed(() => {
   const saved = form.saved?.command ?? ''
   return form.options('command').find(({ value }) => value === saved)?.label ?? saved
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -82,12 +78,7 @@ function remove(id: string) {
 
       <RecordRemoval
         v-if="id"
-        :id="form.id('danger')"
-        :action="removal"
-        :title="$t('settings.scheduled_tasks.remove.title', { name })"
-        :message="$t('settings.scheduled_tasks.remove.message')"
-        :label="$t('settings.scheduled_tasks.remove.label')"
-        @confirm="remove(id)"
+        v-bind="form.removal"
       />
     </template>
   </EditorDrawer>

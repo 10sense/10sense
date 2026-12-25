@@ -27,14 +27,10 @@ const form = useModelForm({
   closeTo: servicesPaths.networkTimeServers,
   idPrefix: 'ntp-server',
   textBase: 'services.network_time.servers',
+  name: (saved) => saved.host,
+  removal,
 })
 
-const host = computed(() => form.saved?.host ?? '')
-const title = computed(() =>
-  props.id
-    ? host.value || t('services.network_time.servers.title_one')
-    : t('services.network_time.servers.add')
-)
 const poolHost = computed(() => isPoolHost(String(form.draft?.host ?? '')))
 // Upstream disables the box of such a host and sends it checked.
 const pool = computed(() =>
@@ -47,16 +43,12 @@ const pool = computed(() =>
       }
     : form.check('pool')
 )
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id))
-}
 </script>
 
 <template>
   <EditorDrawer
     v-bind="form.drawer"
-    :title="title"
+    :title="form.name || form.drawer.title"
   >
     <FormCard :title="$t('services.network_time.servers.sections.server')">
       <TextField v-bind="form.text('host')" />
@@ -68,12 +60,8 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('services.network_time.servers.remove.title', { host })"
-      :message="$t('services.network_time.servers.remove.message')"
-      :label="$t('services.network_time.servers.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
+      :title="$t('services.network_time.servers.remove.title', { host: form.name })"
     />
   </EditorDrawer>
 </template>

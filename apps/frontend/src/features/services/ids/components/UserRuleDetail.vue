@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -15,7 +14,6 @@ import { useIdsUserRulesStore } from '../stores/userRules'
  * Its description names it, so the card has no heading. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useIdsUserRulesStore()
 
 const form = useModelForm({
@@ -25,22 +23,13 @@ const form = useModelForm({
   closeTo: servicesPaths.idsUserRules,
   idPrefix: 'ids-user-rule',
   textBase: 'services.intrusion_detection.user_rules',
+  name: (saved) => saved.description,
+  removal,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.description ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id
-        ? t('services.intrusion_detection.user_rules.title_one')
-        : t('services.intrusion_detection.user_rules.add')
-    "
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
@@ -53,12 +42,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.intrusion_detection.user_rules.remove.title')"
-      :message="t('services.intrusion_detection.user_rules.remove.message')"
-      :label="t('services.intrusion_detection.user_rules.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

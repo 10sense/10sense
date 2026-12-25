@@ -55,6 +55,8 @@ const form = useModelForm({
   closeTo: closeTo.value,
   idPrefix: 'firewall-rule',
   textBase: 'firewall.rules',
+  name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
+  removal,
   defaults: true,
   applies: {
     icmptype: (draft) => draft.protocol === 'ICMP',
@@ -62,12 +64,6 @@ const form = useModelForm({
   },
 })
 
-/** The rule as loaded or last saved. */
-const name = computed(() =>
-  form.saved
-    ? ruleName({ description: form.saved.description, sequence: Number(form.saved.sequence) })
-    : ''
-)
 const networkOptions = computed(() => networks.data ?? [])
 const portOptions = computed(() => ports.data ?? [])
 
@@ -88,17 +84,10 @@ const stateLimits = [
   'max-src-conn-rates',
 ] as const
 const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('firewall.rules.title_one') : t('firewall.rules.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
       <TagSelectField v-bind="form.multi('categories')" />
@@ -250,12 +239,10 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
+      v-bind="form.removal"
       :title="t('firewall.rule_list.remove.title')"
       :message="t('firewall.rule_list.remove.message')"
       :label="t('firewall.rule_list.remove.label')"
-      @confirm="remove(id)"
     />
   </EditorDrawer>
 </template>

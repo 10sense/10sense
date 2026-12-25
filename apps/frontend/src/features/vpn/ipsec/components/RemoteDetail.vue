@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -20,7 +18,6 @@ import { eapMethods } from './authMethods'
  */
 const props = defineProps<{ connection: string; id?: string }>()
 
-const { t } = useTranslation()
 const store = useRemotesStore()
 // Before the form loads: a new round comes with its connection chosen.
 store.connection = props.connection
@@ -33,6 +30,8 @@ const form = useModelForm({
   closeTo: editPath(vpnPaths.ipsecConnections, props.connection),
   idPrefix: 'ipsec-remote',
   textBase: 'vpn.ipsec_remote',
+  name: (saved) => saved.description,
+  removal,
   // Upstream's remote_auth_<method> classes.
   applies: {
     eap_id: (draft) => eapMethods.includes(draft.auth),
@@ -40,20 +39,10 @@ const form = useModelForm({
     pubkeys: (draft) => draft.auth === 'pubkey',
   },
 })
-
-/** The round as loaded or last saved, by its description. */
-const name = computed(() => form.saved?.description ?? '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('vpn.ipsec_remote.title_one') : t('vpn.ipsec_remote.new')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField
         v-bind="form.check('enabled')"
@@ -82,12 +71,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('vpn.ipsec_remote.remove.title')"
-      :message="t('vpn.ipsec_remote.remove.message')"
-      :label="t('vpn.ipsec_remote.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

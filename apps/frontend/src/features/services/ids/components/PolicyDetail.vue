@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -19,7 +18,6 @@ import PolicyContent from './PolicyContent.vue'
  * description names it, so the card has no heading. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal } = useIdsPoliciesStore()
 
 const form = useModelForm({
@@ -29,25 +27,16 @@ const form = useModelForm({
   closeTo: servicesPaths.idsPolicies,
   idPrefix: 'ids-policy',
   textBase: 'services.intrusion_detection.policies',
+  name: (saved) => saved.description,
+  removal,
 })
 
 /** The metadata the policy matches, one list per property. */
 const content = computed(() => form.tags('content'))
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.description ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="
-      id
-        ? t('services.intrusion_detection.policies.title_one')
-        : t('services.intrusion_detection.policies.add')
-    "
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
@@ -65,12 +54,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.intrusion_detection.policies.remove.title')"
-      :message="t('services.intrusion_detection.policies.remove.message')"
-      :label="t('services.intrusion_detection.policies.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

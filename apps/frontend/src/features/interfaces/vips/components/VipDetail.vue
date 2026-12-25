@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -18,7 +16,6 @@ import VhidField from './VhidField.vue'
 /** Drawer of a virtual IP (dialogVip.xml); adds one without `id`. */
 const props = defineProps<{ id?: string }>()
 
-const { t } = useTranslation()
 const { editor, removal, unusedVhid } = useVipStore()
 
 const carp = (vip: { mode: string }) => vip.mode === 'carp'
@@ -31,6 +28,8 @@ const form = useModelForm({
   closeTo: interfacesPaths.vipAddresses,
   idPrefix: 'vip',
   textBase: 'interfaces.vips.addresses',
+  name: (saved) => saved.network || saved.descr,
+  removal,
   defaults: true,
   // As upstream's dialog: the fields of the chosen mode only (`mode_<mode>`).
   applies: {
@@ -45,24 +44,14 @@ const form = useModelForm({
     nosync: shared,
   },
 })
-
-/** The address as loaded or last saved, else its description. */
-const name = computed(() => form.saved?.network || form.saved?.descr || '')
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.vips.addresses.title_one') : t('interfaces.vips.addresses.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <SelectField v-bind="form.select('mode')" />
       <SelectField v-bind="form.select('interface')" />
@@ -116,12 +105,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('interfaces.vips.addresses.remove.title')"
-      :message="t('interfaces.vips.addresses.remove.message')"
-      :label="t('interfaces.vips.addresses.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

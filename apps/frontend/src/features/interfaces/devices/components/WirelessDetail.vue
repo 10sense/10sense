@@ -37,6 +37,8 @@ const form = useModelForm({
   closeTo: interfacesPaths.wirelessDevices,
   idPrefix: 'device-wireless',
   textBase: 'interfaces.wireless.devices',
+  name: (saved) => saved.cloneif || saved.descr,
+  removal,
   defaults: true,
   applies: {
     ...wirelessApplies,
@@ -50,7 +52,6 @@ const form = useModelForm({
   },
 })
 
-const name = computed(() => form.saved?.cloneif || form.saved?.descr || '')
 /** An existing device whose adapter is gone: `get` then offers no parent, but the list has it. */
 const lostAdapter = computed(() => props.id !== undefined && form.saved?.if === '')
 const parent = computed(
@@ -99,21 +100,14 @@ const invalidTabs = computed(() => {
     ...(keys.some(isCommon) ? ['common'] : []),
   ]
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('interfaces.wireless.devices.title_one') : t('interfaces.wireless.devices.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <RecordHeading
-        v-if="id && name"
-        :name="name"
+        v-if="form.name"
+        :name="form.name"
       />
       <Notice
         v-if="lostAdapter"
@@ -337,12 +331,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('interfaces.wireless.devices.remove.title')"
-      :message="t('interfaces.wireless.devices.remove.message')"
-      :label="t('interfaces.wireless.devices.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     >
       <template
         v-if="common === 'held' && siblings.length > 0"
@@ -356,7 +345,7 @@ function remove(id: string) {
       <CloneWireless
         v-if="id && form.saved"
         :key="id"
-        :source="{ id, device: name, form: form.saved }"
+        :source="{ id, device: form.name, form: form.saved }"
         :parent="parent"
         :common="form.saved.use_common"
         :disabled="lostAdapter || form.dirty || editor.saving"

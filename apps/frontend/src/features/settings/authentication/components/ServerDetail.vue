@@ -47,6 +47,8 @@ const form = useModelForm({
   closeTo: settingsPaths.authenticationServers,
   idPrefix: 'server',
   textBase: 'settings.authentication.servers',
+  name: (saved) => saved.name,
+  removal,
   applies: {
     password_policy_duration: policyOn,
     password_policy_length: policyOn,
@@ -69,10 +71,9 @@ const extra = computed(
 const typeLabel = computed(
   () => form.options('type').find((option) => option.value === type.value)?.label ?? type.value
 )
-const name = computed(() => form.saved?.name ?? '')
 const title = computed(() =>
   props.id
-    ? name.value || t('settings.authentication.servers.title_one')
+    ? form.name || t('settings.authentication.servers.title_one')
     : t('settings.authentication.servers.add')
 )
 
@@ -124,10 +125,6 @@ const extraText = (field: AuthServerField) => ({
   label: field.label,
   help: field.help || undefined,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, name.value))
-}
 </script>
 
 <template>
@@ -296,12 +293,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id && !isLocal"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="$t('settings.authentication.servers.remove.title', { name })"
-      :message="$t('settings.authentication.servers.remove.message')"
-      :label="$t('settings.authentication.servers.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>

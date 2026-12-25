@@ -87,10 +87,7 @@ watch(
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="$t('settings.certificates.certificates.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard :title="text.section('certificate')">
       <SelectField v-bind="form.select('action')" />
       <TextField v-bind="form.text('descr')" />

@@ -24,18 +24,13 @@ const form = useModelForm({
   closeTo: servicesPaths.keaDhcpv4Options,
   idPrefix: 'kea4-option',
   textBase: 'services.kea.dhcpv4.options',
+  name: (saved) => saved.description,
+  removal,
 })
-
-function remove(id: string) {
-  void form.closeAfter(() => removal.run(id, form.saved?.description ?? ''))
-}
 </script>
 
 <template>
-  <EditorDrawer
-    v-bind="form.drawer"
-    :title="id ? t('services.kea.dhcpv4.options.title_one') : t('services.kea.dhcpv4.options.add')"
-  >
+  <EditorDrawer v-bind="form.drawer">
     <FormCard>
       <TextField v-bind="form.text('description')" />
     </FormCard>
@@ -55,12 +50,7 @@ function remove(id: string) {
 
     <RecordRemoval
       v-if="id"
-      :id="form.id('danger')"
-      :action="removal"
-      :title="t('services.kea.dhcpv4.options.remove.title')"
-      :message="t('services.kea.dhcpv4.options.remove.message')"
-      :label="t('services.kea.dhcpv4.options.remove.label')"
-      @confirm="remove(id)"
+      v-bind="form.removal"
     />
   </EditorDrawer>
 </template>
