@@ -4,7 +4,7 @@ import { getJson, postJson } from '@/lib/api'
 import { modelSettingsSlice } from '@/store/slices'
 import { MonitMonit } from '@shared/api/generated/rules/monit'
 import { msg } from '@shared/i18n/message'
-import { nodeOf } from '@/lib/modelForm'
+import { nodeOf } from '@/lib/model/wire'
 import { settingsFields } from '../fields'
 import { useMonitServiceStore } from './service'
 

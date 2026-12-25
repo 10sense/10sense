@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
-import { systemTab } from '@/features/app/stores/systemTab'
+import { pluginSettingsForm } from '@/features/app/stores/pluginSettingsForm'
 
 /** Hardware settings (legacy system_advanced_misc.php), through the os-10sense plugin. */
 export const useHardwareSettingsStore = defineStore('settings/system/hardware', () => ({
-  performance: systemTab('hardware', 'performance', {
+  performance: pluginSettingsForm('hardware', 'performance', {
     crypto_hardware: 'multi',
     thermal_hardware: 'select',
     powerd_enable: 'flag',
@@ -11,7 +11,7 @@ export const useHardwareSettingsStore = defineStore('settings/system/hardware', 
     powerd_battery_mode: 'select',
     disablebeep: 'flag',
   }),
-  storage: systemTab('hardware', 'storage', {
+  storage: pluginSettingsForm('hardware', 'storage', {
     use_mfs_var: 'flag',
     max_mfs_var: 'text',
     use_mfs_tmp: 'flag',

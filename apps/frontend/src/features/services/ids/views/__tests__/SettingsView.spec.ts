@@ -5,7 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import { settingsFields } from '../../fields'
 import { useIdsSettingsStore } from '../../stores/settings'
 import SettingsView from '../SettingsView.vue'
@@ -60,7 +60,7 @@ beforeEach(async () => {
 
 describe('SettingsView', () => {
   it('places every field once', () => {
-    const placed = view.findAllComponents(SettingsFields).flatMap((fields) => fields.props('keys'))
+    const placed = view.findAllComponents(FormFields).flatMap((fields) => fields.props('keys'))
     expect(placed.sort()).toEqual(settingsFields.map(({ key }) => key).sort())
   })
 

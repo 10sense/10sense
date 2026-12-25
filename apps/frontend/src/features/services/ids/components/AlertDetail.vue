@@ -3,7 +3,7 @@ import { severityColor } from '@/features/app/components/table/status'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -105,7 +105,7 @@ useLoadFailure(
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :loading="!alert && alerts.detail.loading"
     :title="$t('services.intrusion_detection.alerts.title_one')"
     :close-to="servicesPaths.idsAlerts"
@@ -214,5 +214,5 @@ useLoadFailure(
       :message="$t('services.intrusion_detection.alerts.gone')"
     />
     <template #footer="{ close }"><DrawerFooter @close="close" /></template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

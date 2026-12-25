@@ -1,4 +1,4 @@
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 
 // The global interface settings, in the order and under the headers of
 // upstream's form (controllers/OPNsense/Interfaces/forms/dialogSettings.xml),

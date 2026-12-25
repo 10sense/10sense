@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { systemTab } from '@/features/app/stores/systemTab'
+import { pluginSettingsForm } from '@/features/app/stores/pluginSettingsForm'
 
 /** How many old configurations are kept (legacy diag_backup.php), through the os-10sense plugin. */
 export const useBackupRetentionStore = defineStore('settings/system/backup', () => ({
-  retention: systemTab('backup', 'backups', { count: 'text' }),
+  retention: pluginSettingsForm('backup', 'backups', { count: 'text' }),
 }))

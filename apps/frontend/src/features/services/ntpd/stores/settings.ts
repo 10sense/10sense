@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { systemTab, type SystemForm } from '@/features/app/stores/systemTab'
+import { pluginSettingsForm, type SystemForm } from '@/features/app/stores/pluginSettingsForm'
 
 /** The fields of the GPS tab. */
 const gpsFields = {
@@ -28,7 +28,7 @@ export type GpsForm = SystemForm<typeof gpsFields>
  * endpoint. Each saves and applies on its own: ntpd restarts.
  */
 export const useNtpdSettingsStore = defineStore('services/ntpd/settings', () => ({
-  settings: systemTab(
+  settings: pluginSettingsForm(
     'ntpd',
     'settings',
     {
@@ -55,8 +55,8 @@ export const useNtpdSettingsStore = defineStore('services/ntpd/settings', () => 
     // As upstream, only full administrators change it.
     ['custom_options']
   ),
-  gps: systemTab('ntpd', 'gps', gpsFields),
-  pps: systemTab('ntpd', 'pps', {
+  gps: pluginSettingsForm('ntpd', 'gps', gpsFields),
+  pps: pluginSettingsForm('ntpd', 'pps', {
     port: 'select',
     fudge1: 'text',
     stratum: 'text',

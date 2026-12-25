@@ -1,4 +1,4 @@
-import { defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { defineModel, list, option, options, text } from '@/lib/model/schema'
 
 // Firewall schedules of OPNsense 27.1 (Schedule.xml).
 

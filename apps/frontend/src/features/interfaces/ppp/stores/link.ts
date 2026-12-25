@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { PppLinkSchema } from '@shared/zod/interfaces/ppp.dto'
-import type { ModelValue, ModelValues } from '@/lib/modelForm'
-import { schemaFields } from '@/lib/modelSchema'
+import type { ModelValue, ModelValues } from '@/lib/model/wire'
+import { schemaFields } from '@/lib/model/schema'
 import { linkApplies, linkDefaults, linkModel, portFields } from '../models'
 import { pppEditor, wireOf } from './pppEditor'
 

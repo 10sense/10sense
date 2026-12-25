@@ -1,4 +1,4 @@
-import { bool, options, text } from '@/lib/modelSchema'
+import { bool, options, text } from '@/lib/model/schema'
 
 /**
  * The organisation section of a rule (Filter.xml), for its page's model.

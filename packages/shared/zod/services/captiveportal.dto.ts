@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // Captive Portal (OPNsense\CaptivePortal\Api\SettingsController,
 // SessionController, VoucherController, TemplateController). Zones are read
-// field by field with `readModel` (lib/modelForm); their search rows give the
+// field by field with `readModel` (lib/model/wire); their search rows give the
 // keys of option and relation fields, and `%field` their display names (left
 // out when the field is empty).
 

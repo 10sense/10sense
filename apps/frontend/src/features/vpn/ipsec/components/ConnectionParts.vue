@@ -18,7 +18,7 @@ import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
  * nothing guards a navigation away from a dirty drawer (no `onBeforeRouteLeave` anywhere; the
  * same holds for the menu, a link to another record and browser back, in every drawer). The app
  * has no "discard changes?" dialog or text yet: Cancel, the close button and Escape discard on
- * purpose (`DetailDrawer`). A guard would go in `DetailDrawer`, and must let its own close and
+ * purpose (`RouteDrawer`). A guard would go in `RouteDrawer`, and must let its own close and
  * `useCloseAfter`'s closes after a save or a removal through.
  */
 const props = defineProps<{ connection: string }>()

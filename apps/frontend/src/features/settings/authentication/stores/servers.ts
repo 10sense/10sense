@@ -9,8 +9,8 @@ import {
   type AuthServerOptions,
 } from '@shared/zod/settings/authentication/servers.dto'
 import { getJson, postJson } from '@/lib/api'
-import type { ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
-import { schemaFields } from '@/lib/modelSchema'
+import type { ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
+import { schemaFields } from '@/lib/model/schema'
 import { actionSlice, editorSlice, listSlice, type ModelDetail } from '@/store/slices'
 import { appliesTo, serverDefaults, serverModel } from '../models'
 

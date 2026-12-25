@@ -7,14 +7,14 @@ import {
   type ModelField,
   type ModelOptions,
   type ModelValues,
-} from '@/lib/modelForm'
+} from '@/lib/model/wire'
 import type { ModelRules } from '@shared/api/modelRules'
 import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
 import { postJson } from '@/lib/api'
 import type { ApplySlice } from './apply'
 import { editorSlice, type EditorSlice } from './editor'
 
-/** A record of an upstream ArrayField, read and written field by field (see `lib/modelForm`). */
+/** A record of an upstream ArrayField, read and written field by field (see `lib/model/wire`). */
 export interface ModelDetail {
   /** null for a new one. */
   id: string | null

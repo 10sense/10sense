@@ -2,16 +2,16 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import AdvancedFields from '@/features/app/components/form/AdvancedFields.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { assignmentApplies } from '../assignmentForm'
 import { assignmentModel } from '../models'
 import { interfacesPaths } from '../../paths'
@@ -26,7 +26,7 @@ const props = defineProps<{ id?: string }>()
 const { t } = useTranslation()
 const { editor, removal, assignmentName } = useInterfacesAssignmentStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: assignmentModel,
   editor,
   id: () => props.id,
@@ -41,7 +41,7 @@ const form = useModelForm({
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard>
       <RecordHeading
         v-if="form.name"
@@ -55,10 +55,10 @@ const form = useModelForm({
         <SelectField v-bind="form.select('if')" />
         <TextField v-bind="form.text('mtu')" />
         <TextField v-bind="form.text('mss')" />
-        <AdvancedFields v-bind="form.panel('promisc', 'spoofmac')">
+        <AdvancedPanel v-bind="form.panel('promisc', 'spoofmac')">
           <CheckField v-bind="form.check('promisc')" />
           <TextField v-bind="form.text('spoofmac')" />
-        </AdvancedFields>
+        </AdvancedPanel>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.hardware')">
@@ -101,7 +101,7 @@ const form = useModelForm({
           v-if="form.applies('alias-subnet')"
           v-bind="form.text('alias-subnet')"
         />
-        <TagSelectField
+        <ListField
           v-if="form.applies('dhcprejectfrom')"
           v-bind="form.tags('dhcprejectfrom')"
         />
@@ -113,7 +113,7 @@ const form = useModelForm({
           v-if="form.applies('dhcpvlanprio')"
           v-bind="form.select('dhcpvlanprio')"
         />
-        <AdvancedFields
+        <AdvancedPanel
           v-bind="form.panel('dhcphonourmtu', 'dhcp_send_options', 'dhcp_request_options')"
         >
           <CheckField
@@ -128,7 +128,7 @@ const form = useModelForm({
             v-if="form.applies('dhcp_request_options')"
             v-bind="form.text('dhcp_request_options')"
           />
-        </AdvancedFields>
+        </AdvancedPanel>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.ipv6')">
@@ -213,7 +213,7 @@ const form = useModelForm({
           v-if="form.applies('dhcpd6track6allowoverride')"
           v-bind="form.check('dhcpd6track6allowoverride')"
         />
-        <AdvancedFields
+        <AdvancedPanel
           v-bind="
             form.panel('dhcp6-information-only', 'dhcp6_send_options', 'dhcp6_request_options')
           "
@@ -230,7 +230,7 @@ const form = useModelForm({
             v-if="form.applies('dhcp6_request_options')"
             v-bind="form.text('dhcp6_request_options')"
           />
-        </AdvancedFields>
+        </AdvancedPanel>
       </FormGroup>
 
       <FormGroup :title="t('interfaces.assignment.sections.gateway')">
@@ -250,5 +250,5 @@ const form = useModelForm({
       v-if="id"
       v-bind="form.removal"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

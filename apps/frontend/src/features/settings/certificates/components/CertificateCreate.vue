@@ -3,9 +3,9 @@ import { watch } from 'vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { settingsPaths } from '../../paths'
 import { newCertificateModel } from '../models'
 import { useCertificatesStore } from '../stores/certificates'
@@ -27,7 +27,7 @@ const { creator } = useCertificatesStore()
 const issued = (action: string) => action === 'internal'
 const subject = (action: string) => action === 'internal' || action === 'external'
 const names = (action: string) => action !== 'import'
-const form = useModelForm({
+const form = useRecordForm({
   schema: newCertificateModel,
   editor: creator,
   id: () => undefined,
@@ -87,7 +87,7 @@ watch(
 </script>
 
 <template>
-  <EditorDrawer v-bind="form.drawer">
+  <FormDrawer v-bind="form.drawer">
     <SectionCard :title="text.section('certificate')">
       <SelectField v-bind="form.select('action')" />
       <TextField v-bind="form.text('descr')" />
@@ -109,5 +109,5 @@ watch(
       v-else-if="form.draft?.action === 'sign_csr'"
       :form="form"
     />
-  </EditorDrawer>
+  </FormDrawer>
 </template>

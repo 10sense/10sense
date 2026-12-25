@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import CheckField from '@/features/app/components/form/CheckField.vue'
+import SelectField from '@/features/app/components/form/SelectField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { firewallPaths } from '../../paths'
+import { pipeModel } from '../models'
+import { useShaperStore } from '../stores/shaper'
+
+/** Drawer of a pipe (dialogPipe.xml); adds one without `id`. */
+const props = defineProps<{ id?: string }>()
+
+const { editor, removal } = useShaperStore().pipes
+
+const form = useRecordForm({
+  schema: pipeModel,
+  editor,
+  id: () => props.id,
+  closeTo: firewallPaths.shaperPipes,
+  idPrefix: 'firewall-shaper-pipe',
+  textBase: 'firewall.shaper.pipes',
+  name: (saved) => saved.description,
+  removal,
+  defaults: true,
+})
+</script>
+
+<template>
+  <FormDrawer v-bind="form.drawer">
+    <SectionCard>
+      <CheckField v-bind="form.check('enabled')" />
+      <TextField v-bind="form.text('bandwidth')" />
+      <SelectField v-bind="form.select('bandwidthMetric')" />
+      <SelectField v-bind="form.select('mask')" />
+      <CheckField v-bind="form.check('codel_enable')" />
+      <CheckField v-bind="form.check('pie_enable')" />
+      <TextField v-bind="form.text('description')" />
+      <AdvancedPanel
+        v-bind="
+          form.panel(
+            'queue',
+            'buckets',
+            'scheduler',
+            'codel_target',
+            'codel_interval',
+            'codel_ecn_enable',
+            'fqcodel_quantum',
+            'fqcodel_limit',
+            'fqcodel_flows',
+            'delay'
+          )
+        "
+      >
+        <TextField v-bind="form.text('queue')" />
+        <TextField v-bind="form.text('buckets')" />
+        <SelectField v-bind="form.select('scheduler')" />
+        <TextField v-bind="form.text('codel_target')" />
+        <TextField v-bind="form.text('codel_interval')" />
+        <CheckField v-bind="form.check('codel_ecn_enable')" />
+        <TextField v-bind="form.text('fqcodel_quantum')" />
+        <TextField v-bind="form.text('fqcodel_limit')" />
+        <TextField v-bind="form.text('fqcodel_flows')" />
+        <TextField v-bind="form.text('delay')" />
+      </AdvancedPanel>
+    </SectionCard>
+
+    <RecordRemoval
+      v-if="id"
+      v-bind="form.removal"
+    />
+  </FormDrawer>
+</template>

@@ -1,8 +1,8 @@
 import { msg } from '@shared/i18n/message'
 import type { Option } from '@shared/zod/common.dto'
 import { getJson, postJson } from '@/lib/api'
-import type { ModelValue, ModelValues } from '@/lib/modelForm'
-import type { schemaFields } from '@/lib/modelSchema'
+import type { ModelValue, ModelValues } from '@/lib/model/wire'
+import type { schemaFields } from '@/lib/model/schema'
 import { editorSlice, type ModelDetail } from '@/store/slices'
 import { usePppListStore } from './ppps'
 

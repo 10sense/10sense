@@ -1,0 +1,166 @@
+<script setup lang="ts" generic="D extends object">
+import { useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
+import { useMessage } from '@/lib/useMessage'
+import { useLoadFailure } from '../composables/useLoadFailure'
+import RouteDrawer from './RouteDrawer.vue'
+import DisabledHint from './DisabledHint.vue'
+import SaveButton from './SaveButton.vue'
+import StateNotice from './StateNotice.vue'
+import type { DrawerEditor } from './editorDrawer'
+
+/**
+ * Drawer scaffolding for a create/edit record: loading state, why there is
+ * nothing to edit, save error (a live region), the form (default slot, given
+ * `detail`) and a Cancel/Save footer. A failed load is an error toast
+ * (`useLoadFailure`), as on the pages. Emits `submit` for the parent to validate and save, but
+ * not while the editor saves.
+ *
+ * The save error, if any, shows above the form; it may be out of view when the
+ * user saves, so a failed save scrolls to it. Field messages show at their fields.
+ */
+const props = withDefaults(
+  defineProps<{
+    title: string
+    closeTo: string
+    formId: string
+    editor: DrawerEditor<D>
+    /** Disables Save while the form is not ready to be saved. */
+    saveDisabled?: boolean
+    /** Why Save is disabled, in a popover on it. */
+    saveHint?: string
+    /** Save's text when the form does more than save, e.g. "Start capture"; with `busyLabel`. */
+    submitLabel?: string
+    /** Save's text while the editor saves. */
+    busyLabel?: string
+    /**
+     * The record cannot be changed: Close instead of Cancel and Save. The caller
+     * shows its values as text or disables the fields.
+     */
+    readOnly?: boolean
+    /** While the record loads: a placeholder card instead of "Loading…". */
+    skeleton?: boolean
+    /**
+     * Why there is nothing to edit, shown in place of the form: the record is
+     * gone, or cannot be edited here. Not a failure, which is a toast.
+     */
+    unavailable?: string
+    /**
+     * The fields can show: false while the caller has no values for them yet,
+     * e.g. for a moment after the record has loaded, before its draft is copied.
+     */
+    ready?: boolean
+  }>(),
+  { ready: true }
+)
+const emit = defineEmits<{ submit: [] }>()
+const { render } = useMessage()
+
+useLoadFailure(() => props.editor.loadError)
+
+defineSlots<{
+  default(props: { detail: D }): unknown
+  /** Footer buttons between Cancel and Save. */
+  actions?(): unknown
+}>()
+
+const form = useTemplateRef<ComponentPublicInstance>('form')
+/**
+ * To the top of the form, where the save error is. At the very top, the error
+ * appearing later does not move out of view. Focus stays on Save.
+ */
+function showSaveError() {
+  const el = form.value?.$el as HTMLElement | undefined
+  // jsdom has no scrollIntoView.
+  el?.scrollIntoView?.({ block: 'start' })
+}
+
+watch(
+  () => props.editor.saving,
+  (saving) => {
+    if (!saving && props.editor.saveError) showSaveError()
+  },
+  { flush: 'post' }
+)
+
+// Save can be pressed while saving, and Enter submits a form without Save.
+function submit() {
+  if (props.readOnly || props.editor.saving) return
+  emit('submit')
+}
+</script>
+
+<template>
+  <RouteDrawer
+    :title="title"
+    :close-to="closeTo"
+    :loading="skeleton && editor.loading"
+  >
+    <p
+      v-if="editor.loading"
+      class="text-medium-emphasis"
+      role="status"
+    >
+      {{ $t('common.loading') }}
+    </p>
+    <StateNotice
+      v-else-if="unavailable"
+      state="empty"
+      :message="unavailable"
+    />
+    <v-form
+      v-else-if="editor.detail"
+      :id="formId"
+      ref="form"
+      class="form-drawer-form"
+      :readonly="editor.saving"
+      @submit.prevent="submit"
+    >
+      <v-alert
+        v-if="editor.saveError"
+        color="error"
+        class="mb-3"
+      >
+        <p class="mb-0">
+          {{ render(editor.saveError) }}
+        </p>
+      </v-alert>
+      <slot
+        v-if="ready"
+        :detail="editor.detail as D"
+      />
+    </v-form>
+
+    <template #footer="{ close }">
+      <v-btn
+        color="secondary"
+        variant="plain"
+        @click="close"
+      >
+        {{ readOnly ? $t('common.close') : $t('common.cancel') }}
+      </v-btn>
+      <slot
+        v-if="editor.detail"
+        name="actions"
+      />
+      <DisabledHint
+        v-if="editor.detail && !readOnly"
+        :hint="saveDisabled ? saveHint : undefined"
+      >
+        <SaveButton
+          :form="formId"
+          :busy="editor.saving"
+          :disabled="saveDisabled"
+          :label="editor.saving ? (busyLabel ?? $t('common.saving')) : submitLabel"
+        />
+      </DisabledHint>
+    </template>
+  </RouteDrawer>
+</template>
+
+<style scoped>
+.form-drawer-form {
+  /* CSS kept: Vuetify has no scroll-margin utility. The drawer's padding, so
+     that it scrolls all the way up. */
+  scroll-margin-top: 1rem;
+}
+</style>

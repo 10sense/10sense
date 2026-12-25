@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import { useToolForm } from '../composables/useToolForm'
 import ToolPage from '../components/ToolPage.vue'
 import ProbeResult from '../components/ProbeResult.vue'
@@ -40,7 +40,7 @@ const { draft, rejected, invalid, submit } = useToolForm(
       :invalid="invalid"
       @submit="submit"
     >
-      <SettingsFields />
+      <FormFields />
     </ToolForm>
     <ProbeResult
       :running="running"

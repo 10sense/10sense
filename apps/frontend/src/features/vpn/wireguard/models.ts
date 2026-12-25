@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 // WireGuard's records as the model stores them (models/OPNsense/Wireguard/
 // Server.xml and Client.xml), each in the order of its dialog

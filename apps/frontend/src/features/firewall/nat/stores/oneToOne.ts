@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { FirewallFilterOnetooneRuleItem } from '@shared/api/generated/rules/firewall'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { ruleListSlices } from '../../ruleList/ruleListSlices'
 import { oneToOneModel } from '../models'
 

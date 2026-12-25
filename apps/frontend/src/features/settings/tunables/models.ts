@@ -1,4 +1,4 @@
-import { defineModel, text } from '@/lib/modelSchema'
+import { defineModel, text } from '@/lib/model/schema'
 
 /**
  * A tunable: OPNsense\Core\Api\TunablesController, model `sysctl.item`. `type`

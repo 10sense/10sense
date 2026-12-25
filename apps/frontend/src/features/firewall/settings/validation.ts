@@ -1,5 +1,5 @@
 import type { ModelRules } from '@shared/api/modelRules'
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
 import { hiddenFields } from './fields'
 

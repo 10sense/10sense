@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useToolForm } from '../composables/useToolForm'
 import PingJobsTable from '../components/PingJobsTable.vue'
@@ -47,7 +47,7 @@ useBackgroundPoll(async () => jobs.loading || jobs.load(), 2000, {
       :invalid="invalid"
       @submit="submit"
     >
-      <SettingsFields />
+      <FormFields />
     </ToolForm>
 
     <section class="border rounded pa-4 mt-4">

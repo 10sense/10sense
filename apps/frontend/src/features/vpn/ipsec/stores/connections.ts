@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { modelCheck, recordSlices } from '@/store/slices'
 import { IPsecSwanctlConnectionsConnectionItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'

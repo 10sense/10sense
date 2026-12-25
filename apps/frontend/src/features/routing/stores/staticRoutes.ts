@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import {
   EcmpStatusSchema,
   RouteActionResultSchema,

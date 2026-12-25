@@ -208,33 +208,33 @@ const viewFiles = {
  * a form of its own.
  */
 const drawerFiles = {
-  '/settings/hardware/tunables/create': 'tunables/components/TunableDetail.vue',
-  '/settings/hardware/tunables/edit/:id': 'tunables/components/TunableDetail.vue',
-  '/settings/logging/remote/create': 'logging/components/DestinationDetail.vue',
-  '/settings/logging/remote/edit/:id': 'logging/components/DestinationDetail.vue',
+  '/settings/hardware/tunables/create': 'tunables/components/TunableEditor.vue',
+  '/settings/hardware/tunables/edit/:id': 'tunables/components/TunableEditor.vue',
+  '/settings/logging/remote/create': 'logging/components/DestinationEditor.vue',
+  '/settings/logging/remote/edit/:id': 'logging/components/DestinationEditor.vue',
   '/settings/logging/statistics/edit/:id': 'logging/components/StatisticsDetail.vue',
   '/settings/high-availability/status/edit/:id': 'high-availability/components/ServiceDetail.vue',
-  '/settings/users/users/create': 'users/components/UserDetail.vue',
-  '/settings/users/users/edit/:id': 'users/components/UserDetail.vue',
-  '/settings/users/groups/create': 'users/components/GroupDetail.vue',
-  '/settings/users/groups/edit/:id': 'users/components/GroupDetail.vue',
-  '/settings/users/privileges/edit/:id': 'users/components/PrivilegeDetail.vue',
-  '/settings/authentication/servers/create': 'authentication/components/ServerDetail.vue',
-  '/settings/authentication/servers/edit/:id': 'authentication/components/ServerDetail.vue',
+  '/settings/users/users/create': 'users/components/UserEditor.vue',
+  '/settings/users/users/edit/:id': 'users/components/UserEditor.vue',
+  '/settings/users/groups/create': 'users/components/GroupEditor.vue',
+  '/settings/users/groups/edit/:id': 'users/components/GroupEditor.vue',
+  '/settings/users/privileges/edit/:id': 'users/components/PrivilegeEditor.vue',
+  '/settings/authentication/servers/create': 'authentication/components/ServerEditor.vue',
+  '/settings/authentication/servers/edit/:id': 'authentication/components/ServerEditor.vue',
   '/settings/certificates/authorities/create': 'certificates/components/AuthorityCreate.vue',
-  '/settings/certificates/authorities/edit/:id': 'certificates/components/AuthorityDetail.vue',
+  '/settings/certificates/authorities/edit/:id': 'certificates/components/AuthorityEditor.vue',
   '/settings/certificates/certificates/create': 'certificates/components/CertificateCreate.vue',
-  '/settings/certificates/certificates/edit/:id': 'certificates/components/CertificateDetail.vue',
-  '/settings/certificates/revocation/edit/:id': 'certificates/components/RevocationDetail.vue',
+  '/settings/certificates/certificates/edit/:id': 'certificates/components/CertificateEditor.vue',
+  '/settings/certificates/revocation/edit/:id': 'certificates/components/RevocationEditor.vue',
   '/settings/updates/status/edit/:id': 'updates/components/ReleaseDetail.vue',
   '/settings/updates/plugins/edit/:id': 'updates/components/PluginDetail.vue',
   '/settings/updates/packages/edit/:id': 'updates/components/PackageDetail.vue',
   '/settings/updates/status/update': 'updates/components/UpdateDetail.vue',
   '/settings/backup/history/edit/:id': 'backup/components/BackupDetail.vue',
-  '/settings/backup/snapshots/create': 'backup/components/SnapshotDetail.vue',
-  '/settings/backup/snapshots/edit/:id': 'backup/components/SnapshotDetail.vue',
-  '/settings/scheduled-tasks/create': 'scheduled-tasks/components/JobDetail.vue',
-  '/settings/scheduled-tasks/edit/:id': 'scheduled-tasks/components/JobDetail.vue',
+  '/settings/backup/snapshots/create': 'backup/components/SnapshotEditor.vue',
+  '/settings/backup/snapshots/edit/:id': 'backup/components/SnapshotEditor.vue',
+  '/settings/scheduled-tasks/create': 'scheduled-tasks/components/JobEditor.vue',
+  '/settings/scheduled-tasks/edit/:id': 'scheduled-tasks/components/JobEditor.vue',
   '/settings/activity/processes/edit/:id': 'activity/components/ThreadDetail.vue',
   '/settings/activity/statistics/edit/:id': 'activity/components/MemoryTypeDetail.vue',
 }
@@ -312,7 +312,7 @@ const otherDrawers: Record<string, string> = {
 const listOf = (path: string) => otherDrawers[path] ?? path.replace(/\/(create|edit\/:id)$/, '')
 const isTab = (path: string) => listOf(path) === path
 
-const drawer = () => document.querySelector('.detail-drawer')
+const drawer = () => document.querySelector('.route-drawer')
 
 describe('settings routes', () => {
   it('covers exactly the URLs of the mock', () => {
@@ -363,9 +363,9 @@ describe('settings routes', () => {
 
   it.each(Object.entries(creates))('%s/create opens the drawer "%s"', async (list, title) => {
     await open(`${list}/create`)
-    expect(drawer()?.querySelector('.detail-drawer h2')?.textContent).toBe(title)
+    expect(drawer()?.querySelector('.route-drawer h2')?.textContent).toBe(title)
 
-    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
+    document.querySelector<HTMLButtonElement>('.route-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 
@@ -377,7 +377,7 @@ describe('settings routes', () => {
     expect(drawer()).not.toBeNull()
     expect(router.currentRoute.value.params.id).toBe(id)
 
-    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
+    document.querySelector<HTMLButtonElement>('.route-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
 

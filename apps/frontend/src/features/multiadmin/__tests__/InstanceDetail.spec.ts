@@ -14,7 +14,7 @@ import {
   updateInstance,
 } from '@/lib/multiadminApi'
 import { bus } from '@/lib/bus'
-import InstanceDetail from '../components/InstanceDetail.vue'
+import InstanceEditor from '../components/InstanceEditor.vue'
 
 vi.mock('@/lib/multiadminApi', () => ({
   listInstances: vi.fn(),
@@ -41,7 +41,7 @@ async function drawer(id?: string) {
   await router.push(id ? `/multiadmin/edit/${id}` : '/multiadmin/create')
   const pinia = createPinia()
   setActivePinia(pinia)
-  const mounted = mount(InstanceDetail, {
+  const mounted = mount(InstanceEditor, {
     props: { id },
     attachTo: document.body,
     global: { plugins: [pinia, router] },

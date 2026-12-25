@@ -3,7 +3,7 @@ import { CsvImportResultSchema } from '../common.dto'
 
 // Unbound DNS (OPNsense\Unbound\Api\SettingsController, DiagnosticsController,
 // ServiceController). The record `get_*` endpoints are read field by field
-// with `readModel` (lib/modelForm), so only their wrapper is described here.
+// with `readModel` (lib/model/wire), so only their wrapper is described here.
 
 const text = z.string().catch('')
 

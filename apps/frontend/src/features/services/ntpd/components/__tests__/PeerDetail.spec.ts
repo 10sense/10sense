@@ -50,7 +50,7 @@ async function openDrawer(id: string, loaded = true) {
   await flushPromises()
 }
 
-const drawer = () => document.body.querySelector('.detail-drawer')?.textContent ?? ''
+const drawer = () => document.body.querySelector('.route-drawer')?.textContent ?? ''
 
 describe('PeerDetail', () => {
   it('shows the peer, its status and what the status means', async () => {

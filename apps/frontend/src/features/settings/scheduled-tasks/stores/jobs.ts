@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { i18next } from '@shared/i18n'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { CronCronJobsJobItem } from '@shared/api/generated/rules/cron'
 import { msg } from '@shared/i18n/message'

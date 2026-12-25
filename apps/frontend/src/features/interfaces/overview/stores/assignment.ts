@@ -7,8 +7,8 @@ import { InterfacesNetworkInterfaceInterfaceItem } from '@shared/api/generated/r
 import { msg } from '@shared/i18n/message'
 import { SaveResultSchema } from '@shared/zod/common.dto'
 import { PendingSchema } from '@shared/zod/interfaces/assignment.dto'
-import { nodeOf, readModel, type ModelValues } from '@/lib/modelForm'
-import { schemaFields } from '@/lib/modelSchema'
+import { nodeOf, readModel, type ModelValues } from '@/lib/model/wire'
+import { schemaFields } from '@/lib/model/schema'
 import { assignmentModel } from '../models'
 import { useInterfacesOverviewStore } from './overview'
 

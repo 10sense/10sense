@@ -5,9 +5,9 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { expectListedFields, isOpen } from '@/tests/advancedPanels'
 import { useShaperStore } from '../../stores/shaper'
-import PipeDetail from '../PipeDetail.vue'
-import QueueDetail from '../QueueDetail.vue'
-import ShaperRuleDetail from '../ShaperRuleDetail.vue'
+import PipeEditor from '../PipeEditor.vue'
+import QueueEditor from '../QueueEditor.vue'
+import ShaperRuleEditor from '../ShaperRuleEditor.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -98,7 +98,7 @@ beforeEach(() => {
   vi.mocked(postSearch).mockReset().mockResolvedValue({ rows: [] })
 })
 
-async function openDrawer(drawer: typeof PipeDetail, path: string, id: string) {
+async function openDrawer(drawer: typeof PipeEditor, path: string, id: string) {
   const pinia = createPinia()
   setActivePinia(pinia)
   const router = createRouter({
@@ -119,9 +119,9 @@ const submit = async () => {
 
 describe('the advanced fields', () => {
   it.each([
-    ['pipe', PipeDetail, 'pipes', 10],
-    ['queue', QueueDetail, 'queues', 4],
-    ['rule', ShaperRuleDetail, 'rules', 4],
+    ['pipe', PipeEditor, 'pipes', 10],
+    ['queue', QueueEditor, 'queues', 4],
+    ['rule', ShaperRuleEditor, 'rules', 4],
   ] as const)(
     'of a %s are in a panel, closed until one has to be corrected',
     async (kind, drawer, many, count) => {
@@ -134,22 +134,22 @@ describe('the advanced fields', () => {
   )
 })
 
-describe('PipeDetail', () => {
+describe('PipeEditor', () => {
   it('shows a pipe', async () => {
-    await openDrawer(PipeDetail, '/firewall/shaper/pipes', 'p-1')
+    await openDrawer(PipeEditor, '/firewall/shaper/pipes', 'p-1')
     expect(field('firewall-shaper-pipe-bandwidth')!.value).toBe('100')
     expect(document.body.textContent).toContain('Mbit/s')
     expect(document.body.textContent).toContain('Total bandwidth for this pipe')
   })
 
   it('asks for digits where the model takes a number, by its rules', async () => {
-    await openDrawer(PipeDetail, '/firewall/shaper/pipes', 'p-1')
+    await openDrawer(PipeEditor, '/firewall/shaper/pipes', 'p-1')
     expect(field('firewall-shaper-pipe-bandwidth')!.inputMode).toBe('numeric')
     expect(field('firewall-shaper-pipe-description')!.inputMode).toBe('')
   })
 
   it('saves the pipe and leaves it to the apply', async () => {
-    const { apply } = await openDrawer(PipeDetail, '/firewall/shaper/pipes', 'p-1')
+    const { apply } = await openDrawer(PipeEditor, '/firewall/shaper/pipes', 'p-1')
     await submit()
     expect(calls()).toEqual([
       [
@@ -171,9 +171,9 @@ describe('PipeDetail', () => {
   })
 })
 
-describe('ShaperRuleDetail', () => {
+describe('ShaperRuleEditor', () => {
   it('shows a rule: its networks as chips, its target a pipe or queue', async () => {
-    await openDrawer(ShaperRuleDetail, '/firewall/shaper/rules', 'r-1')
+    await openDrawer(ShaperRuleEditor, '/firewall/shaper/rules', 'r-1')
     const chips = [...document.querySelectorAll('.v-chip')].map((c) => c.textContent?.trim())
     expect(chips).toEqual(expect.arrayContaining(['any', '10.0.0.0/24', '10.0.1.0/24']))
     expect(document.body.textContent).toContain('Bulk')
@@ -181,7 +181,7 @@ describe('ShaperRuleDetail', () => {
   })
 
   it('saves the networks as a list, as the firewall takes them', async () => {
-    await openDrawer(ShaperRuleDetail, '/firewall/shaper/rules', 'r-1')
+    await openDrawer(ShaperRuleEditor, '/firewall/shaper/rules', 'r-1')
     await submit()
     expect(calls()).toEqual([
       [

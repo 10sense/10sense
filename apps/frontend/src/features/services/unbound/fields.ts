@@ -1,4 +1,4 @@
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 
 // The fields of the Unbound settings forms, in the order of upstream's form XML
 // (controllers/OPNsense/Unbound/forms). Keys are the model's

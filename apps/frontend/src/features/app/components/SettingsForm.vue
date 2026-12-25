@@ -13,7 +13,7 @@ import SaveButton from './SaveButton.vue'
 import { fieldBinders, type FieldBinders } from './form/fieldBinders'
 import { isCustomized } from './form/isCustomized'
 import { formFieldsContext, type SettingsModel } from './form/settingsLayout'
-import type { ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
@@ -38,7 +38,7 @@ const props = defineProps<{
    * gives the controls.
    */
   textBase?: string
-  /** For a form of model fields: the slot places them with `SettingsFields`, `SettingsPanel` and `SettingsPanelCard`. */
+  /** For a form of model fields: the slot places them with `FormFields`, `SettingsPanel` and `SettingsPanelCard`. */
   model?: SettingsModel
   /** Until the values first arrive: a placeholder card instead of a spinner. */
   skeleton?: boolean
@@ -96,7 +96,7 @@ const fieldOf = (key: string) => props.model?.fields.find((field) => field.key =
 function update(key: string, value: ModelValue) {
   if (values.value) (values.value as ModelValues)[key] = value
 }
-/** For what places the model's fields by key in the slot (`SettingsFields`, `SettingsPanel`). */
+/** For what places the model's fields by key in the slot (`FormFields`, `SettingsPanel`). */
 const fieldsContext = formFieldsContext({
   fields: () => props.model?.fields ?? [],
   textBase: () => props.model?.textBase ?? '',

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { msg } from '@shared/i18n/message'
 import { FirewallSettingsSchema } from '@shared/zod/firewall/settings.dto'
-import { readModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import { readModel, type ModelOptions, type ModelValues } from '@/lib/model/wire'
 import { settingsFormSlice } from '@/store/slices'
 import { tabFields, type SettingsTab } from '../fields'
 import { sampleSettings } from '../sample'

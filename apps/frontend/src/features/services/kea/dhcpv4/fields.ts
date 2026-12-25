@@ -1,4 +1,4 @@
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 
 // The fields of the Kea DHCPv4 settings form, in the order of upstream's form
 // XML (controllers/OPNsense/Kea/forms/generalSettings4.xml). Keys are the

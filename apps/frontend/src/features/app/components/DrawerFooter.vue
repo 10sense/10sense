@@ -2,8 +2,8 @@
 import SaveButton from './SaveButton.vue'
 
 /**
- * Buttons for the `footer` slot of a `DetailDrawer` that does not use
- * `EditorDrawer` (which has its own): Cancel and Save for the form `formId`, or
+ * Buttons for the `footer` slot of a `RouteDrawer` that does not use
+ * `FormDrawer` (which has its own): Cancel and Save for the form `formId`, or
  * Close only when there is none.
  */
 const props = withDefaults(

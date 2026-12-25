@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text } from '@/lib/model/schema'
 
 /**
  * A remote destination: OPNsense\Syslog\Api\SettingsController, model

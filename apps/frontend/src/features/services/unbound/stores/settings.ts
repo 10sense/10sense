@@ -5,7 +5,7 @@ import { dataSlice, modelSettingsSlice } from '@/store/slices'
 import { UnboundUnbound } from '@shared/api/generated/rules/unbound'
 import { msg, type Message } from '@shared/i18n/message'
 import { NameserversSchema } from '@shared/zod/services/unbound.dto'
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 import { defaultAclFields, forwardingFields, settingsFields } from '../fields'
 import { useUnboundServiceStore } from './service'
 

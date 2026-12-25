@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { msg } from '@shared/i18n/message'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import { useMessage } from '@/lib/useMessage'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -54,7 +54,7 @@ const isRunning = (action: ServiceAction) =>
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :title="service?.description ?? $t('settings.high_availability.status.title_one')"
     :close-to="settingsPaths.highAvailabilityStatus"
   >
@@ -167,5 +167,5 @@ const isRunning = (action: ServiceAction) =>
     <template #footer="{ close }">
       <DrawerFooter @close="close" />
     </template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

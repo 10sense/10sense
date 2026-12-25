@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 import { modelCheck, recordSlices } from '@/store/slices'
 import { UnboundUnboundDotsDotItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
 import { ServerSearchSchema, type ServerSearchRow } from '@shared/zod/services/unbound.dto'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { serverModel } from '../models'
 import { useUnboundServiceStore } from './service'
 

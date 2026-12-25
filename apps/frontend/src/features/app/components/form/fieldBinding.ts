@@ -2,7 +2,7 @@ import type { Option } from '@shared/zod/common.dto'
 
 /**
  * What a form gives a field's control: every field wrapper takes these as its
- * props, and a feature's own control of a field should too. `useModelForm`'s
+ * props, and a feature's own control of a field should too. `useRecordForm`'s
  * binders return them.
  */
 export interface FieldBinding<V> {
@@ -32,7 +32,7 @@ export interface SelectBinding extends FieldBinding<string> {
   placeholder?: string
   options: Option[]
 }
-/** The props of `TagSelectField`: typed in, or chosen from the options when the field has some. */
+/** The props of `ListField`: typed in, or chosen from the options when the field has some. */
 export interface TagsBinding extends FieldBinding<string[]> {
   required: boolean
   placeholder?: string

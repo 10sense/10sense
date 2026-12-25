@@ -1,7 +1,7 @@
 import type { ModelRules } from '@shared/api/modelRules'
 import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
-import { nodeOf, readModel, writeModel } from '@/lib/modelForm'
-import type { ModelField, ModelOptions, ModelValues } from '@/lib/modelForm'
+import { nodeOf, readModel, writeModel } from '@/lib/model/wire'
+import type { ModelField, ModelOptions, ModelValues } from '@/lib/model/wire'
 import {
   saveOutcome,
   settingsFormSlice,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { ModelValuesOf } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/model/schema'
 import type { jobModel } from '../models'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'

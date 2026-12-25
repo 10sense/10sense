@@ -1,6 +1,6 @@
 import type { Message } from '@shared/i18n/message'
 import type { ModelRules } from '@shared/api/modelRules'
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { inputModeOf } from './fieldTypes'
 import { requiredFields, validateModel } from './validateModel'

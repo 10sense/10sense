@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { text } from '@shared/i18n/message'
-import type { ModelOptions, ModelValues } from '@/lib/modelForm'
+import type { ModelOptions, ModelValues } from '@/lib/model/wire'
 import { modelEditorSlice } from '@/store/slices'
 
 describe('modelEditorSlice initial', () => {

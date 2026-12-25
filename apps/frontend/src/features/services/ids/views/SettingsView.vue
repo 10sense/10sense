@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanel from '@/features/app/components/form/SettingsPanel.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
@@ -39,7 +39,7 @@ const model: SettingsModel = {
         :submit-label="$t('common.apply')"
       >
         <SectionCard :title="$t('services.intrusion_detection.settings.sections.general')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'general.enabled',
               'general.mode',
@@ -51,7 +51,7 @@ const model: SettingsModel = {
         </SectionCard>
 
         <SectionCard :title="$t('services.intrusion_detection.settings.sections.detection')">
-          <SettingsFields :keys="['general.MPMAlgo']" />
+          <FormFields :keys="['general.MPMAlgo']" />
           <SettingsPanel
             :keys="[
               'general.detect.Profile',
@@ -64,7 +64,7 @@ const model: SettingsModel = {
         </SectionCard>
 
         <SectionCard :title="$t('services.intrusion_detection.settings.sections.logging')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'general.syslog',
               'general.syslog_eve',

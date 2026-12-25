@@ -2,7 +2,7 @@
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
+import type { RecordFormHandle } from '@/features/app/composables/useRecordForm'
 import type { newAuthorityModel } from '../models'
 import { useAuthoritiesStore } from '../stores/authorities'
 import KeyFields from './KeyFields.vue'
@@ -15,7 +15,7 @@ import { useIssuerPrefill } from './useIssuerPrefill'
  * the key and the certificate. With an issuer chosen, the authority is an
  * intermediate one. Goes below the card with the method and the description.
  */
-const props = defineProps<{ form: ModelFormHandle<typeof newAuthorityModel> }>()
+const props = defineProps<{ form: RecordFormHandle<typeof newAuthorityModel> }>()
 
 const text = useFieldText('settings.certificates.authorities')
 const { issuerSubject } = useAuthoritiesStore()

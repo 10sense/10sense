@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { modelCheck, recordSlices } from '@/store/slices'
 import { SyslogSyslogDestinationsDestinationItem } from '@shared/api/generated/rules/syslog'
 import { msg } from '@shared/i18n/message'

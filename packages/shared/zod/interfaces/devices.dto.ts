@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // The search rows of the device types (OPNsense\Interfaces\Api\
 // <Type>SettingsController::searchItemAction). Records are read field by field
-// with `readModel` (lib/modelForm). A `%field` holds the display name of an
+// with `readModel` (lib/model/wire). A `%field` holds the display name of an
 // option field.
 
 const text = z.string().catch('')

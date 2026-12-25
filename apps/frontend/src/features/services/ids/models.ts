@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text } from '@/lib/model/schema'
 
 // The intrusion detection records as the model stores them
 // (models/OPNsense/IDS/IDS.xml), each in the order of its dialog

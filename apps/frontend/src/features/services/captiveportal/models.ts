@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 /**
  * A captive portal zone as the model stores it

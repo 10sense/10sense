@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ModelRules } from '@shared/api/modelRules'
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 import { inputModeOf } from '../fieldTypes'
 import { isIpv6 } from '../net'
 import { requiredFields, validateModel } from '../validateModel'

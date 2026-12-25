@@ -5,15 +5,15 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text as message } from '@shared/i18n/message'
 import type { ModelRules } from '@shared/api/modelRules'
-import type { ModelOptions, ModelValues } from '@/lib/modelForm'
-import { bool, defineModel, option, schemaFields, text } from '@/lib/modelSchema'
+import type { ModelOptions, ModelValues } from '@/lib/model/wire'
+import { bool, defineModel, option, schemaFields, text } from '@/lib/model/schema'
 import { modelValidator } from '@/features/app/validation/formValidator'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { editorSlice, settingsFormSlice, type EditorSlice, type ModelDetail } from '@/store/slices'
 import { isOpen, panelOf } from '@/tests/advancedPanels'
 import SettingsForm from '../../SettingsForm.vue'
 import type { FieldBinders } from '../fieldBinders'
-import SettingsFields from '../SettingsFields.vue'
+import FormFields from '../FormFields.vue'
 import SettingsPanel from '../SettingsPanel.vue'
 
 enableAutoUnmount(afterEach)
@@ -33,7 +33,7 @@ const validator = modelValidator(fields, rules)
 
 /** The fields, by key: `name` first, the rest in a panel. */
 const layout = () => [
-  h(SettingsFields, { keys: ['name'] }),
+  h(FormFields, { keys: ['name'] }),
   h(SettingsPanel, { keys: ['enabled', 'action', 'description'] }),
 ]
 /** A binder's props without its handler, which is a function of its own each time. */
@@ -65,10 +65,10 @@ async function inDrawer() {
       onSaved: async () => {},
     })
   ) as EditorSlice<ModelValues, ModelDetail>
-  let form!: ReturnType<typeof useModelForm<typeof model>>
+  let form!: ReturnType<typeof useRecordForm<typeof model>>
   const Drawer = defineComponent({
     setup() {
-      form = useModelForm({
+      form = useRecordForm({
         schema: model,
         editor,
         id: () => 'a1',

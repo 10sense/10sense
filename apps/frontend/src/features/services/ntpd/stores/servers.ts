@@ -7,7 +7,7 @@ import {
   type NtpServer,
 } from '@shared/zod/services/ntpd.dto'
 import { getJson, postJson } from '@/lib/api'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 import { actionSlice, editorSlice, listSlice, type ModelDetail } from '@/store/slices'
 import { isPoolHost } from '../models'
 import { useNtpdServiceStore } from './service'

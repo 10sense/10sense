@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Interface assignments (OPNsense\Interfaces\Api\AssignmentController). A
-// record's `get_item` is read field by field with `readModel` (lib/modelForm),
+// record's `get_item` is read field by field with `readModel` (lib/model/wire),
 // so only the search rows and the pending check are described here. The
 // record's id is the interface's identifier, e.g. `lan` or `opt1`.
 

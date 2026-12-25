@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="R">
 import { computed, useTemplateRef } from 'vue'
-import DetailDrawer from '../DetailDrawer.vue'
+import RouteDrawer from '../RouteDrawer.vue'
 import DrawerFooter from '../DrawerFooter.vue'
 import PlaceholderCard from '../PlaceholderCard.vue'
 import StateNotice from '../StateNotice.vue'
@@ -47,7 +47,7 @@ defineExpose({ close: () => drawer.value?.close() })
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     ref="drawer"
     :title="title"
     :close-to="closeTo"
@@ -76,5 +76,5 @@ defineExpose({ close: () => drawer.value?.close() })
         <DrawerFooter @close="close" />
       </slot>
     </template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

@@ -1,4 +1,4 @@
-import { bool, defineModel, option, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, text } from '@/lib/model/schema'
 
 // Routing's records as the models store them, each in the order of its dialog.
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, inject, nextTick, ref } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { modelValidator } from '@/features/app/validation/formValidator'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 import type { FieldMessages } from '@/store/slices/editor'
 import { formChecksKey, useFormChecks, type FormChecksContext } from '../useFormChecks'
 

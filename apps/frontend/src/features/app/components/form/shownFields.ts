@@ -1,4 +1,4 @@
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 
 export interface ShownFieldsState {

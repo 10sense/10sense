@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import SettingsPanelCard from '@/features/app/components/form/SettingsPanelCard.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
@@ -38,7 +38,7 @@ const model: SettingsModel = {
         :submit-label="$t('common.apply')"
       >
         <SectionCard :title="$t('services.unbound.settings.sections.general')">
-          <SettingsFields
+          <FormFields
             :keys="[
               'general.enabled',
               'general.port',
@@ -57,13 +57,13 @@ const model: SettingsModel = {
           <h3 class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3">
             {{ $t('services.unbound.settings.groups.dhcp') }}
           </h3>
-          <SettingsFields
+          <FormFields
             :keys="['general.regdhcp', 'general.regdhcpdomain', 'general.regdhcpstatic']"
           />
           <h3 class="text-body-large font-weight-semibold border-t pt-3 mt-2 mb-3">
             {{ $t('services.unbound.settings.groups.ipv6') }}
           </h3>
-          <SettingsFields
+          <FormFields
             :keys="[
               'general.dns64',
               'general.dns64prefix',

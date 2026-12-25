@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 // Router Advertisements (OPNsense\Radvd\Api\SettingsController). The record
 // `get_entry` endpoint is read field by field with `readModel`
-// (lib/modelForm), so only the search rows are described here. A `%field`
+// (lib/model/wire), so only the search rows are described here. A `%field`
 // holds the display name of an interface or option field.
 
 const text = z.string().catch('')

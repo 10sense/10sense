@@ -139,7 +139,7 @@ async function open(path: string) {
   await flushPromises()
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')
 /** The open confirmation popover. */
 function popover(): HTMLElement {
   const found = document.querySelector<HTMLElement>('.confirm-popover')
@@ -322,7 +322,7 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
   it('closes the drawer with its close button and returns to the list', async () => {
     await open('/routing/routes/static/edit/1')
-    document.querySelector<HTMLButtonElement>('.detail-drawer button[aria-label="Close"]')!.click()
+    document.querySelector<HTMLButtonElement>('.route-drawer button[aria-label="Close"]')!.click()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/routes/static'))
   })
 

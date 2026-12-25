@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -138,7 +138,7 @@ const { error: saveError } = useActionError(
   store.generate,
   () => !!store.providers.data && !store.providers.loading
 )
-/** `EditorDrawer`'s view of the generation: nothing to load but the voucher servers. */
+/** `FormDrawer`'s view of the generation: nothing to load but the voucher servers. */
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
   loading: store.providers.loading,
@@ -162,7 +162,7 @@ async function submit() {
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     :title="$t('services.captive_portal.vouchers.add')"
     :close-to="servicesPaths.captivePortalVouchers"
     form-id="captive-portal-vouchers-generate"
@@ -255,5 +255,5 @@ async function submit() {
         required
       />
     </section>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

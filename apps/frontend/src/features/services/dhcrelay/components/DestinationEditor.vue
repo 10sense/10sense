@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import ListField from '@/features/app/components/form/ListField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
+import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { servicesPaths } from '../../paths'
+import { destinationModel } from '../models'
+import { useDhcRelayDestinationsStore } from '../stores/destinations'
+
+/** Drawer of a destination (dialogDest.xml); adds one without `id`. */
+const props = defineProps<{ id?: string }>()
+
+const { editor, removal } = useDhcRelayDestinationsStore()
+
+const form = useRecordForm({
+  schema: destinationModel,
+  editor,
+  id: () => props.id,
+  closeTo: servicesPaths.dhcpRelayDestinations,
+  idPrefix: 'dhcrelay-destination',
+  textBase: 'services.dhcp_relay.destinations',
+  name: (saved) => saved.name,
+  removal,
+})
+</script>
+
+<template>
+  <FormDrawer v-bind="form.drawer">
+    <SectionCard>
+      <RecordHeading
+        v-if="form.name"
+        :name="form.name"
+      />
+      <TextField v-bind="form.text('name')" />
+      <ListField v-bind="form.tags('server')" />
+    </SectionCard>
+
+    <RecordRemoval
+      v-if="id"
+      v-bind="form.removal"
+    />
+  </FormDrawer>
+</template>

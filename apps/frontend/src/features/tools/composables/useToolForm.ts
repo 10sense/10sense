@@ -6,7 +6,7 @@ import {
   formFieldsContext,
   type FormFieldsContext,
 } from '@/features/app/components/form/settingsLayout'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 
 /** What a tool's slice offers its form. */
 export interface ToolFormSource {
@@ -21,7 +21,7 @@ export interface ToolFormSource {
   validator: FormValidator<ModelValues>
 }
 
-/** The tool's fields, which the template places with `SettingsFields`. */
+/** The tool's fields, which the template places with `FormFields`. */
 export interface ToolFormModel {
   fields: readonly ModelField[]
   /** Their texts are `<textBase>.fields.<key>`. */

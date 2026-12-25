@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useTranslation } from 'i18next-vue'
+import SelectField from '@/features/app/components/form/SelectField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
+import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { interfacesPaths } from '../../paths'
+import { vxlanModel } from '../models'
+import { useVxlanStore } from '../stores/vxlan'
+
+/** Drawer of a VXLAN device (dialogVxlan.xml); adds one without `id`. */
+const props = defineProps<{ id?: string }>()
+
+const { t } = useTranslation()
+const { list, editor, removal } = useVxlanStore()
+
+const form = useRecordForm({
+  schema: vxlanModel,
+  editor,
+  id: () => props.id,
+  closeTo: interfacesPaths.vxlan,
+  idPrefix: 'device-vxlan',
+  textBase: 'interfaces.tunnels.vxlan',
+  defaults: true,
+})
+
+/** The device as the list names it, else its description; upstream assigns it on save. */
+const name = computed(
+  () => list.rows.find((row) => row.id === props.id)?.device ?? form.saved?.deviceId ?? ''
+)
+
+function remove(id: string) {
+  void form.closeAfter(() => removal.run(id, name.value))
+}
+</script>
+
+<template>
+  <FormDrawer v-bind="form.drawer">
+    <SectionCard>
+      <RecordHeading
+        v-if="id && name"
+        :name="name"
+      />
+      <TextField v-bind="form.text('deviceId')" />
+      <TextField v-bind="form.text('vxlanid')" />
+      <TextField v-bind="form.text('vxlanlocal')" />
+      <TextField v-bind="form.text('vxlanremote')" />
+      <TextField v-bind="form.text('vxlangroup')" />
+      <SelectField v-bind="form.select('vxlandev')" />
+      <AdvancedPanel v-bind="form.panel('vxlanlocalport', 'vxlanremoteport')">
+        <TextField v-bind="form.text('vxlanlocalport')" />
+        <TextField v-bind="form.text('vxlanremoteport')" />
+      </AdvancedPanel>
+    </SectionCard>
+
+    <RecordRemoval
+      v-if="id"
+      :id="form.id('danger')"
+      :action="removal"
+      :title="t('interfaces.tunnels.vxlan.remove.title')"
+      :message="t('interfaces.tunnels.vxlan.remove.message')"
+      :label="t('interfaces.tunnels.vxlan.remove.label')"
+      @confirm="remove(id)"
+    />
+  </FormDrawer>
+</template>

@@ -7,8 +7,8 @@ import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormGroup from '@/features/app/components/record/FormGroup.vue'
-import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
-import { useModelForm } from '@/features/app/composables/useModelForm'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
 import { interfacesPaths } from '../../paths'
 import { captureModel } from '../models'
 import { usePacketCaptureStore } from '../stores/packetCapture'
@@ -20,7 +20,7 @@ import { usePacketCaptureStore } from '../stores/packetCapture'
 const { t } = useTranslation()
 const { editor } = usePacketCaptureStore()
 
-const form = useModelForm({
+const form = useRecordForm({
   schema: captureModel,
   editor,
   id: () => undefined,
@@ -39,7 +39,7 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
 </script>
 
 <template>
-  <EditorDrawer
+  <FormDrawer
     v-bind="form.drawer"
     :submit-label="t('interfaces.packet_capture.start')"
     :busy-label="t('interfaces.packet_capture.starting')"
@@ -75,5 +75,5 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
         <TextField v-bind="form.text('settings.count')" />
       </FormGroup>
     </SectionCard>
-  </EditorDrawer>
+  </FormDrawer>
 </template>

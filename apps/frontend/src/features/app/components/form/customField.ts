@@ -1,4 +1,4 @@
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 
 /** What `ModelFields` gives the caller's control of a `custom` field. */
 export interface CustomFieldProps {

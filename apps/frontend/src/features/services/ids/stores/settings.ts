@@ -5,7 +5,7 @@ import { modelSettingsSlice } from '@/store/slices'
 import { IDSIDS } from '@shared/api/generated/rules/ids'
 import { msg } from '@shared/i18n/message'
 import { OptionListSchema, selectedListOf } from '@shared/zod/common.dto'
-import { nodeOf } from '@/lib/modelForm'
+import { nodeOf } from '@/lib/model/wire'
 import { settingsFields } from '../fields'
 import { useIdsServiceStore } from './service'
 

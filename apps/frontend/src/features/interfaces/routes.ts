@@ -87,7 +87,7 @@ function viewRoute(
 
 const vips = {
   addresses: () => import('./vips/views/AddressesView.vue'),
-  detail: () => import('./vips/components/VipDetail.vue'),
+  detail: () => import('./vips/components/VipEditor.vue'),
   status: () => import('./vips/views/StatusView.vue'),
   pfsync: () => import('./vips/views/PfsyncView.vue'),
 }
@@ -100,7 +100,7 @@ const hostwatch = {
 
 const neighbors = {
   list: () => import('./neighbors/views/NeighborsView.vue'),
-  detail: () => import('./neighbors/components/NeighborDetail.vue'),
+  detail: () => import('./neighbors/components/NeighborEditor.vue'),
 }
 
 const packetCapture = {
@@ -112,8 +112,8 @@ const netstat = () => import('./netstat/views/NetstatView.vue')
 
 const ppp = {
   list: () => import('./ppp/views/PppView.vue'),
-  link: () => import('./ppp/components/LinkDetail.vue'),
-  modem: () => import('./ppp/components/ModemDetail.vue'),
+  link: () => import('./ppp/components/LinkEditor.vue'),
+  modem: () => import('./ppp/components/ModemEditor.vue'),
 }
 
 const settings = {
@@ -123,23 +123,23 @@ const settings = {
 
 const devices = {
   vlan: () => import('./devices/views/VlanView.vue'),
-  vlanDetail: () => import('./devices/components/VlanDetail.vue'),
+  vlanDetail: () => import('./devices/components/VlanEditor.vue'),
   lagg: () => import('./devices/views/LaggView.vue'),
-  laggDetail: () => import('./devices/components/LaggDetail.vue'),
+  laggDetail: () => import('./devices/components/LaggEditor.vue'),
   bridge: () => import('./devices/views/BridgeView.vue'),
-  bridgeDetail: () => import('./devices/components/BridgeDetail.vue'),
+  bridgeDetail: () => import('./devices/components/BridgeEditor.vue'),
   loopback: () => import('./devices/views/LoopbackView.vue'),
-  loopbackDetail: () => import('./devices/components/LoopbackDetail.vue'),
+  loopbackDetail: () => import('./devices/components/LoopbackEditor.vue'),
   tap: () => import('./devices/views/TapView.vue'),
-  tapDetail: () => import('./devices/components/TapDetail.vue'),
+  tapDetail: () => import('./devices/components/TapEditor.vue'),
   gif: () => import('./devices/views/GifView.vue'),
-  gifDetail: () => import('./devices/components/GifDetail.vue'),
+  gifDetail: () => import('./devices/components/GifEditor.vue'),
   gre: () => import('./devices/views/GreView.vue'),
-  greDetail: () => import('./devices/components/GreDetail.vue'),
+  greDetail: () => import('./devices/components/GreEditor.vue'),
   vxlan: () => import('./devices/views/VxlanView.vue'),
-  vxlanDetail: () => import('./devices/components/VxlanDetail.vue'),
+  vxlanDetail: () => import('./devices/components/VxlanEditor.vue'),
   wireless: () => import('./devices/views/WirelessView.vue'),
-  wirelessDetail: () => import('./devices/components/WirelessDetail.vue'),
+  wirelessDetail: () => import('./devices/components/WirelessEditor.vue'),
 }
 
 /** A network test. The page has the heading. */

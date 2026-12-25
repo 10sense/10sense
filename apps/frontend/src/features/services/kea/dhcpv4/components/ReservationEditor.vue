@@ -1,0 +1,96 @@
+<script setup lang="ts">
+import { useTranslation } from 'i18next-vue'
+import { useRoute } from 'vue-router'
+import SelectField from '@/features/app/components/form/SelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
+import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { servicesPaths } from '../../../paths'
+import { reservationModel } from '../models'
+import {
+  reservationName,
+  useKeaReservations4Store,
+  type ReservationPrefill,
+} from '../stores/reservations'
+
+/**
+ * Drawer of a reservation (dialogReservation4.xml); adds one without `id`,
+ * starting with the values in the query (`subnet`, `ip_address`, `hostname`,
+ * `hw_address`, `client_id`), as a lease's "Add reservation" gives them.
+ */
+const props = defineProps<{ id?: string }>()
+
+const { t } = useTranslation()
+const store = useKeaReservations4Store()
+const { editor, removal } = store
+
+const keys = ['subnet', 'ip_address', 'hostname', 'hw_address', 'client_id'] as const
+const query = useRoute().query
+// Before the drawer reads the new record.
+store.prefill = Object.fromEntries(
+  keys.flatMap((key) => (typeof query[key] === 'string' ? [[key, query[key]]] : []))
+) as ReservationPrefill
+
+const form = useRecordForm({
+  schema: reservationModel,
+  editor,
+  id: () => props.id,
+  closeTo: servicesPaths.keaDhcpv4Reservations,
+  idPrefix: 'kea4-reservation',
+  textBase: 'services.kea.dhcpv4.reservations',
+  name: reservationName,
+  removal,
+})
+</script>
+
+<template>
+  <FormDrawer v-bind="form.drawer">
+    <SectionCard>
+      <RecordHeading
+        v-if="form.name"
+        :name="form.name"
+      />
+      <TextField v-bind="form.text('hostname')" />
+      <TextField v-bind="form.text('description')" />
+      <SelectField v-bind="form.select('subnet')" />
+      <TextField v-bind="form.text('ip_address')" />
+      <TextField v-bind="form.text('hw_address')" />
+      <TextField v-bind="form.text('client_id')" />
+    </SectionCard>
+
+    <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.dhcp_option_data')">
+      <ListField v-bind="form.tags('option_data.routers')" />
+      <TextField v-bind="form.text('option_data.static_routes')" />
+      <TextField v-bind="form.text('option_data.classless_static_route')" />
+      <ListField v-bind="form.tags('option_data.domain_name_servers')" />
+      <TextField v-bind="form.text('option_data.domain_name')" />
+      <ListField v-bind="form.tags('option_data.domain_search')" />
+      <ListField v-bind="form.tags('option_data.ntp_servers')" />
+      <ListField v-bind="form.tags('option_data.time_servers')" />
+      <TextField v-bind="form.text('option_data.tftp_server_name')" />
+      <TextField v-bind="form.text('option_data.boot_file_name')" />
+      <ListField v-bind="form.tags('option')" />
+    </SectionCard>
+
+    <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.boot_settings')">
+      <TextField v-bind="form.text('next_server')" />
+      <TextField
+        v-if="form.applies('server_hostname')"
+        v-bind="form.text('server_hostname')"
+      />
+      <TextField
+        v-if="form.applies('boot_file_name')"
+        v-bind="form.text('boot_file_name')"
+      />
+    </SectionCard>
+
+    <RecordRemoval
+      v-if="id"
+      v-bind="form.removal"
+    />
+  </FormDrawer>
+</template>

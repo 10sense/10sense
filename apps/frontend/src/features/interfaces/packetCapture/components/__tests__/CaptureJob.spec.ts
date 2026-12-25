@@ -73,7 +73,7 @@ async function openDrawer(id: string) {
   return router
 }
 
-const drawer = () => document.body.querySelector('.detail-drawer')
+const drawer = () => document.body.querySelector('.route-drawer')
 const text = () => drawer()?.textContent ?? ''
 const button = (label: string) =>
   [...(drawer()?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === label)

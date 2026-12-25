@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
 import { downloadFailure, saveText } from '@/lib/download'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { actionSlice, applySlice, dataSlice, modelCheck, recordSlices } from '@/store/slices'
 import { FirewallAliasAliasesAliasItem } from '@shared/api/generated/rules/firewall'
 import { msg } from '@shared/i18n/message'

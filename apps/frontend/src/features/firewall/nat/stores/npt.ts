@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { FirewallFilterNptRuleItem } from '@shared/api/generated/rules/firewall'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { ruleListSlices } from '../../ruleList/ruleListSlices'
 import { nptModel } from '../models'
 

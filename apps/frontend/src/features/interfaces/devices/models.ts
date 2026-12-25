@@ -1,7 +1,7 @@
 import { msg, type Message } from '@shared/i18n/message'
 import type { FormValidator } from '@/features/app/validation/formValidator'
-import type { ModelValues } from '@/lib/modelForm'
-import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
+import type { ModelValues } from '@/lib/model/wire'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/model/schema'
 
 // The virtual devices as the models store them
 // (models/OPNsense/Interfaces/<Type>.xml), each in the order of its dialog

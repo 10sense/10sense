@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import type { ModelDefaults } from '@shared/api/modelRules'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
 import { panelState } from './panelState'
 import { shownFields } from './shownFields'
@@ -18,10 +18,10 @@ export interface SettingsModel {
 
 /**
  * The model fields of a form, for what places them by key in it
- * (`SettingsFields`, `SettingsPanel`, `SettingsPanelCard`): a form of model
+ * (`FormFields`, `SettingsPanel`, `SettingsPanelCard`): a form of model
  * fields has them in its context (`FormChecksContext.fields`), whether it is a
  * settings tab (`SettingsForm` with a `model`) or a record's drawer
- * (`useModelForm`).
+ * (`useRecordForm`).
  */
 export interface FormFieldsContext {
   readonly fields: readonly ModelField[]
@@ -123,7 +123,7 @@ export function useSettingsLayout(keys: () => readonly string[] | undefined) {
   return { form, fields }
 }
 
-/** The props of `AdvancedFields` around the fields of the given keys. */
+/** The props of `AdvancedPanel` around the fields of the given keys. */
 export function useSettingsPanel(keys: () => readonly string[]) {
   const { form, fields } = useSettingsLayout(keys)
   return computed(() => {

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed } from 'vue'
 import { getJson, postJson } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { RoutingGatewaysGateway_itemItem } from '@shared/api/generated/rules/routing'
 import { msg, text, type Message } from '@shared/i18n/message'
 import {

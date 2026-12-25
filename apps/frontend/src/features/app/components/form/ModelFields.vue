@@ -3,20 +3,20 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import CheckField from './CheckField.vue'
 import InterfacesField from './InterfacesField.vue'
 import MultiSelectField from './MultiSelectField.vue'
 import SelectField from './SelectField.vue'
-import TagSelectField from './TagSelectField.vue'
+import ListField from './ListField.vue'
 import TextAreaField from './TextAreaField.vue'
 import TextField from './TextField.vue'
 import { shownFields } from './shownFields'
 import type { CustomFieldProps } from './customField'
 
 /**
- * The controls of model fields (see `lib/modelForm`), in the order given.
+ * The controls of model fields (see `lib/model/wire`), in the order given.
  * Texts come from the catalog under `<textBase>.fields.<key>` (label, help,
  * placeholder, suffix); a field's element has the id `<idPrefix>-<key>`. Which fields
  * show: see `shownFields`.
@@ -133,7 +133,7 @@ const list = (key: string) => {
       :error="errorOf(field.key)"
       @update:model-value="emit('update', field.key, $event)"
     />
-    <TagSelectField
+    <ListField
       v-else-if="field.kind === 'choices'"
       :id="id(field.key)"
       :model-value="list(field.key)"
@@ -145,7 +145,7 @@ const list = (key: string) => {
       :error="errorOf(field.key)"
       @update:model-value="emit('update', field.key, $event)"
     />
-    <TagSelectField
+    <ListField
       v-else-if="field.kind === 'tags'"
       :id="id(field.key)"
       :model-value="list(field.key)"

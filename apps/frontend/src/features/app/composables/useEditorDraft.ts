@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { EditorSlice } from '@/store/slices'
-import type { EditorDrawerBinding } from '../components/editorDrawer'
+import type { FormDrawerBinding } from '../components/editorDrawer'
 import { useCloseAfter } from './useCloseAfter'
 import { useFormChecks } from './useFormChecks'
 import type { FormFieldsContext } from '../components/form/settingsLayout'
@@ -11,7 +11,7 @@ export interface EditorDraftOptions<Form, Detail> {
   editor: EditorSlice<Form, Detail>
   /** The record in the drawer's route; undefined to create one. */
   id: () => string | undefined
-  /** Route of the list, as in `EditorDrawer`. */
+  /** Route of the list, as in `FormDrawer`. */
   closeTo: string
   /** Where a save goes, read once it is accepted; `closeTo` by default. */
   next?: () => string
@@ -58,14 +58,14 @@ export interface EditorDraft<Form> {
   /** Closes the drawer after another action, such as a removal. See `useCloseAfter`. */
   closeAfter(action: () => Promise<boolean>): Promise<void>
   /**
-   * The props of the drawer, an `EditorDrawer` whose form's element id is `formId`:
-   * `<EditorDrawer v-bind="record.drawer('thing-form')" :title>`.
+   * The props of the drawer, an `FormDrawer` whose form's element id is `formId`:
+   * `<FormDrawer v-bind="record.drawer('thing-form')" :title>`.
    */
-  drawer(formId: string): EditorDrawerBinding
+  drawer(formId: string): FormDrawerBinding
 }
 
 /**
- * The script of a drawer that edits or creates a record, on an `EditorDrawer`:
+ * The script of a drawer that edits or creates a record, on an `FormDrawer`:
  * loads the record of the route, keeps the draft and saves it. An answer of the
  * firewall that arrives late, after the user has left the drawer or opened
  * another record, neither changes the draft nor takes them elsewhere; that a save

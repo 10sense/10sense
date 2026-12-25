@@ -1,16 +1,16 @@
 import { defineStore } from 'pinia'
-import { systemTab } from '@/features/app/stores/systemTab'
+import { pluginSettingsForm } from '@/features/app/stores/pluginSettingsForm'
 
 /** General settings (legacy system_general.php), through the os-10sense plugin. */
 export const useGeneralSettingsStore = defineStore('settings/system/general', () => ({
-  identity: systemTab(
+  identity: pluginSettingsForm(
     'general',
     'identity',
     { hostname: 'text', domain: 'text', timezone: 'select', deployment: 'select' },
     // Upstream edits it on the admin access page, so it needs that page's privilege.
     ['deployment']
   ),
-  network: systemTab('general', 'network', {
+  network: pluginSettingsForm('general', 'network', {
     prefer_ipv4: 'flag',
     dnsservers: 'text',
     dnssearchdomain: 'text',
@@ -18,5 +18,5 @@ export const useGeneralSettingsStore = defineStore('settings/system/general', ()
     dnslocalhost: 'flag',
     gw_switch_default: 'flag',
   }),
-  appearance: systemTab('general', 'appearance', { language: 'select' }),
+  appearance: pluginSettingsForm('general', 'appearance', { language: 'select' }),
 }))

@@ -12,7 +12,7 @@ import {
   type ModelField,
   type ModelOptions,
   type ModelValues,
-} from '@/lib/modelForm'
+} from '@/lib/model/wire'
 import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
 
 /**

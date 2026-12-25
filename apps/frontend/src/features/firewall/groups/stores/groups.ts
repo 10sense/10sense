@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { FirewallGroupIfgroupentryItem } from '@shared/api/generated/rules/firewall'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { GroupSearchSchema, type GroupSearchRow } from '@shared/zod/firewall/group.dto'

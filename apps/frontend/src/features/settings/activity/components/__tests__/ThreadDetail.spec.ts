@@ -39,7 +39,7 @@ async function openDrawer(id: string) {
   return { store }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const terms = () =>
   [...drawer().querySelectorAll('dt')].map((dt) => [
     dt.textContent,

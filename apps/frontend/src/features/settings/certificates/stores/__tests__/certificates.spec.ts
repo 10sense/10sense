@@ -18,7 +18,7 @@ import {
   CertificateSearchSchema,
 } from '@shared/zod/settings/certificates/certificates.dto'
 import { useCertificatesStore } from '../certificates'
-import type { ModelValuesOf } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/model/schema'
 import { certificateModel } from '../../models'
 import { reissueOffered, type CertificateNewForm } from '../certificateWire'
 

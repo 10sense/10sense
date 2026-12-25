@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import DetailDrawer from '@/features/app/components/DetailDrawer.vue'
+import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
@@ -52,7 +52,7 @@ useLoadFailure(
 </script>
 
 <template>
-  <DetailDrawer
+  <RouteDrawer
     :loading="rules.info.loading && rules.info.data?.sid !== id"
     :title="$t('services.intrusion_detection.rules.title_one')"
     :close-to="servicesPaths.idsRules"
@@ -82,5 +82,5 @@ useLoadFailure(
         @close="close"
       />
     </template>
-  </DetailDrawer>
+  </RouteDrawer>
 </template>

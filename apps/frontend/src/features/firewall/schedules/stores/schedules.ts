@@ -6,7 +6,7 @@ import {
   ScheduleSearchSchema,
   type ScheduleRangeRow,
 } from '@shared/zod/firewall/schedule.dto'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { actionSlice, listSlice, modelEditorSlice } from '@/store/slices'
 import { datesText, weekdaysText } from '../calendar'
 import { rangeModel, scheduleModel } from '../models'

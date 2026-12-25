@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { modelCheck } from '@/store/slices'
 import { IPsecSwanctlChildrenChildItem } from '@shared/api/generated/rules/ipsec'
 import { msg } from '@shared/i18n/message'

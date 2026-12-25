@@ -1,4 +1,4 @@
-import { defineModel, option, text } from '@/lib/modelSchema'
+import { defineModel, option, text } from '@/lib/model/schema'
 
 // The records of the Certificates page as the models store them
 // (models/OPNsense/Trust/Ca.xml and Cert.xml), each in the order of its drawer.

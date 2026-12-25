@@ -9,8 +9,8 @@ import {
   RECONFIGURE_TIMEOUT,
 } from '@/lib/api'
 import type { FormValidator } from '@/features/app/validation/formValidator'
-import type { ModelValues } from '@/lib/modelForm'
-import { schemaFields, type ModelSchema } from '@/lib/modelSchema'
+import type { ModelValues } from '@/lib/model/wire'
+import { schemaFields, type ModelSchema } from '@/lib/model/schema'
 import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import type { ModelRules } from '@shared/api/modelRules'
 import type { Message } from '@shared/i18n/message'

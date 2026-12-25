@@ -41,7 +41,7 @@ async function mountDrawer(id: string) {
   return wrapper
 }
 
-const drawer = () => document.querySelector('.detail-drawer')!
+const drawer = () => document.querySelector('.route-drawer')!
 const labels = () => [...drawer().querySelectorAll('dt')].map((dt) => dt.textContent?.trim())
 
 describe('LogEntryDetail', () => {

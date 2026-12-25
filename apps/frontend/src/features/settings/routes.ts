@@ -150,7 +150,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
       path: settingsPaths.hardwareTunables,
       titleKey: 'settings.hardware.document_titles.tunables',
       view: () => import('./tunables/views/TunablesView.vue'),
-      detail: () => import('./tunables/components/TunableDetail.vue'),
+      detail: () => import('./tunables/components/TunableEditor.vue'),
     }),
   ]),
   // Logging
@@ -166,7 +166,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
       path: settingsPaths.loggingRemote,
       titleKey: 'settings.logging.document_titles.remote',
       view: () => import('./logging/views/RemoteView.vue'),
-      detail: () => import('./logging/components/DestinationDetail.vue'),
+      detail: () => import('./logging/components/DestinationEditor.vue'),
     }),
     ...tabRoutes({
       child: true,
@@ -207,21 +207,21 @@ export const settingsRoutes: RouteRecordRaw[] = [
       path: settingsPaths.usersUsers,
       titleKey: 'settings.users.document_titles.users',
       view: () => import('./users/views/UsersView.vue'),
-      detail: () => import('./users/components/UserDetail.vue'),
+      detail: () => import('./users/components/UserEditor.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.usersGroups,
       titleKey: 'settings.users.document_titles.groups',
       view: () => import('./users/views/GroupsView.vue'),
-      detail: () => import('./users/components/GroupDetail.vue'),
+      detail: () => import('./users/components/GroupEditor.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.usersPrivileges,
       titleKey: 'settings.users.document_titles.privileges',
       view: () => import('./users/views/PrivilegesView.vue'),
-      edit: () => import('./users/components/PrivilegeDetail.vue'),
+      edit: () => import('./users/components/PrivilegeEditor.vue'),
     }),
   ]),
   // Authentication
@@ -233,7 +233,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
         path: settingsPaths.authenticationServers,
         titleKey: 'settings.authentication.document_titles.servers',
         view: () => import('./authentication/views/ServersView.vue'),
-        detail: () => import('./authentication/components/ServerDetail.vue'),
+        detail: () => import('./authentication/components/ServerEditor.vue'),
       })
     ),
     ...tabRoutes({
@@ -257,7 +257,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
       titleKey: 'settings.certificates.document_titles.authorities',
       view: () => import('./certificates/views/AuthoritiesView.vue'),
       create: () => import('./certificates/components/AuthorityCreate.vue'),
-      edit: () => import('./certificates/components/AuthorityDetail.vue'),
+      edit: () => import('./certificates/components/AuthorityEditor.vue'),
     }),
     ...tabRoutes({
       child: true,
@@ -265,14 +265,14 @@ export const settingsRoutes: RouteRecordRaw[] = [
       titleKey: 'settings.certificates.document_titles.certificates',
       view: () => import('./certificates/views/CertificatesView.vue'),
       create: () => import('./certificates/components/CertificateCreate.vue'),
-      edit: () => import('./certificates/components/CertificateDetail.vue'),
+      edit: () => import('./certificates/components/CertificateEditor.vue'),
     }),
     ...tabRoutes({
       child: true,
       path: settingsPaths.certificatesRevocation,
       titleKey: 'settings.certificates.document_titles.revocation',
       view: () => import('./certificates/views/RevocationView.vue'),
-      edit: () => import('./certificates/components/RevocationDetail.vue'),
+      edit: () => import('./certificates/components/RevocationEditor.vue'),
     }),
     ...tabRoutes({
       child: true,
@@ -342,7 +342,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
         path: settingsPaths.backupSnapshots,
         titleKey: 'settings.backup.document_titles.snapshots',
         view: () => import('./backup/views/SnapshotsView.vue'),
-        detail: () => import('./backup/components/SnapshotDetail.vue'),
+        detail: () => import('./backup/components/SnapshotEditor.vue'),
       })
     ),
   ]),
@@ -353,7 +353,7 @@ export const settingsRoutes: RouteRecordRaw[] = [
       path: settingsPaths.scheduledTasks,
       titleKey: 'settings.scheduled_tasks.title',
       view: () => import('./scheduled-tasks/views/ScheduledTasksView.vue'),
-      detail: () => import('./scheduled-tasks/components/JobDetail.vue'),
+      detail: () => import('./scheduled-tasks/components/JobEditor.vue'),
     }),
   ]),
   // Activity

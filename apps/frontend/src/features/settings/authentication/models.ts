@@ -1,10 +1,10 @@
-import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/model/schema'
 
 /**
  * An authentication server, as the plugin's `auth_servers` gives it (see
  * AuthServers.php): the legacy system_authservers.php's form, with the group
  * synchronisation under the same names for every type. Which of these a type
- * has is `appliesTo` in ServerDetail. The fields a connector adds on top
+ * has is `appliesTo` in ServerEditor. The fields a connector adds on top
  * (`AuthServerField`) are not here: the plugin lists them with each type.
  * The local database has the password policy of the local accounts only.
  *

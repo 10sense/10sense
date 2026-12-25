@@ -59,8 +59,8 @@ async function open(path: string) {
   return { wrapper, job: useFirmwareJobStore() }
 }
 
-const drawer = () => document.querySelector<HTMLElement>('.detail-drawer')!
-const title = () => drawer().querySelector('.detail-drawer h2')?.textContent?.trim()
+const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
+const title = () => drawer().querySelector('.route-drawer h2')?.textContent?.trim()
 const buttonIn = (root: ParentNode, name: string) =>
   [...root.querySelectorAll('button, a.v-btn')].find((b) => b.textContent?.trim() === name) as
     | HTMLElement
@@ -447,7 +447,7 @@ describe('plugin drawer', () => {
     expect(details()?.textContent?.trim()).toBe(detailsFixture.details.trim())
     expect(drawer().querySelector('pre')).toBeNull()
     expect(button('Install plugin')).toBeUndefined()
-    expect(drawer().querySelector('.detail-drawer-footer')?.textContent?.trim()).toBe('Close')
+    expect(drawer().querySelector('.route-drawer-footer')?.textContent?.trim()).toBe('Close')
     expect([...button('Uninstall')!.classList]).toEqual(
       expect.arrayContaining(['v-btn--variant-outlined', 'text-error'])
     )

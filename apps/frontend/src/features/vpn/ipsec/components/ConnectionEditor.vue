@@ -1,0 +1,111 @@
+<script setup lang="ts">
+import { useTranslation } from 'i18next-vue'
+import CheckField from '@/features/app/components/form/CheckField.vue'
+import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
+import SelectField from '@/features/app/components/form/SelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
+import TextField from '@/features/app/components/form/TextField.vue'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
+import SectionCard from '@/features/app/components/SectionCard.vue'
+import FormDrawer from '@/features/app/components/FormDrawer.vue'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
+import { useRecordForm } from '@/features/app/composables/useRecordForm'
+import { editPath, vpnPaths } from '../../paths'
+import { connectionModel } from '../models'
+import { useConnectionsStore } from '../stores/connections'
+import ConnectionParts from './ConnectionParts.vue'
+
+/**
+ * Drawer of an IPsec connection (dialogConnection.xml); adds one without `id`.
+ * Its authentication rounds and children are listed below the form once it is
+ * saved, as upstream shows them once the connection exists.
+ */
+const props = defineProps<{ id?: string }>()
+
+const { t } = useTranslation()
+const store = useConnectionsStore()
+const { editor, removal } = store
+
+const form = useRecordForm({
+  schema: connectionModel,
+  editor,
+  id: () => props.id,
+  closeTo: vpnPaths.ipsecConnections,
+  // A new connection stays open: its authentication and children come next.
+  next: () =>
+    !props.id && store.created
+      ? editPath(vpnPaths.ipsecConnections, store.created)
+      : vpnPaths.ipsecConnections,
+  idPrefix: 'ipsec-connection',
+  textBase: 'vpn.ipsec_connection',
+  name: (saved) => saved.description,
+  removal,
+  defaults: true,
+})
+</script>
+
+<template>
+  <FormDrawer v-bind="form.drawer">
+    <SectionCard>
+      <CheckField
+        v-bind="form.check('enabled')"
+        switch
+      />
+      <TextField v-bind="form.text('description')" />
+      <MultiSelectField v-bind="form.multi('proposals')" />
+      <SelectField v-bind="form.select('version')" />
+      <CheckField v-bind="form.check('mobike')" />
+      <ListField v-bind="form.tags('local_addrs')" />
+      <ListField v-bind="form.tags('remote_addrs')" />
+      <TextField v-bind="form.text('dpd_delay')" />
+      <MultiSelectField v-bind="form.multi('pools')" />
+      <AdvancedPanel
+        v-bind="
+          form.panel(
+            'unique',
+            'aggressive',
+            'local_port',
+            'remote_port',
+            'encap',
+            'reauth_time',
+            'rekey_time',
+            'over_time',
+            'dpd_timeout',
+            'send_certreq',
+            'send_cert',
+            'keyingtries'
+          )
+        "
+      >
+        <SelectField v-bind="form.select('unique')" />
+        <CheckField v-bind="form.check('aggressive')" />
+        <SelectField v-bind="form.select('local_port')" />
+        <SelectField v-bind="form.select('remote_port')" />
+        <CheckField v-bind="form.check('encap')" />
+        <TextField v-bind="form.text('reauth_time')" />
+        <TextField v-bind="form.text('rekey_time')" />
+        <TextField v-bind="form.text('over_time')" />
+        <TextField v-bind="form.text('dpd_timeout')" />
+        <CheckField v-bind="form.check('send_certreq')" />
+        <SelectField v-bind="form.select('send_cert')" />
+        <TextField v-bind="form.text('keyingtries')" />
+      </AdvancedPanel>
+    </SectionCard>
+
+    <ConnectionParts
+      v-if="id"
+      :connection="id"
+    />
+    <p
+      v-else
+      class="text-body-small text-medium-emphasis"
+    >
+      {{ t('vpn.ipsec_connection.parts.save_first') }}
+    </p>
+
+    <RecordRemoval
+      v-if="id"
+      v-bind="form.removal"
+    />
+  </FormDrawer>
+</template>

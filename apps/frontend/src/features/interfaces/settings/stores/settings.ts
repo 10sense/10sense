@@ -5,7 +5,7 @@ import { modelSettingsSlice } from '@/store/slices'
 import { InterfacesSettings } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
 import { InterfaceSettingsSchema, type Duids } from '@shared/zod/interfaces/settings.dto'
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 import { generalFields, ipv6Fields } from '../fields'
 
 /**

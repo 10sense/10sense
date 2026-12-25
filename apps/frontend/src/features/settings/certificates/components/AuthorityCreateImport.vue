@@ -2,7 +2,7 @@
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
-import type { ModelFormHandle } from '@/features/app/composables/useModelForm'
+import type { RecordFormHandle } from '@/features/app/composables/useRecordForm'
 import type { newAuthorityModel } from '../models'
 
 /**
@@ -15,7 +15,7 @@ import type { newAuthorityModel } from '../models'
  * the browser is told not to fill the field in. `useFieldErrors` keeps a copy of
  * the draft as last submitted until the next submit or the drawer closes.
  */
-defineProps<{ form: ModelFormHandle<typeof newAuthorityModel> }>()
+defineProps<{ form: RecordFormHandle<typeof newAuthorityModel> }>()
 
 const text = useFieldText('settings.certificates.authorities')
 </script>

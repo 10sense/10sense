@@ -10,8 +10,8 @@ import {
   type HostAliasRow,
   type HostOverrideSearchRow,
 } from '@shared/zod/services/unbound.dto'
-import type { ModelValues } from '@/lib/modelForm'
-import { schemaFields } from '@/lib/modelSchema'
+import type { ModelValues } from '@/lib/model/wire'
+import { schemaFields } from '@/lib/model/schema'
 import { hostModel } from '../models'
 import { useUnboundServiceStore } from './service'
 

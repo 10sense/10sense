@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -65,7 +65,7 @@ const model = computed<SettingsModel>(() => ({
                 {{ t('firewall.settings.filtering_off') }}
               </v-alert>
             </template>
-            <SettingsFields :keys="section.keys" />
+            <FormFields :keys="section.keys" />
           </SectionCard>
           <SectionCard
             v-if="tab === 'nat'"

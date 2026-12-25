@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import type { ModelRules } from '@shared/api/modelRules'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { schemaFields, type ModelSchema } from '@/lib/modelSchema'
+import { schemaFields, type ModelSchema } from '@/lib/model/schema'
 import {
   actionSlice,
   applySlice,

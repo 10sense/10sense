@@ -1,4 +1,4 @@
-import { bool, defineModel, option, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, text } from '@/lib/model/schema'
 
 /**
  * A job: models/OPNsense/Cron/Cron.xml, forms/dialogEdit.xml. `origin` is shown,

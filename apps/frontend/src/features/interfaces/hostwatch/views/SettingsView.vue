@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
@@ -29,7 +29,7 @@ const model: SettingsModel = { fields: hostwatchFields, textBase: 'interfaces.ho
         :model="model"
       >
         <SectionCard :title="$t('interfaces.hostwatch.settings.sections.general')">
-          <SettingsFields />
+          <FormFields />
         </SectionCard>
       </SettingsForm>
     </v-form-column>

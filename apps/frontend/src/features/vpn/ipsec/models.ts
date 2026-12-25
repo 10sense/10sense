@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 // IPsec's records as the models store them (models/OPNsense/IPsec/Swanctl.xml
 // for connections, their parts, pools and virtual interfaces; IPsec.xml for

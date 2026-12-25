@@ -34,7 +34,7 @@ async function mountDrawer(props: {
   return router
 }
 
-const drawer = () => document.querySelector('.detail-drawer')!
+const drawer = () => document.querySelector('.route-drawer')!
 const text = () => drawer().textContent ?? ''
 const status = () => drawer().querySelector('[role=status]')?.textContent?.trim()
 
