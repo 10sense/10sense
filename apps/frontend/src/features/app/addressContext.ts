@@ -64,16 +64,19 @@ export function addressContext(
 
 /**
  * The one IP address in what `IpAddressLabel` shows, to look it up by: without
- * its port, zone or full-length prefix. null for a network or a name.
+ * its port, zone or full-length prefix, and IPv6 in its short form, as the
+ * firewall's tables have it (Suricata writes it in full). null for a network
+ * or a name.
  */
 export function singleIp(text: string): string | null {
   const ip = text
     .trim()
     .toLowerCase()
+    .replace(/%[^/\]]*/, '')
     .replace(/^\[(.+)\](:\d+)?$/, '$1')
     .replace(/^([\d.]+):\d+$/, '$1')
     .replace(/^([\d.]+)\/32$/, '$1')
     .replace(/^(.*:.*)\/128$/, '$1')
-    .replace(/%.*$/, '')
-  return isIp(ip) ? ip : null
+  if (!isIp(ip)) return null
+  return ip.includes(':') ? new URL(`http://[${ip}]`).hostname.slice(1, -1) : ip
 }

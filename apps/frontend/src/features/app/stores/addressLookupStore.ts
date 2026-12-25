@@ -6,6 +6,7 @@ import { dataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { AliasReferencesSchema } from '@shared/zod/firewall/aliasUtil.dto'
 import { HostSearchSchema } from '@shared/zod/interfaces/hostwatch.dto'
+import { singleIp } from '../addressContext'
 
 const ALIASES = '/firewall/alias_util/find_references'
 const NEIGHBORS = '/hostdiscovery/service/search'
@@ -58,7 +59,7 @@ export const useAddressLookupStore = defineStore('app/addressLookup', () => {
       return (
         rows
           // The firewall finds the text anywhere: 10.0.0.2 in 10.0.0.20 too.
-          .filter((row) => row.ip_address.toLowerCase() === ip)
+          .filter((row) => singleIp(row.ip_address) === ip)
           .map((row) => ({
             mac: row.ether_address,
             vendor: row.organization_name ?? '',
