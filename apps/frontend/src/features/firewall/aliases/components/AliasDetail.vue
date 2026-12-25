@@ -167,7 +167,6 @@ function remove(id: string) {
       <TextField
         v-if="form.applies('expire')"
         v-bind="form.text('expire')"
-        inputmode="numeric"
       />
       <TextField v-bind="form.text('description')" />
     </FormCard>

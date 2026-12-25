@@ -48,10 +48,7 @@ function remove(id: string) {
   >
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
-      <TextField
-        v-bind="form.text('sequence')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('sequence')" />
       <SelectField v-bind="form.select('interface')" />
       <SelectField v-bind="form.select('proto')" />
       <TagSelectField v-bind="form.tags('source')" />
@@ -64,10 +61,7 @@ function remove(id: string) {
       <TextField v-bind="form.text('description')" />
       <AdvancedFields v-bind="form.panel('interface2', 'iplen', 'dscp', 'direction')">
         <SelectField v-bind="form.select('interface2')" />
-        <TextField
-          v-bind="form.text('iplen')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('iplen')" />
         <TagSelectField v-bind="form.multi('dscp')" />
         <SelectField v-bind="form.select('direction')" />
       </AdvancedFields>

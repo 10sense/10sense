@@ -22,6 +22,8 @@ export interface FormChecksContext {
   errorOf(field: string): string | undefined
   isRequired(field: string): boolean
   isValid(field: string): boolean
+  /** The keyboard for a field that only takes a number, by the form's own checks. */
+  inputmodeOf(field: string): 'numeric' | 'decimal' | undefined
   /** Unsaved edits: a field differs from the values as loaded or saved, or holds text (`hold`). */
   dirty: ComputedRef<boolean>
   /**
@@ -112,6 +114,7 @@ export function useFormChecks<F extends object>({
     errorOf: (field) => errors.value[field],
     isRequired: (field) => required.value.includes(field),
     isValid: (field) => valid.value.includes(field),
+    inputmodeOf: (field) => toValue(validator)?.inputmode?.(field),
     dirty,
     hold,
   })

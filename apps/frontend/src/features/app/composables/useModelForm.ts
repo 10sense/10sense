@@ -215,12 +215,16 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
     options: (key: keyof F & string): Option[] => optionsOf(key) ?? [],
 
     check: (key: KeysOf<F, boolean>): CheckBinding => base(key, false),
-    text: (key: KeysOf<F, string>): TextBinding => ({
-      ...base(key, ''),
-      ...entry(key),
-      valid: isValid(key),
-      ...(schema[key]?.readonly && { readonly: true }),
-    }),
+    text: (key: KeysOf<F, string>): TextBinding => {
+      const inputmode = editor.validator?.inputmode?.(key)
+      return {
+        ...base(key, ''),
+        ...entry(key),
+        valid: isValid(key),
+        ...(schema[key]?.readonly && { readonly: true }),
+        ...(inputmode && { inputmode }),
+      }
+    },
     select: (key: KeysOf<F, string>): SelectBinding => ({
       ...base(key, ''),
       ...entry(key),

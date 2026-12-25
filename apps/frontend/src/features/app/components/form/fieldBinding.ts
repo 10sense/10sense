@@ -22,6 +22,8 @@ export interface TextBinding extends FieldBinding<string> {
   valid: boolean
   placeholder?: string
   readonly?: boolean
+  /** Digits only, by the field's type in the model's rules. */
+  inputmode?: 'numeric' | 'decimal'
 }
 /** The props of `SelectField`. */
 export interface SelectBinding extends FieldBinding<string> {

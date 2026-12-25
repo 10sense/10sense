@@ -44,10 +44,7 @@ function remove(id: string) {
   >
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
-      <TextField
-        v-bind="form.text('bandwidth')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('bandwidth')" />
       <SelectField v-bind="form.select('bandwidthMetric')" />
       <SelectField v-bind="form.select('mask')" />
       <CheckField v-bind="form.check('codel_enable')" />
@@ -69,40 +66,16 @@ function remove(id: string) {
           )
         "
       >
-        <TextField
-          v-bind="form.text('queue')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('buckets')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('queue')" />
+        <TextField v-bind="form.text('buckets')" />
         <SelectField v-bind="form.select('scheduler')" />
-        <TextField
-          v-bind="form.text('codel_target')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('codel_interval')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('codel_target')" />
+        <TextField v-bind="form.text('codel_interval')" />
         <CheckField v-bind="form.check('codel_ecn_enable')" />
-        <TextField
-          v-bind="form.text('fqcodel_quantum')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('fqcodel_limit')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('fqcodel_flows')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('delay')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('fqcodel_quantum')" />
+        <TextField v-bind="form.text('fqcodel_limit')" />
+        <TextField v-bind="form.text('fqcodel_flows')" />
+        <TextField v-bind="form.text('delay')" />
       </AdvancedFields>
     </FormCard>
 

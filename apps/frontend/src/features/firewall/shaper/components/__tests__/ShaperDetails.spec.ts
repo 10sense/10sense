@@ -142,6 +142,12 @@ describe('PipeDetail', () => {
     expect(document.body.textContent).toContain('Total bandwidth for this pipe')
   })
 
+  it('asks for digits where the model takes a number, by its rules', async () => {
+    await openDrawer(PipeDetail, '/firewall/shaper/pipes', 'p-1')
+    expect(field('firewall-shaper-pipe-bandwidth')!.inputMode).toBe('numeric')
+    expect(field('firewall-shaper-pipe-description')!.inputMode).toBe('')
+  })
+
   it('saves the pipe and leaves it to the apply', async () => {
     const { apply } = await openDrawer(PipeDetail, '/firewall/shaper/pipes', 'p-1')
     await submit()

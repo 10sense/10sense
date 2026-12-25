@@ -2,6 +2,7 @@ import type { Message } from '@shared/i18n/message'
 import type { ModelRules } from '@shared/api/modelRules'
 import type { ModelField, ModelValues } from '@/lib/modelForm'
 import { own } from '@/lib/own'
+import { inputModeOf } from './fieldTypes'
 import { requiredFields, validateModel } from './validateModel'
 
 /**
@@ -15,6 +16,8 @@ export interface FormValidator<Form> {
   required(form: Form, skip?: readonly string[]): readonly string[]
   /** Whether a field has any checks, so that passing them means something. */
   covers(key: string): boolean
+  /** The keyboard for a field that only takes a number (`inputModeOf`). */
+  inputmode?(key: string): 'numeric' | 'decimal' | undefined
 }
 
 /** The checks of model fields, with the rules generated from the model. */
@@ -28,5 +31,9 @@ export function modelValidator(
     check: (form, skip) => validateModel(form, edited, rules, skip),
     required: (form, skip) => requiredFields(form, edited, rules, skip),
     covers: (key) => own(rules, key) !== undefined,
+    inputmode: (key) => {
+      const rule = own(rules, key)
+      return rule && inputModeOf(rule)
+    },
   }
 }

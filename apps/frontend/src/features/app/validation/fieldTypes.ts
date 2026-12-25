@@ -118,6 +118,29 @@ const port: Check = (value, rule) => {
   })
 }
 
+/**
+ * The keyboard a touch device shows for a field of the rule's type: digits for
+ * one that only takes a number. None for a number that may be negative, as
+ * those keyboards have no minus sign, nor for a port that may be a range, a
+ * name or an alias.
+ */
+export function inputModeOf(rule: FieldRule): 'numeric' | 'decimal' | undefined {
+  const signed = rule.min !== undefined && rule.min < 0
+  switch (rule.type) {
+    case 'IntegerField':
+    case 'AutoNumberField':
+      return signed ? undefined : 'numeric'
+    case 'NumericField':
+      return signed ? undefined : 'decimal'
+    case 'PortField': {
+      const wider = ['EnableAlias', 'EnableRanges', 'EnableWellKnown', 'AsList']
+      return wider.some((name) => flag(rule, name, false)) ? undefined : 'numeric'
+    }
+    default:
+      return undefined
+  }
+}
+
 export const fieldTypes: Readonly<Record<string, Check>> = {
   IntegerField: integer,
   NumericField: numeric,

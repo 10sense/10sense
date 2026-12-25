@@ -45,10 +45,7 @@ function remove(id: string) {
     <FormCard>
       <CheckField v-bind="form.check('enabled')" />
       <SelectField v-bind="form.select('pipe')" />
-      <TextField
-        v-bind="form.text('weight')"
-        inputmode="numeric"
-      />
+      <TextField v-bind="form.text('weight')" />
       <SelectField v-bind="form.select('mask')" />
       <CheckField v-bind="form.check('codel_enable')" />
       <CheckField v-bind="form.check('pie_enable')" />
@@ -56,18 +53,9 @@ function remove(id: string) {
       <AdvancedFields
         v-bind="form.panel('buckets', 'codel_target', 'codel_interval', 'codel_ecn_enable')"
       >
-        <TextField
-          v-bind="form.text('buckets')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('codel_target')"
-          inputmode="numeric"
-        />
-        <TextField
-          v-bind="form.text('codel_interval')"
-          inputmode="numeric"
-        />
+        <TextField v-bind="form.text('buckets')" />
+        <TextField v-bind="form.text('codel_target')" />
+        <TextField v-bind="form.text('codel_interval')" />
         <CheckField v-bind="form.check('codel_ecn_enable')" />
       </AdvancedFields>
     </FormCard>
