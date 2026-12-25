@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useToolForm } from '../composables/useToolForm'
 import PingJobsTable from '../components/PingJobsTable.vue'
@@ -13,11 +13,12 @@ import { useToolsStore } from '../stores/toolsStore'
 defineProps<{ embedded?: boolean }>()
 
 const ping = useToolsStore().ping
-const { options, loadError, starting, error } = toRefs(ping)
+const { loadError, starting, error } = toRefs(ping)
 const jobs = ping.jobs
 
-const { draft, errors, rejected, required, valid, invalid, update, submit } = useToolForm(
+const { draft, rejected, invalid, submit } = useToolForm(
   ping,
+  { fields: pingFields, textBase: 'tools.ping', idPrefix: 'ping' },
   (form) => ping.start(form)
 )
 
@@ -46,17 +47,7 @@ useBackgroundPoll(async () => jobs.loading || jobs.load(), 2000, {
       :invalid="invalid"
       @submit="submit"
     >
-      <ModelFields
-        :fields="pingFields"
-        :values="draft"
-        :options="options"
-        :errors="errors"
-        :required="required"
-        :valid="valid"
-        id-prefix="ping"
-        text-base="tools.ping"
-        @update="update"
-      />
+      <SettingsFields />
     </ToolForm>
 
     <section class="border rounded pa-4 mt-4">

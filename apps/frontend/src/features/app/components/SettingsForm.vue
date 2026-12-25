@@ -12,7 +12,7 @@ import { useFieldText } from '../composables/useFieldText'
 import SaveButton from './SaveButton.vue'
 import { fieldBinders, type FieldBinders } from './form/fieldBinders'
 import { isCustomized } from './form/isCustomized'
-import type { FormFieldsContext, SettingsModel } from './form/settingsLayout'
+import { formFieldsContext, type SettingsModel } from './form/settingsLayout'
 import type { ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
 import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
@@ -90,44 +90,21 @@ function update(key: string, value: ModelValue) {
   if (values.value) (values.value as ModelValues)[key] = value
 }
 /** For what places the model's fields by key in the slot (`SettingsFields`, `SettingsPanel`). */
-const fieldsContext: FormFieldsContext = {
-  get fields() {
-    return props.model?.fields ?? []
-  },
-  get textBase() {
-    return props.model?.textBase ?? ''
-  },
-  get idPrefix() {
-    return props.idPrefix
-  },
-  get values() {
-    return values.value as ModelValues
-  },
-  get options() {
-    return props.form.options as ModelOptions
-  },
-  get hidden() {
-    return hidden.value
-  },
-  get errors() {
-    return errors.value
-  },
-  get required() {
-    return required.value
-  },
-  get valid() {
-    return valid.value
-  },
-  get holding() {
-    return checks.holding.value
-  },
+const fieldsContext = formFieldsContext({
+  fields: () => props.model?.fields ?? [],
+  textBase: () => props.model?.textBase ?? '',
+  idPrefix: () => props.idPrefix,
+  values: () => values.value as ModelValues | null,
+  options: () => props.form.options as ModelOptions | null,
+  hidden: () => hidden.value,
+  checks,
   isCustomized(key) {
     const field = fieldOf(key)
     const defaults = props.model?.defaults
     return !!field && !!defaults && isCustomized(field, values.value as ModelValues, defaults)
   },
   update,
-}
+})
 /** One control at a time in the slot, as in a drawer: `<TextField v-bind="bind.text('general.port')" />`. */
 const bind =
   text &&

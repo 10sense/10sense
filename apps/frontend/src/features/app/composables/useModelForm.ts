@@ -9,7 +9,7 @@ import type { ActionSlice, EditorSlice, ModelDetail } from '@/store/slices'
 import type { AdvancedFieldsProps } from '../components/form/AdvancedFields.vue'
 import { fieldBinders } from '../components/form/fieldBinders'
 import { panelState } from '../components/form/panelState'
-import type { FormFieldsContext } from '../components/form/settingsLayout'
+import { formFieldsContext } from '../components/form/settingsLayout'
 import { isSame } from './isSame'
 import type {
   CheckBinding,
@@ -215,34 +215,17 @@ export function useModelForm<S extends ModelSchema>(options: ModelFormOptions<S>
 
   /** For what places the fields by key in the drawer (`SettingsFields`, `SettingsPanel`). */
   const modelFields = schemaFields(schema)
-  const fieldsContext: FormFieldsContext = {
-    fields: modelFields,
-    textBase,
-    idPrefix,
-    get values() {
-      return (draft.value ?? {}) as ModelValues
-    },
-    get options() {
-      return editor.detail?.options ?? {}
-    },
-    get hidden() {
-      return skipped()
-    },
-    get errors() {
-      return record.errors.value
-    },
-    get required() {
-      return record.required.value
-    },
-    get valid() {
-      return record.valid.value
-    },
-    get holding() {
-      return record.holding.value
-    },
+  const fieldsContext = formFieldsContext({
+    fields: () => modelFields,
+    textBase: () => textBase,
+    idPrefix: () => idPrefix,
+    values: () => draft.value as ModelValues | null,
+    options: () => editor.detail?.options,
+    hidden: skipped,
+    checks: record,
     isCustomized,
     update,
-  }
+  })
 
   /** The record as loaded or last saved, by its name; empty for a new one. */
   const name = computed(() => {

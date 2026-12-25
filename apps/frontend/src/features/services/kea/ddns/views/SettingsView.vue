@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import { shownFields } from '@/features/app/components/form/shownFields'
-import { fieldKey } from '@/features/app/composables/useFieldText'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import type { FieldGroup, ModelValues } from '@/lib/modelForm'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { settingsGroups } from '../fields'
+import { settingsFields, settingsGroups } from '../fields'
 import { useKeaDdnsSettingsStore } from '../stores/settings'
 
 /**
@@ -31,7 +31,7 @@ const legend = (id: string) =>
     service: t('services.kea.ddns.settings.sections.service'),
     general: t('services.kea.ddns.settings.sections.general'),
   })[id] ?? ''
-const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', field, 'label'))
+const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.ddns.settings' }
 </script>
 
 <template>
@@ -45,9 +45,9 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
         :form="form"
         id-prefix="kea-ddns-settings"
         :submit-label="$t('common.apply')"
-        :field-label="fieldLabel"
+        :model="model"
       >
-        <template #default="{ form: values, options, errors, required, valid }">
+        <template #default="{ form: values, errors }">
           <template
             v-for="group in settingsGroups"
             :key="group.id"
@@ -56,17 +56,7 @@ const fieldLabel = (field: string) => t(fieldKey('services.kea.ddns.settings', f
               v-if="isShown(group, values, errors)"
               :title="legend(group.id)"
             >
-              <ModelFields
-                :fields="group.fields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="kea-ddns-settings"
-                text-base="services.kea.ddns.settings"
-                @update="(key, value) => (values[key] = value)"
-              />
+              <SettingsFields :keys="group.fields.map((field) => field.key)" />
             </SettingsCard>
           </template>
         </template>

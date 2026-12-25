@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { useTranslation } from 'i18next-vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
-import { fieldKey } from '@/features/app/composables/useFieldText'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -19,7 +18,6 @@ import { useUnboundSettingsStore } from '../stores/settings'
  */
 const { list } = useUnboundServersStore()
 const settings = useUnboundSettingsStore()
-const { t } = useTranslation()
 const form = settings.forwarding
 
 onMounted(() => {
@@ -33,7 +31,7 @@ const nameservers = computed(() => settings.nameservers.data)
 
 const error = computed(() => form.loadError ?? list.error)
 const retry = () => Promise.all([form.load(), list.load()])
-const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', field, 'label'))
+const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unbound.forwarding' }
 </script>
 
 <template>
@@ -46,62 +44,48 @@ const fieldLabel = (field: string) => t(fieldKey('services.unbound.forwarding', 
       skeleton
       :form="form"
       id-prefix="unbound-forwarding"
-      :field-label="fieldLabel"
+      :model="model"
     >
-      <template #default="{ form: values, options, errors, required, valid }">
-        <h2
-          id="unbound-forwarding-title"
-          class="text-title-medium"
-        >
-          {{ $t('services.unbound.forwarding.sections.forwarding') }}
-        </h2>
+      <h2
+        id="unbound-forwarding-title"
+        class="text-title-medium"
+      >
+        {{ $t('services.unbound.forwarding.sections.forwarding') }}
+      </h2>
 
-        <section
-          class="border rounded pa-4 mb-3"
-          aria-labelledby="unbound-forwarding-title"
-        >
-          <v-row>
-            <v-col
-              cols="2"
-              sm="6"
+      <section
+        class="border rounded pa-4 mb-3"
+        aria-labelledby="unbound-forwarding-title"
+      >
+        <v-row>
+          <v-col
+            cols="2"
+            sm="6"
+          >
+            <SettingsFields />
+          </v-col>
+          <v-col
+            cols="2"
+            sm="6"
+            class="text-right"
+            v-if="nameservers"
+          >
+            <span
+              v-if="nameservers.length > 0"
+              variant="secondary"
+              class="text-medium-emphasis text-body-medium"
             >
-              <ModelFields
-                :fields="forwardingFields"
-                :values="values"
-                :options="options"
-                :errors="errors"
-                :required="required"
-                :valid="valid"
-                id-prefix="unbound-forwarding"
-                text-base="services.unbound.forwarding"
-                @update="(key, value) => (values[key] = value)"
-              />
-            </v-col>
-            <v-col
-              cols="2"
-              sm="6"
-              class="text-right"
-              v-if="nameservers"
+              {{ $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) }) }}
+            </span>
+            <span
+              v-else
+              variant="warning"
             >
-              <span
-                v-if="nameservers.length > 0"
-                variant="secondary"
-                class="text-medium-emphasis text-body-medium"
-              >
-                {{
-                  $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) })
-                }}
-              </span>
-              <span
-                v-else
-                variant="warning"
-              >
-                {{ $t('services.unbound.forwarding.no_nameservers') }}
-              </span>
-            </v-col>
-          </v-row>
-        </section>
-      </template>
+              {{ $t('services.unbound.forwarding.no_nameservers') }}
+            </span>
+          </v-col>
+        </v-row>
+      </section>
     </SettingsForm>
     <h2 class="text-title-large mt-4 mb-2">
       {{ $t('services.unbound.forwarding.sections.servers') }}

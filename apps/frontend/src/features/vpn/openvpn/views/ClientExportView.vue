@@ -4,14 +4,14 @@ import { computed, onMounted, shallowRef, toRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import SettingsCard from '@/features/app/components/SettingsCard.vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
+import { formFieldsContext } from '@/features/app/components/form/settingsLayout'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useDraft } from '@/features/app/composables/useDraft'
-import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
-import { useLiveChecks } from '@/features/app/composables/useLiveChecks'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import type { ModelValue } from '@/lib/modelForm'
@@ -60,10 +60,27 @@ const baseline = computed(() => {
   return server ? exportForm(server, store.templates) : seed.value
 })
 
-const answered = useFieldErrors(draft, toRef(store, 'validations'))
-const live = useLiveChecks(draft, baseline, exportValidator, hidden)
-const { required, valid, invalid } = live
-const errors = computed(() => ({ ...answered.errors.value, ...live.errors.value }))
+const checks = useFormChecks({
+  values: draft,
+  saved: baseline,
+  validator: exportValidator,
+  verify: () => undefined,
+  validations: toRef(store, 'validations'),
+  skip: () => hidden.value,
+  fields: () => (draft.value ? fields : undefined),
+})
+const { invalid } = checks
+/** The settings' fields, which the template places with `SettingsFields`. */
+const fields = formFieldsContext({
+  fields: () => exportFields,
+  textBase: () => 'vpn.openvpn_export',
+  idPrefix: () => 'openvpn-export',
+  values: () => draft.value,
+  options: () => options.value,
+  hidden: () => hidden.value,
+  checks,
+  update,
+})
 
 /** Another server brings its own presets, as upstream's page fills them in. */
 function update(key: string, value: ModelValue) {
@@ -102,7 +119,7 @@ const accountName = (account: ExportAccount) =>
 
 function save(account: ExportAccount) {
   if (!draft.value || invalid.value) return
-  answered.markSubmitted()
+  checks.markSubmitted()
   void download.run(draft.value, account)
 }
 </script>
@@ -123,18 +140,7 @@ function save(account: ExportAccount) {
             :title="$t('vpn.openvpn_export.sections.settings')"
             :description="$t('vpn.openvpn_export.sections.settings_description')"
           >
-            <ModelFields
-              :fields="exportFields"
-              :values="draft"
-              :options="options"
-              :errors="errors"
-              :required="required"
-              :valid="valid"
-              :hidden="hidden"
-              id-prefix="openvpn-export"
-              text-base="vpn.openvpn_export"
-              @update="update"
-            />
+            <SettingsFields />
           </SettingsCard>
         </v-form-column>
       </v-col>

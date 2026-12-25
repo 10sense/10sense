@@ -66,7 +66,7 @@ beforeEach(() => {
 
 /** The keys that the template places within `wrapper`. */
 const placedIn = (wrapper: Pick<VueWrapper, 'findAllComponents'>): string[] =>
-  wrapper.findAllComponents(SettingsFields).flatMap((fields) => [...fields.props('keys')])
+  wrapper.findAllComponents(SettingsFields).flatMap((fields) => [...(fields.props('keys') ?? [])])
 
 /** Per tab, the titles of its panels, with how many fields each has. */
 const tabs: [string, Component, string, readonly ModelField[], [string, number][]][] = [

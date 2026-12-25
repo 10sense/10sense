@@ -43,8 +43,66 @@ export interface FormFieldsContext {
   update(key: string, value: ModelValue): void
 }
 
-/** The form around, and its fields of the given keys, in that order. */
-export function useSettingsLayout(keys: () => readonly string[]) {
+/** What a form has of its model fields, read when a field asks. */
+export interface FormFieldsSource {
+  fields: () => readonly ModelField[]
+  textBase: () => string
+  idPrefix: () => string
+  values: () => ModelValues | null | undefined
+  options: () => ModelOptions | null | undefined
+  hidden?: () => readonly string[]
+  /** The form's checks (`useFormChecks`). */
+  checks: {
+    errors: { readonly value: Record<string, string> }
+    required: { readonly value: readonly string[] }
+    valid: { readonly value: readonly string[] }
+    holding: { readonly value: FormFieldsContext['holding'] }
+  }
+  isCustomized?: (key: string) => boolean
+  update(key: string, value: ModelValue): void
+}
+
+/** The fields context of a form (`FormChecksOptions.fields`), over what the form holds now. */
+export function formFieldsContext(source: FormFieldsSource): FormFieldsContext {
+  const { checks } = source
+  return {
+    get fields() {
+      return source.fields()
+    },
+    get textBase() {
+      return source.textBase()
+    },
+    get idPrefix() {
+      return source.idPrefix()
+    },
+    get values() {
+      return source.values() ?? {}
+    },
+    get options() {
+      return source.options() ?? {}
+    },
+    get hidden() {
+      return source.hidden?.() ?? []
+    },
+    get errors() {
+      return checks.errors.value
+    },
+    get required() {
+      return checks.required.value
+    },
+    get valid() {
+      return checks.valid.value
+    },
+    get holding() {
+      return checks.holding.value
+    },
+    isCustomized: (key) => source.isCustomized?.(key) ?? false,
+    update: (key, value) => source.update(key, value),
+  }
+}
+
+/** The form around, and its fields of the given keys, in that order; without keys, all of them. */
+export function useSettingsLayout(keys: () => readonly string[] | undefined) {
   const context = useFormContext()
   // Read on each use: the fields are there once the form has its values.
   const form = (): FormFieldsContext => {
@@ -53,8 +111,10 @@ export function useSettingsLayout(keys: () => readonly string[]) {
     return fields
   }
   const fields = computed(() => {
+    const wanted = keys()
+    if (!wanted) return form().fields
     const byKey = new Map(form().fields.map((field) => [field.key, field]))
-    return keys().map((key) => {
+    return wanted.map((key) => {
       const field = byKey.get(key)
       if (!field) throw new Error(`The form has no field '${key}'`)
       return field

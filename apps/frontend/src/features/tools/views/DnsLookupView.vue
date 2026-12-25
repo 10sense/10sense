@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
-import ModelFields from '@/features/app/components/form/ModelFields.vue'
+import SettingsFields from '@/features/app/components/form/SettingsFields.vue'
 import { useToolForm } from '../composables/useToolForm'
 import ToolPage from '../components/ToolPage.vue'
 import DnsResult from '../components/DnsResult.vue'
@@ -12,13 +12,14 @@ import { useToolsStore } from '../stores/toolsStore'
 defineProps<{ embedded?: boolean }>()
 
 const dns = useToolsStore().dns
-const { options, loadError, running, result, error } = toRefs(dns)
+const { loadError, running, result, error } = toRefs(dns)
 
 void dns.open()
 // The form the shown result came from wins over the defaults, so a result and
 // its inputs stay together. Seeded once; later visits keep the draft.
-const { draft, errors, rejected, required, valid, invalid, update, submit } = useToolForm(
+const { draft, rejected, invalid, submit } = useToolForm(
   dns,
+  { fields: dnsFields, textBase: 'tools.dns', idPrefix: 'dns' },
   (form) => dns.run(form)
 )
 </script>
@@ -39,17 +40,7 @@ const { draft, errors, rejected, required, valid, invalid, update, submit } = us
       :invalid="invalid"
       @submit="submit"
     >
-      <ModelFields
-        :fields="dnsFields"
-        :values="draft"
-        :options="options"
-        :errors="errors"
-        :required="required"
-        :valid="valid"
-        id-prefix="dns"
-        text-base="tools.dns"
-        @update="update"
-      />
+      <SettingsFields />
     </ToolForm>
     <DnsResult
       :running="running"
