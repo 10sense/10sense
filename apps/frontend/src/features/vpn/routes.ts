@@ -76,15 +76,15 @@ function tabRoutes(
 }
 
 const wireguard = {
-  instance: () => import('./wireguard/components/InstanceDetail.vue'),
-  peer: () => import('./wireguard/components/PeerDetail.vue'),
+  instance: () => import('./wireguard/components/InstanceEditor.vue'),
+  peer: () => import('./wireguard/components/PeerEditor.vue'),
   actions: () => import('./wireguard/components/WireguardActions.vue'),
 }
 
 const openvpn = {
-  instance: () => import('./openvpn/components/InstanceDetail.vue'),
-  override: () => import('./openvpn/components/OverrideDetail.vue'),
-  staticKey: () => import('./openvpn/components/StaticKeyDetail.vue'),
+  instance: () => import('./openvpn/components/InstanceEditor.vue'),
+  override: () => import('./openvpn/components/OverrideEditor.vue'),
+  staticKey: () => import('./openvpn/components/StaticKeyEditor.vue'),
 }
 
 const ipsecDatabases = {
@@ -99,15 +99,15 @@ const status = {
 }
 
 const ipsec = {
-  connection: () => import('./ipsec/components/ConnectionDetail.vue'),
-  local: () => import('./ipsec/components/LocalDetail.vue'),
-  remote: () => import('./ipsec/components/RemoteDetail.vue'),
-  child: () => import('./ipsec/components/ChildDetail.vue'),
-  pool: () => import('./ipsec/components/PoolDetail.vue'),
-  preSharedKey: () => import('./ipsec/components/PreSharedKeyDetail.vue'),
-  keyPair: () => import('./ipsec/components/KeyPairDetail.vue'),
-  vti: () => import('./ipsec/components/VtiDetail.vue'),
-  manualSpd: () => import('./ipsec/components/ManualSpdDetail.vue'),
+  connection: () => import('./ipsec/components/ConnectionEditor.vue'),
+  local: () => import('./ipsec/components/LocalEditor.vue'),
+  remote: () => import('./ipsec/components/RemoteEditor.vue'),
+  child: () => import('./ipsec/components/ChildEditor.vue'),
+  pool: () => import('./ipsec/components/PoolEditor.vue'),
+  preSharedKey: () => import('./ipsec/components/PreSharedKeyEditor.vue'),
+  keyPair: () => import('./ipsec/components/KeyPairEditor.vue'),
+  vti: () => import('./ipsec/components/VtiEditor.vue'),
+  manualSpd: () => import('./ipsec/components/ManualSpdEditor.vue'),
   actions: () => import('./ipsec/components/IpsecActions.vue'),
 }
 

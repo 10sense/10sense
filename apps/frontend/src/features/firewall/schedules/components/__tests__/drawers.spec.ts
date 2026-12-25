@@ -6,8 +6,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { chosenValue, chooseValue, optionValues } from '@/tests/select'
 import { useSchedulesStore } from '../../stores/schedules'
-import RangeDetail from '../RangeDetail.vue'
-import ScheduleDetail from '../ScheduleDetail.vue'
+import RangeEditor from '../RangeEditor.vue'
+import ScheduleEditor from '../ScheduleEditor.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -52,9 +52,9 @@ function expectSample() {
   for (const request of [getJson, postJson, postSearch]) expect(request).not.toHaveBeenCalled()
 }
 
-describe('ScheduleDetail', () => {
+describe('ScheduleEditor', () => {
   it('shows a schedule: its name as text, and links to its time ranges', async () => {
-    await open(ScheduleDetail, { id: schedule(2) })
+    await open(ScheduleEditor, { id: schedule(2) })
     expect(drawer().querySelector('dd')?.textContent).toBe('maintenance')
     expect(document.querySelector('#firewall-schedule-name')).toBeNull()
     const links = [...drawer().querySelectorAll('a')].map((a) => a.getAttribute('href'))
@@ -69,7 +69,7 @@ describe('ScheduleDetail', () => {
   })
 
   it('takes the name of a new one, whose time ranges come later', async () => {
-    await open(ScheduleDetail, {})
+    await open(ScheduleEditor, {})
     const name = document.querySelector<HTMLInputElement>('#firewall-schedule-name')!
     for (const [value, invalid] of [
       ['LAN', true],
@@ -86,9 +86,9 @@ describe('ScheduleDetail', () => {
   })
 })
 
-describe('RangeDetail', () => {
+describe('RangeEditor', () => {
   it('shows the days of a weekly range, not the dates', async () => {
-    await open(RangeDetail, { schedule: schedule(1), id: range(11) })
+    await open(RangeEditor, { schedule: schedule(1), id: range(11) })
     expect(drawer().querySelector('dd')?.textContent).toBe('office_hours')
     expect(radio('weekly').checked).toBe(true)
     expect(checked()).toBe(5)
@@ -97,7 +97,7 @@ describe('RangeDetail', () => {
   })
 
   it('shows the dates of a yearly range in a calendar without a year', async () => {
-    await open(RangeDetail, { schedule: schedule(3), id: range(31) })
+    await open(RangeEditor, { schedule: schedule(3), id: range(31) })
     expect(radio('yearly').checked).toBe(true)
     expect(field('position')).toBeNull()
     expect(chips()).toEqual(['Jan 1', 'Dec 25', 'Dec 26'])
@@ -112,7 +112,7 @@ describe('RangeDetail', () => {
   })
 
   it('stays in the month when its last date goes, and in the year on the keyboard', async () => {
-    await open(RangeDetail, { schedule: schedule(3), id: range(31) })
+    await open(RangeEditor, { schedule: schedule(3), id: range(31) })
     const days = () => [
       ...drawer().querySelectorAll<HTMLButtonElement>('.v-date-picker-month button'),
     ]
@@ -147,7 +147,7 @@ describe('RangeDetail', () => {
   })
 
   it('clears the days or dates that the range no longer repeats on', async () => {
-    await open(RangeDetail, { schedule: schedule(1), id: range(11) })
+    await open(RangeEditor, { schedule: schedule(1), id: range(11) })
     radio('yearly').click()
     await flushPromises()
     expect(field('position')).toBeNull()
@@ -159,7 +159,7 @@ describe('RangeDetail', () => {
   })
 
   it('offers only times to stop at after the start, and asks for another when it is not', async () => {
-    await open(RangeDetail, { schedule: schedule(1), id: range(11) })
+    await open(RangeEditor, { schedule: schedule(1), id: range(11) })
     expect(optionValues(field('stop_time'))[0]).toBe('08:15')
     await chooseValue(field('start_time'), '17:00')
     expect(chosenValue(field('stop_time'))).toBe('18:00')

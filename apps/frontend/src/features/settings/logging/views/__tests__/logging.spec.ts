@@ -10,7 +10,7 @@ import settingsFixture from '@/tests/fixtures/settings/syslog-settings-get.json'
 import emptySearch from '@/tests/fixtures/settings/syslog-settings-search_destinations.json'
 import searchFixture from '@/tests/fixtures/settings/syslog-settings-search_destinations.handmade.json'
 import destinationFixture from '@/tests/fixtures/settings/syslog-settings-get_destination.handmade.json'
-import DestinationDetail from '../../components/DestinationDetail.vue'
+import DestinationEditor from '../../components/DestinationEditor.vue'
 import { settingsPaths } from '../../../paths'
 import LocalView from '../LocalView.vue'
 import RemoteView from '../RemoteView.vue'
@@ -61,7 +61,7 @@ beforeEach(() => {
 
 /** Opens a page of the app, its drawer included. */
 async function open(path: string) {
-  const remote = { default: RemoteView, detail: DestinationDetail }
+  const remote = { default: RemoteView, detail: DestinationEditor }
   router = createRouter({
     history: createMemoryHistory(),
     routes: [

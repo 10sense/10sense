@@ -1,7 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router'
 
 const list = () => import('./views/InstancesListView.vue')
-const detail = () => import('./components/InstanceDetail.vue')
+const detail = () => import('./components/InstanceEditor.vue')
 const meta = { titleKey: 'multiadmin.title' } as const
 
 // As in routing: the list stays mounted while the drawer is open.

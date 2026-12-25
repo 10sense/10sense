@@ -12,13 +12,13 @@ import { settingsTabs } from './settings/fields'
 type LazyComponent = () => Promise<RouteComponent>
 
 const section = () => import('./components/FirewallSectionNav.vue')
-const filterRule = () => import('./rules/components/FilterRuleDetail.vue')
+const filterRule = () => import('./rules/components/FilterRuleEditor.vue')
 const sessions = () => import('./diagnostics/views/SessionsView.vue')
 const statistics = () => import('./diagnostics/views/StatisticsView.vue')
 const migration = () => import('./migration/views/MigrationView.vue')
 const settings = () => import('./settings/views/SettingsView.vue')
 const schedules = () => import('./schedules/views/SchedulesView.vue')
-const scheduleRange = () => import('./schedules/components/RangeDetail.vue')
+const scheduleRange = () => import('./schedules/components/RangeEditor.vue')
 
 interface TabRoutes {
   path: string
@@ -106,7 +106,7 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.aliasesList,
       titleKey: 'firewall.aliases.document_titles.aliases',
       view: () => import('./aliases/views/AliasesView.vue'),
-      detail: () => import('./aliases/components/AliasDetail.vue'),
+      detail: () => import('./aliases/components/AliasEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.aliasesGeoip,
@@ -124,7 +124,7 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.categories,
       titleKey: 'firewall.categories.document_title',
       view: () => import('./categories/views/CategoriesView.vue'),
-      detail: () => import('./categories/components/CategoryDetail.vue'),
+      detail: () => import('./categories/components/CategoryEditor.vue'),
     }),
   ]),
   pageRoutes(firewallPaths.groups, 'groups', firewallPaths.groups, [
@@ -132,7 +132,7 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.groups,
       titleKey: 'firewall.groups.document_title',
       view: () => import('./groups/views/GroupsView.vue'),
-      detail: () => import('./groups/components/GroupDetail.vue'),
+      detail: () => import('./groups/components/GroupEditor.vue'),
     }),
   ]),
   pageRoutes(firewallPaths.nat, 'nat', firewallPaths.natSourceNat, [
@@ -140,25 +140,25 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.natSourceNat,
       titleKey: 'firewall.nat.document_titles.source_nat',
       view: () => import('./nat/views/SourceNatView.vue'),
-      detail: () => import('./nat/components/SourceNatDetail.vue'),
+      detail: () => import('./nat/components/SourceNatEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.natDNat,
       titleKey: 'firewall.nat.document_titles.d_nat',
       view: () => import('./nat/views/DNatView.vue'),
-      detail: () => import('./nat/components/DNatDetail.vue'),
+      detail: () => import('./nat/components/DNatEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.natOneToOne,
       titleKey: 'firewall.nat.document_titles.one_to_one',
       view: () => import('./nat/views/OneToOneView.vue'),
-      detail: () => import('./nat/components/OneToOneDetail.vue'),
+      detail: () => import('./nat/components/OneToOneEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.natNpt,
       titleKey: 'firewall.nat.document_titles.npt',
       view: () => import('./nat/views/NptView.vue'),
-      detail: () => import('./nat/components/NptDetail.vue'),
+      detail: () => import('./nat/components/NptEditor.vue'),
     }),
   ]),
   pageRoutes(firewallPaths.rules, 'rules', firewallPaths.rulesAll, [
@@ -174,19 +174,19 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.shaperPipes,
       titleKey: 'firewall.shaper.document_titles.pipes',
       view: () => import('./shaper/views/PipesView.vue'),
-      detail: () => import('./shaper/components/PipeDetail.vue'),
+      detail: () => import('./shaper/components/PipeEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.shaperQueues,
       titleKey: 'firewall.shaper.document_titles.queues',
       view: () => import('./shaper/views/QueuesView.vue'),
-      detail: () => import('./shaper/components/QueueDetail.vue'),
+      detail: () => import('./shaper/components/QueueEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.shaperRules,
       titleKey: 'firewall.shaper.document_titles.rules',
       view: () => import('./shaper/views/ShaperRulesView.vue'),
-      detail: () => import('./shaper/components/ShaperRuleDetail.vue'),
+      detail: () => import('./shaper/components/ShaperRuleEditor.vue'),
     }),
     ...tabRoutes({
       path: firewallPaths.shaperStatus,
@@ -241,7 +241,7 @@ export const firewallRoutes: RouteRecordRaw[] = [
       path: firewallPaths.schedules,
       titleKey: 'firewall.schedules.document_title',
       view: schedules,
-      detail: () => import('./schedules/components/ScheduleDetail.vue'),
+      detail: () => import('./schedules/components/ScheduleEditor.vue'),
     }),
     // A schedule's time ranges, in the same list: their drawer takes the schedule too.
     ...['create', 'edit/:id'].map(

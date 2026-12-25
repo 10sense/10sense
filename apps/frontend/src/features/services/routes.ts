@@ -89,77 +89,77 @@ function pageRoutes(
 }
 
 const unbound = {
-  override: () => import('./unbound/components/OverrideDetail.vue'),
-  alias: () => import('./unbound/components/AliasDetail.vue'),
-  server: () => import('./unbound/components/ServerDetail.vue'),
-  blocklist: () => import('./unbound/components/BlocklistDetail.vue'),
+  override: () => import('./unbound/components/OverrideEditor.vue'),
+  alias: () => import('./unbound/components/AliasEditor.vue'),
+  server: () => import('./unbound/components/ServerEditor.vue'),
+  blocklist: () => import('./unbound/components/BlocklistEditor.vue'),
   blocklistTest: () => import('./unbound/components/BlocklistTestDrawer.vue'),
-  acl: () => import('./unbound/components/AclDetail.vue'),
+  acl: () => import('./unbound/components/AclEditor.vue'),
 }
 
 const kea4 = {
   lease: () => import('./kea/dhcpv4/components/LeaseDetail.vue'),
-  subnet: () => import('./kea/dhcpv4/components/SubnetDetail.vue'),
-  reservation: () => import('./kea/dhcpv4/components/ReservationDetail.vue'),
-  option: () => import('./kea/dhcpv4/components/OptionDetail.vue'),
-  peer: () => import('./kea/dhcpv4/components/PeerDetail.vue'),
+  subnet: () => import('./kea/dhcpv4/components/SubnetEditor.vue'),
+  reservation: () => import('./kea/dhcpv4/components/ReservationEditor.vue'),
+  option: () => import('./kea/dhcpv4/components/OptionEditor.vue'),
+  peer: () => import('./kea/dhcpv4/components/PeerEditor.vue'),
 }
 
 const kea6 = {
   lease: () => import('./kea/dhcpv6/components/LeaseDetail.vue'),
-  subnet: () => import('./kea/dhcpv6/components/SubnetDetail.vue'),
-  pdPool: () => import('./kea/dhcpv6/components/PdPoolDetail.vue'),
-  reservation: () => import('./kea/dhcpv6/components/ReservationDetail.vue'),
-  option: () => import('./kea/dhcpv6/components/OptionDetail.vue'),
-  peer: () => import('./kea/dhcpv6/components/PeerDetail.vue'),
+  subnet: () => import('./kea/dhcpv6/components/SubnetEditor.vue'),
+  pdPool: () => import('./kea/dhcpv6/components/PdPoolEditor.vue'),
+  reservation: () => import('./kea/dhcpv6/components/ReservationEditor.vue'),
+  option: () => import('./kea/dhcpv6/components/OptionEditor.vue'),
+  peer: () => import('./kea/dhcpv6/components/PeerEditor.vue'),
 }
 
 const captivePortal = {
   session: () => import('./captiveportal/components/SessionDetail.vue'),
-  zone: () => import('./captiveportal/components/ZoneDetail.vue'),
+  zone: () => import('./captiveportal/components/ZoneEditor.vue'),
   voucher: () => import('./captiveportal/components/VoucherDetail.vue'),
   generate: () => import('./captiveportal/components/GenerateVouchers.vue'),
-  template: () => import('./captiveportal/components/TemplateDetail.vue'),
+  template: () => import('./captiveportal/components/TemplateEditor.vue'),
 }
 
 const dnsmasq = {
   lease: () => import('./dnsmasq/components/LeaseDetail.vue'),
-  host: () => import('./dnsmasq/components/HostDetail.vue'),
-  domain: () => import('./dnsmasq/components/DomainDetail.vue'),
-  range: () => import('./dnsmasq/components/RangeDetail.vue'),
-  option: () => import('./dnsmasq/components/OptionDetail.vue'),
-  boot: () => import('./dnsmasq/components/BootDetail.vue'),
-  tag: () => import('./dnsmasq/components/TagDetail.vue'),
+  host: () => import('./dnsmasq/components/HostEditor.vue'),
+  domain: () => import('./dnsmasq/components/DomainEditor.vue'),
+  range: () => import('./dnsmasq/components/RangeEditor.vue'),
+  option: () => import('./dnsmasq/components/OptionEditor.vue'),
+  boot: () => import('./dnsmasq/components/BootEditor.vue'),
+  tag: () => import('./dnsmasq/components/TagEditor.vue'),
 }
 
 const ids = {
   alert: () => import('./ids/components/AlertDetail.vue'),
   rule: () => import('./ids/components/RuleDetail.vue'),
   ruleset: () => import('./ids/components/RulesetDetail.vue'),
-  userRule: () => import('./ids/components/UserRuleDetail.vue'),
-  policy: () => import('./ids/components/PolicyDetail.vue'),
-  adjustment: () => import('./ids/components/AdjustmentDetail.vue'),
+  userRule: () => import('./ids/components/UserRuleEditor.vue'),
+  policy: () => import('./ids/components/PolicyEditor.vue'),
+  adjustment: () => import('./ids/components/AdjustmentEditor.vue'),
 }
 
 const radvd = {
-  entry: () => import('./radvd/components/EntryDetail.vue'),
+  entry: () => import('./radvd/components/EntryEditor.vue'),
 }
 
 const dhcrelay = {
-  relay: () => import('./dhcrelay/components/RelayDetail.vue'),
-  destination: () => import('./dhcrelay/components/DestinationDetail.vue'),
+  relay: () => import('./dhcrelay/components/RelayEditor.vue'),
+  destination: () => import('./dhcrelay/components/DestinationEditor.vue'),
 }
 
 const ntpd = {
   peer: () => import('./ntpd/components/PeerDetail.vue'),
-  server: () => import('./ntpd/components/ServerDetail.vue'),
+  server: () => import('./ntpd/components/ServerEditor.vue'),
 }
 
 const monit = {
   status: () => import('./monit/components/StatusDetail.vue'),
-  service: () => import('./monit/components/ServiceDetail.vue'),
-  test: () => import('./monit/components/TestDetail.vue'),
-  alert: () => import('./monit/components/AlertDetail.vue'),
+  service: () => import('./monit/components/ServiceEditor.vue'),
+  test: () => import('./monit/components/TestEditor.vue'),
+  alert: () => import('./monit/components/AlertEditor.vue'),
 }
 
 export const servicesRoutes: RouteRecordRaw[] = [

@@ -12,8 +12,8 @@ import { useKeaReservations6Store } from '../../stores/reservations'
 import { useKeaServiceStore } from '../../../stores/service'
 import ReservationsView from '../../views/ReservationsView.vue'
 import LeaseDetail from '../LeaseDetail.vue'
-import ReservationDetail from '../ReservationDetail.vue'
-import SubnetDetail from '../SubnetDetail.vue'
+import ReservationEditor from '../ReservationEditor.vue'
+import SubnetEditor from '../SubnetEditor.vue'
 
 vi.mock('@/lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
@@ -114,7 +114,7 @@ const addressFields = () =>
 
 describe('a reservation', () => {
   it('takes a suffix in a dynamic subnet, else an address and prefix', async () => {
-    await open(ReservationDetail)
+    await open(ReservationEditor)
     expect(addressFields()).toEqual(['ip_address', 'prefix'])
     const subnet = wrapper
       .findAllComponents(SelectField)
@@ -128,7 +128,7 @@ describe('a reservation', () => {
   })
 
   it("starts with a lease's suffix", async () => {
-    await open(ReservationDetail, undefined, { subnet: 'dynamic', ip_address_suffix: '::1a4' })
+    await open(ReservationEditor, undefined, { subnet: 'dynamic', ip_address_suffix: '::1a4' })
     expect(addressFields()).toEqual(['ip_address_suffix'])
     expect(
       wrapper
@@ -149,7 +149,7 @@ describe('a reservation moved to a dynamic subnet', () => {
             validations: { 'reservation.ip_address': 'Address not in specified subnet' },
           }
     )
-    await open(ReservationDetail)
+    await open(ReservationEditor)
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(field('ip_address').props('error')).toBe('Address not in specified subnet')
@@ -161,7 +161,7 @@ describe('a reservation moved to a dynamic subnet', () => {
     vi.mocked(postJson).mockImplementation(async (path) => ({
       result: isCheck(path) ? 'ok' : 'saved',
     }))
-    await open(ReservationDetail, undefined, { subnet: 'static', ip_address: '2001:db8:10::5' })
+    await open(ReservationEditor, undefined, { subnet: 'static', ip_address: '2001:db8:10::5' })
     const mark = vi.spyOn(useKeaServiceStore().apply, 'mark')
     await enter('subnet', 'dynamic')
     await enter('ip_address_suffix', '::7')
@@ -175,7 +175,7 @@ describe('a reservation moved to a dynamic subnet', () => {
     try {
       const required = 'An IP address suffix is required for dynamic prefix subnets.'
       vi.mocked(postSearch).mockRejectedValue(new Error('down'))
-      await open(ReservationDetail)
+      await open(ReservationEditor)
       vi.mocked(postJson).mockResolvedValue({
         result: 'failed',
         validations: { 'reservation.ip_address_suffix': required },
@@ -249,7 +249,7 @@ describe('the dynamic prefix of a subnet', () => {
             validations: { 'subnet6.subnet': 'Invalid subnet.', 'subnet6.pools': 'Invalid pool.' },
           }
     )
-    await open(SubnetDetail)
+    await open(SubnetEditor)
     await wrapper.find('form').trigger('submit')
     await flushPromises()
     expect(document.body.textContent).toContain('Invalid pool.')
@@ -266,7 +266,7 @@ describe('the dynamic prefix of a subnet', () => {
     [undefined, false],
     ['dynamic', true],
   ])('of id %s is fixed: %s', async (id, fixed) => {
-    await open(SubnetDetail, id)
+    await open(SubnetEditor, id)
     const field = wrapper
       .findAllComponents(CheckField)
       .find((check) => check.props('id') === 'kea6-subnet-dynamic_prefix')!

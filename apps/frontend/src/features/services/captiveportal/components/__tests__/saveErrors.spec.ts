@@ -9,7 +9,7 @@ import { recordToasts } from '@/tests/toasts'
 import { useCaptivePortalTemplatesStore } from '../../stores/templates'
 import { useCaptivePortalVouchersStore } from '../../stores/vouchers'
 import GenerateVouchers from '../GenerateVouchers.vue'
-import TemplateDetail from '../TemplateDetail.vue'
+import TemplateEditor from '../TemplateEditor.vue'
 import VoucherDetail from '../VoucherDetail.vue'
 
 vi.mock('@/lib/api', async (importOriginal) => ({
@@ -55,7 +55,7 @@ describe('a failed save in the captive portal’s drawers', () => {
     ],
     [
       'saving a template',
-      TemplateDetail,
+      TemplateEditor,
       'captive-portal-template-name',
       'Check the connection to the firewall.',
       () => useCaptivePortalTemplatesStore().list.load(),
@@ -63,7 +63,7 @@ describe('a failed save in the captive portal’s drawers', () => {
   ])('is shown in the form, not in a toast: %s', async (_, component, field, error, load) => {
     const { errors } = recordToasts()
     await load()
-    const wrapper = await open(component, component === TemplateDetail ? { id: 't1' } : {})
+    const wrapper = await open(component, component === TemplateEditor ? { id: 't1' } : {})
     const input = wrapper.findAllComponents(TextField).find((one) => one.props('id') === field)!
     await input.setValue('Lobby')
     await wrapper.get('form').trigger('submit')
@@ -77,7 +77,7 @@ describe('a failed save in the captive portal’s drawers', () => {
     const { errors } = recordToasts()
     const { list } = useCaptivePortalTemplatesStore()
     await list.load()
-    const wrapper = await open(TemplateDetail, { id: 't1' })
+    const wrapper = await open(TemplateEditor, { id: 't1' })
     let fail!: (reason: Error) => void
     vi.mocked(postJson).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
     await wrapper.get('form').trigger('submit')
