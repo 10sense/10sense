@@ -152,6 +152,17 @@ describe('ConnectionLostOverlay', () => {
     expect(reloadTo).toHaveBeenCalledWith('/multiadmin')
   })
 
+  it.each(['offline', 'unreachable'] as const)(
+    'has no way out in multi-admin when the list of firewalls would not load either: %s',
+    async (cause) => {
+      mode.multiMode = true
+      const shown = render()
+      bus.emit('api:unreachable', { cause })
+      await flushPromises()
+      expect(shown.button()).toBeNull()
+    }
+  )
+
   it('says it is reconnected for 3 seconds once the firewall answers, then goes', async () => {
     const shown = render()
     bus.emit('api:unreachable', { cause: 'offline' })

@@ -74,8 +74,13 @@ const causeKey = computed(() => causes[outage.value?.cause ?? 'unreachable'])
 /**
  * Multi-admin: to the list of firewalls, with none selected, so that nothing
  * asks the one that does not answer. A new page, as when switching firewalls:
- * what waits for this one is dropped.
+ * what waits for this one is dropped. Only when the firewall is what does not
+ * answer: without a network, or without the multi-admin backend, that page
+ * would not load either.
  */
+const canChooseOther = computed(
+  () => multiMode && (outage.value?.cause === 'gateway' || outage.value?.cause === 'timeout')
+)
 function chooseOther() {
   useInstanceStore().clear()
   reloadTo(instancesPath)
@@ -160,7 +165,7 @@ function onHidden() {
         />
       </v-card-text>
       <v-card-actions
-        v-if="multiMode"
+        v-if="canChooseOther"
         class="justify-end px-4 pb-4"
       >
         <v-btn

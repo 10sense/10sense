@@ -62,6 +62,17 @@ export function transportFailure(error: unknown): OutageCause | null {
   return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'unreachable'
 }
 
+/**
+ * The request was given up before an answer came: cancelled by its caller, or
+ * aborted by the browser when the page is left. It tells nothing of the firewall.
+ */
+export function isAborted(error: unknown): boolean {
+  return (
+    isAxiosError(error) &&
+    (error.code === AxiosError.ERR_CANCELED || error.code === AxiosError.ECONNABORTED)
+  )
+}
+
 /** Logs where the answer is not as expected, but no values: they can be secret. */
 function logIssues({ issues }: ZodError) {
   const paths = issues.map(({ path }) => path.join('.') || '(root)')

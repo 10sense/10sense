@@ -3,7 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure } from '../apiErrors'
+import { failure, transportFailure, isAborted } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -78,6 +78,15 @@ describe('failure', () => {
     expect(logged).toContain('user.password')
     expect(logged).toContain('user.kind')
     expect(logged).not.toContain('hunter')
+  })
+})
+
+describe('isAborted', () => {
+  it('names a request given up by its caller or by the browser', () => {
+    expect(isAborted(new AxiosError('x', AxiosError.ERR_CANCELED))).toBe(true)
+    expect(isAborted(new AxiosError('x', AxiosError.ECONNABORTED))).toBe(true)
+    expect(isAborted(new AxiosError('x', AxiosError.ETIMEDOUT))).toBe(false)
+    expect(isAborted(new Error('x'))).toBe(false)
   })
 })
 
