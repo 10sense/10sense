@@ -105,16 +105,17 @@ describe('IpAddressLabel', () => {
 
   it('looks up nothing for a network', async () => {
     await open({ address: '10.0.0.0/24' })
-    expect(panel()!.textContent).toContain('Only a single IP address can be looked up.')
+    expect(panel()!.textContent).not.toContain('Device on the local network')
     expect(postJson).not.toHaveBeenCalled()
     expect(postSearch).not.toHaveBeenCalled()
   })
 
-  it('shows one lookup when the other fails', async () => {
+  it('leaves out a lookup that fails and shows the other', async () => {
     vi.mocked(postJson).mockRejectedValue(new Error('timeout'))
     vi.mocked(postSearch).mockResolvedValue({ rows: [host('10.0.0.2', 'bb:bb:bb:bb:bb:bb')] })
     await open({ address: '10.0.0.2' })
-    expect(panel()!.textContent).toContain('Could not look up the aliases.')
+    expect(panel()!.textContent).not.toContain('Aliases that contain it')
+    expect(panel()!.textContent).not.toContain('Could not')
     expect(panel()!.textContent).toContain('bb:bb:bb:bb:bb:bb')
   })
 
@@ -123,7 +124,6 @@ describe('IpAddressLabel', () => {
     await open({ address: '10.0.0.2' })
     expect(postJson).not.toHaveBeenCalled()
     expect(postSearch).toHaveBeenCalledOnce()
-    expect(panel()!.textContent).toContain('You do not have the privilege to look this up.')
   })
 
   it('drops a late answer about the last address', async () => {

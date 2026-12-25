@@ -1,4 +1,3 @@
-import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { postJson, postSearch } from '@/lib/api'
 import { useSessionStore } from '@/store/sessionStore'
@@ -33,10 +32,6 @@ export interface Neighbor {
  */
 export const useAddressLookupStore = defineStore('app/addressLookup', () => {
   const session = useSessionStore()
-  const permitted = computed(() => ({
-    aliases: session.can(`/api${ALIASES}`),
-    neighbors: session.can(`/api${NEIGHBORS}`),
-  }))
 
   /** The pf tables that hold the address, on its own or in a network. */
   const aliases = dataSlice<string[], [ip: string]>({
@@ -70,14 +65,17 @@ export const useAddressLookupStore = defineStore('app/addressLookup', () => {
     },
   })
 
-  /** Forgets the last address and looks up this one; null looks up nothing. */
+  /**
+   * Forgets the last address and looks up this one, as far as the user has the
+   * privilege; null looks up nothing.
+   */
   function lookUp(ip: string | null) {
     aliases.clear()
     neighbors.clear()
     if (ip === null) return
-    if (permitted.value.aliases) void aliases.load(ip)
-    if (permitted.value.neighbors) void neighbors.load(ip)
+    if (session.can(`/api${ALIASES}`)) void aliases.load(ip)
+    if (session.can(`/api${NEIGHBORS}`)) void neighbors.load(ip)
   }
 
-  return { permitted, aliases, neighbors, lookUp }
+  return { aliases, neighbors, lookUp }
 })

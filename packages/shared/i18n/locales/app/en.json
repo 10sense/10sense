@@ -10,7 +10,6 @@
     "address_panel": {
       "aliases": {
         "error": "Could not look up the aliases.",
-        "none": "No alias contains this address.",
         "title": "Aliases that contain it"
       },
       "fields": {
@@ -25,11 +24,8 @@
       },
       "neighbors": {
         "error": "Could not look up the device.",
-        "none": "No device was seen with this address.",
         "title": "Device on the local network"
-      },
-      "not_permitted": "You do not have the privilege to look this up.",
-      "not_single": "Only a single IP address can be looked up."
+      }
     },
     "charts": {
       "no_data": "No data."
