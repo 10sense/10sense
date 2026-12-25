@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { defineComponent } from 'vue'
+import { defineComponent, effectScope } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import {
@@ -7,6 +7,7 @@ import {
   installLeaveGuard,
   isAskingToLeave,
   keepsDrawer,
+  keepsTab,
   useUnsavedChanges,
 } from '../../leaveGuard'
 import { useCloseAfter } from '../useCloseAfter'
@@ -16,6 +17,10 @@ enableAutoUnmount(afterEach)
 let router: Router
 let closeAfter: ReturnType<typeof useCloseAfter>
 const path = () => router.currentRoute.value.path
+/** Gives the page that is slow to load. */
+let load: () => void
+
+const page = { template: '<div />' }
 
 /** A drawer with unsaved edits. */
 const Drawer = defineComponent({
@@ -45,7 +50,8 @@ beforeEach(async () => {
     history: createMemoryHistory(),
     routes: [
       { path: '/list/edit/:id', components: { detail: Drawer } },
-      { path: '/:p(.*)*', component: { template: '<div />' } },
+      { path: '/slow', component: () => new Promise((resolve) => (load = () => resolve(page))) },
+      { path: '/:p(.*)*', component: page },
     ],
   })
   installLeaveGuard(router)
@@ -96,6 +102,27 @@ it('answers an open question itself: the form is saved, or gone with its record'
   await succeed()
   expect(isAskingToLeave.value).toBe(false)
   expect(path()).toBe('/other')
+})
+
+it('leaves the question open for the unsaved edits of the tab under the drawer', async () => {
+  const tab = effectScope()
+  tab.run(() => useUnsavedChanges({ dirty: true, stays: keepsTab }))
+  const succeed = run()
+  await go('/other')
+  await succeed()
+  expect(isAskingToLeave.value).toBe(true)
+  expect(path()).toBe('/list/edit/a')
+  tab.stop()
+})
+
+it('does not ask about saved edits when the next page loads after the answer', async () => {
+  const succeed = run()
+  await go('/slow')
+  await succeed()
+  load()
+  await flushPromises()
+  expect(isAskingToLeave.value).toBe(false)
+  expect(path()).toBe('/slow')
 })
 
 it('leaves an open question to the user when the action fails', async () => {

@@ -6,6 +6,12 @@ import { isSame } from './composables/isSame'
 export interface UnsavedChanges {
   /** The form has unsaved edits. */
   dirty: MaybeRefOrGetter<boolean>
+  /**
+   * The form is being saved, and waits for the answer where it is: a navigation
+   * that would take it away is refused. The answer closes it, or shows why not
+   * with the edits still there.
+   */
+  saving?: MaybeRefOrGetter<boolean>
   /** The form survives this navigation, edits and all: nothing to ask. */
   stays: (to: RouteLocationNormalized, from: RouteLocationNormalized) => boolean
 }
@@ -14,8 +20,11 @@ const forms = new Set<UnsavedChanges>()
 const asking = shallowRef(false)
 /** Tells the navigation that waits for the user whether it may go on. */
 let answer: ((leave: boolean) => void) | null = null
-/** The navigation that waits. */
+/** The navigation that waits, and the page it leaves. */
 let waiting: RouteLocationNormalized | null = null
+let waitingFrom: RouteLocationNormalized | null = null
+/** Navigations the drawer has no say in any more (`drawerSettled`). */
+const settled = new WeakSet<RouteLocationNormalized>()
 /** Those that waited and have their answer: they end after the next may have asked. */
 const answered = new WeakSet<RouteLocationNormalized>()
 /** Where `leaveUnasked` is going, while it does. */
@@ -58,6 +67,30 @@ export async function leaveUnasked(router: Router, to: RouteLocationRaw) {
 const isUnasked = (to: RouteLocationNormalized) =>
   unasked !== null && (to.redirectedFrom ?? to).fullPath === unasked.fullPath
 
+/** The forms this navigation would take away. */
+function leaves(to: RouteLocationNormalized, from: RouteLocationNormalized): UnsavedChanges[] {
+  const passes =
+    to.path === from.path ||
+    // Signed out: nothing could be saved any more.
+    to.name === 'Login' ||
+    isUnasked(to)
+  if (passes) return []
+  return [...forms].filter(
+    (form) => !form.stays(to, from) && !(settled.has(to) && form.stays === keepsDrawer)
+  )
+}
+
+/**
+ * An action in the drawer succeeded while the user was on the way out by `to`:
+ * its edits are saved, or gone with its record. That navigation asks only about
+ * what else it would throw away, such as the tab under the drawer.
+ */
+export function drawerSettled(to: RouteLocationNormalized): void {
+  settled.add(to)
+  if (waiting !== to || !waitingFrom) return
+  if (!leaves(to, waitingFrom).some((form) => toValue(form.dirty))) answerLeave(true)
+}
+
 /**
  * One question for the whole app: a navigation that would throw away unsaved
  * edits waits for the user's answer. After the next page's components have
@@ -65,12 +98,9 @@ const isUnasked = (to: RouteLocationNormalized) =>
  */
 export function installLeaveGuard(router: Router): void {
   router.beforeResolve((to, from) => {
-    const asks =
-      to.path !== from.path &&
-      // Signed out: nothing could be saved any more.
-      to.name !== 'Login' &&
-      !isUnasked(to) &&
-      [...forms].some((form) => toValue(form.dirty) && !form.stays(to, from))
+    const going = leaves(to, from)
+    if (going.some((form) => toValue(form.saving))) return false
+    const asks = going.some((form) => toValue(form.dirty))
     if (!asks) {
       // The navigation that still waited is over: this one takes its place.
       answerLeave(false)
@@ -81,6 +111,7 @@ export function installLeaveGuard(router: Router): void {
     if (waiting) answered.add(waiting)
     asking.value = true
     waiting = to
+    waitingFrom = from
     return new Promise<boolean>((resolve) => (answer = resolve))
   })
   // Another navigation ended first, without coming by the guard (to where the user

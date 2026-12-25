@@ -1,6 +1,6 @@
 import { onScopeDispose } from 'vue'
 import { useRouter, type RouteLocationNormalized } from 'vue-router'
-import { answerLeave, isAskingToLeave, leaveUnasked } from '../leaveGuard'
+import { drawerSettled, leaveUnasked } from '../leaveGuard'
 
 /**
  * Closes a drawer once an action in it, such as a removal, has succeeded:
@@ -50,8 +50,8 @@ export function useCloseAfter(closeTo: string) {
     const before = departures
     if (!(await action()) || departures !== before) return
     if (!leaving) return void (await leaveUnasked(router, to()))
-    // The user is on the way out. If that waits for "Discard changes?", the
-    // question is over: the form is saved now, or gone with its record.
-    if (isAskingToLeave.value) answerLeave(true)
+    // The user is on the way out, and is not asked about this drawer's edits:
+    // the form is saved now, or gone with its record.
+    drawerSettled(leaving)
   }
 }

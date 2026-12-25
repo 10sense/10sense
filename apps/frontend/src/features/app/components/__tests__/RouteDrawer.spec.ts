@@ -313,13 +313,14 @@ describe('RouteDrawer with unsaved edits', () => {
     }
   )
 
-  it('does not ask about edits that are being saved when the user goes elsewhere', async () => {
+  it('waits for a save when the user goes elsewhere: the edits stay if it is refused', async () => {
     await edit()
     saving.value = true
     await flushPromises()
     await router.push('/other')
     expect(isAskingToLeave.value).toBe(false)
-    expect(path()).toBe('/other')
+    expect(path()).toBe('/list/edit/a')
+    expect((el('#field') as HTMLInputElement).value).toBe('edited')
   })
 
   it('does not ask on Cancel', async () => {

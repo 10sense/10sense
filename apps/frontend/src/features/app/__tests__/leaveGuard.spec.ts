@@ -158,6 +158,32 @@ describe('installLeaveGuard', () => {
   })
 })
 
+describe('a form that is being saved', () => {
+  it('refuses a navigation that would take it away, without asking', async () => {
+    const saving = ref(true)
+    scope.run(() => useUnsavedChanges({ dirty: true, saving, stays: (to) => to.path === '/b' }))
+    await go('/c')
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/a')
+    await go('/b')
+    expect(path()).toBe('/b')
+    saving.value = false
+    await ask('/c')
+    expect(isAskingToLeave.value).toBe(true)
+  })
+
+  it('refuses browser back, and stays at the same place in the history', async () => {
+    scope.run(() => useUnsavedChanges({ dirty: true, saving: true, stays: () => false }))
+    router.back()
+    await flushPromises()
+    expect(path()).toBe('/a')
+    scope.stop()
+    router.back()
+    await flushPromises()
+    expect(path()).toBe('/start')
+  })
+})
+
 describe('leaveUnasked', () => {
   it.each(['/b', '/old'])('goes to %s without asking, that once', async (to) => {
     dirtyForm()

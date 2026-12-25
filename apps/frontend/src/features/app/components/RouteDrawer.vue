@@ -28,8 +28,9 @@ import PlaceholderCard from './PlaceholderCard.vue'
  * click beside the drawer and any navigation ask first (`installLeaveGuard`);
  * Cancel discards them. While the form saves (`saving`) the drawer waits for
  * the answer, which closes it or shows why not: its close button and Cancel are
- * disabled and Escape does nothing, and a navigation elsewhere asks nothing. Presentational only; the feature view
- * supplies the fields and the footer buttons.
+ * disabled, Escape does nothing and a navigation elsewhere is refused.
+ * Presentational only; the feature view supplies the fields and the footer
+ * buttons.
  *
  * However the drawer closes, the focus goes back to what opened it, or to the
  * page's heading.
@@ -66,7 +67,8 @@ const open = ref(false)
 /** Drawers without a form have no unsaved edits. */
 const form = useFormContext()
 useUnsavedChanges({
-  dirty: () => !props.saving && (form?.dirty.value ?? false),
+  dirty: () => form?.dirty.value ?? false,
+  saving: () => props.saving,
   stays: keepsDrawer,
 })
 
