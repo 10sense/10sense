@@ -94,6 +94,7 @@ function submit() {
     :title="title"
     :close-to="closeTo"
     :loading="skeleton && editor.loading"
+    :saving="editor.saving"
   >
     <p
       v-if="editor.loading"

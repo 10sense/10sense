@@ -26,8 +26,10 @@ import PlaceholderCard from './PlaceholderCard.vue'
  * mounts it, and closing it navigates to `closeTo`. With unsaved edits
  * (`useFormChecks().dirty`, from the form in it) the close button, Escape, a
  * click beside the drawer and any navigation ask first (`installLeaveGuard`);
- * Cancel discards them. Presentational only; the feature view supplies the
- * fields and the footer buttons.
+ * Cancel discards them. While the form saves (`saving`) the drawer waits for
+ * the answer, which closes it or shows why not: its own close does nothing, and
+ * a navigation elsewhere asks nothing. Presentational only; the feature view
+ * supplies the fields and the footer buttons.
  *
  * However the drawer closes, the focus goes back to what opened it, or to the
  * page's heading.
@@ -38,6 +40,8 @@ const props = defineProps<{
   closeTo: string
   /** What it shows is not there yet: a placeholder card instead of its content. */
   loading?: boolean
+  /** Its form is being saved: the edits are sent, so leaving it asks nothing. */
+  saving?: boolean
 }>()
 defineSlots<{
   default?(): unknown
@@ -61,7 +65,10 @@ const id = useId()
 const open = ref(false)
 /** Drawers without a form have no unsaved edits. */
 const form = useFormContext()
-useUnsavedChanges({ dirty: () => form?.dirty.value ?? false, stays: keepsDrawer })
+useUnsavedChanges({
+  dirty: () => !props.saving && (form?.dirty.value ?? false),
+  stays: keepsDrawer,
+})
 
 /** What opened the drawer; the body when that was its URL. */
 let trigger: Element | null = null
@@ -86,6 +93,8 @@ onUnmounted(() => {
 
 // Closing is a navigation: leaving the create/edit route unmounts the drawer.
 async function close() {
+  // The save closes it, or its failure needs the edits still there.
+  if (props.saving) return
   await router.push(props.closeTo)
 }
 

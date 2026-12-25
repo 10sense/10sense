@@ -167,10 +167,13 @@ describe('RouteDrawer focus', () => {
 describe('RouteDrawer with unsaved edits', () => {
   /** The value of the drawer's field; it opens as `saved`. */
   let value: Ref<string>
+  /** The drawer's form is being saved. */
+  let saving: Ref<boolean>
   let app: ReturnType<typeof mount>
 
   beforeEach(async () => {
     value = ref('saved')
+    saving = ref(false)
     const Drawer = defineComponent({
       components: { RouteDrawer },
       setup() {
@@ -181,10 +184,10 @@ describe('RouteDrawer with unsaved edits', () => {
           verify: () => undefined,
           validations: ref({}),
         })
-        return { value }
+        return { value, saving }
       },
       template: `
-        <RouteDrawer title="Thing" close-to="/list">
+        <RouteDrawer title="Thing" close-to="/list" :saving="saving">
           <input id="field" v-model="value" aria-label="Field" />
           <template #footer="{ close, cancel }">
             <button id="done" @click="close">Close</button>
@@ -295,6 +298,25 @@ describe('RouteDrawer with unsaved edits', () => {
     await answer('Discard')
     expect(path()).toBe('/list')
     expect(focused()).toBe(el('#row-a'))
+  })
+
+  it.each(ways.slice(0, 4))('waits for a save on %s: neither asks nor closes', async (_, leave) => {
+    await edit()
+    saving.value = true
+    await flushPromises()
+    await leave()
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/list/edit/a')
+    expect((el('#field') as HTMLInputElement).value).toBe('edited')
+  })
+
+  it('does not ask about edits that are being saved when the user goes elsewhere', async () => {
+    await edit()
+    saving.value = true
+    await flushPromises()
+    await router.push('/other')
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/other')
   })
 
   it('does not ask on Cancel', async () => {

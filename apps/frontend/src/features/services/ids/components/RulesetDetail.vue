@@ -52,6 +52,7 @@ function save() {
     :loading="!ruleset && store.list.empty === null && !store.list.error"
     :title="$t('services.intrusion_detection.rulesets.title_one')"
     :close-to="servicesPaths.idsRulesets"
+    :saving="store.toggle.busy"
   >
     <form
       v-if="ruleset"

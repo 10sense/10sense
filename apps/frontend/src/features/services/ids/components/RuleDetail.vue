@@ -56,6 +56,7 @@ useLoadFailure(
     :loading="rules.info.loading && rules.info.data?.sid !== id"
     :title="$t('services.intrusion_detection.rules.title_one')"
     :close-to="servicesPaths.idsRules"
+    :saving="rules.save.busy"
   >
     <template v-if="rule && draft">
       <RuleFacts :rule="rule" />

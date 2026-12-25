@@ -96,8 +96,9 @@ const checks = useFormChecks({
 const { errors, required, valid, invalid, markSubmitted } = checks
 useUnsavedChanges({
   // The slice still holds the edits of an earlier visit until it has loaded again.
-  // Samples cannot be saved: nothing is lost with them.
-  dirty: () => checks.dirty.value && !props.form.loading && !sample?.value,
+  // Samples cannot be saved: nothing is lost with them. Nor while it saves: the
+  // edits are sent, and the slice goes on without the tab.
+  dirty: () => checks.dirty.value && !props.form.loading && !props.form.saving && !sample?.value,
   stays: keepsTab,
 })
 const fieldOf = (key: string) => props.model?.fields.find((field) => field.key === key)
