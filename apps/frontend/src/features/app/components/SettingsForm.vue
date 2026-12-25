@@ -17,6 +17,7 @@ import type { ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
+import { keepsTab, useUnsavedChanges } from '../leaveGuard'
 
 /**
  * The form of a tab that saves. A form tab puts it in the default slot of its
@@ -24,7 +25,8 @@ import { keepFocus } from '../composables/keepFocus'
  * `v-form-column` around it for a form's width, or nothing for the page's.
  * Under the fields, next to the Save button the user just pressed: the error
  * summary, the "saved but not applied" notice and Save. The fields are blocked
- * while the form loads or saves.
+ * while the form loads or saves. Leaving the tab with unsaved edits asks first
+ * (`installLeaveGuard`); a drawer over the tab leaves them be.
  */
 const props = defineProps<{
   form: SettingsFormSlice<Form, Options>
@@ -92,6 +94,11 @@ const checks = useFormChecks({
   fields: () => (props.model && values.value ? fieldsContext : undefined),
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
+useUnsavedChanges({
+  // The slice still holds the edits of an earlier visit until it has loaded again.
+  dirty: () => checks.dirty.value && !props.form.loading,
+  stays: keepsTab,
+})
 const fieldOf = (key: string) => props.model?.fields.find((field) => field.key === key)
 function update(key: string, value: ModelValue) {
   if (values.value) (values.value as ModelValues)[key] = value
