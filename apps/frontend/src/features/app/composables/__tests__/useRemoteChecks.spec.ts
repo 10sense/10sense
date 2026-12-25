@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 import type { FieldMessages } from '@/store/slices/editor'
 import { useRemoteChecks } from '../useRemoteChecks'
 

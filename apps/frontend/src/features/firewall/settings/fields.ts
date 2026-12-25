@@ -1,4 +1,4 @@
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 
 // Firewall › Settings of OPNsense 27.1 (settings.xml, Filter.xml): upstream's
 // tabs, the Filter tab's fields in cards by task. Keys are paths below the

@@ -1,4 +1,4 @@
-import type { FieldGroup } from '@/lib/modelForm'
+import type { FieldGroup } from '@/lib/model/wire'
 
 // The DDNS agent's settings, under the headers of upstream's form XML
 // (controllers/OPNsense/Kea/forms/ddnsSettings.xml). Keys are the model's

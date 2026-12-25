@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 /** A pipe (TrafficShaper.xml `pipes.pipe`), in its dialog's order (dialogPipe.xml). */
 export const pipeModel = defineModel({

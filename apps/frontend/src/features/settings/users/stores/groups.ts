@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { modelCheck, recordSlices } from '@/store/slices'
 import { AuthGroupGroupItem } from '@shared/api/generated/rules/auth'
 import { msg } from '@shared/i18n/message'

@@ -1,4 +1,4 @@
-import { bool, defineModel, option, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, text } from '@/lib/model/schema'
 
 /**
  * A virtual IP (Vip.xml), in the order of dialogVip.xml. `network` is the

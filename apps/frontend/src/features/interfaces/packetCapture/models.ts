@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text } from '@/lib/model/schema'
 
 /**
  * A capture job's form (PacketCapture.xml), in the order of packetcapture.xml.

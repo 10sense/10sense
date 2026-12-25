@@ -14,7 +14,7 @@ import { useDraft } from '@/features/app/composables/useDraft'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
-import type { ModelValue } from '@/lib/modelForm'
+import type { ModelValue } from '@/lib/model/wire'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { exportFields } from '../fields'
 import {

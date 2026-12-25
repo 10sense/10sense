@@ -6,7 +6,7 @@ import {
   options,
   text,
   type ModelValuesOf,
-} from '@/lib/modelSchema'
+} from '@/lib/model/schema'
 
 // Kea DHCPv4's records as the model stores them (models/OPNsense/Kea/KeaDhcpv4.xml).
 // `optional` fields came after 26.7.7: a subnet's interface and match

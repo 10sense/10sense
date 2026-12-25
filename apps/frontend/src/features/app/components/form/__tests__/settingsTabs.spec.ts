@@ -4,7 +4,7 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 import { isOpen, toggle } from '@/tests/advancedPanels'
 import { inShell } from '@/tests/reconfigureShell'
 import { settingsFields as dnsmasqFields } from '@/features/services/dnsmasq/fields'

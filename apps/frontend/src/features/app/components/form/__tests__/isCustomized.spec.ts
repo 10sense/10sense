@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ModelField, ModelValue } from '@/lib/modelForm'
+import type { ModelField, ModelValue } from '@/lib/model/wire'
 import { isCustomized } from '../isCustomized'
 
 const differs = (field: Omit<ModelField, 'key'>, value: ModelValue | undefined, initial?: string) =>

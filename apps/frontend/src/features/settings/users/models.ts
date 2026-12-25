@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text, list } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, list } from '@/lib/model/schema'
 
 // The Users page's records as the models store them, each in the order of its dialog.
 

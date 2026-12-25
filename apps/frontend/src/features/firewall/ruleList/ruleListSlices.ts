@@ -2,7 +2,7 @@ import type { ParseKeys } from 'i18next'
 import type { ModelRules } from '@shared/api/modelRules'
 import { getJson, postJson, postSearch, RECONFIGURE_TIMEOUT, type SearchParams } from '@/lib/api'
 import { StatusResultSchema } from '@shared/zod/common.dto'
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 import type { SourceId } from '@/features/app/stores/reconfigureStore'
 import {
   actionSlice,

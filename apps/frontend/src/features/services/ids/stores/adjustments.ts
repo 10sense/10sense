@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { modelCheck, recordSlices, toggleSlice } from '@/store/slices'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 import { IDSIDSRulesRuleItem } from '@shared/api/generated/rules/ids'
 import { msg } from '@shared/i18n/message'
 import { AdjustmentsSchema } from '@shared/zod/services/ids.dto'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { adjustmentModel } from '../models'
 import { useIdsServiceStore } from './service'
 

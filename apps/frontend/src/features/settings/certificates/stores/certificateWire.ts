@@ -1,4 +1,4 @@
-import type { ModelValuesOf } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/model/schema'
 import type { certificateModel, newCertificateModel } from '../models'
 import { epochOf, isSubjectComplete, subjectOf } from './subject'
 

@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text } from '@/lib/model/schema'
 import { ruleOptions, ruleOrganization } from '../ruleList/ruleModel'
 
 /** A One-to-One NAT rule (Filter.xml `onetoone.rule`), in its dialog's order. */

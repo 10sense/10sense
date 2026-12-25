@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { FirewallCategoryCategoriesCategoryItem } from '@shared/api/generated/rules/firewall'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { CategorySearchSchema, type CategorySearchRow } from '@shared/zod/firewall/category.dto'

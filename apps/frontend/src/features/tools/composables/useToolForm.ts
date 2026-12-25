@@ -6,7 +6,7 @@ import {
   formFieldsContext,
   type FormFieldsContext,
 } from '@/features/app/components/form/settingsLayout'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 
 /** What a tool's slice offers its form. */
 export interface ToolFormSource {

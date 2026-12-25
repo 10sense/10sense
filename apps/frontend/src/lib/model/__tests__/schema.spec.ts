@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { readModel, writeModel } from '../modelForm'
-import { bool, defineModel, list, option, options, schemaFields, text } from '../modelSchema'
+import { readModel, writeModel } from '../wire'
+import { bool, defineModel, list, option, options, schemaFields, text } from '../schema'
 
 const model = defineModel({
   enabled: bool(),

@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 // OpenVPN's records as the model stores them (models/OPNsense/OpenVPN/
 // OpenVPN.xml), each in the order of its dialog

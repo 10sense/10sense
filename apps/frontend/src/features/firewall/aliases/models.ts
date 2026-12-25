@@ -1,5 +1,5 @@
 import { formatBytes, formatNumber } from '@/lib/format'
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 /** An alias (Alias.xml), without the counters the firewall adds to it. */
 export const aliasModel = defineModel({

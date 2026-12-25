@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, text } from '@/lib/model/schema'
 
 /**
  * An interface's router advertisements as the model stores them

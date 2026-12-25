@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/model/schema'
 
 // Monit's records as the model stores them (models/OPNsense/Monit/Monit.xml),
 // each in the order of its dialog (controllers/OPNsense/Monit/forms/*.xml)

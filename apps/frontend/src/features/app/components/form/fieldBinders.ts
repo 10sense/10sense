@@ -1,5 +1,5 @@
 import type { Option } from '@shared/zod/common.dto'
-import type { ModelValue } from '@/lib/modelForm'
+import type { ModelValue } from '@/lib/model/wire'
 import type { useFieldText } from '@/features/app/composables/useFieldText'
 import type {
   CheckBinding,

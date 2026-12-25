@@ -1,4 +1,4 @@
-import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/modelSchema'
+import { bool, defineModel, option, options, text, type ModelValuesOf } from '@/lib/model/schema'
 
 /**
  * An authentication server, as the plugin's `auth_servers` gives it (see

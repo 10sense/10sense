@@ -1,5 +1,5 @@
 import type { ModelDefaults } from '@shared/api/modelRules'
-import { wireValue, type ModelField, type ModelValues } from '@/lib/modelForm'
+import { wireValue, type ModelField, type ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 
 const sortedList = (wire: string, separator = ',') => wire.split(separator).sort().join(separator)

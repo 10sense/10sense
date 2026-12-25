@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import type { ModelDefaults } from '@shared/api/modelRules'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
 import { panelState } from './panelState'
 import { shownFields } from './shownFields'

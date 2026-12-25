@@ -1,4 +1,4 @@
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 
 // The fields of IPsec's settings ("Mobile & Advanced Settings"), in the order
 // of upstream's form XML (controllers/OPNsense/IPsec/forms/settings.xml). Keys

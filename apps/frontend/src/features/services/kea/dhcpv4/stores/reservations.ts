@@ -7,8 +7,8 @@ import { KeaKeaDhcpv4ReservationsReservationItem } from '@shared/api/generated/r
 import { msg } from '@shared/i18n/message'
 import { CsvImportResultSchema } from '@shared/zod/common.dto'
 import { Reservation4SearchSchema, type Reservation4SearchRow } from '@shared/zod/services/kea.dto'
-import type { ModelValues } from '@/lib/modelForm'
-import { schemaFields } from '@/lib/modelSchema'
+import type { ModelValues } from '@/lib/model/wire'
+import { schemaFields } from '@/lib/model/schema'
 import { reservationModel } from '../models'
 import { useKeaServiceStore } from '../../stores/service'
 

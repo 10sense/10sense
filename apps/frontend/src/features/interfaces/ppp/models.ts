@@ -1,6 +1,6 @@
 import type { LinkType } from '@shared/zod/interfaces/ppp.dto'
 import type { Option } from '@shared/zod/common.dto'
-import { bool, defineModel, list, option, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, options, text } from '@/lib/model/schema'
 
 /**
  * What a link and a modem have alike (PppForm.php): the description, the

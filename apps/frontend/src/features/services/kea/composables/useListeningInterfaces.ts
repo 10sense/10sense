@@ -1,6 +1,6 @@
 import { computed, onMounted, type ComputedRef } from 'vue'
 import type { Option } from '@shared/zod/common.dto'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 
 /** What of a Kea settings store this needs: its form, to load and read. */
 interface KeaSettings {

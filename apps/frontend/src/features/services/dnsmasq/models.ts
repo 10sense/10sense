@@ -6,7 +6,7 @@ import {
   options,
   text,
   type ModelValuesOf,
-} from '@/lib/modelSchema'
+} from '@/lib/model/schema'
 
 // Dnsmasq's records as the model stores them (models/OPNsense/Dnsmasq/Dnsmasq.xml),
 // each in the order of its dialog (controllers/OPNsense/Dnsmasq/forms/dialog*.xml)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { scheduleRangeRows, ScheduleSearchSchema } from '@shared/zod/firewall/schedule.dto'
-import { nodeOf, readModel, writeModel } from '@/lib/modelForm'
-import { schemaFields } from '@/lib/modelSchema'
+import { nodeOf, readModel, writeModel } from '@/lib/model/wire'
+import { schemaFields } from '@/lib/model/schema'
 import { rangeModel, scheduleModel } from '../models'
 import { sampleItem, sampleRange, sampleSearch } from '../sample'
 

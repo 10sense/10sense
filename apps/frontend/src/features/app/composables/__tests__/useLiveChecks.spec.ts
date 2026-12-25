@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { modelValidator } from '@/features/app/validation/formValidator'
-import type { ModelValues } from '@/lib/modelForm'
+import type { ModelValues } from '@/lib/model/wire'
 import { useLiveChecks } from '../useLiveChecks'
 
 function withSetup<T>(setup: () => T): T {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nodeOf, readModel, writeModel, type ModelField } from '../modelForm'
+import { nodeOf, readModel, writeModel, type ModelField } from '../wire'
 
 const fields: ModelField[] = [
   { key: 'enabled', kind: 'check' },

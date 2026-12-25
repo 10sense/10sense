@@ -1,4 +1,4 @@
-import { schemaFields } from '@/lib/modelSchema'
+import { schemaFields } from '@/lib/model/schema'
 import * as unbound from '@/features/services/unbound/models'
 import * as kea4 from '@/features/services/kea/dhcpv4/models'
 import { describe, expect, it } from 'vitest'
@@ -23,7 +23,7 @@ import {
   forwardingFields,
   settingsFields,
 } from '@/features/services/unbound/fields'
-import { groupFields } from '@/lib/modelForm'
+import { groupFields } from '@/lib/model/wire'
 import { settingsFields as kea4SettingsFields } from '@/features/services/kea/dhcpv4/fields'
 import * as kea6 from '@/features/services/kea/dhcpv6/fields'
 import * as kea6Models from '@/features/services/kea/dhcpv6/models'

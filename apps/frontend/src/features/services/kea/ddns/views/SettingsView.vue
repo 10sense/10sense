@@ -6,7 +6,7 @@ import type { SettingsModel } from '@/features/app/components/form/settingsLayou
 import { shownFields } from '@/features/app/components/form/shownFields'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
-import type { FieldGroup, ModelValues } from '@/lib/modelForm'
+import type { FieldGroup, ModelValues } from '@/lib/model/wire'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsFields, settingsGroups } from '../fields'
 import { useKeaDdnsSettingsStore } from '../stores/settings'

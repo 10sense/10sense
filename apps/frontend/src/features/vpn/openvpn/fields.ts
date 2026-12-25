@@ -1,5 +1,5 @@
 import type { ModelRules } from '@shared/api/modelRules'
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 
 /**
  * Client export's form (controllers/OPNsense/OpenVPN/forms/export_options.xml),

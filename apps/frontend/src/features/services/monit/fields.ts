@@ -1,4 +1,4 @@
-import type { ModelField, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelValues } from '@/lib/model/wire'
 
 // The fields of the Monit settings form, in the order of upstream's form XML
 // (controllers/OPNsense/Monit/forms/general.xml). Keys are the model's

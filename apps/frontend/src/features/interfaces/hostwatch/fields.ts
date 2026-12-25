@@ -1,4 +1,4 @@
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 
 /** general.xml, in its order. */
 export const hostwatchFields: readonly ModelField[] = [

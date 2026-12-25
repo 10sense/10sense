@@ -1,5 +1,5 @@
 import type { RecordFormOptions } from '@/features/app/composables/useRecordForm'
-import type { ModelValuesOf } from '@/lib/modelSchema'
+import type { ModelValuesOf } from '@/lib/model/schema'
 import type { assignmentModel } from './models'
 
 export type Assignment = ModelValuesOf<typeof assignmentModel>

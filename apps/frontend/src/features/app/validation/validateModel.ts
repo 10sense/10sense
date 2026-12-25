@@ -1,6 +1,6 @@
 import { msg, type Message } from '@shared/i18n/message'
 import type { Constraint, FieldRule, ModelRules } from '@shared/api/modelRules'
-import { wireValue, type ModelField, type ModelValues } from '@/lib/modelForm'
+import { wireValue, type ModelField, type ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { fieldTypes } from './fieldTypes'
 

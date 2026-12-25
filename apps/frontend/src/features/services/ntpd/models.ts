@@ -1,5 +1,5 @@
 import type { GpsFix, PeerRow } from '@shared/zod/services/ntpd.dto'
-import { bool, defineModel, text as textField } from '@/lib/modelSchema'
+import { bool, defineModel, text as textField } from '@/lib/model/schema'
 
 export type Peer = PeerRow
 

@@ -1,4 +1,4 @@
-import { bool, defineModel, list, option, text } from '@/lib/modelSchema'
+import { bool, defineModel, list, option, text } from '@/lib/model/schema'
 
 // DHCP Relay's records as the model stores them
 // (models/OPNsense/DHCRelay/DHCRelay.xml), each in the order of its dialog

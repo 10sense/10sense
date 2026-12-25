@@ -1,4 +1,4 @@
-import { defineModel, text } from '@/lib/modelSchema'
+import { defineModel, text } from '@/lib/model/schema'
 
 /** A static ARP or NDP entry as the model stores it (Neighbor.xml), in the order of dialogNeighbor.xml. */
 export const neighborModel = defineModel({

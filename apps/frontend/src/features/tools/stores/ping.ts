@@ -11,7 +11,13 @@ import { jobCommand, type JobCommand } from '@/lib/jobs'
 import { failure } from '@/lib/apiErrors'
 import { DiagnosticsPing } from '@shared/api/generated/rules/diagnostics'
 import { modelValidator, type FormValidator } from '@/features/app/validation/formValidator'
-import { nodeOf, readModel, writeModel, type ModelOptions, type ModelValues } from '@/lib/modelForm'
+import {
+  nodeOf,
+  readModel,
+  writeModel,
+  type ModelOptions,
+  type ModelValues,
+} from '@/lib/model/wire'
 import { pingFields } from '../fields'
 import { listSlice, type ListSlice } from '@/store/slices'
 

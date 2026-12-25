@@ -1,4 +1,4 @@
-import { bool, defineModel, options, text } from '@/lib/modelSchema'
+import { bool, defineModel, options, text } from '@/lib/model/schema'
 
 /** An interface group (Group.xml, groupEdit.xml). */
 export const groupModel = defineModel({

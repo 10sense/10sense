@@ -1,4 +1,4 @@
-import type { ModelField } from '@/lib/modelForm'
+import type { ModelField } from '@/lib/model/wire'
 
 // The tools' forms (controllers/OPNsense/Diagnostics/forms), in their order.
 // Keys are model paths, as the generated rules (rules/diagnostics) name them.

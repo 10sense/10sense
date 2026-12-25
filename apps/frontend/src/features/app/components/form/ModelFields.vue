@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
-import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/modelForm'
+import type { ModelField, ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import CheckField from './CheckField.vue'
 import InterfacesField from './InterfacesField.vue'
@@ -16,7 +16,7 @@ import { shownFields } from './shownFields'
 import type { CustomFieldProps } from './customField'
 
 /**
- * The controls of model fields (see `lib/modelForm`), in the order given.
+ * The controls of model fields (see `lib/model/wire`), in the order given.
  * Texts come from the catalog under `<textBase>.fields.<key>` (label, help,
  * placeholder, suffix); a field's element has the id `<idPrefix>-<key>`. Which fields
  * show: see `shownFields`.

@@ -6,7 +6,7 @@ import {
   options,
   text,
   type ModelValuesOf,
-} from '@/lib/modelSchema'
+} from '@/lib/model/schema'
 
 // Kea DHCPv6's records as the model stores them (models/OPNsense/Kea/KeaDhcpv6.xml),
 // each in the order of its dialog (controllers/OPNsense/Kea/forms/dialog*6.xml)

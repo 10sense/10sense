@@ -1,4 +1,4 @@
-import type { ModelField, ModelFieldKind } from './modelForm'
+import type { ModelField, ModelFieldKind } from './wire'
 
 /**
  * A record's model, as the firewall stores it: how each field reads back from
