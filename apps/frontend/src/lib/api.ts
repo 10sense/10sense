@@ -66,16 +66,9 @@ type PluginPostPath =
   | '/tensense/model/validate/{module}/{controller}/{path}'
   | '/tensense/model/validate/{module}/{controller}/{path}/{uuid}'
 
-// Core endpoints newer than the spec's tag. They answer 404 on older firewalls,
-// so their callers must treat a 404 as "unknown".
-type NewerGetPath =
-  // opnsense/core 53c787da55 (after 26.7.11)
-  '/routes/routes/ecmp_enabled'
-
 /** Paths that accept GET. */
 export type GetPath =
   | PluginGetPath
-  | NewerGetPath
   | {
       [P in keyof paths]: paths[P] extends { get: object } ? P : never
     }[keyof paths]

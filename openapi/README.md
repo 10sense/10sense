@@ -26,7 +26,7 @@ pnpm openapi:validate
 
 It records the upstream commit in `info.version` and `info.description`.
 
-Generate it from the release tag the test firewall runs (currently 26.7.11), not from upstream master. Core endpoints the frontend uses that are newer than that tag are listed by hand in `apps/frontend/src/lib/api.ts` (`NewerGetPath`), and their callers treat a 404 as unknown.
+Generate it from a release tag (currently 26.7.12), not from upstream master. Firewalls on an older release lack its newest endpoints, so callers of those treat a 404 as unknown.
 
 ## How it is derived
 

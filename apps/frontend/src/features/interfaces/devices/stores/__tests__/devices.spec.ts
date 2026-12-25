@@ -97,9 +97,9 @@ describe('Virtual device stores', () => {
     const store = useLoopbackStore()
     await store.removal.run('l', 'lo3')
     expect(api.postJson).toHaveBeenCalledWith(
-      '/interfaces/loopback_settings/del_item/{uuid}',
+      '/interfaces/loopback_settings/del_item/{uuids}',
       {},
-      { uuid: 'l' }
+      { uuids: 'l' }
     )
   })
 

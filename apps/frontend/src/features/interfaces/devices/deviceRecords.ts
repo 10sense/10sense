@@ -146,8 +146,8 @@ export function deviceRecords<Row>(options: DeviceRecordsOptions<Row>) {
     failed: (_, name) => messages.remove(name),
     done: (_, name) => messages.removed(name),
     async run(uuid) {
-      // Controllers name the parameter `uuids` or `uuid` (the neighbors', and on
-      // 26.7.11 loopback, tap and vxlan); the value goes in the URL either way.
+      // Controllers name the parameter `uuids`, or `uuid` (the neighbors'); the
+      // value goes in the URL either way.
       const params: PathParams = api.del.includes('{uuids}') ? { uuids: uuid } : { uuid }
       const response = await postJson(api.del, {}, params)
       if (SaveResultSchema.parse(response).result !== 'deleted') return []

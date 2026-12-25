@@ -118,12 +118,16 @@ const port: Check = (value, rule) => {
   })
 }
 
+const strictText = text({ spaces: false, newlines: false, special: false })
+
 export const fieldTypes: Readonly<Record<string, Check>> = {
   IntegerField: integer,
   NumericField: numeric,
   AutoNumberField: integer,
   TextField: text({ spaces: true, newlines: true, special: true }),
-  StrictTextField: text({ spaces: false, newlines: false, special: false }),
+  StrictTextField: strictText,
+  // Dnsmasq's own, which also refuses quotes that are not closed: left to the firewall.
+  '.\\StrictTextField': strictText,
   DescriptionField: description,
   NetworkField: network,
   HostnameField: hostname,

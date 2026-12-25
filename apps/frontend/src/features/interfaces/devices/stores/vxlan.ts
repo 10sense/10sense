@@ -22,7 +22,7 @@ export const useVxlanStore = defineStore('interfaces/devices/vxlan', () =>
       getOne: '/interfaces/vxlan_settings/get_item/{uuid}',
       set: '/interfaces/vxlan_settings/set_item/{uuid}',
       add: '/interfaces/vxlan_settings/add_item',
-      del: '/interfaces/vxlan_settings/del_item/{uuid}',
+      del: '/interfaces/vxlan_settings/del_item/{uuids}',
       reconfigure: '/interfaces/vxlan_settings/reconfigure',
     },
     node: 'vxlan',
