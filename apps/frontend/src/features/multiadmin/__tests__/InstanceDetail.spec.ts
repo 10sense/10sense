@@ -4,6 +4,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
+import { VNavigationDrawer } from 'vuetify/components'
 import {
   createInstance,
   deleteInstance,
@@ -108,6 +109,20 @@ beforeEach(() => {
   vi.mocked(testConnection).mockResolvedValue()
 })
 afterEach(() => wrapper?.unmount())
+
+describe('a click beside the drawer', () => {
+  it.each([undefined, 'a'])('does not close it with unsaved edits (id: %s)', async (id) => {
+    const { wrapper } = await drawer(id)
+    const persistent = () => !!wrapper.findComponent(VNavigationDrawer).props('persistent')
+    expect(persistent()).toBe(false)
+    await choose('key')
+    await fill('instance-key-file', 'key=K')
+    expect(persistent()).toBe(true)
+    await fill('instance-key-file', '')
+    await choose(id ? 'keep' : 'login')
+    expect(persistent()).toBe(false)
+  })
+})
 
 describe('adding', () => {
   it('login fields by default, key fields after switching', async () => {

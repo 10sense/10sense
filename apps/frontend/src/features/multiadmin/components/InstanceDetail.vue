@@ -8,8 +8,8 @@ import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useFieldErrors } from '@/features/app/composables/useFieldErrors'
 import { useFieldText } from '@/features/app/composables/useFieldText'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { useMessage } from '@/lib/useMessage'
 import { useInstanceStore } from '@/store/instanceStore'
 import type { ErrorCode } from '@shared/zod/multiadmin/instance.dto'
@@ -30,7 +30,14 @@ const editor = useInstanceEditor()
 const instances = useInstanceStore()
 
 const draft = ref<InstanceForm | null>(null)
-const { errors, markSubmitted } = useFieldErrors(draft, toRef(editor, 'validations'))
+// Provides `dirty` to the drawer. The backend checks an instance only when it is tested or saved.
+const { errors, markSubmitted } = useFormChecks({
+  values: draft,
+  saved: () => editor.detail?.form,
+  validator: null,
+  verify: () => undefined,
+  validations: toRef(editor, 'validations'),
+})
 /** The field errors as text; the store holds codes. */
 const messages = computed<Record<string, string>>(() =>
   Object.fromEntries(

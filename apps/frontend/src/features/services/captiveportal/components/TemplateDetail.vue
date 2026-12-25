@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import EditorDrawer from '@/features/app/components/EditorDrawer.vue'
@@ -8,6 +7,8 @@ import TextField from '@/features/app/components/form/TextField.vue'
 import RequiredMark from '@/features/app/components/form/RequiredMark.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useActionError } from '@/features/app/composables/useActionError'
+import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { formatList } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalTemplatesStore } from '../stores/templates'
@@ -22,7 +23,7 @@ import { mdiDownload } from '@mdi/js'
 const props = defineProps<{ id?: string }>()
 const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
-const router = useRouter()
+const closeAfter = useCloseAfter(servicesPaths.captivePortalTemplates)
 onMounted(() => {
   if (zones.list.empty === null && !zones.list.loading) void zones.list.load()
 })
@@ -40,6 +41,16 @@ watch(
   },
   { immediate: true }
 )
+
+// Provides `dirty` to the drawer.
+useFormChecks({
+  // A cleared file input gives undefined.
+  values: computed(() => ({ name: name.value, file: file.value ?? null })),
+  saved: () => ({ name: template.value?.name ?? '', file: null }),
+  validator: null,
+  verify: () => undefined,
+  validations: ref({}),
+})
 
 const usedBy = computed(() => (props.id ? (store.usedBy.get(props.id) ?? []) : []))
 /** A new template needs its file; a saved one keeps its own unless another is chosen. */
@@ -68,13 +79,12 @@ async function submit() {
     name: name.value.trim(),
     ...(file.value ? { file: file.value } : {}),
   }
-  if (await store.save.run(upload)) await router.push(servicesPaths.captivePortalTemplates)
+  await closeAfter(() => store.save.run(upload))
 }
 
-async function remove() {
-  if (template.value && (await store.removal.run(template.value.id, template.value.name))) {
-    await router.push(servicesPaths.captivePortalTemplates)
-  }
+function remove() {
+  const current = template.value
+  if (current) void closeAfter(() => store.removal.run(current.id, current.name))
 }
 </script>
 

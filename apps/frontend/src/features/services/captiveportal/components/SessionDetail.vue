@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -9,6 +8,7 @@ import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
+import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { formatBytes, formatDateTime } from '@/lib/format'
 import { servicesPaths } from '../../paths'
 import { useCaptivePortalSessionsStore, type Session } from '../stores/sessions'
@@ -20,7 +20,7 @@ import FactList from '@/features/app/components/facts/FactList.vue'
 const props = defineProps<{ id: string }>()
 const store = useCaptivePortalSessionsStore()
 const zones = useCaptivePortalZonesStore()
-const router = useRouter()
+const closeAfter = useCloseAfter(servicesPaths.captivePortalSessions)
 
 const session = computed(() => store.list.rows.find(({ id }) => id === props.id))
 /** Its first address, then those it roamed to. */
@@ -40,11 +40,9 @@ watch(
   () => session.value?.id,
   () => (triedId.value = undefined)
 )
-async function disconnect(session: Session) {
+function disconnect(session: Session) {
   triedId.value = session.id
-  if (await store.disconnect.run(session.id, nameOf(session))) {
-    await router.push(servicesPaths.captivePortalSessions)
-  }
+  void closeAfter(() => store.disconnect.run(session.id, nameOf(session)))
 }
 </script>
 

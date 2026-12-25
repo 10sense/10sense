@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { interfacesPaths } from '../../../paths'
 import { usePacketCaptureStore } from '../../stores/packetCapture'
 import CaptureJob from '../CaptureJob.vue'
@@ -55,6 +56,7 @@ beforeEach(() => {
     )
 })
 
+let wrapper: VueWrapper
 async function openDrawer(id: string) {
   const router = createRouter({
     history: createMemoryHistory(),
@@ -62,7 +64,11 @@ async function openDrawer(id: string) {
   })
   await router.push(`${interfacesPaths.packetCapture}/edit/${id}`)
   await usePacketCaptureStore().list.load()
-  mount(CaptureJob, { props: { id }, attachTo: document.body, global: { plugins: [router] } })
+  wrapper = mount(CaptureJob, {
+    props: { id },
+    attachTo: document.body,
+    global: { plugins: [router] },
+  })
   await flushPromises()
   return router
 }
@@ -146,5 +152,21 @@ describe('CaptureJob', () => {
   it('says so when the job is gone', async () => {
     await openDrawer('nope')
     expect(text()).toContain('This capture job no longer exists.')
+  })
+
+  it.each([
+    ['closes once the job is removed', undefined, interfacesPaths.packetCapture],
+    ['leaves the user where they went during the removal', '/elsewhere', '/elsewhere'],
+  ])('%s', async (_, leaveTo, end) => {
+    let answer!: (value: unknown) => void
+    vi.mocked(postJson).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const router = await openDrawer('job1')
+    wrapper.findComponent(RecordRemoval).vm.$emit('confirm')
+    await flushPromises()
+    expect(postJson).toHaveBeenCalled()
+    if (leaveTo) await router.push(leaveTo)
+    answer({ status: 'ok' })
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe(end)
   })
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import QRCode from 'qrcode'
 import AppDialog from '@/features/app/components/AppDialog.vue'
@@ -8,7 +8,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import IpField from '@/features/app/components/form/IpField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
-import { useRemoteChecks } from '@/features/app/composables/useRemoteChecks'
+import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { endpointOf, usePeerGeneratorStore, type PeerMode } from '../stores/peerGenerator'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
@@ -28,31 +28,49 @@ const {
   generatorOpen: open,
   generatorBusy: busy,
   generatorError: error,
-  generatorValidations: saveErrors,
+  generatorValidations: validations,
   peerConfig,
 } = storeToRefs(store)
 
 /**
  * The peer as it would be saved, while there is one to save: the firewall
- * checks it against the peer model as it is filled in.
+ * checks it against the peer model as it is filled in. Besides the form's own
+ * fields it has those the firewall names otherwise, by the firewall's name, so
+ * that a message on one is about the value the user edits.
  */
-const draft = computed(() =>
-  generator.value && !generator.value.review && !generator.value.saved
-    ? { mode: generator.value.mode, ...generator.value.form }
-    : null
-)
+const draft = computed(() => {
+  if (!generator.value || generator.value.review || generator.value.saved) return null
+  const { mode, form } = generator.value
+  return {
+    ...form,
+    mode,
+    servers: form.instance,
+    pubkey: mode === 'device' ? form.pubkey : form.theirPubkey,
+    endpoint: endpointOf(form),
+    serveraddress: form.theirHost,
+    serverport: form.theirPort,
+  }
+})
 /** The peer as the generator opened it: its "required" messages wait for an edit. */
-const opened = ref<Record<string, unknown> | null>(null)
+const opened = ref<typeof draft.value>(null)
 watch(draft, (now, before) => {
   if (!now) opened.value = null
-  else if (!before) opened.value = JSON.parse(JSON.stringify(now)) as Record<string, unknown>
+  else if (!before) opened.value = { ...now }
 })
-const checks = useRemoteChecks(draft, opened, () => () => store.checkPeer())
-/** The firewall's messages: from its check as the form is filled in, or on save. */
-const errors = computed<Record<string, string>>(() => ({
-  ...checks.errors.value,
-  ...saveErrors.value,
-}))
+const checks = useFormChecks({
+  values: draft,
+  saved: opened,
+  // The firewall's checks are the only ones.
+  validator: null,
+  verify: () => () => store.checkPeer(),
+  validations,
+})
+const { errors, required, submitErrors } = checks
+
+function save() {
+  checks.markSubmitted()
+  return store.saveGeneratedPeer()
+}
 
 // Example values are the same in every language: they show a format, not a word.
 const examples = {
@@ -84,13 +102,6 @@ const needsKeys = computed(
   () => generator.value?.mode === 'device' && !generator.value.form.privkey
 )
 
-// IP fields still holding text that is not an address.
-const invalid = reactive<Record<string, boolean>>({})
-const hasInvalid = computed(() => Object.values(invalid).some(Boolean))
-watch(
-  () => [generator.value?.mode, open.value],
-  () => Object.keys(invalid).forEach((key) => delete invalid[key])
-)
 const showQr = computed(() => generator.value?.mode === 'device' && complete.value)
 
 const qr = ref('')
@@ -139,7 +150,7 @@ async function copy() {
       {{ render(error) }}
     </v-alert>
     <v-alert
-      :model-value="!error && Object.keys(saveErrors).length > 0"
+      :model-value="!error && Object.keys(submitErrors).length > 0"
       color="error"
       class="mb-3"
     >
@@ -149,7 +160,7 @@ async function copy() {
     <v-form
       v-if="generator"
       id="peer-generator-form"
-      @submit.prevent="store.saveGeneratedPeer()"
+      @submit.prevent="save"
     >
       <v-alert
         v-if="generator.saved"
@@ -205,7 +216,7 @@ async function copy() {
             :help="$t('vpn.generator.fields.name.help')"
             :readonly="generator.review || generator.saved"
             :error="errors.name"
-            :required="checks.required.value.includes('name')"
+            :required="required.includes('name')"
           />
         </v-col>
       </v-row>
@@ -219,7 +230,6 @@ async function copy() {
             <v-col cols="6">
               <IpField
                 id="peer-address"
-                v-model:invalid="invalid.address"
                 :model-value="generator.form.address"
                 :label="$t('vpn.generator.fields.address.label')"
                 :help="$t('vpn.generator.fields.address.help')"
@@ -235,7 +245,6 @@ async function copy() {
               <IpField
                 id="peer-dns"
                 v-model="generator.form.peerDns"
-                v-model:invalid="invalid.dns"
                 :label="$t('vpn.generator.fields.dns.label')"
                 :help="$t('vpn.generator.fields.dns.help')"
                 multiple
@@ -245,7 +254,6 @@ async function copy() {
               <IpField
                 id="peer-allowed-ips"
                 v-model="generator.form.allowedIps"
-                v-model:invalid="invalid.allowedIps"
                 :label="$t('vpn.generator.fields.allowed_ips.label')"
                 :help="$t('vpn.generator.fields.allowed_ips.help')"
                 multiple
@@ -257,7 +265,6 @@ async function copy() {
             <v-col cols="6">
               <IpField
                 id="peer-address"
-                v-model:invalid="invalid.address"
                 :model-value="generator.form.address"
                 :label="$t('vpn.generator.fields.their_address.label')"
                 :help="$t('vpn.generator.fields.their_address.help')"
@@ -271,7 +278,6 @@ async function copy() {
             <v-col cols="6">
               <IpField
                 id="peer-networks"
-                v-model:invalid="invalid.networks"
                 :model-value="generator.form.networks"
                 :label="$t('vpn.generator.fields.networks.label')"
                 :help="$t('vpn.generator.fields.networks.help')"
@@ -286,7 +292,6 @@ async function copy() {
               <IpField
                 id="peer-accepted-ips"
                 v-model="generator.form.acceptedIps"
-                v-model:invalid="invalid.acceptedIps"
                 :label="$t('vpn.generator.fields.accepted_ips.label')"
                 :help="$t('vpn.generator.fields.accepted_ips.help')"
                 multiple
@@ -298,7 +303,6 @@ async function copy() {
               <IpField
                 id="peer-routed-ips"
                 v-model="generator.form.routedIps"
-                v-model:invalid="invalid.routedIps"
                 :label="$t('vpn.generator.fields.routed_ips.label')"
                 :help="$t('vpn.generator.fields.routed_ips.help')"
                 multiple
@@ -317,7 +321,6 @@ async function copy() {
               <IpField
                 id="peer-endpoint"
                 v-model="generator.form.endpointHost"
-                v-model:invalid="invalid.endpoint"
                 :label="$t('vpn.generator.fields.endpoint.label')"
                 :help="$t('vpn.generator.fields.endpoint.help')"
                 :placeholder="examples.host"
@@ -346,7 +349,6 @@ async function copy() {
               <IpField
                 id="peer-their-host"
                 v-model="generator.form.theirHost"
-                v-model:invalid="invalid.theirHost"
                 :label="$t('vpn.generator.fields.their_host.label')"
                 :help="$t('vpn.generator.fields.their_host.help')"
                 hostnames
@@ -402,7 +404,7 @@ async function copy() {
                 :help="$t('vpn.generator.fields.pubkey.help')"
                 readonly
                 :error="errors.pubkey"
-                :required="checks.required.value.includes('pubkey')"
+                :required="required.includes('pubkey')"
               />
             </template>
             <TextField
@@ -412,7 +414,7 @@ async function copy() {
               :label="$t('vpn.generator.fields.their_pubkey.label')"
               :help="$t('vpn.generator.fields.their_pubkey.help')"
               :error="errors.pubkey"
-              :required="checks.required.value.includes('pubkey')"
+              :required="required.includes('pubkey')"
             />
             <TextField
               id="peer-psk"
@@ -527,7 +529,6 @@ async function copy() {
           :disabled="
             busy ||
             !generator.form.instance ||
-            hasInvalid ||
             needsKeys ||
             checks.invalid.value ||
             checks.pending.value

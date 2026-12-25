@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
@@ -11,6 +10,7 @@ import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
+import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useMessage } from '@/lib/useMessage'
 import { interfacesPaths } from '../../paths'
 import { captureDetails, type CaptureDetail } from '../models'
@@ -28,7 +28,7 @@ const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
 const { render } = useMessage()
-const router = useRouter()
+const closeAfter = useCloseAfter(interfacesPaths.packetCapture)
 const store = usePacketCaptureStore()
 const { control, download, removal, packets } = store
 const text = useCaptureText()
@@ -61,8 +61,8 @@ watch(
   }
 )
 
-async function remove() {
-  if (await removal.run(props.id, name.value)) await router.push(interfacesPaths.packetCapture)
+function remove() {
+  void closeAfter(() => removal.run(props.id, name.value))
 }
 </script>
 
