@@ -30,8 +30,14 @@ const props = defineProps<{
   form: SettingsFormSlice<Form, Options>
   /** A field's element has the id `<idPrefix>-<field>`. */
   idPrefix: string
-  /** A field's label in the error summary; with a `model`, its own by default. */
+  /** A field's label in the error summary; with a `model` or a `textBase`, its own by default. */
   fieldLabel?: (field: string) => string
+  /**
+   * For a form whose template places each control itself, without a `model`:
+   * the fields' texts are `<textBase>.fields.<key>`, which the slot's `bind`
+   * gives the controls.
+   */
+  textBase?: string
   /** For a form of model fields: the slot places them with `SettingsFields`, `SettingsPanel` and `SettingsPanelCard`. */
   model?: SettingsModel
   /** Until the values first arrive: a placeholder card instead of a spinner. */
@@ -48,15 +54,16 @@ defineSlots<{
     required: readonly string[]
     /** The changed fields that pass their checks. */
     valid: readonly string[]
-    /** With a `model`: the binders of its fields, as a drawer's form has them. */
-    bind: FieldBinders | undefined
+    /** With a `model` or a `textBase`: the binders of the fields, as a drawer's form has them. */
+    bind: FieldBinders
   }): unknown
 }>()
 
 const { render } = useMessage()
 const { t } = useTranslation()
 // The base is fixed for the life of the form.
-const text = props.model && useFieldText(props.model.textBase)
+const textBase = props.model?.textBase ?? props.textBase
+const text = textBase === undefined ? undefined : useFieldText(textBase)
 const labelOf = (field: string) => props.fieldLabel?.(field) ?? text?.label(field) ?? field
 const values = computed(() => props.form.form)
 /**
@@ -106,8 +113,7 @@ const fieldsContext = formFieldsContext({
   update,
 })
 /** One control at a time in the slot, as in a drawer: `<TextField v-bind="bind.text('general.port')" />`. */
-const bind =
-  text &&
+const bind = (text &&
   fieldBinders({
     idPrefix: props.idPrefix,
     text,
@@ -120,7 +126,7 @@ const bind =
     inputmodeOf: (key) => props.form.validator?.inputmode?.(key),
     isReadonly: (key) => fieldOf(key)?.readonly === true,
     update,
-  })
+  })) as FieldBinders
 /** The order on the page, which the template sets; a field not drawn yet comes last. */
 function byPosition(a: { id: string }, b: { id: string }) {
   const [first, second] = [document.getElementById(a.id), document.getElementById(b.id)]
