@@ -14,6 +14,10 @@ const forms = new Set<UnsavedChanges>()
 const asking = shallowRef(false)
 /** Tells the navigation that waits for the user whether it may go on. */
 let answer: ((leave: boolean) => void) | null = null
+/** The navigation that waits. */
+let waiting: RouteLocationNormalized | null = null
+/** Those that waited and have their answer: they end after the next may have asked. */
+const answered = new WeakSet<RouteLocationNormalized>()
 /** Where `leaveUnasked` is going, while it does. */
 let unasked: { fullPath: string } | null = null
 
@@ -24,6 +28,8 @@ export const isAskingToLeave = readonly(asking)
 export function answerLeave(leave: boolean): void {
   const reply = answer
   answer = null
+  if (waiting) answered.add(waiting)
+  waiting = null
   // Closed first: the dialog gives the focus back before the page changes.
   asking.value = false
   reply?.(leave)
@@ -72,9 +78,19 @@ export function installLeaveGuard(router: Router): void {
     }
     // The dialog stays open, now about this navigation.
     answer?.(false)
+    if (waiting) answered.add(waiting)
     asking.value = true
+    waiting = to
     return new Promise<boolean>((resolve) => (answer = resolve))
   })
+  // Another navigation ended first, without coming by the guard (to where the user
+  // already is, or stopped earlier): it has cancelled the one that waits, and the
+  // question with it.
+  const supersede = (to: RouteLocationNormalized) => {
+    if (waiting && to !== waiting && !answered.has(to)) answerLeave(false)
+  }
+  router.afterEach(supersede)
+  router.onError((_error, to) => supersede(to))
 }
 
 const isSameRecord = (a: Record<string, unknown>, b: Record<string, unknown>) =>

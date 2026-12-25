@@ -130,6 +130,17 @@ describe('installLeaveGuard', () => {
     expect(path()).toBe('/login')
   })
 
+  it('closes the question when a navigation to where the user is cancels the one that waits', async () => {
+    dirtyForm()
+    const first = router.push('/b')
+    await flushPromises()
+    // Duplicated: it ends without coming by the guard.
+    await go('/a')
+    expect(await first).toBeTruthy()
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/a')
+  })
+
   it('asks on browser back, and stays at the same place in the history', async () => {
     dirtyForm()
     router.back()
