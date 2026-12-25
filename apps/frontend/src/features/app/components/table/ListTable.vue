@@ -1,7 +1,9 @@
 <script setup lang="ts" generic="T">
 import type { RouteLocationRaw } from 'vue-router'
 import { useRouter } from 'vue-router'
-import { useLoadState } from '@/features/app/composables/useLoadState'
+import { useLoadFailed, useLoadState } from '@/features/app/composables/useLoadState'
+import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
+import LoadError from '../LoadError.vue'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 
@@ -29,7 +31,10 @@ const props = withDefaults(
     /** Attributes and event handlers for a row's `<tr>`. */
     rowAttrs?: (row: T) => Record<string, unknown>
     loading?: boolean
-    /** The rows did not load; by default, whether the tab's load failed. Without rows, no table then. */
+    /**
+     * The rows did not load; by default, whether the tab's or the frame's load failed. No table
+     * then, also of rows from before: in its place why, where the tab or the frame knows.
+     */
     failed?: boolean
     /** Shown below the table when there are no rows and nothing is loading. */
     emptyText?: string
@@ -61,6 +66,9 @@ const state = useLoadState(
   () => props.failed
 )
 
+const hasFailed = useLoadFailed(() => props.failed)
+const loadError = useTabLoadError(() => hasFailed.value)
+
 const router = useRouter()
 const currentId = useCurrentId()
 
@@ -89,8 +97,13 @@ function handleClick(row: T, event: Event) {
       role="status"
       >{{ loading ? $t('common.loading') : '' }}</span
     >
+    <LoadError
+      v-if="hasFailed"
+      :error="loadError.error?.value"
+      :retry="loadError.retry?.value"
+    />
     <v-table
-      v-if="state !== 'failed'"
+      v-else
       :aria-busy="loading === true || undefined"
     >
       <caption class="d-sr-only">

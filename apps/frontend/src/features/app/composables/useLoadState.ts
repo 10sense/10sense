@@ -3,21 +3,24 @@ import { tabLoadFailedKey } from '../components/apiNotice'
 
 /**
  * How a widget shows its data: placeholders until it has any, dimmed while it
- * loads again, as it is, its empty state, or nothing when the load failed and
- * left it without data (what reports the failure says why, e.g. `TabPage`).
+ * loads again, as it is, its empty state, or nothing when the load failed
+ * (what reports the failure says why, e.g. `TabPage`). Data from before a
+ * load that failed is not shown: it may no longer be true.
  */
 export type LoadState = 'placeholder' | 'reloading' | 'ready' | 'empty' | 'failed'
 
 /** A load that runs wins over one that failed: a retry shows placeholders again. */
 export const loadState = (loading: boolean, hasData: boolean, failed = false): LoadState =>
-  hasData
+  failed
     ? loading
-      ? 'reloading'
-      : 'ready'
-    : loading
       ? 'placeholder'
-      : failed
-        ? 'failed'
+      : 'failed'
+    : hasData
+      ? loading
+        ? 'reloading'
+        : 'ready'
+      : loading
+        ? 'placeholder'
         : 'empty'
 
 /**

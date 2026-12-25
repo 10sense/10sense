@@ -6,7 +6,6 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import LoadError from '@/features/app/components/LoadError.vue'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
@@ -55,14 +54,10 @@ function stateOf(row: InterfaceRow): string {
       </h1>
       <PendingChangesButton />
     </div>
-    <LoadError
-      :error="loadError"
-      :retry="reload"
-    />
-
     <TableContainer
       :empty="list.empty"
-      :failed="!!list.error"
+      :error="list.error"
+      :retry="list.load"
     >
       <template #empty>{{ $t('interfaces.overview.empty') }}</template>
       <template #toolbar>
@@ -112,7 +107,8 @@ function stateOf(row: InterfaceRow): string {
     <h2 class="text-title-medium mt-4">{{ $t('interfaces.unassigned.title') }}</h2>
     <TableContainer
       :empty="unassignedEmpty"
-      :failed="!!loadError"
+      :error="loadError"
+      :retry="reload"
     >
       <template #empty>{{ $t('interfaces.unassigned.empty') }}</template>
       <ListTable

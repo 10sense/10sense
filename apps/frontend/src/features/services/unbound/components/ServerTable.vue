@@ -23,7 +23,11 @@ defineSlots<{
 </script>
 
 <template>
-  <TableContainer :empty="list.empty">
+  <TableContainer
+    :empty="list.empty"
+    :error="list.error"
+    :retry="list.load"
+  >
     <template #empty>{{ $t('services.unbound.servers.empty') }}</template>
     <ListTable
       :caption="$t('services.unbound.servers.caption')"

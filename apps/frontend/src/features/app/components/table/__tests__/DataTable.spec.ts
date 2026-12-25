@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed, h, ref, type VNode } from 'vue'
+import { computed, h, reactive, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { tabLoadFailedKey } from '@/features/app/components/apiNotice'
+import { text } from '@shared/i18n/message'
+import { tabLoadErrorKey, tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import DataTable from '../DataTable.vue'
 import type { DataColumn } from '../useColumns'
 
@@ -153,13 +154,26 @@ describe('DataTable', () => {
     expect(wrapper.text()).not.toContain('Nothing matches')
   })
 
-  it('still says so for a search of the rows kept from before a failed reload', async () => {
+  it('says why the tab could not load in place of the rows from before, and stays mounted', async () => {
+    const claimed = reactive(new Set<symbol>())
     const { wrapper } = await mountTable(
-      { search: 'nowhere' },
+      { class: 'mine' },
       {},
-      { [tabLoadFailedKey as symbol]: computed(() => true) }
+      {
+        [tabLoadFailedKey as symbol]: computed(() => true),
+        [tabLoadErrorKey as symbol]: {
+          error: computed(() => [text('Could not load the rules.')]),
+          retry: computed(() => () => undefined),
+          claimed,
+        },
+      }
     )
-    expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
+    expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the rules.')
+    expect(claimed.size).toBe(1)
+    expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.get('.data-table').isVisible()).toBe(false)
+    // The caller's attributes stay on the table.
+    expect(wrapper.get('.data-table').classes()).toContain('mine')
   })
 })
 

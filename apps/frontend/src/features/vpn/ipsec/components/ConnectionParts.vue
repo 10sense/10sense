@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { watch } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -8,7 +8,6 @@ import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
-import LoadError from '@/features/app/components/LoadError.vue'
 
 /**
  * The authentication rounds and children of a saved IPsec connection, each opening its drawer.
@@ -25,23 +24,17 @@ watch(
   (id) => void Promise.all([locals.show(id), remotes.show(id), children.show(id)]),
   { immediate: true }
 )
-
-const loadError = computed(() => locals.list.error ?? remotes.list.error ?? children.list.error)
-const reload = () => Promise.all([locals.list.load(), remotes.list.load(), children.list.load()])
 </script>
 
 <template>
-  <LoadError
-    :error="loadError"
-    :retry="reload"
-  />
   <section class="mb-3">
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_local.part_title') }}
     </h2>
     <TableContainer
       :empty="locals.list.empty"
-      :failed="!!locals.list.error"
+      :error="locals.list.error"
+      :retry="locals.list.load"
     >
       <template #empty>{{ $t('vpn.ipsec_local.empty') }}</template>
       <ListTable
@@ -87,7 +80,8 @@ const reload = () => Promise.all([locals.list.load(), remotes.list.load(), child
     </h2>
     <TableContainer
       :empty="remotes.list.empty"
-      :failed="!!remotes.list.error"
+      :error="remotes.list.error"
+      :retry="remotes.list.load"
     >
       <template #empty>{{ $t('vpn.ipsec_remote.empty') }}</template>
       <ListTable
@@ -133,7 +127,8 @@ const reload = () => Promise.all([locals.list.load(), remotes.list.load(), child
     </h2>
     <TableContainer
       :empty="children.list.empty"
-      :failed="!!children.list.error"
+      :error="children.list.error"
+      :retry="children.list.load"
     >
       <template #empty>{{ $t('vpn.ipsec_child.empty') }}</template>
       <ListTable

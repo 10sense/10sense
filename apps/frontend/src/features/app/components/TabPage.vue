@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { computed, provide, useId } from 'vue'
+import { computed, provide, reactive, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
 import LoadError from './LoadError.vue'
 import SampleNotice from './SampleNotice.vue'
-import { tabLoadFailedKey, tabNoticeKey, tabSampleKey } from './apiNotice'
+import { tabLoadErrorKey, tabLoadFailedKey, tabNoticeKey, tabSampleKey } from './apiNotice'
 import type { Message } from '@shared/i18n/message'
 
 /**
  * A tab of a page of tabs, under its page's `PageFrame` (the parent route),
  * which has the title and tabs; the tab's buttons are a view of the route
- * (`withActions`). Says above the tab's content why it could not load, with a
- * Retry button; what the tab shows then leaves out what it has no data for
- * (`tabLoadFailedKey`). The tab passes its store's state and loads it when it
- * is mounted.
+ * (`withActions`). Says why the tab could not load, with a Retry button: above
+ * the tab's content, unless something inside says so in place of its own
+ * content, as a list does in place of its table (`tabLoadErrorKey`). What the
+ * tab shows then leaves out the data it could not load (`tabLoadFailedKey`).
+ * The tab passes its store's state and loads it when it is mounted.
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
  * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
@@ -49,6 +50,12 @@ provide(
   tabLoadFailedKey,
   computed(() => !!props.error)
 )
+const claimed = reactive(new Set<symbol>())
+provide(tabLoadErrorKey, {
+  error: computed(() => props.error ?? null),
+  retry: computed(() => props.retry),
+  claimed,
+})
 </script>
 
 <template>
@@ -63,6 +70,7 @@ provide(
     <SampleNotice v-if="sample" />
     <v-form-column>
       <LoadError
+        v-if="claimed.size === 0"
         :error="error"
         :retry="retry"
       />

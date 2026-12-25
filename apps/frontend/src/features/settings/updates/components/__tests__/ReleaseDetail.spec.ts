@@ -123,9 +123,9 @@ describe('Updates / Status / release drawer', () => {
     })
     await open('25.7.11')
     expect(errors()).toEqual([])
-    expect(document.querySelector('main [role="alert"]')?.textContent).toContain(
-      'Could not load the package information.'
-    )
+    // The page also has the live region of its job panel, which is empty.
+    const onPage = [...document.querySelectorAll('main [role="alert"]')].map((a) => a.textContent)
+    expect(onPage.join(' ')).toContain('Could not load the package information.')
     expect(text()).not.toContain('This entry was not found.')
     expect(text()).not.toContain('Could not load the package information.')
     expect(drawer().querySelector('[role="alert"]')?.textContent).toContain(

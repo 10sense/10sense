@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -24,15 +24,13 @@ onMounted(() => {
   void list.load()
 })
 
-const error = computed(() => form.loadError ?? list.error)
-const retry = () => Promise.all([form.load(), list.load()])
 const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unbound.acls.default' }
 </script>
 
 <template>
   <TabPage
-    :error="error"
-    :retry="retry"
+    :error="form.loadError"
+    :retry="form.load"
   >
     <UnboundGate />
     <SettingsForm
@@ -50,7 +48,11 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
         </v-card-item>
       </v-card>
     </SettingsForm>
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :empty="list.empty"
+      :error="list.error"
+      :retry="list.load"
+    >
       <template #empty>{{ $t('services.unbound.acls.empty') }}</template>
       <ListTable
         :caption="$t('services.unbound.acls.caption')"

@@ -48,8 +48,9 @@ const liveTime = (span: string) => ({
 const error = computed(
   () => store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error
 )
-/** Nothing of its own, not "no data", for a source that had not answered when the tab failed. */
-const unanswered = (source: { data: unknown }) => !!error.value && source.data == null
+/** Its own load failed, or it had not answered when the tab's did: then nothing, not "no data". */
+const unanswered = (source: { data: unknown; error: unknown }) =>
+  !!source.error || (!!error.value && source.data == null)
 const retry = async () => {
   await store.enabled.load()
   await store.loadOverview()

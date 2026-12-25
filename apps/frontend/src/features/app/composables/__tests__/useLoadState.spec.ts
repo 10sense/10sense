@@ -12,11 +12,11 @@ describe('loadState', () => {
     expect(loadState(false, false)).toBe('empty')
   })
 
-  it('is failed only without data, and not while the next attempt runs', () => {
+  it('is failed with or without data from before, and has placeholders while the next attempt runs', () => {
     expect(loadState(false, false, true)).toBe('failed')
     expect(loadState(true, false, true)).toBe('placeholder')
-    expect(loadState(false, true, true)).toBe('ready')
-    expect(loadState(true, true, true)).toBe('reloading')
+    expect(loadState(false, true, true)).toBe('failed')
+    expect(loadState(true, true, true)).toBe('placeholder')
   })
 })
 

@@ -1,4 +1,5 @@
 import type { ComputedRef, InjectionKey } from 'vue'
+import type { Message } from '@shared/i18n/message'
 
 /**
  * The element id of a static tab's notice, which `TabPage` gives to the
@@ -16,3 +17,17 @@ export const tabSampleKey: InjectionKey<ComputedRef<boolean>> = Symbol('settings
  * does not have (`useLoadFailed`).
  */
 export const tabLoadFailedKey: InjectionKey<ComputedRef<boolean>> = Symbol('tab-load-failed')
+
+/**
+ * Why the load failed, and how to load again: the tab's (`TabPage`'s `error`
+ * and `retry`), or under a list's frame given its own, that list's
+ * (`TableContainer`). For what says so in place of its own content, as a
+ * table does (`useTabLoadError`): whoever provides it leaves its own notice out
+ * while something inside has `claimed` it.
+ */
+export const tabLoadErrorKey: InjectionKey<{
+  error: ComputedRef<Message[] | null>
+  retry: ComputedRef<(() => unknown) | undefined>
+  /** Who shows the error inside. */
+  claimed: Set<symbol>
+}> = Symbol('tab-load-error')
