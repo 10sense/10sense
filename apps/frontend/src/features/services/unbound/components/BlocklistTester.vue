@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import Notice from '@/features/app/components/Notice.vue'
@@ -51,7 +51,7 @@ async function test() {
           {{ $t('services.unbound.tester.no_blocklists') }}
         </Notice>
         <template v-else>
-          <TagSelectField
+          <ListField
             id="unbound-tester-domains"
             v-model="domains"
             :label="text.label('domains')"

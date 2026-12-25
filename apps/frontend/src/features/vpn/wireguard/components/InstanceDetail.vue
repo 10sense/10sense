@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -80,14 +80,14 @@ async function generatePeer(id: string) {
       <ActionError :action="keyPair" />
       <TextField v-bind="form.text('privkey')" />
       <TextField v-bind="form.text('port')" />
-      <TagSelectField v-bind="form.tags('tunneladdress')" />
+      <ListField v-bind="form.tags('tunneladdress')" />
       <SelectField v-bind="form.select('carp_depend_on')" />
-      <TagSelectField v-bind="form.tags('peers')" />
+      <ListField v-bind="form.tags('peers')" />
       <CheckField v-bind="form.check('disableroutes')" />
       <CheckField v-bind="form.check('debug')" />
       <AdvancedPanel v-bind="form.panel('mtu', 'dns', 'gateway')">
         <TextField v-bind="form.text('mtu')" />
-        <TagSelectField v-bind="form.tags('dns')" />
+        <ListField v-bind="form.tags('dns')" />
         <TextField v-bind="form.text('gateway')" />
       </AdvancedPanel>
     </SectionCard>

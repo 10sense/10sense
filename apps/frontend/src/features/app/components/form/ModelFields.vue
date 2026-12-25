@@ -9,7 +9,7 @@ import CheckField from './CheckField.vue'
 import InterfacesField from './InterfacesField.vue'
 import MultiSelectField from './MultiSelectField.vue'
 import SelectField from './SelectField.vue'
-import TagSelectField from './TagSelectField.vue'
+import ListField from './ListField.vue'
 import TextAreaField from './TextAreaField.vue'
 import TextField from './TextField.vue'
 import { shownFields } from './shownFields'
@@ -133,7 +133,7 @@ const list = (key: string) => {
       :error="errorOf(field.key)"
       @update:model-value="emit('update', field.key, $event)"
     />
-    <TagSelectField
+    <ListField
       v-else-if="field.kind === 'choices'"
       :id="id(field.key)"
       :model-value="list(field.key)"
@@ -145,7 +145,7 @@ const list = (key: string) => {
       :error="errorOf(field.key)"
       @update:model-value="emit('update', field.key, $event)"
     />
-    <TagSelectField
+    <ListField
       v-else-if="field.kind === 'tags'"
       :id="id(field.key)"
       :model-value="list(field.key)"

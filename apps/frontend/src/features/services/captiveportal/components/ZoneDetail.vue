@@ -3,7 +3,7 @@ import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -52,7 +52,7 @@ const form = useModelForm({
       <CheckField v-bind="form.check('concurrentlogins')" />
       <SelectField v-bind="form.select('certificate')" />
       <TextField v-bind="form.text('servername')" />
-      <TagSelectField v-bind="form.tags('allowedAddresses')" />
+      <ListField v-bind="form.tags('allowedAddresses')" />
       <SelectField v-bind="form.select('template')" />
       <AdvancedPanel
         v-bind="
@@ -72,11 +72,11 @@ const form = useModelForm({
           v-if="form.applies('corsPolicy')"
           v-bind="form.select('corsPolicy')"
         />
-        <TagSelectField
+        <ListField
           v-if="form.applies('corsOrigins')"
           v-bind="form.tags('corsOrigins')"
         />
-        <TagSelectField v-bind="form.tags('allowedMACAddresses')" />
+        <ListField v-bind="form.tags('allowedMACAddresses')" />
         <CheckField v-bind="form.check('extendedPreAuthData')" />
       </AdvancedPanel>
     </SectionCard>

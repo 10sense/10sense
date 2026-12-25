@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -56,7 +56,7 @@ const interfaces = useDhcpInterfaceOptions(
       <SelectField v-bind="form.select('type')" />
       <SelectField v-bind="form.select('option')" />
       <SelectField v-bind="form.select('option6')" />
-      <TagSelectField
+      <ListField
         v-if="form.applies('tag')"
         v-bind="form.tags('tag')"
       />

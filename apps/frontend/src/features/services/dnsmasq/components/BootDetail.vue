@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -42,7 +42,7 @@ const interfaces = useDhcpInterfaceOptions(
         v-bind="form.select('interface')"
         :options="interfaces"
       />
-      <TagSelectField v-bind="form.tags('tag')" />
+      <ListField v-bind="form.tags('tag')" />
       <TextField v-bind="form.text('filename')" />
       <TextField v-bind="form.text('servername')" />
       <TextField v-bind="form.text('address')" />

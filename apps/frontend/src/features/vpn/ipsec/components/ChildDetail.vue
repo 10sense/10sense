@@ -2,7 +2,7 @@
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -52,8 +52,8 @@ const form = useModelForm({
       <SelectField v-bind="form.select('dpd_action')" />
       <TextField v-bind="form.text('reqid')" />
       <MultiSelectField v-bind="form.multi('esp_proposals')" />
-      <TagSelectField v-bind="form.tags('local_ts')" />
-      <TagSelectField v-bind="form.tags('remote_ts')" />
+      <ListField v-bind="form.tags('local_ts')" />
+      <ListField v-bind="form.tags('remote_ts')" />
       <AdvancedPanel
         v-bind="form.panel('sha256_96', 'close_action', 'rekey_time', 'replay_window')"
       >

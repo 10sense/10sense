@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -82,10 +82,10 @@ async function showConfig(id: string) {
         </template>
       </TextField>
       <ActionError :action="psk" />
-      <TagSelectField v-bind="form.tags('tunneladdress')" />
+      <ListField v-bind="form.tags('tunneladdress')" />
       <TextField v-bind="form.text('serveraddress')" />
       <TextField v-bind="form.text('serverport')" />
-      <TagSelectField v-bind="form.tags('servers')" />
+      <ListField v-bind="form.tags('servers')" />
       <TextField v-bind="form.text('keepalive')" />
     </SectionCard>
 

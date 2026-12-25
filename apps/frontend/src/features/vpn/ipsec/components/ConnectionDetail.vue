@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -55,8 +55,8 @@ const form = useModelForm({
       <MultiSelectField v-bind="form.multi('proposals')" />
       <SelectField v-bind="form.select('version')" />
       <CheckField v-bind="form.check('mobike')" />
-      <TagSelectField v-bind="form.tags('local_addrs')" />
-      <TagSelectField v-bind="form.tags('remote_addrs')" />
+      <ListField v-bind="form.tags('local_addrs')" />
+      <ListField v-bind="form.tags('remote_addrs')" />
       <TextField v-bind="form.text('dpd_delay')" />
       <MultiSelectField v-bind="form.multi('pools')" />
       <AdvancedPanel

@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
@@ -101,7 +101,7 @@ const form = useModelForm({
           v-if="form.applies('alias-subnet')"
           v-bind="form.text('alias-subnet')"
         />
-        <TagSelectField
+        <ListField
           v-if="form.applies('dhcprejectfrom')"
           v-bind="form.tags('dhcprejectfrom')"
         />

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -36,7 +36,7 @@ const form = useModelForm({
       <TextField v-bind="form.text('name')" />
       <TextField v-bind="form.text('description')" />
       <SelectField v-bind="form.select('action')" />
-      <TagSelectField v-bind="form.tags('networks')" />
+      <ListField v-bind="form.tags('networks')" />
     </SectionCard>
 
     <RecordRemoval

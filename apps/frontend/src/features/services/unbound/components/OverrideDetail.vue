@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import EnabledSwitch from './EnabledSwitch.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -78,7 +78,7 @@ const form = useModelForm({
         v-if="form.applies('addptr')"
         v-bind="form.check('addptr')"
       />
-      <TagSelectField v-bind="form.tags('aliases')" />
+      <ListField v-bind="form.tags('aliases')" />
     </SectionCard>
 
     <RecordRemoval

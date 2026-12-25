@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
@@ -95,11 +95,11 @@ const interfaces = useListeningInterfaceOptions(
 
     <SectionCard :title="t('services.kea.dhcpv4.subnets.sections.dhcp_options_common')">
       <CheckField v-bind="form.check('option_data_autocollect')" />
-      <TagSelectField
+      <ListField
         v-if="form.applies('option_data.routers')"
         v-bind="form.tags('option_data.routers')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('option_data.domain_name_servers')"
         v-bind="form.tags('option_data.domain_name_servers')"
       />
@@ -107,7 +107,7 @@ const interfaces = useListeningInterfaceOptions(
         v-if="form.applies('option_data.domain_name')"
         v-bind="form.text('option_data.domain_name')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('option_data.ntp_servers')"
         v-bind="form.tags('option_data.ntp_servers')"
       />
@@ -115,11 +115,11 @@ const interfaces = useListeningInterfaceOptions(
       <FormGroup :title="t('services.kea.dhcpv4.subnets.sections.dhcp_options_other')">
         <TextField v-bind="form.text('option_data.static_routes')" />
         <TextField v-bind="form.text('option_data.classless_static_route')" />
-        <TagSelectField v-bind="form.tags('option_data.domain_search')" />
-        <TagSelectField v-bind="form.tags('option_data.time_servers')" />
+        <ListField v-bind="form.tags('option_data.domain_search')" />
+        <ListField v-bind="form.tags('option_data.time_servers')" />
         <TextField v-bind="form.text('option_data.tftp_server_name')" />
         <TextField v-bind="form.text('option_data.boot_file_name')" />
-        <TagSelectField v-bind="form.tags('option')" />
+        <ListField v-bind="form.tags('option')" />
       </FormGroup>
       <AdvancedPanel v-bind="form.panel('option_data.v6_only_preferred', 'option_data.v4_dnr')">
         <TextField v-bind="form.text('option_data.v6_only_preferred')" />

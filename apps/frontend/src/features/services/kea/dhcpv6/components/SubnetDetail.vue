@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
@@ -95,17 +95,17 @@ const interfaces = useListeningInterfaceOptions(
 
     <SectionCard :title="t('services.kea.dhcpv6.subnets.sections.dhcp_options_common')">
       <CheckField v-bind="form.check('option_data_autocollect')" />
-      <TagSelectField
+      <ListField
         v-if="form.applies('option_data.dns_servers')"
         v-bind="form.tags('option_data.dns_servers')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('option_data.domain_search')"
         v-bind="form.tags('option_data.domain_search')"
       />
 
       <FormGroup :title="t('services.kea.dhcpv6.subnets.sections.dhcp_options_other')">
-        <TagSelectField v-bind="form.tags('option')" />
+        <ListField v-bind="form.tags('option')" />
       </FormGroup>
       <AdvancedPanel v-bind="form.panel('option_data.v6_dnr')">
         <TextField v-bind="form.text('option_data.v6_dnr')" />

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -65,7 +65,7 @@ const title = computed(() =>
         :group-of="privilegeGroup"
       />
       <MultiSelectField v-bind="form.multi('member')" />
-      <TagSelectField v-bind="form.tags('source_networks')" />
+      <ListField v-bind="form.tags('source_networks')" />
     </SectionCard>
 
     <RecordRemoval

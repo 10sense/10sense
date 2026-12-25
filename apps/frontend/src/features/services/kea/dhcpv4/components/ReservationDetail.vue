@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -63,17 +63,17 @@ const form = useModelForm({
     </SectionCard>
 
     <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.dhcp_option_data')">
-      <TagSelectField v-bind="form.tags('option_data.routers')" />
+      <ListField v-bind="form.tags('option_data.routers')" />
       <TextField v-bind="form.text('option_data.static_routes')" />
       <TextField v-bind="form.text('option_data.classless_static_route')" />
-      <TagSelectField v-bind="form.tags('option_data.domain_name_servers')" />
+      <ListField v-bind="form.tags('option_data.domain_name_servers')" />
       <TextField v-bind="form.text('option_data.domain_name')" />
-      <TagSelectField v-bind="form.tags('option_data.domain_search')" />
-      <TagSelectField v-bind="form.tags('option_data.ntp_servers')" />
-      <TagSelectField v-bind="form.tags('option_data.time_servers')" />
+      <ListField v-bind="form.tags('option_data.domain_search')" />
+      <ListField v-bind="form.tags('option_data.ntp_servers')" />
+      <ListField v-bind="form.tags('option_data.time_servers')" />
       <TextField v-bind="form.text('option_data.tftp_server_name')" />
       <TextField v-bind="form.text('option_data.boot_file_name')" />
-      <TagSelectField v-bind="form.tags('option')" />
+      <ListField v-bind="form.tags('option')" />
     </SectionCard>
 
     <SectionCard :title="t('services.kea.dhcpv4.reservations.sections.boot_settings')">

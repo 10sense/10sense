@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import FieldFrame from '@/features/app/components/form/FieldFrame.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -31,8 +31,8 @@ onMounted(() => void store.settings.load())
       >
         <template #default="{ form, options, errors, required, bind }">
           <SectionCard :title="$t('reporting.netflow.capture.card')">
-            <TagSelectField v-bind="bind.tags('interfaces')" />
-            <TagSelectField v-bind="bind.tags('egress_only')" />
+            <ListField v-bind="bind.tags('interfaces')" />
+            <ListField v-bind="bind.tags('egress_only')" />
             <FieldFrame
               id="netflow-version"
               v-slot="{ describedBy }"
@@ -48,7 +48,7 @@ onMounted(() => void store.settings.load())
               />
             </FieldFrame>
             <CheckField v-bind="bind.check('enable')" />
-            <TagSelectField v-bind="bind.tags('targets')" />
+            <ListField v-bind="bind.tags('targets')" />
             <AdvancedPanel
               :attention="
                 needsAttention(['activeTimeout', 'inactiveTimeout'], {

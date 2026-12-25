@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -35,7 +35,7 @@ const form = useModelForm({
         :name="form.name"
       />
       <TextField v-bind="form.text('name')" />
-      <TagSelectField v-bind="form.tags('server')" />
+      <ListField v-bind="form.tags('server')" />
     </SectionCard>
 
     <RecordRemoval

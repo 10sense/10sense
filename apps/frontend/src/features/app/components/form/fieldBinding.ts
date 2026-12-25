@@ -32,7 +32,7 @@ export interface SelectBinding extends FieldBinding<string> {
   placeholder?: string
   options: Option[]
 }
-/** The props of `TagSelectField`: typed in, or chosen from the options when the field has some. */
+/** The props of `ListField`: typed in, or chosen from the options when the field has some. */
 export interface TagsBinding extends FieldBinding<string[]> {
   required: boolean
   placeholder?: string

@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
@@ -53,7 +53,7 @@ const portOptions = computed(() => ports.data ?? [])
         v-bind="form.text('sequence')"
         inputmode="numeric"
       />
-      <TagSelectField v-bind="form.multi('category')" />
+      <ListField v-bind="form.multi('category')" />
       <TextField v-bind="form.text('descr')" />
     </SectionCard>
 

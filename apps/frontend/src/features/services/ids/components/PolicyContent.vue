@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import type { Option } from '@shared/zod/common.dto'
 
 /**
@@ -56,7 +56,7 @@ function choose(property: string, values: string[]) {
     >
       {{ $t('services.intrusion_detection.policies.no_metadata') }}
     </p>
-    <TagSelectField
+    <ListField
       v-for="{ property, options: values } in groups"
       :id="`ids-policy-content-${property}`"
       :key="property"

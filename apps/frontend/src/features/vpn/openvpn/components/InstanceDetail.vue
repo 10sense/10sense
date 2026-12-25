@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
@@ -124,7 +124,7 @@ function generateToken() {
         v-if="form.applies('topology')"
         v-bind="form.select('topology')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('remote')"
         v-bind="form.tags('remote')"
       />
@@ -248,9 +248,9 @@ function generateToken() {
     </SectionCard>
 
     <SectionCard :title="t('vpn.openvpn_instance.sections.routing')">
-      <TagSelectField v-bind="form.tags('push_route')" />
-      <TagSelectField v-bind="form.tags('route')" />
-      <TagSelectField
+      <ListField v-bind="form.tags('push_route')" />
+      <ListField v-bind="form.tags('route')" />
+      <ListField
         v-if="form.applies('push_excluded_routes')"
         v-bind="form.tags('push_excluded_routes')"
       />
@@ -270,19 +270,19 @@ function generateToken() {
         v-if="form.applies('register_dns')"
         v-bind="form.check('register_dns')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('dns_domain')"
         v-bind="form.tags('dns_domain')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('dns_domain_search')"
         v-bind="form.tags('dns_domain_search')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('dns_servers')"
         v-bind="form.tags('dns_servers')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('ntp_servers')"
         v-bind="form.tags('ntp_servers')"
       />

@@ -5,7 +5,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import InterfacesField from '@/features/app/components/form/InterfacesField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -90,7 +90,7 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
   <FormDrawer v-bind="form.drawer">
     <SectionCard :title="t('firewall.rule_list.sections.organization')">
       <CheckField v-bind="form.check('enabled')" />
-      <TagSelectField v-bind="form.multi('categories')" />
+      <ListField v-bind="form.multi('categories')" />
       <TextField v-bind="form.text('description')" />
       <!-- Not in a panel: a stored rule's sequence always differs from a new one's. -->
       <TextField
@@ -113,11 +113,11 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
       <SelectField v-bind="form.select('direction')" />
       <SelectField v-bind="form.select('ipprotocol')" />
       <SelectField v-bind="form.select('protocol')" />
-      <TagSelectField
+      <ListField
         v-if="form.applies('icmptype')"
         v-bind="form.multi('icmptype')"
       />
-      <TagSelectField
+      <ListField
         v-if="form.applies('icmp6type')"
         v-bind="form.multi('icmp6type')"
       />
@@ -148,8 +148,8 @@ const priorities = ['prio', 'set-prio', 'set-prio-low', 'tos'] as const
         "
       >
         <CheckField v-bind="form.check('allowopts')" />
-        <TagSelectField v-bind="form.multi('tcpflags1')" />
-        <TagSelectField v-bind="form.multi('tcpflags2')" />
+        <ListField v-bind="form.multi('tcpflags1')" />
+        <ListField v-bind="form.multi('tcpflags2')" />
         <CheckField v-bind="form.check('tcpflags_any')" />
         <SelectField v-bind="form.select('sched')" />
         <SelectField v-bind="form.select('divert-to')" />

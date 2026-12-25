@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -51,12 +51,12 @@ const form = useModelForm({
       <TextField v-bind="form.text('MaxRtrAdvInterval')" />
 
       <FormGroup :title="t('services.router_advertisements.entries.sections.dns')">
-        <TagSelectField v-bind="form.tags('RDNSS')" />
-        <TagSelectField v-bind="form.tags('DNSSL')" />
+        <ListField v-bind="form.tags('RDNSS')" />
+        <ListField v-bind="form.tags('DNSSL')" />
       </FormGroup>
 
       <FormGroup :title="t('services.router_advertisements.entries.sections.routes')">
-        <TagSelectField v-bind="form.tags('routes')" />
+        <ListField v-bind="form.tags('routes')" />
       </FormGroup>
       <AdvancedPanel
         v-bind="

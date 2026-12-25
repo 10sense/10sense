@@ -2,7 +2,7 @@
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -91,8 +91,8 @@ const form = useModelForm({
       />
       <TextField v-bind="form.text('duid')" />
       <TextField v-bind="form.text('hw_address')" />
-      <TagSelectField v-bind="form.tags('domain_search')" />
-      <TagSelectField v-bind="form.tags('option')" />
+      <ListField v-bind="form.tags('domain_search')" />
+      <ListField v-bind="form.tags('option')" />
     </SectionCard>
 
     <RecordRemoval

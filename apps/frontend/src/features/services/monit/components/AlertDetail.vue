@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -40,7 +40,7 @@ const form = useModelForm({
       <TextField v-bind="form.text('recipient')" />
       <TextField v-bind="form.text('description')" />
       <CheckField v-bind="form.check('noton')" />
-      <TagSelectField v-bind="form.tags('events')" />
+      <ListField v-bind="form.tags('events')" />
       <TextAreaField v-bind="form.text('format')" />
       <TextField v-bind="form.text('reminder')" />
     </SectionCard>

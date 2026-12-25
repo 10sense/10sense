@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -41,7 +41,7 @@ const content = computed(() => form.tags('content'))
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
       <TextField v-bind="form.text('prio')" />
-      <TagSelectField v-bind="form.tags('rulesets')" />
+      <ListField v-bind="form.tags('rulesets')" />
       <MultiSelectField v-bind="form.multi('action')" />
       <SelectField v-bind="form.select('new_action')" />
       <PolicyContent

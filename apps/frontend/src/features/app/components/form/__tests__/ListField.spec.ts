@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import TagSelectField from '../TagSelectField.vue'
+import ListField from '../ListField.vue'
 
 /** Bound as `v-model` would bind it. */
 function mountField(modelValue: string[] = []) {
-  const field = mount(TagSelectField, {
+  const field = mount(ListField, {
     props: {
       id: 'networks',
       label: 'Source networks',
@@ -17,7 +17,7 @@ function mountField(modelValue: string[] = []) {
 }
 const model = (field: ReturnType<typeof mountField>) => field.props('modelValue')
 
-describe('TagSelectField without options', () => {
+describe('ListField without options', () => {
   it('turns typed text into a value on a comma or a space, and clears it', async () => {
     const field = mountField(['10.0.0.0/8'])
     const input = field.get<HTMLInputElement>('input#networks')

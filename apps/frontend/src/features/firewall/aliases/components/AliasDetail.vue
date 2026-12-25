@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -108,7 +108,7 @@ const contentOptions = computed(() =>
         v-if="form.applies('proto')"
         v-bind="form.multi('proto')"
       />
-      <TagSelectField v-bind="form.multi('categories')" />
+      <ListField v-bind="form.multi('categories')" />
       <RefreshFrequencyField
         v-if="form.applies('updatefreq')"
         v-bind="form.text('updatefreq')"
@@ -124,7 +124,7 @@ const contentOptions = computed(() =>
           :regions="lookups.regions.data ?? []"
           @update:model-value="content['onUpdate:modelValue']"
         />
-        <TagSelectField
+        <ListField
           v-else
           v-bind="content"
           :options="contentOptions"

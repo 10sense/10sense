@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -34,13 +34,13 @@ const form = useModelForm({
     <SectionCard>
       <CheckField v-bind="form.check('enabled')" />
       <TextField v-bind="form.text('description')" />
-      <TagSelectField v-bind="form.tags('type')" />
-      <TagSelectField v-bind="form.tags('allowlists')" />
-      <TagSelectField v-bind="form.tags('blocklists')" />
-      <TagSelectField v-bind="form.tags('wildcards')" />
-      <TagSelectField v-bind="form.tags('source_nets')" />
+      <ListField v-bind="form.tags('type')" />
+      <ListField v-bind="form.tags('allowlists')" />
+      <ListField v-bind="form.tags('blocklists')" />
+      <ListField v-bind="form.tags('wildcards')" />
+      <ListField v-bind="form.tags('source_nets')" />
       <AdvancedPanel v-bind="form.panel('lists', 'cache_ttl', 'address', 'nxdomain')">
-        <TagSelectField v-bind="form.tags('lists')" />
+        <ListField v-bind="form.tags('lists')" />
         <TextField v-bind="form.text('cache_ttl')" />
         <TextField v-bind="form.text('address')" />
         <CheckField v-bind="form.check('nxdomain')" />

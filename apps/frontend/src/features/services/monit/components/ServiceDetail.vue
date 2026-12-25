@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -97,8 +97,8 @@ const form = useModelForm({
         v-if="form.applies('stop')"
         v-bind="form.text('stop')"
       />
-      <TagSelectField v-bind="form.tags('tests')" />
-      <TagSelectField
+      <ListField v-bind="form.tags('tests')" />
+      <ListField
         v-if="form.applies('depends')"
         v-bind="form.tags('depends')"
       />

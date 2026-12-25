@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import { useRoute } from 'vue-router'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -59,13 +59,13 @@ const form = useModelForm({
       <TextField v-bind="form.text('host')" />
       <TextField v-bind="form.text('domain')" />
       <CheckField v-bind="form.check('local')" />
-      <TagSelectField v-bind="form.tags('ip')" />
-      <TagSelectField v-bind="form.tags('aliases')" />
-      <TagSelectField v-bind="form.tags('cnames')" />
+      <ListField v-bind="form.tags('ip')" />
+      <ListField v-bind="form.tags('aliases')" />
+      <ListField v-bind="form.tags('cnames')" />
 
       <FormGroup :title="t('services.dnsmasq.hosts.sections.dhcp')">
         <TextField v-bind="form.text('client_id')" />
-        <TagSelectField v-bind="form.tags('hwaddr')" />
+        <ListField v-bind="form.tags('hwaddr')" />
         <TextField v-bind="form.text('lease_time')" />
         <SelectField v-bind="form.select('set_tag')" />
         <CheckField v-bind="form.check('ignore')" />

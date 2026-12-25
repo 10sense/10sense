@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -41,10 +41,10 @@ const form = useModelForm({
       <TextField v-bind="form.text('sequence')" />
       <SelectField v-bind="form.select('interface')" />
       <SelectField v-bind="form.select('proto')" />
-      <TagSelectField v-bind="form.tags('source')" />
+      <ListField v-bind="form.tags('source')" />
       <CheckField v-bind="form.check('source_not')" />
       <TextField v-bind="form.text('src_port')" />
-      <TagSelectField v-bind="form.tags('destination')" />
+      <ListField v-bind="form.tags('destination')" />
       <CheckField v-bind="form.check('destination_not')" />
       <TextField v-bind="form.text('dst_port')" />
       <SelectField v-bind="form.select('target')" />
@@ -52,7 +52,7 @@ const form = useModelForm({
       <AdvancedPanel v-bind="form.panel('interface2', 'iplen', 'dscp', 'direction')">
         <SelectField v-bind="form.select('interface2')" />
         <TextField v-bind="form.text('iplen')" />
-        <TagSelectField v-bind="form.multi('dscp')" />
+        <ListField v-bind="form.multi('dscp')" />
         <SelectField v-bind="form.select('direction')" />
       </AdvancedPanel>
     </SectionCard>

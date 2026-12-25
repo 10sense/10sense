@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
-import TagSelectField from '@/features/app/components/form/TagSelectField.vue'
+import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
@@ -47,19 +47,19 @@ const form = useModelForm({
     <SectionCard :title="t('vpn.openvpn_override.sections.tunnel_settings')">
       <TextField v-bind="form.text('tunnel_network')" />
       <TextField v-bind="form.text('tunnel_networkv6')" />
-      <TagSelectField v-bind="form.tags('local_networks')" />
-      <TagSelectField v-bind="form.tags('remote_networks')" />
+      <ListField v-bind="form.tags('local_networks')" />
+      <ListField v-bind="form.tags('remote_networks')" />
       <TextField v-bind="form.text('route_gateway')" />
       <MultiSelectField v-bind="form.multi('redirect_gateway')" />
     </SectionCard>
 
     <SectionCard :title="t('vpn.openvpn_override.sections.client_settings')">
       <CheckField v-bind="form.check('register_dns')" />
-      <TagSelectField v-bind="form.tags('dns_domain')" />
-      <TagSelectField v-bind="form.tags('dns_domain_search')" />
-      <TagSelectField v-bind="form.tags('dns_servers')" />
-      <TagSelectField v-bind="form.tags('ntp_servers')" />
-      <TagSelectField v-bind="form.tags('wins_servers')" />
+      <ListField v-bind="form.tags('dns_domain')" />
+      <ListField v-bind="form.tags('dns_domain_search')" />
+      <ListField v-bind="form.tags('dns_servers')" />
+      <ListField v-bind="form.tags('ntp_servers')" />
+      <ListField v-bind="form.tags('wins_servers')" />
     </SectionCard>
 
     <RecordRemoval
