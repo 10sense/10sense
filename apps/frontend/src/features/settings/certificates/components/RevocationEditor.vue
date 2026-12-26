@@ -40,7 +40,7 @@ const textBase = 'settings.certificates.revocation'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
-const { draft, save, closeAfter, pending, reload } = useEditorDraft({
+const { draft, save, closeAfter, saveFlags, reload } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.certificatesRevocation,
@@ -148,7 +148,7 @@ function remove() {
     :title="name || $t('settings.certificates.revocation.title_one')"
     :close-to="settingsPaths.certificatesRevocation"
     form-id="revocation-form"
-    :verifying="pending"
+    :save="{ ...saveFlags, clean: false }"
     :read-only="!isKnown"
     :editor="editor"
     :retry="reload"

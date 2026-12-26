@@ -7,6 +7,7 @@ import PlaceholderCard from './PlaceholderCard.vue'
 import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
 import type { DrawerEditor } from './editorDrawer'
+import { saveState, type SaveFlags } from './saveState'
 
 /**
  * Drawer scaffolding for a create/edit record: loading state, why there is
@@ -24,17 +25,12 @@ const props = withDefaults(
     closeTo: string
     formId: string
     editor: DrawerEditor<D>
-    /** Disables Save while the form is not ready to be saved. */
-    saveDisabled?: boolean
-    /** Why Save is disabled, in a popover on it. */
+    /** What the form knows about its Save (`saveState`); the drawer adds `busy` from its editor. */
+    save?: Omit<SaveFlags, 'busy'>
+    /** Why Save is `blocked`, in a tooltip on it. */
     saveHint?: string
-    /** The form has no edits: Save has nothing to save. */
-    clean?: boolean
-    /**
-     * The firewall is checking the form's last edit: Save says so and waits. Also
-     * when `saveDisabled`, which is about the answer before.
-     */
-    verifying?: boolean
+    /** Save has something to do without edits too, e.g. it starts a job: the form is never `clean`. */
+    savesUnchanged?: boolean
     /** Save's text when the form does more than save, e.g. "Start capture"; with `busyLabel`. */
     submitLabel?: string
     /** Save's text while the editor saves. */
@@ -87,13 +83,18 @@ watch(
   { flush: 'post' }
 )
 
-/** Nothing to save; a button that does more than save (`submitLabel`) always has something to do. */
-const isClean = computed(() => props.clean && props.submitLabel === undefined)
+const state = computed(() =>
+  saveState({
+    ...props.save,
+    busy: props.editor.saving,
+    // A button that does more than save (`submitLabel`) always has something to do.
+    clean: props.save?.clean && !props.savesUnchanged && props.submitLabel === undefined,
+  })
+)
 
 // Save can be pressed while it does not save, and Enter submits a form without Save.
 function submit() {
-  if (props.readOnly || props.editor.saving || isClean.value || props.verifying) return
-  if (props.saveDisabled) return
+  if (props.readOnly || state.value !== 'ready') return
   emit('submit')
 }
 </script>
@@ -156,15 +157,11 @@ function submit() {
         v-if="editor.detail"
         name="actions"
       />
-      <!-- A button that does more than save (`submitLabel`) is not held by a form without edits. -->
       <SaveButton
         v-if="editor.detail && !readOnly"
         :form="formId"
-        :busy="editor.saving"
-        :disabled="saveDisabled && !verifying"
+        :state="state"
         :hint="saveHint"
-        :clean="isClean"
-        :verifying="verifying"
         :label="editor.saving ? (busyLabel ?? $t('common.saving')) : submitLabel"
       />
     </template>

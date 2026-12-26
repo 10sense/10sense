@@ -4,10 +4,11 @@ import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { recordToasts } from '@/tests/toasts'
-import { isHeld, saveButton, saveHint } from '@/tests/saveButton'
+import { INVALID_HINT, isHeld, saveButton, saveHint } from '@/tests/saveButton'
 import FormDrawer from '../FormDrawer.vue'
 import RemoveButton from '../RemoveButton.vue'
 import type { DrawerEditor } from '../editorDrawer'
+import type { SaveFlags } from '../saveState'
 
 let router: Router
 beforeEach(async () => {
@@ -37,10 +38,8 @@ function mountForm(
     readOnly?: boolean
     unavailable?: string
     ready?: boolean
-    saveDisabled?: boolean
+    save?: Omit<SaveFlags, 'busy'>
     saveHint?: string
-    clean?: boolean
-    verifying?: boolean
     submitLabel?: string
     retry?: () => unknown
     onSubmit?: () => void
@@ -127,7 +126,7 @@ describe('FormDrawer', () => {
   })
 
   it('does not submit while the form is not ready to be saved, and says why', async () => {
-    const wrapper = mountForm(editor(), { saveDisabled: true, saveHint: 'Fix the fields.' })
+    const wrapper = mountForm(editor(), { save: { blocked: true }, saveHint: 'Fix the fields.' })
     await flushPromises()
     expect(isHeld()).toBe(true)
     expect(saveHint()).toBe('Fix the fields.')
@@ -137,23 +136,23 @@ describe('FormDrawer', () => {
   })
 
   it('submits without edits where the button does more than save', async () => {
-    const wrapper = mountForm(editor(), { clean: true, submitLabel: 'Start' })
+    const wrapper = mountForm(editor(), { save: { clean: true }, submitLabel: 'Start' })
     await flushPromises()
     expect(saveButton().textContent?.trim()).toBe('Start')
     expect(isHeld()).toBe(false)
     trySubmit()
     expect(wrapper.emitted('submit')).toHaveLength(2)
     // The other states hold it all the same.
-    await wrapper.setProps({ saveDisabled: true })
+    await wrapper.setProps({ save: { clean: true, invalid: true } })
     trySubmit()
-    await wrapper.setProps({ saveDisabled: false, verifying: true })
+    await wrapper.setProps({ save: { clean: true, verifying: true } })
     trySubmit()
     expect(wrapper.emitted('submit')).toHaveLength(2)
     wrapper.unmount()
   })
 
   it('emits submit only once the form has edits and the firewall has checked them', async () => {
-    const wrapper = mountForm(editor(), { clean: true })
+    const wrapper = mountForm(editor(), { save: { clean: true } })
     await flushPromises()
     const save = body().querySelector<HTMLButtonElement>('button[type=submit]')!
     expect(save.textContent?.trim()).toBe('Save')
@@ -161,14 +160,14 @@ describe('FormDrawer', () => {
     expect(save.disabled).toBe(false)
     trySubmit()
 
-    await wrapper.setProps({ clean: false, verifying: true })
+    await wrapper.setProps({ save: { verifying: true } })
     expect(save.textContent?.trim()).toBe('Verifying…')
     expect(save.getAttribute('aria-disabled')).toBe('true')
     expect(save.disabled).toBe(false)
     trySubmit()
     expect(wrapper.emitted('submit')).toBeUndefined()
 
-    await wrapper.setProps({ verifying: false })
+    await wrapper.setProps({ save: {} })
     expect(save.textContent?.trim()).toBe('Save')
     expect(save.hasAttribute('aria-disabled')).toBe(false)
     save.click()
@@ -177,22 +176,22 @@ describe('FormDrawer', () => {
   })
 
   it('verifies an edit of an invalid form, then holds Save again if it still fails', async () => {
-    const wrapper = mountForm(editor(), { saveDisabled: true, saveHint: 'Fix the fields.' })
+    const wrapper = mountForm(editor(), { save: { invalid: true } })
     await flushPromises()
     const save = saveButton()
     save.focus()
-    expect(saveHint()).toBe('Fix the fields.')
+    expect(saveHint()).toBe(INVALID_HINT)
 
     // The failed check is about the values before the edit.
-    await wrapper.setProps({ verifying: true })
+    await wrapper.setProps({ save: { invalid: true, verifying: true } })
     expect(save.textContent?.trim()).toBe('Verifying…')
     expect(isHeld()).toBe(false)
     expect(saveHint()).toBe('')
     trySubmit()
 
-    await wrapper.setProps({ verifying: false })
+    await wrapper.setProps({ save: { invalid: true } })
     expect(isHeld()).toBe(true)
-    expect(saveHint()).toBe('Fix the fields.')
+    expect(saveHint()).toBe(INVALID_HINT)
     trySubmit()
     expect(wrapper.emitted('submit')).toBeUndefined()
     // The same button all along, so it keeps the focus.
