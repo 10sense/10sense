@@ -1,0 +1,139 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { ReplayApi, type Fault, type FaultKind } from './api'
+import { judge, judgeRecovery, type Violation } from './oracles'
+import { settle, shown, snapshot, visit } from './page'
+import { hasRecording, loadRecording, ownTargets, type Target } from './recording'
+import { ROUTES, SHELL_ROUTE } from './routes'
+
+/** Faults that aim at one request. */
+const REQUEST_FAULTS: FaultKind[] = ['http500', 'denied', 'payload', 'noAnswer']
+
+/**
+ * When the fault strikes: on the route's `first` load in this page, or on a
+ * `reload`, when its stores hold what an earlier visit loaded.
+ */
+type When = 'first' | 'reload'
+
+interface Case {
+  route: string
+  kind: FaultKind | 'control'
+  target?: Target
+  when: When
+}
+
+const label = ({ route, kind, target, when }: Case) =>
+  [route, when, kind, target && `${target.method} ${target.path.replace('/api', '')}`]
+    .filter(Boolean)
+    .join(' | ')
+
+function cases(): Case[] {
+  if (!hasRecording(SHELL_ROUTE)) return []
+  const shell = loadRecording(SHELL_ROUTE)
+  return ROUTES.filter(({ path }) => hasRecording(path)).flatMap(({ path: route }) => {
+    const targets = ownTargets(loadRecording(route), shell)
+    const whens: When[] = ['first', 'reload']
+    return whens.flatMap((when) => [
+      { route, kind: 'control' as const, when },
+      { route, kind: 'outage' as const, when },
+      ...targets.flatMap((target) => REQUEST_FAULTS.map((kind) => ({ route, kind, target, when }))),
+    ])
+  })
+}
+
+/** A page of the app that is answered from the recordings, with what it logged. */
+async function open(page: Page, route: string) {
+  const api = new ReplayApi(
+    [route, SHELL_ROUTE, ...ROUTES.map((r) => r.path)].filter(hasRecording).map(loadRecording)
+  )
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await api.attach(page)
+  await page.goto(SHELL_ROUTE)
+  await settle(page, api)
+  return { api, errors }
+}
+
+/** A route's page without a fault, taken once per worker: what recovery is compared with. */
+const baselines = new Map<string, string>()
+async function baselineOf(route: string, context: BrowserContext): Promise<string> {
+  const known = baselines.get(route)
+  if (known !== undefined) return known
+  // A page of its own: its stores hold nothing of the case's.
+  const clean = await context.newPage()
+  const { api } = await open(clean, route)
+  await visit(clean, route)
+  expect(await settle(clean, api), 'the replay itself does not settle').toEqual([])
+  expect((await shown(clean)).alerts, 'the replay itself shows an error').toEqual([])
+  const baseline = await snapshot(clean)
+  await clean.close()
+  baselines.set(route, baseline)
+  return baseline
+}
+
+test('recordings exist', () => {
+  expect(cases().length, 'run `pnpm record` against the dev firewall first').toBeGreaterThan(0)
+})
+
+for (const fuzzCase of cases()) {
+  const { route, kind, target, when } = fuzzCase
+  test(label(fuzzCase), async ({ page, context }, testInfo) => {
+    const baseline = await baselineOf(route, context)
+
+    const { api, errors } = await open(page, route)
+    if (when === 'reload') {
+      await visit(page, route)
+      await settle(page, api)
+      await visit(page, SHELL_ROUTE)
+      await settle(page, api)
+    }
+
+    const fault: Fault | null = kind === 'control' ? null : { kind, target }
+    const mark = api.log.length
+    errors.length = 0
+    api.fault = fault
+    await visit(page, route)
+    const stuck = await settle(page, api)
+    const sent = target ? api.count(target, mark) : 0
+    test.skip(!!target && sent === 0, 'the request is not sent on this visit')
+
+    const violations: Violation[] = judge({
+      kind,
+      shown: await shown(page),
+      stuck,
+      errors: [...errors],
+      sent,
+      // Sent more often than a failure alone explains.
+      polled: !!target && api.count(target, 0) - sent > 1,
+    })
+
+    // The fault goes. After an outage the page continues by itself; otherwise the user comes back to it.
+    api.fault = null
+    if (kind === 'outage') {
+      await expect
+        .poll(async () => (await shown(page)).outage, { timeout: 20_000 })
+        .toBeNull()
+        .catch(() => undefined)
+    } else if (kind !== 'control') {
+      await visit(page, SHELL_ROUTE)
+      await settle(page, api)
+      await visit(page, route)
+    }
+    const stuckAfter = await settle(page, api)
+    violations.push(...judgeRecovery(await shown(page), stuckAfter, await snapshot(page), baseline))
+
+    if (api.unrecorded.size) {
+      violations.push({
+        oracle: 'harness: every request has a recording',
+        detail: [...api.unrecorded].join(', '),
+      })
+    }
+    await testInfo.attach('violations', {
+      body: JSON.stringify({ ...fuzzCase, violations }, null, 1),
+      contentType: 'application/json',
+    })
+    expect(violations).toEqual([])
+  })
+}

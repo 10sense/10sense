@@ -1,0 +1,113 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { Page } from '@playwright/test'
+import type { ReplayApi } from './api'
+
+interface Catalog {
+  errors: { cause: Record<'failed' | 'forbidden' | 'no_answer' | 'unexpected', string> }
+  app: { connection: { title: string; cause: Record<'unreachable', string> } }
+}
+
+/** The app's own English texts, which the oracles look for. */
+const catalog = JSON.parse(
+  readFileSync(
+    join(import.meta.dirname, '../../../packages/shared/i18n/locales/app/en.json'),
+    'utf8'
+  )
+) as Catalog
+
+export const TEXT = {
+  failed: (status: number) => catalog.errors.cause.failed.replace('{status}', String(status)),
+  forbidden: catalog.errors.cause.forbidden,
+  noAnswer: catalog.errors.cause.no_answer,
+  unexpected: catalog.errors.cause.unexpected,
+  outageTitle: catalog.app.connection.title,
+  outageUnreachable: catalog.app.connection.cause.unreachable,
+}
+
+/** What the page shows of the states the oracles are about. */
+export interface Shown {
+  /** Error notices, by their text. Not the outage dialog's. */
+  alerts: string[]
+  /** Toasts, by their text. */
+  toasts: string[]
+  /** The outage dialog's text, or null without one. */
+  outage: string | null
+  /** What still shows as loading or busy. */
+  busy: string[]
+}
+
+/**
+ * Vuetify's class names where no role or ARIA state tells the same: a
+ * skeleton, a button's spinner, the snackbar.
+ */
+export function shown(page: Page): Promise<Shown> {
+  return page.evaluate(() => {
+    const visible = (element: Element) => {
+      const box = element.getBoundingClientRect()
+      return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
+    }
+    const text = (element: Element) => (element.textContent ?? '').replace(/\s+/g, ' ').trim()
+    const all = (selector: string) => [...document.querySelectorAll(selector)].filter(visible)
+    const dialog = all('.connection-dialog [role=alert]')[0]
+    const busy = [
+      ...all('[aria-busy=true]').map(() => 'aria-busy'),
+      ...all('.v-skeleton-loader').map(() => 'skeleton'),
+      ...all('.v-btn--loading').map((button) => `button: ${text(button)}`),
+      ...all('[role=status] .v-progress-circular').map(() => 'loading notice'),
+      // A table that loads, and any other progress bar but the outage dialog's.
+      ...all('[role=progressbar]')
+        .filter((bar) => !bar.closest('.connection-dialog, .v-btn, [aria-hidden=true]'))
+        .map(() => 'progress bar'),
+    ]
+    return {
+      // As src/tests/shownErrors.ts: a field's message is an alert too, but not a notice.
+      alerts: all('.v-alert[role=alert]').map(text),
+      toasts: all('.v-snackbar__wrapper').map(text),
+      outage: dialog ? text(dialog) : null,
+      busy,
+    }
+  })
+}
+
+/** How long no request may run for the page to count as settled (ms). */
+const QUIET = 700
+
+/**
+ * Waits until the app has stopped asking and shows nothing as loading. Returns
+ * what is still busy after `timeout`, which is none when it settled.
+ */
+export async function settle(page: Page, api: ReplayApi, timeout = 12_000): Promise<string[]> {
+  const until = Date.now() + timeout
+  let busy: string[] = []
+  while (Date.now() < until) {
+    await page.waitForTimeout(150)
+    if (!api.idle(QUIET)) {
+      busy = ['requests under way']
+      continue
+    }
+    busy = (await shown(page)).busy
+    if (busy.length === 0) return []
+  }
+  return busy
+}
+
+/**
+ * Goes to `path` inside the running app, as Back and Forward do: its stores
+ * keep what they loaded before.
+ */
+export async function visit(page: Page, path: string) {
+  const content = () => document.querySelector('main')?.textContent
+  const before = await page.evaluate(content)
+  await page.evaluate((to) => {
+    history.pushState(history.state, '', to)
+    window.dispatchEvent(new PopStateEvent('popstate', { state: history.state }))
+  }, path)
+  // The route's view is loaded lazily: until it shows, nothing is asked and nothing is busy.
+  await page.waitForFunction((was) => document.querySelector('main')?.textContent !== was, before, {
+    timeout: 10_000,
+  })
+}
+
+/** The page as assistive technology reads it: what a recovered page is compared with. */
+export const snapshot = (page: Page) => page.locator('body').ariaSnapshot()

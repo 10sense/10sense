@@ -1,0 +1,61 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+/** Prints the last fuzz run's violations, grouped by oracle. */
+interface Attachment {
+  name: string
+  body?: string
+}
+interface Result {
+  status: string
+  attachments: Attachment[]
+}
+interface Spec {
+  title: string
+  tests: { results: Result[] }[]
+}
+interface Suite {
+  specs?: Spec[]
+  suites?: Suite[]
+}
+
+const report = JSON.parse(
+  readFileSync(join(import.meta.dirname, '..', 'report', 'results.json'), 'utf8')
+) as Suite
+
+const specs = (suite: Suite): Spec[] => [
+  ...(suite.specs ?? []),
+  ...(suite.suites ?? []).flatMap(specs),
+]
+
+const groups = new Map<string, string[]>()
+const counts: Record<string, number> = {}
+for (const { title, tests } of specs(report)) {
+  const result = tests[0]?.results.at(-1)
+  if (!result) continue
+  counts[result.status] = (counts[result.status] ?? 0) + 1
+  const attachment = result.attachments.find(({ name }) => name === 'violations')
+  if (!attachment?.body) {
+    if (result.status === 'failed')
+      groups.set('harness: the case did not finish', [
+        ...(groups.get('harness: the case did not finish') ?? []),
+        title,
+      ])
+    continue
+  }
+  const { violations } = JSON.parse(Buffer.from(attachment.body, 'base64').toString()) as {
+    violations: { oracle: string; detail: string }[]
+  }
+  for (const { oracle, detail } of violations) {
+    groups.set(oracle, [
+      ...(groups.get(oracle) ?? []),
+      `${title}\n      ${detail.replaceAll('\n', '\n      ')}`,
+    ])
+  }
+}
+
+console.log(counts)
+for (const [oracle, found] of [...groups].sort()) {
+  console.log(`\n## ${oracle} (${found.length})`)
+  for (const line of found) console.log(`  - ${line}`)
+}

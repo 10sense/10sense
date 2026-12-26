@@ -1,0 +1,62 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { slug } from './routes'
+
+/** One request and the firewall's answer to it. */
+export interface Exchange {
+  method: string
+  /** Path and query, from `/api`. */
+  url: string
+  postData: string | null
+  status: number
+  contentType: string
+  body: string
+}
+
+/** What a route asked the firewall while it loaded, in order. */
+export interface Recording {
+  route: string
+  recordedAt: string
+  exchanges: Exchange[]
+}
+
+/** Local only (gitignored): the answers hold the firewall's configuration. */
+const DIR = join(import.meta.dirname, '..', '.recordings')
+const file = (route: string) => join(DIR, `${slug(route)}.json`)
+
+export function saveRecording(recording: Recording) {
+  mkdirSync(DIR, { recursive: true })
+  writeFileSync(file(recording.route), JSON.stringify(recording, null, 1))
+}
+
+export const hasRecording = (route: string) => existsSync(file(route))
+
+export function loadRecording(route: string): Recording {
+  if (!hasRecording(route)) {
+    throw new Error(`No recording of ${route}: run \`pnpm record\` against the dev firewall first`)
+  }
+  return JSON.parse(readFileSync(file(route), 'utf8')) as Recording
+}
+
+/** A request as a fault aims at it: without its query. */
+export interface Target {
+  method: string
+  path: string
+}
+
+export const pathOf = (url: string) => url.split('?')[0]!
+export const targetKey = ({ method, path }: Target) => `${method} ${path}`
+
+/** The distinct requests of `recording` that `shell` does not make too. */
+export function ownTargets(recording: Recording, shell: Recording): Target[] {
+  const shared = new Set(
+    shell.exchanges.map((e) => targetKey({ method: e.method, path: pathOf(e.url) }))
+  )
+  const seen = new Map<string, Target>()
+  for (const { method, url } of recording.exchanges) {
+    const target = { method, path: pathOf(url) }
+    const key = targetKey(target)
+    if (!shared.has(key) && !seen.has(key)) seen.set(key, target)
+  }
+  return [...seen.values()]
+}

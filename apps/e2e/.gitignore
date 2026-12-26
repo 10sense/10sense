@@ -1,0 +1,4 @@
+# Answers recorded from a firewall: local only, never committed.
+/.recordings/
+/test-results/
+/report/

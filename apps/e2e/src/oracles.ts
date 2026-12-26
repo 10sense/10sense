@@ -1,0 +1,107 @@
+import type { FaultKind } from './api'
+import { TEXT, type Shown } from './page'
+
+/** Something the app did that the design does not allow. */
+export interface Violation {
+  /** The rule, in a few words: what findings are grouped by. */
+  oracle: string
+  detail: string
+}
+
+/** What the oracles judge: the page once it settled with the fault on. */
+export interface Evidence {
+  kind: FaultKind | 'control'
+  shown: Shown
+  /** What was still busy when the wait for the page ran out. */
+  stuck: string[]
+  /** Uncaught errors and `console.error` lines. */
+  errors: string[]
+  /** How often the request that fails was sent. */
+  sent: number
+  /** The request is one that repeats by itself. */
+  polled: boolean
+}
+
+/** Chromium's own line for a request that failed: not the app's. */
+const BROWSER_NOISE = /^Failed to load resource/
+/** lib/apiErrors logs where an answer is not as expected. */
+const UNEXPECTED_ANSWER = /^Unexpected answer from the firewall at:/
+
+const causeText: Partial<Record<FaultKind, string>> = {
+  http500: TEXT.failed(500),
+  denied: TEXT.forbidden,
+  payload: TEXT.unexpected,
+  noAnswer: TEXT.noAnswer,
+}
+
+/** The rules for a page under a fault (who shows what: 10sense #225). */
+export function judge({ kind, shown, stuck, errors, sent, polled }: Evidence): Violation[] {
+  const found: Violation[] = []
+  const add = (oracle: string, detail: unknown) =>
+    found.push({ oracle, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) })
+
+  const unexpected = errors.filter(
+    (line) => !BROWSER_NOISE.test(line) && !(kind === 'payload' && UNEXPECTED_ANSWER.test(line))
+  )
+  if (unexpected.length) add('no uncaught error', unexpected)
+
+  if (kind === 'outage') {
+    // The app shell's overlay says it; the reads wait under it, so the page may show as loading.
+    if (shown.outage === null) add('an outage shows the overlay', 'no overlay')
+    else if (
+      !shown.outage.includes(TEXT.outageTitle) ||
+      !shown.outage.includes(TEXT.outageUnreachable)
+    )
+      add('the overlay says why', shown.outage)
+    if (shown.alerts.length) add('no error under the overlay', shown.alerts)
+    if (shown.toasts.length) add('no toast for a failed load', shown.toasts)
+    return found
+  }
+
+  if (stuck.length) add('nothing stays busy', stuck)
+  if (shown.outage !== null) add('no overlay while the firewall answers', shown.outage)
+  if (shown.toasts.length) add('no toast for a failed load', shown.toasts)
+
+  if (kind === 'control') {
+    if (shown.alerts.length) add('no error without a fault', shown.alerts)
+    return found
+  }
+
+  const cause = causeText[kind]!
+  if (shown.alerts.length === 0) add('a failed load is shown in place', 'no error on the page')
+  else if (!shown.alerts.some((alert) => alert.includes(cause)))
+    add('the error says the cause', { expected: cause, shown: shown.alerts })
+
+  // Sent again once after the check found the firewall up, then it is the request's own failure.
+  // Each caller's request is: an odd number means one was not sent again, or more than once.
+  if (kind === 'noAnswer' && (polled ? sent < 2 : sent % 2 !== 0))
+    add('an unanswered read is sent again once', `sent ${sent} times`)
+  return found
+}
+
+/** The rules for the page after the fault has gone. */
+export function judgeRecovery(shown: Shown, stuck: string[], page: string, baseline: string) {
+  const found: Violation[] = []
+  if (stuck.length)
+    found.push({ oracle: 'recovered: nothing stays busy', detail: stuck.join(', ') })
+  if (shown.outage !== null)
+    found.push({ oracle: 'recovered: the overlay goes', detail: shown.outage })
+  if (shown.alerts.length)
+    found.push({ oracle: 'recovered: no error left', detail: JSON.stringify(shown.alerts) })
+  if (page !== baseline)
+    found.push({
+      oracle: 'recovered: the page is as without the fault',
+      detail: diff(baseline, page),
+    })
+  return found
+}
+
+/** The lines that differ, a few of them. */
+function diff(expected: string, actual: string): string {
+  const was = expected.split('\n')
+  const is = actual.split('\n')
+  const lines: string[] = []
+  for (const line of was) if (!is.includes(line)) lines.push(`- ${line.trim()}`)
+  for (const line of is) if (!was.includes(line)) lines.push(`+ ${line.trim()}`)
+  return lines.slice(0, 12).join('\n')
+}

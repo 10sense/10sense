@@ -1,3 +1,6 @@
 dist/
 coverage/
 packages/shared/api/generated/
+apps/e2e/.recordings/
+apps/e2e/report/
+apps/e2e/test-results/

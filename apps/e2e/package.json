@@ -1,0 +1,17 @@
+{
+  "name": "@10sense/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "record": "playwright test --project record",
+    "fuzz": "playwright test --project fuzz",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@tsconfig/node24": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}
