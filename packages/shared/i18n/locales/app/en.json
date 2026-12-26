@@ -51,7 +51,6 @@
         "unreachable": "The firewall does not answer. Check that it is running and that this device can reach it."
       },
       "checking": "Testing connection…",
-      "choose_other": "Choose another firewall",
       "restored": {
         "title": "Reconnected"
       },
