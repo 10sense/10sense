@@ -60,7 +60,7 @@ export function opnsenseProxy(
     auth: useApiKey ? `${key}:${secret}` : undefined,
     configure: (proxy) => {
       // No answer from the firewall is a 502, as from a real gateway, which the
-      // app takes for an outage (apiRetry). Vite's own handler, which runs
+      // app takes for an outage (apiOutage). Vite's own handler, which runs
       // after this one, would answer 500, as if the firewall had failed.
       proxy.on('error', (_error, _req, res) => {
         if ('writeHead' in res && !res.headersSent && !res.writableEnded) res.writeHead(502).end()

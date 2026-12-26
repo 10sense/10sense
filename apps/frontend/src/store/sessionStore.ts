@@ -61,7 +61,7 @@ export const useSessionStore = defineStore('session', () => {
 
   /**
    * Asks the firewall again. Callers at the same time share one request. `wait`
-   * waits through an outage (lib/apiRetry), for a request that does so itself;
+   * waits through an outage (lib/apiOutage), for a request that does so itself;
    * the guard and the login page must hear that nothing answers.
    */
   function refresh({ wait = false } = {}): Promise<SessionStatus> {

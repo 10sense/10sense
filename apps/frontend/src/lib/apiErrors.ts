@@ -47,7 +47,7 @@ const GATEWAY_STATUSES = [502, 503, 504]
  * answered (with any status) or the request was cancelled, by its caller or by
  * the browser. A timeout counts:
  * callers that expect a slow answer leave it to their own handling (see
- * ./apiRetry).
+ * ./apiOutage).
  */
 export function transportFailure(error: unknown): OutageCause | null {
   if (!isAxiosError<unknown>(error) || error.code === AxiosError.ERR_CANCELED) return null

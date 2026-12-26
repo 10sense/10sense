@@ -112,7 +112,7 @@ export const isRead = (method?: string) => ['get', 'head', 'options'].includes(m
  * `probe` gets the config of a request that failed, and must not go through
  * `http`, whose interceptors could announce a lost session.
  */
-export function retryOutages(
+export function handleOutages(
   http: AxiosInstance,
   { probe }: { probe: (failed: Config) => Promise<unknown> }
 ) {

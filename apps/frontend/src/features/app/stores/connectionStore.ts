@@ -7,7 +7,7 @@ import { useHealthStore } from './healthStore'
 
 export type ConnectionState = 'unknown' | 'online' | 'offline'
 
-/** The firewall's API stopped answering; reads wait for it (see lib/apiRetry). */
+/** The firewall's API stopped answering; reads wait for it (see lib/apiOutage). */
 export interface Outage {
   cause: OutageCause
   /** Failed checks so far. */
