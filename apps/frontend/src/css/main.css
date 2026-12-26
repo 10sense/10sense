@@ -109,3 +109,12 @@
     max-width: 75%;
   }
 }
+
+/* CSS kept: Vuetify's elevations end at 5, too faint for a card that floats over
+   a full table, above all on the dark theme. Two layers as its own have: a near
+   one for the edge, a wide one for the height. For `VContextPopover`'s card. */
+.popover-shadow {
+  box-shadow:
+    0 4px 8px rgba(var(--v-shadow-color), 0.3),
+    0 12px 40px 8px rgba(var(--v-shadow-color), 0.45);
+}
