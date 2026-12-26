@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { text } from '@shared/i18n/message'
 import type { ModelOptions, ModelValues } from '@/lib/model/wire'
-import { modelEditorSlice } from '@/store/slices'
+import { modelEditorSlice, seedWith, type ModelEditorOptions } from '@/store/slices'
 
 describe('modelEditorSlice initial', () => {
   const initial = vi.fn(
@@ -42,33 +42,70 @@ describe('modelEditorSlice initial', () => {
   })
 })
 
-describe('modelEditorSlice seeded', () => {
-  const open = async (seeded: (() => boolean) | undefined, id?: string) => {
+describe('modelEditorSlice seed', () => {
+  const open = async (options: Pick<ModelEditorOptions, 'initial' | 'seed'>, id?: string) => {
     const editor = modelEditorSlice({
-      fields: [{ key: 'port', kind: 'text' }],
+      fields: [
+        { key: 'port', kind: 'text' },
+        { key: 'host', kind: 'text' },
+      ],
       node: 'thing',
-      get: async () => ({ thing: { port: '53' } }),
+      get: async () => ({ thing: { port: '53', host: '' } }),
       set: async () => ({ result: 'saved' }),
       errors: { load: text('Load.'), save: text('Save.'), rejected: text('Rejected.') },
       notify: { created: 'common.save', saved: 'common.save' },
       describe: () => 'thing',
       onSaved: async () => {},
-      seeded,
+      ...options,
     })
     await editor.open(id)
     return editor.detail!
   }
+  const initial = (form: ModelValues): ModelValues => ({ ...form, port: '853' })
 
-  it('marks a new record that has values of its context', async () => {
-    expect((await open(() => true)).seeded).toBe(true)
+  it('opens a new record with the form it returns, seeded', async () => {
+    const detail = await open({ seed: (form) => ({ ...form, host: 'nas' }) })
+    expect(detail.form).toEqual({ port: '53', host: 'nas' })
+    expect(detail.seeded).toBe(true)
+  })
+
+  it('leaves a new record on its defaults when it returns none, not seeded', async () => {
+    const detail = await open({ initial, seed: () => undefined })
+    expect(detail.form).toEqual({ port: '853', host: '' })
+    expect(detail).not.toHaveProperty('seeded')
+  })
+
+  it('does not take defaults alone for a seed', async () => {
+    expect(await open({ initial })).not.toHaveProperty('seeded')
+  })
+
+  it('is given what `initial` returned, and the options', async () => {
+    const seed = vi.fn((form: ModelValues) => form)
+    const { options } = await open({ initial, seed })
+    expect(seed).toHaveBeenCalledExactlyOnceWith({ port: '853', host: '' }, options)
+  })
+
+  it('is not asked for an existing record', async () => {
+    const seed = vi.fn((form: ModelValues) => form)
+    const detail = await open({ seed }, 't1')
+    expect(seed).not.toHaveBeenCalled()
+    expect(detail.form).toEqual({ port: '53', host: '' })
+    expect(detail).not.toHaveProperty('seeded')
+  })
+})
+
+describe('seedWith', () => {
+  const form = { port: '53', host: '' }
+
+  it('lays the values over the form', () => {
+    expect(seedWith(() => ({ host: 'nas' }))(form)).toEqual({ port: '53', host: 'nas' })
   })
 
   it.each([
-    ['a new record without them', () => false, undefined],
-    ['a new record of a model that has none', undefined, undefined],
-    ['an existing record', () => true, 't1'],
-  ])('does not mark %s', async (_, seeded, id) => {
-    expect((await open(seeded, id)).seeded).toBeFalsy()
+    ['an empty object', {}],
+    ['null', null],
+  ])('gives no form for %s', (_, values) => {
+    expect(seedWith(() => values)(form)).toBeUndefined()
   })
 })
 

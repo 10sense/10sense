@@ -16,6 +16,7 @@ export { batchKey, notifyBatch, type Batch } from './notify'
 export {
   modelCheck,
   modelEditorSlice,
+  seedWith,
   type ModelDetail,
   type ModelEditorOptions,
   type ModelTarget,
