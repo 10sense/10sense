@@ -36,6 +36,7 @@ const model: SettingsModel = {
         :model="model"
         id-prefix="ids-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
       >
         <SectionCard :title="$t('services.intrusion_detection.settings.sections.general')">
           <FormFields

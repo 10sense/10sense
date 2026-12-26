@@ -29,6 +29,7 @@ const model: SettingsModel = { fields: ipv6Fields, textBase: 'interfaces.setting
         :form="form"
         id-prefix="interface-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
         :model="model"
       >
         <SectionCard :title="$t('interfaces.settings.sections.ipv6')">

@@ -148,7 +148,8 @@ function remove() {
     :title="name || $t('settings.certificates.revocation.title_one')"
     :close-to="settingsPaths.certificatesRevocation"
     form-id="revocation-form"
-    :save="{ ...saveFlags, clean: false }"
+    :save="saveFlags"
+    saves-unchanged
     :read-only="!isKnown"
     :editor="editor"
     :retry="reload"
