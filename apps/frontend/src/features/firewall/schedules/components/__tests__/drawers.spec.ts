@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { chosenValue, chooseValue, optionValues } from '@/tests/select'
+import { isHeld, saveHint } from '@/tests/saveButton'
 import { useSchedulesStore } from '../../stores/schedules'
 import RangeEditor from '../RangeEditor.vue'
 import ScheduleEditor from '../ScheduleEditor.vue'
@@ -48,7 +49,8 @@ const chips = () =>
 
 function expectSample() {
   expect(text()).toContain('Sample data.')
-  expect(button('Save')!.disabled).toBe(true)
+  expect(isHeld()).toBe(true)
+  expect(saveHint()).toBe('Sample data cannot be saved.')
   for (const request of [getJson, postJson, postSearch]) expect(request).not.toHaveBeenCalled()
 }
 

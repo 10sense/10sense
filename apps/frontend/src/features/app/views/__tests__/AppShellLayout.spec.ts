@@ -10,6 +10,7 @@ import { useConnectionStore } from '../../stores/connectionStore'
 import { useShellStore } from '../../stores/shellStore'
 import { chooseAt, optionLabels } from '@/tests/select'
 import { resizeWindow } from '@/tests/windowSize'
+import { typeInto, verified } from '@/tests/saveButton'
 
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(),
@@ -271,9 +272,8 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
 
     expect(document.querySelector<HTMLInputElement>('#route-network')!.value).toBe('10.11.11.1/32')
 
-    const description = document.querySelector<HTMLInputElement>('#route-descr')!
-    description.value = 'edited'
-    description.dispatchEvent(new Event('input'))
+    await typeInto(document.querySelector('#route-descr'), 'edited')
+    await verified()
     document.querySelector<HTMLFormElement>('#route-form')!.requestSubmit()
     await flushPromises()
 
@@ -304,6 +304,8 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     await open('/routing/routes/static/create')
     expect(drawer()?.textContent).toContain('New route')
 
+    await typeInto(document.querySelector('#route-descr'), 'no network')
+    await verified()
     document.querySelector<HTMLFormElement>('#route-form')!.requestSubmit()
     await flushPromises()
 
@@ -449,8 +451,8 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
       path === setGateway ? saves.shift() : fakePost(path, body, params)
     )
     const priority = document.querySelector<HTMLInputElement>('#gateway-priority')!
-    priority.value = '999'
-    priority.dispatchEvent(new Event('input'))
+    await typeInto(priority, '999')
+    await verified()
     document.querySelector<HTMLFormElement>('#gateway-form')!.requestSubmit()
     await flushPromises()
 
@@ -458,9 +460,9 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(priority.getAttribute('aria-invalid')).toBe('true')
     expect(drawer()?.textContent).toContain('Priority must be a value between 1 and 255.')
 
-    priority.value = '10'
-    priority.dispatchEvent(new Event('input'))
+    await typeInto(priority, '10')
     enabled.click()
+    await verified()
     document.querySelector<HTMLFormElement>('#gateway-form')!.requestSubmit()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe('/routing/gateways'))
     const sets = vi.mocked(postJson).mock.calls.filter(([path]) => path === setGateway)

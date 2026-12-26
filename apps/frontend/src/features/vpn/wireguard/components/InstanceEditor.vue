@@ -45,9 +45,9 @@ function generateKeys() {
 }
 
 // Upstream's "Peer generator" section: the generator is the list's, so the
-// drawer makes way for it.
+// drawer makes way for it, unless the user keeps editing.
 async function generatePeer(id: string) {
-  await router.push(vpnPaths.wireguardInstances)
+  if (await router.push(vpnPaths.wireguardInstances)) return
   await generator.openGenerator(id)
 }
 </script>

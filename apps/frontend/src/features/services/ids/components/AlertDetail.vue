@@ -110,6 +110,7 @@ useLoadFailure(
     :loading="!alert && alerts.detail.loading"
     :title="$t('services.intrusion_detection.alerts.title_one')"
     :close-to="servicesPaths.idsAlerts"
+    :saving="rules.save.busy"
   >
     <template v-if="alert && !alerts.detail.error">
       <section class="border rounded pa-4 mb-3">

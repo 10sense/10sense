@@ -26,6 +26,8 @@ export interface FormDrawerBinding {
   skeleton: boolean
   saveDisabled: boolean
   saveHint: string | undefined
+  clean: boolean
+  verifying: boolean
   ready: boolean
   onSubmit: () => void
 }

@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { expectListedFields, isOpen } from '@/tests/advancedPanels'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useDNatStore } from '../../stores/dNat'
 import DNatEditor from '../DNatEditor.vue'
 
@@ -110,6 +111,8 @@ describe('DNatEditor', () => {
 
   it('saves the rule nested as the firewall keeps it, and leaves it to apply', async () => {
     const { apply } = await openDrawer('r1')
+    await typeInto(field('descr'), 'Website')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([
@@ -118,7 +121,7 @@ describe('DNatEditor', () => {
         {
           rule: expect.objectContaining({
             disabled: '1',
-            descr: 'Web',
+            descr: 'Website',
             interface: 'wan,opt1',
             ipprotocol: 'inet',
             protocol: 'tcp',

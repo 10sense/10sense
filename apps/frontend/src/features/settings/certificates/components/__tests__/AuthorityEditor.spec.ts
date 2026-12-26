@@ -9,6 +9,7 @@ import existingFixture from '@/tests/fixtures/settings/trust-ca-get-existing.han
 import dumpFixture from '@/tests/fixtures/settings/trust-ca-raw_dump.handmade.json'
 import fileFixture from '@/tests/fixtures/settings/trust-ca-generate_file.handmade.json'
 import searchFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
+import { INVALID_HINT, saveHint } from '@/tests/saveButton'
 import AuthorityEditor from '../AuthorityEditor.vue'
 import { button, cards, enter, fields, info, query, queryAll, submit, title } from './helpers'
 
@@ -169,17 +170,20 @@ describe('AuthorityEditor', () => {
       { ca: { action: 'existing', descr: 'Lab CA', serial: 'abc' } },
       { module: 'trust', controller: 'ca', path: 'ca', uuid: id }
     )
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
   })
 
   it('ties a rejected field to its message and stays open', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'ca.serial': 'Please enter a valid number.' },
-    })
+    // The check passes; only the save is refused.
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : { result: 'failed', validations: { 'ca.serial': 'Please enter a valid number.' } }
+    )
     const { path } = await open()
     await enter('authority-serial', 'x')
     await submit()
+    expect(calls()).toHaveLength(1)
 
     const input = query('#authority-serial')!
     expect(input.getAttribute('aria-invalid')).toBe('true')

@@ -13,6 +13,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
+import { leaveUnasked } from '@/features/app/leaveGuard'
 import { formatList } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
 import { bulkSelectionSlice } from '@/store/slices'
@@ -87,7 +88,7 @@ async function removeSelected() {
   // The drawer can't stay open on a route that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !store.list.rows.some((r) => r.id === open)) {
-    await router.push(routingPaths.staticRoutes)
+    await leaveUnasked(router, routingPaths.staticRoutes)
   }
 }
 </script>

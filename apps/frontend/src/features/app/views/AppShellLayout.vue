@@ -7,6 +7,7 @@ import { useTranslation } from 'i18next-vue'
 import { instancesPath } from '@/features/multiadmin/paths'
 import { multiMode } from '@/lib/mode'
 import ReconfigureOrchestrator from '../reconfigure/ReconfigureOrchestrator.vue'
+import DiscardDialog from '../components/DiscardDialog.vue'
 import AppTopBar from '../components/shell/AppTopBar.vue'
 import ConnectionLostOverlay from '../components/shell/ConnectionLostOverlay.vue'
 import PluginMissingOverlay from '../components/shell/PluginMissingOverlay.vue'
@@ -177,6 +178,7 @@ const sectionToggleLabel = computed(() => {
       v-if="allowed"
       name="detail"
     />
+    <DiscardDialog />
     <!-- Not while a reboot shows its own progress: mounted again after it, fresh. -->
     <ConnectionLostOverlay v-if="!downtimeExpected" />
     <PluginMissingOverlay />

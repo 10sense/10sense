@@ -94,6 +94,7 @@ export const useKeaReservations4Store = defineStore('services/kea/dhcpv4/reserva
       },
       describe: reservationName,
       initial: (form) => ({ ...form, ...prefill.value }),
+      seeded: () => Object.keys(prefill.value ?? {}).length > 0,
     },
     remove: (uuid) => postJson('/kea/dhcpv4/del_reservation/{uuid}', {}, { uuid }),
     removeFailed: (name) => msg('services.kea.dhcpv4.reservations.errors.remove', { name }),

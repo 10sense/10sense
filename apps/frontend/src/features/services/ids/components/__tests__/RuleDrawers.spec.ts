@@ -2,7 +2,8 @@ import type { Component } from 'vue'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { VAutocomplete, VNavigationDrawer } from 'vuetify/components'
+import { VAutocomplete } from 'vuetify/components'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson } from '@/lib/api'
 import { servicesPaths } from '../../../paths'
 import AlertDetail from '../AlertDetail.vue'
@@ -74,7 +75,7 @@ async function open(drawer: Component, id: string, list: string, prefix: string)
   })
   await flushPromises()
   return {
-    persistent: () => !!wrapper.findComponent(VNavigationDrawer).props('persistent'),
+    dirty: () => hasUnsavedChanges(wrapper),
     enable: (value: boolean) => wrapper.get(`#${prefix}-enabled`).setValue(value),
     choose: (value: string) => wrapper.findComponent(VAutocomplete).setValue(value),
     async save() {
@@ -96,18 +97,18 @@ const drawers = [
 ]
 
 it.each(drawers)(
-  'the $name drawer stays open on a click beside it while the rule is changed but not saved',
+  'the $name drawer has unsaved edits while the rule is changed but not saved',
   async ({ show }) => {
     const drawer = await show()
-    expect(drawer.persistent()).toBe(false)
+    expect(drawer.dirty()).toBe(false)
     await drawer.enable(false)
-    expect(drawer.persistent()).toBe(true)
+    expect(drawer.dirty()).toBe(true)
     await drawer.enable(true)
-    expect(drawer.persistent()).toBe(false)
+    expect(drawer.dirty()).toBe(false)
     await drawer.choose('drop')
-    expect(drawer.persistent()).toBe(true)
+    expect(drawer.dirty()).toBe(true)
     await drawer.choose('alert')
-    expect(drawer.persistent()).toBe(false)
+    expect(drawer.dirty()).toBe(false)
   }
 )
 
@@ -115,10 +116,10 @@ it.each(drawers)('the $name drawer has no unsaved edits after a save', async ({ 
   const drawer = await show()
   await drawer.enable(false)
   await drawer.choose('drop')
-  expect(drawer.persistent()).toBe(true)
+  expect(drawer.dirty()).toBe(true)
   await drawer.save()
   expect(stored).toEqual({ enabled: '0', action: 'drop' })
-  expect(drawer.persistent()).toBe(false)
+  expect(drawer.dirty()).toBe(false)
 })
 
 it.each(drawers)('the $name drawer keeps the edits when a save is refused', async ({ show }) => {
@@ -131,5 +132,5 @@ it.each(drawers)('the $name drawer keeps the edits when a save is refused', asyn
     { action: 'alert', enabled: '0' },
     { sid: '2001219' }
   )
-  expect(drawer.persistent()).toBe(true)
+  expect(drawer.dirty()).toBe(true)
 })

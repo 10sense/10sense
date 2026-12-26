@@ -11,6 +11,7 @@ import type { Message } from '@shared/i18n/message'
 import { rendered } from '@/tests/messages'
 import blankFixture from '@/tests/fixtures/settings/trust-cert-get.json'
 import searchFixture from '@/tests/fixtures/settings/trust-cert-search.handmade.json'
+import { INVALID_HINT, saveHint } from '@/tests/saveButton'
 import CertificateCreate from '../CertificateCreate.vue'
 import { button, cards, enter, labels, query, submit, title } from './helpers'
 
@@ -323,6 +324,7 @@ describe('CertificateCreate', () => {
       await enter('certificate-crt_payload', 'CERT')
       await enter('certificate-action', 'external')
       await submit()
+      expect(saves()).toHaveLength(1)
       expect(JSON.stringify(vi.mocked(postJson).mock.calls)).not.toContain('NOT-A-REAL-KEY')
     })
   })
@@ -366,11 +368,12 @@ describe('CertificateCreate', () => {
   })
 
   it('puts the firewall’s messages on the fields and stays open', async () => {
-    vi.mocked(postJson).mockResolvedValue({
+    answerSaves({
       result: 'failed',
       validations: { 'cert.descr': 'Description is required.' },
     })
     const { path } = await open()
+    await enter('certificate-commonname', 'fw')
     await submit()
 
     const input = query('#certificate-descr')!
@@ -400,7 +403,7 @@ describe('CertificateCreate', () => {
     )
     // The check is not a save.
     expect(saves()).toEqual([])
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
   })
 
   it('never sends a private key to the check, which still sees the certificate', async () => {

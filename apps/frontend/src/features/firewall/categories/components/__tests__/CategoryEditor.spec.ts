@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { typeInto, verified } from '@/tests/saveButton'
 import CategoryEditor from '../CategoryEditor.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -58,9 +59,8 @@ describe('CategoryEditor', () => {
 
   it('saves the colour without #, and closes', async () => {
     const { path } = await openDrawer('c1')
-    field('color').value = '00ff00'
-    field('color').dispatchEvent(new Event('input', { bubbles: true }))
-    await flushPromises()
+    await typeInto(field('color'), '00ff00')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([

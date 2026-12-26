@@ -12,6 +12,7 @@ import {
   openDrawer,
   text,
 } from '../../../ppp/components/__tests__/drawer'
+import { INVALID_HINT, isHeld, saveHint, verified } from '@/tests/saveButton'
 import { useWirelessStore } from '../../stores/wireless'
 import WirelessEditor from '../WirelessEditor.vue'
 
@@ -89,7 +90,8 @@ const click = async (element: HTMLElement | undefined | null) => {
 }
 /** Saves once the firewall's live check of the changes has answered. */
 async function save() {
-  await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false), 2000)
+  await verified()
+  expect(isHeld()).toBe(false)
   await click(button('Save'))
 }
 const panel = (id: string) => $(`#device-wireless-tabs-tab-${id}`)
@@ -313,10 +315,13 @@ describe('WirelessEditor', () => {
     await open(device(), [row('a', 'ath0_wlan1', true)], 'a')
     await type('wpa\\.passphrase', 'short')
     expect(panel('network')!.textContent).toContain('Enter 8 to 63 characters.')
-    expect(button('Save')!.disabled).toBe(true)
+    // Disabled once the firewall has answered: until then Save says that it verifies.
+    await verified()
+    expect(saveHint()).toBe(INVALID_HINT)
     await type('wpa\\.passphrase', '')
     expect(panel('network')!.textContent).toContain('Enter a value.')
-    expect(button('Save')!.disabled).toBe(true)
+    await verified()
+    expect(saveHint()).toBe(INVALID_HINT)
     await type('wpa\\.passphrase', 'long enough')
     await save()
     expect(postJson).toHaveBeenCalledWith(

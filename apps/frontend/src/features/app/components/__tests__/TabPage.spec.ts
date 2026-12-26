@@ -13,6 +13,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ReconfigureOrchestrator from '@/features/app/reconfigure/ReconfigureOrchestrator.vue'
+import { INVALID_HINT, isHeld, saveButton, saveHint } from '@/tests/saveButton'
 
 enableAutoUnmount(afterEach)
 
@@ -158,7 +159,8 @@ async function mountLoaded() {
 
 const all = (selector: string) => [...document.body.querySelectorAll<HTMLElement>(selector)]
 const button = (label: string) => all('button').find((b) => b.textContent?.trim() === label)
-const save = () => button('Save')!
+/** Whatever its text says: with a hint, that is in it too. */
+const save = () => all('.v-btn').find((b) => b.getAttribute('type') === 'submit') ?? button('Save')!
 const input = () => document.getElementById('log-files') as HTMLInputElement
 const shownAlerts = () => all('.v-alert[role=alert]')
 const alertText = () =>
@@ -175,6 +177,19 @@ const statusText = () =>
     .map((e) => e.textContent?.trim())
     .filter(Boolean)
 const notApplied = 'The settings are saved, but not active yet.'
+
+/** Types a number of files: Save has nothing to save without an edit. */
+async function edit(files = '12') {
+  input().value = files
+  input().dispatchEvent(new Event('input'))
+  await flushPromises()
+}
+
+async function mountEdited() {
+  const mounted = await mountLoaded()
+  await edit()
+  return mounted
+}
 
 async function submit() {
   save().click()
@@ -343,7 +358,11 @@ describe('TabPage with samples', () => {
     await flushPromises()
     expect(document.body.textContent).toContain('Sample data.')
     expect(input().matches(':disabled')).toBe(false)
-    expect(save().matches(':disabled')).toBe(true)
+    expect(isHeld()).toBe(true)
+    await edit()
+    expect(isHeld()).toBe(true)
+    expect(saveHint()).toBe('Sample data cannot be saved.')
+    save().click()
     // Enter in a field.
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
@@ -359,18 +378,22 @@ describe('TabPage form tab', () => {
     void slice.load()
     await mountForm(slice)
     expect(input()).toBeNull()
-    expect(save().matches(':disabled')).toBe(true)
+    expect(isHeld()).toBe(true)
     expect(statusText()).toContain('Loading…')
     loading.resolve({ form: { files: '7', levels: [] }, options: { levels: [] } })
     await flushPromises()
     expect(input().value).toBe('7')
     expect(inert()).toBe(false)
-    expect(save().matches(':disabled')).toBe(false)
+    expect(saveHint()).toBe('')
     expect(statusText()).toEqual([])
+    // Loaded, there is nothing to save yet.
+    expect(save().getAttribute('aria-disabled')).toBe('true')
+    await edit()
+    expect(save().hasAttribute('aria-disabled')).toBe(false)
   })
 
   it('blocks the form and Save during a reload', async () => {
-    const { slice } = await mountLoaded()
+    const { slice } = await mountEdited()
     read.mockReturnValueOnce(new Promise(() => {}))
     void slice.load()
     await flushPromises()
@@ -386,7 +409,7 @@ describe('TabPage form tab', () => {
     await mountForm(slice)
     expect(toasts).toMatchObject([{ severity: 'danger', message: slice.loadError }])
     expect(slice.loadError).toContainEqual(text('Could not load the settings.'))
-    expect(save().matches(':disabled')).toBe(true)
+    expect(isHeld()).toBe(true)
 
     bus.emit('api:restored')
     await flushPromises()
@@ -408,7 +431,7 @@ describe('TabPage form tab', () => {
   it('blocks the form while saving, and keeps the focus on Save', async () => {
     const writing = deferred<SaveOutcome>()
     write.mockReturnValueOnce(writing.promise)
-    await mountLoaded()
+    await mountEdited()
     save().focus()
     await submit()
     expect(inert()).toBe(true)
@@ -421,7 +444,9 @@ describe('TabPage form tab', () => {
     writing.resolve({ saved: true })
     await flushPromises()
     expect(inert()).toBe(false)
-    expect(save().getAttribute('aria-disabled')).not.toBe('true')
+    // Clean again: not natively disabled, which would lose the focus.
+    expect(save().getAttribute('aria-disabled')).toBe('true')
+    expect(save().matches(':disabled')).toBe(false)
     expect(document.activeElement).toBe(save())
     expect(statusText()).toEqual([])
   })
@@ -429,7 +454,7 @@ describe('TabPage form tab', () => {
   it('returns the focus to the field in which Enter was pressed', async () => {
     const writing = deferred<SaveOutcome>()
     write.mockReturnValueOnce(writing.promise)
-    const { wrapper } = await mountLoaded()
+    const { wrapper } = await mountEdited()
     input().focus()
     await wrapper.get('form').trigger('submit')
     input().blur() // What a browser does to a focused element that becomes inert.
@@ -441,7 +466,7 @@ describe('TabPage form tab', () => {
   it('leaves the focus where the user moved it during the save', async () => {
     const writing = deferred<SaveOutcome>()
     write.mockReturnValueOnce(writing.promise)
-    const { wrapper } = await mountLoaded()
+    const { wrapper } = await mountEdited()
     input().focus()
     await wrapper.get('form').trigger('submit')
     all('nav a')[1]!.focus()
@@ -457,7 +482,7 @@ describe('TabPage error summary', () => {
 
   it('announces the rejected fields and links to them', async () => {
     reject({ levels: 'Pick one.', files: 'Too many.' })
-    await mountLoaded()
+    await mountEdited()
     await submit()
     await vi.waitFor(() => expect(shownAlerts()).toHaveLength(1))
     expect(alertText()).toContain('Some fields need to be corrected')
@@ -469,7 +494,7 @@ describe('TabPage error summary', () => {
 
   it('links to the first checkbox of a multiple choice, not to its help', async () => {
     reject({ levels: 'Pick one.' })
-    await mountLoaded()
+    await mountEdited()
     await submit()
     await vi.waitFor(() => expect(shownAlerts()).toHaveLength(1))
     link('Levels').click()
@@ -478,7 +503,7 @@ describe('TabPage error summary', () => {
 
   it('drops a field from the summary when it is edited', async () => {
     reject({ levels: 'Pick one.', files: 'Too many.' })
-    const { wrapper } = await mountLoaded()
+    const { wrapper } = await mountEdited()
     await submit()
     await vi.waitFor(() => expect(shownAlerts()).toHaveLength(1))
     await wrapper.get('input[type=checkbox]').setValue(true)
@@ -489,7 +514,7 @@ describe('TabPage error summary', () => {
 
   it('shows a general error verbatim, next to the rejected fields', async () => {
     reject({ files: 'Too many.' }, ['Disk <b>full</b>'])
-    await mountLoaded()
+    await mountEdited()
     await submit()
     await vi.waitFor(() => expect(shownAlerts()).toHaveLength(1))
     expect(alertText()).toContain('The settings were not saved. Disk <b>full</b>')
@@ -499,10 +524,11 @@ describe('TabPage error summary', () => {
 
   it('scrolls to the messages, but not after a successful save', async () => {
     const scrolledTo = recordScrolling()
-    await mountLoaded()
+    await mountEdited()
     await submit()
     expect(scrolledTo).toEqual([])
     reject({ files: 'Too many.' })
+    await edit('99')
     await submit()
     await vi.waitFor(() => expect(scrolledTo).toHaveLength(1))
     expect(scrolledTo[0]!.contains(save())).toBe(true)
@@ -512,7 +538,7 @@ describe('TabPage error summary', () => {
   // Hiding it must not announce something else.
   it('keeps no other message in the alert while the next save runs', async () => {
     reject({}, ['Not now'])
-    await mountLoaded()
+    await mountEdited()
     await submit()
     await vi.waitFor(() => expect(alertText()).toContain('Not now'))
     write.mockReturnValueOnce(new Promise(() => {}))
@@ -525,7 +551,7 @@ describe('TabPage error summary', () => {
     ['a general error', { saved: false, messages: ['Disk full'] }],
   ])('does not replay %s when the tab is opened again', async (_, outcome) => {
     write.mockResolvedValueOnce(outcome)
-    const { wrapper, slice } = await mountLoaded()
+    const { wrapper, slice } = await mountEdited()
     await submit()
     await vi.waitFor(() => expect(shownAlerts()).toHaveLength(1))
     wrapper.unmount()
@@ -560,7 +586,7 @@ describe('TabPage error summary', () => {
   it('shows the outcome of a save that was running when the tab was opened again', async () => {
     const writing = deferred<SaveOutcome>()
     write.mockReturnValueOnce(writing.promise)
-    const { wrapper, slice } = await mountLoaded()
+    const { wrapper, slice } = await mountEdited()
     await submit()
     wrapper.unmount()
     await mountForm(slice)
@@ -570,7 +596,7 @@ describe('TabPage error summary', () => {
 
   it('shows a failed request', async () => {
     write.mockRejectedValueOnce(new Error('boom'))
-    await mountLoaded()
+    await mountEdited()
     await submit()
     await vi.waitFor(() => expect(alertText()).toContain('Could not save the settings.'))
     await submit()
@@ -581,7 +607,7 @@ describe('TabPage error summary', () => {
 describe('TabPage saved but not applied', () => {
   async function mountNotApplied() {
     reconfigure.mockResolvedValueOnce({ status: 'failed' })
-    const mounted = await mountLoaded()
+    const mounted = await mountEdited()
     save().focus()
     await submit()
     return mounted
@@ -603,6 +629,8 @@ describe('TabPage saved but not applied', () => {
 
   it('applies again without saving, then puts the focus on Save', async () => {
     const { wrapper } = await mountNotApplied()
+    // Edited, or Save would only wait for an edit.
+    await edit('13')
     const applying = deferred<unknown>()
     reconfigure.mockReturnValueOnce(applying.promise)
     const again = button('Apply again')!
@@ -637,6 +665,7 @@ describe('TabPage saved but not applied', () => {
     expect(wrapper.text()).toContain(notApplied)
     const writing = deferred<SaveOutcome>()
     write.mockReturnValueOnce(writing.promise)
+    await edit('13')
     await submit()
     expect(wrapper.text()).toContain(notApplied)
     expect(button('Apply again')!.hasAttribute('disabled')).toBe(true)
@@ -648,6 +677,7 @@ describe('TabPage saved but not applied', () => {
   it('says that it was an earlier save when a later one is rejected', async () => {
     const { wrapper } = await mountNotApplied()
     write.mockResolvedValueOnce({ saved: false, validations: { files: 'Too many.' } })
+    await edit('99')
     await submit()
     const earlier = 'Earlier changes are saved, but not active yet.'
     expect(wrapper.text()).toContain(earlier)
@@ -668,6 +698,17 @@ describe('TabPage saved but not applied', () => {
 })
 
 describe('SettingsForm firewall checks', () => {
+  function expectVerifying() {
+    expect(saveButton().textContent?.trim()).toBe('Verifying…')
+    expect(saveButton().getAttribute('aria-disabled')).toBe('true')
+    expect(saveButton().disabled).toBe(false)
+  }
+  /** By Save, and by Enter in a field. */
+  async function trySave() {
+    saveButton().click()
+    document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.advanceTimersByTimeAsync(0)
+  }
   const verify = vi.fn<(form: LogForm) => Promise<unknown>>()
   const answer = (files: string, message: string) => ({
     result: 'failed',
@@ -701,14 +742,16 @@ describe('SettingsForm firewall checks', () => {
     expect(reconfigure).not.toHaveBeenCalled()
   })
 
-  it("shows the firewall's message at the field, and keeps Save disabled", async () => {
+  it("shows the firewall's message at the field, and disables Save", async () => {
     const { wrapper } = await mountChecked()
     verify.mockResolvedValue(answer('nope', 'Must be a number.'))
     await wrapper.get('#log-files').setValue('x')
-    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    expectVerifying()
     await settle()
     expect(wrapper.text()).toContain('Must be a number.')
-    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
+    await trySave()
+    expect(write).not.toHaveBeenCalled()
   })
 
   it('shows no message about a value that has changed since, and enables Save when the answer passes', async () => {
@@ -721,15 +764,33 @@ describe('SettingsForm firewall checks', () => {
     expect(wrapper.text()).not.toContain('Must be a number.')
     await settle()
     expect(wrapper.text()).not.toContain('Must be a number.')
-    expect((save() as HTMLButtonElement).disabled).toBe(false)
+    expect(isHeld()).toBe(false)
   })
 
-  it('keeps Save disabled from an edit until its answer', async () => {
+  it('says that it verifies from an edit until its answer, and does not save', async () => {
     const { wrapper } = await mountChecked()
     await wrapper.get('#log-files').setValue('4')
-    expect((save() as HTMLButtonElement).disabled).toBe(true)
+    expectVerifying()
+    await trySave()
+    expect(write).not.toHaveBeenCalled()
     await settle()
-    expect((save() as HTMLButtonElement).disabled).toBe(false)
+    expect(save().hasAttribute('aria-disabled')).toBe(false)
+    expect(isHeld()).toBe(false)
+  })
+
+  it('verifies an edit of a rejected value, then disables Save again if it still fails', async () => {
+    const { wrapper } = await mountChecked()
+    verify.mockResolvedValue(answer('nope', 'Must be a number.'))
+    await wrapper.get('#log-files').setValue('x')
+    await settle()
+    expect(saveHint()).toBe(INVALID_HINT)
+    // The failed check was about the value before.
+    await wrapper.get('#log-files').setValue('y')
+    expectVerifying()
+    await trySave()
+    await settle()
+    expect(saveHint()).toBe(INVALID_HINT)
+    expect(write).not.toHaveBeenCalled()
   })
 
   it('saves what the user has checked', async () => {
@@ -746,6 +807,6 @@ describe('SettingsForm firewall checks', () => {
     const { wrapper } = await mountChecked()
     await wrapper.get('#log-files').setValue('4')
     await settle()
-    expect((save() as HTMLButtonElement).disabled).toBe(false)
+    expect(isHeld()).toBe(false)
   })
 })

@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useOneToOneStore } from '../../stores/oneToOne'
 import OneToOneEditor from '../OneToOneEditor.vue'
 
@@ -110,6 +111,8 @@ describe('OneToOneEditor', () => {
 
   it('saves the rule with its note and leaves it to apply', async () => {
     const { apply } = await openDrawer('r1')
+    await typeInto(field('description'), 'Website')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([
@@ -118,7 +121,7 @@ describe('OneToOneEditor', () => {
         {
           rule: expect.objectContaining({
             enabled: '1',
-            description: 'Web',
+            description: 'Website',
             interface: 'wan',
             type: 'binat',
             external: '203.0.113.10',

@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
+import { leaveUnasked } from '@/features/app/leaveGuard'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -140,7 +141,7 @@ async function removeSelected() {
   // The drawer can't stay open on an alias that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !list.rows.some((row) => row.id === open)) {
-    await router.push(firewallPaths.aliasesList)
+    await leaveUnasked(router, firewallPaths.aliasesList)
   }
 }
 </script>

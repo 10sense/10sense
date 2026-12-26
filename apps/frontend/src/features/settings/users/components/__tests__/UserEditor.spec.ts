@@ -9,6 +9,7 @@ import { copyImage } from '@/lib/clipboard'
 import { saveBase64 } from '@/lib/download'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
 import seedFixture from '@/tests/fixtures/settings/auth-user-new_otp_seed.handmade.json'
+import { verified } from '@/tests/saveButton'
 import UserApiKeys from '../UserApiKeys.vue'
 import UserEditor from '../UserEditor.vue'
 import { useUsersStore } from '../../stores/users'
@@ -106,7 +107,9 @@ async function click(label: string) {
   button(label)!.click()
   await flushPromises()
 }
+/** Submits the form once the firewall has checked the last edit. */
 async function submit() {
+  await verified()
   byId<HTMLFormElement>('user-form').requestSubmit()
   await flushPromises()
 }
@@ -117,7 +120,7 @@ const saves = () =>
 const removals = () =>
   vi.mocked(postJson).mock.calls.filter(([path]) => String(path).startsWith('/auth/user/del'))
 /** The last user that was saved. */
-const sent = () => (vi.mocked(postJson).mock.lastCall![1] as { user: Record<string, unknown> }).user
+const sent = () => (saves().at(-1)![1] as { user: Record<string, unknown> }).user
 
 describe('UserEditor', () => {
   it('has the tabs and cards of the mock', async () => {
@@ -219,6 +222,7 @@ describe('UserEditor', () => {
 
   it('closes after a save', async () => {
     const router = await open()
+    await type('descr', 'Alice')
     await submit()
     await vi.waitFor(() => expect(router.currentRoute.value.path).toBe(list))
   })
@@ -233,6 +237,7 @@ describe('UserEditor', () => {
           }
     )
     const router = await open()
+    await type('descr', 'Alice')
     await submit()
     expect(router.currentRoute.value.path).toBe(`${list}/edit/u1`)
     for (const [name, message] of [
@@ -272,6 +277,7 @@ describe('UserEditor', () => {
         : { result: 'failed', validations: { 'user.password': 'A password is required.' } }
     )
     await open()
+    await type('descr', 'Alice')
     await submit()
     expect(field('password').getAttribute('aria-invalid')).toBe('true')
     field('scrambled_password').click()
@@ -287,6 +293,7 @@ describe('UserEditor', () => {
         : { result: 'failed', validations: { 'user.authorizedkeys': 'Bad key.' } }
     )
     await open()
+    await type('descr', 'Alice')
     await submit()
     const tab = (name: string) =>
       [...document.querySelectorAll('[role=tab]')].find((t) => t.textContent?.includes(name))!
@@ -315,6 +322,7 @@ describe('UserEditor', () => {
   it('shows verbatim why the firewall refuses a save', async () => {
     vi.mocked(postJson).mockRejectedValue(refusal('User alice can not lock itself out'))
     const router = await open()
+    await type('descr', 'Alice')
     await submit()
     await vi.waitFor(() =>
       expect(document.querySelector('#user-form [role=alert]')?.textContent).toContain(
@@ -367,6 +375,7 @@ describe('UserEditor', () => {
       user.otp_seed = 'STOREDSEED'
       await open()
       await type('otp_seed', 'filled in by the browser')
+      await type('descr', 'Alice')
       await submit()
       expect(sent().otp_seed).toBe('STOREDSEED')
     })

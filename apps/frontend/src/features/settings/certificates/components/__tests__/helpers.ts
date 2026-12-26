@@ -6,6 +6,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { useRecordForm, type RecordFormHandle } from '@/features/app/composables/useRecordForm'
 import { getJson, postJson } from '@/lib/api'
+import { verified } from '@/tests/saveButton'
 import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
 import { newAuthorityModel } from '../../models'
 import { useAuthoritiesStore } from '../../stores/authorities'
@@ -50,7 +51,9 @@ export async function enter(id: string, value: string) {
   await flushPromises()
 }
 
+/** Submits the form once the firewall has checked the last edit. */
 export async function submit() {
+  await verified()
   query('form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }))
   await flushPromises()
 }

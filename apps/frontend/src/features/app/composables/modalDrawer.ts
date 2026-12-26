@@ -1,13 +1,16 @@
 import { useEventListener } from '@vueuse/core'
+import { isAskingToLeave } from '../leaveGuard'
 
 /**
  * Closes a modal drawer on Escape, which Vuetify's drawer doesn't. A list or menu
  * that Escape closes first stops it (`SelectField`), or it comes from a menu
- * outside the drawer.
+ * outside the drawer. Nor does it close over "Discard changes?", whose own Escape
+ * comes here too until the focus is in it.
  */
 export function useDrawerEscape(close: () => void, isOpen: () => boolean = () => true) {
   useEventListener(document, 'keydown', (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || event.defaultPrevented || !isOpen()) return
+    if (isAskingToLeave.value) return
     const target = event.target as Element | null
     if (target?.closest?.('.v-overlay-container')) return
     close()

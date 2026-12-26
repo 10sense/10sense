@@ -111,6 +111,20 @@ describe('filter rules store', () => {
     expect(await interfaceFrom('wan', 'r1')).toEqual([])
   })
 
+  it('lets a new rule on its view be saved as it opens', async () => {
+    const offered = { lan: { value: 'LAN', selected: 0 }, wan: { value: 'WAN', selected: 0 } }
+    api.getJson.mockResolvedValue({ rule: { interface: offered } })
+    const store = useFilterRulesStore()
+    const seededFrom = async (view: string, id?: string) => {
+      store.newRuleView = view
+      await store.editor.open(id)
+      return store.editor.detail?.seeded ?? false
+    }
+    expect(await seededFrom('wan')).toBe(true)
+    expect(await seededFrom(allRules)).toBe(false)
+    expect(await seededFrom('wan', 'r1')).toBe(false)
+  })
+
   it('refreshes the statistics, then lists the rules again', async () => {
     api.postJson.mockResolvedValue({ status: 'ok' })
     const { refreshStats } = useFilterRulesStore()

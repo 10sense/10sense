@@ -65,7 +65,7 @@ describe('a failed save in the captive portal’s drawers', () => {
     await load()
     const wrapper = await open(component, component === TemplateEditor ? { id: 't1' } : {})
     const input = wrapper.findAllComponents(TextField).find((one) => one.props('id') === field)!
-    await input.setValue('Lobby')
+    await input.setValue('Hall')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(postJson).toHaveBeenCalled()
@@ -78,6 +78,7 @@ describe('a failed save in the captive portal’s drawers', () => {
     const { list } = useCaptivePortalTemplatesStore()
     await list.load()
     const wrapper = await open(TemplateEditor, { id: 't1' })
+    await wrapper.get('#captive-portal-template-name').setValue('Hall')
     let fail!: (reason: Error) => void
     vi.mocked(postJson).mockReturnValueOnce(new Promise((_, reject) => (fail = reject)))
     await wrapper.get('form').trigger('submit')

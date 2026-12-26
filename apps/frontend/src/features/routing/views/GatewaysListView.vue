@@ -17,6 +17,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
+import { leaveUnasked } from '@/features/app/leaveGuard'
 import { useMessage } from '@/lib/useMessage'
 import { bulkSelectionSlice } from '@/store/slices'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -127,7 +128,7 @@ async function removeSelected() {
   // The drawer can't stay open on a gateway that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !store.list.rows.some((gw) => gw.id === open)) {
-    await router.push(routingPaths.gateways)
+    await leaveUnasked(router, routingPaths.gateways)
   }
 }
 </script>

@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFile, postDownload } from '@/lib/download'
+import { verified } from '@/tests/saveButton'
 import BackupsView from '../BackupsView.vue'
 
 // Nothing here may reach a firewall: factory_defaults wipes it.
@@ -103,6 +104,7 @@ describe('BackupsView', () => {
     const count = wrapper.get<HTMLInputElement>('#backup-count')
     expect(count.element.value).toBe('60')
     await count.setValue('90')
+    await verified()
     await count.element.closest('form')!.dispatchEvent(new Event('submit'))
     await flushPromises()
     expect(postJson).toHaveBeenCalledWith('/tensense/settings/set', {
