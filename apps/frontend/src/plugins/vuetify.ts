@@ -152,7 +152,8 @@ export const vuetifyOptions = (): VuetifyOptions => ({
       closeOnContentClick: false,
       transition: 'slide-y-transition',
       // Under VMenu's name: it gives its content only the defaults that go by that.
-      VMenu: { VCard: { elevation: 3 } },
+      // Elevation 4 is Vuetify's shadow with a 10px blur.
+      VMenu: { VCard: { elevation: 4 } },
     },
     // As the interface badges in the tables: filled with the interface's colour.
     NetworkInterfaceLabel: { VChip: { size: 'small', variant: 'flat' } },
