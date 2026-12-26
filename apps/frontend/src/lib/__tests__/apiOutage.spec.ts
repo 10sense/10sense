@@ -263,7 +263,7 @@ describe('handleOutages', () => {
   it('does not tell of a failure on a firewall that answers, so that a page does not load again forever', async () => {
     const { http } = client()
     transport.mockImplementation((config) => (config.url === '/load' ? { status: 502 } : firewall))
-    // As useLoadFailure: a failed load is tried again when the firewall is back.
+    // As a caller that loads again when the firewall is back.
     let failed = false
     const load = () =>
       http.post('/load').then(

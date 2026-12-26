@@ -33,10 +33,7 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
 </script>
 
 <template>
-  <TabPage
-    :error="form.loadError"
-    :retry="form.load"
-  >
+  <TabPage>
     <UnboundGate />
     <SettingsForm
       :form="form"

@@ -369,6 +369,8 @@ const READS = new Set<PostPath>([
   '/diagnostics/log/{module}/{scope}',
   '/firewall/alias_util/list/{alias}',
   '/ids/service/query_alerts',
+  '/ids/settings/list_rulesets',
+  '/ids/settings/search_installed_rules',
   '/ipsec/sessions/search_phase2',
   '/unbound/diagnostics/test_blocklist',
   '/tensense/settings/validate',

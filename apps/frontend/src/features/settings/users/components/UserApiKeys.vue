@@ -9,10 +9,10 @@ import {
   type ComponentPublicInstance,
 } from 'vue'
 import { mdiClose, mdiPlus } from '@mdi/js'
-import { useMessage } from '@/lib/useMessage'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import MiddleTruncate from './MiddleTruncate.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -31,18 +31,12 @@ const props = defineProps<{
   username: string
 }>()
 
-const { render } = useMessage()
 const id = useId()
 const { list, creation, removal } = useApiKeysStore()
 // Right away: the tabs of the drawer are all rendered when it opens.
 void list.load()
 
 const keys = computed(() => list.rows.filter(({ username }) => username === props.username))
-/** What StateNotice shows. */
-const notice = computed(() => {
-  if (list.loading && keys.value.length === 0) return { state: 'loading' as const }
-  return list.error && !list.loading ? { state: 'error' as const, message: render(list.error) } : {}
-})
 
 /** With its secret, so here and not in the store, and only while on screen. */
 const created = shallowRef<NewKey | null>(null)
@@ -94,12 +88,14 @@ function remove(keyId: string) {
 
   <ActionError :action="creation" />
   <ActionError :action="removal" />
-  <StateNotice
-    v-bind="notice"
-    @retry="list.load()"
+  <!-- Always mounted, for its live region. -->
+  <StateNotice :state="list.loading && !keys.length ? 'loading' : undefined" />
+  <LoadErrorNotice
+    v-if="list.error"
+    :error="list.error"
   />
-
   <v-list
+    v-else
     :aria-labelledby="`${id}-label`"
     select-strategy="leaf"
   >

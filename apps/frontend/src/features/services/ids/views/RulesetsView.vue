@@ -49,10 +49,7 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage>
     <IdsGate />
     <Notice
       v-if="rulesets.anyInstalled === false"
@@ -60,7 +57,10 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
     >
       {{ $t('services.intrusion_detection.rulesets.first_download') }}
     </Notice>
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.intrusion_detection.rulesets.empty') }}</template>
       <template #toolbar>
         <div class="d-flex flex-wrap align-center ga-2 mb-3">

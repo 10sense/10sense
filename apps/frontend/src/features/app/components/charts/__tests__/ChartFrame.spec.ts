@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { text } from '@shared/i18n/message'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import type { ChartConfig } from '../chartjs'
@@ -78,6 +79,26 @@ describe('ChartFrame', () => {
     const wrapper = mountFrame({ empty: true })
     expect(chart(wrapper).exists()).toBe(false)
     expect(wrapper.text()).toContain('No data.')
+  })
+
+  it('has only its title after a first load that failed: no plot, placeholder or "no data"', () => {
+    const wrapper = mountFrame({ empty: null })
+    expect(wrapper.text()).toBe('Traffic in')
+    expect(chart(wrapper).exists()).toBe(false)
+    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
+  })
+
+  it('turns to the reason when a load fails, and back to the chart when one works', async () => {
+    const wrapper = mountFrame()
+    expect(chart(wrapper).exists()).toBe(true)
+    await wrapper.setProps({ error: [text('Could not load it.')] })
+    expect(wrapper.get('h2').text()).toBe('Traffic in')
+    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(chart(wrapper).exists()).toBe(false)
+    await wrapper.setProps({ error: null })
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
+    expect(chart(wrapper).exists()).toBe(true)
   })
 
   it('has a placeholder for a title that is not there yet, and needs no chart for it', () => {

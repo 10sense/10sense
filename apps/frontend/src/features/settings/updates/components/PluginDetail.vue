@@ -15,7 +15,7 @@ import { mdiPlus } from '@mdi/js'
 import ContentPlaceholder from './ContentPlaceholder.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 
 /**
@@ -39,11 +39,6 @@ const state = computed(() =>
 )
 
 const isAddressable = computed(() => isAddressablePackageName(props.id))
-
-useLoadFailure(
-  () => details.error,
-  () => plugin.value && details.load(plugin.value.name)
-)
 
 // The details are loaded when the drawer opens, and again for another plugin.
 watch(
@@ -153,7 +148,7 @@ const installConfirm = computed(() => {
     :close-to="settingsPaths.updatesPlugins"
     :record="plugin"
     :loaded="info.isLoaded"
-    :failed="!!info.error"
+    :error="info.error"
     :loading="info.loading"
   >
     <template #default="{ record: plugin }">
@@ -179,6 +174,10 @@ const installConfirm = computed(() => {
             >
               {{ $t('settings.updates.plugins.details.unavailable') }}
             </Notice>
+            <LoadErrorNotice
+              v-else-if="details.error"
+              :error="details.error"
+            />
             <ContentPlaceholder
               v-else-if="details.loading"
               :lines="[50, 100, 80]"

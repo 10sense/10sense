@@ -16,6 +16,7 @@ import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import InsightGate from '../components/InsightGate.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import ShowCount from '../components/ShowCount.vue'
 import StatCards from '../components/StatCards.vue'
@@ -71,16 +72,6 @@ watch([isOn, range], loadInterfaces, { immediate: true })
 watch([isOn, range], loadSeries, { immediate: true })
 watch([isOn, range, device, lookUp, count], loadTop, { immediate: true })
 const load = () => Promise.all([loadInterfaces(), loadSeries(), loadTop()])
-const error = computed(
-  () => insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error
-)
-/** Its own load failed, or it had not answered when the tab's did: then nothing, not "no data". */
-const unanswered = (source: { data: unknown; error: unknown }) =>
-  !!source.error || (!!error.value && source.data == null)
-const retry = async () => {
-  await insight.source.load()
-  await load()
-}
 
 const stats = computed(() => {
   const top = store.top.data
@@ -121,22 +112,22 @@ const directionChart = (direction: 'in' | 'out') => {
   })
   return {
     option: timeChart(source, { stacked: stacked.value, format: formatBitrate }),
-    empty: isEmptySource(source),
+    // null: no answer yet, or none that worked.
+    empty: data ? isEmptySource(source) : null,
   }
 }
 const chartIn = computed(() => directionChart('in'))
 const chartOut = computed(() => directionChart('out'))
 
-const bars = (items: InsightTop['ports'] = []): Bar[] =>
-  items.map(({ label, value }) => ({ label: label || t('reporting.common.other'), value }))
+const bars = (items?: InsightTop['ports']): Bar[] | undefined =>
+  items?.map(({ label, value }) => ({ label: label || t('reporting.common.other'), value }))
 </script>
 
 <template>
-  <TabPage
-    :error="error"
-    :retry="retry"
-  >
+  <TabPage>
     <InsightGate>
+      <!-- The choices of the interface filter. The gate's notice says the same. -->
+      <LoadErrorNotice :error="insight.source.error ? null : insight.active.error" />
       <FilterBar>
         <FilterField
           id="insight-range"
@@ -180,7 +171,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
       <StatCards
         :stats="stats"
         :loading="store.top.loading"
-        :failed="unanswered(store.top)"
+        :error="store.top.error"
       />
       <ChartGrid>
         <v-col>
@@ -189,7 +180,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartIn.option"
             :empty="chartIn.empty"
             :loading="store.series.loading"
-            :failed="unanswered(store.series)"
+            :error="store.series.error"
           />
         </v-col>
         <v-col>
@@ -198,7 +189,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartOut.option"
             :empty="chartOut.empty"
             :loading="store.series.loading"
-            :failed="unanswered(store.series)"
+            :error="store.series.error"
           />
         </v-col>
       </ChartGrid>
@@ -214,7 +205,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.ports)"
             :format="formatBytes"
             :loading="store.top.loading"
-            :failed="unanswered(store.top)"
+            :error="store.top.error"
           />
         </v-col>
         <v-col>
@@ -223,7 +214,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.sources)"
             :format="formatBytes"
             :loading="store.top.loading"
-            :failed="unanswered(store.top)"
+            :error="store.top.error"
           >
             <template #label="{ label }">
               <!-- Not a name looked up, nor "Other". -->

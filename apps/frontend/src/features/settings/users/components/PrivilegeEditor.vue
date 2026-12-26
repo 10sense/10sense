@@ -18,7 +18,7 @@ const props = defineProps<{ id: string }>()
 
 const store = usePrivilegesStore()
 const { list, editor } = store
-const { draft, save, clean, pending, reload } = useEditorDraft({
+const { draft, save, clean, pending } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.usersPrivileges,
@@ -61,7 +61,6 @@ const knownEditor = computed(() =>
     :verifying="pending"
     :editor="knownEditor"
     :unavailable="missing"
-    :retry="privilege ? reload : list.load"
     @submit="save"
   >
     <template v-if="privilege">

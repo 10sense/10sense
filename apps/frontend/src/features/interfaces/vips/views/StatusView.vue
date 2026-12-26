@@ -25,10 +25,7 @@ function iconOf(row: VipStatus) {
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage>
     <v-alert
       :model-value="store.message !== ''"
       color="warning"
@@ -36,7 +33,10 @@ function iconOf(row: VipStatus) {
     >
       {{ store.message }}
     </v-alert>
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('interfaces.vips.status.empty') }}</template>
       <template #toolbar>
         <TableToolbar

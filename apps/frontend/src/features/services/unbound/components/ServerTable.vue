@@ -26,7 +26,6 @@ defineSlots<{
   <TableContainer
     :empty="list.empty"
     :error="list.error"
-    :retry="list.load"
   >
     <template #empty>{{ $t('services.unbound.servers.empty') }}</template>
     <ListTable

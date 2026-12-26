@@ -23,7 +23,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
   <RecordDrawer
     :record="service"
     :loaded="!!store.report.data"
-    :failed="!!store.report.error"
+    :error="store.report.error"
     :title="$t('services.monit.status.title_one')"
     :close-to="servicesPaths.monitStatus"
   >

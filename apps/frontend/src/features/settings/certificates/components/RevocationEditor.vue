@@ -10,6 +10,7 @@ import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -40,7 +41,7 @@ const textBase = 'settings.certificates.revocation'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
-const { draft, save, closeAfter, pending, reload } = useEditorDraft({
+const { draft, save, closeAfter, pending } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.certificatesRevocation,
@@ -57,7 +58,7 @@ type DrawerState = { state?: 'loading' } | { state: 'error' | 'empty'; message: 
 const notice = computed((): DrawerState => {
   if (isKnown.value) return {}
   if (list.loading) return { state: 'loading' }
-  // The page behind says that the list did not load.
+  // Has a notice of its own.
   if (list.error) return {}
   if (row.value) {
     return { state: 'error', message: t('settings.certificates.revocation.errors.key_unknown') }
@@ -151,14 +152,14 @@ function remove() {
     :verifying="pending"
     :read-only="!isKnown"
     :editor="editor"
-    :retry="reload"
     @submit="save"
   >
     <template v-if="draft">
       <!-- Always mounted, for its live region. -->
-      <StateNotice
-        v-bind="notice"
-        @retry="list.load()"
+      <StateNotice v-bind="notice" />
+      <LoadErrorNotice
+        v-if="!isKnown && list.error"
+        :error="list.error"
       />
 
       <template v-if="isKnown">

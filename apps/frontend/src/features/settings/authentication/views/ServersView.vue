@@ -14,11 +14,11 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('settings.authentication.servers.empty') }}</template>
       <ListTable
         :caption="$t('settings.authentication.servers.caption')"

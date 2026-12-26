@@ -7,6 +7,7 @@ import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { useInterfacesStore } from '@/store/interfacesStore'
@@ -15,7 +16,6 @@ import { useIdsAlertsStore } from '../stores/alerts'
 import { useIdsRulesStore, type RuleInfo } from '../stores/rules'
 import RuleActionForm from './RuleActionForm.vue'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 
@@ -98,11 +98,6 @@ const actionLabel = (action: string) =>
     : action === 'allowed'
       ? t('services.intrusion_detection.alerts.actions.allowed')
       : action
-
-useLoadFailure(
-  () => alerts.detail.error,
-  () => alerts.detail.load(props.id)
-)
 </script>
 
 <template>
@@ -112,7 +107,11 @@ useLoadFailure(
     :close-to="servicesPaths.idsAlerts"
     :saving="rules.save.busy"
   >
-    <template v-if="alert && !alerts.detail.error">
+    <LoadErrorNotice
+      v-if="alerts.detail.error"
+      :error="alerts.detail.error"
+    />
+    <template v-else-if="alert">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>
         <FactList>

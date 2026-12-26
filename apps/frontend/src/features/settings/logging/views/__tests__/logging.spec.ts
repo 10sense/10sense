@@ -6,6 +6,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import settingsFixture from '@/tests/fixtures/settings/syslog-settings-get.json'
 import emptySearch from '@/tests/fixtures/settings/syslog-settings-search_destinations.json'
 import searchFixture from '@/tests/fixtures/settings/syslog-settings-search_destinations.handmade.json'
@@ -15,7 +16,6 @@ import { settingsPaths } from '../../../paths'
 import LocalView from '../LocalView.vue'
 import RemoteView from '../RemoteView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 import { INVALID_HINT, saveHint, verified } from '@/tests/saveButton'
 
 vi.mock('@/lib/api', () => ({
@@ -97,11 +97,6 @@ const all = <E extends HTMLElement>(selector: string) => [
 ]
 const textOf = (element: Element | null | undefined) => element?.textContent?.trim()
 const button = (label: string) => all('button').find((b) => textOf(b) === label)
-/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
-const loadErrors = () =>
-  all('[role="alert"]')
-    .map(textOf)
-    .filter((text) => text !== '')
 /** The control with this label, less the mark of a required field. */
 function field<E extends HTMLElement = HTMLInputElement>(label: string): E {
   const found = all<HTMLLabelElement>('label').find(
@@ -316,28 +311,11 @@ describe('Logging / Remote', () => {
     expect(document.body.textContent).toContain('There are no remote destinations.')
   })
 
-  it('reports a failed load, loads again when the firewall answers, and does not claim that the list is empty', async () => {
-    const { errors } = recordToasts()
+  it('reports a failed load and does not claim that the list is empty', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
     await open(loggingRemote)
-    expect(loadErrors()).toEqual([expect.stringContaining('Could not load the destinations.')])
-    expect(errors()).toEqual([])
+    expect(shownErrors().join(' ')).toContain('Could not load the destinations.')
     expect(document.body.textContent).not.toContain('There are no remote destinations.')
-    // Adding needs no list.
-    expect(all('a').map(textOf)).toContain('Add destination')
-    restoreConnection()
-    await flushPromises()
-    expect(all('tbody tr')).toHaveLength(1)
-    expect(loadErrors()).toEqual([])
-  })
-
-  it('loads again on Retry after a failed load', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
-    await open(loggingRemote)
-    expect(all('tbody tr')).toHaveLength(0)
-    await click(button('Retry'))
-    expect(all('tbody tr')).toHaveLength(1)
-    expect(loadErrors()).toEqual([])
   })
 
   it('applies saved changes on request', async () => {

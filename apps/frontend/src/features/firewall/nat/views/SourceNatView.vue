@@ -108,10 +108,7 @@ const columns = computed((): DataColumn<Rule>[] => [
 </script>
 
 <template>
-  <TabPage
-    :error="mode.loadError"
-    :retry="mode.load"
-  >
+  <TabPage>
     <SettingsForm
       :form="mode"
       id-prefix="firewall-source-nat-mode"

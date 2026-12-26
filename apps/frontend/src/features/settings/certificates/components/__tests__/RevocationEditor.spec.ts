@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { saveText } from '@/lib/download'
+import { httpError } from '@/tests/apiErrors'
 import blankFixture from '@/tests/fixtures/settings/trust-crl-get.json'
 import dumpFixture from '@/tests/fixtures/settings/trust-crl-raw_dump-list.handmade.json'
 import getFixture from '@/tests/fixtures/settings/trust-crl-get-list.handmade.json'
@@ -272,7 +273,7 @@ describe('RevocationEditor of an authority with a key and a list', () => {
           .map((el) => el.textContent?.trim())
           .filter(Boolean)
       ).toEqual([
-        'Could not download the revocation list of "froggleca". Check the connection to the firewall.',
+        'Could not download the revocation list of "froggleca". The firewall sent an unexpected answer.',
       ])
     )
   })
@@ -429,7 +430,7 @@ describe('RevocationEditor while it is not known whether the authority has a key
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('says so when the authorities did not tell, offers no Save, and can try again', async () => {
+  it('says so when the authorities did not tell, and offers no Save', async () => {
     vi.mocked(postSearch).mockResolvedValueOnce({ rows: [] })
     await open()
     expect(document.body.textContent).toContain('It is not known whether the firewall holds')
@@ -437,9 +438,19 @@ describe('RevocationEditor while it is not known whether the authority has a key
     expect(button('Save')).toBeUndefined()
     await submit()
     expect(postJson).not.toHaveBeenCalled()
-    button('Retry')!.click()
-    await flushPromises()
-    expect(button('Save')).toBeDefined()
+    expect(button('Retry')).toBeUndefined()
+  })
+
+  it.each(['the lists', 'the authorities'])('says in place that %s were refused', async (what) => {
+    if (what === 'the lists') {
+      vi.mocked(getJson).mockImplementation(async (path) => {
+        if (path === '/trust/crl/search') throw httpError(403)
+        return structuredClone(answers[path])
+      })
+    } else vi.mocked(postSearch).mockRejectedValue(httpError(403))
+    await open()
+    expect(query('[role=alert].v-alert')?.textContent).toContain('lacks the privilege')
+    expect(button('Save')).toBeUndefined()
   })
 
   it('offers no Save for an authority that has no row, and sends nothing', async () => {

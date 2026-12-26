@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import searchFixture from '@/tests/fixtures/settings/core-snapshots-search.json'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { useSnapshotsStore } from '../../stores/snapshots'
 import SnapshotsView from '../SnapshotsView.vue'
 import SnapshotsActions from '../../components/SnapshotsActions.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -38,14 +38,6 @@ async function mountView(path = '/settings/backup/snapshots') {
 }
 type Wrapper = Awaited<ReturnType<typeof mountView>>
 const addLink = (wrapper: Wrapper) => wrapper.find('a[href="/settings/backup/snapshots/create"]')
-
-/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
-const alerts = (wrapper: VueWrapper) =>
-  wrapper.findAll('[role="alert"]').filter((alert) => alert.text() !== '')
-const retry = (wrapper: VueWrapper) =>
-  alerts(wrapper)[0]!
-    .findAll('button')
-    .find((b) => b.text() === 'Retry')!
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -106,34 +98,13 @@ describe('SnapshotsView', () => {
     expect(wrapper.text()).not.toContain(notice)
   })
 
-  it('reports a failed load, and loads again when the firewall answers', async () => {
-    const { errors } = recordToasts()
+  it('reports a failed load', async () => {
     vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountView()
     await flushPromises()
-    expect(alerts(wrapper).map((alert) => alert.text())).toEqual([
-      expect.stringContaining('Could not load the snapshots.'),
-    ])
-    expect(errors()).toEqual([])
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the snapshots.')
     expect(wrapper.text()).not.toContain('There are no snapshots.')
     expect(addLink(wrapper).exists()).toBe(false)
-
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
-    expect(alerts(wrapper)).toEqual([])
-  })
-
-  it('loads again on Retry after a failed load', async () => {
-    vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
-    const wrapper = await mountView()
-    await flushPromises()
-    expect(wrapper.find('table').exists()).toBe(false)
-
-    await retry(wrapper).trigger('click')
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
-    expect(alerts(wrapper)).toEqual([])
   })
 
   // Upstream derives the uuid from the second of creation, and acts on the first

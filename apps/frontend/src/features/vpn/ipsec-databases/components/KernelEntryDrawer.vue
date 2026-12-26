@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Entry extends { id: string; tunnel: Tunnel }">
 import { useRouter } from 'vue-router'
+import type { Message } from '@shared/i18n/message'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
@@ -18,8 +19,8 @@ const props = defineProps<{
   entry: Entry | undefined
   /** The list has loaded: without `entry`, it is gone. */
   loaded: boolean
-  /** The list failed to load, which its page reports: neither loading nor gone. */
-  failed: boolean
+  /** Why the list did not load. */
+  error: Message[] | null
   drop: ActionSlice<[entry: Entry]>
   title: string
   heading: string
@@ -43,7 +44,7 @@ async function run(entry: Entry) {
   <RecordDrawer
     :record="entry"
     :loaded="loaded"
-    :failed="failed"
+    :error="error"
     :gone-text="$t('vpn.ipsec_databases.gone')"
     :title="title"
     :close-to="closeTo"

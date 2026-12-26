@@ -47,32 +47,21 @@ const scaleOut = ref('')
 const maximum = (scale: string) => (scale ? Number(scale) : undefined)
 
 // From the start of each: the charts get a sample every interval, as chosen.
-const rates = useBackgroundPoll(
+useBackgroundPoll(
   () => store.pollRates(),
   () => Number(interval.value),
   { fromStart: true }
 )
 // The firewall measures for a few seconds, so this is seldom as fast.
-const hosts = useBackgroundPoll(
+useBackgroundPoll(
   () => store.pollHosts(shown.value.map(({ id }) => id)),
   () => Math.max(1000, Number(interval.value)),
   { fromStart: true }
 )
 
-/**
- * Both, as the tab reports either one's failure: the polls at once, not a
- * request of its own, which a poll under way would replace.
- */
-async function retry() {
-  rates.restart()
-  hosts.restart()
-}
-
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
 const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError)
-/** Also when the interfaces to measure did not load. */
-const hostsFailed = computed(() => !!store.hostsError || (!!store.error && !store.hostsLoaded))
 /**
  * The lines run an interval behind, as upstream, and the firewall's answer
  * time more (a value is stamped when it comes): the next comes before it shows.
@@ -108,10 +97,7 @@ const hostsOut = computed(() => hostsChart('out'))
 </script>
 
 <template>
-  <TabPage
-    :error="store.error ?? store.hostsError"
-    :retry="retry"
-  >
+  <TabPage>
     <FilterBar>
       <FilterField
         id="traffic-interfaces"
@@ -167,36 +153,36 @@ const hostsOut = computed(() => hostsChart('out'))
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.in')"
           :config="ratesIn"
-          :empty="isWaitingForRates"
+          :empty="store.rates.length > 0 ? false : null"
           :loading="isWaitingForRates"
-          :failed="!!store.error"
+          :error="store.error"
         />
       </v-col>
       <v-col>
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.out')"
           :config="ratesOut"
-          :empty="isWaitingForRates"
+          :empty="store.rates.length > 0 ? false : null"
           :loading="isWaitingForRates"
-          :failed="!!store.error"
+          :error="store.error"
         />
       </v-col>
       <v-col>
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_in')"
           :config="hostsIn"
-          :empty="isWaitingForHosts"
+          :empty="store.hostsLoaded ? false : null"
           :loading="isWaitingForHosts"
-          :failed="hostsFailed"
+          :error="store.hostsError"
         />
       </v-col>
       <v-col>
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_out')"
           :config="hostsOut"
-          :empty="isWaitingForHosts"
+          :empty="store.hostsLoaded ? false : null"
           :loading="isWaitingForHosts"
-          :failed="hostsFailed"
+          :error="store.hostsError"
         />
       </v-col>
     </ChartGrid>

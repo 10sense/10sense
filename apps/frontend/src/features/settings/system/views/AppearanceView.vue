@@ -22,10 +22,7 @@ onMounted(() => void store.appearance.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.appearance.loadError"
-    :retry="store.appearance.load"
-  >
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.appearance"

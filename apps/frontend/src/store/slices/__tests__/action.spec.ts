@@ -116,7 +116,7 @@ describe('actionSlice', () => {
   })
 
   it.each([
-    ['an HTTP failure', new Error('down'), 'Check the connection to the firewall.'],
+    ['an HTTP failure', new Error('down'), 'The firewall sent an unexpected answer.'],
     [
       'a 403',
       new AxiosError('no', '403', undefined, undefined, { status: 403, data: {} } as AxiosResponse),
@@ -160,7 +160,7 @@ describe('actionSlice', () => {
     bus.on('action:failed', onFailed)
     onTestFinished(() => bus.off('action:failed', onFailed))
     await action.run('start', 'a')
-    const message = [text(FAILED), msg('errors.cause.unreachable')]
+    const message = [text(FAILED), msg('errors.cause.unexpected')]
     expect(seen).toHaveBeenCalledExactlyOnceWith({ action, message, error: message, busy: false })
     expect(notifications()).toEqual([])
   })

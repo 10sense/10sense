@@ -20,8 +20,6 @@ export interface PagedSlice<Row> {
   /** As `ListSlice.attempted`. */
   readonly attempted: boolean
   error: Message[] | null
-  /** As `ListSlice.denied`. */
-  readonly denied: boolean
   /** Asks for a page; only the newest call may write state. */
   load(query: PageQuery): Promise<void>
   /** Asks for the last page again. */
@@ -57,7 +55,6 @@ export function pagedSlice<Row>(options: {
     total: 0,
     loading: false,
     error: null as Message[] | null,
-    denied: false,
     get empty(): boolean | null {
       return answered.value ? state.total === 0 : null
     },

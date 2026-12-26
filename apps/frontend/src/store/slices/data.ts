@@ -8,8 +8,6 @@ export interface DataSlice<Data, Args extends unknown[]> {
   data: Data | null
   loading: boolean
   error: Message[] | null
-  /** As `ListSlice.denied`. */
-  readonly denied: boolean
   /** Only the newest call may write state. */
   load(...args: Args): Promise<void>
   /**
@@ -42,7 +40,6 @@ export function dataSlice<Data, Args extends unknown[] = []>(
     data: null as Data | null,
     loading: false,
     error: null as Message[] | null,
-    denied: false,
     load: loader.load,
     loadQuietly: loader.loadQuietly,
     clear() {

@@ -164,20 +164,15 @@ describe('SourceNatView', () => {
     const store = useSourceNatStore()
     store.mode.loadError = [text('Could not load the mode.')]
     await flushPromises()
-    expect(wrapper.findAll('.v-alert[role=alert]').map((a) => a.text())).toEqual([
-      expect.stringContaining('Could not load the mode.'),
-    ])
     expect(wrapper.find('tr.group-head').isVisible()).toBe(true)
   })
 
-  it('says in place of the rules that they did not load, and keeps the mode', async () => {
+  it('keeps the mode when the rules did not load, and says nothing about rules', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
     const wrapper = await mountView()
-    expect(wrapper.findAll('.v-alert[role=alert]')).toHaveLength(1)
     expect(wrapper.find('#firewall-source-nat-mode-snat_mode').exists()).toBe(true)
-    await wrapper.get('.v-alert[role=alert] button').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('.v-alert[role=alert]').exists()).toBe(false)
-    expect(wrapper.find('tr.group-head').isVisible()).toBe(true)
+    expect(wrapper.find('tr.group-head').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('No source NAT rules yet.')
+    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
   })
 })

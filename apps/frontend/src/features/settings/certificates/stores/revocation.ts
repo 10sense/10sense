@@ -10,6 +10,7 @@ import {
 } from '@shared/zod/settings/certificates/revocation.dto'
 import { CertificateDumpSchema } from '@shared/zod/settings/certificates/shared.dto'
 import { getJson, postJson } from '@/lib/api'
+import { failure } from '@/lib/apiErrors'
 import { downloadFailure, saveText } from '@/lib/download'
 import { actionSlice, editorSlice, listSlice } from '@/store/slices'
 import { useAuthoritiesStore } from './authorities'
@@ -232,11 +233,15 @@ const COUNTS_AT_ONCE = 3
  * removing one takes effect at once: the firewall publishes it itself. Whether an
  * authority has a private key comes from the authorities store.
  */
+/** Ends a load of the lists in the error of the authorities (`authorities.list.error`). */
+class AuthoritiesNotLoaded extends Error {}
+
 export const useRevocationStore = defineStore('settings/revocation', () => {
   const authorities = useAuthoritiesStore()
 
   const counts = revokedCounts({
     limit: COUNTS_AT_ONCE,
+    loadFailed: msg('settings.certificates.revocation.errors.count'),
     async fetch(id) {
       const { revoked } = readList(await getJson('/trust/crl/get/{caref}', { caref: id }))
       return revoked.size
@@ -245,13 +250,16 @@ export const useRevocationStore = defineStore('settings/revocation', () => {
 
   const list = listSlice<Revocation>({
     loadFailed: msg('settings.certificates.revocation.errors.load'),
+    // The authorities' own message says why.
+    describeError: (error, what) =>
+      (error instanceof AuthoritiesNotLoaded && authorities.list.error) || failure(error, what),
     async fetch() {
       const [search] = await Promise.all([
         getJson('/trust/crl/search').then((answer) => CrlSearchSchema.parse(answer)),
         // The one place that reads trust/ca/search; it knows which have a key.
         authorities.list.load(),
       ])
-      if (authorities.list.error) throw new Error('The authorities could not be read.')
+      if (authorities.list.error) throw new AuthoritiesNotLoaded()
       const keys = new Map(authorities.list.rows.map(({ refid, hasKey }) => [refid, hasKey]))
       const rows = search.rows.map(
         (row): Revocation => ({

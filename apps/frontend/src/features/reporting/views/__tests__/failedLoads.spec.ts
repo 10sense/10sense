@@ -4,6 +4,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { getJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
+import { recordToasts } from '@/tests/toasts'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
 import { useHealthGraphStore } from '../../stores/healthGraph'
 import { useHealthReportsStore } from '../../stores/healthReports'
@@ -38,53 +41,67 @@ async function mountView(view: Parameters<typeof mount>[0]) {
   return wrapper
 }
 type Wrapper = Awaited<ReturnType<typeof mountView>>
-const chartsFailed = (wrapper: Wrapper) =>
-  wrapper.findAllComponents(ChartFrame).map((chart) => chart.props('failed'))
+/** What each chart is told: "error", "loading", or whether it is empty (null: not known). */
+const charts = (wrapper: Wrapper) =>
+  wrapper.findAllComponents(ChartFrame).map((chart) => {
+    const { error, loading, empty } = chart.props()
+    return error ? 'error' : loading ? 'loading' : empty
+  })
 const alerts = (wrapper: Wrapper) =>
   wrapper.findAll('.v-alert[role=alert]').map((alert) => alert.text())
 
 describe('TrafficGraphView', () => {
-  it('keeps the charts of the rates when the hosts could not be measured', async () => {
+  it('says in the charts of the hosts that they were not measured, until a poll works', async () => {
     const store = useTrafficStore()
+    store.rates = [{ time: Date.now(), interfaceId: 'lan', in: 1, out: 1 }]
     store.isLoaded = true
-    store.hostsError = failed
+    store.hostsLoaded = true
     const wrapper = await mountView(TrafficGraphView)
-    expect(alerts(wrapper)).toEqual([expect.stringContaining('Could not load it.')])
-    expect(chartsFailed(wrapper)).toEqual([false, false, true, true])
+    expect(charts(wrapper)).toEqual([false, false, false, false])
+    vi.mocked(getJson).mockRejectedValue(httpError(500))
+    await store.pollHosts(['lan'])
+    await flushPromises()
+    expect(charts(wrapper)).toEqual([false, false, 'error', 'error'])
+    vi.mocked(getJson).mockResolvedValue({ lan: { status: 'ok', records: [] } })
+    await store.pollHosts(['lan'])
+    await flushPromises()
+    expect(charts(wrapper)).toEqual([false, false, false, false])
   })
 
   it('keeps the charts of measured hosts when the rates did not load', async () => {
     const store = useTrafficStore()
+    store.isLoaded = true
     store.hostsLoaded = true
     store.error = failed
-    expect(chartsFailed(await mountView(TrafficGraphView))).toEqual([true, true, false, false])
+    expect(charts(await mountView(TrafficGraphView))).toEqual(['error', 'error', false, false])
   })
 
-  it('has nothing for hosts either while the interfaces to measure did not load', async () => {
+  it('does not wait for hosts while the interfaces to measure did not load', async () => {
     useTrafficStore().error = failed
-    expect(chartsFailed(await mountView(TrafficGraphView))).toEqual([true, true, true, true])
+    expect(charts(await mountView(TrafficGraphView))).toEqual(['error', 'error', 'error', 'error'])
   })
 })
 
 describe('TopTalkersView', () => {
   it('leaves out the error of the rates, which are not polled here once loaded', async () => {
+    const { errors } = recordToasts()
     const store = useTrafficStore()
     store.isLoaded = true
     store.error = failed
-    const wrapper = await mountView(TopTalkersView)
-    expect(alerts(wrapper)).toEqual([])
+    await mountView(TopTalkersView)
+    expect(errors()).toEqual([])
   })
 
   it('says that the interfaces to measure did not load', async () => {
     useTrafficStore().error = failed
     const wrapper = await mountView(TopTalkersView)
-    expect(alerts(wrapper)).toEqual([expect.stringContaining('Could not load it.')])
+    expect(shownErrors(wrapper)).toEqual(['Could not load it.'])
+    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
   })
 })
 
 describe('HealthGraphsView', () => {
-  it('keeps the graph when only the list of reports did not load', async () => {
-    const reports = useHealthReportsStore()
+  it('turns to one notice when the graph fails, also from the start, and back', async () => {
     const store = useHealthGraphStore()
     store.graph.data = {
       category: store.category,
@@ -92,13 +109,25 @@ describe('HealthGraphsView', () => {
       charts: [{ label: '', times: [1000], series: [{ name: 'in', unit: '', values: [1] }] }],
     }
     const wrapper = await mountView(HealthGraphsView)
-    reports.list.error = failed
-    await flushPromises()
-    expect(alerts(wrapper)).toEqual([expect.stringContaining('Could not load it.')])
-    expect(chartsFailed(wrapper)).toEqual([false])
-    reports.list.error = null
+    expect(charts(wrapper)).toEqual([false])
     store.graph.error = failed
     await flushPromises()
-    expect(chartsFailed(wrapper)).toEqual([true])
+    expect(charts(wrapper)).toEqual(['error'])
+    store.graph.error = null
+    await flushPromises()
+    expect(charts(wrapper)).toEqual([false])
+    store.graph.data = null
+    store.graph.error = failed
+    await flushPromises()
+    expect(charts(wrapper)).toEqual(['error'])
+  })
+
+  it('says why the reports did not load in place of the filters and charts', async () => {
+    const reports = useHealthReportsStore()
+    const wrapper = await mountView(HealthGraphsView)
+    reports.list.error = failed
+    await flushPromises()
+    expect(alerts(wrapper)).toEqual(['Could not load it.'])
+    expect(wrapper.findComponent(ChartFrame).isVisible()).toBe(false)
   })
 })

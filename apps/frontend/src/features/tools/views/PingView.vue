@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toRefs } from 'vue'
 import ToolForm from '@/features/app/components/ToolForm.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import FormFields from '@/features/app/components/form/FormFields.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useToolForm } from '../composables/useToolForm'
@@ -35,7 +36,7 @@ useBackgroundPoll(() => jobs.loadQuietly(), 2000, {
   <ToolPage
     :title="$t('tools.ping.title')"
     :embedded="embedded"
-    :errors="[loadError, jobs.error]"
+    :errors="[loadError]"
   >
     <ToolForm
       v-if="draft"
@@ -53,15 +54,16 @@ useBackgroundPoll(() => jobs.loadQuietly(), 2000, {
     <section class="border rounded pa-4 mt-4">
       <h2 class="text-title-medium">{{ $t('tools.ping.jobs.title') }}</h2>
       <p class="text-medium-emphasis text-body-small">{{ $t('tools.ping.jobs.hint') }}</p>
-      <PingJobsTable
-        :jobs="jobs.rows"
-        :loading="jobs.loading"
-        :failed="!!jobs.error"
-        :busy-ids="ping.busyIds"
-        @start="ping.startJob"
-        @stop="ping.stopJob"
-        @remove="ping.removeJob"
-      />
+      <LoadErrorNotice :error="jobs.error">
+        <PingJobsTable
+          :jobs="jobs.rows"
+          :loading="jobs.loading"
+          :busy-ids="ping.busyIds"
+          @start="ping.startJob"
+          @stop="ping.stopJob"
+          @remove="ping.removeJob"
+        />
+      </LoadErrorNotice>
     </section>
   </ToolPage>
 </template>

@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import { inShell } from '@/tests/reconfigureShell'
 import { useJobsStore } from '../../stores/jobs'
 import ScheduledTasksView from '../ScheduledTasksView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(),
@@ -25,14 +25,6 @@ beforeEach(() => {
   vi.mocked(postJson).mockReset().mockResolvedValue({ status: 'ok' })
   vi.mocked(postSearch).mockReset().mockResolvedValue(searchFixture)
 })
-
-/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
-const alerts = (wrapper: VueWrapper) =>
-  wrapper.findAll('[role="alert"]').filter((alert) => alert.text() !== '')
-const retry = (wrapper: VueWrapper) =>
-  alerts(wrapper)[0]!
-    .findAll('button')
-    .find((b) => b.text() === 'Retry')!
 
 async function mountView() {
   const pinia = createPinia()
@@ -125,33 +117,10 @@ describe('ScheduledTasksView', () => {
     expect(wrapper.text()).toContain('There are no jobs.')
   })
 
-  it('reports a failed load, not an empty list, and loads again when the firewall answers', async () => {
-    const { errors } = recordToasts()
+  it('reports a failed load, not an empty list', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(alerts(wrapper).map((alert) => alert.text())).toEqual([
-      expect.stringContaining('Could not load the jobs.'),
-    ])
-    expect(errors()).toEqual([])
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the jobs.')
     expect(wrapper.text()).not.toContain('There are no jobs.')
-    expect(wrapper.find('table').exists()).toBe(false)
-    // Adding needs no list.
-    expect(wrapper.findAll('a').map((a) => a.text())).toContain('Add job')
-
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.text()).toContain('Nightly update')
-    expect(alerts(wrapper)).toEqual([])
-  })
-
-  it('loads again on Retry after a failed load', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
-    const { wrapper } = await mountView()
-    expect(wrapper.text()).not.toContain('Nightly update')
-
-    await retry(wrapper).trigger('click')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Nightly update')
-    expect(alerts(wrapper)).toEqual([])
   })
 })

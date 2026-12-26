@@ -28,10 +28,7 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
 </script>
 
 <template>
-  <TabPage
-    :error="form.loadError"
-    :retry="form.load"
-  >
+  <TabPage>
     <UnboundGate />
     <SettingsForm
       :form="form"
@@ -50,7 +47,6 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
     <TableContainer
       :empty="list.empty"
       :error="list.error"
-      :retry="list.load"
     >
       <template #empty>{{ $t('services.unbound.acls.empty') }}</template>
       <ListTable

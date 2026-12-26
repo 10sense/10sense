@@ -3,6 +3,8 @@ import { text } from '@shared/i18n/message'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import { failure } from '@/lib/apiErrors'
+import { httpError } from '@/tests/apiErrors'
 import { recordToasts } from '@/tests/toasts'
 import { isHeld, saveButton, saveHint } from '@/tests/saveButton'
 import FormDrawer from '../FormDrawer.vue'
@@ -42,7 +44,6 @@ function mountForm(
     clean?: boolean
     verifying?: boolean
     submitLabel?: string
-    retry?: () => unknown
     onSubmit?: () => void
   } = {}
 ) {
@@ -75,25 +76,23 @@ describe('FormDrawer', () => {
     wrapper.unmount()
   })
 
-  it('says in the drawer that the record could not be loaded, without a toast', async () => {
-    const { errors } = recordToasts()
-    const retry = vi.fn()
-    const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }), {
-      retry,
-    })
-    await flushPromises()
-    const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
-    expect(notice.textContent).toContain('Could not load')
-    expect(errors()).toEqual([])
-    expect(body().querySelector('form')).toBeNull()
-    expect(body().querySelector('button[type=submit]')).toBeNull()
-
-    notice.querySelector<HTMLElement>('button')!.click()
-    expect(retry).toHaveBeenCalledOnce()
-    await wrapper.setProps({ retry: undefined })
-    expect(notice.querySelector('button')).toBeNull()
-    wrapper.unmount()
-  })
+  it.each([null, { name: 'WAN' }])(
+    'says in place of the form why the record did not load, also over an earlier one',
+    async (detail) => {
+      const { errors } = recordToasts()
+      const loadError = failure(httpError(403), text('Could not load the thing.'))
+      const wrapper = mountForm(editor({ loadError, detail }))
+      await flushPromises()
+      const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
+      expect(notice.textContent).toContain('Could not load the thing. The API key lacks')
+      expect(notice.querySelector('button')).toBeNull()
+      expect(errors()).toEqual([])
+      expect(body().querySelector('.v-skeleton-loader')).toBeNull()
+      expect(body().querySelector('form')).toBeNull()
+      expect(body().querySelector('button[type=submit]')).toBeNull()
+      wrapper.unmount()
+    }
+  )
 
   it('says why there is nothing to edit in place of the form, without a toast', async () => {
     const { errors } = recordToasts()

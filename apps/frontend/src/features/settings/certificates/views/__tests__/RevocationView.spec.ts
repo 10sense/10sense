@@ -3,9 +3,12 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import getFixture from '@/tests/fixtures/settings/trust-crl-get-list.handmade.json'
 import authorityFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
 import searchFixture from '@/tests/fixtures/settings/trust-crl-search.handmade.json'
+import { httpError } from '@/tests/apiErrors'
+import { recordToasts } from '@/tests/toasts'
 import RevocationView from '../RevocationView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -16,7 +19,7 @@ const LAB = '6b17224b09bf4'
 
 let search: unknown
 /** The calls of `get` that wait for the spec: resolve them to give the count. */
-let open: { id: string; resolve(answer: unknown): void; reject(): void }[]
+let open: { id: string; resolve(answer: unknown): void; reject(error: Error): void }[]
 
 beforeEach(() => {
   document.body.innerHTML = ''
@@ -26,9 +29,7 @@ beforeEach(() => {
     .mockReset()
     .mockImplementation((path, params) => {
       if (path === '/trust/crl/search') return Promise.resolve(structuredClone(search))
-      return new Promise((resolve, reject) =>
-        open.push({ id: params!.caref!, resolve, reject: () => reject(new Error('down')) })
-      )
+      return new Promise((resolve, reject) => open.push({ id: params!.caref!, resolve, reject }))
     })
   vi.mocked(postSearch).mockReset().mockResolvedValue(authorityFixture)
 })
@@ -77,23 +78,46 @@ describe('RevocationView', () => {
     expect(rowsOf()[0]).toEqual(['froggleca', '1'])
   })
 
-  it('leaves the table intact when a count fails, and offers to try again for that row', async () => {
+  it('leaves the cell of a count that failed empty, and says why once, above the list', async () => {
     await show()
-    open[0]!.reject()
+    open[0]!.reject(httpError(500))
     await flushPromises()
 
     expect(rowsOf()).toEqual([
-      ['froggleca', 'The count could not be loaded.Retry'],
+      ['froggleca', ''],
       ['infraca', 'No list'],
     ])
-    expect(document.querySelector('.v-alert')).toBeNull()
+    expect(document.querySelector('tbody [role=progressbar]')).toBeNull()
+    expect(document.querySelector('tbody button')).toBeNull()
+    expect(shownErrors()).toEqual([
+      expect.stringContaining('Could not count the revoked certificates.'),
+    ])
+  })
 
-    document.querySelector<HTMLButtonElement>('tbody button')!.click()
-    await flushPromises()
+  it('says once above the table that the counts were refused, without a toast', async () => {
+    const { errors } = recordToasts()
+    search = { rows: searchFixture.rows.map((row) => ({ ...row, crl_descr: 'list' })) }
+    await show()
     expect(open).toHaveLength(2)
-    open[1]!.resolve({ crl: { ...getFixture.crl } })
+    for (const { reject } of open) reject(httpError(403))
     await flushPromises()
-    expect(rowsOf()[0]).toEqual(['froggleca', '1'])
+
+    const alerts = [...document.querySelectorAll('[role=alert].v-alert')]
+    expect(alerts.map((alert) => alert.textContent)).toEqual([
+      expect.stringContaining('Could not count the revoked certificates. The API key lacks'),
+    ])
+    expect(rowsOf().map(([, count]) => count)).toEqual(['', ''])
+    expect(errors()).toEqual([])
+  })
+
+  it('says why once for several failed counts', async () => {
+    search = { rows: searchFixture.rows.map((row) => ({ ...row, crl_descr: 'list' })) }
+    await show()
+    for (const { reject } of open) {
+      reject(httpError(500))
+      await flushPromises()
+    }
+    expect(shownErrors()).toHaveLength(1)
   })
 
   it('links every row to the drawer of its authority', async () => {

@@ -6,6 +6,7 @@ import type { WirelessNetwork, WirelessStation } from '@shared/zod/interfaces/wi
 import ActionError from '@/features/app/components/ActionError.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -113,12 +114,13 @@ const stations = useColumns(stationColumns)
 </script>
 
 <template>
-  <TabPage
-    :error="store.devices.error ?? store.status.error"
-    :retry="refresh"
-  >
+  <TabPage>
+    <LoadErrorNotice
+      v-if="store.devices.error"
+      :error="store.devices.error"
+    />
     <StateNotice
-      v-if="store.devices.data?.length === 0"
+      v-if="!store.devices.error && store.devices.data?.length === 0"
       state="empty"
       :message="$t('interfaces.wireless.status.no_devices')"
     >
@@ -189,7 +191,10 @@ const stations = useColumns(stationColumns)
         :message="$t('interfaces.wireless.status.not_applied', { device })"
       />
       <template v-else>
-        <TableContainer :empty="status ? status.networks.length === 0 : null">
+        <TableContainer
+          :empty="status ? status.networks.length === 0 : null"
+          :error="store.status.error"
+        >
           <template #empty>{{ $t('interfaces.wireless.status.networks.empty') }}</template>
           <DataTable
             :headers="networks.headers"
@@ -245,7 +250,10 @@ const stations = useColumns(stationColumns)
             :text="$t('interfaces.wireless.status.stations.signal_help')"
           />
         </h2>
-        <TableContainer :empty="status ? status.stations.length === 0 : null">
+        <TableContainer
+          :empty="status ? status.stations.length === 0 : null"
+          :error="store.status.error"
+        >
           <template #empty>{{ $t(`interfaces.wireless.status.stations.empty.${mode}`) }}</template>
           <template #toolbar><TableToolbar :table="stations" /></template>
           <DataTable

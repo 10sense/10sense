@@ -135,16 +135,6 @@ describe('useEditorDraft draft', () => {
     expect(editor.loadError).not.toBeNull()
   })
 
-  it('loads the record again on the drawer’s retry', async () => {
-    read.mockRejectedValueOnce(new Error('down'))
-    await openAt('/list/edit/a')
-    expect(drawer.draft.value).toBeNull()
-    await drawer.drawer('thing-form').retry()
-    expect(read).toHaveBeenLastCalledWith('a')
-    expect(editor.loadError).toBeNull()
-    expect(drawer.draft.value).toEqual({ name: 'name of a', host: 'h' })
-  })
-
   it('follows the id', async () => {
     await openAt('/list/edit/a')
     drawer.draft.value!.name = 'EDITED'

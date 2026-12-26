@@ -168,7 +168,7 @@ describe('syslog settings', () => {
     await settings.save()
     expect(settings.saving).toBe(false)
     expect(settings.saveError).toEqual(
-      rendersAs('Could not save the logging settings. Check the connection to the firewall.')
+      rendersAs('Could not save the logging settings. The firewall sent an unexpected answer.')
     )
   })
 
@@ -631,7 +631,7 @@ describe('syslog destinations', () => {
     answers['/syslog/settings/set_destination/{uuid}'] = fail(new Error('network'))
     await editor.save(editor.detail!.form)
     expect(editor.saveError).toEqual(
-      rendersAs('Could not save the destination. Check the connection to the firewall.')
+      rendersAs('Could not save the destination. The firewall sent an unexpected answer.')
     )
     expect(editor.saving).toBe(false)
   })

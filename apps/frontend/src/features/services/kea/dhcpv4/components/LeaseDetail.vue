@@ -68,7 +68,7 @@ async function remove(lease: Lease4) {
   <RecordDrawer
     :record="lease"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
+    :error="store.list.error"
     :gone-text="$t('services.kea.dhcpv4.leases.gone')"
     :title="$t('services.kea.dhcpv4.leases.title_one')"
     :close-to="servicesPaths.keaDhcpv4Leases"

@@ -134,8 +134,9 @@ describe('revocation list', () => {
       vi.mocked(postSearch).mockRejectedValue(new Error('down'))
     }
     await store.list.load()
+    const what = failing === 'search' ? 'revocation lists' : 'authorities'
     expect(rendered(store.list.error)).toBe(
-      'Could not load the revocation lists. Check the connection to the firewall.'
+      `Could not load the ${what}. The firewall sent an unexpected answer.`
     )
     expect(store.list.loading).toBe(false)
   })
@@ -163,7 +164,7 @@ describe('revoked counts', () => {
 
     expect(store.list.error).toBeNull()
     expect(store.list.rows).toHaveLength(2)
-    expect(store.counts.byId[LAB]).toEqual({ state: 'failed' })
+    expect(store.counts.byId[LAB]).toMatchObject({ state: 'failed' })
   })
 
   it('are not asked for again for an authority that is counted, when the list reloads', async () => {

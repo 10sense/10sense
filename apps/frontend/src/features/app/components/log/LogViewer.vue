@@ -114,7 +114,6 @@ const idPrefix = `log-${props.module}-${props.service}`
     <TableContainer
       :empty="empty"
       :error="list.error"
-      :retry="list.load"
     >
       <template #empty>{{ $t('app.log.empty') }}</template>
       <template #toolbar>

@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
 import { getJson, postJson } from '@/lib/api'
-import { failure } from '@/lib/apiErrors'
+import { failure, isDenied } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { actionSlice } from '@/store/slices'
 import { msg, text, type Message } from '@shared/i18n/message'
@@ -21,7 +21,7 @@ function resetFailure(error: unknown, what: Message): Message[] {
   if (isAxiosError(error)) {
     const { status = 500, data } = error.response ?? {}
     const hasReason = data && typeof data === 'object' && 'errorMessage' in data
-    if (status === 403 || (hasReason && status < 500)) {
+    if (isDenied(error) || (hasReason && status < 500)) {
       return failure(error, what)
     }
   }

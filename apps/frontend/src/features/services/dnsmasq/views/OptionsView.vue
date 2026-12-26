@@ -32,12 +32,12 @@ useNetworkInterfaceColors(
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage>
     <DnsmasqGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.dnsmasq.options.empty') }}</template>
       <template #toolbar>
         <TableToolbar>

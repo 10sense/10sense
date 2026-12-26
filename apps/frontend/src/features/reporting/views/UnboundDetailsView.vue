@@ -27,10 +27,6 @@ const load = async () => {
   if (isOn.value) await store.list.load()
 }
 watch(isOn, load, { immediate: true })
-const retry = async () => {
-  await overview.enabled.load()
-  await load()
-}
 
 const search = ref('')
 /** '' for all. */
@@ -143,10 +139,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
 </script>
 
 <template>
-  <TabPage
-    :error="overview.enabled.error ?? store.list.error"
-    :retry="retry"
-  >
+  <TabPage>
     <UnboundGate>
       <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
       <TableToolbar
@@ -168,7 +161,10 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
           small
         />
       </TableToolbar>
-      <TableContainer :empty="store.list.empty">
+      <TableContainer
+        :empty="store.list.empty"
+        :error="store.list.error"
+      >
         <template #empty>{{ $t('reporting.unbound.details.empty') }}</template>
         <DataTable
           :headers="table.headers"

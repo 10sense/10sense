@@ -21,11 +21,11 @@ const to = (spd: ManualSpd) =>
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('vpn.ipsec_manual_spd.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_manual_spd.caption', { title: $t('vpn.ipsec.title') })"

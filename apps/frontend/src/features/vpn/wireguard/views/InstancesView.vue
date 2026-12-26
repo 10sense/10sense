@@ -9,6 +9,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import PasteInstanceModal from '../components/PasteInstanceModal.vue'
@@ -71,7 +72,7 @@ const lines = computed<Line[]>(() =>
       keyStored: false,
       record: { kind: 'instance', instance },
     },
-    ...peers.peersOf(instance.id).map(
+    ...(peers.list.error ? [] : peers.peersOf(instance.id)).map(
       (peer): Line => ({
         key: `${instance.id}/${peer.id}`,
         group,
@@ -139,14 +140,15 @@ const card = useRowCard(
 </script>
 
 <template>
-  <TabPage
-    :error="peers.list.error"
-    :retry="peers.list.load"
-  >
+  <TabPage>
+    <!-- Once, not in each instance's group. -->
+    <LoadErrorNotice
+      v-if="peers.list.error"
+      :error="peers.list.error"
+    />
     <TableContainer
       :empty="instances.list.empty"
       :error="instances.list.error"
-      :retry="instances.list.load"
     >
       <template #empty>{{ $t('vpn.wireguard_instance.empty') }}</template>
       <DataTable

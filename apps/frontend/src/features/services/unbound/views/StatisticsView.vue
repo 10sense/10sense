@@ -8,6 +8,7 @@ import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { formatDateTime, formatDuration, formatNumber } from '@/lib/format'
 import type { ThreadStats } from '@shared/zod/services/unbound.dto'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import UnboundGate from '../components/UnboundGate.vue'
 import { useUnboundStatisticsStore } from '../stores/statistics'
@@ -114,41 +115,40 @@ const counters = computed(
 </script>
 
 <template>
-  <TabPage
-    :error="stats.error"
-    :retry="stats.load"
-  >
+  <TabPage>
     <UnboundGate />
-    <AsyncStateFeedback
-      :loading="stats.loading"
-      :has-data="stats.data !== null"
-    >
-      <template #placeholder><PlaceholderCard :rows="1" /></template>
-      <section
-        v-if="stats.data"
-        class="border rounded pa-4 mb-3"
-        :aria-label="$t('services.unbound.statistics.time.title')"
+    <LoadErrorNotice :error="stats.error">
+      <AsyncStateFeedback
+        :loading="stats.loading"
+        :has-data="stats.data !== null"
       >
-        <FactList :columns="4">
-          <FactItem :label="$t('services.unbound.statistics.time.now')">{{
-            formatDateTime(stats.data.now)
-          }}</FactItem>
-          <FactItem :label="$t('services.unbound.statistics.time.started')">
-            <RelativeTime :time="stats.data.now - stats.data.uptime * 1000" />
-          </FactItem>
-          <FactItem :label="$t('services.unbound.statistics.time.uptime')">{{
-            formatDuration(stats.data.uptime)
-          }}</FactItem>
-          <FactItem :label="$t('services.unbound.statistics.time.elapsed')">
-            {{
-              $t('services.unbound.statistics.time.elapsed_value', {
-                duration: formatDuration(stats.data.elapsed),
-              })
-            }}
-          </FactItem>
-        </FactList>
-      </section>
-    </AsyncStateFeedback>
+        <template #placeholder><PlaceholderCard :rows="1" /></template>
+        <section
+          v-if="stats.data"
+          class="border rounded pa-4 mb-3"
+          :aria-label="$t('services.unbound.statistics.time.title')"
+        >
+          <FactList :columns="4">
+            <FactItem :label="$t('services.unbound.statistics.time.now')">{{
+              formatDateTime(stats.data.now)
+            }}</FactItem>
+            <FactItem :label="$t('services.unbound.statistics.time.started')">
+              <RelativeTime :time="stats.data.now - stats.data.uptime * 1000" />
+            </FactItem>
+            <FactItem :label="$t('services.unbound.statistics.time.uptime')">{{
+              formatDuration(stats.data.uptime)
+            }}</FactItem>
+            <FactItem :label="$t('services.unbound.statistics.time.elapsed')">
+              {{
+                $t('services.unbound.statistics.time.elapsed_value', {
+                  duration: formatDuration(stats.data.elapsed),
+                })
+              }}
+            </FactItem>
+          </FactList>
+        </section>
+      </AsyncStateFeedback>
+    </LoadErrorNotice>
     <div
       v-if="stats.data"
       class="d-flex justify-end align-center ga-3 mb-3"
@@ -166,6 +166,7 @@ const counters = computed(
       />
     </div>
     <AsyncStateFeedback
+      v-if="!stats.error"
       :loading="stats.loading"
       :has-data="stats.data !== null"
     >

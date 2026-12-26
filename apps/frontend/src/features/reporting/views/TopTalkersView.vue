@@ -34,9 +34,6 @@ const rows = computed(() => {
   )
 })
 
-/** The rates' error only while they are what is missing: they are not polled here after that. */
-const error = computed(() => (store.isLoaded ? null : store.error) ?? store.hostsError)
-
 async function poll() {
   if (!store.isLoaded) await store.pollRates()
   await store.pollHosts(store.interfaces.map(({ id }) => id))
@@ -109,10 +106,7 @@ const cells: Record<string, (row: Talker) => string> = {
 </script>
 
 <template>
-  <TabPage
-    :error="error"
-    :retry="refresh"
-  >
+  <TabPage>
     <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
     <TableToolbar
       :table="table"
@@ -135,7 +129,10 @@ const cells: Record<string, (row: Talker) => string> = {
         small
       />
     </TableToolbar>
-    <TableContainer :empty="store.hostsEmpty">
+    <TableContainer
+      :empty="store.hostsEmpty"
+      :error="store.hostsError"
+    >
       <template #empty>{{ $t('reporting.traffic.top_talkers.empty') }}</template>
       <DataTable
         :headers="table.headers"
@@ -143,7 +140,7 @@ const cells: Record<string, (row: Talker) => string> = {
         item-value="id"
         :caption="$t('reporting.traffic.top_talkers.caption')"
         :to="(row) => detailPath(reportingPaths.trafficTopTalkers, row.id)"
-        :loading="!store.hostsLoaded && !store.error && !store.hostsError"
+        :loading="!store.hostsLoaded && !store.hostsError"
       >
         <template #item.address="{ item: row, to }">
           <RowLink :to="to">{{ row.address }}</RowLink>

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import StateNotice from '../StateNotice.vue'
 
@@ -51,60 +51,12 @@ describe('StateNotice', () => {
     expect(wrapper.text()).toBe('It broke.')
   })
 
-  it('offers Retry only where the caller handles it', async () => {
-    const onRetry = vi.fn()
-    expect(mountNotice({ state: 'error', message: 'x' }).find('button').exists()).toBe(false)
-    expect(mountNotice({ state: 'empty', message: 'x', onRetry }).find('button').exists()).toBe(
-      false
-    )
-    const button = mountNotice({ state: 'error', message: 'x', onRetry }).find('button')
-    expect(button.text()).toBe('Retry')
-    await button.trigger('click')
-    expect(onRetry).toHaveBeenCalledTimes(1)
-  })
-
-  it('keeps Retry busy until the caller’s retry settles, and does not start another', async () => {
-    let settle!: () => void
-    const onRetry = vi.fn(() => new Promise<void>((resolve) => (settle = resolve)))
-    const wrapper = mountNotice({ state: 'error', message: 'x', onRetry })
-    const button = wrapper.get('button')
-    await button.trigger('click')
-    expect(button.classes()).toContain('v-btn--loading')
-    await button.trigger('click')
-    expect(onRetry).toHaveBeenCalledTimes(1)
-    settle()
-    await flushPromises()
-    expect(button.classes()).not.toContain('v-btn--loading')
-  })
-
   it('shows the caller’s actions under the message', () => {
     const wrapper = mountNotice(
       { state: 'unreachable', message: 'Not accessible.' },
       { actions: '<button>Open Configuration</button>' }
     )
     expect(wrapper.find('.v-alert button').text()).toBe('Open Configuration')
-  })
-
-  it.each([
-    ['at once', 'loading'],
-    ['with content to show', undefined],
-  ] as const)('keeps the focus when Retry removes itself %s', async (_, state) => {
-    const wrapper = mount(StateNotice, {
-      props: {
-        state: 'error',
-        message: 'x',
-        onRetry: () => void wrapper.setProps({ state }),
-      },
-      attachTo: document.body,
-    })
-    const button = wrapper.find('button')
-    button.element.focus()
-    await button.trigger('click')
-    await flushPromises()
-    expect(wrapper.find('button').exists()).toBe(false)
-    expect(document.activeElement).toBe(wrapper.element)
-    // Not a stop of its own on the way through the page.
-    expect(wrapper.attributes('tabindex')).toBe('-1')
   })
 
   it('needs a message for every state but loading (checked by vue-tsc)', () => {
@@ -116,7 +68,7 @@ describe('StateNotice', () => {
     // @ts-expect-error An error says what is wrong.
     const silentError: Props = { state: 'error' }
     // @ts-expect-error So does an empty state.
-    const silentEmpty: Props = { state: 'empty', onRetry: () => {} }
+    const silentEmpty: Props = { state: 'empty' }
     expect([none, loading, error, changing, silentError, silentEmpty]).toHaveLength(6)
   })
 })

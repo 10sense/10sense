@@ -12,7 +12,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
@@ -68,10 +68,6 @@ const diff = useBackupDiff(
   () => pair.value.newer,
   () => pair.value.older
 )
-useLoadFailure(
-  () => diff.state.error,
-  () => diff.retry()
-)
 
 const diffLineClass = (line: string) =>
   line.startsWith('@@')
@@ -118,7 +114,7 @@ const title = computed(() =>
     :close-to="settingsPaths.backupHistory"
     :record="backup"
     :loaded="store.isLoaded && !list.error"
-    :failed="!!list.error"
+    :error="list.error"
     :loading="list.loading"
   >
     <template #default="{ record: backup }">
@@ -147,6 +143,10 @@ const title = computed(() =>
             v-model="compareWith"
             :label="$t('settings.backup.history.fields.compare.label')"
             :options="others"
+          />
+          <LoadErrorNotice
+            v-if="diff.state.error"
+            :error="diff.state.error"
           />
           <!-- Kept mounted: its live region announces "Loading…". -->
           <StateNotice

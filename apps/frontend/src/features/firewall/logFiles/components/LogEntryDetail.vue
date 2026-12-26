@@ -53,7 +53,7 @@ const closeTo = computed(
     :close-to="closeTo"
     :record="entry"
     :loaded="store.loaded"
-    :failed="!!store.error"
+    :error="store.error"
     :gone-text="$t('firewall.log_files.live.detail.gone')"
   >
     <template #default="{ record: entry }">

@@ -1,9 +1,9 @@
-import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import defaultItem from '@/tests/fixtures/settings/core-tunables-get_item.json'
 import configuredItem from '@/tests/fixtures/settings/core-tunables-configured-get_item.handmade.json'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
@@ -307,17 +307,8 @@ describe('TunableEditor of a new tunable', () => {
 })
 
 it('says why a tunable could not be loaded, and has nothing to save', async () => {
-  const { errors } = recordToasts()
   vi.mocked(getJson).mockRejectedValue(new Error('down'))
   await open(configured)
-  // Inline in the drawer, not as a toast.
-  expect(errors()).toEqual([])
-  const alert = [...document.querySelectorAll('.route-drawer [role=alert]')].find((el) =>
-    el.textContent?.includes('Could not load the tunable.')
-  )
-  expect(alert).toBeDefined()
-  expect([...alert!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
-    'Retry',
-  ])
+  expect(shownErrors().join()).toContain('Could not load the tunable.')
   expect(button('Save')).toBeUndefined()
 })

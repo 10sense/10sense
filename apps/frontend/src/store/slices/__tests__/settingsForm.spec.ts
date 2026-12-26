@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { ZodError } from 'zod'
 import { msg, type Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
-import { httpError, otherFailures } from '@/tests/apiErrors'
+import { httpError } from '@/tests/apiErrors'
 import { rendered, rendersAs } from '@/tests/messages'
 import { applySlice, saveOutcome, settingsFormSlice, type SettingsFormOptions } from '..'
 
@@ -14,7 +14,7 @@ const LOAD_FAILED = 'Could not load the routes.'
 const SAVE_FAILED = 'Could not save the route.'
 const REJECTED = 'The firewall did not save the route.'
 const SAVED = 'Route changes applied.'
-const UNREACHABLE = 'Check the connection to the firewall.'
+const UNEXPECTED = 'The firewall sent an unexpected answer.'
 const FORBIDDEN = 'The API key lacks the privilege for this action.'
 
 interface Form {
@@ -79,7 +79,7 @@ describe('settingsFormSlice load', () => {
   })
 
   it.each([
-    ['an HTTP failure', () => new Error('down'), UNREACHABLE],
+    ['an HTTP failure', () => new Error('down'), UNEXPECTED],
     ['a 403', forbidden, FORBIDDEN],
   ])('reports %s and keeps the form', async (_, error, cause) => {
     const read = vi.fn<SliceOptions['read']>()
@@ -106,32 +106,20 @@ describe('settingsFormSlice load', () => {
     expect(settings.loadError).toBeNull()
   })
 
-  it.each(otherFailures)('is refused after a 403, and no longer after %s', async (_, other) => {
-    const read = vi.fn<SliceOptions['read']>()
-    read.mockRejectedValueOnce(httpError(403)).mockRejectedValueOnce(other())
-    const settings = makeSettings({ read })
-    expect(settings.denied).toBe(false)
-    await settings.load()
-    expect(settings.denied).toBe(true)
-    await settings.load()
-    expect(settings.denied).toBe(false)
-    expect(settings.loadError).not.toBeNull()
-  })
-
-  it('is refused until the firewall answers, and not by a save', async () => {
+  it('keeps its error until the firewall answers, and has none of a save', async () => {
     const next = deferred<ReturnType<typeof loaded>>()
     const read = vi.fn<SliceOptions['read']>()
     read.mockRejectedValueOnce(httpError(403)).mockReturnValueOnce(next.promise)
     const settings = makeSettings({ read, write: () => Promise.reject(httpError(403)) })
     await settings.load()
     const retry = settings.load()
-    expect(settings.denied).toBe(true)
+    expect(settings.loadError).not.toBeNull()
     next.resolve(loaded('a'))
     await retry
-    expect(settings.denied).toBe(false)
+    expect(settings.loadError).toBeNull()
     await settings.save()
     expect(settings.saveError).not.toBeNull()
-    expect(settings.denied).toBe(false)
+    expect(settings.loadError).toBeNull()
   })
 
   it('lets only the newest load write state', async () => {
@@ -285,7 +273,7 @@ describe('settingsFormSlice save', () => {
   })
 
   it.each([
-    ['an HTTP failure', () => new Error('down'), UNREACHABLE],
+    ['an HTTP failure', () => new Error('down'), UNEXPECTED],
     ['a 403', forbidden, FORBIDDEN],
   ])('reports %s and keeps the edits', async (_, error, cause) => {
     const settings = await loadedSettings({
@@ -382,7 +370,7 @@ describe('settingsFormSlice load and save at once', () => {
     expect(settings.saving).toBe(false)
     reload.resolve(loaded('stale'))
     await done
-    expect(rendered(settings.saveError)).toBe(`${SAVE_FAILED} ${UNREACHABLE}`)
+    expect(rendered(settings.saveError)).toBe(`${SAVE_FAILED} ${UNEXPECTED}`)
     expect(settings.form?.host).toBe('edited')
   })
 })
@@ -448,7 +436,7 @@ describe('settingsFormSlice saved but not applied', () => {
     reconfigure.mockRejectedValueOnce(new Error('down'))
     await settings.apply()
     expect(settings.pending).toBe(true)
-    expect(rendered(settings.applyError)).toContain(UNREACHABLE)
+    expect(rendered(settings.applyError)).toContain(UNEXPECTED)
   })
 
   it('stays pending through rejected and failed saves, and a reload', async () => {

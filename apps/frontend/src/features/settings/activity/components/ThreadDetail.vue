@@ -55,7 +55,7 @@ const info = computed((): [label: string, value: string][] =>
     :close-to="settingsPaths.activityProcesses"
     :record="thread"
     :loaded="store.isLoaded && !list.error"
-    :failed="!!list.error"
+    :error="list.error"
     :loading="list.loading"
   >
     <SectionCard :title="$t('settings.activity.processes.sections.thread')">

@@ -45,10 +45,7 @@ function compose() {
 </script>
 
 <template>
-  <TabPage
-    :error="store.loadError"
-    :retry="store.load"
-  >
+  <TabPage :error="store.loadError">
     <ActionError :action="store.submit" />
     <ActionError :action="store.dismiss" />
     <div

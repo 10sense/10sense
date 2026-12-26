@@ -3,6 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
@@ -10,7 +11,6 @@ import FactList from '@/features/app/components/facts/FactList.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
-import { useMessage } from '@/lib/useMessage'
 import { interfacesPaths } from '../../paths'
 import { captureDetails, type CaptureDetail } from '../models'
 import { usePacketCaptureStore } from '../stores/packetCapture'
@@ -26,7 +26,6 @@ import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 const props = defineProps<{ id: string }>()
 
 const { t } = useTranslation()
-const { render } = useMessage()
 const closeAfter = useCloseAfter(interfacesPaths.packetCapture)
 const store = usePacketCaptureStore()
 const { control, download, removal, packets } = store
@@ -71,7 +70,7 @@ function remove() {
     :close-to="interfacesPaths.packetCapture"
     :record="job"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
+    :error="store.list.error"
     :gone-text="t('interfaces.packet_capture.gone')"
   >
     <template #default="{ record: job }">
@@ -199,14 +198,13 @@ function remove() {
           </v-btn-toggle>
         </div>
 
-        <StateNotice
+        <!-- Always mounted, for its live region. -->
+        <StateNotice :state="packets.loading && !packets.data ? 'loading' : undefined" />
+        <LoadErrorNotice
           v-if="packets.error"
-          state="error"
-          :message="render(packets.error)"
-          @retry="load"
+          :error="packets.error"
         />
-        <StateNotice v-else-if="!packets.data" />
-        <EmptyListCard v-else-if="total === 0">
+        <EmptyListCard v-else-if="packets.data && total === 0">
           {{
             job.running
               ? t('interfaces.packet_capture.packets.none_yet')
@@ -214,7 +212,7 @@ function remove() {
           }}
         </EmptyListCard>
         <CapturedPackets
-          v-else
+          v-else-if="packets.data"
           :groups="packets.data"
         />
       </section>
