@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import type { ParseKeys } from 'i18next'
 
 import { withAccess, type AccessMap, type PageNeeds } from '@/features/app/access'
+import { keepHistoryInStep } from '@/features/app/historyInStep'
 import { installLeaveGuard } from '@/features/app/leaveGuard'
 import AppShellLayout from '@/features/app/views/AppShellLayout.vue'
 import { helpAccess } from '@/features/help/access'
@@ -108,5 +109,6 @@ const router = createRouter({
 if (multiMode) installInstanceGuard(router)
 if (pluginMode) installSessionGuard(router)
 installLeaveGuard(router)
+keepHistoryInStep(router)
 
 export default router
