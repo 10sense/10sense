@@ -4,8 +4,10 @@ import { flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import {
   answerLeave,
+  drawerSettled,
   installLeaveGuard,
   isAskingToLeave,
+  keepsDrawer,
   leaveUnasked,
   useUnsavedChanges,
 } from '../leaveGuard'
@@ -252,6 +254,25 @@ describe('a form that is being saved', () => {
     router.back()
     await flushPromises()
     expect(path()).toBe('/start')
+  })
+})
+
+describe('drawerSettled', () => {
+  // An action in the drawer succeeds while each navigation is under way.
+  beforeEach(() => void router.beforeEach((to) => drawerSettled(to)))
+
+  it('settles a form that says so, whatever it stays on', async () => {
+    scope.run(() => useUnsavedChanges({ dirty: true, stays: () => false, settledWithDrawer: true }))
+    await go('/b')
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/b')
+  })
+
+  it('still asks about a form that does not say so, also one that stays as a drawer does', async () => {
+    scope.run(() => useUnsavedChanges({ dirty: true, stays: keepsDrawer }))
+    await ask('/b')
+    expect(isAskingToLeave.value).toBe(true)
+    expect(path()).toBe('/a')
   })
 })
 

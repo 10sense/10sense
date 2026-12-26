@@ -20,6 +20,11 @@ export interface UnsavedChanges {
   saving?: MaybeRefOrGetter<boolean>
   /** The form survives this navigation, edits and all: nothing to ask. */
   stays: (to: RouteLocationNormalized, from: RouteLocationNormalized) => boolean
+  /**
+   * The form is a drawer's: once an action in the drawer has succeeded, it no
+   * longer counts for the navigation that leaves it (`drawerSettled`).
+   */
+  settledWithDrawer?: boolean
 }
 
 const forms = new Set<UnsavedChanges>()
@@ -90,7 +95,7 @@ function leaves(to: RouteLocationNormalized, from: RouteLocationNormalized): Uns
     isUnasked(to)
   if (passes) return []
   return [...forms].filter(
-    (form) => !form.stays(to, from) && !(settled.has(to) && form.stays === keepsDrawer)
+    (form) => !form.stays(to, from) && !(settled.has(to) && form.settledWithDrawer)
   )
 }
 

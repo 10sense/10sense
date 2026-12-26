@@ -66,10 +66,12 @@ const id = useId()
 const open = ref(false)
 /** Drawers without a form have no unsaved edits. */
 const form = useFormContext()
+const dirty = computed(() => form?.dirty.value ?? false)
 useUnsavedChanges({
-  dirty: () => form?.dirty.value ?? false,
+  dirty,
   saving: () => props.saving,
   stays: keepsDrawer,
+  settledWithDrawer: true,
 })
 
 /** What opened the drawer; the body when that was its URL. */
@@ -107,7 +109,7 @@ async function cancel() {
 
 useDrawerEscape(() => void close())
 
-defineExpose({ close })
+defineExpose({ close, dirty })
 </script>
 
 <template>
