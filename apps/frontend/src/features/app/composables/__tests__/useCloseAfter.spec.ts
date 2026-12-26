@@ -27,7 +27,7 @@ const page = { template: '<div />' }
 /** A drawer with unsaved edits. */
 const Drawer = defineComponent({
   setup() {
-    useUnsavedChanges({ dirty: true, stays: keepsDrawer })
+    useUnsavedChanges({ dirty: true, stays: keepsDrawer, settledWithDrawer: true })
     closeAfter = useCloseAfter('/list')
     return () => null
   },
