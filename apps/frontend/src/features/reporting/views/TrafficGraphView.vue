@@ -59,6 +59,8 @@ usePolling(
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
 const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError)
+/** Also when the interfaces to measure did not load. */
+const hostsFailed = computed(() => !!store.hostsError || (!!store.error && !store.hostsLoaded))
 /**
  * The lines run an interval behind, as upstream, and the firewall's answer
  * time more (a value is stamped when it comes): the next comes before it shows.
@@ -155,6 +157,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="ratesIn"
           :empty="isWaitingForRates"
           :loading="isWaitingForRates"
+          :failed="!!store.error"
         />
       </v-col>
       <v-col>
@@ -163,6 +166,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="ratesOut"
           :empty="isWaitingForRates"
           :loading="isWaitingForRates"
+          :failed="!!store.error"
         />
       </v-col>
       <v-col>
@@ -171,6 +175,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="hostsIn"
           :empty="isWaitingForHosts"
           :loading="isWaitingForHosts"
+          :failed="hostsFailed"
         />
       </v-col>
       <v-col>
@@ -179,6 +184,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="hostsOut"
           :empty="isWaitingForHosts"
           :loading="isWaitingForHosts"
+          :failed="hostsFailed"
         />
       </v-col>
     </ChartGrid>

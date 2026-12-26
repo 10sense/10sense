@@ -104,4 +104,14 @@ describe('InstancesListView', () => {
     expect(wrapper.get('a[aria-label="Edit fw02"]').attributes('href')).toBe('/multiadmin/edit/b')
     expect(wrapper.find('a[href="/multiadmin/create"]').text()).toBe('Add instance')
   })
+
+  it('asks for the status of the instances that a Retry loads', async () => {
+    vi.mocked(listInstances).mockRejectedValueOnce(new Error('network'))
+    const wrapper = await list()
+    expect(instanceStatus).not.toHaveBeenCalled()
+    await wrapper.get('[role=alert] button').trigger('click')
+    await flushPromises()
+    expect(instanceStatus).toHaveBeenCalledWith('a')
+    expect(wrapper.get('tbody .status-dot').attributes('title')).toBe('Online')
+  })
 })

@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { text, type Message } from '@shared/i18n/message'
 import { tabLoadErrorKey, tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import ListTable from '../ListTable.vue'
+import TableContainer from '../TableContainer.vue'
 
 const push = vi.fn()
 const params = ref<Record<string, string>>({})
@@ -211,5 +212,42 @@ describe('ListTable', () => {
     const again = mountTable({ loading: true })
     expect(again.find('tbody').classes()).toContain('reloading')
     expect(again.find('tbody .v-skeleton-loader').exists()).toBe(false)
+  })
+
+  it('keeps the focus inside when Retry brings the rows back', async () => {
+    const error = ref<Message[] | null>([text('Could not load the things.')])
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () =>
+          h(
+            TableContainer,
+            { empty: false, error: error.value, retry: () => (error.value = null) },
+            {
+              empty: () => 'None',
+              default: () =>
+                h(
+                  ListTable<Row>,
+                  { caption: 'Things', rows, rowKey: (r: Row) => r.id },
+                  {
+                    header: () => h('th', 'Name'),
+                    row: ({ row }: { row: Row }) => h('td', row.name),
+                  }
+                ),
+            }
+          ),
+      }),
+      { attachTo: document.body }
+    )
+    await nextTick()
+    expect(wrapper.findAll('[role=alert]')).toHaveLength(1)
+    const button = wrapper.get('[role=alert] button')
+    ;(button.element as HTMLElement).focus()
+    await button.trigger('click')
+    await nextTick()
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
+    expect(wrapper.findAll('tbody tr')).toHaveLength(rows.length)
+    expect(document.activeElement).not.toBe(document.body)
+    expect(wrapper.element.contains(document.activeElement)).toBe(true)
+    wrapper.unmount()
   })
 })

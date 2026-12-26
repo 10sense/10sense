@@ -80,4 +80,14 @@ describe('BlocklistsView', () => {
     expect(update().disabled).toBe(false)
     expect(postJson).toHaveBeenCalledOnce()
   })
+
+  it('offers Test after a Retry that loads the list', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
+    const wrapper = await mountView()
+    const retry = wrapper.findAll('[role=alert] button').find((b) => b.text() === 'Retry')!
+    await retry.trigger('click')
+    await flushPromises()
+    const test = wrapper.get('a[href="/services/unbound/blocklists/test"], .v-btn[href$="test"]')
+    expect(test.classes()).not.toContain('v-btn--disabled')
+  })
 })

@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { text } from '@shared/i18n/message'
+import { useSourceNatStore } from '../../stores/sourceNat'
 import SourceNatView from '../SourceNatView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -155,5 +157,27 @@ describe('SourceNatView', () => {
     expect(wrapper.find('table').exists()).toBe(false)
     // The mode can still be changed.
     expect(wrapper.find('#firewall-source-nat-mode-snat_mode').exists()).toBe(true)
+  })
+
+  it('keeps the rules when the mode could not be loaded again', async () => {
+    const wrapper = await mountView()
+    const store = useSourceNatStore()
+    store.mode.loadError = [text('Could not load the mode.')]
+    await flushPromises()
+    expect(wrapper.findAll('.v-alert[role=alert]').map((a) => a.text())).toEqual([
+      expect.stringContaining('Could not load the mode.'),
+    ])
+    expect(wrapper.find('tr.group-head').isVisible()).toBe(true)
+  })
+
+  it('says in place of the rules that they did not load, and keeps the mode', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
+    const wrapper = await mountView()
+    expect(wrapper.findAll('.v-alert[role=alert]')).toHaveLength(1)
+    expect(wrapper.find('#firewall-source-nat-mode-snat_mode').exists()).toBe(true)
+    await wrapper.get('.v-alert[role=alert] button').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.v-alert[role=alert]').exists()).toBe(false)
+    expect(wrapper.find('tr.group-head').isVisible()).toBe(true)
   })
 })

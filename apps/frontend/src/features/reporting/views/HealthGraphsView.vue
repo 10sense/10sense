@@ -147,6 +147,7 @@ const isEmpty = computed(
           :config="chart.option"
           :empty="chart.empty"
           :loading="store.graph.loading"
+          :failed="!!store.graph.error"
         />
       </v-col>
     </ChartGrid>

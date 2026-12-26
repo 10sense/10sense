@@ -44,4 +44,15 @@ describe('LoadError', () => {
     expect(retry).toHaveBeenCalledOnce()
     expect(wrapper.find('.v-alert').exists()).toBe(true)
   })
+
+  it('keeps the focus when the error goes on Retry', async () => {
+    const wrapper = mount(LoadError, { props: { error }, attachTo: document.body })
+    await wrapper.setProps({ retry: () => wrapper.setProps({ error: null }) })
+    const button = wrapper.get('button')
+    button.element.focus()
+    await button.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('.v-alert').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.element)
+  })
 })

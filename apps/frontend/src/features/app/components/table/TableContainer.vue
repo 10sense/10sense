@@ -107,8 +107,8 @@ defineSlots<{
       <slot name="toolbar" />
       <!-- Its own error, where nothing in the frame says it. -->
       <LoadError
-        v-if="own && !own.isClaimed.value"
-        :error="error"
+        v-if="own"
+        :error="own.isClaimed.value ? null : error"
         :retry="retry"
       />
       <slot />

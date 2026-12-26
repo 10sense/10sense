@@ -65,8 +65,7 @@ const { isClaimed } = provideLoadError(
     <SampleNotice v-if="sample" />
     <v-form-column>
       <LoadError
-        v-if="!isClaimed"
-        :error="error"
+        :error="isClaimed ? null : error"
         :retry="retry"
       />
     </v-form-column>

@@ -278,7 +278,6 @@ const cellSlots = (slots: Record<string, unknown>) =>
 
 <template>
   <LoadError
-    v-if="hasFailed"
     :error="loadError.error.value"
     :retry="loadError.retry.value"
   />

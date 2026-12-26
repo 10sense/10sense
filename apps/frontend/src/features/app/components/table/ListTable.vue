@@ -98,12 +98,11 @@ function handleClick(row: T, event: Event) {
       >{{ loading ? $t('common.loading') : '' }}</span
     >
     <LoadError
-      v-if="hasFailed"
       :error="loadError.error.value"
       :retry="loadError.retry.value"
     />
     <v-table
-      v-else
+      v-if="!hasFailed"
       :aria-busy="loading === true || undefined"
     >
       <caption class="d-sr-only">

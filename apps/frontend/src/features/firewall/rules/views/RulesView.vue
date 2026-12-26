@@ -235,10 +235,7 @@ const statistics = (rule: Rule) =>
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage>
     <ActionError :action="store.refreshStats" />
     <v-alert
       v-if="unruled"

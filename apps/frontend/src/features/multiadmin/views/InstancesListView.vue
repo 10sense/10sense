@@ -14,10 +14,11 @@ import LoadError from '@/features/app/components/LoadError.vue'
 const instances = useInstanceStore()
 const router = useRouter()
 
-onMounted(async () => {
+async function load() {
   await instances.list.load()
   await instances.refreshStatuses()
-})
+}
+onMounted(load)
 
 const editPath = (instance: Instance) => `${instancesPath}/edit/${instance.id}`
 const statusOf = (instance: Instance) => instanceRowStatus(instances.statuses[instance.id])
@@ -34,7 +35,7 @@ function openRow(instance: Instance) {
     <h1 class="text-title-large mb-3">{{ $t('multiadmin.title') }}</h1>
     <LoadError
       :error="instances.list.error"
-      :retry="instances.list.load"
+      :retry="load"
     />
     <ListTable
       :caption="$t('multiadmin.instances.caption')"
