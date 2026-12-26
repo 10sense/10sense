@@ -5,6 +5,7 @@ import { msg, type Message } from '@shared/i18n/message'
 import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
+import { notifyDone } from './notify'
 import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { withoutInvalid, type FieldMessages } from './editor'
 import { splitRejection } from './rejection'
@@ -74,8 +75,7 @@ export interface SettingsFormOptions<Form, Options = null> {
   saved: ParseKeys
   /**
    * For a form that saves without applying it (no `reconfigure`): the source
-   * that its save leaves to apply, which lists `saved`. Without both, the
-   * notification is a plain toast.
+   * that its save leaves to apply, which lists `saved` besides the toast.
    */
   apply?: ApplySlice
   /** Notification id, so each save replaces the toast of the one before. */
@@ -141,13 +141,11 @@ export function settingsFormSlice<Form extends object, Options = null>(
 
   async function applySaved() {
     if (!applier) {
-      const saved = { severity: 'success' as const, message: msg(options.saved), id }
-      // In the pending-changes menu when the save left changes to apply.
-      if (options.apply) options.apply.mark(saved)
-      else bus.emit('notify', saved)
+      notifyDone({ severity: 'success', message: msg(options.saved), id }, options.apply)
       return
     }
     // Only now: "saved but not applied" must not show while the save runs.
+    // No `notifyDone`: the toast already says that applying failed.
     if (!(await applyAndTell(applier))) {
       applier.mark({ severity: 'success', message: msg(options.saved), id })
     }
