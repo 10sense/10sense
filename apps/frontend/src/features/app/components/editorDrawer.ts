@@ -1,4 +1,5 @@
 import type { Message } from '@shared/i18n/message'
+import type { SaveFlags } from './saveState'
 
 /**
  * Structural subset of the store's EditorSlice that the drawer reads. Typed
@@ -25,10 +26,7 @@ export interface FormDrawerBinding {
   editor: DrawerEditor
   /** Loads the record again after a failed load. */
   retry: () => unknown
-  saveDisabled: boolean
-  saveHint: string | undefined
-  clean: boolean
-  verifying: boolean
+  save: Omit<SaveFlags, 'busy'>
   ready: boolean
   onSubmit: () => void
 }

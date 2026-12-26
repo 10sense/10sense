@@ -29,6 +29,7 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
         id-prefix="ntpd-pps"
         text-base="services.network_time.pps"
         :submit-label="$t('common.apply')"
+        saves-unchanged
       >
         <template #default="{ bind }">
           <Notice variant="secondary">{{ $t('services.network_time.pps.notice') }}</Notice>
