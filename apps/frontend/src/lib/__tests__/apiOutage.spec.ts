@@ -512,6 +512,23 @@ describe('handleOutages', () => {
     await expect(failInOutage(http.get('/a'))).resolves.toMatchObject({ data: { ok: true } })
   })
 
+  it('waits for the outcome of a check in failInOutage: the firewall may answer it', async () => {
+    const { http } = client()
+    firewall = 'down'
+    void http.get('/a')
+    await tick(0)
+    const seen = vi.fn()
+    void failInOutage(http.get('/b')).then(
+      () => seen('answered'),
+      () => seen('failed')
+    )
+    // The next check begins, and is answered.
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    expect(events).toContainEqual(['api:retrying', { attempt: 1, nextAt: null }])
+    expect(seen).toHaveBeenCalledExactlyOnceWith('answered')
+  })
+
   it('checks at once on retryNow, and starts the waits over', async () => {
     const { http, retryNow } = client()
     firewall = 'down'

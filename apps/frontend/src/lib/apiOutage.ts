@@ -68,8 +68,10 @@ export const isRead = (method?: string) => ['get', 'head', 'options'].includes(m
  */
 export function failInOutage<T>(request: Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    // Comes with every check of an outage, so also when one is on already.
-    const down = () => {
+    // Comes after every check that failed, so also when an outage is on already.
+    // Without `nextAt` a check begins: the firewall may answer it.
+    const down = ({ nextAt }: { nextAt: number | null }) => {
+      if (nextAt === null) return
       bus.off('api:retrying', down)
       reject(new AxiosError('The firewall does not answer', AxiosError.ERR_NETWORK))
     }
