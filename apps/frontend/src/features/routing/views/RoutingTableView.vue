@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import HelpTip from '@/features/app/components/form/HelpTip.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -47,13 +48,13 @@ const columns = computed((): DataColumn<RoutingTableEntry>[] => [
     key: 'destination',
     title: t('routing.table.columns.destination'),
     rowHeader: true,
-    cellProps: { class: 'font-weight-regular text-mono text-break' },
+    cellProps: { class: 'font-weight-regular text-break' },
   },
   { key: 'protocol', title: t('routing.table.columns.protocol') },
   {
     key: 'gateway',
     title: t('routing.table.columns.gateway'),
-    cellProps: { class: 'text-mono text-break' },
+    cellProps: { class: 'text-break' },
   },
   { key: 'flags', title: t('routing.table.columns.flags'), cellProps: { class: 'text-mono' } },
   { key: 'interface', title: t('routing.table.columns.interface'), value: (r) => r.interfaceName },
@@ -122,6 +123,19 @@ const routeName = (r: RoutingTableEntry) =>
         :caption="$t('routing.table.title')"
         :loading="store.list.loading"
       >
+        <template #item.destination="{ item: row }">
+          <IpAddressLabel
+            :address="row.destination"
+            context="where-used"
+          />
+        </template>
+        <template #item.gateway="{ item: row }">
+          <IpAddressLabel
+            v-if="row.gateway"
+            :address="row.gateway"
+            context="gateway"
+          />
+        </template>
         <template #item.actions="{ item: row }">
           <ConfirmPopover
             v-if="isRemovable(row)"

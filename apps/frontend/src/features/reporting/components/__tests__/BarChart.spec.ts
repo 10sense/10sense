@@ -24,6 +24,14 @@ describe('BarChart', () => {
     expect(progress[0]!.props('max')).toBe(900)
   })
 
+  it('takes labels that are more than text', () => {
+    const wrapper = mount(BarChart, {
+      props: { title: 'Sources', bars, format },
+      slots: { label: '<template #label="{ label }"><code>{{ label }}</code></template>' },
+    })
+    expect(wrapper.findAll('li code').map((code) => code.text())).toEqual(['443', '53'])
+  })
+
   it('shows placeholder bars until there are bars, then the bars dimmed', async () => {
     const wrapper = mountChart({ bars: [], loading: true })
     expect(wrapper.findAll('.v-skeleton-loader')).toHaveLength(5)

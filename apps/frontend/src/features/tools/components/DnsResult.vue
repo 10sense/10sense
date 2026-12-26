@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
+import { isIp } from '@/features/app/validation/net'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import type { DnsRecord, DnsSlice } from '../stores/toolsStore'
 
@@ -46,8 +48,20 @@ const key = (r: DnsRecord) => `${r.type}/${r.name}/${r.data}`
         <th scope="row">{{ row.type }}</th>
         <td class="text-break">{{ row.name }}</td>
         <td>{{ row.ttl }}</td>
-        <td class="text-mono text-break">{{ row.data }}</td>
-        <td class="text-mono">{{ row.server }}</td>
+        <td class="text-mono text-break">
+          <IpAddressLabel
+            v-if="isIp(row.data)"
+            :address="row.data"
+            context="address"
+          /><template v-else>{{ row.data }}</template>
+        </td>
+        <td>
+          <IpAddressLabel
+            v-if="row.server"
+            :address="row.server"
+            context="address"
+          />
+        </td>
         <td class="text-no-wrap">{{ row.queryTime }}</td>
       </template>
     </ListTable>

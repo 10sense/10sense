@@ -22,6 +22,8 @@ const {
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
 }>()
+/** A bar's label, when it is more than text. */
+defineSlots<{ label?(props: { label: string }): unknown }>()
 
 /** Of the placeholder bars, in per cent. */
 const PLACEHOLDERS = [90, 70, 55, 40, 30]
@@ -82,7 +84,13 @@ const shown = (value: number) => Math.max(value, max.value / 100)
         class="mb-2"
       >
         <div class="d-flex justify-space-between ga-3 text-body-small">
-          <span class="text-break">{{ label }}</span>
+          <span class="text-break"
+            ><slot
+              name="label"
+              :label="label"
+              >{{ label }}</slot
+            ></span
+          >
           <span class="text-no-wrap text-medium-emphasis">{{ note ?? format(value) }}</span>
         </div>
         <v-progress-linear

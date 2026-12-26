@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
@@ -66,21 +66,33 @@ const closeTo = computed(
           :empty="!endpointText(session.source)"
           class="mb-4"
         >
-          <CopyableLabel>{{ endpointText(session.source) }}</CopyableLabel>
+          <IpAddressLabel
+            v-if="session.source"
+            v-bind="session.source"
+            context="address"
+          />
         </FactItem>
         <FactItem
           :label="t('firewall.diagnostics.sessions.detail.fields.destination')"
           :empty="!endpointText(session.destination)"
           class="mb-4"
         >
-          <CopyableLabel>{{ endpointText(session.destination) }}</CopyableLabel>
+          <IpAddressLabel
+            v-if="session.destination"
+            v-bind="session.destination"
+            context="address"
+          />
         </FactItem>
         <FactItem
           :label="t('firewall.diagnostics.sessions.detail.fields.gateway')"
           :empty="!endpointText(session.gateway)"
           class="mb-4"
         >
-          <span class="text-break">{{ endpointText(session.gateway) }}</span>
+          <IpAddressLabel
+            v-if="session.gateway"
+            v-bind="session.gateway"
+            context="gateway"
+          />
         </FactItem>
         <FactList>
           <FactItem

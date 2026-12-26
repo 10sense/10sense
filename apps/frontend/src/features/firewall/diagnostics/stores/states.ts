@@ -4,7 +4,8 @@ import { postJson, toSearchParams } from '@/lib/api'
 import { actionSlice, pagedSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { KillStatesSchema, StatesSchema } from '@shared/zod/firewall/pfDiagnostics.dto'
-import { toEndpoint, type Endpoint } from '../connection'
+import type { Endpoint } from '@/features/app/endpoint'
+import { toEndpoint } from '../connection'
 
 // pf's state table, live (Diagnostics FirewallController).
 //

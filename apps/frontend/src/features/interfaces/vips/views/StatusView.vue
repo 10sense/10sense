@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
@@ -58,7 +59,12 @@ function iconOf(row: VipStatus) {
         <template #row="{ row }">
           <th scope="row">{{ row.interfaceName }}</th>
           <td>{{ row.vhid }}</td>
-          <td class="text-break">{{ row.address }}</td>
+          <td class="text-break">
+            <IpAddressLabel
+              :address="row.address"
+              context="where-used"
+            />
+          </td>
           <td>
             <v-icon
               :icon="iconOf(row).icon"

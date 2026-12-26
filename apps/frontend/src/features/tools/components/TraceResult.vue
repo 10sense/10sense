@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import type { TraceSlice } from '../stores/toolsStore'
 
@@ -50,8 +51,20 @@ defineProps<{ running: boolean; result: TraceSlice['result'] }>()
       <template #row="{ row }">
         <th scope="row">{{ row.ttl }}</th>
         <td>{{ row.AS }}</td>
-        <td class="text-break">{{ row.host }}</td>
-        <td class="text-mono text-break">{{ row.address }}</td>
+        <td class="text-break">
+          <IpAddressLabel
+            v-if="row.host"
+            :address="row.host"
+            context="address"
+          />
+        </td>
+        <td class="text-break">
+          <IpAddressLabel
+            v-if="row.address"
+            :address="row.address"
+            context="address"
+          />
+        </td>
         <td class="text-mono">{{ row.probes }}</td>
       </template>
     </ListTable>

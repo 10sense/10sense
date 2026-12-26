@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
@@ -32,6 +33,10 @@ const facts = computed(() =>
     })
 )
 
+const addressContext = computed(() =>
+  entry.value?.fields.action === 'pass' ? 'address' : 'blocked-connection'
+)
+
 const rule = computed(() => ruleEditPath(entry.value?.fields.rid ?? ''))
 
 // Back to the list as it was: its filters are in the query.
@@ -61,7 +66,16 @@ const closeTo = computed(
             :label="key"
             :empty="!value"
           >
-            <span class="text-break">{{ value }}</span>
+            <IpAddressLabel
+              v-if="key === 'src' || key === 'dst'"
+              :address="value"
+              :context="addressContext"
+            />
+            <span
+              v-else
+              class="text-break"
+              >{{ value }}</span
+            >
           </FactItem>
         </FactList>
       </section>

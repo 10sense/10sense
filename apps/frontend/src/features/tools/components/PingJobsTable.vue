@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { msg } from '@shared/i18n/message'
@@ -63,7 +64,10 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
         scope="row"
         class="text-no-wrap"
       >
-        <StatusDot :status="health(row)" />{{ row.hostname }}
+        <StatusDot :status="health(row)" /><IpAddressLabel
+          :address="row.hostname"
+          context="address"
+        />
         <div
           v-if="row.description"
           class="text-body-small font-weight-regular"
@@ -79,7 +83,13 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
           {{ row.lastError || $t('tools.ping.jobs.no_reply') }}
         </div>
       </th>
-      <td>{{ row.source }}</td>
+      <td>
+        <IpAddressLabel
+          v-if="row.source"
+          :address="row.source"
+          context="address"
+        />
+      </td>
       <td>{{ row.sent }}</td>
       <td>{{ row.received }}</td>
       <td>{{ row.loss }}</td>

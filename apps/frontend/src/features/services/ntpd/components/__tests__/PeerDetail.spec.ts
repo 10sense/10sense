@@ -68,6 +68,19 @@ describe('PeerDetail', () => {
     }
   })
 
+  it.each([
+    ['10.55.8.4', ['162.159.200.1', '10.55.8.4']],
+    ['.GPS.', ['162.159.200.1']],
+  ])('marks the reference id %s as an address only if it is one', async (refid, addresses) => {
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      path === '/ntpd/service/meta' ? meta : { rows: [{ ...peer, refid }] }
+    )
+    await openDrawer(peer.server)
+    expect(drawer()).toContain(refid)
+    const codes = [...document.querySelectorAll('.route-drawer code')]
+    expect(codes.map((code) => code.textContent)).toEqual(addresses)
+  })
+
   it('shows nothing of a peer that is not among the peers', async () => {
     await openDrawer('203.0.113.9')
     expect(drawer()).not.toContain('Active Peer')

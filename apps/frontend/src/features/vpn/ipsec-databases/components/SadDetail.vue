@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import { formatBytes } from '@/lib/format'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import { vpnPaths } from '../../paths'
@@ -31,13 +32,19 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
         :label="$t('vpn.ipsec_databases.fields.source')"
         :empty="!sa.source"
       >
-        <CopyableLabel>{{ sa.source }}</CopyableLabel>
+        <IpAddressLabel
+          :address="sa.source"
+          context="vpn-peer"
+        />
       </FactItem>
       <FactItem
         :label="$t('vpn.ipsec_databases.fields.destination')"
         :empty="!sa.destination"
       >
-        <CopyableLabel>{{ sa.destination }}</CopyableLabel>
+        <IpAddressLabel
+          :address="sa.destination"
+          context="vpn-peer"
+        />
       </FactItem>
       <FactItem
         :label="$t('vpn.ipsec_databases.sad.fields.protocol')"

@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import { entry } from '../../__tests__/fixtures'
 import { useLiveLogStore } from '../../stores/liveLog'
 import LogEntryDetail from '../LogEntryDetail.vue'
@@ -20,7 +21,11 @@ beforeEach(async () => {
     .mockImplementation(async (path) =>
       path === '/diagnostics/interface/get_interface_names'
         ? { vtnet0: 'WAN' }
-        : [entry('mine', { rid: RULE, label: 'Allow web' }), entry('generated')]
+        : [
+            entry('mine', { rid: RULE, label: 'Allow web' }),
+            entry('generated'),
+            entry('blocked', { action: 'block' }),
+          ]
     )
   const store = useLiveLogStore()
   await Promise.all([store.load(), store.interfaces.load()])
@@ -55,6 +60,18 @@ describe('LogEntryDetail', () => {
     expect(drawer().textContent).toContain('WAN (vtnet0)')
     // The firewall's own rule: nothing to open.
     expect(drawer().textContent).not.toContain('Open the rule')
+  })
+
+  it.each([
+    ['generated', 'address'],
+    ['blocked', 'blocked-connection'],
+  ])('marks the ends of the %s entry as %s', async (id, context) => {
+    const wrapper = await mountDrawer(id)
+    const ends = wrapper.findAllComponents(IpAddressLabel).map((label) => label.props())
+    expect(ends).toMatchObject([
+      { address: '192.0.2.10', context },
+      { address: '10.0.0.3', context },
+    ])
   })
 
   it('opens a rule made here in Rules', async () => {

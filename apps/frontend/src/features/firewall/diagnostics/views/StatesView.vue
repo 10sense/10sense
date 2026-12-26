@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
@@ -137,7 +138,28 @@ async function dropSelected() {
           :key="key"
           #[`item.${key}`]="{ item }"
         >
-          <EndpointText :endpoint="item[key]" />
+          <!-- While managing, a click anywhere on a row chooses it: nothing to copy. -->
+          <EndpointText
+            v-if="managing"
+            :endpoint="item[key]"
+          />
+          <IpAddressLabel
+            v-else-if="item[key]"
+            v-bind="item[key]"
+            context="address"
+          />
+        </template>
+        <template #item.gateway="{ item }">
+          <span
+            v-if="managing"
+            class="text-mono"
+            >{{ item.gateway }}</span
+          >
+          <IpAddressLabel
+            v-else-if="item.gateway"
+            :address="item.gateway"
+            context="gateway"
+          />
         </template>
         <template #item.descr="{ item }">
           <RouterLink

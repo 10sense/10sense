@@ -4,7 +4,8 @@ import { postJson, toSearchParams } from '@/lib/api'
 import { pagedSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
 import { SessionsSchema } from '@shared/zod/firewall/pfDiagnostics.dto'
-import { toEndpoint, type Endpoint } from '../connection'
+import type { Endpoint } from '@/features/app/endpoint'
+import { toEndpoint } from '../connection'
 
 // pf's states as pftop shows them, with their age, expiry and traffic
 // (Diagnostics FirewallController). Read only: dropping one is States' business.

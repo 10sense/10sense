@@ -2,6 +2,7 @@
 import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import { formatBytes, formatDateTime } from '@/lib/format'
@@ -54,7 +55,13 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
             wide
             :empty="!entry.endpoint"
           >
-            <CopyableLabel>{{ entry.endpoint }}</CopyableLabel>
+            <IpAddressLabel
+              v-if="entry.kind === 'peer'"
+              :address="entry.endpoint"
+              context="vpn-peer"
+            />
+            <!-- An instance has only the port it listens on. -->
+            <CopyableLabel v-else>{{ entry.endpoint }}</CopyableLabel>
           </FactItem>
           <template v-if="entry.kind === 'peer'">
             <FactItem
@@ -66,7 +73,10 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
                 v-for="ip in entry.allowedIps"
                 :key="ip"
               >
-                <CopyableLabel>{{ ip }}</CopyableLabel>
+                <IpAddressLabel
+                  :address="ip"
+                  context="vpn-peer"
+                />
               </div>
             </FactItem>
             <FactItem

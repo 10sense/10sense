@@ -117,6 +117,14 @@ describe('DnsResult', () => {
     expect(result.text()).toContain('No records found.')
   })
 
+  it('marks an answer as an address only if it is one', () => {
+    const records = [record, { ...record, type: 'TXT', data: 'v=spf1 -all' }]
+    const result = mount(DnsResult, { props: { running: false, result: { records, error: '' } } })
+    const codes = result.findAll('tbody code').map((code) => code.text())
+    expect(codes).toEqual(['192.0.2.1', '10.0.0.53', '10.0.0.53'])
+    expect(result.text()).toContain('v=spf1 -all')
+  })
+
   it('shows the failure instead of a table', () => {
     const result = mount(DnsResult, {
       props: { running: false, result: { records: [], error: 'could not resolve' } },

@@ -15,6 +15,10 @@ const answers: Record<string, unknown> = {
     { label: 'pass', value: 4903 },
     { label: 'block', value: 97 },
   ],
+  src: [
+    { label: '192.0.2.1', value: 7 },
+    { label: 'other', value: 3 },
+  ],
   // A port comes as a number.
   dstport: [
     { label: 443, value: 80 },
@@ -89,6 +93,14 @@ describe('OverviewView', () => {
 
     const again = await mountView('/firewall/log-files/overview?group=dstport')
     expect(again.wrapper.get('thead').text()).toBe('Destination ports#')
+  })
+
+  it('marks what is counted as an address only when it is one', async () => {
+    const sources = await mountView('/firewall/log-files/overview?group=src')
+    const codes = sources.wrapper.findAll('tbody code')
+    expect(codes.map((code) => code.text())).toEqual(['192.0.2.1'])
+    const ports = await mountView('/firewall/log-files/overview?group=dstport')
+    expect(ports.wrapper.find('tbody code').exists()).toBe(false)
   })
 
   it('says so when the log is empty, and not when it failed', async () => {

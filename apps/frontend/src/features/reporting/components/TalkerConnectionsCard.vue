@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { formatBitrate, formatBytes } from '@/lib/format'
 import { PEER_TTL, type RecentPeer } from '../composables/useTalkerHistory'
@@ -50,7 +50,10 @@ defineProps<{ peers: RecentPeer[] }>()
               scope="row"
               class="font-weight-regular text-break"
             >
-              <CopyableLabel>{{ peer.address }}</CopyableLabel>
+              <IpAddressLabel
+                :address="peer.address"
+                context="address"
+              />
             </th>
             <td class="text-end text-no-wrap">{{ formatBitrate(peer.rate) }}</td>
             <td class="text-end text-no-wrap">{{ formatBytes(peer.total) }}</td>

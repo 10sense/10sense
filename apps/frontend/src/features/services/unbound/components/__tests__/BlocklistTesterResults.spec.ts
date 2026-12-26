@@ -58,7 +58,10 @@ describe('BlocklistTesterResults', () => {
     const [block] = items(mountResults([blocked]))
     expect(block!.text()).toContain('testblocklits:')
     expect(block!.findAll('.v-chip').map((chip) => chip.text())).toEqual(['EasyPrivacy'])
-    expect(facts(block!)).toEqual(['Return address: 0.0.0.0', 'Rcode: NXDOMAIN'])
+    expect(facts(block!)).toEqual([
+      expect.stringContaining('Return address: 0.0.0.0'),
+      'Rcode: NXDOMAIN',
+    ])
   })
 
   it('shows nothing more for a passed domain', () => {
@@ -71,7 +74,8 @@ describe('BlocklistTesterResults', () => {
     const [row] = items(
       mountResults([result({ status: 'No answer', sourceNets: ['10.0.0.0/8', '192.168.1.0/24'] })])
     )
-    expect(facts(row!)).toEqual(['Status: No answer', 'Source nets: 10.0.0.0/8, 192.168.1.0/24'])
+    expect(facts(row!)).toEqual(['Status: No answer', expect.stringContaining('Source nets:')])
+    expect(row!.findAll('code').map((net) => net.text())).toEqual(['10.0.0.0/8', '192.168.1.0/24'])
   })
 
   it('shows a placeholder per domain answered last while a test runs', () => {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -95,7 +96,10 @@ const table = useColumns(columns)
       >
         <template #item.address="{ item: row }">
           <StatusDot :status="row.status" />
-          {{ row.address }}
+          <IpAddressLabel
+            :address="row.address"
+            context="vpn-peer"
+          />
         </template>
         <template #item.status="{ item: row }">
           {{ render(row.status.label) }}

@@ -2,12 +2,14 @@
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
+import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import ChartView from '@/features/app/components/charts/ChartView.vue'
 import { pie } from '@/features/app/components/charts/presets/pie'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
+import { isIp } from '@/features/app/validation/net'
 import { formatNumber } from '@/lib/format'
 import { logCountsSource } from '../adapters/logCounts'
 import { logGroupings, useLogOverviewStore, type LogGrouping } from '../stores/overview'
@@ -109,7 +111,12 @@ const option = computed(() => pie(logCountsSource(counts.data ?? [], title.value
                     scope="row"
                     class="font-weight-regular text-break"
                   >
-                    {{ row.label }}
+                    <IpAddressLabel
+                      v-if="isIp(row.label)"
+                      :address="row.label"
+                      context="address"
+                    />
+                    <template v-else>{{ row.label }}</template>
                   </th>
                   <td class="text-end">{{ formatNumber(row.value) }}</td>
                 </tr>
