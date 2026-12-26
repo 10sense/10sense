@@ -41,6 +41,11 @@ describe('DrawerFooter', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
+  it('disables Cancel while saving: the drawer waits for the save', () => {
+    const wrapper = mountFooter({ formId: 'job-form', saving: true })
+    expect(wrapper.findAll('button')[0]!.attributes('disabled')).toBeDefined()
+  })
+
   it('Save submits the form', async () => {
     const submits = countSubmits()
     const wrapper = mountFooter({ formId: 'job-form' })

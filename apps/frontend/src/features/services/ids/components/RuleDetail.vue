@@ -56,6 +56,7 @@ useLoadFailure(
     :loading="rules.info.loading && rules.info.data?.sid !== id"
     :title="$t('services.intrusion_detection.rules.title_one')"
     :close-to="servicesPaths.idsRules"
+    :saving="rules.save.busy"
   >
     <template v-if="rule && draft">
       <RuleFacts :rule="rule" />
@@ -75,11 +76,11 @@ useLoadFailure(
       state="empty"
       :message="$t('services.intrusion_detection.rules.gone')"
     />
-    <template #footer="{ close }">
+    <template #footer="{ cancel }">
       <DrawerFooter
         :form-id="rules.info.data?.sid === id ? 'ids-rule-form' : undefined"
         :saving="rules.save.busy"
-        @close="close"
+        @close="cancel"
       />
     </template>
   </RouteDrawer>

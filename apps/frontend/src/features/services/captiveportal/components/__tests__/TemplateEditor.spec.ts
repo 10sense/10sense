@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { VFileInput, VNavigationDrawer } from 'vuetify/components'
+import { VFileInput } from 'vuetify/components'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { postJson, postSearch } from '@/lib/api'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import { servicesPaths } from '../../../paths'
@@ -42,32 +43,32 @@ async function open(id?: string) {
     wrapper,
     path: () => router.currentRoute.value.path,
     go: (path: string) => router.push(path),
-    persistent: () => !!wrapper.findComponent(VNavigationDrawer).props('persistent'),
+    dirty: () => hasUnsavedChanges(wrapper),
   }
 }
 
-describe('a click beside the drawer', () => {
-  it('does not close it while the name of a saved template is changed', async () => {
-    const { wrapper, persistent } = await open('t1')
-    expect(persistent()).toBe(false)
+describe('unsaved edits', () => {
+  it('counts a changed name of a saved template', async () => {
+    const { wrapper, dirty } = await open('t1')
+    expect(dirty()).toBe(false)
     const name = wrapper.get('#captive-portal-template-name')
     await name.setValue('Hall')
-    expect(persistent()).toBe(true)
+    expect(dirty()).toBe(true)
     await name.setValue('Lobby')
-    expect(persistent()).toBe(false)
+    expect(dirty()).toBe(false)
   })
 
-  it('does not close it while a file is chosen', async () => {
-    const { wrapper, persistent } = await open()
-    expect(persistent()).toBe(false)
+  it('counts a chosen file', async () => {
+    const { wrapper, dirty } = await open()
+    expect(dirty()).toBe(false)
     const input = wrapper.findComponent(VFileInput)
     input.vm.$emit('update:modelValue', new File(['zip'], 'page.zip'))
     await flushPromises()
-    expect(persistent()).toBe(true)
+    expect(dirty()).toBe(true)
     // What Vuetify gives for a cleared input.
     input.vm.$emit('update:modelValue', undefined)
     await flushPromises()
-    expect(persistent()).toBe(false)
+    expect(dirty()).toBe(false)
   })
 })
 

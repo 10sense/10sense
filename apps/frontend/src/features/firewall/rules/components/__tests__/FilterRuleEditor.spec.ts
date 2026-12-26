@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { VNavigationDrawer } from 'vuetify/components'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import { useFilterRulesStore } from '../../stores/filterRules'
@@ -92,8 +92,7 @@ async function openDrawer(path: string, id?: string) {
   await flushPromises()
   return {
     apply: useFilterRulesStore().apply,
-    /** Whether the drawer ignores a click beside it: the form has edits. */
-    persistent: () => wrapper.findComponent(VNavigationDrawer).props('persistent'),
+    dirty: () => hasUnsavedChanges(wrapper),
   }
 }
 
@@ -205,13 +204,13 @@ describe('FilterRuleEditor', () => {
 
   it('has no edits in a new rule on an interface until the user changes something', async () => {
     answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
-    const { persistent } = await openDrawer('/firewall/rules/wan/create')
-    expect(persistent()).toBe(false)
+    const { dirty } = await openDrawer('/firewall/rules/wan/create')
+    expect(dirty()).toBe(false)
     const description = field('description')!
     description.value = 'Web'
     description.dispatchEvent(new Event('input', { bubbles: true }))
     await flushPromises()
-    expect(persistent()).toBe(true)
+    expect(dirty()).toBe(true)
   })
 
   it('has the firewall check a new rule once on opening, with its interface', async () => {

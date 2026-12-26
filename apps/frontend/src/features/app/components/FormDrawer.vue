@@ -94,6 +94,7 @@ function submit() {
     :title="title"
     :close-to="closeTo"
     :loading="skeleton && editor.loading"
+    :saving="editor.saving"
   >
     <p
       v-if="editor.loading"
@@ -130,11 +131,12 @@ function submit() {
       />
     </v-form>
 
-    <template #footer="{ close }">
+    <template #footer="{ cancel }">
       <v-btn
         color="secondary"
         variant="plain"
-        @click="close"
+        :disabled="editor.saving"
+        @click="cancel"
       >
         {{ readOnly ? $t('common.close') : $t('common.cancel') }}
       </v-btn>

@@ -4,7 +4,6 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
-import { VNavigationDrawer } from 'vuetify/components'
 import {
   createInstance,
   deleteInstance,
@@ -13,6 +12,7 @@ import {
   testConnection,
   updateInstance,
 } from '@/lib/multiadminApi'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { bus } from '@/lib/bus'
 import InstanceEditor from '../components/InstanceEditor.vue'
 
@@ -110,17 +110,17 @@ beforeEach(() => {
 })
 afterEach(() => wrapper?.unmount())
 
-describe('a click beside the drawer', () => {
-  it.each([undefined, 'a'])('does not close it with unsaved edits (id: %s)', async (id) => {
+describe('unsaved edits', () => {
+  it.each([undefined, 'a'])('counts a pasted key until it is cleared (id: %s)', async (id) => {
     const { wrapper } = await drawer(id)
-    const persistent = () => !!wrapper.findComponent(VNavigationDrawer).props('persistent')
-    expect(persistent()).toBe(false)
+    const dirty = () => hasUnsavedChanges(wrapper)
+    expect(dirty()).toBe(false)
     await choose('key')
     await fill('instance-key-file', 'key=K')
-    expect(persistent()).toBe(true)
+    expect(dirty()).toBe(true)
     await fill('instance-key-file', '')
     await choose(id ? 'keep' : 'login')
-    expect(persistent()).toBe(false)
+    expect(dirty()).toBe(false)
   })
 })
 
