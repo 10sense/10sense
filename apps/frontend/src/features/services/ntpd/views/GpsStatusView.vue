@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import ClipboardCopyButton from '@/features/app/components/ClipboardCopyButton.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
-import { usePolling } from '@/features/reporting/composables/usePolling'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useNtpdStatusStore } from '../stores/status'
 
 /** Where the GPS clock is and how many satellites it sees (upstream's GPS Information). */
 const store = useNtpdStatusStore()
 const { gps } = store
-usePolling(() => gps.load(), 30_000)
+useBackgroundPoll(() => gps.loadQuietly(), 30_000)
 
 const info = computed(() => gps.data?.info ?? null)
 /** A valid fix that carries none of the values below. */

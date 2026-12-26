@@ -6,6 +6,11 @@ export interface BackgroundPollOptions {
   enabled?: MaybeRefOrGetter<boolean>
   /** Polls also while the tab is hidden, while this holds (default: never). */
   whileHidden?: MaybeRefOrGetter<boolean>
+  /**
+   * Counts the interval from the start of a round, not from its end, for a
+   * steady rate of samples; a round that takes longer is followed at once.
+   */
+  fromStart?: boolean
   /** Polls at once, and starts the interval over, when this becomes true. */
   restartWhen?: () => boolean
 }
@@ -20,7 +25,8 @@ export interface BackgroundPoll {
 
 /**
  * Calls `poll` while the calling component lives: at once, then `interval` ms
- * after each round has finished, so slow rounds never pile up. Paused while
+ * after each round has finished (or has started, with `fromStart`), so slow
+ * rounds never pile up. Paused while
  * the tab is hidden (unless `whileHidden`) or while not `enabled`, and polls at
  * once when that ends, unless a round from before is still under way.
  *
@@ -30,10 +36,20 @@ export interface BackgroundPoll {
 export function useBackgroundPoll(
   poll: () => Promise<unknown>,
   interval: MaybeRefOrGetter<number>,
-  { enabled = true, whileHidden = false, restartWhen = () => false }: BackgroundPollOptions = {}
+  {
+    enabled = true,
+    whileHidden = false,
+    fromStart = false,
+    restartWhen = () => false,
+  }: BackgroundPollOptions = {}
 ): BackgroundPoll {
   const visibility = useDocumentVisibility()
-  const { start, stop } = useTimeoutFn(() => void round(), interval, { immediate: false })
+  /** When the last call of `poll` started. */
+  let startedAt = 0
+  // Read each time the timer starts.
+  const wait = () =>
+    fromStart ? Math.max(0, startedAt + toValue(interval) - Date.now()) : toValue(interval)
+  const { start, stop } = useTimeoutFn(() => void round(), wait, { immediate: false })
 
   let polling = false
   let running = false
@@ -47,6 +63,7 @@ export function useBackgroundPoll(
     try {
       do {
         again = false
+        startedAt = Date.now()
         await poll()
       } while (again && polling)
     } finally {

@@ -25,7 +25,7 @@ const { draft, rejected, invalid, submit } = useToolForm(
 void ping.open()
 void jobs.load()
 // Statistics of running jobs are polled while the page is open.
-useBackgroundPoll(async () => jobs.loading || jobs.load(), 2000, {
+useBackgroundPoll(() => jobs.loadQuietly(), 2000, {
   enabled: () => jobs.rows.some((job) => job.running),
   whileHidden: true,
 })

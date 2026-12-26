@@ -246,16 +246,16 @@ describe('Unbound statistics', () => {
     let answer!: (value: unknown) => void
     const answered = new Promise((resolve) => (answer = resolve))
     get.mockReturnValue(answered as ReturnType<typeof getJson>)
+    store.queries.data = { times: [], total: [], blocked: [] }
+    store.clients.data = { times: [], clients: [] }
     const refreshed = store.refreshCharts()
-    expect(store.queries.loading).toBe(true)
-    expect(store.isRefreshing).toBe(true)
+    expect(store.queries.loading).toBe(false)
     expect(store.isOverviewLoading).toBe(false)
     // A refresh while one runs is dropped.
     await store.refreshCharts()
     expect(get).toHaveBeenCalledTimes(2)
     answer({})
     await refreshed
-    expect(store.isRefreshing).toBe(false)
   })
 
   it('offers what a policy does not do yet', async () => {

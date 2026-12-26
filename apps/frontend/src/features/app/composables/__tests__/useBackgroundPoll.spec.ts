@@ -119,6 +119,22 @@ describe('useBackgroundPoll', () => {
     expect(poll).toHaveBeenCalledTimes(2)
   })
 
+  it('counts the interval from the start of a round with `fromStart`, and follows a longer one at once', async () => {
+    start({ fromStart: true })
+    await tick(400)
+    finish.shift()!()
+    await tick(599)
+    expect(poll).toHaveBeenCalledOnce()
+    await tick(1)
+    expect(poll).toHaveBeenCalledTimes(2)
+
+    await tick(3000)
+    expect(poll).toHaveBeenCalledTimes(2)
+    finish.shift()!()
+    await tick()
+    expect(poll).toHaveBeenCalledTimes(3)
+  })
+
   it('ends with its scope, also when a round is under way', async () => {
     start()
     scope.stop()

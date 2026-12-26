@@ -48,7 +48,7 @@ watch(
 watch([() => props.id, detail], load, { immediate: true })
 // New packets of a running capture show as they come; a stopped one's do not change.
 // The load above may still run: each one has the firewall read the whole capture.
-useBackgroundPoll(async () => packets.loading || load(), 1000, {
+useBackgroundPoll(() => packets.loadQuietly(props.id, detail.value), 1000, {
   enabled: () => !!job.value?.running,
   whileHidden: true,
 })

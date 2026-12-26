@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
 import { isEmptySource } from '@/features/app/components/charts/timeSource'
@@ -16,7 +17,6 @@ import ShowCount from '../components/ShowCount.vue'
 import StatCards from '../components/StatCards.vue'
 import UnboundChartControls from '../components/UnboundChartControls.vue'
 import UnboundGate from '../components/UnboundGate.vue'
-import { usePolling } from '../composables/usePolling'
 import { useUnboundOverviewStore, type DomainCount } from '../stores/unboundOverview'
 
 const store = useUnboundOverviewStore()
@@ -34,9 +34,7 @@ watch([isOn, domains], store.loadTotals, { immediate: true })
 /** The query and client charts scroll with the clock, read again every few seconds. */
 const live = ref(true)
 const LIVE_INTERVAL = 10_000
-usePolling(async () => {
-  if (live.value) await store.refreshCharts()
-}, LIVE_INTERVAL)
+useBackgroundPoll(() => store.refreshCharts(), LIVE_INTERVAL, { enabled: live })
 /** A span of hours, scrolling or standing still; a pixel is minutes, so once a second will do. */
 const liveTime = (span: string) => ({
   seconds: Number(span) * 3600,
@@ -151,7 +149,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :title="$t('reporting.unbound.overview.charts.queries')"
             :config="queryChart.option"
             :empty="queryChart.empty"
-            :loading="(store.queries.loading && !store.isRefreshing) || isPending"
+            :loading="store.queries.loading || isPending"
             :failed="unanswered(store.queries)"
           >
             <template #controls>
@@ -168,7 +166,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :title="$t('reporting.unbound.overview.charts.clients')"
             :config="clientChart.option"
             :empty="clientChart.empty"
-            :loading="(store.clients.loading && !store.isRefreshing) || isPending"
+            :loading="store.clients.loading || isPending"
             :failed="unanswered(store.clients)"
           >
             <template #controls>

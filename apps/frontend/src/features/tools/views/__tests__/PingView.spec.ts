@@ -52,7 +52,13 @@ function makeStore() {
     starting: false,
     validator: modelValidator(pingFields, DiagnosticsPing),
     busyIds: [] as string[],
-    jobs: { rows: [] as unknown[], loading: false, error: null as string | null, load: vi.fn() },
+    jobs: {
+      rows: [] as unknown[],
+      loading: false,
+      error: null as string | null,
+      load: vi.fn(),
+      loadQuietly: vi.fn(),
+    },
     open: vi.fn(async () => {
       ping.defaults = defaults
     }),
@@ -137,26 +143,18 @@ describe('PingView', () => {
     const wrapper = await mountPing()
     vi.advanceTimersByTime(4000)
     await flushPromises()
-    expect(ping.jobs.load).toHaveBeenCalledOnce()
+    expect(ping.jobs.loadQuietly).not.toHaveBeenCalled()
 
     ping.jobs.rows = [job('a', 'one.example', true)]
     await flushPromises()
-    expect(ping.jobs.load).toHaveBeenCalledTimes(2)
+    expect(ping.jobs.loadQuietly).toHaveBeenCalledOnce()
     vi.advanceTimersByTime(2000)
     await flushPromises()
-    expect(ping.jobs.load).toHaveBeenCalledTimes(3)
-    wrapper.unmount()
-    hidden.mockRestore()
-  })
-
-  it('reads the jobs once when it opens with a running one', async () => {
-    ping.jobs.rows = [job('a', 'one.example', true)]
-    ping.jobs.load.mockImplementation(() => {
-      ping.jobs.loading = true
-    })
-    const wrapper = await mountPing()
+    expect(ping.jobs.loadQuietly).toHaveBeenCalledTimes(2)
+    // The polls do not show as loading: only the page's own load does.
     expect(ping.jobs.load).toHaveBeenCalledOnce()
     wrapper.unmount()
+    hidden.mockRestore()
   })
 
   it('disables the buttons of a busy job only, and acts on the others', async () => {

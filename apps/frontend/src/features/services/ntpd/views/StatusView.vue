@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
-import { usePolling } from '@/features/reporting/composables/usePolling'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import { peerStatus } from '../statusDot'
@@ -14,7 +14,7 @@ import { useNtpdStatusStore } from '../stores/status'
 const store = useNtpdStatusStore()
 const { report } = store
 // ntpd polls its peers every few seconds at the least: the table follows.
-usePolling(() => report.load(), 30_000)
+useBackgroundPoll(() => report.loadQuietly(), 30_000)
 </script>
 
 <template>
