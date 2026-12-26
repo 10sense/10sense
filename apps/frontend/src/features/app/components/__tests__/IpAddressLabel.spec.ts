@@ -96,12 +96,35 @@ describe('IpAddressLabel', () => {
 
   it('does not repeat what the screen knows, but shows another MAC address', async () => {
     vi.mocked(postSearch).mockResolvedValue({
-      rows: [host('10.0.0.2', 'bb:bb:bb:bb:bb:bb'), host('10.0.0.2', 'cc:cc:cc:cc:cc:cc')],
+      rows: [
+        host('10.0.0.2', 'bb:bb:bb:bb:bb:bb', new Date().toISOString()),
+        host('10.0.0.2', 'cc:cc:cc:cc:cc:cc', new Date().toISOString()),
+      ],
     })
     await open({ address: '10.0.0.2', context: { name: 'address', mac: 'bb:bb:bb:bb:bb:bb' } })
     const text = panel()!.textContent
     expect(text.split('bb:bb:bb:bb:bb:bb')).toHaveLength(2)
     expect(text).toContain('cc:cc:cc:cc:cc:cc')
+  })
+
+  it('leaves out devices of long ago, unless there is no other', async () => {
+    const old = '2026-03-25T18:37:13Z'
+    vi.mocked(postSearch).mockResolvedValue({
+      rows: [
+        host('10.0.0.2', 'bb:bb:bb:bb:bb:bb', old),
+        host('10.0.0.2', 'cc:cc:cc:cc:cc:cc', old),
+      ],
+    })
+    await open({ address: '10.0.0.2' })
+    expect(panel()!.textContent).toContain('bb:bb:bb:bb:bb:bb')
+    expect(panel()!.textContent).not.toContain('cc:cc:cc:cc:cc:cc')
+  })
+
+  it('goes on Escape and gives the focus back', async () => {
+    const wrapper = await open({ address: '10.0.0.2' })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await vi.waitFor(() => expect(panel()).toBeNull())
+    expect(document.activeElement).toBe(wrapper.get('button').element)
   })
 
   it('copies the hostname and the MAC address', async () => {

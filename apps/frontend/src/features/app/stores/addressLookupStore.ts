@@ -10,6 +10,9 @@ import { singleIp } from '../addressContext'
 const ALIASES = '/firewall/alias_util/find_references'
 const NEIGHBORS = '/hostdiscovery/service/search'
 
+/** How long (ms) a device counts as one that still uses the address. */
+const RECENT = 24 * 60 * 60 * 1000
+
 /** A device that used the address on one of the firewall's networks. */
 export interface Neighbor {
   mac: string
@@ -46,7 +49,10 @@ export const useAddressLookupStore = defineStore('app/addressLookup', () => {
     },
   })
 
-  /** The last seen first, as the firewall sorts them. */
+  /**
+   * The last seen first, as the firewall sorts them. Hostwatch never forgets a
+   * device, so of the others only those seen lately: they share the address.
+   */
   const neighbors = dataSlice<Neighbor[], [ip: string]>({
     loadFailed: msg('app.address_panel.neighbors.error'),
     async fetch(ip) {
@@ -61,6 +67,9 @@ export const useAddressLookupStore = defineStore('app/addressLookup', () => {
             interfaceName: row.interface_name,
             lastSeen: Date.parse(row.last_seen) || null,
           }))
+          .filter(
+            ({ lastSeen }, i) => i === 0 || lastSeen === null || Date.now() - lastSeen < RECENT
+          )
       )
     },
   })

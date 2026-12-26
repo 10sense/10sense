@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, useId, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
+import {
+  computed,
+  nextTick,
+  ref,
+  useId,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue'
 import { unrefElement } from '@vueuse/core'
 import { firewallPaths } from '@/features/firewall/paths'
 import { singleIp, type AddressContext, type AddressFact } from '../addressContext'
@@ -30,6 +38,8 @@ const emit = defineEmits<{ close: [] }>()
 
 const store = useAddressLookupStore()
 const titleId = useId()
+/** Closing slides the card away first; `close` comes when it is gone. */
+const open = ref(true)
 const card = useTemplateRef<ComponentPublicInstance>('card')
 
 watch(() => singleIp(props.address), store.lookUp, { immediate: true })
@@ -76,10 +86,10 @@ function onOpened() {
 
 <template>
   <v-context-popover
-    :model-value="true"
+    v-model="open"
     :target="target"
-    @update:model-value="(open: boolean) => open || emit('close')"
     @after-enter="onOpened"
+    @after-leave="emit('close')"
   >
     <v-card
       ref="card"

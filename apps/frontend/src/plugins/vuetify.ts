@@ -147,7 +147,13 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     // A state or a count beside text: small and tinted.
     VStatusChip: { size: 'small', variant: 'tonal' },
     // A card about what was clicked, under it: it holds text and controls, not a menu's items.
-    VContextPopover: { location: 'bottom start', closeOnContentClick: false },
+    VContextPopover: {
+      location: 'bottom start',
+      closeOnContentClick: false,
+      transition: 'slide-y-transition',
+      // Under VMenu's name: it gives its content only the defaults that go by that.
+      VMenu: { VCard: { elevation: 3 } },
+    },
     // As the interface badges in the tables: filled with the interface's colour.
     NetworkInterfaceLabel: { VChip: { size: 'small', variant: 'flat' } },
     // Work going on, inline in text or a button: as tall as the text.
