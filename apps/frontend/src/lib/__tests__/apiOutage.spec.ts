@@ -14,8 +14,8 @@ type Reply =
   | 'down'
   | 'timeout'
   | { status?: number; data?: unknown }
-  /** A timeout after so many bytes of the answer. */
-  | { timeoutAfter: number }
+  /** A timeout after so many bytes of the answer, the last of them `stalled` ms before it. */
+  | { timeoutAfter: number; stalled?: number; status?: number }
 
 /** The firewall as the fake network sees it: what every request gets, unless a test says otherwise. */
 let firewall: Reply
@@ -27,7 +27,9 @@ const record = (type: string, event: unknown) => events.push([type, event])
 const types = () => events.map(([type]) => type)
 const calls = () => transport.mock.calls.map(([config]) => `${config.method} ${config.url}`)
 
-const progress = (loaded: number) => ({ loaded, bytes: loaded }) as AxiosProgressEvent
+/** Bytes of an answer coming in; with the status of the answer, as the browser tells it. */
+const progress = (loaded: number, status?: number) =>
+  ({ loaded, bytes: loaded, event: { target: { status } } }) as AxiosProgressEvent
 
 function client() {
   const config: CreateAxiosDefaults = {
@@ -38,7 +40,8 @@ function client() {
       if (reply === 'down') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
       if (reply === 'timeout') throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
       if ('timeoutAfter' in reply) {
-        config.onDownloadProgress?.(progress(reply.timeoutAfter))
+        config.onDownloadProgress?.(progress(reply.timeoutAfter, reply.status))
+        await new Promise((resolve) => setTimeout(resolve, reply.stalled ?? 0))
         throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
       }
       const { status = 200, data = {} } = reply
@@ -179,10 +182,9 @@ describe('handleOutages', () => {
       const heard = vi.fn()
       transport.mockReturnValueOnce({ timeoutAfter: 4096 })
       const request = http.request({ method, url: '/large', onDownloadProgress: heard })
-      await expect(request).rejects.toMatchObject({
-        code: 'ETIMEDOUT',
-        config: { received: 4096 },
-      })
+      const failed = request.catch((error: unknown) => error)
+      await tick(0)
+      await expect(failed).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { tooSlow: true } })
       await tick(5000)
       expect(calls()).toEqual([`${method} /large`])
       expect(types()).toEqual([])
@@ -190,6 +192,35 @@ describe('handleOutages', () => {
       expect(heard).toHaveBeenCalledWith(progress(4096))
     }
   )
+
+  it('checks the firewall when an answer broke off long before the time was up', async () => {
+    const { http } = client()
+    transport.mockReturnValueOnce({ timeoutAfter: 4096, stalled: 10_000 })
+    const read = http.get('/large')
+    await tick(11_000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    expect(calls()).toEqual(['get /large', 'get /probe', 'get /large'])
+  })
+
+  it('does not take what a proxy says for the firewall for its answer', async () => {
+    const { http } = client()
+    let other!: InternalAxiosRequestConfig
+    transport.mockImplementation((config) => {
+      if (config.url !== '/b') return firewall
+      other = config
+      return new Promise<Reply>(() => {})
+    })
+    firewall = { status: 502 }
+    const read = http.get('/a')
+    void http.get('/b')
+    await tick(0)
+    expect(types()).toContain('api:unreachable')
+    other.onDownloadProgress?.(progress(120, 502))
+    expect(types()).not.toContain('api:restored')
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
 
   it('ends an outage on the first bytes of an answer', async () => {
     const { http } = client()
@@ -206,9 +237,9 @@ describe('handleOutages', () => {
     void http.post('/slow', {}, { retry: false })
     await tick(0)
     firewall = { data: { ok: true } }
-    slow.onDownloadProgress?.(progress(0))
+    slow.onDownloadProgress?.(progress(0, 200))
     expect(types()).not.toContain('api:restored')
-    slow.onDownloadProgress?.(progress(512))
+    slow.onDownloadProgress?.(progress(512, 200))
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(types().at(-1)).toBe('api:restored')
   })

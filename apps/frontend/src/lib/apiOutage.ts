@@ -6,7 +6,7 @@ import {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from 'axios'
-import { isAborted, transportFailure } from './apiErrors'
+import { isAborted, isGatewayStatus, transportFailure } from './apiErrors'
 import { bus, type OutageCause } from './bus'
 
 declare module 'axios' {
@@ -27,14 +27,18 @@ declare module 'axios' {
     outagesBefore?: number
     /** Set here: sent again after a failure although the firewall was up. */
     resent?: boolean
-    /** Set here: how many bytes of the answer have come so far. */
-    received?: number
+    /** Set here: when bytes of the answer last came in (epoch ms). */
+    receivedAt?: number
+    /** Set here: it timed out while its answer was coming in (see `handleOutages`). */
+    tooSlow?: boolean
   }
 }
 
 /** The wait after the first failed check (ms). It doubles with each further one, up to `MAX_DELAY`. */
 const BASE_DELAY = 1000
 const MAX_DELAY = 5000
+/** An answer of which nothing came for this long (ms) is no longer coming in. */
+const STALLED = 5000
 
 type Config = InternalAxiosRequestConfig
 
@@ -102,7 +106,8 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * - A timeout while the answer was coming in is no such failure: the firewall
  *   answered, and the connection is too slow for this answer. The request fails
  *   for its caller, whatever it is; the firewall is not checked, and a read is not
- *   sent again (see `cause` in ./apiErrors).
+ *   sent again (see `cause` in ./apiErrors). An answer that broke off long before
+ *   the time was up is a failure like the others: the firewall may have gone.
  * - Any other request fails as before (it may have reached the firewall).
  * - During the outage new reads wait at once, and other new requests fail
  *   without being sent: one held back could otherwise apply long after the
@@ -112,7 +117,7 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * - The checks go on after 1s, 2s, 4s… (at most 5s, ±20%). Any answer, also an
  *   error, ends the outage: the probe's, or that of any request of `http` (one
  *   under way since before it, or one that is always sent). The first bytes of
- *   an answer do so already.
+ *   an answer do so already, unless a proxy answers for the firewall.
  * - A POST can ask for the treatment of a read, or for none at all (see
  *   `AxiosRequestConfig.retry`).
  *
@@ -286,14 +291,22 @@ export function handleOutages(
   /** Follows the answer as it comes in: its first bytes say that the firewall answers. */
   function listen(config: Config): Config {
     const caller = config.onDownloadProgress
-    config.received = 0
+    config.receivedAt = undefined
     config.onDownloadProgress = (event) => {
-      config.received = event.loaded
-      if (event.loaded > 0) answered(config)
+      // Not what a proxy says for a firewall that it does not reach.
+      const { status } = (event.event?.target ?? {}) as { status?: number }
+      if (event.loaded > 0 && !isGatewayStatus(status)) {
+        config.receivedAt = Date.now()
+        answered(config)
+      }
       caller?.(event)
     }
     return config
   }
+
+  /** Its answer was coming in until now. */
+  const comingIn = ({ receivedAt }: Config) =>
+    receivedAt !== undefined && Date.now() - receivedAt < STALLED
 
   /** Has the firewall checked when a request failed on the way, and sends it again if it may be. */
   async function onFailure(error: unknown): Promise<AxiosResponse> {
@@ -305,7 +318,10 @@ export function handleOutages(
     if (!cause || leftAlone(config)) return passOn(error)
     // The answer was coming in: the connection is too slow for it, and sending
     // the request again would only load it more.
-    if (cause === 'timeout' && config.received) return passOn(error)
+    if (cause === 'timeout' && comingIn(config)) {
+      config.tooSlow = true
+      return passOn(error)
+    }
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
     if (!waits(config)) return passOn(error)

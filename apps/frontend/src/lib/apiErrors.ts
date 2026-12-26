@@ -18,9 +18,9 @@ export function cause(error: unknown): Message {
   // Thrown by our own code, for an answer that tells of no error of its own.
   if (!isAxiosError(error)) return msg('errors.cause.unexpected')
   if (!error.response || transportFailure(error)) {
-    const { received, resent } = error.config ?? {}
+    const { tooSlow, resent } = error.config ?? {}
     // The answer was coming in when the time was up (./apiOutage).
-    if (error.code === AxiosError.ETIMEDOUT && received) return msg('errors.cause.too_slow')
+    if (tooSlow) return msg('errors.cause.too_slow')
     // Sent again after a check that the firewall answered.
     return msg(resent ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
   }
@@ -64,6 +64,10 @@ export function isProxyNoAnswer(error: unknown): boolean {
 /** Statuses with which a proxy or the web server answers for the firewall's API. */
 const GATEWAY_STATUSES = [502, 503, 504]
 
+/** Whether a proxy or the web server answered, not the firewall's API. */
+export const isGatewayStatus = (status?: number) =>
+  status !== undefined && GATEWAY_STATUSES.includes(status)
+
 /**
  * Why a request failed on the way to the firewall, or null when the firewall
  * answered (with any status) or the request was cancelled, by its caller or by
@@ -75,7 +79,7 @@ export function transportFailure(error: unknown): OutageCause | null {
   if (!isAxiosError<unknown>(error) || error.code === AxiosError.ERR_CANCELED) return null
   const { response } = error
   if (response) {
-    return GATEWAY_STATUSES.includes(response.status) || isProxyNoAnswer(error) ? 'gateway' : null
+    return isGatewayStatus(response.status) || isProxyNoAnswer(error) ? 'gateway' : null
   }
   // Not ECONNABORTED: with the client's `clarifyTimeoutError` that is a request
   // the browser aborted, when the page is left.

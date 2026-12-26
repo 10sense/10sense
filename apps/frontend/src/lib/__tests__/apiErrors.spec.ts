@@ -74,14 +74,11 @@ describe('failure', () => {
   })
 
   it('blames the connection when the answer was coming in as the time was up', () => {
-    const config = { headers: new AxiosHeaders(), received: 4096 }
+    const config = { headers: new AxiosHeaders(), tooSlow: true }
     const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
     expect(rendered(failure(error, what))).toBe(
       'Could not load the routes. The connection to the firewall is too slow: the answer did not arrive in time.'
     )
-    // Bytes of an answer that then broke off say nothing of its speed.
-    const broken = new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
-    expect(failure(broken, what)).toEqual([what, msg('errors.cause.unreachable')])
   })
 
   it('says that the answer was unexpected for an error of our own', () => {
