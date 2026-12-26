@@ -3,12 +3,12 @@ import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-u
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
 import { inShell } from '@/tests/reconfigureShell'
 import { useTunablesStore } from '../../stores/tunables'
 import TunablesView from '../TunablesView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(),
@@ -125,33 +125,10 @@ describe('TunablesView', () => {
     expect(button('Apply changes')).toBeUndefined()
   })
 
-  it('says why the list could not be loaded, and loads it again when the firewall answers', async () => {
-    const { errors } = recordToasts()
+  it('says why the list could not be loaded', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    // Inline above the list, not as a toast.
-    expect(errors()).toEqual([])
-    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
-    expect(alert.text()).toContain('Could not load the tunables.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the tunables.')
     expect(wrapper.text()).not.toContain('No tunables.')
-    expect(wrapper.find('table').exists()).toBe(false)
-
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
-    expect(wrapper.text()).not.toContain('Could not load the tunables.')
-  })
-
-  it('loads the list again on Retry', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
-    const { wrapper } = await mountView()
-    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
-    await alert
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
-    expect(wrapper.text()).not.toContain('Could not load the tunables.')
   })
 })

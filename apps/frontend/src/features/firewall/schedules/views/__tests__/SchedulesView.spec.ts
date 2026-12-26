@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { text as message } from '@shared/i18n/message'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { useSchedulesStore } from '../../stores/schedules'
 import SchedulesView from '../SchedulesView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -49,6 +52,15 @@ describe('SchedulesView', () => {
       ['new_site', 'Always active'],
       ['No time ranges: rules with this schedule always apply. Add time range'],
     ])
+  })
+
+  it('says why the schedules did not load in place of the table, and keeps Refresh', async () => {
+    const { wrapper } = await mountView()
+    useSchedulesStore().list.error = [message('Could not load the schedules.')]
+    await flushPromises()
+    expect(shownErrors(wrapper)).toEqual(['Could not load the schedules.'])
+    expect(wrapper.get('table').isVisible()).toBe(false)
+    expect(wrapper.get('[aria-label=Refresh]').isVisible()).toBe(true)
   })
 
   it('says that it shows samples, and asks the firewall for nothing', async () => {

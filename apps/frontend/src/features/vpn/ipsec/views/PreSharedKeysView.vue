@@ -15,11 +15,11 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('vpn.ipsec_psk.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_psk.caption', { title: $t('vpn.ipsec.title') })"

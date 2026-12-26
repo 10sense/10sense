@@ -4,12 +4,12 @@ import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { servicesPaths } from '../../paths'
 import { useIdsRulesStore, type RuleInfo } from '../stores/rules'
 import RuleFacts from './RuleFacts.vue'
 import RuleActionForm from './RuleActionForm.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** An installed rule (dialogRule.xml): what it detects, and its state and action. */
 const props = defineProps<{ id: string }>()
@@ -44,11 +44,6 @@ const { dirty } = useFormChecks({
 function saved() {
   void closeAfter(async () => true)
 }
-
-useLoadFailure(
-  () => rules.info.error,
-  () => rules.info.load(props.id)
-)
 </script>
 
 <template>
@@ -58,7 +53,11 @@ useLoadFailure(
     :close-to="servicesPaths.idsRules"
     :saving="rules.save.busy"
   >
-    <template v-if="rule && draft">
+    <LoadErrorNotice
+      v-if="rules.info.error"
+      :error="rules.info.error"
+    />
+    <template v-else-if="rule && draft">
       <RuleFacts :rule="rule" />
       <section class="border rounded pa-4 mb-3">
         <RuleActionForm
@@ -72,7 +71,7 @@ useLoadFailure(
       </section>
     </template>
     <StateNotice
-      v-else-if="!rules.info.error && !rules.info.loading"
+      v-else-if="!rules.info.loading"
       state="empty"
       :message="$t('services.intrusion_detection.rules.gone')"
     />

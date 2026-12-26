@@ -5,12 +5,13 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import fixture from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import PackagesView from '../../views/PackagesView.vue'
 import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
 import { useFirmwareJobStore } from '../../stores/job'
 import PackageDetail from '../PackageDetail.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -172,31 +173,16 @@ describe('packages tab', () => {
     expect(wrapper.get('main').text()).toContain('No packages were found on the system.')
   })
 
-  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+  it('reports why the list could not be loaded', async () => {
     const { errors } = recordToasts()
     failListOnce(403)
     const { wrapper } = await open(LIST)
     await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
+    // A missing privilege is said on the page, without Retry.
+    expect(loadError(wrapper)!.find('button').exists()).toBe(false)
     expect(errors()).toEqual([])
     expect(wrapper.text()).not.toContain('No packages were found')
-    expect(wrapper.find('main table').exists()).toBe(false)
-    restoreConnection()
-    await flushPromises()
-    expect(loadError(wrapper)).toBeUndefined()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
-  })
-
-  it('loads a failed list again with Retry', async () => {
-    failListOnce(500)
-    const { wrapper } = await open(LIST)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    const retry = loadError(wrapper)!
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-    await retry.trigger('click')
-    await flushPromises()
-    expect(loadError(wrapper)).toBeUndefined()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
+    expect(wrapper.find('main .v-skeleton-loader').exists()).toBe(false)
   })
 
   it('shows the job that runs', async () => {
@@ -261,22 +247,14 @@ describe('package drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('leaves a failed list to the page, and shows the package once it loads again', async () => {
-    const { errors } = recordToasts()
+  it('says why the list did not load, as the page behind does', async () => {
     failListOnce(500)
-    const { wrapper } = await open(`${LIST}/edit/curl`)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    expect(drawer().textContent).not.toContain('Could not load the package information.')
-    expect(drawer().querySelector('[role="alert"]')?.textContent).toContain(
-      'This entry could not be loaded.'
+    await open(`${LIST}/edit/curl`)
+    await vi.waitFor(() =>
+      expect(shownErrors().join()).toContain('Could not load the package information.')
     )
-    expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(cards()).toEqual([])
-    expect(errors()).toEqual([])
-    restoreConnection()
-    await flushPromises()
-    expect(cards()[0]).toBe('curl')
-    expect(cards()).toHaveLength(2)
+    expect(shownErrors()).toHaveLength(2)
+    expect(shownErrors(drawer())).toHaveLength(1)
   })
 
   it('shows the license as text, whatever it holds', async () => {
@@ -296,18 +274,13 @@ describe('package drawer', () => {
     expect(drawer().querySelector('pre')).toBeNull()
   })
 
-  it('stays whole when the license cannot be loaded, and loads it again', async () => {
-    const { errors } = recordToasts()
+  it('stays whole when the license cannot be loaded', async () => {
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/curl`)
     await openLicense()
-    expect(errors().join()).toContain('Could not load the license.')
-    expect(drawer().textContent).not.toContain('Could not load the license.')
+    expect(shownErrors().join()).toContain('Could not load the license.')
     expect(cards()).toEqual(['curl', 'Actions'])
     expect(button('Lock')).toBeDefined()
-    restoreConnection()
-    await flushPromises()
-    expect(drawer().querySelector('pre')?.textContent).toBe('MIT license')
   })
 
   it('shows another package when another row is opened', async () => {

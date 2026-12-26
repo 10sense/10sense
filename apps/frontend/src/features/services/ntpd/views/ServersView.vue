@@ -16,11 +16,11 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>
         <h3 class="text-title-large">{{ $t('services.network_time.servers.empty') }}</h3>
         <p>{{ $t('services.network_time.servers.notice') }}</p>

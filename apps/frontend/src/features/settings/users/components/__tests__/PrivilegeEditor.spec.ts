@@ -5,10 +5,11 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { bus } from '@/lib/bus'
 import PrivilegesView from '../../views/PrivilegesView.vue'
 import PrivilegeEditor from '../PrivilegeEditor.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -161,27 +162,13 @@ describe('privileges tab', () => {
     expect(wrapper.get('main').text()).not.toContain('No privileges match the search.')
   })
 
-  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+  it('reports why the list could not be loaded', async () => {
     const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
     const wrapper = await open(LIST)
     expect(errors()).toEqual([])
     expect(wrapper.get('main [role=alert]').text()).toContain('Could not load the privileges.')
     expect(wrapper.text()).not.toContain('There are no privileges.')
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.find('main [role=alert]').exists()).toBe(false)
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(2)
-  })
-
-  it('loads the list again on Retry', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
-    const wrapper = await open(LIST)
-    const retry = wrapper.findAll('main [role=alert] button').find((b) => b.text() === 'Retry')!
-    await retry.trigger('click')
-    await flushPromises()
-    expect(wrapper.find('main [role=alert]').exists()).toBe(false)
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(2)
   })
 })
 
@@ -233,22 +220,26 @@ describe('privilege drawer', () => {
     expect(button('Save')).toBeUndefined()
   })
 
-  it('says that the list could not be loaded, not "not found", and loads it on Retry', async () => {
+  it('says that the list was refused, not "not found"', async () => {
     const { errors } = recordToasts()
-    vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
-    const wrapper = await open(`${LIST}/edit/page-all`)
+    vi.mocked(postSearch).mockRejectedValue(httpError(403, {}))
+    await open(`${LIST}/edit/page-all`)
     expect(errors()).toEqual([])
-    const notices = wrapper.findAll('main [role=alert]')
-    expect(notices).toHaveLength(1)
-    expect(notices[0]!.text()).toContain('Could not load the privileges.')
     expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(alerts()).toContain('Could not load the privileges.')
+    expect(alerts()).toBe(
+      'Could not load the privileges. The API key lacks the privilege for this action.'
+    )
     expect(button('Save')).toBeUndefined()
+    expect(button('Retry')).toBeUndefined()
+  })
 
-    drawer().querySelector<HTMLElement>('[role=alert] button')!.click()
-    await flushPromises()
-    expect(alerts()).toBe('')
-    expect(button('Save')).toBeDefined()
+  it('says why the list did not load after any other failure', async () => {
+    vi.mocked(postSearch).mockRejectedValue(httpError(500, {}))
+    await open(`${LIST}/edit/page-all`)
+    expect(shownErrors(drawer())).toEqual([
+      expect.stringContaining('Could not load the privileges.'),
+    ])
+    expect(drawer().textContent).not.toContain('This entry was not found.')
   })
 
   it('shows no assignment when that could not be loaded, and says why in the drawer', async () => {
@@ -256,17 +247,11 @@ describe('privilege drawer', () => {
     vi.mocked(getJson).mockRejectedValue(httpError(403, {}))
     await open(`${LIST}/edit/page-all`)
     expect(errors()).toEqual([])
-    expect(alerts()).toContain(
+    expect(alerts()).toBe(
       'Could not load who holds the privilege. The API key lacks the privilege for this action.'
     )
     expect(drawer().querySelectorAll('input')).toHaveLength(0)
     expect(button('Save')).toBeUndefined()
-
-    vi.mocked(getJson).mockReset().mockResolvedValue(item)
-    drawer().querySelector<HTMLElement>('[role=alert] button')!.click()
-    await flushPromises()
-    expect(alerts()).toBe('')
-    expect(button('Save')).toBeDefined()
   })
 
   it('saves at once, without asking, and closes', async () => {

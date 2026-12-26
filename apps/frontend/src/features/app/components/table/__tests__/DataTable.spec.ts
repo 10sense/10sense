@@ -1,13 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed, h, reactive, ref, type VNode } from 'vue'
+import { computed, h, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { text } from '@shared/i18n/message'
-import {
-  listPendingKey,
-  tabLoadErrorKey,
-  tabLoadFailedKey,
-} from '@/features/app/components/apiNotice'
+import { listPendingKey } from '@/features/app/components/apiNotice'
 import DataTable from '../DataTable.vue'
 import type { DataColumn } from '../useColumns'
 
@@ -149,46 +144,19 @@ describe('DataTable', () => {
     expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
   })
 
-  it('has placeholder rows, not "nothing matches", while its frame waits for the first answer', async () => {
-    const { wrapper } = await mountTable(
-      { items: [] },
-      {},
-      { [listPendingKey as symbol]: computed(() => true) }
-    )
+  it('says nothing of no rows while its frame has no answer: placeholders only while it loads', async () => {
+    const provide = { [listPendingKey as symbol]: computed(() => true) }
+    const { wrapper } = await mountTable({ items: [], loading: true }, {}, provide)
     expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
-    expect(wrapper.text()).not.toContain('Nothing matches')
     expect(wrapper.get('.data-table').attributes('aria-busy')).toBe('true')
-  })
-
-  it('does not say that nothing matches when the tab could not load', async () => {
-    const { wrapper } = await mountTable(
-      { items: [] },
-      {},
-      { [tabLoadFailedKey as symbol]: computed(() => true) }
-    )
     expect(wrapper.text()).not.toContain('Nothing matches')
-  })
 
-  it('says why the tab could not load in place of the rows from before, and stays mounted', async () => {
-    const claimed = reactive(new Set<symbol>())
-    const { wrapper } = await mountTable(
-      { class: 'mine' },
-      {},
-      {
-        [tabLoadFailedKey as symbol]: computed(() => true),
-        [tabLoadErrorKey as symbol]: {
-          error: computed(() => [text('Could not load the rules.')]),
-          retry: computed(() => () => undefined),
-          claimed,
-        },
-      }
-    )
-    expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the rules.')
-    expect(claimed.size).toBe(1)
-    expect(wrapper.find('table').exists()).toBe(true)
-    expect(wrapper.get('.data-table').isVisible()).toBe(false)
-    // The caller's attributes stay on the table.
-    expect(wrapper.get('.data-table').classes()).toContain('mine')
+    // A first load that failed: the header, and nothing else.
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.findAll('thead th')).toHaveLength(2)
+    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
+    expect(bodyRows(wrapper)).toHaveLength(0)
+    expect(wrapper.text()).not.toContain('Nothing matches')
   })
 })
 

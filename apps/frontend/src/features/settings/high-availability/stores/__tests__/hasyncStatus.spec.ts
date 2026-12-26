@@ -161,7 +161,7 @@ describe('hasync status: loading', () => {
     const { store } = await loaded()
     expect(store.connection).toBe('unknown')
     expect(rendered(store.loadError)).toBe(
-      'Could not load the versions of the backup firewall. Check the connection to the firewall.'
+      'Could not load the versions of the backup firewall. The firewall reported an error (HTTP 500).'
     )
   })
 

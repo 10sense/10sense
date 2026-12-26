@@ -40,11 +40,11 @@ const card = useRowCard(
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('vpn.wireguard_peer.empty') }}</template>
       <ListTable
         :caption="$t('vpn.wireguard_peer.caption', { title: $t('vpn.wireguard.title') })"

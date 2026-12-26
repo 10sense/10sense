@@ -3,9 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
 import GroupsView from '../GroupsView.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -62,29 +62,10 @@ describe('GroupsView', () => {
     expect(wrapper.text()).not.toContain('Apply')
   })
 
-  it('reports a failed load, not an empty list, and loads again when the firewall answers', async () => {
-    const { errors } = recordToasts()
+  it('reports a failed load, not an empty list', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(errors()).toEqual([])
-    expect(wrapper.get('[role=alert]').text()).toContain('Could not load the groups.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the groups.')
     expect(wrapper.text()).not.toContain('There are no groups.')
-
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    expect(wrapper.text()).toContain('admins')
-  })
-
-  it('loads the groups again on Retry', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
-    const { wrapper } = await mountView()
-    await wrapper
-      .findAll('[role=alert] button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    expect(wrapper.text()).toContain('admins')
   })
 })

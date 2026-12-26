@@ -40,8 +40,8 @@ interface Outage {
   /** The cause last reported; null while no check has failed yet. */
   shown: OutageCause | null
   /**
-   * A request from before the last outage ended has failed: its caller may have
-   * got the failure too late for that outage's `api:restored`.
+   * A request from before the last outage ended has failed: `api:restored` comes
+   * once more when the check clears.
    */
   late: boolean
   /** The timeout of the first check (ms); undefined for the probe's own. */
@@ -68,8 +68,10 @@ export const isRead = (method?: string) => ['get', 'head', 'options'].includes(m
  */
 export function failInOutage<T>(request: Promise<T>): Promise<T> {
   return new Promise((resolve, reject) => {
-    // Comes with every check of an outage, so also when one is on already.
-    const down = () => {
+    // Comes after every check that failed, so also when an outage is on already.
+    // Without `nextAt` a check begins: the firewall may answer it.
+    const down = ({ nextAt }: { nextAt: number | null }) => {
+      if (nextAt === null) return
       bus.off('api:retrying', down)
       reject(new AxiosError('The firewall does not answer', AxiosError.ERR_NETWORK))
     }
@@ -106,12 +108,12 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * - A POST can ask for the treatment of a read, or for none at all (see
  *   `AxiosRequestConfig.retry`).
  *
- * A failure that the first check clears goes unnoticed: no event tells of it, so
- * a page whose load keeps failing on a firewall that answers does not load again
- * forever. Otherwise the bus carries `api:unreachable`, `api:retrying` per check
- * and `api:restored`, for the app shell. One exception: a request that was under
- * way when an outage ended and fails after it. Its caller may have got the
- * failure too late for `api:restored`, which comes once more when the check
+ * A failure that the first check clears goes unnoticed: no event tells of it.
+ * Otherwise the bus carries `api:unreachable`, `api:retrying` per check and
+ * `api:restored`. They are for the app shell: the overlay, the connection's state
+ * and the health check. No page loads again on them; the reads that waited are
+ * sent again here. One exception: after a request that was under way when an
+ * outage ended and fails after it, `api:restored` comes once more when the check
  * clears.
  *
  * Call it after the last interceptor is added to `http`. Response interceptors
@@ -206,9 +208,8 @@ export function handleOutages(
     attempt = 0
     if (shown) ended++
     end(shown !== null)
-    // Not when the firewall was up all along: a page with a failed load loads
-    // again on this, and would do so forever if that load keeps failing. A late
-    // failure cannot: what is sent again on this is not late any more.
+    // Not when the firewall was up all along: nothing told the app shell of an
+    // outage. After a late failure it comes once more.
     if (shown || late) bus.emit('api:restored')
   }
 

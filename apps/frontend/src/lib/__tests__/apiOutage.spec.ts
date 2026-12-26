@@ -263,7 +263,7 @@ describe('handleOutages', () => {
   it('does not tell of a failure on a firewall that answers, so that a page does not load again forever', async () => {
     const { http } = client()
     transport.mockImplementation((config) => (config.url === '/load' ? { status: 502 } : firewall))
-    // As useLoadFailure: a failed load is tried again when the firewall is back.
+    // As a caller that loads again when the firewall is back.
     let failed = false
     const load = () =>
       http.post('/load').then(
@@ -510,6 +510,23 @@ describe('handleOutages', () => {
     await tick(2000)
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     await expect(failInOutage(http.get('/a'))).resolves.toMatchObject({ data: { ok: true } })
+  })
+
+  it('waits for the outcome of a check in failInOutage: the firewall may answer it', async () => {
+    const { http } = client()
+    firewall = 'down'
+    void http.get('/a')
+    await tick(0)
+    const seen = vi.fn()
+    void failInOutage(http.get('/b')).then(
+      () => seen('answered'),
+      () => seen('failed')
+    )
+    // The next check begins, and is answered.
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    expect(events).toContainEqual(['api:retrying', { attempt: 1, nextAt: null }])
+    expect(seen).toHaveBeenCalledExactlyOnceWith('answered')
   })
 
   it('checks at once on retryNow, and starts the waits over', async () => {

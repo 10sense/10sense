@@ -112,6 +112,14 @@ describe('postJson', () => {
     await api.postJson('/diagnostics/firewall/flush_states', {})
     expect(transport.mock.calls.map(([{ retry }]) => retry)).toEqual([true, undefined])
   })
+
+  it.each(['/ids/settings/list_rulesets', '/ids/settings/search_installed_rules'] as const)(
+    'has the load %s wait through an outage',
+    async (path) => {
+      await api.postJson(path, {})
+      expect(transport.mock.calls[0]![0].retry).toBe(true)
+    }
+  )
 })
 
 describe('postSearch', () => {

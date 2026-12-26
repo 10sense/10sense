@@ -3,6 +3,9 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
+import { recordToasts } from '@/tests/toasts'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { interfacesPaths } from '../../../paths'
 import { usePacketCaptureStore } from '../../stores/packetCapture'
@@ -129,6 +132,63 @@ describe('CaptureJob', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('says that the packets are loading, until they are there', async () => {
+    let answer!: (value: unknown) => void
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      path === '/diagnostics/packet_capture/search_jobs'
+        ? { rows: [job] }
+        : new Promise((resolve) => (answer = resolve))
+    )
+    await openDrawer('job1')
+    const announced = () =>
+      [...drawer()!.querySelectorAll('[role=status]')].map((region) => region.textContent?.trim())
+    expect(announced()).toContain('Loading…')
+    answer(view('normal'))
+    await flushPromises()
+    expect(announced()).not.toContain('Loading…')
+    expect(text()).toContain('UDP (normal)')
+  })
+
+  describe('when the packets do not load', () => {
+    const failing = (status: number) =>
+      vi.mocked(getJson).mockImplementation(async (path) => {
+        if (path === '/diagnostics/packet_capture/search_jobs') return { rows: [job] }
+        throw httpError(status)
+      })
+    const none = 'has no packets'
+
+    it('says a refusal in their place, without a toast', async () => {
+      const { errors } = recordToasts()
+      failing(403)
+      await openDrawer('job1')
+      expect(drawer()!.querySelector('.v-alert[role=alert]')?.textContent).toContain(
+        'Could not load the captured packets. The API key lacks the privilege'
+      )
+      expect(text()).not.toContain(none)
+      expect(errors()).toEqual([])
+    })
+
+    it('says why after another failure too', async () => {
+      failing(500)
+      await openDrawer('job1')
+      expect(shownErrors()).toEqual([
+        expect.stringContaining('Could not load the captured packets.'),
+      ])
+      expect(text()).not.toContain('Loading…')
+      expect(text()).not.toContain(none)
+      expect(button('Retry')).toBeUndefined()
+    })
+
+    it('shows no packets of the level before when another level fails', async () => {
+      await openDrawer('job1')
+      failing(500)
+      button('High')!.click()
+      await flushPromises()
+      expect(shownErrors()).toHaveLength(1)
+      expect(text()).not.toContain('UDP (normal)')
+    })
   })
 
   it('starts a stopped job again', async () => {

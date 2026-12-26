@@ -19,10 +19,7 @@ const bare = computed(
 </script>
 
 <template>
-  <TabPage
-    :error="gps.error"
-    :retry="gps.load"
-  >
+  <TabPage :error="gps.error">
     <v-row>
       <v-col
         cols="12"

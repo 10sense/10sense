@@ -18,10 +18,7 @@ onMounted(() => void store.ssh.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.ssh.loadError"
-    :retry="store.ssh.load"
-  >
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.ssh"

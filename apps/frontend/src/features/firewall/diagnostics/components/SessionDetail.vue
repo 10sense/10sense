@@ -49,7 +49,7 @@ const closeTo = computed(
     :close-to="closeTo"
     :record="session"
     :loaded="store.sessions.loaded"
-    :failed="!!store.sessions.error"
+    :error="store.sessions.error"
     :loading="store.sessions.loading"
     :gone-text="t('firewall.diagnostics.sessions.detail.gone')"
   >

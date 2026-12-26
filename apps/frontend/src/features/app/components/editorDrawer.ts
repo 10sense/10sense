@@ -24,8 +24,6 @@ export interface FormDrawerBinding {
   closeTo: string
   formId: string
   editor: DrawerEditor
-  /** Loads the record again after a failed load. */
-  retry: () => unknown
   save: Omit<SaveFlags, 'busy'>
   ready: boolean
   onSubmit: () => void

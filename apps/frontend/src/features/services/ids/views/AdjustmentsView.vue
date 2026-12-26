@@ -20,12 +20,12 @@ const tooMany = computed(() => list.rows.length > 100)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage>
     <IdsGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.intrusion_detection.adjustments.empty') }}</template>
       <ActionError :action="toggle" />
       <ListTable

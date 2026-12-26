@@ -15,12 +15,12 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage>
     <MonitGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.monit.tests.empty') }}</template>
       <ListTable
         :caption="$t('services.monit.tests.caption')"

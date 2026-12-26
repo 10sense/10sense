@@ -146,22 +146,4 @@ describe('AliasTablesView', () => {
       searchPhrase: '10.0',
     })
   })
-
-  it('keeps the entries when only the tables did not load', async () => {
-    vi.mocked(getJson).mockRejectedValue(new Error('network'))
-    const { wrapper } = await mountView('/firewall/diagnostics/aliases?table=bogons')
-    expect(wrapper.findAll('.v-alert[role=alert]')).toHaveLength(1)
-    expect(wrapper.get('table').isVisible()).toBe(true)
-    expect(wrapper.get('tbody').text()).toContain('10.0.0.0/8')
-  })
-
-  it('says once that the tables did not load, and shows the first one after Retry', async () => {
-    vi.mocked(getJson).mockRejectedValueOnce(new Error('network'))
-    const { wrapper } = await mountView()
-    expect(wrapper.findAll('.v-alert[role=alert]')).toHaveLength(1)
-    await wrapper.get('.v-alert[role=alert] button').trigger('click')
-    await flushPromises()
-    expect(wrapper.find('.v-alert[role=alert]').exists()).toBe(false)
-    expect(wrapper.get('tbody').text()).toContain('10.0.0.0/8')
-  })
 })

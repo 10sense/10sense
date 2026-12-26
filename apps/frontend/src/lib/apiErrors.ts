@@ -6,17 +6,27 @@ import { pluginMode } from './mode'
 
 /**
  * Why a call failed, as a complete sentence: the 403 privilege problem, an
- * answer that its schema rejects, else the generic "check the connection" advice.
+ * answer that is not as expected, a request that got no answer, else the error that
+ * the firewall answered with.
  */
 export function cause(error: unknown): Message {
   if (error instanceof ZodError) {
     logIssues(error)
     return msg('errors.cause.unexpected')
   }
-  if (!isDenied(error)) return msg('errors.cause.unreachable')
-  // In plugin mode there is no API key: the privilege is the signed-in user's.
-  return msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
+  if (isDenied(error)) return deniedCause()
+  // Thrown by our own code, for an answer that tells of no error of its own.
+  if (!isAxiosError(error)) return msg('errors.cause.unexpected')
+  if (!error.response || transportFailure(error)) {
+    // Sent again after a check that the firewall answered (./apiOutage).
+    return msg(error.config?.resent ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
+  }
+  return msg('errors.cause.failed', { status: error.response.status })
 }
+
+/** The sentence for a refusal. In plugin mode there is no API key: the privilege is the signed-in user's. */
+const deniedCause = (): Message =>
+  msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
 
 /**
  * The firewall refused the request with a 403: the user or API key lacks the
@@ -111,11 +121,12 @@ function isInUse(message: string): boolean {
  * ("Could not load the routes."), followed by the cause. A UserException
  * carries the firewall's own message, shown verbatim instead, except the
  * safe-delete refusal: its config references mean nothing to a reader, so it
- * becomes `what` and "something still uses it".
+ * becomes `what` and "something still uses it". A 403 always says the privilege
+ * is missing.
  */
 export function failure(error: unknown, what: Message): Message[] {
   const data: unknown = isAxiosError(error) ? error.response?.data : undefined
-  if (data && typeof data === 'object' && 'errorMessage' in data) {
+  if (!isDenied(error) && data && typeof data === 'object' && 'errorMessage' in data) {
     const message = String(data.errorMessage)
     return isInUse(message) ? [what, msg('errors.cause.in_use')] : [text(message)]
   }

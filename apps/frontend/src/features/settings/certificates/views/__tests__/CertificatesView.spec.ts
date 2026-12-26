@@ -3,10 +3,10 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import caListFixture from '@/tests/fixtures/settings/trust-cert-ca_list.json'
 import fixture from '@/tests/fixtures/settings/trust-cert-search.handmade.json'
 import CertificatesView from '../CertificatesView.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -72,23 +72,9 @@ describe('CertificatesView', () => {
     expect(wrapper.text()).toContain('No certificates.')
   })
 
-  it('says why it could not load, and loads on Retry', async () => {
-    const { errors } = recordToasts()
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
-    const { wrapper } = await mountView()
-    // Inline above the list, not as a toast.
-    expect(errors()).toEqual([])
-    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
-    expect(alert.text()).toContain('Could not load the certificates.')
-    expect(wrapper.text()).not.toContain('No certificates.')
-    expect(wrapper.find('table').exists()).toBe(false)
-
-    await alert
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr').length).toBeGreaterThan(0)
-    expect(wrapper.text()).not.toContain('Could not load the certificates.')
+  it('says why it could not load', async () => {
+    vi.mocked(postSearch).mockRejectedValue(new Error('down'))
+    await mountView()
+    expect(shownErrors().join(' ')).toContain('Could not load the certificates.')
   })
 })

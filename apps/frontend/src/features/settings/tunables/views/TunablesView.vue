@@ -14,11 +14,11 @@ onMounted(() => void store.list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
-    <TableContainer :empty="store.list.empty">
+  <TabPage>
+    <TableContainer
+      :error="store.list.error"
+      :empty="store.list.empty"
+    >
       <template #empty>{{ $t('settings.hardware.tunables.empty') }}</template>
       <ListTable
         :caption="$t('settings.hardware.tunables.caption')"

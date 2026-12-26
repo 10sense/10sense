@@ -44,7 +44,6 @@ export function useBackupDiff(
 
   return {
     state,
-    retry: load,
     /** The lines as one text; '' when there are none. */
     text: computed(() => state.lines?.join('\n') ?? ''),
   }

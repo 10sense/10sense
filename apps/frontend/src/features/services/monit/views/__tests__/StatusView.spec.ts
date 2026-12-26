@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
+import { text, type Message } from '@shared/i18n/message'
+import { shownErrors } from '@/tests/shownErrors'
 import StatusView from '../StatusView.vue'
 
 vi.mock('vue-router', async (importOriginal) => ({
@@ -20,7 +22,7 @@ function makeStores() {
     report: {
       data: null as { running: boolean; services: unknown[] } | null,
       loading: false,
-      error: null,
+      error: null as Message[] | null,
       load: vi.fn(),
       loadQuietly: vi.fn(),
     },
@@ -70,6 +72,21 @@ describe('Monit StatusView', () => {
     await flushPromises()
     expect(report.loadQuietly).toHaveBeenCalledTimes(2)
     expect(report.load).toHaveBeenCalledOnce()
+    wrapper.unmount()
+  })
+
+  it.each([
+    ['running', 'Monit is starting'],
+    ['stopped', 'Monit is not running'],
+  ])('says why a reload failed, not what was known before (%s)', async (service, known) => {
+    made.service.status.data = service
+    made.status.report.data = { running: false, services: [] }
+    const wrapper = await mountView()
+    expect(wrapper.text()).toContain(known)
+    made.status.report.error = [text('Could not load the status.')]
+    await flushPromises()
+    expect(shownErrors(wrapper)).toEqual(['Could not load the status.'])
+    expect(wrapper.text()).not.toContain(known)
     wrapper.unmount()
   })
 

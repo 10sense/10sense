@@ -57,7 +57,7 @@ describe('a failed save in the captive portal’s drawers', () => {
       'saving a template',
       TemplateEditor,
       'captive-portal-template-name',
-      'Check the connection to the firewall.',
+      'The firewall sent an unexpected answer.',
       () => useCaptivePortalTemplatesStore().list.load(),
     ],
   ])('is shown in the form, not in a toast: %s', async (_, component, field, error, load) => {

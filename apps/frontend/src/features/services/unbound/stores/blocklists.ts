@@ -79,7 +79,7 @@ export const useUnboundBlocklistsStore = defineStore('services/unbound/blocklist
   /** The list has loaded since the page was opened, so its rows are not from an earlier visit. */
   const isCurrent = ref(false)
   let latest = 0
-  /** Loads the list for the page, when it is opened and on Retry. */
+  /** Loads the list for the page, when it is opened. */
   async function load() {
     const call = ++latest
     isCurrent.value = false

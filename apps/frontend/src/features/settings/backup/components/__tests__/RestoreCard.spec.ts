@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
-import { recordToasts } from '@/tests/toasts'
+import { shownErrors } from '@/tests/shownErrors'
 import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { bus } from '@/lib/bus'
 import { useRestoreStore } from '../../stores/restore'
@@ -190,11 +190,10 @@ describe('RestoreCard', () => {
       config: { headers: new AxiosHeaders() },
     })
 
-  it('reports any other failure to load with a toast', async () => {
+  it('says why after any other failure to load', async () => {
     vi.mocked(getJson).mockRejectedValue(answered(500))
-    const { errors } = recordToasts()
     await mountCard()
-    expect(errors()).toHaveLength(1)
+    expect(shownErrors()).toHaveLength(1)
   })
 
   it('does not say that it failed when no answer came', async () => {

@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { httpError } from '@/tests/apiErrors'
+import { shownErrors } from '@/tests/shownErrors'
 import { inShell } from '@/tests/reconfigureShell'
 import ClientExportView from '../ClientExportView.vue'
 import { useOpenvpnClientExportStore } from '../../stores/clientExport'
@@ -66,6 +68,7 @@ async function mountView() {
   return wrapper
 }
 
+const noMatch = 'No certificate matches'
 const downloads = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
   wrapper.findAll('button[aria-label^="Download"]')
 
@@ -81,6 +84,38 @@ beforeEach(() => {
 })
 
 describe('OpenVPN ClientExportView', () => {
+  it('has placeholder rows, and no Refresh, until the servers are known', async () => {
+    vi.mocked(getJson).mockImplementation(() => new Promise(() => {}))
+    const wrapper = await mountView()
+    expect(wrapper.find('table .v-skeleton-loader').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label*="Refresh"]').exists()).toBe(false)
+  })
+
+  it.each([
+    [500, 'The firewall reported an error (HTTP 500).'],
+    [403, 'The API key lacks the privilege for this action.'],
+  ])('says in place of the accounts why they did not load (%i)', async (status, why) => {
+    vi.mocked(getJson).mockImplementation((path) =>
+      path === '/openvpn/export/accounts/{vpnid}'
+        ? Promise.reject(httpError(status))
+        : Promise.resolve(answers[path])
+    )
+    const wrapper = await mountView()
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining(why)])
+    expect(wrapper.get('table').isVisible()).toBe(false)
+    expect(wrapper.find('button[aria-label*="Refresh"]').isVisible()).toBe(true)
+    // Nothing was searched.
+    expect(wrapper.text()).not.toContain(noMatch)
+  })
+
+  it('says that no certificate matches the search', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.text()).not.toContain(noMatch)
+    await wrapper.find('input[type=search]').setValue('nobody')
+    await flushPromises()
+    expect(wrapper.text()).toContain(noMatch)
+  })
+
   it('lists the first server’s certificates, each with its download', async () => {
     const wrapper = await mountView()
     expect(getJson).toHaveBeenCalledWith('/openvpn/export/accounts/{vpnid}', { vpnid: 'rw' })

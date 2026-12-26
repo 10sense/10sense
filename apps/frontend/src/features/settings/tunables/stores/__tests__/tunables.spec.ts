@@ -88,7 +88,7 @@ describe('tunables list', () => {
   })
 
   it.each([
-    [new Error('down'), 'Could not load the tunables. Check the connection to the firewall.'],
+    [new Error('down'), 'Could not load the tunables. The firewall sent an unexpected answer.'],
     [forbidden(), 'Could not load the tunables. The API key lacks the privilege for this action.'],
   ])('says why it could not load, and stops loading: %s', async (error, message) => {
     vi.mocked(postSearch).mockRejectedValue(error)
@@ -272,7 +272,7 @@ describe('tunables editor', () => {
     await store.editor.open(configuredId)
     expect(await store.editor.save(store.editor.detail!.form)).toBe(false)
     expect(rendered(store.editor.saveError)).toBe(
-      'Could not save the tunable. Check the connection to the firewall.'
+      'Could not save the tunable. The firewall sent an unexpected answer.'
     )
     expect(store.editor.saving).toBe(false)
     expect(store.apply.pending).toBe(false)
@@ -299,7 +299,7 @@ describe('tunables removal', () => {
 
   it.each([
     ['refused', async () => ({ result: 'not found' }), ''],
-    ['failed', () => Promise.reject(new Error('down')), ' Check the connection to the firewall.'],
+    ['failed', () => Promise.reject(new Error('down')), ' The firewall sent an unexpected answer.'],
   ])('says that it was %s', async (_, answer, reason) => {
     vi.mocked(postJson).mockImplementation(answer)
     expect(await store.removal.run(configuredId, 'net.inet.tcp.tso')).toBe(false)

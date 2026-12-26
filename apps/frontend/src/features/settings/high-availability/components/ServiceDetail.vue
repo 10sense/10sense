@@ -7,6 +7,7 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import InfoList from '../../components/InfoList.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -30,10 +31,8 @@ const isPending = computed(
   () => store.versions.loading || store.services.loading || !store.isLoaded
 )
 const state = computed(() => {
-  if (service.value) return undefined
+  if (store.loadError || service.value) return undefined
   if (isPending.value) return 'loading' as const
-  // The page behind says that the status did not load.
-  if (store.loadError) return undefined
   return 'error' as const
 })
 // A peer that does not answer has no services to find.
@@ -60,7 +59,11 @@ const isRunning = (action: ServiceAction) =>
   >
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="state === 'error' ? { state, message: stateMessage } : { state }" />
-    <template v-if="service">
+    <LoadErrorNotice
+      v-if="store.loadError"
+      :error="store.loadError"
+    />
+    <template v-else-if="service">
       <SectionCard :title="$t('settings.high_availability.status.sections.service')">
         <template #info>
           <InfoList

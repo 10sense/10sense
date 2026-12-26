@@ -26,10 +26,7 @@ const model: SettingsModel = {
 </script>
 
 <template>
-  <TabPage
-    :error="form.loadError"
-    :retry="form.load"
-  >
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="form"

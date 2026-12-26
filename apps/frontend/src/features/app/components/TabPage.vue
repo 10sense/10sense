@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, provide, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
-import LoadError from './LoadError.vue'
+import type { Message } from '@shared/i18n/message'
+import LoadErrorNotice from './LoadErrorNotice.vue'
 import SampleNotice from './SampleNotice.vue'
 import { tabNoticeKey, tabSampleKey } from './apiNotice'
-import { provideLoadError } from '../composables/useTabLoadError'
-import type { Message } from '@shared/i18n/message'
 
 /**
  * A tab of a page of tabs, under its page's `PageFrame` (the parent route),
  * which has the title and tabs; the tab's buttons are a view of the route
- * (`withActions`). Says why the tab could not load, with a Retry button: above
- * the tab's content, unless something inside says so in place of its own
- * content, as a list does in place of its table (`tabLoadErrorKey`). What the
- * tab shows then leaves out the data it could not load (`tabLoadFailedKey`).
- * The tab passes its store's state and loads it when it is mounted.
+ * (`withActions`).
+ *
+ * What does not load is said where its data would be: a list's frame, a chart, a
+ * form (`SettingsForm`) and a drawer each take the error of their own source. A
+ * tab whose whole content is one source, with no such component, gives it that
+ * source's `error`, shown in place of the content.
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
  * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
@@ -24,9 +24,8 @@ import type { Message } from '@shared/i18n/message'
  * tab's concern: the app shell covers the app (PluginMissingOverlay).
  */
 const props = defineProps<{
+  /** Why the one source of the tab's whole content could not load. */
   error?: Message[] | null
-  /** Loads again what failed: on Retry, and once the firewall answers after an outage. */
-  retry?: () => Promise<unknown>
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
   /** Shows samples until OPNsense has the API: says so and disables its form's Save. */
@@ -47,10 +46,6 @@ provide(
   tabSampleKey,
   computed(() => props.sample)
 )
-const { isClaimed } = provideLoadError(
-  () => props.error,
-  () => props.retry
-)
 </script>
 
 <template>
@@ -63,14 +58,9 @@ const { isClaimed } = provideLoadError(
       />
     </v-form-column>
     <SampleNotice v-if="sample" />
-    <v-form-column>
-      <LoadError
-        :error="isClaimed ? null : error"
-        :retry="retry"
-      />
-    </v-form-column>
-
-    <slot />
+    <LoadErrorNotice :error="error">
+      <slot />
+    </LoadErrorNotice>
     <v-form-column
       v-if="save"
       class="d-flex justify-end mb-3"

@@ -23,10 +23,7 @@ onMounted(() => void store.web.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.web.loadError"
-    :retry="store.web.load"
-  >
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.web"

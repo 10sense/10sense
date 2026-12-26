@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
+import { failure } from '@/lib/apiErrors'
 import { saveText } from '@/lib/download'
 import { actionSlice, dataSlice, listSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -37,7 +38,7 @@ export interface VoucherRequest {
   group: string
 }
 
-/** Ends a load of the vouchers in its error state: `providers.error` says why. */
+/** Ends a load of the vouchers in its error state, which is then the servers' (`providers.error`). */
 class ProvidersNotLoaded extends Error {}
 
 const stateOf = (state: string): VoucherState =>
@@ -73,6 +74,8 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
   /** Every group's vouchers: upstream lists them a group at a time. */
   const list = listSlice<Voucher>({
     loadFailed: msg('services.captive_portal.vouchers.errors.load'),
+    describeError: (error, what) =>
+      (error instanceof ProvidersNotLoaded && providers.error) || failure(error, what),
     async fetch() {
       if (!providers.data) await providers.load()
       // Without the voucher servers the vouchers are not known: not "none".

@@ -22,10 +22,7 @@ const summary = computed(() => store.summary.join('\n'))
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage>
     <v-form-column class="default-form-width">
       <SectionCard
         v-if="store.isLoaded"
@@ -39,7 +36,10 @@ const summary = computed(() => store.summary.join('\n'))
         </template>
       </SectionCard>
     </v-form-column>
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('settings.activity.processes.empty') }}</template>
       <ListTable
         :caption="$t('settings.activity.processes.caption')"

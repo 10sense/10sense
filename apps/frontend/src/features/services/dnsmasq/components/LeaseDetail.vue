@@ -49,7 +49,7 @@ const findReservation = (lease: Lease) => ({
   <RecordDrawer
     :record="lease"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
+    :error="store.list.error"
     :gone-text="$t('services.dnsmasq.leases.gone')"
     :title="$t('services.dnsmasq.leases.title_one')"
     :close-to="servicesPaths.dnsmasqLeases"

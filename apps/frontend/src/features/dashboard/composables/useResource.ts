@@ -1,5 +1,5 @@
 import { ref, shallowRef } from 'vue'
-import { isAxiosError } from 'axios'
+import { isDenied } from '@/lib/apiErrors'
 
 export type ResourceError = 'denied' | 'failed'
 
@@ -15,7 +15,7 @@ export function useResource<T>(load: () => Promise<T>) {
       error.value = null
     } catch (cause) {
       console.error('Failed to load from the firewall', cause)
-      error.value = isAxiosError(cause) && cause.response?.status === 403 ? 'denied' : 'failed'
+      error.value = isDenied(cause) ? 'denied' : 'failed'
     }
   }
 

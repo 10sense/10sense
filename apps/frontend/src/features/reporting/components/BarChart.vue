@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
+import type { Message } from '@shared/i18n/message'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 
 /** One bar of a `BarChart`, largest first; `note` is shown instead of the value. */
@@ -15,16 +17,16 @@ const {
   bars,
   format,
   loading = false,
-  // Not false when left out: the tab's state then.
-  failed = undefined,
+  error = null,
 } = defineProps<{
   title: string
-  bars: Bar[]
+  /** undefined while they are not known: no answer yet, or a first load that failed. */
+  bars: Bar[] | undefined
   format: (value: number) => string
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
-  /** The bars did not load: neither bars nor "no data". By default, whether the tab's load failed. */
-  failed?: boolean
+  /** Why the data did not load: in place of what was drawn before, too. */
+  error?: Message[] | null
 }>()
 /** A bar's label, when it is more than text. */
 defineSlots<{ label?(props: { label: string }): unknown }>()
@@ -35,10 +37,9 @@ const PLACEHOLDERS = [90, 70, 55, 40, 30]
 const titleId = useId()
 const state = useLoadState(
   () => loading,
-  () => bars.length > 0,
-  () => failed
+  () => (bars ? bars.length > 0 : null)
 )
-const max = computed(() => Math.max(1, ...bars.map(({ value }) => value)))
+const max = computed(() => Math.max(1, ...(bars ?? []).map(({ value }) => value)))
 /** A sliver for the smallest values, as on a chart, so that each row has a bar. */
 const shown = (value: number) => Math.max(value, max.value / 100)
 </script>
@@ -55,8 +56,12 @@ const shown = (value: number) => Math.max(value, max.value / 100)
     >
       {{ title }}
     </h2>
+    <LoadErrorNotice
+      v-if="error"
+      :error="error"
+    />
     <ol
-      v-if="state === 'placeholder'"
+      v-else-if="state === 'placeholder'"
       class="list-none mb-0"
       aria-hidden="true"
     >
@@ -79,7 +84,7 @@ const shown = (value: number) => Math.max(value, max.value / 100)
       {{ $t('app.charts.no_data') }}
     </p>
     <ol
-      v-else-if="state !== 'failed'"
+      v-else-if="state !== 'unknown'"
       class="list-none mb-0"
       :class="{ reloading: state === 'reloading' }"
     >

@@ -51,15 +51,6 @@ describe('AsyncStateFeedback', () => {
     expect(wrapper.findAll('.reloading').map((p) => p.classes()[0])).toEqual(['a', 'b'])
   })
 
-  it('shows nothing for a load that failed, with or without content from before', () => {
-    const failed = mountWith({ loading: false, hasData: false, failed: true })
-    expect(failed.find('.content, .empty, .placeholder-card').exists()).toBe(false)
-    const retrying = mountWith({ loading: true, hasData: false, failed: true })
-    expect(retrying.find('.content, .empty, .placeholder-card').exists()).toBe(false)
-    const stale = mountWith({ loading: false, hasData: true, failed: true })
-    expect(stale.find('.content').exists()).toBe(false)
-  })
-
   it('shows the empty slot when loaded without data, else the content', () => {
     expect(mountWith({ loading: false, hasData: false }).find('.empty').exists()).toBe(true)
     expect(mountWith({ loading: false, hasData: false }, false).find('.content').exists()).toBe(

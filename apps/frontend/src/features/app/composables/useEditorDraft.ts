@@ -32,8 +32,6 @@ export interface EditorDraft<Form> {
    * A shallow copy: replace an array in it, don't change it in place.
    */
   draft: Ref<Form | null>
-  /** Loads the record again, e.g. for the drawer's Retry after a load that failed. */
-  reload(): Promise<void>
   /**
    * The field messages to show: the firewall's answer to a save, the form's own
    * checks as the user types and, where the store has it, the firewall's own
@@ -135,10 +133,8 @@ export function useEditorDraft<
     await closeAfter(() => editor.save(form, skip()), next)
   }
 
-  const reload = () => load(id())
   return {
     draft,
-    reload,
     errors: checks.errors,
     required: checks.required,
     holding: checks.holding,
@@ -153,7 +149,6 @@ export function useEditorDraft<
       closeTo,
       formId,
       editor,
-      retry: reload,
       save: saveFlags.value,
       // draft is null for a moment after the record has loaded.
       ready: draft.value !== null,

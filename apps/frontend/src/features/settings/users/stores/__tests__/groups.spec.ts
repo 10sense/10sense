@@ -47,7 +47,7 @@ describe('groups list', () => {
 
   it.each([
     [403, 'The API key lacks the privilege for this action.'],
-    [500, 'Check the connection to the firewall.'],
+    [500, 'The firewall reported an error (HTTP 500).'],
   ])('reports a load that fails with %s', async (status, cause) => {
     vi.mocked(postSearch).mockRejectedValue(httpError(status))
     const { list } = useGroupsStore()

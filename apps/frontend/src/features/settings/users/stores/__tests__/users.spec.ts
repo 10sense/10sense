@@ -91,7 +91,7 @@ describe('list', () => {
 
   it.each([
     [403, 'Could not load the users. The API key lacks the privilege for this action.'],
-    [500, 'Could not load the users. Check the connection to the firewall.'],
+    [500, 'Could not load the users. The firewall reported an error (HTTP 500).'],
   ])('says why it did not load (%i)', async (status, message) => {
     vi.mocked(postSearch).mockRejectedValue(httpError(status))
     const store = useUsersStore()

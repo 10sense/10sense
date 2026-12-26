@@ -15,6 +15,7 @@ import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import FirmwareRebootModal from '../components/FirmwareRebootModal.vue'
 import UpToDate from '../components/UpToDate.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../stores/firmwareInfo'
@@ -32,15 +33,11 @@ const update = useFirmwareStatusStore()
 const options = useFirmwareOptionsStore()
 
 /**
- * What could not be read: the tab reports the last check's result, the list of
- * releases its own, so that either shows without the other. None while the
- * firewall reboots, when nothing can be read and the job says why.
+ * What could not be read. Nothing while the firewall reboots, when nothing can be
+ * read and the job says why.
  */
-const errors = computed(() =>
-  job.status === 'rebooting'
-    ? { update: null, info: null }
-    : { update: update.error, info: info.error }
-)
+const infoError = computed(() => (job.status === 'rebooting' ? null : info.error))
+const updateError = computed(() => (job.status === 'rebooting' ? null : update.error))
 
 const installed = computed(() => {
   // null: a placeholder while it loads.
@@ -187,10 +184,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <TabPage
-    :error="errors.update"
-    :retry="update.load"
-  >
+  <TabPage>
     <!-- Stacked below `lg`; side by side from there where there is room. -->
     <v-form-column class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
       <!-- A form's width, shrinking in the row when the panel needs the room. -->
@@ -239,6 +233,10 @@ onMounted(() => {
                 <dd class="mb-2">{{ result.licensedUntil }}</dd>
               </template>
             </InfoList>
+            <LoadErrorNotice
+              v-if="updateError"
+              :error="updateError"
+            />
             <div
               role="status"
               :class="{ 'opacity-50': stale }"
@@ -291,8 +289,7 @@ onMounted(() => {
     </h2>
     <TableContainer
       :empty="info.isLoaded ? info.changelog.length === 0 : null"
-      :error="errors.info"
-      :retry="info.reload"
+      :error="infoError"
     >
       <template #empty>{{ $t('settings.updates.status.releases.empty') }}</template>
       <ListTable

@@ -11,7 +11,7 @@ import {
   type FirmwareJobStatus,
 } from '@shared/zod/settings/updates/job.dto'
 import { getJson, postJson, type PostPath } from '@/lib/api'
-import { failure, isProxyNoAnswer } from '@/lib/apiErrors'
+import { failure, isDenied as isForbidden, isProxyNoAnswer } from '@/lib/apiErrors'
 import { failInOutage } from '@/lib/apiOutage'
 import { bus } from '@/lib/bus'
 
@@ -174,7 +174,7 @@ const headerOf = (log: string) => log.split('\n', 2).join('\n')
 const sameHeader = (a: string, b: string) => a.startsWith(b) || b.startsWith(a)
 
 const isDenied = (error: unknown) =>
-  isAxiosError(error) && (error.response?.status === 401 || error.response?.status === 403)
+  isForbidden(error) || (isAxiosError(error) && error.response?.status === 401)
 
 /**
  * Whether the firewall certainly refused a POST. Without an answer, or with a

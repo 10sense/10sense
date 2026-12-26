@@ -3,7 +3,6 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
-import { provideLoadError } from '@/features/app/composables/useTabLoadError'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
@@ -25,15 +24,12 @@ onMounted(() => {
   void checkPending()
 })
 
-// Both tables need both lists: the first says why they did not load.
-provideLoadError(
-  () => list.error ?? devices.error,
-  () => () => Promise.all([list.load(), devices.load()])
-)
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
   list.empty === null || devices.empty === null ? null : assignment.unassigned.length === 0
 )
+/** The devices, or the first load of the interfaces, without which it is not known which are unassigned. */
+const unassignedLoading = computed(() => devices.loading || (list.empty === null && list.loading))
 
 /** Upstream's assignment icon: a plug, green while enabled; unplugged and grey until applied. */
 const iconOf = (row: InterfaceRow) => (row.pending ? mdiPowerPlugOff : mdiPowerPlug)
@@ -58,7 +54,10 @@ function stateOf(row: InterfaceRow): string {
       </h1>
       <PendingChangesButton />
     </div>
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :empty="list.empty"
+      :error="list.error"
+    >
       <template #empty>{{ $t('interfaces.overview.empty') }}</template>
       <template #toolbar>
         <TableToolbar
@@ -105,7 +104,10 @@ function stateOf(row: InterfaceRow): string {
     </TableContainer>
 
     <h2 class="text-title-medium mt-4">{{ $t('interfaces.unassigned.title') }}</h2>
-    <TableContainer :empty="unassignedEmpty">
+    <TableContainer
+      :empty="unassignedEmpty"
+      :error="devices.error"
+    >
       <template #empty>{{ $t('interfaces.unassigned.empty') }}</template>
       <ListTable
         :caption="$t('interfaces.unassigned.caption')"
@@ -113,7 +115,7 @@ function stateOf(row: InterfaceRow): string {
         :row-key="(row) => row.device"
         :to="(row) => assignPath(interfacesPaths.interfaces, row.device)"
         :is-current="(row) => $route.query.device === row.device"
-        :loading="devices.loading"
+        :loading="unassignedLoading"
       >
         <template #header>
           <th scope="col">{{ $t('interfaces.unassigned.columns.device') }}</th>

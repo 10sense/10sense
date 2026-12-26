@@ -8,7 +8,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useRestoreStore } from '../stores/restore'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
 import { once } from '@/lib/bus'
 
@@ -21,11 +21,6 @@ import { once } from '@/lib/bus'
  */
 const store = useRestoreStore()
 onMounted(() => void store.load())
-
-useLoadFailure(
-  () => store.loadError,
-  () => store.load()
-)
 
 // The card says that the firewall reboots: the app's connection-lost dialog
 // would only contradict it, until the firewall answers again.
@@ -47,7 +42,12 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
     :title="$t('settings.backup.backups.sections.restore')"
     :description="$t('settings.backup.backups.restore.description')"
   >
+    <LoadErrorNotice
+      v-if="store.loadError"
+      :error="store.loadError"
+    />
     <MultiSelectField
+      v-else
       id="restore-areas"
       v-model="store.areas"
       :label="$t('settings.backup.backups.restore.fields.areas.label')"

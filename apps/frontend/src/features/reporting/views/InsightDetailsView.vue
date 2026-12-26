@@ -13,6 +13,7 @@ import { formatBytes, formatDateTime, formatPercent } from '@/lib/format'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import InsightGate from '../components/InsightGate.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import StatCards from '../components/StatCards.vue'
 import { useInsightInterfaces } from '../composables/useInsightInterfaces'
@@ -42,18 +43,13 @@ watch([isOn, () => store.filters.from, () => store.filters.to], loadInterfaces, 
 watch(isOn, load, { immediate: true })
 watchDebounced(() => ({ ...store.filters }), load, { debounce: 400 })
 const refresh = () => Promise.all([loadInterfaces(), load()])
-/** The tab reports what the filters need, the frame its flows. */
-const retry = async () => {
-  await insight.source.load()
-  await loadInterfaces()
-}
 
 const stats = computed(() => [
   {
     label: t('reporting.insight.details.total'),
     // Not 0 before it is known.
     value:
-      store.list.loading && store.list.rows.length === 0
+      store.list.rows.length === 0 && (store.list.loading || !store.list.loaded)
         ? undefined
         : formatBytes(store.list.rows.reduce((sum, { bytes }) => sum + bytes, 0)),
   },
@@ -94,11 +90,10 @@ const cells: Record<string, (row: Flow) => string> = {
 </script>
 
 <template>
-  <TabPage
-    :error="insight.source.error ?? insight.active.error"
-    :retry="retry"
-  >
+  <TabPage>
     <InsightGate>
+      <!-- The choices of the interface filter. The gate's notice says the same. -->
+      <LoadErrorNotice :error="insight.source.error ? null : insight.active.error" />
       <FilterBar>
         <FilterField
           id="insight-from"
@@ -176,12 +171,11 @@ const cells: Record<string, (row: Flow) => string> = {
       <StatCards
         :stats="stats"
         :loading="store.list.loading"
-        :failed="store.list.error ? true : undefined"
+        :error="store.list.error"
       />
       <TableContainer
         :empty="store.empty"
         :error="store.list.error"
-        :retry="load"
       >
         <template #empty>{{ $t('reporting.insight.details.empty') }}</template>
         <DataTable

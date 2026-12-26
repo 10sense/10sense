@@ -126,7 +126,7 @@ describe('snapshots: list', () => {
   })
 
   it.each([
-    [httpError(500), 'Could not load the snapshots. Check the connection to the firewall.'],
+    [httpError(500), 'Could not load the snapshots. The firewall reported an error (HTTP 500).'],
     [
       httpError(403),
       'Could not load the snapshots. The API key lacks the privilege for this action.',

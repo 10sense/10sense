@@ -31,12 +31,12 @@ onMounted(load)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="load"
-  >
+  <TabPage>
     <UnboundGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.unbound.blocklists.empty') }}</template>
       <ListTable
         :caption="$t('services.unbound.blocklists.caption')"

@@ -1,9 +1,9 @@
-import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { saveBase64, saveText } from '@/lib/download'
 import existingFixture from '@/tests/fixtures/settings/trust-cert-get-existing.handmade.json'
 import caListFixture from '@/tests/fixtures/settings/trust-cert-ca_list.json'
@@ -236,18 +236,9 @@ describe('CertificateEditor', () => {
   })
 
   it('says why it could not be loaded, and has nothing to save', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    // Inline in the drawer, not as a toast.
-    expect(errors()).toEqual([])
-    const alert = [...document.querySelectorAll('.route-drawer [role=alert]')].find((el) =>
-      el.textContent?.includes('Could not load the certificate.')
-    )
-    expect(alert).toBeDefined()
-    expect([...alert!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
-      'Retry',
-    ])
+    expect(shownErrors().join()).toContain('Could not load the certificate.')
     expect(button('Save')).toBeUndefined()
   })
 

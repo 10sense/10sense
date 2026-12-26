@@ -36,7 +36,6 @@ function openRow(instance: Instance) {
     <TableContainer
       :empty="instances.list.empty"
       :error="instances.list.error"
-      :retry="load"
     >
       <template #empty>{{ $t('multiadmin.instances.empty') }}</template>
       <ListTable
@@ -46,7 +45,6 @@ function openRow(instance: Instance) {
         :on-row-click="openRow"
         :row-class="(r) => ({ 'text-medium-emphasis': !r.enabled })"
         :loading="instances.list.loading"
-        :failed="!!instances.list.error"
       >
         <template #header>
           <th scope="col">{{ $t('multiadmin.instances.columns.name') }}</th>

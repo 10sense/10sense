@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import memoryFixture from '@/tests/fixtures/settings/diagnostics-system-memory.json'
 import { getJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import StatisticsView from '../StatisticsView.vue'
 import StatisticsActions from '../../components/StatisticsActions.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -36,14 +36,6 @@ const answer = (types: unknown[], zones: unknown[]) => ({
     'memory-zone-statistics': { zone: zones },
   },
 })
-
-/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
-const alerts = (wrapper: VueWrapper) =>
-  wrapper.findAll('[role="alert"]').filter((alert) => alert.text() !== '')
-const retry = (wrapper: VueWrapper) =>
-  alerts(wrapper)[0]!
-    .findAll('button')
-    .find((b) => b.text() === 'Retry')!
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -175,22 +167,12 @@ describe('StatisticsView', () => {
     expect(wrapper.find('table').exists()).toBe(false)
   })
 
-  it('says that they could not be read, not that there are none, and reads again on Retry', async () => {
-    const { errors } = recordToasts()
+  it('does not say there are none when they could not be read', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('reported no memory')
     expect(wrapper.text()).not.toContain('Totals')
-    expect(alerts(wrapper).map((alert) => alert.text())).toEqual([
-      expect.stringContaining('Could not load the memory statistics.'),
-    ])
-    expect(errors()).toEqual([])
-
-    vi.mocked(getJson).mockResolvedValue(memoryFixture)
-    await retry(wrapper).trigger('click')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Totals')
-    expect(alerts(wrapper)).toEqual([])
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the memory statistics.')
   })
 
   it('shows the text of the firewall as text', async () => {

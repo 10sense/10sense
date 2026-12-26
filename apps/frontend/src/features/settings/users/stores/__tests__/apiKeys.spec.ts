@@ -56,7 +56,7 @@ describe('list', () => {
   })
 
   it.each([
-    ['offline', new Error('offline'), 'errors.cause.unreachable'],
+    ['odd answer', new Error('odd'), 'errors.cause.unexpected'],
     ['403', forbidden, 'errors.cause.forbidden'],
   ])('says why it did not load: %s', async (_, error, reason) => {
     vi.mocked(postSearch).mockRejectedValue(error)

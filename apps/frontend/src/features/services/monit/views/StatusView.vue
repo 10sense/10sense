@@ -36,12 +36,9 @@ useBackgroundPoll(() => report.loadQuietly(), 10_000, { enabled: starting })
 </script>
 
 <template>
-  <TabPage
-    :error="report.error"
-    :retry="report.load"
-  >
+  <TabPage>
     <MonitGate />
-    <template v-if="report.data?.running === false">
+    <template v-if="!report.error && report.data?.running === false">
       <Notice
         v-if="starting"
         variant="info"
@@ -58,6 +55,7 @@ useBackgroundPoll(() => report.loadQuietly(), 10_000, { enabled: starting })
     <TableContainer
       v-else
       :empty="store.empty"
+      :error="report.error"
     >
       <template #empty>{{ $t('services.monit.status.empty') }}</template>
       <template #toolbar>

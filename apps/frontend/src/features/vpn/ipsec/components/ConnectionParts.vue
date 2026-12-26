@@ -34,7 +34,6 @@ watch(
     <TableContainer
       :empty="locals.list.empty"
       :error="locals.list.error"
-      :retry="locals.list.load"
     >
       <template #empty>{{ $t('vpn.ipsec_local.empty') }}</template>
       <ListTable
@@ -81,7 +80,6 @@ watch(
     <TableContainer
       :empty="remotes.list.empty"
       :error="remotes.list.error"
-      :retry="remotes.list.load"
     >
       <template #empty>{{ $t('vpn.ipsec_remote.empty') }}</template>
       <ListTable
@@ -128,7 +126,6 @@ watch(
     <TableContainer
       :empty="children.list.empty"
       :error="children.list.error"
-      :retry="children.list.load"
     >
       <template #empty>{{ $t('vpn.ipsec_child.empty') }}</template>
       <ListTable

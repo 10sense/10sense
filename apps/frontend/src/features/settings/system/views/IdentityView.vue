@@ -15,10 +15,7 @@ onMounted(() => void store.identity.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.identity.loadError"
-    :retry="store.identity.load"
-  >
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.identity"

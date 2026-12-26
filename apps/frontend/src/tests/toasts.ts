@@ -5,8 +5,7 @@ import { rendered } from './messages'
 
 /**
  * Records the toasts of the current test (`notify` on the bus), e.g. a failed
- * load that `useLoadFailure` reports, or a failed action that no component shows.
- * Call it before mounting.
+ * action that no component shows. Call it before mounting.
  */
 export function recordToasts() {
   const toasts: Notification[] = []
@@ -22,9 +21,4 @@ export function recordToasts() {
         .filter(({ severity }) => severity === 'danger')
         .map(({ message }) => rendered(message)),
   }
-}
-
-/** The firewall answers again after an outage: what failed to load loads again. */
-export function restoreConnection() {
-  bus.emit('api:restored')
 }

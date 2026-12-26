@@ -50,7 +50,7 @@ function disconnect(session: Session) {
   <RecordDrawer
     :record="session"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
+    :error="store.list.error"
     :gone-text="$t('services.captive_portal.sessions.gone')"
     :title="$t('services.captive_portal.sessions.title_one')"
     :close-to="servicesPaths.captivePortalSessions"

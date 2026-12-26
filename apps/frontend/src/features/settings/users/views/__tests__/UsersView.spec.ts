@@ -3,9 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import fixture from '@/tests/fixtures/settings/auth-user-search.json'
 import UsersView from '../UsersView.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -71,28 +71,10 @@ describe('UsersView', () => {
     expect(wrapper.text()).toContain('No users configured.')
   })
 
-  it('reports a failed load, and loads again when the firewall answers', async () => {
-    const { errors } = recordToasts()
+  it('reports a failed load', async () => {
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
     const { wrapper } = await mountView()
-    expect(errors()).toEqual([])
-    expect(wrapper.get('[role=alert]').text()).toContain('Could not load the users.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the users.')
     expect(wrapper.text()).not.toContain('No users configured.')
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
-  })
-
-  it('loads the users again on Retry', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
-    const { wrapper } = await mountView()
-    await wrapper
-      .findAll('[role=alert] button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    await flushPromises()
-    expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 })

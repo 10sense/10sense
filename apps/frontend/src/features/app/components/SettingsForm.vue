@@ -1,13 +1,22 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
-import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import {
+  computed,
+  inject,
+  nextTick,
+  ref,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
 import { useFieldText } from '../composables/useFieldText'
+import LoadErrorNotice from './LoadErrorNotice.vue'
 import SaveButton from './SaveButton.vue'
 import { saveState } from './saveState'
 import { fieldBinders, type FieldBinders } from './form/fieldBinders'
@@ -26,7 +35,9 @@ import { useUnsavedChanges } from '../leaveGuard'
  * `v-form-column` around it for a form's width, or nothing for the page's.
  * Under the fields, next to the Save button the user just pressed: the error
  * summary, the "saved but not applied" notice and Save. The fields are blocked
- * while the form loads or saves. Leaving the tab with unsaved edits asks first
+ * while the form loads or saves. When it did not load, the reason is shown in
+ * place of the fields and Save (`form.loadError`); what is saved but not applied
+ * can still be applied. Leaving the tab with unsaved edits asks first
  * (`installLeaveGuard`); a drawer over the tab leaves them be.
  */
 const props = defineProps<{
@@ -101,8 +112,14 @@ const { errors, required, valid, invalid, markSubmitted } = checks
 useUnsavedChanges({
   // The slice still holds the edits of an earlier visit until it has loaded again.
   // Samples cannot be saved: nothing is lost with them. Nor while it saves: the
-  // edits are sent, and the slice goes on without the tab.
-  dirty: () => checks.dirty.value && !props.form.loading && !props.form.saving && !sample?.value,
+  // edits are sent, and the slice goes on without the tab. Nor behind the notice
+  // of a failed load, where nobody sees them.
+  dirty: () =>
+    checks.dirty.value &&
+    !props.form.loading &&
+    !props.form.loadError &&
+    !props.form.saving &&
+    !sample?.value,
   stays: keepsTab,
 })
 const fieldOf = (key: string) => props.model?.fields.find((field) => field.key === key)
@@ -178,7 +195,23 @@ const state = computed(() =>
 )
 
 const saveButton = useTemplateRef<ComponentPublicInstance>('saveButton')
-const focusFallback = () => saveButton.value?.$el as HTMLElement | undefined
+const loadNotice = useTemplateRef<{ notice: HTMLElement | null }>('loadNotice')
+const saveRow = useTemplateRef<HTMLElement>('saveRow')
+const focusFallback = () =>
+  props.form.loadError
+    ? loadNotice.value?.notice
+    : (saveButton.value?.$el as HTMLElement | undefined)
+// Save goes with the fields.
+watch(
+  () => !!props.form.loadError,
+  async (failed) => {
+    if (!failed) return
+    await nextTick()
+    if (saveRow.value?.contains(document.activeElement)) {
+      loadNotice.value?.notice?.focus({ preventScroll: true })
+    }
+  }
+)
 
 const footer = useTemplateRef<HTMLElement>('footer')
 /** A message pushes Save down, and the field in which Enter was pressed may be far above it. */
@@ -214,31 +247,34 @@ function applyAgain() {
       role="status"
       >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >
-    <!-- While loading or saving: the cards fade in place and keep the keyboard out.
-         Values, and the user's edits to them, stay after a reload that failed. -->
-    <AsyncStateFeedback
-      :loading="form.loading"
-      :has-data="values !== null"
-      :failed="values !== null ? false : undefined"
-      :busy="form.saving"
+    <LoadErrorNotice
+      ref="loadNotice"
+      :error="form.loadError"
     >
-      <template #placeholder>
-        <PlaceholderCard fields />
-      </template>
-      <slot
-        v-if="values"
-        :form="values"
-        :options="form.options as Options"
-        :errors="errors"
-        :required="required"
-        :valid="valid"
-        :bind="bind"
-      />
-    </AsyncStateFeedback>
+      <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
+      <AsyncStateFeedback
+        :loading="form.loading"
+        :has-data="values !== null"
+        :busy="form.saving"
+      >
+        <template #placeholder>
+          <PlaceholderCard fields />
+        </template>
+        <slot
+          v-if="values"
+          :form="values"
+          :options="form.options as Options"
+          :errors="errors"
+          :required="required"
+          :valid="valid"
+          :bind="bind"
+        />
+      </AsyncStateFeedback>
+    </LoadErrorNotice>
 
     <div ref="footer">
       <v-alert
-        v-if="hasErrors"
+        v-if="hasErrors && !form.loadError"
         color="error"
         class="mb-3"
       >
@@ -309,7 +345,11 @@ function applyAgain() {
         </v-btn>
       </v-alert>
 
-      <div class="d-flex justify-end mb-3">
+      <div
+        v-show="!form.loadError"
+        ref="saveRow"
+        class="d-flex justify-end mb-3"
+      >
         <SaveButton
           ref="saveButton"
           :state="state"

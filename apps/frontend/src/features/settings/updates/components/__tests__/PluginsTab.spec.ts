@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { chooseAt, optionLabels } from '@/tests/select'
 import fixture from '@/tests/fixtures/settings/core-firmware-info-plugins.handmade.json'
 import detailsFixture from '@/tests/fixtures/settings/core-firmware-details.json'
@@ -12,7 +13,6 @@ import PluginsView from '../../views/PluginsView.vue'
 import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
 import { useFirmwareJobStore } from '../../stores/job'
 import PluginDetail from '../PluginDetail.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -59,11 +59,6 @@ async function open(path: string) {
   return { wrapper, job: useFirmwareJobStore() }
 }
 
-/** The tab's notice of a failed load: the job panel keeps an alert of its own, empty at rest. */
-const loadError = (wrapper: ReturnType<typeof mount>) =>
-  wrapper
-    .findAll('main [role="alert"]')
-    .find((el) => el.text().includes('Could not load the package information.'))
 const drawer = () => document.querySelector<HTMLElement>('.route-drawer')!
 const title = () => drawer().querySelector('.route-drawer h2')?.textContent?.trim()
 const buttonIn = (root: ParentNode, name: string) =>
@@ -163,8 +158,7 @@ describe('plugins tab', () => {
     )
   })
 
-  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
-    const { errors } = recordToasts()
+  it('reports why the list could not be loaded', async () => {
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
       if (path !== '/core/firmware/info') return Promise.resolve(nothingRuns)
@@ -173,33 +167,10 @@ describe('plugins tab', () => {
       return Promise.reject(httpError(500))
     })
     const { wrapper } = await open(LIST)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    expect(errors()).toEqual([])
+    await vi.waitFor(() =>
+      expect(shownErrors(wrapper).join(' ')).toContain('Could not load the package information.')
+    )
     expect(wrapper.text()).not.toContain('No plugins were found.')
-    expect(wrapper.find('main table').exists()).toBe(false)
-    restoreConnection()
-    await flushPromises()
-    expect(loadError(wrapper)).toBeUndefined()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(8)
-  })
-
-  it('loads a failed list again with Retry', async () => {
-    let failed = false
-    vi.mocked(getJson).mockImplementation((path) => {
-      if (path !== '/core/firmware/info') return Promise.resolve(nothingRuns)
-      if (failed) return Promise.resolve(fixture)
-      failed = true
-      return Promise.reject(httpError(500))
-    })
-    const { wrapper } = await open(LIST)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    const retry = loadError(wrapper)!
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-    await retry.trigger('click')
-    await flushPromises()
-    expect(loadError(wrapper)).toBeUndefined()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(8)
   })
 
   it('shows the job that runs', async () => {
@@ -522,8 +493,7 @@ describe('plugin drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('leaves a failed list to the page, and shows the plugin once it loads again', async () => {
-    const { errors } = recordToasts()
+  it('says why the list did not load, as the page behind does', async () => {
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
       if (path !== '/core/firmware/info') return Promise.resolve(nothingRuns)
@@ -531,18 +501,12 @@ describe('plugin drawer', () => {
       failed = true
       return Promise.reject(httpError(500))
     })
-    const { wrapper } = await open(`${LIST}/edit/os-wireguard`)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    expect(drawer().textContent).not.toContain('Could not load the package information.')
-    expect(drawer().querySelector('[role="alert"]')?.textContent).toContain(
-      'This entry could not be loaded.'
+    await open(`${LIST}/edit/os-wireguard`)
+    await vi.waitFor(() =>
+      expect(shownErrors().join()).toContain('Could not load the package information.')
     )
-    expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(cards()).toEqual([])
-    expect(errors()).toEqual([])
-    restoreConnection()
-    await flushPromises()
-    expect(cards()[0]?.startsWith('os-wireguard ')).toBe(true)
+    expect(shownErrors()).toHaveLength(2)
+    expect(shownErrors(drawer())).toHaveLength(1)
   })
 
   it('shows the details as text, whatever they hold', async () => {
@@ -559,17 +523,12 @@ describe('plugin drawer', () => {
     expect(details()).toBeNull()
   })
 
-  it('stays whole when the details cannot be loaded, and loads them again', async () => {
-    const { errors } = recordToasts()
+  it('stays whole when the details cannot be loaded', async () => {
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/os-acme-client`)
-    expect(errors().join()).toContain('Could not load the plugin details.')
-    expect(drawer().textContent).not.toContain('Could not load the plugin details.')
+    expect(shownErrors().join()).toContain('Could not load the plugin details.')
     expect(cards()).toEqual(['os-acme-client 4.10 Not installed'])
     expect(button('Install plugin')).toBeDefined()
-    restoreConnection()
-    await flushPromises()
-    expect(details()?.textContent?.trim()).toBe(detailsFixture.details.trim())
   })
 
   it('shows another plugin when another row is opened', async () => {

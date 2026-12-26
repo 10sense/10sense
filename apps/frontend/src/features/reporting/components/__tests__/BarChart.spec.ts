@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed } from 'vue'
+import { text } from '@shared/i18n/message'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import BarChart from '../BarChart.vue'
 
 enableAutoUnmount(afterEach)
@@ -35,7 +34,7 @@ describe('BarChart', () => {
   })
 
   it('shows placeholder bars until there are bars, then the bars dimmed', async () => {
-    const wrapper = mountChart({ bars: [], loading: true })
+    const wrapper = mountChart({ bars: undefined, loading: true })
     expect(wrapper.findAll('.v-skeleton-loader')).toHaveLength(5)
     expect(wrapper.get('section').attributes('aria-busy')).toBe('true')
 
@@ -44,21 +43,21 @@ describe('BarChart', () => {
     expect(wrapper.find('ol.reloading').exists()).toBe(true)
   })
 
-  it('does not say "no data" for bars that did not load: its own, or else the tab’s', () => {
-    const inFailedTab = { provide: { [tabLoadFailedKey as symbol]: computed(() => true) } }
-    const mountIn = (failed?: boolean) =>
-      mount(BarChart, {
-        props: { title: 'Ports', bars: [], format, failed },
-        global: inFailedTab,
-      })
-    expect(mountChart({ bars: [], failed: true }).text()).toBe('Ports')
-    expect(mountIn().text()).toBe('Ports')
-    // Its own source answered, whatever else in the tab did not.
-    expect(mountIn(false).text()).toContain('No data.')
-  })
-
   it('says there is no data', () => {
     const wrapper = mountChart({ bars: [] })
     expect(wrapper.text()).toContain('No data.')
+  })
+
+  it('has only its title after a first load that failed: no bars, placeholders or "no data"', () => {
+    const wrapper = mountChart({ bars: undefined })
+    expect(wrapper.text()).toBe('Ports')
+    expect(wrapper.find('ol').exists()).toBe(false)
+  })
+
+  it('says why the data did not load, in place of what was there', () => {
+    const wrapper = mountChart({ error: [text('Could not load it.')] })
+    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.find('ol').exists()).toBe(false)
   })
 })

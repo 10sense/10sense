@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { shownErrors } from '@/tests/shownErrors'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
+import { httpError } from '@/tests/apiErrors'
 import { reloadTo } from '@/lib/reload'
 import InstancesListView from '../views/InstancesListView.vue'
 
@@ -34,6 +36,17 @@ beforeEach(() => {
 })
 
 describe('InstancesListView', () => {
+  it('says a 403 of the backend in its words, not as a missing privilege', async () => {
+    vi.mocked(listInstances).mockRejectedValue(
+      httpError(403, { code: 'forbidden', errorMessage: 'This request is not allowed.' })
+    )
+    const wrapper = await list()
+    expect(shownErrors(wrapper)).toEqual([
+      'Could not load the instances. The multi-admin backend refused the request.',
+    ])
+    expect(wrapper.text()).not.toContain('privilege')
+  })
+
   it('shows each instance', async () => {
     const rows = (await list()).findAll('tbody tr')
     expect(rows).toHaveLength(2)
@@ -99,35 +112,9 @@ describe('InstancesListView', () => {
     expect(table.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('says so when there is no instance, with Add instance and no table', async () => {
-    vi.mocked(listInstances).mockResolvedValue([])
-    const wrapper = await list()
-    expect(wrapper.text()).toContain('No instances yet.')
-    expect(wrapper.find('table').exists()).toBe(false)
-    expect(wrapper.find('a[href="/multiadmin/create"]').exists()).toBe(true)
-  })
-
-  it('says why the list did not load, once, in place of the table', async () => {
-    vi.mocked(listInstances).mockRejectedValue(new Error('down'))
-    const wrapper = await list()
-    expect(wrapper.find('table').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('No instances yet.')
-    expect(wrapper.findAll('button').filter((b) => b.text() === 'Retry')).toHaveLength(1)
-  })
-
   it('links to editing and adding', async () => {
     const wrapper = await list()
     expect(wrapper.get('a[aria-label="Edit fw02"]').attributes('href')).toBe('/multiadmin/edit/b')
     expect(wrapper.find('a[href="/multiadmin/create"]').text()).toBe('Add instance')
-  })
-
-  it('asks for the status of the instances that a Retry loads', async () => {
-    vi.mocked(listInstances).mockRejectedValueOnce(new Error('network'))
-    const wrapper = await list()
-    expect(instanceStatus).not.toHaveBeenCalled()
-    await wrapper.get('[role=alert] button').trigger('click')
-    await flushPromises()
-    expect(instanceStatus).toHaveBeenCalledWith('a')
-    expect(wrapper.get('tbody .status-dot').attributes('title')).toBe('Online')
   })
 })

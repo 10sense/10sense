@@ -23,11 +23,11 @@ useNetworkInterfaceColors(interfaces)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.dhcp_relay.relays.empty') }}</template>
       <template #toolbar>
         <TableToolbar

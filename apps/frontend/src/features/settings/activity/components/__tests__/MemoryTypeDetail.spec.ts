@@ -121,13 +121,12 @@ describe('MemoryTypeDetail', () => {
     expect(drawer().querySelector('[role=alert]')).toBeNull()
   })
 
-  it('says that the type could not be loaded when the list failed, and leaves the reason to the page behind', async () => {
+  it('says why the list did not load', async () => {
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await openDrawer('CAM periph')
     expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(drawer().textContent).not.toContain('Could not load')
-    expect(drawer().querySelector('[role=alert]')?.textContent?.trim()).toBe(
-      'This entry could not be loaded.'
+    expect(drawer().querySelector('[role=alert]')?.textContent).toContain(
+      'Could not load the memory statistics.'
     )
     expect(drawer().querySelector('dl')).toBeNull()
   })

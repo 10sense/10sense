@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const { render } = useMessage()
 const text = useFieldText('settings.backup.snapshots')
 const { editor, list, removal, activation } = useSnapshotsStore()
-const { draft, save, closeAfter, saveFlags, reload } = useEditorDraft({
+const { draft, save, closeAfter, saveFlags } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.backupSnapshots,
@@ -92,7 +92,6 @@ function activate(id: string) {
     :save="saveFlags"
     :editor="formEditor"
     :unavailable="unavailable"
-    :retry="reload"
     @submit="save"
   >
     <!-- draft is null for a moment after the record has loaded. -->

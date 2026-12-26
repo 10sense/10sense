@@ -19,23 +19,23 @@ onMounted(() => void store.list.load())
 
 const currentId = useCurrentId()
 const detailPath = ({ id }: Snapshot) => `${settingsPaths.backupSnapshots}/edit/${id}`
+/** Not while asking again has failed: then that is said. */
+const isUnsupported = computed(() => store.supported === false && !store.list.error)
 const notice = computed(() =>
-  store.supported === false
+  isUnsupported.value
     ? { state: 'empty' as const, message: t('settings.backup.snapshots.unsupported') }
     : {}
 )
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage>
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="notice" />
     <TableContainer
-      v-if="store.supported !== false"
+      v-if="!isUnsupported"
       :empty="store.list.empty"
+      :error="store.list.error"
     >
       <template #empty>{{ $t('settings.backup.snapshots.empty') }}</template>
       <!-- Keyed by name: upstream gives snapshots created in the same second the same uuid. -->

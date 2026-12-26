@@ -3,9 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import fixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
 import AuthoritiesView from '../AuthoritiesView.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -72,23 +72,10 @@ describe('AuthoritiesView', () => {
     expect(wrapper.text()).toContain('No certificate authorities.')
   })
 
-  it('says why the list could not be loaded, and loads it on Retry', async () => {
-    const { errors } = recordToasts()
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
+  it('says why the list could not be loaded', async () => {
+    vi.mocked(postSearch).mockRejectedValue(new Error('down'))
     const { wrapper } = await mountView()
-    // Inline above the list, not as a toast.
-    expect(errors()).toEqual([])
-    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
-    expect(alert.text()).toContain('Could not load the authorities.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the authorities.')
     expect(wrapper.text()).not.toContain('No certificate authorities.')
-    expect(wrapper.find('table').exists()).toBe(false)
-
-    await alert
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(fixture.rows.length)
-    expect(wrapper.text()).not.toContain('Could not load the authorities.')
   })
 })
