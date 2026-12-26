@@ -5,6 +5,7 @@ import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import type { RowColor } from '@/features/app/components/table/status'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
@@ -147,6 +148,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
     :retry="retry"
   >
     <UnboundGate>
+      <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
       <TableToolbar
         :table="table"
         refreshable
@@ -166,32 +168,30 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
           small
         />
       </TableToolbar>
-      <DataTable
-        :headers="table.headers"
-        :items="rows"
-        item-value="id"
-        :row-class="rowClass"
-        :caption="$t('reporting.unbound.details.caption')"
-        :to="(row) => detailPath(reportingPaths.unboundDetails, row.id)"
-        :loading="store.list.loading || isPending"
-        :empty-text="
-          search || action
-            ? $t('reporting.common.no_matches')
-            : $t('reporting.unbound.details.empty')
-        "
-      >
-        <template #item.time="{ item: row, to }">
-          <RowLink :to="to">{{ formatDateTime(row.time) }}</RowLink>
-        </template>
-        <!-- The cells of plain text, as `cells` formats them. -->
-        <template
-          v-for="(format, key) in cells"
-          :key="key"
-          #[`item.${key}`]="{ item: row }"
+      <TableContainer :empty="store.list.empty">
+        <template #empty>{{ $t('reporting.unbound.details.empty') }}</template>
+        <DataTable
+          :headers="table.headers"
+          :items="rows"
+          item-value="id"
+          :row-class="rowClass"
+          :caption="$t('reporting.unbound.details.caption')"
+          :to="(row) => detailPath(reportingPaths.unboundDetails, row.id)"
+          :loading="store.list.loading || isPending"
         >
-          {{ format(row) || '–' }}
-        </template>
-      </DataTable>
+          <template #item.time="{ item: row, to }">
+            <RowLink :to="to">{{ formatDateTime(row.time) }}</RowLink>
+          </template>
+          <!-- The cells of plain text, as `cells` formats them. -->
+          <template
+            v-for="(format, key) in cells"
+            :key="key"
+            #[`item.${key}`]="{ item: row }"
+          >
+            {{ format(row) || '–' }}
+          </template>
+        </DataTable>
+      </TableContainer>
     </UnboundGate>
   </TabPage>
 </template>

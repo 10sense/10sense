@@ -144,9 +144,10 @@ describe('StatisticsView', () => {
     reply(answer([{ type: 'fresh', 'in-use': 1, 'memory-use': 1024, requests: 2, size: [] }], []))
     await flushPromises()
     expect(getJson).toHaveBeenCalledTimes(2)
-    const [types, zones] = wrapper.findAll('table')
-    expect(types!.findAll('tbody tr')).toHaveLength(1)
-    expect(zones!.findAll('tbody tr')).toHaveLength(0)
+    // No zones: their sentence, in place of their table.
+    const tables = wrapper.findAll('table')
+    expect(tables).toHaveLength(1)
+    expect(tables[0]!.findAll('tbody tr')).toHaveLength(1)
     expect(wrapper.text()).toContain('1 KiB')
     expect(wrapper.text()).toContain('The firewall reported no memory zones.')
   })
@@ -170,6 +171,8 @@ describe('StatisticsView', () => {
     vi.mocked(getJson).mockResolvedValue(answer([], []))
     const wrapper = await mountView()
     expect(wrapper.text()).toContain('The firewall reported no memory types.')
+    expect(wrapper.text()).toContain('The firewall reported no memory zones.')
+    expect(wrapper.find('table').exists()).toBe(false)
   })
 
   it('says that they could not be read, not that there are none, and reads again on Retry', async () => {

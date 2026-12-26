@@ -41,7 +41,7 @@ describe('BarChart', () => {
 
     await wrapper.setProps({ bars })
     expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
-    expect(wrapper.find('ol.opacity-50').exists()).toBe(true)
+    expect(wrapper.find('ol.reloading').exists()).toBe(true)
   })
 
   it('does not say "no data" for bars that did not load: its own, or else the tab’s', () => {

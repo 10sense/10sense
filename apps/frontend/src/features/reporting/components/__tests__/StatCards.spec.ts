@@ -21,9 +21,9 @@ describe('StatCards', () => {
     expect(values()).toEqual(['12', 'queries', '–'])
   })
 
-  it('has a placeholder for a value that is not there yet while loading', () => {
+  it('has placeholder lines, for the number and its note, for a value that is not there yet while loading', () => {
     const wrapper = mount(StatCards, { props: { stats, loading: true } })
-    expect(wrapper.findAll('.v-skeleton-loader')).toHaveLength(1)
+    expect(wrapper.findAll('.v-skeleton-loader')).toHaveLength(2)
   })
 
   it('shows no value from before when the numbers did not load: its own load, or else the tab’s', () => {

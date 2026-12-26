@@ -5,12 +5,12 @@ import { computed, useId } from 'vue'
  * A form's submit button: of a settings form, or in a drawer's footer, where
  * `form` (passed on to the button) names the form it submits.
  *
- * It does not submit while the form saves (`busy`), has no edits (`clean`),
- * cannot be saved (`disabled`, with a `hint` that says why) or the firewall
- * checks its last edit (`verifying`): it then says so, in the warning colour,
- * as the answer may hold the save. It is never natively disabled, as that
- * would lose the keyboard focus: it has it after a save, when the form is
- * clean again, and may have it when a check fails.
+ * It does not submit while the form saves (`busy`: it shows that it works), has
+ * no edits (`clean`), cannot be saved (`disabled`, with a `hint` that says why)
+ * or the firewall checks its last edit (`verifying`): it then says so, in the
+ * warning colour, as the answer may hold the save. It is never natively
+ * disabled, as that would lose the keyboard focus: it has it after a save, when
+ * the form is clean again, and may have it when a check fails.
  */
 const props = defineProps<{
   busy: boolean
@@ -42,6 +42,7 @@ function block(event: MouseEvent) {
     type="submit"
     :color="checking ? 'warning' : 'primary'"
     variant="flat"
+    :loading="busy"
     :aria-disabled="idle || checking ? 'true' : undefined"
     :class="{ 'v-btn--disabled pointer-events-auto': idle }"
     @click="block"

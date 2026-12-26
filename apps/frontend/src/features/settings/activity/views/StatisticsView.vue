@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import MemoryValue from '../components/MemoryValue.vue'
 import MemoryZonesTable from '../components/MemoryZonesTable.vue'
@@ -50,28 +51,30 @@ onMounted(() => void list.load())
         </template>
       </SectionCard>
     </v-form-column>
-    <ListTable
-      :caption="$t('settings.activity.statistics.caption')"
-      :rows="list.rows"
-      :row-key="(row) => row.id"
-      :to="(row) => editPath(settingsPaths.activityStatistics, row.id)"
-      :loading="list.loading"
-      :empty-text="store.isLoaded ? $t('settings.activity.statistics.empty') : undefined"
-    >
-      <template #header>
-        <th scope="col">{{ $t('settings.activity.statistics.columns.type') }}</th>
-        <th scope="col">{{ $t('settings.activity.statistics.columns.in_use') }}</th>
-        <th scope="col">{{ $t('settings.activity.statistics.columns.requests') }}</th>
-      </template>
-      <template #row="{ row, to }">
-        <th scope="row">
-          <!-- A type without a name still needs a text for its link. -->
-          <RowLink :to="to">{{ row.name || '–' }}</RowLink>
-        </th>
-        <td><MemoryValue :value="row.inUse" /></td>
-        <td><MemoryValue :value="row.requests" /></td>
-      </template>
-    </ListTable>
+    <TableContainer :empty="list.empty">
+      <template #empty>{{ $t('settings.activity.statistics.empty') }}</template>
+      <ListTable
+        :caption="$t('settings.activity.statistics.caption')"
+        :rows="list.rows"
+        :row-key="(row) => row.id"
+        :to="(row) => editPath(settingsPaths.activityStatistics, row.id)"
+        :loading="list.loading"
+      >
+        <template #header>
+          <th scope="col">{{ $t('settings.activity.statistics.columns.type') }}</th>
+          <th scope="col">{{ $t('settings.activity.statistics.columns.in_use') }}</th>
+          <th scope="col">{{ $t('settings.activity.statistics.columns.requests') }}</th>
+        </template>
+        <template #row="{ row, to }">
+          <th scope="row">
+            <!-- A type without a name still needs a text for its link. -->
+            <RowLink :to="to">{{ row.name || '–' }}</RowLink>
+          </th>
+          <td><MemoryValue :value="row.inUse" /></td>
+          <td><MemoryValue :value="row.requests" /></td>
+        </template>
+      </ListTable>
+    </TableContainer>
     <MemoryZonesTable v-if="store.isLoaded" />
   </TabPage>
 </template>

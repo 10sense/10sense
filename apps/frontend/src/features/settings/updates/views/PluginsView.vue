@@ -9,6 +9,7 @@ import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import ClearFilters from '../components/ClearFilters.vue'
 import type { Option } from '@shared/zod/common.dto'
 import ListTable from '@/features/app/components/table/ListTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -94,12 +95,8 @@ const hasConflict = computed(() => hasMissing.value || states.value.includes('mi
  */
 const needsCheck = computed(() => info.isLoaded && !offered.value)
 
-const emptyText = computed(() => {
-  if (!info.isLoaded) return undefined
-  return filter.isActive && info.plugins.length > 0
-    ? t('settings.updates.plugins.empty_filtered')
-    : t('settings.updates.plugins.empty')
-})
+/** Of the list, not of what the filters leave of it. */
+const isEmpty = computed(() => (info.isLoaded ? info.plugins.length === 0 : null))
 
 onMounted(() => void info.load())
 
@@ -242,61 +239,64 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
       tabindex="-1"
       class="results"
     >
-      <ListTable
-        :caption="$t('settings.updates.plugins.caption')"
-        :rows="filter.filtered"
-        :row-key="({ name }) => name"
-        :to="detailPath"
-        :loading="info.loading"
-        :empty-text="emptyText"
-      >
-        <template #header>
-          <!-- The columns speak for themselves: their names are for screen readers. -->
-          <th
-            scope="col"
-            class="d-sr-only"
-          >
-            {{ $t('settings.updates.plugins.columns.name') }}
-          </th>
-          <th
-            scope="col"
-            class="d-sr-only"
-          >
-            {{ $t('settings.updates.plugins.columns.description') }}
-          </th>
-          <th
-            scope="col"
-            class="d-sr-only"
-          >
-            {{ $t('settings.updates.plugins.columns.version') }}
-          </th>
-        </template>
-        <template #row="{ row, to }">
-          <!-- Installed plugins: bold, after a check mark that says so. -->
-          <th
-            scope="row"
-            :class="{ 'font-weight-regular': !row.installed }"
-          >
-            <!-- On every row, unseen where not installed: the names stay in line. -->
-            <span
-              class="me-2"
-              :role="row.installed ? 'img' : undefined"
-              :aria-label="
-                row.installed ? $t('settings.updates.plugins.states.installed') : undefined
-              "
+      <TableContainer :empty="isEmpty">
+        <template #empty>{{ $t('settings.updates.plugins.empty') }}</template>
+        <ListTable
+          :caption="$t('settings.updates.plugins.caption')"
+          :rows="filter.filtered"
+          :row-key="({ name }) => name"
+          :to="detailPath"
+          :loading="info.loading"
+          :empty-text="$t('settings.updates.plugins.empty_filtered')"
+        >
+          <template #header>
+            <!-- The columns speak for themselves: their names are for screen readers. -->
+            <th
+              scope="col"
+              class="d-sr-only"
             >
-              <v-icon
-                :icon="mdiCheckCircle"
-                :class="row.installed ? 'text-success' : 'opacity-0'"
-                aria-hidden="true"
-              />
-            </span>
-            <RowLink :to="to">{{ row.name }}</RowLink>
-          </th>
-          <td class="text-medium-emphasis">{{ row.comment }}</td>
-          <td>{{ row.version }}</td>
-        </template>
-      </ListTable>
+              {{ $t('settings.updates.plugins.columns.name') }}
+            </th>
+            <th
+              scope="col"
+              class="d-sr-only"
+            >
+              {{ $t('settings.updates.plugins.columns.description') }}
+            </th>
+            <th
+              scope="col"
+              class="d-sr-only"
+            >
+              {{ $t('settings.updates.plugins.columns.version') }}
+            </th>
+          </template>
+          <template #row="{ row, to }">
+            <!-- Installed plugins: bold, after a check mark that says so. -->
+            <th
+              scope="row"
+              :class="{ 'font-weight-regular': !row.installed }"
+            >
+              <!-- On every row, unseen where not installed: the names stay in line. -->
+              <span
+                class="me-2"
+                :role="row.installed ? 'img' : undefined"
+                :aria-label="
+                  row.installed ? $t('settings.updates.plugins.states.installed') : undefined
+                "
+              >
+                <v-icon
+                  :icon="mdiCheckCircle"
+                  :class="row.installed ? 'text-success' : 'opacity-0'"
+                  aria-hidden="true"
+                />
+              </span>
+              <RowLink :to="to">{{ row.name }}</RowLink>
+            </th>
+            <td class="text-medium-emphasis">{{ row.comment }}</td>
+            <td>{{ row.version }}</td>
+          </template>
+        </ListTable>
+      </TableContainer>
     </div>
   </TabPage>
 </template>

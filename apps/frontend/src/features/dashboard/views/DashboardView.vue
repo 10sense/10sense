@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { shallowRef } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useAppStore } from '@/features/app/stores/appStore'
@@ -18,6 +19,17 @@ const { unauthorized } = storeToRefs(useAppStore())
 useBackgroundPoll(() => store.refresh(), POLL_INTERVAL_MS, {
   enabled: () => !paused.value && !unauthorized.value,
 })
+
+/** The button shows that it works; the poll stays quiet. */
+const reloading = shallowRef(false)
+async function reload() {
+  reloading.value = true
+  try {
+    await store.reload()
+  } finally {
+    reloading.value = false
+  }
+}
 </script>
 
 <template>
@@ -43,7 +55,8 @@ useBackgroundPoll(() => store.refresh(), POLL_INTERVAL_MS, {
     <v-btn
       color="primary"
       variant="flat"
-      @click="store.reload()"
+      :loading="reloading"
+      @click="reload"
     >
       <v-icon
         :icon="mdiRefresh"

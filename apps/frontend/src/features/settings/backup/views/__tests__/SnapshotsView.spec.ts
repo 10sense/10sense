@@ -80,6 +80,14 @@ describe('SnapshotsView', () => {
     expect(wrapper.text()).not.toContain(notice)
   })
 
+  it('says so when there are no snapshots, in place of the table', async () => {
+    vi.mocked(postSearch).mockResolvedValue({ rows: [] })
+    const wrapper = await mountView()
+    await flushPromises()
+    expect(wrapper.get('.v-empty-state').text()).toBe('There are no snapshots.')
+    expect(wrapper.find('table').exists()).toBe(false)
+  })
+
   it('says why there are none when the firewall does not use ZFS', async () => {
     vi.mocked(getJson).mockResolvedValue({ supported: false })
     const wrapper = await mountView()

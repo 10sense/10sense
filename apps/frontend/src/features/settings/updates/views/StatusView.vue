@@ -3,6 +3,7 @@ import { computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import type { RowStatus } from '@/features/app/components/table/status'
@@ -287,30 +288,32 @@ onMounted(() => {
     <h2 class="text-body-large font-weight-semibold mt-2 mb-2">
       {{ $t('settings.updates.status.releases.title') }}
     </h2>
-    <ListTable
-      :caption="$t('settings.updates.status.releases.caption')"
-      header-hidden
-      :rows="info.changelog"
-      :row-key="({ version }) => version"
-      :to="({ version }) => editPath(settingsPaths.updatesStatus, version)"
-      :row-class="releaseClass"
-      :loading="info.loading"
-      :empty-text="info.isLoaded ? $t('settings.updates.status.releases.empty') : undefined"
-    >
-      <template #header>
-        <th scope="col">{{ $t('settings.updates.status.releases.columns.release') }}</th>
-        <th scope="col">{{ $t('settings.updates.status.releases.columns.date') }}</th>
-      </template>
-      <template #row="{ row, to }">
-        <th
-          scope="row"
-          :class="{ 'font-weight-regular': !isInstalled(row) }"
-        >
-          <RowLink :to="to">{{ releaseLabel(row) }}</RowLink>
-        </th>
-        <td>{{ releaseDate(row) }}</td>
-      </template>
-    </ListTable>
+    <TableContainer :empty="info.isLoaded ? info.changelog.length === 0 : null">
+      <template #empty>{{ $t('settings.updates.status.releases.empty') }}</template>
+      <ListTable
+        :caption="$t('settings.updates.status.releases.caption')"
+        header-hidden
+        :rows="info.changelog"
+        :row-key="({ version }) => version"
+        :to="({ version }) => editPath(settingsPaths.updatesStatus, version)"
+        :row-class="releaseClass"
+        :loading="info.loading"
+      >
+        <template #header>
+          <th scope="col">{{ $t('settings.updates.status.releases.columns.release') }}</th>
+          <th scope="col">{{ $t('settings.updates.status.releases.columns.date') }}</th>
+        </template>
+        <template #row="{ row, to }">
+          <th
+            scope="row"
+            :class="{ 'font-weight-regular': !isInstalled(row) }"
+          >
+            <RowLink :to="to">{{ releaseLabel(row) }}</RowLink>
+          </th>
+          <td>{{ releaseDate(row) }}</td>
+        </template>
+      </ListTable>
+    </TableContainer>
   </TabPage>
 </template>
 

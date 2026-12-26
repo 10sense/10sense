@@ -32,14 +32,24 @@ const hasFailed = useLoadFailed(() => failed)
       class="border rounded pa-4"
     >
       <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
+      <!-- A line for the number and one for its note. A bone has a margin of 4
+           on every side and its own background; `ma-n4` and `color` take both away. -->
       <dd
         v-if="stat.value === undefined && loading && !hasFailed"
-        class="text-headline-small mb-0"
+        class="d-flex flex-column ga-3 py-1 mb-0"
         aria-hidden="true"
       >
         <v-skeleton-loader
-          :width="60"
+          type="heading"
+          color="transparent"
+          width="85%"
+          class="ma-n4"
+        />
+        <v-skeleton-loader
           type="text"
+          color="transparent"
+          width="65%"
+          class="ma-n4"
         />
       </dd>
       <template v-else>

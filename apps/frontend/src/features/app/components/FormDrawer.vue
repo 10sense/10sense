@@ -3,6 +3,7 @@ import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'v
 import { useMessage } from '@/lib/useMessage'
 import RouteDrawer from './RouteDrawer.vue'
 import LoadError from './LoadError.vue'
+import PlaceholderCard from './PlaceholderCard.vue'
 import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
 import type { DrawerEditor } from './editorDrawer'
@@ -43,7 +44,7 @@ const props = withDefaults(
      * shows its values as text or disables the fields.
      */
     readOnly?: boolean
-    /** While the record loads: a placeholder card instead of "Loading…". */
+    /** While the record loads: a placeholder card; false for the word "Loading…" instead. */
     skeleton?: boolean
     /** Loads the record again after a failed load: a Retry button with the error. */
     retry?: () => unknown
@@ -58,7 +59,7 @@ const props = withDefaults(
      */
     ready?: boolean
   }>(),
-  { ready: true }
+  { ready: true, skeleton: true }
 )
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
@@ -103,17 +104,23 @@ function submit() {
   <RouteDrawer
     :title="title"
     :close-to="closeTo"
-    :loading="skeleton && editor.loading"
     :saving="editor.saving"
   >
     <LoadError
       :error="editor.loadError"
       :retry="retry"
     />
-    <p
-      v-if="editor.loading"
-      class="text-medium-emphasis"
+    <!-- The placeholder says nothing: this does, and is there before the record loads. -->
+    <span
+      class="d-sr-only"
       role="status"
+      >{{ editor.loading ? $t('common.loading') : '' }}</span
+    >
+    <PlaceholderCard v-if="editor.loading && skeleton" />
+    <p
+      v-else-if="editor.loading"
+      class="text-medium-emphasis"
+      aria-hidden="true"
     >
       {{ $t('common.loading') }}
     </p>

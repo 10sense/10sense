@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
@@ -7,6 +7,7 @@ import InterfaceMultiselect from '@/features/app/components/interfaces/Interface
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBitrate, formatBytes, formatDateTime } from '@/lib/format'
@@ -93,7 +94,19 @@ const columns = computed((): DataColumn<Talker>[] => [
   },
 ])
 const table = useColumns(columns)
-const isFiltered = computed(() => query.value.trim() !== '' || picked.value.length > 0)
+/**
+ * No host seen yet, whatever the search; null until the hosts were measured
+ * once. Once one was seen the table stays, as the poll may find none for a while.
+ */
+const wasSeen = shallowRef(false)
+watch(
+  () => store.talkers.length > 0,
+  (some) => (wasSeen.value ||= some),
+  { immediate: true }
+)
+const empty = computed(() =>
+  store.hostsLoaded ? !wasSeen.value && store.talkers.length === 0 : null
+)
 
 const cells: Record<string, (row: Talker) => string> = {
   in: (row) => formatBitrate(row.in),
@@ -112,6 +125,7 @@ const cells: Record<string, (row: Talker) => string> = {
     :error="error"
     :retry="refresh"
   >
+    <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
     <TableToolbar
       :table="table"
       refreshable
@@ -133,31 +147,31 @@ const cells: Record<string, (row: Talker) => string> = {
         small
       />
     </TableToolbar>
-    <DataTable
-      :headers="table.headers"
-      :items="rows"
-      item-value="id"
-      :caption="$t('reporting.traffic.top_talkers.caption')"
-      :to="(row) => detailPath(reportingPaths.trafficTopTalkers, row.id)"
-      :loading="!store.hostsLoaded && !store.error && !store.hostsError"
-      :empty-text="
-        isFiltered ? $t('reporting.common.no_matches') : $t('reporting.traffic.top_talkers.empty')
-      "
-    >
-      <template #item.address="{ item: row, to }">
-        <RowLink :to="to">{{ row.address }}</RowLink>
-      </template>
-      <template #item.interface="{ item: row }">
-        <InterfaceBadge :name="row.interfaceName" />
-      </template>
-      <!-- The cells of plain text, as `cells` formats them. -->
-      <template
-        v-for="(format, key) in cells"
-        :key="key"
-        #[`item.${key}`]="{ item: row }"
+    <TableContainer :empty="empty">
+      <template #empty>{{ $t('reporting.traffic.top_talkers.empty') }}</template>
+      <DataTable
+        :headers="table.headers"
+        :items="rows"
+        item-value="id"
+        :caption="$t('reporting.traffic.top_talkers.caption')"
+        :to="(row) => detailPath(reportingPaths.trafficTopTalkers, row.id)"
+        :loading="!store.hostsLoaded && !store.error && !store.hostsError"
       >
-        {{ format(row) }}
-      </template>
-    </DataTable>
+        <template #item.address="{ item: row, to }">
+          <RowLink :to="to">{{ row.address }}</RowLink>
+        </template>
+        <template #item.interface="{ item: row }">
+          <InterfaceBadge :name="row.interfaceName" />
+        </template>
+        <!-- The cells of plain text, as `cells` formats them. -->
+        <template
+          v-for="(format, key) in cells"
+          :key="key"
+          #[`item.${key}`]="{ item: row }"
+        >
+          {{ format(row) }}
+        </template>
+      </DataTable>
+    </TableContainer>
   </TabPage>
 </template>

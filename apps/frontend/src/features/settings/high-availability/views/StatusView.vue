@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, shallowRef, watchEffect } from 'vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import ListTable from '@/features/app/components/table/ListTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import InfoList from '../../components/InfoList.vue'
@@ -27,16 +28,23 @@ const detailPath = ({ key }: Service) =>
 
 const isConnected = computed(() => store.connection === 'connected')
 const hasServices = computed(() => store.services.rows.length > 0)
-/** Only an answer says so: the versions came, and the services request did not fail. */
-const isEmpty = computed(
-  () =>
-    isConnected.value &&
-    store.isLoaded &&
-    !store.versions.loading &&
-    !store.services.loading &&
-    store.loadError === null &&
-    !hasServices.value
-)
+const isLoading = computed(() => store.loading || store.services.loading)
+/** What both requests last answered together. */
+const answered = shallowRef<{ connected: boolean; none: boolean } | null>(null)
+watchEffect(() => {
+  if (store.isLoaded && !isLoading.value) {
+    answered.value = { connected: isConnected.value, none: !hasServices.value }
+  }
+})
+/**
+ * Only an answer says so. A reload keeps the last one, unless the peer was
+ * unreachable then: its services were none, which says nothing of them now.
+ */
+const isEmpty = computed(() => {
+  if (hasServices.value) return false
+  if (isLoading.value) return answered.value?.connected ? answered.value.none : null
+  return store.isLoaded ? true : null
+})
 </script>
 
 <template>
@@ -94,36 +102,35 @@ const isEmpty = computed(
       <ActionError :action="store.act" />
     </template>
 
-    <Notice
-      v-if="isEmpty"
-      variant="secondary"
+    <TableContainer
+      v-if="isConnected"
+      :empty="isEmpty"
     >
-      {{ $t('settings.high_availability.status.no_services') }}
-    </Notice>
-    <ListTable
-      v-else-if="isConnected"
-      :caption="$t('settings.high_availability.status.caption')"
-      :rows="store.services.rows"
-      :row-key="({ key }) => key"
-      :to="detailPath"
-      :loading="store.services.loading"
-    >
-      <template #header>
-        <th scope="col">{{ $t('settings.high_availability.status.columns.service') }}</th>
-        <th scope="col">{{ $t('settings.high_availability.status.columns.status') }}</th>
-      </template>
-      <template #row="{ row, to }">
-        <th scope="row">
-          <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
-        </th>
-        <td>
-          {{
-            row.running
-              ? $t('settings.high_availability.status.state.running')
-              : $t('settings.high_availability.status.state.stopped')
-          }}
-        </td>
-      </template>
-    </ListTable>
+      <template #empty>{{ $t('settings.high_availability.status.no_services') }}</template>
+      <ListTable
+        :caption="$t('settings.high_availability.status.caption')"
+        :rows="store.services.rows"
+        :row-key="({ key }) => key"
+        :to="detailPath"
+        :loading="store.services.loading"
+      >
+        <template #header>
+          <th scope="col">{{ $t('settings.high_availability.status.columns.service') }}</th>
+          <th scope="col">{{ $t('settings.high_availability.status.columns.status') }}</th>
+        </template>
+        <template #row="{ row, to }">
+          <th scope="row">
+            <RowLink :to="to">{{ row.description || $t('app.table.no_description') }}</RowLink>
+          </th>
+          <td>
+            {{
+              row.running
+                ? $t('settings.high_availability.status.state.running')
+                : $t('settings.high_availability.status.state.stopped')
+            }}
+          </td>
+        </template>
+      </ListTable>
+    </TableContainer>
   </TabPage>
 </template>
