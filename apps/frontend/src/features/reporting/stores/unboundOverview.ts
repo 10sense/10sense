@@ -173,19 +173,14 @@ export const useUnboundOverviewStore = defineStore('reporting/unbound/overview',
   const loadOverview = () => Promise.all([loadQueries(), loadClients(), loadTotals()])
 
   /** Reading the charts again while they are live: nothing shows it as loading. */
-  const isRefreshing = ref(false)
   async function refreshCharts() {
-    if (queries.loading || clients.loading) return
-    isRefreshing.value = true
-    try {
-      await Promise.all([loadQueries(), loadClients()])
-    } finally {
-      isRefreshing.value = false
-    }
+    if (!isOn.value) return
+    await Promise.all([
+      queries.loadQuietly(querySpan.value as UnboundSpan),
+      clients.loadQuietly(clientSpan.value as UnboundSpan),
+    ])
   }
-  const isOverviewLoading = computed(
-    () => ((queries.loading || clients.loading) && !isRefreshing.value) || totals.loading
-  )
+  const isOverviewLoading = computed(() => queries.loading || clients.loading || totals.loading)
 
   return {
     enabled,
@@ -200,7 +195,6 @@ export const useUnboundOverviewStore = defineStore('reporting/unbound/overview',
     loadClients,
     loadTotals,
     loadOverview,
-    isRefreshing,
     refreshCharts,
     isOverviewLoading,
   }

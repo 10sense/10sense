@@ -580,4 +580,13 @@ describe('Updates / Status', () => {
     expect(alertWith(wrapper, 'Could not load the package information.')).toBeUndefined()
     expect(wrapper.get('.section-card dd').text()).toBe('OPNsense 26.1.2')
   })
+  it('keeps the releases when only the result of the last check could not be read', async () => {
+    vi.mocked(getJson).mockImplementation(async (path) => {
+      if ((path as string) === '/core/firmware/status') throw new Error('offline')
+      return answers[path as string] ?? nothingRuns
+    })
+    const { wrapper } = await mountView()
+    expect(wrapper.findAll('.v-alert').some((alert) => alert.find('button').exists())).toBe(true)
+    expect(wrapper.find('table').exists()).toBe(true)
+  })
 })

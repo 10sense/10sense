@@ -323,7 +323,8 @@ describe('Logging / Remote', () => {
     expect(loadErrors()).toEqual([expect.stringContaining('Could not load the destinations.')])
     expect(errors()).toEqual([])
     expect(document.body.textContent).not.toContain('There are no remote destinations.')
-    expect(all('a').map(textOf)).not.toContain('Add destination')
+    // Adding needs no list.
+    expect(all('a').map(textOf)).toContain('Add destination')
     restoreConnection()
     await flushPromises()
     expect(all('tbody tr')).toHaveLength(1)

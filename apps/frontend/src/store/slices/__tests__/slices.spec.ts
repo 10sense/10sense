@@ -28,6 +28,32 @@ function deferred<T>() {
 }
 
 describe('listSlice', () => {
+  it('loads quietly once the firewall has answered, and stands back while another load runs', async () => {
+    const answers: ((rows: number[]) => void)[] = []
+    const fetch = vi.fn(() => new Promise<number[]>((resolve) => answers.push(resolve)))
+    const list = listSlice<number>({ loadFailed: msg('routing.routes.errors.load'), fetch })
+    // Nothing to keep showing yet: the first one shows.
+    const first = list.loadQuietly()
+    expect(list.loading).toBe(true)
+    await list.loadQuietly()
+    expect(fetch).toHaveBeenCalledOnce()
+    answers[0]!([])
+    await first
+    expect(list.loading).toBe(false)
+
+    const poll = list.loadQuietly()
+    expect(list.loading).toBe(false)
+    answers[1]!([1])
+    await poll
+    expect(list.rows).toEqual([1])
+
+    // After `clear`, a quiet load is a first one again.
+    list.clear()
+    void list.loadQuietly()
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(list.loading).toBe(true)
+  })
+
   it('loads rows and passes the previous rows to fetch', async () => {
     const seen: number[][] = []
     const list = listSlice<number>({

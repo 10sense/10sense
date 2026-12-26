@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import { usePolling } from '@/features/reporting/composables/usePolling'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import MonitGate from '../components/MonitGate.vue'
@@ -32,7 +32,7 @@ onMounted(() => {
  * until it does.
  */
 const starting = computed(() => report.data?.running === false && service.status.data === 'running')
-usePolling(() => (starting.value ? report.load() : Promise.resolve()), 10_000)
+useBackgroundPoll(() => report.loadQuietly(), 10_000, { enabled: starting })
 </script>
 
 <template>

@@ -19,7 +19,7 @@ export type OutageCause = 'offline' | 'unreachable' | 'timeout' | 'gateway'
 type AppEvents = {
   'api:unauthorized': void
   /**
-   * The firewall's API stopped answering (see ./apiRetry). Reads wait and are
+   * The firewall's API stopped answering (see ./apiOutage). Reads wait and are
    * sent again; the app shell covers the page until `api:restored`.
    */
   'api:unreachable': { cause: OutageCause }
@@ -27,7 +27,7 @@ type AppEvents = {
   'api:retrying': { attempt: number; nextAt: number | null }
   /**
    * The firewall answers again after an outage, and what waited is sent. Once
-   * more after a request that was under way then has failed (see ./apiRetry).
+   * more after a request that was under way then has failed (see ./apiOutage).
    */
   'api:restored': void
   /**

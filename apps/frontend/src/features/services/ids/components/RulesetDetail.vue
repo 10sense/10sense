@@ -8,6 +8,7 @@ import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import LoadError from '@/features/app/components/LoadError.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { servicesPaths } from '../../paths'
@@ -49,11 +50,15 @@ function save() {
 
 <template>
   <RouteDrawer
-    :loading="!ruleset && store.list.empty === null && !store.list.error"
+    :loading="!ruleset && !store.list.loaded && !store.list.error"
     :title="$t('services.intrusion_detection.rulesets.title_one')"
     :close-to="servicesPaths.idsRulesets"
     :saving="store.toggle.busy"
   >
+    <LoadError
+      :error="ruleset ? null : store.list.error"
+      :retry="store.list.load"
+    />
     <form
       v-if="ruleset"
       id="ids-ruleset-form"
@@ -109,7 +114,7 @@ function save() {
       <ActionError :action="store.toggle" />
     </form>
     <StateNotice
-      v-else-if="store.list.empty !== null"
+      v-else-if="store.list.loaded && !store.list.error"
       state="empty"
       :message="$t('services.intrusion_detection.rulesets.gone')"
     />

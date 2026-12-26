@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import InterfaceMultiselect from '@/features/app/components/interfaces/InterfaceMultiselect.vue'
@@ -12,7 +13,6 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatBitrate, formatBytes, formatDateTime } from '@/lib/format'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { usePolling } from '../composables/usePolling'
 import { detailPath, reportingPaths } from '../paths'
 import { useTrafficStore, type Talker } from '../stores/traffic'
 
@@ -41,7 +41,7 @@ async function poll() {
   await store.pollHosts(store.interfaces.map(({ id }) => id))
 }
 // Measuring takes longer, so it goes on all the time, as upstream does.
-usePolling(poll, 2000)
+useBackgroundPoll(poll, 2000, { fromStart: true })
 
 const isRefreshing = ref(false)
 async function refresh() {

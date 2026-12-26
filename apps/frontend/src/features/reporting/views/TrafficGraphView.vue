@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
 import { liveChart } from '@/features/app/components/charts/presets/liveChart'
 import { trafficSource } from '../adapters/trafficSamples'
@@ -12,7 +13,6 @@ import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { usePolling } from '../composables/usePolling'
 import { useTrafficStore } from '../stores/traffic'
 
 const store = useTrafficStore()
@@ -46,15 +46,27 @@ const scaleIn = ref('')
 const scaleOut = ref('')
 const maximum = (scale: string) => (scale ? Number(scale) : undefined)
 
-usePolling(
+// From the start of each: the charts get a sample every interval, as chosen.
+const rates = useBackgroundPoll(
   () => store.pollRates(),
-  () => Number(interval.value)
+  () => Number(interval.value),
+  { fromStart: true }
 )
 // The firewall measures for a few seconds, so this is seldom as fast.
-usePolling(
+const hosts = useBackgroundPoll(
   () => store.pollHosts(shown.value.map(({ id }) => id)),
-  () => Math.max(1000, Number(interval.value))
+  () => Math.max(1000, Number(interval.value)),
+  { fromStart: true }
 )
+
+/**
+ * Both, as the tab reports either one's failure: the polls at once, not a
+ * request of its own, which a poll under way would replace.
+ */
+async function retry() {
+  rates.restart()
+  hosts.restart()
+}
 
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
@@ -98,7 +110,7 @@ const hostsOut = computed(() => hostsChart('out'))
 <template>
   <TabPage
     :error="store.error ?? store.hostsError"
-    :retry="store.pollRates"
+    :retry="retry"
   >
     <FilterBar>
       <FilterField

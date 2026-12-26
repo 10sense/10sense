@@ -106,8 +106,8 @@ describe('TableContainer', () => {
     expect(retry).toHaveBeenCalledOnce()
   })
 
-  it('shows the frame in place of the placeholder and of the empty sentence too', () => {
-    const first = { ...nothing, table: true, toolbar: true, error: true }
+  it('shows the frame, with the Add button, in place of the placeholder and of the empty sentence too', () => {
+    const first = { ...nothing, table: true, toolbar: true, add: true, error: true }
     expect(shown(mountContainer(null, failed))).toEqual(first)
     expect(shown(mountContainer(true, failed))).toEqual(first)
   })
@@ -120,6 +120,7 @@ describe('TableContainer', () => {
       ...nothing,
       table: true,
       toolbar: true,
+      add: true,
     })
   })
 

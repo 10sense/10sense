@@ -135,7 +135,8 @@ describe('ScheduledTasksView', () => {
     expect(errors()).toEqual([])
     expect(wrapper.text()).not.toContain('There are no jobs.')
     expect(wrapper.find('table').exists()).toBe(false)
-    expect(wrapper.findAll('a').map((a) => a.text())).not.toContain('Add job')
+    // Adding needs no list.
+    expect(wrapper.findAll('a').map((a) => a.text())).toContain('Add job')
 
     restoreConnection()
     await flushPromises()

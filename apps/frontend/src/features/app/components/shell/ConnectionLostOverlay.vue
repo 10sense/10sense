@@ -8,7 +8,7 @@ import { useConnectionStore } from '../../stores/connectionStore'
 
 /**
  * Covers the whole app while the firewall's API does not answer (see
- * lib/apiRetry): why, and a spinner that lights up while a check runs.
+ * lib/apiOutage): why, and a spinner that lights up while a check runs.
  * What the page loads waits meanwhile and arrives once the firewall answers,
  * so the page under it needs no error of its own. Once it answers, the dialog
  * says so for a few seconds, then goes.

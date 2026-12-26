@@ -32,14 +32,15 @@ const update = useFirmwareStatusStore()
 const options = useFirmwareOptionsStore()
 
 /**
- * The one alert of the page: what could not be read, with one Retry for all.
- * None while the firewall reboots, when nothing can be read and the job says why.
- * Retry asks again even when an earlier load worked.
+ * What could not be read: the tab reports the last check's result, the list of
+ * releases its own, so that either shows without the other. None while the
+ * firewall reboots, when nothing can be read and the job says why.
  */
-const page = computed(() => ({
-  error: job.status === 'rebooting' ? null : (info.error ?? update.error),
-  load: () => Promise.all([info.reload(), update.load()]).then(() => undefined),
-}))
+const errors = computed(() =>
+  job.status === 'rebooting'
+    ? { update: null, info: null }
+    : { update: update.error, info: info.error }
+)
 
 const installed = computed(() => {
   // null: a placeholder while it loads.
@@ -187,8 +188,8 @@ onMounted(() => {
 
 <template>
   <TabPage
-    :error="page.error"
-    :retry="page.load"
+    :error="errors.update"
+    :retry="update.load"
   >
     <!-- Stacked below `lg`; side by side from there where there is room. -->
     <v-form-column class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
@@ -288,7 +289,11 @@ onMounted(() => {
     <h2 class="text-body-large font-weight-semibold mt-2 mb-2">
       {{ $t('settings.updates.status.releases.title') }}
     </h2>
-    <TableContainer :empty="info.isLoaded ? info.changelog.length === 0 : null">
+    <TableContainer
+      :empty="info.isLoaded ? info.changelog.length === 0 : null"
+      :error="errors.info"
+      :retry="info.reload"
+    >
       <template #empty>{{ $t('settings.updates.status.releases.empty') }}</template>
       <ListTable
         :caption="$t('settings.updates.status.releases.caption')"

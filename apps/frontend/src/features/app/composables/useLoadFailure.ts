@@ -22,7 +22,7 @@ export const loadFailuresExplained = computed(() => outage.value || pluginMissin
  * for what shows the failure itself, where it happened (`LoadError`).
  *
  * Reads that fail on the way to the firewall never get here: they wait for it
- * under the app shell's overlay (lib/apiRetry). What gets here is the
+ * under the app shell's overlay (lib/apiOutage). What gets here is the
  * firewall's own refusal (a missing privilege, an error message, an answer the
  * schema rejects), or a POST load that got no answer.
  */
