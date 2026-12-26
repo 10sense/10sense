@@ -13,10 +13,24 @@ export function cause(error: unknown): Message {
     logIssues(error)
     return msg('errors.cause.unexpected')
   }
-  if (!isDenied(error)) return msg('errors.cause.unreachable')
-  // In plugin mode there is no API key: the privilege is the signed-in user's.
-  return msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
+  return isDenied(error) ? deniedCause() : msg('errors.cause.unreachable')
 }
+
+/** The sentence for a refusal. In plugin mode there is no API key: the privilege is the signed-in user's. */
+export const deniedCause = (): Message =>
+  msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
+
+/**
+ * Whether a failed load's message (`failure`) is that of a refusal (`isDenied`),
+ * for what is given the message only: a refusal is shown in its place
+ * (`DeniedNotice`), any other failure is a toast (`useLoadFailure`).
+ */
+export const saysDenied = (message: Message[] | null | undefined): boolean =>
+  !!message?.some(
+    (sentence) =>
+      'key' in sentence &&
+      (sentence.key === 'errors.cause.forbidden' || sentence.key === 'errors.cause.forbidden_user')
+  )
 
 /**
  * The firewall refused the request with a 403: the user or API key lacks the
@@ -111,11 +125,12 @@ function isInUse(message: string): boolean {
  * ("Could not load the routes."), followed by the cause. A UserException
  * carries the firewall's own message, shown verbatim instead, except the
  * safe-delete refusal: its config references mean nothing to a reader, so it
- * becomes `what` and "something still uses it".
+ * becomes `what` and "something still uses it". A 403 always says the privilege
+ * is missing (`saysDenied`).
  */
 export function failure(error: unknown, what: Message): Message[] {
   const data: unknown = isAxiosError(error) ? error.response?.data : undefined
-  if (data && typeof data === 'object' && 'errorMessage' in data) {
+  if (!isDenied(error) && data && typeof data === 'object' && 'errorMessage' in data) {
     const message = String(data.errorMessage)
     return isInUse(message) ? [what, msg('errors.cause.in_use')] : [text(message)]
   }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import { useLoadFailed } from '@/features/app/composables/useLoadState'
 
 /**
@@ -6,17 +7,21 @@ import { useLoadFailed } from '@/features/app/composables/useLoadState'
  * loading, else "–"; so is every value when they did not load, as one from
  * before may no longer be true.
  */
-const { failed = undefined } = defineProps<{
+const { failed = undefined, denied = false } = defineProps<{
   stats: { label: string; value?: string; note?: string }[]
   loading?: boolean
   /** The numbers did not load; by default, whether the tab's load failed. */
   failed?: boolean
+  /** The firewall refused the numbers: that in place of them. */
+  denied?: boolean
 }>()
 const hasFailed = useLoadFailed(() => failed)
 </script>
 
 <template>
+  <DeniedNotice v-if="denied" />
   <v-row
+    v-else
     tag="dl"
     :gap="16"
     class="mb-3"

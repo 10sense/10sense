@@ -2,6 +2,7 @@
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import RouteDrawer from './RouteDrawer.vue'
+import DeniedNotice from './DeniedNotice.vue'
 import LoadError from './LoadError.vue'
 import PlaceholderCard from './PlaceholderCard.vue'
 import SaveButton from './SaveButton.vue'
@@ -105,7 +106,7 @@ function submit() {
     :saving="editor.saving"
   >
     <LoadError
-      :error="editor.loadError"
+      :error="editor.denied ? null : editor.loadError"
       :retry="retry"
     />
     <!-- The placeholder says nothing: this does, and is there before the record loads. -->
@@ -114,7 +115,11 @@ function submit() {
       role="status"
       >{{ editor.loading ? $t('common.loading') : '' }}</span
     >
-    <PlaceholderCard v-if="editor.loading" />
+    <DeniedNotice
+      v-if="editor.denied"
+      :error="editor.loadError"
+    />
+    <PlaceholderCard v-else-if="editor.loading" />
     <StateNotice
       v-else-if="unavailable"
       state="empty"

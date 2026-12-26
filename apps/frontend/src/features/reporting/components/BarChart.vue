@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 
 /** One bar of a `BarChart`, largest first; `note` is shown instead of the value. */
@@ -17,6 +18,7 @@ const {
   loading = false,
   // Not false when left out: the tab's state then.
   failed = undefined,
+  denied = false,
 } = defineProps<{
   title: string
   bars: Bar[]
@@ -25,6 +27,8 @@ const {
   loading?: boolean
   /** The bars did not load: neither bars nor "no data". By default, whether the tab's load failed. */
   failed?: boolean
+  /** The firewall refused the data: that in place of the bars. */
+  denied?: boolean
 }>()
 /** A bar's label, when it is more than text. */
 defineSlots<{ label?(props: { label: string }): unknown }>()
@@ -55,8 +59,9 @@ const shown = (value: number) => Math.max(value, max.value / 100)
     >
       {{ title }}
     </h2>
+    <DeniedNotice v-if="denied" />
     <ol
-      v-if="state === 'placeholder'"
+      v-else-if="state === 'placeholder'"
       class="list-none mb-0"
       aria-hidden="true"
     >

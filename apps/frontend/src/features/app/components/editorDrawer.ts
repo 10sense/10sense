@@ -8,6 +8,8 @@ export interface DrawerEditor<Detail extends object = object> {
   detail: Detail | null
   loading: boolean
   loadError: Message[] | null
+  /** The last load was refused, for a missing privilege. */
+  denied?: boolean
   /** The firewall's text, or a message of the form's own checks. */
   validations: Record<string, string | Message>
   saving: boolean

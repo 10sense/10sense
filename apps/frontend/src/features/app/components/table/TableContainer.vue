@@ -4,6 +4,7 @@ import type { Message } from '@shared/i18n/message'
 import { useLoadFailed } from '@/features/app/composables/useLoadState'
 import { provideLoadError } from '@/features/app/composables/useTabLoadError'
 import { listPendingKey } from '../apiNotice'
+import DeniedNotice from '../DeniedNotice.vue'
 import EmptyListCard from '../EmptyListCard.vue'
 import LoadError from '../LoadError.vue'
 
@@ -27,6 +28,12 @@ const props = defineProps<{
    */
   empty: boolean | null
   /**
+   * The firewall refused the list (`ListSlice.denied`): that, in place of the
+   * table, its controls and the empty state. Give it where a tab has more than
+   * this list to load; a tab with one list says so itself (`TabPage`).
+   */
+  denied?: boolean
+  /**
    * Why the list did not load (`ListSlice.error`), null when it did. Left
    * out, the tab's error (`TabPage`), which a tab with one list has given
    * already; give it where a tab or page has more to load than this list.
@@ -47,6 +54,7 @@ const own = isOwn
 const hasFailed = useLoadFailed(() => (isOwn ? !!props.error : undefined))
 const isPending = computed(() => props.empty === null && !hasFailed.value)
 provide(listPendingKey, isPending)
+const hasTable = computed(() => !props.denied && (props.empty !== true || hasFailed.value))
 defineSlots<{
   /** What shows without entries, e.g. "There are no host overrides yet." */
   empty(): unknown
@@ -66,26 +74,30 @@ defineSlots<{
     <!-- The Add button has its place before the first answer too (most lists have entries),
          and when the list did not load: adding needs no list. -->
     <div
-      v-if="((empty !== true || hasFailed) && $slots.add) || $slots.actions"
+      v-if="(hasTable && $slots.add) || $slots.actions"
       class="d-flex flex-wrap align-center justify-end ga-2 mb-2"
     >
       <slot name="actions" />
       <!-- Out of reach until it is known where it goes; the list's own actions are not. -->
       <div
-        v-if="(empty !== true || hasFailed) && $slots.add"
+        v-if="hasTable && $slots.add"
         :inert="isPending || undefined"
       >
         <slot name="add" />
       </div>
     </div>
     <v-list-empty
-      v-if="empty === true && !hasFailed"
+      v-if="!hasTable"
       text-width="100%"
       class="align-stretch"
     >
       <template #text>
         <EmptyListCard>
-          <div class="text-medium-emphasis">
+          <DeniedNotice v-if="denied" />
+          <div
+            v-else
+            class="text-medium-emphasis"
+          >
             <slot name="empty" />
           </div>
           <div
@@ -105,7 +117,7 @@ defineSlots<{
     </v-list-empty>
     <!-- Out of reach before the first answer: there is nothing to search or sort yet. -->
     <div
-      v-if="empty !== true || hasFailed"
+      v-if="hasTable"
       :inert="isPending || undefined"
     >
       <slot name="toolbar" />

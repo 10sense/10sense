@@ -2,6 +2,7 @@
 import { computed, useId } from 'vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import type { ChartConfig } from './chartjs'
+import DeniedNotice from '../DeniedNotice.vue'
 import ChartView from './ChartView.vue'
 import PlotPlaceholder from './PlotPlaceholder.vue'
 
@@ -16,6 +17,7 @@ const {
   loading = false,
   empty = false,
   failed = undefined,
+  denied = false,
   height = 220,
 } = defineProps<{
   /** '' while there is nothing at all: a placeholder for it. */
@@ -28,6 +30,8 @@ const {
   empty?: boolean
   /** The data did not load; by default, whether the tab's load failed. */
   failed?: boolean
+  /** The firewall refused the data: that in place of the plot. */
+  denied?: boolean
   /** Of the plot, in pixels. */
   height?: number
 }>()
@@ -68,8 +72,9 @@ const plot = computed(() => {
       </h2>
       <slot name="controls" />
     </div>
+    <DeniedNotice v-if="denied" />
     <PlotPlaceholder
-      v-if="state === 'placeholder' && plot"
+      v-else-if="state === 'placeholder' && plot"
       :height="height"
       :dots="plot === 'scatter'"
     />
