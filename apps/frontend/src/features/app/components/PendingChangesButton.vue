@@ -42,10 +42,13 @@ function listed(source: SourceView) {
   return source.changes.map((notice) => render(notice.message))
 }
 const failure = (source: SourceView) => render(source.error)
-/** The menu is there only while open: the latest of what it says, for screen readers. */
+/**
+ * How applying went, for screen readers: the menu is there only while open. What
+ * was saved is not said here, its toast already announces it.
+ */
 const announcement = computed(() => {
   for (const source of sources.value) {
-    const text = failure(source) || listed(source).at(-1) || render(source.result)
+    const text = failure(source) || render(source.result)
     if (text) return text
   }
   return ''
