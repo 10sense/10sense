@@ -1,13 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h, inject, nextTick, provide, reactive } from 'vue'
+import { defineComponent, h, nextTick } from 'vue'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { text, type Message } from '@shared/i18n/message'
-import {
-  listPendingKey,
-  tabLoadErrorKey,
-  tabLoadFailedKey,
-} from '@/features/app/components/apiNotice'
-import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
+import { useLoadContext } from '@/features/app/composables/loadContext'
+import TabPage from '@/features/app/components/TabPage.vue'
 import TableContainer from '../TableContainer.vue'
 
 const slots = {
@@ -21,28 +17,12 @@ const failed = [text('Could not load the things.')]
 const mountContainer = (empty: boolean | null, error?: Message[] | null, retry?: () => unknown) =>
   mount(TableContainer, { props: { empty, error, retry }, slots })
 
-/** The container in a tab with this load error, and who shows the error in the tab. */
-function mountInTab(empty: boolean | null, tabError: Message[] | null, own?: Message[] | null) {
-  const claimed = reactive(new Set<symbol>())
-  const retry = vi.fn()
-  const wrapper = mount(
-    defineComponent({
-      setup: () => {
-        provide(tabLoadErrorKey, {
-          error: computed(() => tabError),
-          retry: computed(() => retry),
-          claimed,
-        })
-        provide(
-          tabLoadFailedKey,
-          computed(() => tabError !== null)
-        )
-        return () => h(TableContainer, { empty, error: own }, slots)
-      },
-    })
-  )
-  return { wrapper, claimed, retry }
-}
+/** The container in a tab with this load error. */
+const mountInTab = (empty: boolean | null, tabError: Message[] | null, own?: Message[] | null) =>
+  mount(TabPage, {
+    props: { error: tabError },
+    slots: { default: () => h(TableContainer, { empty, error: own }, slots) },
+  })
 
 const isShown = (wrapper: VueWrapper, selector: string) =>
   wrapper.find(selector).exists() && wrapper.get(selector).isVisible()
@@ -77,8 +57,8 @@ describe('TableContainer', () => {
   it('shows its frame, out of reach, until the firewall has answered, and tells its table', async () => {
     const Table = defineComponent({
       setup() {
-        const pending = inject(listPendingKey)
-        return () => h('p', { id: 'table' }, pending?.value ? 'placeholder rows' : 'rows')
+        const { pending } = useLoadContext()
+        return () => h('p', { id: 'table' }, pending.value ? 'placeholder rows' : 'rows')
       },
     })
     const wrapper = mount(TableContainer, {
@@ -96,10 +76,10 @@ describe('TableContainer', () => {
     expect(wrapper.find('[inert]').exists()).toBe(false)
   })
 
-  it('keeps its frame when the list did not load, and says why where nothing inside does', async () => {
+  it('keeps its frame when the list did not load, and says why', async () => {
     const retry = vi.fn()
     const wrapper = mountContainer(false, failed, retry)
-    // A plain table knows nothing of the load: the frame says so.
+    // A plain table knows nothing of the load, so it stays.
     expect(shown(wrapper)).toEqual({ ...list, error: true })
     expect(wrapper.get('.v-alert').text()).toContain('Could not load the things.')
     await wrapper.get('.v-alert button').trigger('click')
@@ -112,51 +92,26 @@ describe('TableContainer', () => {
     expect(shown(mountContainer(true, failed))).toEqual(first)
   })
 
-  it('leaves the error of its tab to its table, or else to the tab', () => {
-    const { wrapper, claimed } = mountInTab(false, failed)
-    expect(shown(wrapper)).toEqual(list)
-    expect(claimed.size).toBe(0)
-    expect(shown(mountInTab(null, failed).wrapper)).toEqual({
-      ...nothing,
-      table: true,
-      toolbar: true,
-      add: true,
-    })
+  it('says the error of its tab, which then does not', async () => {
+    for (const empty of [false, null, true]) {
+      const wrapper = mountInTab(empty, failed)
+      await nextTick()
+      expect(shown(wrapper)).toEqual({ ...list, error: true })
+      expect(wrapper.findAll('.v-alert')).toHaveLength(1)
+      expect(wrapper.getComponent(TableContainer).find('.v-alert').exists()).toBe(true)
+    }
   })
 
-  it('gives its table its own error, not the tab’s', async () => {
-    const Table = defineComponent({
-      setup() {
-        const { error } = useTabLoadError(() => true)
-        return () => h('p', { id: 'table' }, error?.value?.length ? 'failed' : 'rows')
-      },
-    })
-    const inTab = (own: Message[] | null) => {
-      const claimed = reactive(new Set<symbol>())
-      const wrapper = mount(
-        defineComponent({
-          setup: () => {
-            provide(tabLoadErrorKey, {
-              error: computed(() => failed),
-              retry: computed(() => undefined),
-              claimed,
-            })
-            return () =>
-              h(TableContainer, { empty: false, error: own }, { default: () => h(Table) })
-          },
-        })
-      )
-      return { wrapper, claimed }
-    }
+  it('goes by its own error, not the tab’s', async () => {
     // Its own list loaded, whatever else in the tab did not: the tab keeps its notice.
-    const loaded = inTab(null)
-    expect(loaded.wrapper.get('#table').text()).toBe('rows')
-    expect(loaded.claimed.size).toBe(0)
-    // The table says the frame's error: the frame does not say it again.
-    const own = inTab([text('Could not load this list.')])
-    expect(own.wrapper.get('#table').text()).toBe('failed')
+    const loaded = mountInTab(false, failed, null)
     await nextTick()
-    expect(own.wrapper.find('.v-alert').exists()).toBe(false)
-    expect(own.claimed.size).toBe(0)
+    expect(shown(loaded)).toEqual({ ...list, error: true })
+    expect(loaded.getComponent(TableContainer).find('.v-alert').exists()).toBe(false)
+    const own = mountInTab(false, null, [text('Could not load this list.')])
+    await nextTick()
+    expect(own.getComponent(TableContainer).get('.v-alert').text()).toContain(
+      'Could not load this list.'
+    )
   })
 })

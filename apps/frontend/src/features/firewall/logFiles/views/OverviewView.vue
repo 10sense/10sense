@@ -61,6 +61,7 @@ const option = computed(() => pie(logCountsSource(counts.data ?? [], title.value
       <AsyncStateFeedback
         :loading="counts.loading"
         :has-data="(counts.data?.length ?? 0) > 0"
+        :failed="!!counts.error"
       >
         <template #placeholder><PlaceholderCard :rows="4" /></template>
         <!-- Not after a failed first load: the page says why. -->

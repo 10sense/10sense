@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { computed, provide } from 'vue'
 import type { Message } from '@shared/i18n/message'
-import { useLoadFailed } from '@/features/app/composables/useLoadState'
-import { provideLoadError } from '@/features/app/composables/useTabLoadError'
-import { listPendingKey } from '../apiNotice'
+import { provideFrameLoad } from '@/features/app/composables/loadContext'
 import EmptyListCard from '../EmptyListCard.vue'
 import LoadError from '../LoadError.vue'
 
@@ -13,12 +10,11 @@ import LoadError from '../LoadError.vue'
  * `DataTable`) and what goes with it. When `empty`, an empty state with the
  * `empty` sentence and the Add button instead of the controls and the table.
  * Before the first answer the frame is there already, out of reach, and the
- * table shows its placeholder rows (`listPendingKey`): nothing moves when the
- * rows arrive.
+ * table shows its placeholder rows: nothing moves when the rows arrive.
  *
- * When the list did not load, the frame stays and its table says why in its
- * own place, with Retry (`useTabLoadError`); the frame says so itself where
- * what it holds does not.
+ * When the list did not load, the frame stays and says why where the table
+ * would be, with Retry. Its table goes, told by the frame (`useLoadContext`),
+ * and not the rest: what else the frame holds, e.g. an `ActionError`, stays.
  */
 const props = defineProps<{
   /**
@@ -28,25 +24,25 @@ const props = defineProps<{
   empty: boolean | null
   /**
    * Why the list did not load (`ListSlice.error`), null when it did. Left
-   * out, the tab's error (`TabPage`), which a tab with one list has given
-   * already; give it where a tab or page has more to load than this list.
-   * Either always or never: the frame does not follow a change between the two.
+   * out or undefined, the tab's error and `retry` (`TabPage`), which a tab with
+   * one list has given already; give it where a tab or page has more to load
+   * than this list. Where the tab has the very same error, only the frame shows it.
    */
   error?: Message[] | null
-  /** Loads the list again, with `error`. */
+  /** Loads the list again; only with an `error`, as the tab's comes with its own. */
   retry?: () => unknown
 }>()
 
-const isOwn = props.error !== undefined
-const own = isOwn
-  ? provideLoadError(
-      () => props.error,
-      () => props.retry
-    )
-  : undefined
-const hasFailed = useLoadFailed(() => (isOwn ? !!props.error : undefined))
-const isPending = computed(() => props.empty === null && !hasFailed.value)
-provide(listPendingKey, isPending)
+const {
+  failed: hasFailed,
+  pending: isPending,
+  error: shownError,
+  retry: shownRetry,
+} = provideFrameLoad({
+  error: () => props.error,
+  retry: () => props.retry,
+  empty: () => props.empty,
+})
 defineSlots<{
   /** What shows without entries, e.g. "There are no host overrides yet." */
   empty(): unknown
@@ -109,11 +105,9 @@ defineSlots<{
       :inert="isPending || undefined"
     >
       <slot name="toolbar" />
-      <!-- Its own error, where nothing in the frame says it. -->
       <LoadError
-        v-if="own"
-        :error="own.isClaimed.value ? null : error"
-        :retry="retry"
+        :error="shownError"
+        :retry="shownRetry"
       />
       <slot />
     </div>

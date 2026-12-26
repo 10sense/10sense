@@ -4,6 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -49,53 +50,56 @@ onMounted(() => void info.load())
     <FilterBar>
       <SearchField v-model="filter.text" />
     </FilterBar>
-    <ListTable
-      :caption="$t('settings.updates.packages.caption')"
-      :rows="filter.filtered"
-      :row-key="({ name }) => name"
-      :to="detailPath"
-      :loading="info.loading"
-      :empty-text="emptyText"
-    >
-      <template #header>
-        <!-- The columns speak for themselves: their names are for screen readers. -->
-        <th
-          scope="col"
-          class="d-sr-only"
-        >
-          {{ $t('settings.updates.packages.columns.name') }}
-        </th>
-        <th
-          scope="col"
-          class="d-sr-only"
-        >
-          {{ $t('settings.updates.packages.columns.description') }}
-        </th>
-        <th
-          scope="col"
-          class="d-sr-only"
-        >
-          {{ $t('settings.updates.packages.columns.version') }}
-        </th>
-      </template>
-      <template #row="{ row, to }">
-        <th scope="row">
-          <RowLink :to="to">{{ row.name }}</RowLink>
-          <span
-            v-if="row.locked"
-            class="ms-2"
-            role="img"
-            :aria-label="$t('settings.updates.packages.lock_state.locked')"
+    <!-- Never empty: the notice above says that there is nothing, and the search stays. -->
+    <TableContainer :empty="false">
+      <ListTable
+        :caption="$t('settings.updates.packages.caption')"
+        :rows="filter.filtered"
+        :row-key="({ name }) => name"
+        :to="detailPath"
+        :loading="info.loading"
+        :empty-text="emptyText"
+      >
+        <template #header>
+          <!-- The columns speak for themselves: their names are for screen readers. -->
+          <th
+            scope="col"
+            class="d-sr-only"
           >
-            <v-icon
-              :icon="mdiLock"
-              aria-hidden="true"
-            />
-          </span>
-        </th>
-        <td class="text-medium-emphasis">{{ row.comment }}</td>
-        <td>{{ row.version }}</td>
-      </template>
-    </ListTable>
+            {{ $t('settings.updates.packages.columns.name') }}
+          </th>
+          <th
+            scope="col"
+            class="d-sr-only"
+          >
+            {{ $t('settings.updates.packages.columns.description') }}
+          </th>
+          <th
+            scope="col"
+            class="d-sr-only"
+          >
+            {{ $t('settings.updates.packages.columns.version') }}
+          </th>
+        </template>
+        <template #row="{ row, to }">
+          <th scope="row">
+            <RowLink :to="to">{{ row.name }}</RowLink>
+            <span
+              v-if="row.locked"
+              class="ms-2"
+              role="img"
+              :aria-label="$t('settings.updates.packages.lock_state.locked')"
+            >
+              <v-icon
+                :icon="mdiLock"
+                aria-hidden="true"
+              />
+            </span>
+          </th>
+          <td class="text-medium-emphasis">{{ row.comment }}</td>
+          <td>{{ row.version }}</td>
+        </template>
+      </ListTable>
+    </TableContainer>
   </TabPage>
 </template>

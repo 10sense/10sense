@@ -1,12 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { text, type Message } from '@shared/i18n/message'
-import {
-  listPendingKey,
-  tabLoadErrorKey,
-  tabLoadFailedKey,
-} from '@/features/app/components/apiNotice'
 import ListTable from '../ListTable.vue'
 import TableContainer from '../TableContainer.vue'
 
@@ -26,28 +21,34 @@ const rows: Row[] = [
   { id: 'b', name: 'Beta' },
 ]
 
-function mountTable(props: Record<string, unknown> = {}, provide = {}) {
-  const Host = defineComponent({
-    setup: () => () =>
-      h(
-        ListTable<Row>,
-        {
-          caption: 'Things',
-          rows,
-          rowKey: (r: Row) => r.id,
-          to: (r: Row) => `/things/${r.id}`,
-          ...props,
-        },
-        {
-          header: () => h('th', { scope: 'col' }, 'Name'),
-          row: ({ row, to }: { row: Row; to: unknown }) => [
-            h('th', { scope: 'row' }, [h('a', { href: '#', 'data-to': String(to) }, row.name)]),
-            h('td', [h('button', { type: 'button' }, 'go')]),
-          ],
-        }
-      ),
-  })
-  return mount(Host, { global: { provide } })
+/** The table; with a `frame`, in a `TableContainer` with these props. */
+function mountTable(
+  props: Record<string, unknown> = {},
+  frame?: InstanceType<typeof TableContainer>['$props']
+) {
+  const table = () =>
+    h(
+      ListTable<Row>,
+      {
+        caption: 'Things',
+        rows,
+        rowKey: (r: Row) => r.id,
+        to: (r: Row) => `/things/${r.id}`,
+        ...props,
+      },
+      {
+        header: () => h('th', { scope: 'col' }, 'Name'),
+        row: ({ row, to }: { row: Row; to: unknown }) => [
+          h('th', { scope: 'row' }, [h('a', { href: '#', 'data-to': String(to) }, row.name)]),
+          h('td', [h('button', { type: 'button' }, 'go')]),
+        ],
+      }
+    )
+  return mount(
+    defineComponent({
+      setup: () => () => (frame ? h(TableContainer, frame, { default: table }) : table()),
+    })
+  )
 }
 
 describe('ListTable', () => {
@@ -149,54 +150,15 @@ describe('ListTable', () => {
     expect(mountTable({ emptyText: 'Nothing here.' }).text()).not.toContain('Nothing here.')
   })
 
-  it('shows neither a table nor the empty text for a load that failed, nor the rows from before', () => {
-    const failed = mountTable({ rows: [], emptyText: 'Nothing here.', failed: true })
+  it('shows neither a table nor the empty text when its list did not load, nor the rows from before', () => {
+    const frame = { empty: false, error: [text('Could not load the things.')] }
+    const failed = mountTable({ rows: [], emptyText: 'Nothing here.' }, frame)
     expect(failed.find('table').exists()).toBe(false)
     expect(failed.text()).not.toContain('Nothing here.')
-    expect(mountTable({ failed: true }).find('table').exists()).toBe(false)
+    expect(failed.get('.v-alert[role=alert]').text()).toContain('Could not load the things.')
+    expect(mountTable({}, frame).find('table').exists()).toBe(false)
     // Nor while the next attempt runs: the error stays until the answer.
-    expect(mountTable({ failed: true, loading: true }).find('table').exists()).toBe(false)
-  })
-
-  it('says in its place why its tab or frame did not load, with Retry', async () => {
-    const claimed = reactive(new Set<symbol>())
-    const retry = vi.fn()
-    const error = ref<Message[] | null>([text('Could not load the things.')])
-    const provide = {
-      [tabLoadErrorKey as symbol]: {
-        error: computed(() => error.value),
-        retry: computed(() => retry),
-        claimed,
-      },
-      [tabLoadFailedKey as symbol]: computed(() => error.value !== null),
-    }
-    const wrapper = mountTable({}, provide)
-    expect(wrapper.find('table').exists()).toBe(false)
-    expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the things.')
-    expect(claimed.size).toBe(1)
-    await wrapper.get('.v-alert button').trigger('click')
-    expect(retry).toHaveBeenCalledOnce()
-
-    error.value = null
-    await nextTick()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(rows.length)
-    expect(wrapper.find('.v-alert').exists()).toBe(false)
-    expect(claimed.size).toBe(0)
-  })
-
-  it('leaves the error to its tab when its own rows loaded', () => {
-    const claimed = reactive(new Set<symbol>())
-    const provide = {
-      [tabLoadErrorKey as symbol]: {
-        error: computed(() => [text('Could not load something else.')]),
-        retry: computed(() => undefined),
-        claimed,
-      },
-      [tabLoadFailedKey as symbol]: computed(() => true),
-    }
-    const wrapper = mountTable({ failed: false }, provide)
-    expect(wrapper.findAll('tbody tr')).toHaveLength(rows.length)
-    expect(claimed.size).toBe(0)
+    expect(mountTable({ loading: true }, frame).find('table').exists()).toBe(false)
   })
 
   it('says that it is loading and marks the table busy', () => {
@@ -210,8 +172,8 @@ describe('ListTable', () => {
   })
 
   it('has placeholder rows while its frame waits for the first answer, whatever it is told', () => {
-    const provide = { [listPendingKey as symbol]: computed(() => true) }
-    const wrapper = mountTable({ rows: [], emptyText: 'Nothing here.' }, provide)
+    const wrapper = mountTable({ rows: [], emptyText: 'Nothing here.' }, { empty: null })
+    expect(mountTable({}, { empty: null }).findAll('tbody .v-skeleton-loader')).toHaveLength(5)
     expect(wrapper.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
     expect(wrapper.text()).not.toContain('Nothing here.')
     expect(wrapper.find('[role="status"]').text()).toBe('Loading…')

@@ -46,7 +46,6 @@ function openRow(instance: Instance) {
         :on-row-click="openRow"
         :row-class="(r) => ({ 'text-medium-emphasis': !r.enabled })"
         :loading="instances.list.loading"
-        :failed="!!instances.list.error"
       >
         <template #header>
           <th scope="col">{{ $t('multiadmin.instances.columns.name') }}</th>

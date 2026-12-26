@@ -53,8 +53,8 @@ export default defineComponent({
     hasData: { type: Boolean, required: true },
     /** Something else changes the data, e.g. a save or an action. */
     busy: { type: Boolean as PropType<boolean>, default: false },
-    /** The load failed; by default, whether the tab's did (`useLoadFailed`). */
-    failed: { type: Boolean as PropType<boolean | undefined>, default: undefined },
+    /** The load failed. */
+    failed: { type: Boolean as PropType<boolean>, default: false },
   },
   slots: Object as SlotsType<{
     /** The card or widget. */

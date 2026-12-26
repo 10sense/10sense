@@ -74,6 +74,7 @@ const hint = (node: ActivityNode) =>
     <AsyncStateFeedback
       :loading="activity.loading"
       :has-data="(activity.data?.length ?? 0) > 0"
+      :failed="!!activity.error"
     >
       <template #placeholder><PlaceholderCard :rows="3" /></template>
       <!-- Not after a failed first load: the page says why. -->

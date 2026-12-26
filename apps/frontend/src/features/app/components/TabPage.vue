@@ -1,19 +1,19 @@
 <script setup lang="ts">
-import { computed, provide, useId } from 'vue'
+import { computed, provide, toRef, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
 import LoadError from './LoadError.vue'
 import SampleNotice from './SampleNotice.vue'
 import { tabNoticeKey, tabSampleKey } from './apiNotice'
-import { provideLoadError } from '../composables/useTabLoadError'
+import { provideTabLoad } from '../composables/loadContext'
 import type { Message } from '@shared/i18n/message'
 
 /**
  * A tab of a page of tabs, under its page's `PageFrame` (the parent route),
  * which has the title and tabs; the tab's buttons are a view of the route
  * (`withActions`). Says why the tab could not load, with a Retry button: above
- * the tab's content, unless something inside says so in place of its own
- * content, as a list does in place of its table (`tabLoadErrorKey`). What the
- * tab shows then leaves out the data it could not load (`tabLoadFailedKey`).
+ * the tab's content, unless a list's frame inside says so in place of its table
+ * (`TableContainer`). What the tab shows then leaves out the data it could not
+ * load (`useLoadContext`).
  * The tab passes its store's state and loads it when it is mounted.
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
@@ -26,7 +26,7 @@ import type { Message } from '@shared/i18n/message'
 const props = defineProps<{
   error?: Message[] | null
   /** Loads again what failed: on Retry, and once the firewall answers after an outage. */
-  retry?: () => Promise<unknown>
+  retry?: () => unknown
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
   /** Shows samples until OPNsense has the API: says so and disables its form's Save. */
@@ -47,10 +47,7 @@ provide(
   tabSampleKey,
   computed(() => props.sample)
 )
-const { isClaimed } = provideLoadError(
-  () => props.error,
-  () => props.retry
-)
+const { isShownInside } = provideTabLoad(() => props.error, toRef(props, 'retry'))
 </script>
 
 <template>
@@ -65,7 +62,7 @@ const { isClaimed } = provideLoadError(
     <SampleNotice v-if="sample" />
     <v-form-column>
       <LoadError
-        :error="isClaimed ? null : error"
+        :error="isShownInside ? null : error"
         :retry="retry"
       />
     </v-form-column>

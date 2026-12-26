@@ -1,5 +1,4 @@
-import { computed, hasInjectionContext, inject, toValue, type MaybeRefOrGetter } from 'vue'
-import { tabLoadFailedKey } from '../components/apiNotice'
+import { computed, toValue, type MaybeRefOrGetter } from 'vue'
 
 /**
  * How a widget shows its data: placeholders until it has any, dimmed while it
@@ -25,21 +24,10 @@ export const loadState = (loading: boolean, hasData: boolean, failed = false): L
         ? 'placeholder'
         : 'empty'
 
-/**
- * Whether the load of what a widget shows failed: `failed` where the caller
- * knows, else whether its tab's load did (`TabPage`), else not.
- */
-export function useLoadFailed(failed?: MaybeRefOrGetter<boolean | undefined>) {
-  const tab = hasInjectionContext() ? inject(tabLoadFailedKey, undefined) : undefined
-  return computed(() => toValue(failed) ?? tab?.value ?? false)
-}
-
-/** The `LoadState` of a widget, kept up to date. `failed` as in `useLoadFailed`. */
-export function useLoadState(
+/** The `LoadState` of a widget, kept up to date. */
+export const useLoadState = (
   loading: MaybeRefOrGetter<boolean | undefined>,
   hasData: MaybeRefOrGetter<boolean>,
-  failed?: MaybeRefOrGetter<boolean | undefined>
-) {
-  const hasFailed = useLoadFailed(failed)
-  return computed(() => loadState(toValue(loading) ?? false, toValue(hasData), hasFailed.value))
-}
+  failed: MaybeRefOrGetter<boolean | undefined>
+) =>
+  computed(() => loadState(toValue(loading) ?? false, toValue(hasData), toValue(failed) ?? false))

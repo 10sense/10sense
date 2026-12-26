@@ -122,6 +122,7 @@ const counters = computed(
     <AsyncStateFeedback
       :loading="stats.loading"
       :has-data="stats.data !== null"
+      :failed="!!stats.error"
     >
       <template #placeholder><PlaceholderCard :rows="1" /></template>
       <section
@@ -168,6 +169,7 @@ const counters = computed(
     <AsyncStateFeedback
       :loading="stats.loading"
       :has-data="stats.data !== null"
+      :failed="!!stats.error"
     >
       <template #placeholder><PlaceholderCard :rows="5" /></template>
       <section

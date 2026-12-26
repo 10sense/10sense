@@ -7,6 +7,7 @@ import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
+import { useLoadContext } from '../composables/loadContext'
 import { useFieldText } from '../composables/useFieldText'
 import SaveButton from './SaveButton.vue'
 import { fieldBinders, type FieldBinders } from './form/fieldBinders'
@@ -160,6 +161,7 @@ const wasRejected = computed(
   () => saveError.value !== null || Object.keys(validations.value).length > 0
 )
 
+const { failed: tabFailed } = useLoadContext()
 /** The tab shows samples: the fields can be tried, not saved. */
 const sample = inject(tabSampleKey, undefined)
 
@@ -215,7 +217,7 @@ function applyAgain() {
     <AsyncStateFeedback
       :loading="form.loading"
       :has-data="values !== null"
-      :failed="values !== null ? false : undefined"
+      :failed="values === null && tabFailed"
       :busy="form.saving"
     >
       <template #placeholder>

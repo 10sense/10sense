@@ -152,27 +152,29 @@ function save(account: ExportAccount) {
           <TableContainer :empty="sources.data ? store.servers.length === 0 : null">
             <template #empty>{{ $t('vpn.openvpn_export.empty') }}</template>
 
-            <h2
-              id="openvpn-export-accounts"
-              class="text-title-large mb-2"
-            >
-              {{ $t('vpn.openvpn_export.accounts.title') }}
-            </h2>
+            <template #toolbar>
+              <h2
+                id="openvpn-export-accounts"
+                class="text-title-large mb-2"
+              >
+                {{ $t('vpn.openvpn_export.accounts.title') }}
+              </h2>
 
-            <TableToolbar
-              refreshable
-              :loading="accounts.loading"
-              @refresh="accounts.load(serverId)"
-            >
-              <SearchField
-                v-model="search"
-                :label="$t('vpn.openvpn_export.accounts.search')"
-              />
-            </TableToolbar>
+              <TableToolbar
+                refreshable
+                :loading="accounts.loading"
+                @refresh="accounts.load(serverId)"
+              >
+                <SearchField
+                  v-model="search"
+                  :label="$t('vpn.openvpn_export.accounts.search')"
+                />
+              </TableToolbar>
 
-            <p class="text-body-small text-medium-emphasis mb-2">
-              {{ $t('vpn.openvpn_export.accounts.description') }}
-            </p>
+              <p class="text-body-small text-medium-emphasis mb-2">
+                {{ $t('vpn.openvpn_export.accounts.description') }}
+              </p>
+            </template>
 
             <v-alert
               v-if="invalid"

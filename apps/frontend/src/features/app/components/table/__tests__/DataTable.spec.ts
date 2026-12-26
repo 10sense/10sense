@@ -1,14 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed, h, reactive, ref, type VNode } from 'vue'
+import { h, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
-import {
-  listPendingKey,
-  tabLoadErrorKey,
-  tabLoadFailedKey,
-} from '@/features/app/components/apiNotice'
 import DataTable from '../DataTable.vue'
+import TableContainer from '../TableContainer.vue'
 import type { DataColumn } from '../useColumns'
 
 enableAutoUnmount(afterEach)
@@ -23,7 +19,12 @@ const items: Row[] = [
   { sid: '2', msg: 'two' },
 ]
 
-async function mountTable(props: Record<string, unknown> = {}, slots = {}, provide = {}) {
+/** The table; with a `frame`, in a `TableContainer` with these props. */
+async function mountTable(
+  props: Record<string, unknown> = {},
+  slots = {},
+  frame?: InstanceType<typeof TableContainer>['$props']
+) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -32,19 +33,22 @@ async function mountTable(props: Record<string, unknown> = {}, slots = {}, provi
     ],
   })
   await router.push('/rules')
-  const wrapper = mount(DataTable<Row>, {
-    props: {
-      headers,
-      items,
-      itemValue: 'sid',
-      caption: 'Rules',
-      to: (row: Row) => `/rules/edit/${row.sid}`,
-      ...props,
-    },
-    slots,
-    global: { plugins: [router], provide },
-    attachTo: document.body,
-  })
+  const tableProps = {
+    headers,
+    items,
+    itemValue: 'sid' as const,
+    caption: 'Rules',
+    to: (row: Row) => `/rules/edit/${row.sid}`,
+    ...props,
+  }
+  const options = { global: { plugins: [router] }, attachTo: document.body }
+  const wrapper = frame
+    ? mount(TableContainer, {
+        props: frame,
+        slots: { default: () => h(DataTable<Row>, tableProps, slots) },
+        ...options,
+      })
+    : mount(DataTable<Row>, { props: tableProps, slots, ...options })
   await flushPromises()
   return { wrapper, router }
 }
@@ -150,45 +154,27 @@ describe('DataTable', () => {
   })
 
   it('has placeholder rows, not "nothing matches", while its frame waits for the first answer', async () => {
-    const { wrapper } = await mountTable(
-      { items: [] },
-      {},
-      { [listPendingKey as symbol]: computed(() => true) }
-    )
+    const { wrapper } = await mountTable({ items: [] }, {}, { empty: null })
     expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
     expect(wrapper.text()).not.toContain('Nothing matches')
     expect(wrapper.get('.data-table').attributes('aria-busy')).toBe('true')
   })
 
-  it('does not say that nothing matches when the tab could not load', async () => {
-    const { wrapper } = await mountTable(
-      { items: [] },
-      {},
-      { [tabLoadFailedKey as symbol]: computed(() => true) }
-    )
-    expect(wrapper.text()).not.toContain('Nothing matches')
-  })
-
-  it('says why the tab could not load in place of the rows from before, and stays mounted', async () => {
-    const claimed = reactive(new Set<symbol>())
-    const { wrapper } = await mountTable(
-      { class: 'mine' },
-      {},
-      {
-        [tabLoadFailedKey as symbol]: computed(() => true),
-        [tabLoadErrorKey as symbol]: {
-          error: computed(() => [text('Could not load the rules.')]),
-          retry: computed(() => () => undefined),
-          claimed,
-        },
-      }
-    )
-    expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the rules.')
-    expect(claimed.size).toBe(1)
-    expect(wrapper.find('table').exists()).toBe(true)
-    expect(wrapper.get('.data-table').isVisible()).toBe(false)
-    // The caller's attributes stay on the table.
-    expect(wrapper.get('.data-table').classes()).toContain('mine')
+  it('is hidden, not gone, when its list could not load, also with rows from before', async () => {
+    const error = [text('Could not load the rules.')]
+    for (const rows of [items, []]) {
+      const { wrapper } = await mountTable(
+        { items: rows, class: 'mine' },
+        {},
+        { empty: false, error }
+      )
+      expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the rules.')
+      expect(wrapper.find('table').exists()).toBe(true)
+      expect(wrapper.get('.data-table').isVisible()).toBe(false)
+      expect(wrapper.text()).not.toContain('Nothing matches')
+      // The caller's attributes stay on the table.
+      expect(wrapper.get('.data-table').classes()).toContain('mine')
+    }
   })
 })
 

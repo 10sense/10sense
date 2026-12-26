@@ -1,15 +1,12 @@
 <script setup lang="ts" generic="T extends object">
-import { computed, inject, mergeProps, ref, watch } from 'vue'
+import { computed, mergeProps, ref, watch } from 'vue'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import { useDefaults } from 'vuetify'
 import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/components/VDataTable'
 import type { TableOptions } from '@/lib/api'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
-import { useLoadFailed } from '@/features/app/composables/useLoadState'
-import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
-import { listPendingKey } from '../apiNotice'
-import LoadError from '../LoadError.vue'
+import { useLoadContext } from '@/features/app/composables/loadContext'
 import type { DataColumn } from './useColumns'
 import type { GroupHeaderScope, RowGroup } from './rowGroup'
 import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
@@ -27,7 +24,8 @@ import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
  * its value) across the row.
  * Appearance comes from the `DataTable` defaults (`plugins/vuetify.ts`); this
  * holds the behaviour every list shares: row navigation, the open row,
- * choosing rows, the row header, loading and "no matches".
+ * choosing rows, the row header, loading and "no matches". No table when its
+ * frame's or tab's load failed, also of rows from before: they say why.
  */
 const props = defineProps<{
   /** The columns shown (`useColumns().headers`). */
@@ -93,15 +91,8 @@ defineSlots<{
 
 useDefaults()
 
-// The table is not the only root: the error of a load that failed is in its place.
-defineOptions({ inheritAttrs: false })
-
-/** The tab's or the frame's load failed: why, in place of the table, also of rows from before. */
-const hasFailed = useLoadFailed()
-const loadError = useTabLoadError(() => hasFailed.value)
-/** Its frame waits for the list's first answer (`TableContainer`): placeholder rows, whatever `loading` says. */
-const pending = inject(listPendingKey, undefined)
-const isLoading = computed(() => props.loading || pending?.value || false)
+const { failed, pending } = useLoadContext()
+const isLoading = computed(() => props.loading || pending.value)
 
 const router = useRouter()
 const currentId = useCurrentId()
@@ -281,18 +272,14 @@ const cellSlots = (slots: Record<string, unknown>) =>
 </script>
 
 <template>
-  <LoadError
-    :error="loadError.error.value"
-    :retry="loadError.retry.value"
-  />
   <!-- Hidden, not gone, when the load failed: the firewall's page is asked for from here. -->
   <component
     :is="table"
-    v-show="!hasFailed"
+    v-show="!failed"
     v-model="selected"
     class="data-table"
     :class="{ 'data-table--grouped': groupBy }"
-    v-bind="{ ...$attrs, ...paging, ...grouping }"
+    v-bind="{ ...paging, ...grouping }"
     :headers="columns"
     :items="items"
     :item-value="itemValue"
@@ -441,7 +428,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
     <!-- A list without entries never gets here (`TableContainer` says so instead). -->
     <template #no-data>
       <v-no-matches
-        v-if="!hasFailed && !pending"
+        v-if="!failed"
         :text="$t('app.table.no_matches')"
       />
     </template>
