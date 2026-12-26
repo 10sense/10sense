@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { actionSlice, modelCheck, recordSlices, seedWith } from '@/store/slices'
 import { DnsmasqDnsmasqHostsItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
 import { CsvImportResultSchema } from '@shared/zod/common.dto'
@@ -108,8 +108,7 @@ export const useDnsmasqHostsStore = defineStore('services/dnsmasq/hosts', () => 
         saved: 'services.dnsmasq.hosts.notify.saved',
       },
       describe: hostName,
-      initial: (form) => ({ ...form, ...prefill.value }),
-      seeded: () => Object.keys(prefill.value ?? {}).length > 0,
+      seed: seedWith(() => prefill.value),
     },
     remove: (uuid) => postJson('/dnsmasq/settings/del_host/{uuid}', {}, { uuid }),
     removeFailed: (name) => msg('services.dnsmasq.hosts.errors.remove', { name }),

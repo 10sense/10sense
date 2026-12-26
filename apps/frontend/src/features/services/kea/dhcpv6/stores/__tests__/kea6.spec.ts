@@ -337,6 +337,8 @@ describe('reservations', () => {
       prefix: '2001:db8:10:f000::/60',
       duid: '00:03:00:01:bc:24:11:00:00:fe',
     })
+    // With its context's values, it can be saved as it opens.
+    expect(store.editor.detail?.seeded).toBe(true)
   })
 
   const suffixed = {

@@ -148,6 +148,8 @@ describe('reservations', () => {
       hw_address: 'bc:24:11:00:00:10',
       hostname: '',
     })
+    // With its context's values, it can be saved as it opens.
+    expect(store.editor.detail?.seeded).toBe(true)
   })
 
   it('ask the firewall to check one, which also finds an address outside its subnet', async () => {
