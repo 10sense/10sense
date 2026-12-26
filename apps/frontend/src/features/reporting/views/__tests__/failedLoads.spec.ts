@@ -64,6 +64,35 @@ describe('TrafficGraphView', () => {
     useTrafficStore().error = failed
     expect(chartsFailed(await mountView(TrafficGraphView))).toEqual([true, true, true, true])
   })
+
+  it('keeps Retry busy until both polls have answered', async () => {
+    const store = useTrafficStore()
+    store.isLoaded = true
+    store.error = failed
+    const answers = { rates: [] as (() => void)[], hosts: [] as (() => void)[] }
+    const answer = (list: (() => void)[]) => {
+      list.shift()!()
+      return flushPromises()
+    }
+    // The error stays, so that the button does.
+    const poll = (list: (() => void)[]) => () => new Promise<void>((resolve) => list.push(resolve))
+    vi.spyOn(store, 'pollRates').mockImplementation(poll(answers.rates))
+    vi.spyOn(store, 'pollHosts').mockImplementation(poll(answers.hosts))
+    const wrapper = await mountView(TrafficGraphView)
+    await answer(answers.rates)
+    await answer(answers.hosts)
+
+    const retry = () => wrapper.findAll('.v-btn').find((button) => button.text() === 'Retry')!
+    const isBusy = () => retry().classes('v-btn--loading')
+    expect(isBusy()).toBe(false)
+    await retry().trigger('click')
+    await flushPromises()
+    expect(isBusy()).toBe(true)
+    await answer(answers.rates)
+    expect(isBusy()).toBe(true)
+    await answer(answers.hosts)
+    expect(isBusy()).toBe(false)
+  })
 })
 
 describe('TopTalkersView', () => {

@@ -63,10 +63,7 @@ const hosts = useBackgroundPoll(
  * Both, as the tab reports either one's failure: the polls at once, not a
  * request of its own, which a poll under way would replace.
  */
-async function retry() {
-  rates.restart()
-  hosts.restart()
-}
+const retry = () => Promise.all([rates.restart(), hosts.restart()])
 
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)

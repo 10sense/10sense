@@ -119,6 +119,71 @@ describe('useBackgroundPoll', () => {
     expect(poll).toHaveBeenCalledTimes(2)
   })
 
+  describe('the promise of restart', () => {
+    /** Restarts, and says when that has resolved. */
+    function restarted({ restart }: ReturnType<typeof start>) {
+      const done = vi.fn()
+      void restart().then(done)
+      return done
+    }
+
+    it('resolves when the round has ended', async () => {
+      const background = start()
+      finish.shift()!()
+      await tick(500)
+      const done = restarted(background)
+      await tick(5000)
+      expect(poll).toHaveBeenCalledTimes(2)
+      expect(done).not.toHaveBeenCalled()
+      finish.shift()!()
+      await tick()
+      expect(done).toHaveBeenCalledOnce()
+    })
+
+    it('waits for the round after the one under way', async () => {
+      const done = restarted(start())
+      await tick()
+      finish.shift()!()
+      await tick()
+      expect(poll).toHaveBeenCalledTimes(2)
+      expect(done).not.toHaveBeenCalled()
+      finish.shift()!()
+      await tick()
+      expect(done).toHaveBeenCalledOnce()
+    })
+
+    it('resolves at once while paused, also when a round from before is under way', async () => {
+      const done = restarted(start({ enabled: false }))
+      await tick()
+      expect(done).toHaveBeenCalledOnce()
+      expect(poll).not.toHaveBeenCalled()
+
+      const enabled = ref(true)
+      const background = start({ enabled })
+      enabled.value = false
+      const doneUnderWay = restarted(background)
+      await tick()
+      expect(poll).toHaveBeenCalledOnce()
+      expect(doneUnderWay).toHaveBeenCalledOnce()
+    })
+
+    it('resolves with the round under way when the scope ends meanwhile, and at once after', async () => {
+      const background = start()
+      const done = restarted(background)
+      await tick()
+      scope.stop()
+      finish.shift()!()
+      await tick()
+      expect(poll).toHaveBeenCalledOnce()
+      expect(done).toHaveBeenCalledOnce()
+
+      const doneAfter = restarted(background)
+      await tick()
+      expect(doneAfter).toHaveBeenCalledOnce()
+      expect(poll).toHaveBeenCalledOnce()
+    })
+  })
+
   it('counts the interval from the start of a round with `fromStart`, and follows a longer one at once', async () => {
     start({ fromStart: true })
     await tick(400)

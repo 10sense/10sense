@@ -1,5 +1,5 @@
-import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
-import { useDocumentVisibility, useTimeoutFn } from '@vueuse/core'
+import { computed, nextTick, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { until, useDocumentVisibility, useTimeoutFn } from '@vueuse/core'
 
 export interface BackgroundPollOptions {
   /** Polls only while this holds (default: always). */
@@ -19,8 +19,10 @@ export interface BackgroundPoll {
   /**
    * Polls at once (after a round under way, which may have read the state from
    * before) and starts the interval over; nothing while the poll is paused.
+   * Resolves when that round has ended, or at once when there is none; never
+   * rejects.
    */
-  restart: () => void
+  restart: () => Promise<void>
 }
 
 /**
@@ -52,14 +54,14 @@ export function useBackgroundPoll(
   const { start, stop } = useTimeoutFn(() => void round(), wait, { immediate: false })
 
   let polling = false
-  let running = false
+  const running = ref(false)
   /** Restarted while a round runs: another one follows it at once. */
   let again = false
 
   async function round() {
     stop()
-    if (running) return
-    running = true
+    if (running.value) return
+    running.value = true
     try {
       do {
         again = false
@@ -67,7 +69,7 @@ export function useBackgroundPoll(
         await poll()
       } while (again && polling)
     } finally {
-      running = false
+      running.value = false
       if (polling) start()
     }
   }
@@ -92,8 +94,11 @@ export function useBackgroundPoll(
   onScopeDispose(() => (polling = false))
 
   return {
-    restart: () => {
+    restart: async () => {
       restarts.value++
+      // The watch above has then started the round, or has it follow the one under way.
+      await nextTick()
+      if (polling) await until(running).toBe(false)
     },
   }
 }
