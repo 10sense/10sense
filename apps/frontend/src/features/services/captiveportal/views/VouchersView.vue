@@ -126,10 +126,10 @@ async function dropExpired() {
 </script>
 
 <template>
-  <!-- The tab reports the voucher servers, the frame its vouchers: vouchers that
-       loaded stay. Vouchers that did not say why themselves, once. -->
+  <!-- The frame shows the vouchers' error, and the tab then says nothing more (it is
+       the same one); the tab says that only the voucher servers did not load. -->
   <TabPage
-    :error="store.list.error ? null : store.providers.error"
+    :error="store.list.error ?? store.providers.error"
     :retry="store.providers.load"
   >
     <TableContainer
