@@ -199,18 +199,25 @@ export const useHasyncStatusStore = defineStore('settings/hasync-status', () => 
   const isLoaded = ref(false)
 
   /** The loads under way: each is two requests, with a moment between them when neither runs. */
-  const loads = ref(0)
-  const loading = computed(() => loads.value > 0)
+  let loads = 0
+  /**
+   * Whether the backup firewall had no services when the last load ended; null
+   * when it was not connected then, which says nothing of its services now.
+   */
+  const hadNone = ref<boolean | null>(null)
+  /** Whether it has no services. Only an answer says so, and a reload keeps the last one. */
+  const empty = computed(() => (services.rows.length > 0 ? false : hadNone.value))
 
   /** The versions, then the services if the backup firewall answered. */
   async function load() {
-    loads.value++
+    loads++
     try {
       await versions.load()
       await services.load()
       isLoaded.value = true
     } finally {
-      loads.value--
+      loads--
+      if (loads === 0) hadNone.value = peer.value ? services.rows.length === 0 : null
     }
   }
 
@@ -267,7 +274,7 @@ export const useHasyncStatusStore = defineStore('settings/hasync-status', () => 
     },
   })
 
-  return { versions, peer, connection, services, isLoaded, loading, load, loadError, act }
+  return { versions, peer, connection, services, empty, isLoaded, load, loadError, act }
 })
 
 function postService(action: ServiceAction, { name, instance }: Service): Promise<unknown> {

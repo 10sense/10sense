@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -17,6 +17,7 @@ import { detailPath, reportingPaths } from '../paths'
 import { useTrafficStore, type Talker } from '../stores/traffic'
 
 const store = useTrafficStore()
+store.startVisit()
 const { t } = useTranslation()
 
 const names = computed(() => store.interfaces.map(({ name }) => name))
@@ -94,19 +95,6 @@ const columns = computed((): DataColumn<Talker>[] => [
   },
 ])
 const table = useColumns(columns)
-/**
- * No host seen yet, whatever the search; null until the hosts were measured
- * once. Once one was seen the table stays, as the poll may find none for a while.
- */
-const wasSeen = shallowRef(false)
-watch(
-  () => store.talkers.length > 0,
-  (some) => (wasSeen.value ||= some),
-  { immediate: true }
-)
-const empty = computed(() =>
-  store.hostsLoaded ? !wasSeen.value && store.talkers.length === 0 : null
-)
 
 const cells: Record<string, (row: Talker) => string> = {
   in: (row) => formatBitrate(row.in),
@@ -147,7 +135,7 @@ const cells: Record<string, (row: Talker) => string> = {
         small
       />
     </TableToolbar>
-    <TableContainer :empty="empty">
+    <TableContainer :empty="store.hostsEmpty">
       <template #empty>{{ $t('reporting.traffic.top_talkers.empty') }}</template>
       <DataTable
         :headers="table.headers"
