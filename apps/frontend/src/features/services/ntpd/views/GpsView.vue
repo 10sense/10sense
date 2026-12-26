@@ -46,6 +46,7 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
         id-prefix="ntpd-gps"
         text-base="services.network_time.gps"
         :submit-label="$t('common.apply')"
+        saves-unchanged
       >
         <template #default="{ form, errors, required, bind }">
           <Notice variant="secondary">{{ $t('services.network_time.gps.notice') }}</Notice>

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import SaveButton from './SaveButton.vue'
+import { saveState } from './saveState'
 
 /**
  * Buttons for the `footer` slot of a `RouteDrawer` that does not use
@@ -18,10 +20,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ close: [] }>()
 
-/** Also blocks Enter in a field, which clicks Save. */
-function blockWhileSaving(event: MouseEvent) {
-  if (props.saving) event.preventDefault()
-}
+const state = computed(() => saveState({ busy: props.saving, clean: props.clean }))
 </script>
 
 <template>
@@ -35,9 +34,7 @@ function blockWhileSaving(event: MouseEvent) {
   <SaveButton
     v-if="formId"
     :form="formId"
-    :busy="saving"
-    :clean="clean"
+    :state="state"
     :label="saving ? $t('common.saving') : undefined"
-    @click="blockWhileSaving"
   />
 </template>

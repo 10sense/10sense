@@ -19,6 +19,7 @@ let router: Router
 const sample = ref(false)
 /** Save's text where it does more than save. */
 const submitLabel = ref<string>()
+const savesUnchanged = ref(false)
 const path = () => router.currentRoute.value.path
 const field = () => document.querySelector<HTMLInputElement>('#name')
 
@@ -37,6 +38,7 @@ beforeEach(async () => {
   document.body.innerHTML = ''
   sample.value = false
   submitLabel.value = undefined
+  savesUnchanged.value = false
   read.mockReset().mockImplementation(async () => ({ form: { name: 'saved' }, options: null }))
   write.mockReset().mockResolvedValue({ saved: true })
   const error = text('Failed.')
@@ -52,10 +54,15 @@ beforeEach(async () => {
     components: { SettingsForm: SettingsForm as unknown as Component },
     setup() {
       onMounted(() => void slice.load())
-      return { slice, submitLabel }
+      return { slice, submitLabel, savesUnchanged }
     },
     template: `
-      <SettingsForm :form="slice" id-prefix="test" :submit-label="submitLabel">
+      <SettingsForm
+        :form="slice"
+        id-prefix="test"
+        :submit-label="submitLabel"
+        :saves-unchanged="savesUnchanged"
+      >
         <template #default="{ form }"><input id="name" v-model="form.name" /></template>
       </SettingsForm>`,
   })
@@ -208,10 +215,17 @@ it('verifies an edit before it can be saved', async () => {
   expect(write).toHaveBeenCalledOnce()
 })
 
-it('can be submitted without edits where the button does more than save', async () => {
+it('can be submitted without edits only where it saves unchanged, whatever the button says', async () => {
   submitLabel.value = 'Apply'
   await flushPromises()
   expect(save().textContent?.trim()).toBe('Apply')
+  expect(save().getAttribute('aria-disabled')).toBe('true')
+  save().click()
+  await submitForm()
+  expect(write).not.toHaveBeenCalled()
+
+  savesUnchanged.value = true
+  await flushPromises()
   expect(save().hasAttribute('aria-disabled')).toBe(false)
   save().click()
   await flushPromises()

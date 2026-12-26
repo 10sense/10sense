@@ -44,6 +44,7 @@ const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.d
         :form="form"
         id-prefix="kea-ddns-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
         :model="model"
       >
         <template #default="{ form: values, errors }">

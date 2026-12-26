@@ -1,16 +1,15 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { INVALID_HINT } from '@/tests/saveButton'
 import SaveButton from '../SaveButton.vue'
+import type { SaveState } from '../saveState'
 
 enableAutoUnmount(afterEach)
 
 interface Props {
-  busy?: boolean
-  disabled?: boolean
+  state?: SaveState
   hint?: string
   label?: string
-  clean?: boolean
-  verifying?: boolean
 }
 
 /** Mounts Save next to the form it submits. */
@@ -25,7 +24,7 @@ function mountSave(props: Props = {}) {
   })
   onTestFinished(() => form.remove())
   const wrapper = mount(SaveButton, {
-    props: { busy: false, ...props },
+    props: { state: 'ready' as const, ...props },
     attrs: { form: 'job-form' },
     attachTo: document.body,
   })
@@ -55,27 +54,25 @@ describe('SaveButton', () => {
     expect(submitsOnClick()).toBe(1)
   })
 
-  it.each([
-    ['clean', { clean: true }, false],
-    ['busy', { busy: true }, true],
-    ['disabled', { disabled: true }, false],
-  ])(
-    'looks disabled while %s and does not submit, but can keep the focus',
-    (_, props, spinning) => {
-      const { wrapper, el, submitsOnClick, spins } = mountSave(props)
-      expect(wrapper.text()).toBe('Save')
-      expect(el.getAttribute('aria-disabled')).toBe('true')
-      expect(wrapper.classes()).toContain('v-btn--disabled')
-      // A native `disabled` would lose the focus.
-      expect(el.disabled).toBe(false)
-      // Only a save that runs shows that it works.
-      expect(spins()).toBe(spinning)
-      expect(submitsOnClick()).toBe(0)
-    }
-  )
+  it.each<[SaveState, boolean]>([
+    ['clean', false],
+    ['saving', true],
+    ['blocked', false],
+  ])('looks disabled while %s and does not submit, but can keep the focus', (state, spinning) => {
+    const { wrapper, el, submitsOnClick, spins } = mountSave({ state })
+    expect(wrapper.text()).toBe('Save')
+    expect(el.getAttribute('aria-disabled')).toBe('true')
+    expect(wrapper.classes()).toContain('v-btn--disabled')
+    expect(wrapper.classes()).not.toContain('bg-warning')
+    // A native `disabled` would lose the focus.
+    expect(el.disabled).toBe(false)
+    // Only a save that runs shows that it works.
+    expect(spins()).toBe(spinning)
+    expect(submitsOnClick()).toBe(0)
+  })
 
   it('says that it verifies, in the warning colour, and does not submit', async () => {
-    const { wrapper, el, submitsOnClick, spins } = mountSave({ verifying: true, label: 'Apply' })
+    const { wrapper, el, submitsOnClick, spins } = mountSave({ state: 'verifying', label: 'Apply' })
     expect(wrapper.text()).toBe('Verifying…')
     expect(wrapper.classes()).toContain('bg-warning')
     expect(wrapper.classes()).not.toContain('v-btn--disabled')
@@ -84,32 +81,20 @@ describe('SaveButton', () => {
     expect(el.disabled).toBe(false)
     expect(submitsOnClick()).toBe(0)
 
-    await wrapper.setProps({ verifying: false })
+    await wrapper.setProps({ state: 'ready' })
     expect(wrapper.text()).toBe('Apply')
     expect(wrapper.classes()).toContain('bg-primary')
     expect(spins()).toBe(false)
     expect(submitsOnClick()).toBe(1)
   })
 
-  it.each([
-    ['saves', { busy: true }, true],
-    ['has no edits', { clean: true }, false],
-    ['cannot be saved', { disabled: true }, false],
-  ])('does not say that it verifies while the form %s', (_, props, spinning) => {
-    const { wrapper, submitsOnClick, spins } = mountSave({ verifying: true, ...props })
-    expect(wrapper.text()).toBe('Save')
-    expect(wrapper.classes()).not.toContain('bg-warning')
-    expect(spins()).toBe(spinning)
-    expect(submitsOnClick()).toBe(0)
-  })
-
-  it('says why it is disabled, only while it is, and keeps the focus', async () => {
+  it('says why it is blocked, only while it is, and keeps the focus', async () => {
     const { wrapper, el } = mountSave({ hint: 'Fix the fields.' })
     const description = () =>
       document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent
     expect(description()).toBeUndefined()
     el.focus()
-    await wrapper.setProps({ disabled: true })
+    await wrapper.setProps({ state: 'blocked' })
     // The tooltip finds its button after the render.
     await flushPromises()
     expect(description()).toBe('Fix the fields.')
@@ -123,11 +108,22 @@ describe('SaveButton', () => {
       )
     )
 
-    await wrapper.setProps({ busy: true })
+    await wrapper.setProps({ state: 'saving' })
     await flushPromises()
     expect(description()).toBeUndefined()
-    await wrapper.setProps({ busy: false, disabled: false })
+    await wrapper.setProps({ state: 'ready' })
     await flushPromises()
     expect(description()).toBeUndefined()
+  })
+
+  it('says itself what to do while a check fails', async () => {
+    const { wrapper, el, submitsOnClick } = mountSave({ state: 'invalid', hint: 'Not this one.' })
+    await flushPromises()
+    expect(wrapper.classes()).toContain('v-btn--disabled')
+    expect(el.getAttribute('aria-disabled')).toBe('true')
+    expect(submitsOnClick()).toBe(0)
+    expect(document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      INVALID_HINT
+    )
   })
 })

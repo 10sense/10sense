@@ -43,6 +43,7 @@ const chooseAll = () => form.set('settings.interface', allChosen.value ? [] : de
     v-bind="form.drawer"
     :submit-label="t('interfaces.packet_capture.start')"
     :busy-label="t('interfaces.packet_capture.starting')"
+    saves-unchanged
   >
     <SectionCard>
       <InterfacesField v-bind="form.interfaces('settings.interface')" />

@@ -148,12 +148,11 @@ describe('useRecordForm', () => {
     expect(form.drawer).toMatchObject({ formId: 'acl-form', ready: true })
   })
 
-  it('disables Save in its drawer while a check fails, and says why', async () => {
+  it('tells its drawer while a check fails', async () => {
     check.mockReturnValue({ name: message('Bad.') })
     form.text('name')['onUpdate:modelValue']('x')
     await flushPromises()
-    expect(form.drawer.saveDisabled).toBe(true)
-    expect(form.drawer.saveHint).toEqual(expect.any(String))
+    expect(form.drawer.save.invalid).toBe(true)
   })
 
   it("names the record and titles its drawer from the form's texts", () => {
