@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { unrefElement } from '@vueuse/core'
-import { mdiLayersSearch } from '@mdi/js'
+import { mdiLightbulb } from '@mdi/js'
 import type { AddressContext } from '../addressContext'
 import { portText } from '../endpoint'
-import AddressPanel from './AddressPanel.vue'
+import IpAddressContextPanel from './IpAddressContextPanel.vue'
 import HoverIconLabel from './HoverIconLabel.vue'
 
 /**
@@ -40,7 +40,7 @@ async function close() {
 <template>
   <HoverIconLabel
     ref="label"
-    :icon="mdiLayersSearch"
+    :icon="mdiLightbulb"
     aria-haspopup="dialog"
     :aria-expanded="open"
     @click="open = !open"
@@ -52,7 +52,7 @@ async function close() {
     >
     <code v-else>{{ address }}</code>
   </HoverIconLabel>
-  <AddressPanel
+  <IpAddressContextPanel
     v-if="open && button"
     :address="address"
     :text="address + portShown"

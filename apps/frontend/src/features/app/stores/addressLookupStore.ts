@@ -25,7 +25,7 @@ export interface Neighbor {
 }
 
 /**
- * What the firewall knows now about one address, for `AddressPanel`: one panel
+ * What the firewall knows now about one address, for `IpAddressContextPanel`: one panel
  * is open at a time. The pages' own stores are left alone, as they hold what
  * the list behind the panel shows.
  *
