@@ -25,7 +25,7 @@ const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
 const closeAfter = useCloseAfter(servicesPaths.captivePortalTemplates)
 onMounted(() => {
-  if (zones.list.empty === null && !zones.list.loading) void zones.list.load()
+  if (!zones.list.loaded && !zones.list.loading) void zones.list.load()
 })
 
 const template = computed(() =>

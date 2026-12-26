@@ -118,7 +118,7 @@ export const useCaptivePortalTemplatesStore = defineStore(
       },
     })
 
-    const isLoaded = computed(() => list.empty !== null)
+    const isLoaded = computed(() => list.loaded)
 
     return { list, usedBy, save, removal, download, isLoaded }
   }

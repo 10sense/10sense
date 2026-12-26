@@ -29,6 +29,24 @@ describe('pagedSlice', () => {
     expect(list.empty).toBe(false)
   })
 
+  it('lets only the newest load write state', async () => {
+    const answers = [
+      deferred<{ rows: number[]; total: number }>(),
+      deferred<{ rows: number[]; total: number }>(),
+    ]
+    const list = pagedSlice<number>({
+      loadFailed: msg('routing.routes.errors.load'),
+      fetch: ({ page }) => answers[page - 1]!.promise,
+    })
+    const loads = [list.load(page(1)), list.load(page(2))]
+    answers[0]!.resolve({ rows: [1], total: 1 })
+    await loads[0]
+    expect(list).toMatchObject({ rows: [], empty: null, loading: true })
+    answers[1]!.resolve({ rows: [2], total: 11 })
+    await loads[1]
+    expect(list).toMatchObject({ rows: [2], total: 11, loading: false })
+  })
+
   it('does not know whether it is empty after a first load that failed', async () => {
     let fail = true
     const list = pagedSlice<number>({
@@ -38,12 +56,13 @@ describe('pagedSlice', () => {
         return { rows: [1], total: 1 }
       },
     })
+    expect(list.attempted).toBe(false)
     await list.load(page(1))
-    expect(list).toMatchObject({ empty: null, loaded: false })
+    expect(list).toMatchObject({ empty: null, loaded: false, attempted: true })
     expect(list.error).not.toBeNull()
     fail = false
     await list.reload()
-    expect(list).toMatchObject({ empty: false, loaded: true, error: null })
+    expect(list).toMatchObject({ empty: false, loaded: true, attempted: true, error: null })
     // A reload that fails keeps what the firewall last said.
     fail = true
     await list.reload()

@@ -95,6 +95,17 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
     )
   })
   const hostsLoaded = ref(false)
+  /** A host was measured since the page was opened, or was still listed then. */
+  const wasSeen = ref(false)
+  /**
+   * No host seen yet; null until the hosts were measured once. Once one was
+   * seen the table stays, as a poll may find none for a while.
+   */
+  const hostsEmpty = computed(() => (hostsLoaded.value ? !wasSeen.value : null))
+  /** The page is opened: `hostsEmpty` goes by the hosts listed now, not on an earlier visit. */
+  function startVisit() {
+    wasSeen.value = hosts.value.length > 0
+  }
 
   let last: Counters | null = null
 
@@ -201,6 +212,7 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
       hosts.value = [...rows.values()].sort(
         (a, b) => b.in + b.out - (a.in + a.out) || b.lastSeen - a.lastSeen
       )
+      wasSeen.value ||= hosts.value.length > 0
       hostRates.value = [...recent(hostRates.value, now), ...samples]
       hostsLoaded.value = true
       hostsError.value = null
@@ -219,6 +231,8 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
     hostRates,
     talkers,
     hostsLoaded,
+    hostsEmpty,
+    startVisit,
     pollRates,
     pollHosts,
   }

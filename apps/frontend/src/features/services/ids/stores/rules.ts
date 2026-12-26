@@ -151,7 +151,7 @@ export const useIdsRulesStore = defineStore('services/ids/rules', () => {
 
   /** After a change, which marks the source: the list again, once it is loaded. */
   async function reload() {
-    if (list.loaded || list.error) await list.reload()
+    if (list.attempted) await list.reload()
   }
 
   /** Sets a rule's state and action (upstream's rule dialog, and an alert's). */

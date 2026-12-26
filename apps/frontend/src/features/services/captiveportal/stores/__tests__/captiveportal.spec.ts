@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { msg } from '@shared/i18n/message'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { saveText } from '@/lib/download'
 import { useCaptivePortalServiceStore } from '../service'
@@ -177,6 +178,18 @@ describe('vouchers', () => {
     expect(store.list.rows).toMatchObject([
       { id: 'V1', group: 'A', state: 'unused', from: 0, to: 0, expires: 0 },
       { id: 'V2', group: 'B', state: 'valid', from: 1_800_000_000_000 },
+    ])
+  })
+
+  it('are not known, rather than none, when the voucher servers did not load', async () => {
+    get.mockRejectedValue(new Error('network'))
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    expect(store.providers.error).not.toBeNull()
+    expect(store.list).toMatchObject({ empty: null, loaded: false })
+    expect(store.list.error).toEqual([
+      msg('services.captive_portal.vouchers.errors.load'),
+      msg('errors.cause.unreachable'),
     ])
   })
 

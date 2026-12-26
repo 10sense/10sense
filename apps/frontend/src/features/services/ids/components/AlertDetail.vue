@@ -65,7 +65,7 @@ useFormChecks({
 })
 
 onMounted(() => {
-  if (interfaces.list.empty === null) void interfaces.list.load()
+  if (!interfaces.list.loaded) void interfaces.list.load()
 })
 
 const interfaceName = computed(() =>

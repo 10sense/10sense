@@ -62,7 +62,7 @@ export const useCaptivePortalSessionsStore = defineStore('services/captive-porta
     },
   })
 
-  const isLoaded = computed(() => list.empty !== null)
+  const isLoaded = computed(() => list.loaded)
 
   return { list, disconnect, isLoaded }
 })

@@ -1,3 +1,4 @@
+import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { modelCheck, recordSlices } from '@/store/slices'
@@ -75,5 +76,17 @@ export const useUnboundBlocklistsStore = defineStore('services/unbound/blocklist
     removed: (name) => msg('services.unbound.blocklists.notify.removed', { name }),
   })
 
-  return { list, editor, removal }
+  /** The list has loaded since the page was opened, so its rows are not from an earlier visit. */
+  const isCurrent = ref(false)
+  let latest = 0
+  /** Loads the list for the page, when it is opened and on Retry. */
+  async function load() {
+    const call = ++latest
+    isCurrent.value = false
+    await list.load()
+    // Not for a load that a newer one, of a later visit, has taken over from.
+    if (call === latest) isCurrent.value = list.error === null
+  }
+
+  return { list, load, isCurrent, editor, removal }
 })

@@ -5,6 +5,7 @@ import { healthCharts } from '../healthGraph'
 import { categoryOf } from '../healthReports'
 import { useHealthSettingsStore } from '../healthSettings'
 import { fetchTop } from '../insight'
+import { useInsightDetailsStore } from '../insightDetails'
 import { useNetflowSettingsStore } from '../netflowSettings'
 import { useInterfacesStore } from '@/store/interfacesStore'
 import { useTrafficStore } from '../traffic'
@@ -94,6 +95,73 @@ describe('traffic', () => {
     get.mockResolvedValue({ lan: { status: 'ok', records: [] } })
     await store.pollHosts(['lan'])
     expect(store.talkers).toMatchObject([{ totalIn: 200, in: 0, maxIn: 800 }])
+  })
+})
+
+describe('whether a list is empty', () => {
+  it('is no longer so of the top talkers once a host was seen, until the next visit', async () => {
+    vi.useFakeTimers()
+    try {
+      const store = useTrafficStore()
+      store.startVisit()
+      const host = {
+        address: '10.0.0.1',
+        rname: '',
+        rate_bits_in: 1,
+        rate_bits_out: 1,
+        cumulative_bytes_in: 1,
+        cumulative_bytes_out: 1,
+        details: [],
+      }
+      const poll = (records: unknown[]) => {
+        get.mockResolvedValueOnce({ lan: { status: 'ok', records } })
+        return store.pollHosts(['lan'])
+      }
+      expect(store.hostsEmpty).toBeNull()
+      await poll([])
+      expect(store.hostsEmpty).toBe(true)
+      await poll([host])
+      expect(store.hostsEmpty).toBe(false)
+      store.startVisit()
+      expect(store.hostsEmpty).toBe(false)
+
+      vi.advanceTimersByTime(121_000)
+      await poll([])
+      expect(store.talkers).toEqual([])
+      expect(store.hostsEmpty).toBe(false)
+      store.startVisit()
+      expect(store.hostsEmpty).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('is not said of the flows once they were filtered, until the next visit', async () => {
+    const store = useInsightDetailsStore()
+    store.startVisit()
+    get.mockResolvedValue([])
+    expect(store.empty).toBeNull()
+    await store.list.load()
+    expect(store.empty).toBe(true)
+
+    store.filters.port = '443'
+    expect(store.empty).toBe(false)
+    await store.list.load()
+    // Cleared: the answer is still to the filter.
+    store.filters.port = ''
+    expect(store.empty).toBe(false)
+    await store.list.load()
+    expect(store.empty).toBe(false)
+    store.startVisit()
+    expect(store.empty).toBe(true)
+  })
+
+  it('is not known of filtered flows that did not load', async () => {
+    const store = useInsightDetailsStore()
+    store.filters.port = '443'
+    get.mockRejectedValueOnce(new Error('network'))
+    await store.list.load()
+    expect(store.empty).toBeNull()
   })
 })
 

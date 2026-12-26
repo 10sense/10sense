@@ -133,7 +133,7 @@ export const useOpenvpnSessionsStore = defineStore('vpn/status/openvpn-sessions'
     },
   })
 
-  const isLoaded = computed(() => list.empty !== null)
+  const isLoaded = computed(() => list.loaded)
 
   return { list, act, isLoaded }
 })

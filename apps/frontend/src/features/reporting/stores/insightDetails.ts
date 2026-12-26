@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { dataSlice, listSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
@@ -49,10 +49,18 @@ export const useInsightDetailsStore = defineStore('reporting/insight/details', (
     destination: '',
     source: '',
   })
+  /** The firewall filters: a search without hits is not a list without flows. */
+  const isFiltered = computed(() => {
+    const { device, port, destination, source } = filters.value
+    return [device, port, destination, source].some((value) => value.trim() !== '')
+  })
+  /** Flows were asked for with a filter since the page was opened. */
+  const wasFiltered = ref(false)
 
   const list = listSlice<Flow>({
     loadFailed: msg('reporting.insight.errors.load_flows'),
     async fetch() {
+      wasFiltered.value ||= isFiltered.value
       const { from, to, device, port, destination, source } = filters.value
       const records = await fetchTop({
         provider: 'FlowSourceAddrDetails',
@@ -81,6 +89,19 @@ export const useInsightDetailsStore = defineStore('reporting/insight/details', (
     },
   })
 
+  /**
+   * As `list.empty`, but once a filter was used the table stays: the list's
+   * answer is to the filters of its request, which are no longer those of the
+   * form when one is cleared.
+   */
+  const empty = computed(() =>
+    list.loaded && (wasFiltered.value || isFiltered.value) ? false : list.empty
+  )
+  /** The page is opened: `empty` forgets the filters used on an earlier visit. */
+  function startVisit() {
+    wasFiltered.value = false
+  }
+
   /** The names of a flow's addresses. */
   const names = dataSlice<{ flowId: string; names: Map<string, string> }, [flow: Flow]>({
     loadFailed: msg('reporting.insight.details.lookup.failed'),
@@ -89,5 +110,5 @@ export const useInsightDetailsStore = defineStore('reporting/insight/details', (
     },
   })
 
-  return { list, isLoaded, filters, names }
+  return { list, isLoaded, filters, empty, startVisit, names }
 })

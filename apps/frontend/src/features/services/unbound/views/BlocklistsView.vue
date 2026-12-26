@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import { mdiTestTube, mdiUpdate } from '@mdi/js'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ApplyButton from '@/features/app/reconfigure/ApplyButton.vue'
@@ -17,21 +17,16 @@ import { useUnboundServiceStore } from '../stores/service'
  * Blocklist policies: a bounded list the admin keeps. Applying downloads the
  * lists (`service/dnsbl`), which is also what "Update now" does.
  */
-const { list } = useUnboundBlocklistsStore()
+const store = useUnboundBlocklistsStore()
+const { list, load } = store
 const { blocklists: apply } = useUnboundServiceStore()
-/** The list has loaded on this visit. */
-const loaded = ref(false)
 /**
  * The firewall refuses to test until an enabled blocklist has been applied
  * (it tests against the data applying writes), so Test waits for that.
  */
 const canTest = computed(
-  () => loaded.value && list.rows.some((row) => row.enabled) && !apply.pending
+  () => store.isCurrent && list.rows.some((row) => row.enabled) && !apply.pending
 )
-async function load() {
-  await list.load()
-  loaded.value = list.error === null
-}
 onMounted(load)
 </script>
 

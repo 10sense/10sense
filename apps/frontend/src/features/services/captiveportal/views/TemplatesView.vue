@@ -17,7 +17,7 @@ const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
 onMounted(() => {
   void store.list.load()
-  if (zones.list.empty === null && !zones.list.loading) void zones.list.load()
+  if (!zones.list.loaded && !zones.list.loading) void zones.list.load()
 })
 
 const usedBy = (id: string) => store.usedBy.get(id) ?? []

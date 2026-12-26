@@ -138,7 +138,7 @@ export const useIpsecSessionsStore = defineStore('vpn/status/ipsec-sessions', ()
     },
   })
 
-  const isLoaded = computed(() => list.empty !== null)
+  const isLoaded = computed(() => list.loaded)
 
   return { list, children, act, isLoaded }
 })

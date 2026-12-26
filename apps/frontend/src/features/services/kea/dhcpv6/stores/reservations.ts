@@ -93,7 +93,7 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
   function refusedFields(form: Record<string, unknown>): string[] {
     if (form.ip_address_suffix === undefined) return []
     const subnet = subnets.list.rows.find(({ id }) => id === form.subnet)
-    if (!subnet && form.subnet && (subnets.list.loaded || subnets.list.error)) return []
+    if (!subnet && form.subnet && subnets.list.attempted) return []
     const dynamic = subnet ? subnet.dynamicPrefix : form.ip_address_suffix !== ''
     return dynamic ? ['ip_address', 'prefix'] : ['ip_address_suffix']
   }
