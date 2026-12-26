@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { actionSlice, modelCheck, notifyDone, recordSlices } from '@/store/slices'
 import { UnboundUnboundHostsHostItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
 import {
@@ -164,13 +164,16 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
         if (changed) service.apply.mark()
         return rejected
       }
-      service.apply.mark({
-        severity: 'success',
-        message: msg('services.unbound.overrides.notify.imported', {
-          inserted: result.inserted,
-          updated: result.updated,
-        }),
-      })
+      notifyDone(
+        {
+          severity: 'success',
+          message: msg('services.unbound.overrides.notify.imported', {
+            inserted: result.inserted,
+            updated: result.updated,
+          }),
+        },
+        service.apply
+      )
     },
   })
 

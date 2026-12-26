@@ -111,7 +111,7 @@ describe('PendingChangesButton', () => {
     expect(buttonOf('Apply changes')).toBeUndefined()
   })
 
-  it('lists every change saved until an apply succeeds, instead of toasts', async () => {
+  it('lists every change saved until an apply succeeds', async () => {
     const dnsmasq = slice('apply:dnsmasq')
     dnsmasq.mark(saved('Saved lan.'))
     dnsmasq.mark(saved('Saved wan.'))
@@ -146,6 +146,7 @@ describe('PendingChangesButton', () => {
     await flushPromises()
     expect(buttonOf('Apply changes')!.classList).toContain('bg-error')
     expect(menu()!.textContent).toContain('Could not apply the changes.')
+    expect(status()).toContain('Could not apply the changes.')
     expect(items()).toEqual(['Saved lan.'])
 
     // Not a matter of time: it stays until the next apply.
@@ -225,13 +226,23 @@ describe('PendingChangesButton', () => {
     expect(items()).toEqual(['Saved wan.'])
   })
 
+  it('leaves the announcement of a save to its toast', async () => {
+    const dnsmasq = slice('apply:dnsmasq')
+    dnsmasq.mark(saved('Saved lan.'))
+    await mountPage('services/dnsmasq')
+    dnsmasq.mark(saved('Saved wan.'))
+    await flushPromises()
+    expect(status()).toBe('')
+  })
+
   it('lists the changes again after a reload', async () => {
     slice('apply:dnsmasq').mark(saved('Saved lan.'))
     await nextTick()
     setActivePinia(createPinia())
     slice('apply:dnsmasq')
     await mountPage('services/dnsmasq')
-    expect(status()).toBe('Saved lan.')
+    await openMenu()
+    expect(items()).toEqual(['Saved lan.'])
   })
 
   describe('a page with two sources', () => {
