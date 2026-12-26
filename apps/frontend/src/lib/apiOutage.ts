@@ -112,7 +112,8 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  *   answered, and the connection is too slow for this answer. The request fails
  *   for its caller, whatever it is; the firewall is not checked, and a read is not
  *   sent again (see `cause` in ./apiErrors). An answer that broke off long before
- *   the time was up is a failure like the others: the firewall may have gone.
+ *   the time was up has the firewall checked, which may have gone: the request
+ *   waits through an outage, but is not sent again to a firewall that answers.
  * - Any other request fails as before (it may have reached the firewall).
  * - During the outage new reads wait at once, and other new requests fail
  *   without being sent: one held back could otherwise apply long after the
@@ -320,23 +321,29 @@ export function handleOutages(
     const cause = transportFailure(error)
     // An error of the firewall's is an answer too.
     if (!cause && error.response) answered(config)
-    if (!cause || leftAlone(config)) return passOn(error)
+    const timedOut = cause === 'timeout'
     // The answer was coming in: the connection is too slow for it, and sending
     // the request again would only load it more.
-    if (cause === 'timeout' && comingIn(config)) {
-      config.tooSlow = true
-      return passOn(error)
-    }
+    if (timedOut && comingIn(config)) return passOn(tooSlow(error))
+    if (!cause || leftAlone(config)) return passOn(error)
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
     if (!waits(config)) return passOn(error)
-    const timedOut = cause === 'timeout'
     // Its second timeout: the firewall is checked, but the read does not wait.
     if (timedOut && config.timedOut) return passOn(error)
     const wasDown = await waitFor(current, config)
     // The firewall was up both times, so the request itself is what fails.
     if (!wasDown && config.resent) return passOn(error)
+    // Part of the answer had come, then nothing, and the firewall is up: too
+    // slow as well, if in fits and starts.
+    if (!wasDown && timedOut && config.receivedAt !== undefined) return passOn(tooSlow(error))
     return http.request({ ...config, resent: !wasDown, timedOut: timedOut || config.timedOut })
+  }
+
+  /** Marks a timeout as the connection's: see `cause` in ./apiErrors. */
+  function tooSlow(error: AxiosError): AxiosError {
+    if (error.config) error.config.tooSlow = true
+    return error
   }
 
   http.interceptors.request.use(gate)

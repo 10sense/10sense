@@ -173,15 +173,16 @@ describe('handleOutages', () => {
   })
 
   it.each([
-    ['a read', 'get'],
-    ['a POST', 'post'],
+    ['a read', 'get', undefined],
+    ['a POST', 'post', undefined],
+    ['a POST that is always sent', 'post', false],
   ] as const)(
     'fails %s that timed out while its answer came in, without a check and unsent again',
-    async (_, method) => {
+    async (_, method, retry) => {
       const { http } = client()
       const heard = vi.fn()
       transport.mockReturnValueOnce({ timeoutAfter: 4096 })
-      const request = http.request({ method, url: '/large', onDownloadProgress: heard })
+      const request = http.request({ method, url: '/large', retry, onDownloadProgress: heard })
       const failed = request.catch((error: unknown) => error)
       await tick(0)
       await expect(failed).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { tooSlow: true } })
@@ -193,13 +194,27 @@ describe('handleOutages', () => {
     }
   )
 
-  it('checks the firewall when an answer broke off long before the time was up', async () => {
+  it('checks the firewall when an answer broke off long before the time was up, and does not send the read again when it answers', async () => {
+    const { http } = client()
+    transport.mockReturnValueOnce({ timeoutAfter: 4096, stalled: 10_000 })
+    const read = http.get('/large').catch((error: unknown) => error)
+    await tick(11_000)
+    await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { tooSlow: true } })
+    expect(calls()).toEqual(['get /large', 'get /probe'])
+    expect(types()).toEqual([])
+  })
+
+  it('has a read whose answer broke off wait through the outage that follows', async () => {
     const { http } = client()
     transport.mockReturnValueOnce({ timeoutAfter: 4096, stalled: 10_000 })
     const read = http.get('/large')
-    await tick(11_000)
+    await tick(9000)
+    firewall = 'down'
+    await tick(2000)
+    expect(types()).toContain('api:unreachable')
+    firewall = { data: { ok: true } }
+    await tick(5000)
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
-    expect(calls()).toEqual(['get /large', 'get /probe', 'get /large'])
   })
 
   it('does not take what a proxy says for the firewall for its answer', async () => {
