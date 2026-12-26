@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -20,6 +20,30 @@ import { useCaptivePortalVouchersStore } from '../stores/vouchers'
 const { t } = useTranslation()
 const store = useCaptivePortalVouchersStore()
 const closeAfter = useCloseAfter(servicesPaths.captivePortalVouchers)
+onMounted(() => {
+  // The page asked before the drawer opened, and got no answer.
+  if (store.providers.error && !store.providers.loading) void store.list.load()
+})
+
+/**
+ * The page's voucher server as the drawer opens, then the user's choice. When it
+ * is gone, the user chooses again: the page goes over to another one by itself.
+ */
+const picked = ref('')
+watch(
+  () => store.provider,
+  (name) => {
+    if (!picked.value) picked.value = name
+  },
+  { immediate: true }
+)
+const server = computed({
+  get: () => (store.providers.data?.includes(picked.value) ? picked.value : ''),
+  set(name) {
+    picked.value = name
+    store.choose(name)
+  },
+})
 
 const CUSTOM = 'custom'
 const HOUR = 3600
@@ -124,7 +148,7 @@ const errors = computed(() => ({
 }))
 const ready = computed(
   () =>
-    !!store.provider &&
+    !!server.value &&
     validitySeconds.value > 0 &&
     (expiry.value !== CUSTOM || expirySeconds.value > 0) &&
     countValue.value !== null &&
@@ -132,16 +156,14 @@ const ready = computed(
 )
 
 // The form, which shows the error, is not there without the voucher servers.
-const { error: saveError } = useActionError(
-  store.generate,
-  () => !!store.providers.data && !store.providers.error
-)
+const { error: saveError } = useActionError(store.generate, () => !!store.providers.data)
 /** `FormDrawer`'s view of the generation: nothing to load but the voucher servers. */
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
-  // Asking for them again, as every load of the list does, leaves the form in place.
+  // Asking for them again, as every load of the list does, leaves the form in
+  // place, also when that fails: the page under the drawer says so.
   loading: store.providers.loading && !store.providers.data,
-  loadError: store.providers.error,
+  loadError: store.providers.data ? null : store.providers.error,
   validations: {},
   saving: store.generate.busy,
   saveError: saveError.value,
@@ -150,6 +172,7 @@ const editor = computed(() => ({
 async function submit() {
   if (!ready.value || countValue.value === null) return
   const request = {
+    server: server.value,
     count: countValue.value,
     validity: validitySeconds.value,
     expiresIn: expirySeconds.value,
@@ -183,13 +206,12 @@ async function submit() {
       class="border rounded pa-4 mb-3"
     >
       <SelectField
-        v-if="providerOptions.length > 1"
+        v-if="providerOptions.length > 1 || !server"
         id="captive-portal-vouchers-generate-provider"
-        :model-value="store.provider"
+        v-model="server"
         :label="$t('services.captive_portal.vouchers.generate.fields.provider.label')"
         :options="providerOptions"
         required
-        @update:model-value="store.choose($event)"
       />
       <SelectField
         id="captive-portal-vouchers-generate-validity"

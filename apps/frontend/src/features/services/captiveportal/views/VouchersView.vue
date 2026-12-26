@@ -119,8 +119,10 @@ async function expireSelected() {
 
 /** Drops the expired vouchers of the chosen group, or of every group. */
 async function dropExpired() {
+  // Each drop reloads the list, which may then be another server's.
+  const server = store.listed
   for (const name of group.value ? [group.value] : store.groups) {
-    if (!(await store.dropExpired.run(name))) return
+    if (!(await store.dropExpired.run(name, server))) return
   }
 }
 </script>

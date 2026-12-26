@@ -20,6 +20,8 @@ export interface Voucher {
   /** The voucher's code, which is its user name. */
   id: string
   group: string
+  /** The voucher server it was listed from. */
+  server: string
   state: VoucherState
   /** Validity in seconds, from the first login. */
   validity: number
@@ -30,6 +32,8 @@ export interface Voucher {
 }
 
 export interface VoucherRequest {
+  /** The voucher server to create them at. */
+  server: string
   count: number
   /** Seconds. */
   validity: number
@@ -101,6 +105,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
             return {
               id: row.username,
               group,
+              server,
               state,
               validity: row.validity,
               from: used ? row.starttime * 1000 : 0,
@@ -116,6 +121,12 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
 
   const groups = computed(() => [...new Set(list.rows.map((row) => row.group))].sort())
 
+  /**
+   * The voucher server of the vouchers listed, which actions on them go to.
+   * `provider` can be another one until its vouchers have loaded.
+   */
+  const listed = computed(() => list.rows[0]?.server ?? '')
+
   function choose(name: string) {
     chosen.value = name
     void list.load()
@@ -125,7 +136,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     failed: msg('services.captive_portal.vouchers.errors.generate'),
     done: ({ count, group }) =>
       msg('services.captive_portal.vouchers.notify.generated', { count, group }),
-    async run({ count, validity, expiresIn, group }) {
+    async run({ server, count, validity, expiresIn, group }) {
       const response = await postJson(
         '/captiveportal/voucher/generate_vouchers/{provider}',
         {
@@ -135,7 +146,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
           expirytime: expiresIn ? Math.floor(Date.now() / 1000) + expiresIn : 0,
           vouchergroup: group,
         },
-        { provider: provider.value }
+        { provider: server }
       )
       const parsed = GeneratedVouchersSchema.safeParse(response)
       if (!parsed.success || parsed.data.length === 0) return []
@@ -151,7 +162,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
       const response = await postJson(
         '/captiveportal/voucher/expire_voucher/{provider}',
         { username },
-        { provider: provider.value }
+        { provider: listed.value }
       )
       if (StatusResultSchema.parse(response).status !== 'ok') return []
       await list.load()
@@ -165,12 +176,14 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     done: (ids) =>
       msg('services.captive_portal.vouchers.notify.expired_many', { count: ids.length }),
     async run(usernames) {
+      // A reload meanwhile may list another server's.
+      const server = listed.value
       try {
         for (const username of usernames) {
           const response = await postJson(
             '/captiveportal/voucher/expire_voucher/{provider}',
             { username },
-            { provider: provider.value }
+            { provider: server }
           )
           if (StatusResultSchema.parse(response).status !== 'ok') return []
         }
@@ -181,14 +194,14 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     },
   })
 
-  const dropExpired = actionSlice<[group: string]>({
+  const dropExpired = actionSlice<[group: string, server: string]>({
     failed: (group) => msg('services.captive_portal.vouchers.errors.drop_expired', { group }),
     done: (group) => msg('services.captive_portal.vouchers.notify.dropped_expired', { group }),
-    async run(group) {
+    async run(group, server) {
       const response = await postJson(
         '/captiveportal/voucher/drop_expired_vouchers/{provider}/{group}',
         {},
-        { provider: provider.value, group }
+        { provider: server, group }
       )
       if (DropResultSchema.parse(response).status !== 'drop') return []
       await list.load()
@@ -202,7 +215,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
       const response = await postJson(
         '/captiveportal/voucher/drop_voucher_group/{provider}/{group}',
         {},
-        { provider: provider.value, group }
+        { provider: listed.value, group }
       )
       if (DropResultSchema.parse(response).status !== 'drop') return []
       await list.load()
@@ -217,6 +230,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     choose,
     list,
     groups,
+    listed,
     isLoaded,
     generate,
     expire,
