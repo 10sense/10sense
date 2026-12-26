@@ -94,16 +94,13 @@ export interface RequestOptions {
   /** Overrides the default request timeout (ms) for slow actions. */
   timeout?: number
   /**
-   * When the request fails on the way to the firewall (see ./apiOutage): true
-   * waits through the outage and sends it again, which reads do by default; set
-   * it on a POST that only reads or checks, never on one that changes
-   * something, and on a read with a longer `timeout`, which by default is
-   * taken for one whose caller handles no answer itself. false is for a caller that handles no answer itself, such as a
-   * poll that waits for a reboot: the request is always sent and its failure
-   * passed on. 'report' is as false, but the failure also starts an outage, for
-   * the health check.
+   * For a POST that fails on the way to the firewall (see ./apiOutage): true
+   * waits through the outage and sends it again, as every read does. Set it on
+   * a POST that only reads or checks, never on one that changes something (or
+   * list it in `READS`). false is for a caller that handles no answer itself:
+   * the request is always sent, and its failure starts no outage.
    */
-  retry?: boolean | 'report'
+  retry?: boolean
   /** Cancels the request. */
   signal?: AbortSignal
   /**
@@ -113,6 +110,9 @@ export interface RequestOptions {
    */
   optional?: boolean
 }
+
+/** A GET always waits through an outage: it has no say in that. */
+export type ReadOptions = Omit<RequestOptions, 'retry'>
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -211,7 +211,7 @@ if (pluginMode) {
       // Asking about the session in the session's own request would wait for itself.
       if (response.config.url === SESSION_PATH) throw refusal(response, 403)
       const status = await useSessionStore()
-        .refresh()
+        .refresh({ wait: true })
         .catch(() => 'unknown')
       if (status === 'signedOut') {
         bus.emit('session:lost')
@@ -342,7 +342,7 @@ export async function getJson(
   params?: PathParams,
   /** Query string parameters. */
   query?: Record<string, string>,
-  options?: RequestOptions
+  options?: ReadOptions
 ): Promise<unknown> {
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.get<unknown>(fillPath(path, params), {
@@ -474,7 +474,7 @@ export interface FileResponse {
 export function getFile(
   path: GetPath,
   params?: PathParams,
-  options?: RequestOptions
+  options?: ReadOptions
 ): Promise<FileResponse> {
   return fileResponse(http.get<Blob>(fillPath(path, params), { ...options, responseType: 'blob' }))
 }

@@ -65,11 +65,10 @@ describe('health store', () => {
     expect(health.isSystemBooted).toBeNull()
   })
 
-  it('asks for the time without waiting through an outage, and whether it booted once', async () => {
+  it('asks for the time, and whether it booted once', async () => {
     const health = useHealthStore()
     await health.poll()
     expect(getJson).toHaveBeenCalledWith(TIME, undefined, undefined, {
-      retry: 'report',
       signal: expect.any(AbortSignal),
     })
     expect(health.isReachable).toBe(true)
@@ -130,6 +129,18 @@ describe('health store', () => {
     await vi.waitFor(() => expect(health.isReachable).toBe(true))
   })
 
+  it('takes an outage for a firewall that is away, and asks again whether it booted after it', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    bus.emit('api:unreachable', { cause: 'unreachable' })
+    expect(health.isReachable).toBe(false)
+    expect(health.lastHttpStatus).toBeNull()
+    firewall.booting = true
+    bus.emit('api:restored')
+    expect(health.isReachable).toBe(true)
+    await vi.waitFor(() => expect(health.isSystemBooted).toBe(false))
+  })
+
   it('polls on its own once an outage is over', async () => {
     useHealthStore()
     bus.emit('api:restored')
@@ -157,7 +168,6 @@ describe('health store: reboot', () => {
     await health.poll()
     expect(getJson).toHaveBeenLastCalledWith(TIME, undefined, undefined, {
       timeout: 2500,
-      retry: false,
       signal: expect.any(AbortSignal),
     })
     firewall.up = false
@@ -173,6 +183,22 @@ describe('health store: reboot', () => {
     expect(health.rebootPending).toBe(false)
 
     await health.poll()
+    expect(up).toHaveBeenCalledOnce()
+  })
+
+  it('takes an outage for the reboot having happened, while its poll waits', async () => {
+    const health = useHealthStore()
+    const { up } = listen()
+    await health.poll()
+    bus.emit('instance:reboot')
+    let answer!: (value: unknown) => void
+    vi.mocked(getJson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+    const waiting = health.poll()
+    bus.emit('api:unreachable', { cause: 'timeout' })
+    expect(up).not.toHaveBeenCalled()
+    bus.emit('api:restored')
+    answer(time)
+    await waiting
     expect(up).toHaveBeenCalledOnce()
   })
 
@@ -194,7 +220,7 @@ describe('health store: reboot', () => {
       TIME,
       undefined,
       undefined,
-      expect.objectContaining({ timeout: 2500, retry: false })
+      expect.objectContaining({ timeout: 2500 })
     )
     await stale
     expect(health.isReachable).toBe(true)

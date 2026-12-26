@@ -416,14 +416,11 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     bus.emit('api:restored')
   })
 
-  it("checks the firewall's health, without waiting through an outage", async () => {
+  it("checks the firewall's health", async () => {
     await open('/routing')
-    expect(getJson).toHaveBeenCalledWith(
-      '/diagnostics/system/system_time',
-      undefined,
-      undefined,
-      expect.objectContaining({ retry: 'report' })
-    )
+    expect(getJson).toHaveBeenCalledWith('/diagnostics/system/system_time', undefined, undefined, {
+      signal: expect.any(AbortSignal),
+    })
   })
 
   it('renders no side panel at all for power', async () => {

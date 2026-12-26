@@ -254,6 +254,30 @@ describe('plugin mode in an outage', () => {
     expect(calls()).not.toContain('get /tensense/session/get')
   })
 
+  it('has a guard hear at once that nothing answers, and the session arrive later', async () => {
+    let up = false
+    replies['/tensense/session/get'] = replies[PROBE] = () => (up ? session() : down)
+    // Imported here, as the API client that it brings along.
+    const store = (await import('@/store/sessionStore')).useSessionStore()
+    const asked = store.ensure().catch((error: unknown) => error)
+    await tick()
+    await expect(asked).resolves.toBeInstanceOf(AxiosError)
+    up = true
+    await tick(1000)
+    expect(store.status).toBe('signedIn')
+  })
+
+  it('refuses a write whose session request finds the firewall away, and does not send it later', async () => {
+    let up = false
+    replies['/tensense/session/get'] = replies[PROBE] = () => (up ? session() : down)
+    const write = api.postJson('/tensense/settings/set').catch((error: unknown) => error)
+    await tick()
+    await expect(write).resolves.toMatchObject({ code: 'ERR_NETWORK' })
+    up = true
+    await tick(5000)
+    expect(calls()).not.toContain('post /tensense/settings/set')
+  })
+
   it('refuses a write without asking for the session', async () => {
     let up = false
     replies['/tensense/settings/get'] = replies[PROBE] = () => (up ? { headers: json } : down)

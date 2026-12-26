@@ -30,12 +30,10 @@ async function read(answer: unknown) {
 beforeEach(() => vi.mocked(getJson).mockReset())
 
 describe('readUpdateStatus', () => {
-  it('reads GET core/firmware/status, passing the request options on', async () => {
+  it('reads GET core/firmware/status', async () => {
     vi.mocked(getJson).mockResolvedValue(none)
-    await readUpdateStatus({ retry: false })
-    expect(getJson).toHaveBeenCalledWith('/core/firmware/status', undefined, undefined, {
-      retry: false,
-    })
+    await readUpdateStatus()
+    expect(getJson).toHaveBeenCalledWith('/core/firmware/status')
   })
 
   it('names a release newer than the installed one, whatever the check found', async () => {

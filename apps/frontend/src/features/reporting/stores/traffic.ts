@@ -164,8 +164,7 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
           '/diagnostics/traffic/top/{interfaces}',
           { interfaces: ids.join(',') },
           undefined,
-          // Slow, but it waits through an outage as the rates do.
-          { timeout: 30_000, retry: true }
+          { timeout: 30_000 }
         )
       )
       if (call !== latest) return

@@ -12,6 +12,7 @@ import {
 } from '@shared/zod/settings/updates/job.dto'
 import { getJson, postJson, type PostPath } from '@/lib/api'
 import { failure, isProxyNoAnswer } from '@/lib/apiErrors'
+import { failInOutage } from '@/lib/apiOutage'
 import { bus } from '@/lib/bus'
 
 // The firmware job (OPNsense\Core\Api\FirmwareController). The firewall runs
@@ -40,16 +41,16 @@ export const POLL_MAX = 3000
 const BACKOFF = 1.5
 /** Shorter than the app's default (ms), so a dead connection is noticed sooner. */
 const POLL_TIMEOUT = 10_000
-/** A poll sees the firewall go away and come back itself, so it doesn't wait through an outage. */
-const POLL = { timeout: POLL_TIMEOUT, retry: false }
-/** Starting a job handles no answer itself too (see `post`). */
+const POLL = { timeout: POLL_TIMEOUT }
+/** Starting a job handles no answer itself (see `post`). */
 const START = { retry: false }
-/** A web GUI restart fails a poll or two; more than that is worth telling. */
-const RECONNECTING_AFTER = 3
+/** A web GUI restart takes a few polls or checks (about 12 s); more than that is worth telling. */
+const RECONNECTING_AFTER = 5
 /**
- * Polls without a useful answer before giving up: 10 minutes, or about 40 if
- * each one times out. Reboots after an update take several minutes. Polls are
- * counted rather than minutes, so a laptop that slept does not give up at once.
+ * Polls without a useful answer before giving up: 10 minutes or more. During an
+ * outage the poll under way waits, and the outage's checks count instead
+ * (`api:retrying`), every 5 s. Reboots after an update take several minutes.
+ * Polls are counted rather than minutes, so a laptop that slept does not give up at once.
  */
 export const MAX_SILENT_POLLS = 200
 /** Polls (about 30 s) without a new log before asking whether the job started. */
@@ -209,7 +210,7 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
   const log = ref('')
   /** Why the job failed, or why the one asked for was not started. */
   const error = ref<Message[] | null>(null)
-  /** Polls in a row that told nothing about the job. */
+  /** Polls, and checks of an outage, in a row that told nothing about the job. */
   const silentPolls = ref(0)
 
   /** The firewall has not yet answered whether a job runs, and did not when asked. */
@@ -234,6 +235,8 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
   let followers = 0
   /** `start` is talking to the firewall, so there is nothing to poll yet. */
   let posting = false
+  /** What waits for an answer now, for the checks of an outage to count. */
+  let asking: 'job' | 'whether' | null = null
   /** The header of the log before the job. */
   let before = ''
   /** What the log of the job asked for calls itself; "" for someone else's job. */
@@ -256,6 +259,7 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
 
   function stopPolling() {
     chain++
+    asking = null
     clearTimeout(timer)
     unanswered.value = false
   }
@@ -356,17 +360,19 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
   async function post(path: PostPath, name: string | undefined): Promise<boolean> {
     // In this order: a job that starts in between is then in `before`, and not
     // taken for the one asked for.
-    if (await isLocked()) {
-      const found = await peekComplete()
+    // None of these may wait through an outage: the job would start long after
+    // the user asked for it.
+    if (await failInOutage(isLocked())) {
+      const found = await failInOutage(peekComplete()).catch(() => '')
       adopt(msg('settings.updates.job.errors.other_job'))
       seen = found
       return false
     }
-    before = headerOf((await readStatus()).log)
+    before = headerOf((await failInOutage(readStatus())).log)
     // When configd drops a request it answers with an empty log, as it does
     // before any job has run: an empty log is believed only on a second look,
     // or an old log would pass for the new job's.
-    if (!before) before = headerOf((await readStatus()).log)
+    if (!before) before = headerOf((await failInOutage(readStatus())).log)
     try {
       const params = name === undefined ? undefined : { pkg_name: name }
       // Always sent: no answer is taken for a job that may have started.
@@ -382,6 +388,7 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
 
   async function poll(mine: number) {
     let news = false
+    asking = 'job'
     try {
       news = await look(mine)
     } catch (e) {
@@ -391,15 +398,30 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
       silentPolls.value++
     }
     if (mine !== chain) return
-    if (silentPolls.value >= MAX_SILENT_POLLS) {
-      // A firewall that answered with the job's log was up: the job is what
-      // did not end.
-      return refuse([
-        msg(answered ? 'settings.updates.job.errors.no_end' : 'settings.updates.job.errors.lost'),
-      ])
-    }
-    schedule(poll, news)
+    asking = null
+    if (!givenUp()) schedule(poll, news)
   }
+
+  /** Gives up on the job after too many silent polls. */
+  function givenUp(): boolean {
+    if (silentPolls.value < MAX_SILENT_POLLS) return false
+    // A firewall that answered with the job's log was up: the job is what
+    // did not end.
+    refuse([
+      msg(answered ? 'settings.updates.job.errors.no_end' : 'settings.updates.job.errors.lost'),
+    ])
+    return true
+  }
+
+  // A check of an outage has failed: the poll that waits through it is as silent
+  // as one that failed.
+  bus.on('api:retrying', ({ nextAt }) => {
+    if (nextAt === null || !asking) return
+    if (asking === 'whether') return void unansweredAgain()
+    answered = false
+    silentPolls.value++
+    givenUp()
+  })
 
   /** Returns whether there is news. Throws when the firewall does not answer. */
   async function look(mine: number): Promise<boolean> {
@@ -554,6 +576,7 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
 
   /** Finds out whether a job runs; asks until the firewall answers. */
   async function probe(mine: number) {
+    asking = 'whether'
     try {
       const locked = await isLocked()
       if (mine !== chain) return
@@ -573,21 +596,28 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
       if (mine !== chain) return
       // The page that may not ask reports its own failure to load.
       if (isDenied(e)) return stopPolling()
-      unanswered.value = true
-      if (++silentPolls.value < MAX_SILENT_POLLS) return schedule(probe)
-      // The log of an earlier job stays, and so does what it was.
-      // Kept from the first give-up: a second one would save the first's state.
-      if (!undoGiveUp) {
-        const earlier = { status: status.value, title: title.value, error: error.value }
-        undoGiveUp = () => {
-          status.value = earlier.status
-          title.value = earlier.title
-          error.value = earlier.error
-        }
-      }
-      refuse([msg('settings.updates.job.errors.unanswered')])
-      title.value ??= msg('settings.updates.job.titles.other')
+      asking = null
+      if (unansweredAgain()) schedule(probe)
     }
+  }
+
+  /** Whether to go on asking. */
+  function unansweredAgain(): boolean {
+    unanswered.value = true
+    if (++silentPolls.value < MAX_SILENT_POLLS) return true
+    // The log of an earlier job stays, and so does what it was.
+    // Kept from the first give-up: a second one would save the first's state.
+    if (!undoGiveUp) {
+      const earlier = { status: status.value, title: title.value, error: error.value }
+      undoGiveUp = () => {
+        status.value = earlier.status
+        title.value = earlier.title
+        error.value = earlier.error
+      }
+    }
+    refuse([msg('settings.updates.job.errors.unanswered')])
+    title.value ??= msg('settings.updates.job.titles.other')
+    return false
   }
 
   /**
