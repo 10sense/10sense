@@ -40,6 +40,7 @@ function mountForm(
     ready?: boolean
     save?: Omit<SaveFlags, 'busy'>
     saveHint?: string
+    savesUnchanged?: boolean
     submitLabel?: string
     retry?: () => unknown
     onSubmit?: () => void
@@ -135,10 +136,15 @@ describe('FormDrawer', () => {
     wrapper.unmount()
   })
 
-  it('submits without edits where the button does more than save', async () => {
+  it('submits without edits only where it saves unchanged, whatever the button says', async () => {
     const wrapper = mountForm(editor(), { save: { clean: true }, submitLabel: 'Start' })
     await flushPromises()
     expect(saveButton().textContent?.trim()).toBe('Start')
+    expect(isHeld()).toBe(true)
+    trySubmit()
+    expect(wrapper.emitted('submit')).toBeUndefined()
+
+    await wrapper.setProps({ savesUnchanged: true })
     expect(isHeld()).toBe(false)
     trySubmit()
     expect(wrapper.emitted('submit')).toHaveLength(2)

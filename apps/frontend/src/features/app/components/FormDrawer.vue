@@ -87,8 +87,7 @@ const state = computed(() =>
   saveState({
     ...props.save,
     busy: props.editor.saving,
-    // A button that does more than save (`submitLabel`) always has something to do.
-    clean: props.save?.clean && !props.savesUnchanged && props.submitLabel === undefined,
+    clean: props.save?.clean && !props.savesUnchanged,
   })
 )
 

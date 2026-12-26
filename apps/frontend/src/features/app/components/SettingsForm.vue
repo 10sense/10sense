@@ -170,8 +170,7 @@ const state = computed(() =>
   saveState({
     busy: isSaveBusy.value,
     blocked: !values.value || sample?.value,
-    // A button that does more than save (`submitLabel`) always has something to do.
-    clean: !checks.dirty.value && !props.savesUnchanged && props.submitLabel === undefined,
+    clean: !checks.dirty.value && !props.savesUnchanged,
     verifying: checks.pending.value,
     invalid: invalid.value,
   })
