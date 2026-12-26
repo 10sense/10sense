@@ -12,9 +12,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { isRefusal } from '@/lib/apiErrors'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
@@ -70,7 +68,6 @@ const diff = useBackupDiff(
   () => pair.value.newer,
   () => pair.value.older
 )
-useLoadFailure(() => diff.state.error)
 
 const diffLineClass = (line: string) =>
   line.startsWith('@@')
@@ -117,8 +114,7 @@ const title = computed(() =>
     :close-to="settingsPaths.backupHistory"
     :record="backup"
     :loaded="store.isLoaded && !list.error"
-    :failed="!!list.error"
-    :denied="list.denied"
+    :error="list.error"
     :loading="list.loading"
   >
     <template #default="{ record: backup }">
@@ -148,8 +144,8 @@ const title = computed(() =>
             :label="$t('settings.backup.history.fields.compare.label')"
             :options="others"
           />
-          <DeniedNotice
-            v-if="isRefusal(diff.state.error)"
+          <LoadErrorNotice
+            v-if="diff.state.error"
             :error="diff.state.error"
           />
           <!-- Kept mounted: its live region announces "Loading…". -->

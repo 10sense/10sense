@@ -3,10 +3,10 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import caListFixture from '@/tests/fixtures/settings/trust-cert-ca_list.json'
 import fixture from '@/tests/fixtures/settings/trust-cert-search.handmade.json'
 import CertificatesView from '../CertificatesView.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -73,9 +73,8 @@ describe('CertificatesView', () => {
   })
 
   it('says why it could not load', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValue(new Error('down'))
     await mountView()
-    expect(errors().join(' ')).toContain('Could not load the certificates.')
+    expect(shownErrors().join(' ')).toContain('Could not load the certificates.')
   })
 })

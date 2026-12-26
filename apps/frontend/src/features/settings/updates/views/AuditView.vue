@@ -4,6 +4,7 @@ import { useMessage } from '@/lib/useMessage'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useFirmwareInfoStore } from '../stores/firmwareInfo'
 import { useFirmwareLogStore } from '../stores/firmwareLog'
@@ -46,7 +47,9 @@ onMounted(() => void info.load())
 </script>
 
 <template>
-  <TabPage :error="info.error">
+  <TabPage>
+    <!-- Whether there is an upgrade log to show. -->
+    <LoadErrorNotice :error="info.error" />
     <v-menu>
       <template #activator="{ props: activator }">
         <v-btn

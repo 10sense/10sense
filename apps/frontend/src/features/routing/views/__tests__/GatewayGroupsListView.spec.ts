@@ -1,9 +1,9 @@
-import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { shownErrors } from '@/tests/shownErrors'
 import { text, type Message } from '@shared/i18n/message'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { bus } from '@/lib/bus'
 import GatewayGroupsListView from '../GatewayGroupsListView.vue'
 
 // The store is mocked: this tests how the list presents what the store says.
@@ -92,18 +92,10 @@ describe('GatewayGroupsListView', () => {
     wrapper.unmount()
   })
 
-  it('reports a load error in a toast', async () => {
-    const notify = vi.fn()
-    bus.on('notify', notify)
-    onTestFinished(() => bus.off('notify', notify))
+  it('says why the groups did not load', async () => {
     mock.groups.list.error = [text('Could not load gateway groups')]
     const { wrapper } = await mountList()
-    expect(notify).toHaveBeenCalledWith(
-      expect.objectContaining({
-        severity: 'danger',
-        message: [text('Could not load gateway groups')],
-      })
-    )
+    expect(shownErrors(wrapper)).toEqual(['Could not load gateway groups'])
     expect(document.body.textContent).not.toContain('No gateway groups configured.')
     wrapper.unmount()
   })

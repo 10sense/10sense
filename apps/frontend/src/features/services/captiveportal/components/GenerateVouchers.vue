@@ -142,9 +142,7 @@ const { error: saveError } = useActionError(
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
   loading: store.providers.loading,
-  // The vouchers page reports any other failure to load the voucher servers.
-  loadError: store.providers.denied ? store.providers.error : null,
-  denied: store.providers.denied,
+  loadError: store.providers.error,
   validations: {},
   saving: store.generate.busy,
   saveError: saveError.value,

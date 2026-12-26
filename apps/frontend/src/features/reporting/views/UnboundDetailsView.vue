@@ -139,7 +139,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
 </script>
 
 <template>
-  <TabPage :error="[overview.enabled.error, store.list.error]">
+  <TabPage>
     <UnboundGate>
       <!-- Above the frame, not in it: Refresh and the filters stay when there is nothing to list. -->
       <TableToolbar
@@ -163,7 +163,7 @@ const rowClass = ({ status }: DnsQuery) => (colors[status] ? `row-${colors[statu
       </TableToolbar>
       <TableContainer
         :empty="store.list.empty"
-        :denied="store.list.denied"
+        :error="store.list.error"
       >
         <template #empty>{{ $t('reporting.unbound.details.empty') }}</template>
         <DataTable

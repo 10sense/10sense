@@ -1,6 +1,6 @@
 import { computed, reactive } from 'vue'
 import type { Message } from '@shared/i18n/message'
-import { failure, isRefusal } from '@/lib/apiErrors'
+import { failure } from '@/lib/apiErrors'
 
 /** The revoked count of one authority: loading, known, or not to be had. */
 export type RevokedCount =
@@ -13,8 +13,6 @@ export interface RevokedCounts {
   byId: Record<string, RevokedCount>
   /** Why a count failed, for all that did: they ask the same of the firewall. null while none has. */
   readonly error: Message[] | null
-  /** As `ListSlice.denied`. */
-  readonly denied: boolean
   /** Counts the authorities not yet counted, and those whose count failed. */
   request(ids: readonly string[]): void
   /** Counts one authority again, before the others that wait. */
@@ -88,9 +86,6 @@ export function revokedCounts({
     byId,
     get error() {
       return error.value
-    },
-    get denied() {
-      return isRefusal(error.value)
     },
     request(ids: readonly string[]) {
       for (const id of ids) {

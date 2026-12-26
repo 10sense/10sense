@@ -76,30 +76,23 @@ describe('FormDrawer', () => {
     wrapper.unmount()
   })
 
-  it('reports a failed load in a toast, and has neither a form nor placeholders', async () => {
-    const { errors } = recordToasts()
-    const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
-    await flushPromises()
-    expect(errors()).toEqual(['Could not load'])
-    expect(body().querySelector('.route-drawer .v-alert')).toBeNull()
-    expect(body().querySelector('.v-skeleton-loader')).toBeNull()
-    expect(body().querySelector('form')).toBeNull()
-    expect(body().querySelector('button[type=submit]')).toBeNull()
-    wrapper.unmount()
-  })
-
-  it('says in place of the form what the firewall refused, without a toast or Retry', async () => {
-    const { errors } = recordToasts()
-    const loadError = failure(httpError(403), text('Could not load the thing.'))
-    const wrapper = mountForm(editor({ loadError, denied: true, detail: null }))
-    await flushPromises()
-    const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
-    expect(notice.textContent).toContain('Could not load the thing. The API key lacks')
-    expect(notice.querySelector('button')).toBeNull()
-    expect(errors()).toEqual([])
-    expect(body().querySelector('form')).toBeNull()
-    wrapper.unmount()
-  })
+  it.each([null, { name: 'WAN' }])(
+    'says in place of the form why the record did not load, also over an earlier one',
+    async (detail) => {
+      const { errors } = recordToasts()
+      const loadError = failure(httpError(403), text('Could not load the thing.'))
+      const wrapper = mountForm(editor({ loadError, detail }))
+      await flushPromises()
+      const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
+      expect(notice.textContent).toContain('Could not load the thing. The API key lacks')
+      expect(notice.querySelector('button')).toBeNull()
+      expect(errors()).toEqual([])
+      expect(body().querySelector('.v-skeleton-loader')).toBeNull()
+      expect(body().querySelector('form')).toBeNull()
+      expect(body().querySelector('button[type=submit]')).toBeNull()
+      wrapper.unmount()
+    }
+  )
 
   it('says why there is nothing to edit in place of the form, without a toast', async () => {
     const { errors } = recordToasts()

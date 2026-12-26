@@ -1,9 +1,8 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
-import { useLoadFailure } from '../composables/useLoadFailure'
 import RouteDrawer from './RouteDrawer.vue'
-import DeniedNotice from './DeniedNotice.vue'
+import LoadErrorNotice from './LoadErrorNotice.vue'
 import PlaceholderCard from './PlaceholderCard.vue'
 import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
@@ -12,10 +11,9 @@ import type { DrawerEditor } from './editorDrawer'
 /**
  * Drawer scaffolding for a create/edit record: loading state, why there is
  * nothing to edit, save error (a live region), the form (default slot, given
- * `detail`) and a Cancel/Save footer. A missing privilege shows in place of the
- * form (`editor.denied`); any other failed load is a toast (`useLoadFailure`), as
- * on the pages. Emits `submit` for the parent to validate and save, but not
- * while the editor saves.
+ * `detail`) and a Cancel/Save footer. Why a record did not load shows in place of
+ * the form (`editor.loadError`). Emits `submit` for the parent to validate and
+ * save, but not while the editor saves.
  *
  * The save error, if any, shows above the form; it may be out of view when the
  * user saves, so a failed save scrolls to it. Field messages show at their fields.
@@ -61,7 +59,6 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
-useLoadFailure(() => props.editor.loadError)
 
 defineSlots<{
   default(props: { detail: D }): unknown
@@ -111,8 +108,8 @@ function submit() {
       role="status"
       >{{ editor.loading ? $t('common.loading') : '' }}</span
     >
-    <DeniedNotice
-      v-if="editor.denied"
+    <LoadErrorNotice
+      v-if="editor.loadError"
       :error="editor.loadError"
     />
     <PlaceholderCard v-else-if="editor.loading" />
@@ -154,12 +151,12 @@ function submit() {
         {{ readOnly ? $t('common.close') : $t('common.cancel') }}
       </v-btn>
       <slot
-        v-if="editor.detail"
+        v-if="editor.detail && !editor.loadError"
         name="actions"
       />
       <!-- A button that does more than save (`submitLabel`) is not held by a form without edits. -->
       <SaveButton
-        v-if="editor.detail && !readOnly"
+        v-if="editor.detail && !editor.loadError && !readOnly"
         :form="formId"
         :busy="editor.saving"
         :disabled="saveDisabled && !verifying"

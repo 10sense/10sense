@@ -79,9 +79,12 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <Dhcpv4Gate records />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.kea.dhcpv4.reservations.empty') }}</template>
       <template #toolbar>
         <TableToolbar

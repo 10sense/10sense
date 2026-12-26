@@ -4,9 +4,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
-import { recordToasts } from '@/tests/toasts'
 import StatusView from '../../views/StatusView.vue'
 import ReleaseDetail from '../ReleaseDetail.vue'
 
@@ -103,26 +103,22 @@ describe('Updates / Status / release drawer', () => {
     expect(text()).toContain('This release is installed.')
   })
 
-  it('says in a toast when the notes could not be read', async () => {
-    const { errors } = recordToasts()
+  it('says why the notes could not be read', async () => {
     vi.mocked(postJson).mockRejectedValueOnce(new Error('down'))
     await open('25.7.11')
-    expect(errors().join()).toContain('Could not load the release notes.')
-    expect(text()).not.toContain('Could not load the release notes.')
+    expect(shownErrors().join()).toContain('Could not load the release notes.')
     expect(text()).not.toContain('Loading')
   })
 
-  it('leaves a list that failed to load to the page: one toast, and the drawer says that it did not load', async () => {
-    const { errors } = recordToasts()
+  it('says why the list did not load, not that the release is gone', async () => {
     vi.mocked(getJson).mockImplementation(async (path) => {
       if ((path as string) === '/core/firmware/info') throw new Error('down')
       return (path as string) === '/core/firmware/status' ? none : { status: 'ready', log: '' }
     })
     await open('25.7.11')
-    expect(errors()).toHaveLength(1)
     expect(text()).not.toContain('This entry was not found.')
     expect(drawer().querySelector('[role=alert]')?.textContent).toContain(
-      'This entry could not be loaded.'
+      'Could not load the package information.'
     )
   })
 

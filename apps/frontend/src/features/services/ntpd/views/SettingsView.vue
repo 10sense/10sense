@@ -40,7 +40,7 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
 </script>
 
 <template>
-  <TabPage :error="store.settings.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.settings"

@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
-import { failure, isRefusal } from '@/lib/apiErrors'
+import { failure } from '@/lib/apiErrors'
 import { uniqueNames, useInterfacesStore } from '@/store/interfacesStore'
 import { msg, type Message } from '@shared/i18n/message'
 import { TopHostsSchema, TrafficCountersSchema } from '@shared/zod/reporting/traffic.dto'
@@ -79,10 +79,9 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
   })
   const isLoaded = ref(false)
   const error = ref<Message[] | null>(null)
-  const hostsError = ref<Message[] | null>(null)
-  /** The last measurement was refused, for a missing privilege. */
-  const denied = computed(() => isRefusal(error.value))
-  const hostsDenied = computed(() => isRefusal(hostsError.value))
+  const topError = ref<Message[] | null>(null)
+  /** Why the hosts are not known: their own, or that of the interfaces to measure them on. */
+  const hostsError = computed(() => topError.value ?? (isLoaded.value ? null : error.value))
   /** Oldest first. */
   const rates = shallowRef<TrafficSample[]>([])
   const hostRates = shallowRef<TrafficSample[]>([])
@@ -159,8 +158,12 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
   let latest = 0
   /** Measures the hosts on some interfaces, which takes the firewall a few seconds. */
   async function pollHosts(ids: string[]): Promise<void> {
-    if (ids.length === 0) return
     const call = ++latest
+    if (ids.length === 0) {
+      // Nothing to measure, so nothing that failed.
+      topError.value = null
+      return
+    }
     try {
       const answer = TopHostsSchema.parse(
         await getJson(
@@ -218,10 +221,10 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
       wasSeen.value ||= hosts.value.length > 0
       hostRates.value = [...recent(hostRates.value, now), ...samples]
       hostsLoaded.value = true
-      hostsError.value = null
+      topError.value = null
     } catch (e) {
       if (call !== latest) return
-      hostsError.value = failure(e, msg('reporting.traffic.errors.load_hosts'))
+      topError.value = failure(e, msg('reporting.traffic.errors.load_hosts'))
     }
   }
 
@@ -230,8 +233,6 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
     isLoaded,
     error,
     hostsError,
-    denied,
-    hostsDenied,
     rates,
     hostRates,
     talkers,

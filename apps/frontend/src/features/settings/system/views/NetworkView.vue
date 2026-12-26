@@ -15,7 +15,7 @@ onMounted(() => void store.network.load())
 </script>
 
 <template>
-  <TabPage :error="store.network.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.network"

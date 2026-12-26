@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { getJson } from '@/lib/api'
-import { failure } from '@/lib/apiErrors'
+import { shownErrors } from '@/tests/shownErrors'
 import { httpError } from '@/tests/apiErrors'
 import { recordToasts } from '@/tests/toasts'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
@@ -19,7 +19,6 @@ vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: v
 enableAutoUnmount(afterEach)
 
 const failed = [text('Could not load it.')]
-const refused = failure(httpError(403), text('Could not load it.'))
 const pending = () => new Promise<never>(() => {})
 
 beforeEach(() => {
@@ -42,47 +41,44 @@ async function mountView(view: Parameters<typeof mount>[0]) {
   return wrapper
 }
 type Wrapper = Awaited<ReturnType<typeof mountView>>
-/** What each chart is told: "denied", "loading", or whether it is empty (null: not known). */
+/** What each chart is told: "error", "loading", or whether it is empty (null: not known). */
 const charts = (wrapper: Wrapper) =>
   wrapper.findAllComponents(ChartFrame).map((chart) => {
-    const { denied, loading, empty } = chart.props()
-    return denied ? 'denied' : loading ? 'loading' : empty
+    const { error, loading, empty } = chart.props()
+    return error ? 'error' : loading ? 'loading' : empty
   })
 const alerts = (wrapper: Wrapper) =>
   wrapper.findAll('.v-alert[role=alert]').map((alert) => alert.text())
 
 describe('TrafficGraphView', () => {
-  it('reports hosts that could not be measured in a toast, and leaves their charts blank', async () => {
-    const { errors } = recordToasts()
+  it('says in the charts of the hosts that they were not measured, until a poll works', async () => {
     const store = useTrafficStore()
+    store.rates = [{ time: Date.now(), interfaceId: 'lan', in: 1, out: 1 }]
     store.isLoaded = true
-    store.hostsError = failed
+    store.hostsLoaded = true
     const wrapper = await mountView(TrafficGraphView)
-    expect(errors()).toEqual(['Could not load it.'])
-    expect(alerts(wrapper)).toEqual([])
-    expect(charts(wrapper)).toEqual(['loading', 'loading', null, null])
+    expect(charts(wrapper)).toEqual([false, false, false, false])
+    vi.mocked(getJson).mockRejectedValue(httpError(500))
+    await store.pollHosts(['lan'])
+    await flushPromises()
+    expect(charts(wrapper)).toEqual([false, false, 'error', 'error'])
+    vi.mocked(getJson).mockResolvedValue({ lan: { status: 'ok', records: [] } })
+    await store.pollHosts(['lan'])
+    await flushPromises()
+    expect(charts(wrapper)).toEqual([false, false, false, false])
   })
 
   it('keeps the charts of measured hosts when the rates did not load', async () => {
     const store = useTrafficStore()
+    store.isLoaded = true
     store.hostsLoaded = true
     store.error = failed
-    expect(charts(await mountView(TrafficGraphView))).toEqual([null, null, false, false])
+    expect(charts(await mountView(TrafficGraphView))).toEqual(['error', 'error', false, false])
   })
 
   it('does not wait for hosts while the interfaces to measure did not load', async () => {
     useTrafficStore().error = failed
-    expect(charts(await mountView(TrafficGraphView))).toEqual([null, null, null, null])
-  })
-
-  it('says in the charts of the hosts that they were refused, and draws the rates', async () => {
-    const { errors } = recordToasts()
-    const store = useTrafficStore()
-    store.rates = [{ time: Date.now(), interfaceId: 'lan', in: 1, out: 1 }]
-    store.hostsError = refused
-    const wrapper = await mountView(TrafficGraphView)
-    expect(errors()).toEqual([])
-    expect(charts(wrapper)).toEqual([false, false, 'denied', 'denied'])
+    expect(charts(await mountView(TrafficGraphView))).toEqual(['error', 'error', 'error', 'error'])
   })
 })
 
@@ -97,18 +93,15 @@ describe('TopTalkersView', () => {
   })
 
   it('says that the interfaces to measure did not load', async () => {
-    const { errors } = recordToasts()
     useTrafficStore().error = failed
     const wrapper = await mountView(TopTalkersView)
-    expect(errors()).toEqual(['Could not load it.'])
+    expect(shownErrors(wrapper)).toEqual(['Could not load it.'])
     expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
   })
 })
 
 describe('HealthGraphsView', () => {
-  it('keeps the graph after any failure but a refusal', async () => {
-    const { errors } = recordToasts()
-    const reports = useHealthReportsStore()
+  it('turns to one notice when the graph fails, also from the start, and back', async () => {
     const store = useHealthGraphStore()
     store.graph.data = {
       category: store.category,
@@ -116,20 +109,25 @@ describe('HealthGraphsView', () => {
       charts: [{ label: '', times: [1000], series: [{ name: 'in', unit: '', values: [1] }] }],
     }
     const wrapper = await mountView(HealthGraphsView)
-    reports.list.error = failed
-    await flushPromises()
-    expect(errors()).toEqual(['Could not load it.'])
     expect(charts(wrapper)).toEqual([false])
-    reports.list.error = null
     store.graph.error = failed
     await flushPromises()
+    expect(charts(wrapper)).toEqual(['error'])
+    store.graph.error = null
+    await flushPromises()
     expect(charts(wrapper)).toEqual([false])
-    Object.assign(store.graph, { denied: true })
-    await flushPromises()
-    expect(charts(wrapper)).toEqual(['denied'])
-    // Refused from the start: there is no chart yet to say it in.
     store.graph.data = null
+    store.graph.error = failed
     await flushPromises()
-    expect(charts(wrapper)).toEqual(['denied'])
+    expect(charts(wrapper)).toEqual(['error'])
+  })
+
+  it('says why the reports did not load in place of the filters and charts', async () => {
+    const reports = useHealthReportsStore()
+    const wrapper = await mountView(HealthGraphsView)
+    reports.list.error = failed
+    await flushPromises()
+    expect(alerts(wrapper)).toEqual(['Could not load it.'])
+    expect(wrapper.findComponent(ChartFrame).isVisible()).toBe(false)
   })
 })

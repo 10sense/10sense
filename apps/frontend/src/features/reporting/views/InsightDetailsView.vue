@@ -13,6 +13,7 @@ import { formatBytes, formatDateTime, formatPercent } from '@/lib/format'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import InsightGate from '../components/InsightGate.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import StatCards from '../components/StatCards.vue'
 import { useInsightInterfaces } from '../composables/useInsightInterfaces'
@@ -89,8 +90,10 @@ const cells: Record<string, (row: Flow) => string> = {
 </script>
 
 <template>
-  <TabPage :error="[insight.source.error, insight.active.error, store.list.error]">
+  <TabPage>
     <InsightGate>
+      <!-- The choices of the interface filter. The gate's notice says the same. -->
+      <LoadErrorNotice :error="insight.source.error ? null : insight.active.error" />
       <FilterBar>
         <FilterField
           id="insight-from"
@@ -168,11 +171,11 @@ const cells: Record<string, (row: Flow) => string> = {
       <StatCards
         :stats="stats"
         :loading="store.list.loading"
-        :denied="store.list.denied"
+        :error="store.list.error"
       />
       <TableContainer
         :empty="store.empty"
-        :denied="store.list.denied"
+        :error="store.list.error"
       >
         <template #empty>{{ $t('reporting.insight.details.empty') }}</template>
         <DataTable

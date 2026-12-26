@@ -49,9 +49,8 @@ const facts = computed((): [string, string][] => {
     :title="$t('reporting.unbound.details.query.title')"
     :close-to="reportingPaths.unboundDetails"
     :record="query"
-    :loaded="store.isLoaded"
-    :failed="!!store.list.error || overview.enabled.data === false"
-    :denied="store.list.denied"
+    :loaded="store.isLoaded || overview.enabled.data === false"
+    :error="store.list.error"
     :gone-text="$t('reporting.unbound.details.gone')"
   >
     <template #default="{ record: query }">

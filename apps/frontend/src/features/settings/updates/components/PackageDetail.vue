@@ -12,9 +12,7 @@ import CollapsibleSection from './CollapsibleSection.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { isRefusal } from '@/lib/apiErrors'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
@@ -38,8 +36,6 @@ const pkg = computed(() => info.installedPackages.find(({ name }) => name === pr
 const isSet = computed(() => pkg.value?.name === 'base' || pkg.value?.name === 'kernel')
 
 const isAddressable = computed(() => isAddressablePackageName(props.id))
-
-useLoadFailure(() => license.error)
 
 /** The license section, closed at first: its text is read when it opens. */
 const licenseOpen = ref(false)
@@ -134,8 +130,7 @@ const reinstallConfirm = computed(() => {
     :close-to="settingsPaths.updatesPackages"
     :record="pkg"
     :loaded="info.isLoaded"
-    :failed="!!info.error"
-    :denied="info.denied"
+    :error="info.error"
     :loading="info.loading"
   >
     <template #default="{ record: pkg }">
@@ -190,8 +185,8 @@ const reinstallConfirm = computed(() => {
             >
               {{ $t('settings.updates.packages.license.unavailable') }}
             </Notice>
-            <DeniedNotice
-              v-else-if="isRefusal(license.error)"
+            <LoadErrorNotice
+              v-else-if="license.error"
               :error="license.error"
             />
             <StateNotice

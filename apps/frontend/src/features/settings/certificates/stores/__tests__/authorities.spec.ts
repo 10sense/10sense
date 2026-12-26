@@ -154,7 +154,7 @@ describe('authorities list', () => {
   })
 
   it.each([
-    [new Error('down'), 'Could not load the authorities. Check the connection to the firewall.'],
+    [new Error('down'), 'Could not load the authorities. The firewall sent an unexpected answer.'],
     [
       forbidden(),
       'Could not load the authorities. The API key lacks the privilege for this action.',

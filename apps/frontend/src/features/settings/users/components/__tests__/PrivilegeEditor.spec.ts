@@ -5,6 +5,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { bus } from '@/lib/bus'
 import PrivilegesView from '../../views/PrivilegesView.vue'
 import PrivilegeEditor from '../PrivilegeEditor.vue'
@@ -232,14 +233,13 @@ describe('privilege drawer', () => {
     expect(button('Retry')).toBeUndefined()
   })
 
-  it('leaves any other failure to load the list to the page, once', async () => {
-    const { errors } = recordToasts()
+  it('says why the list did not load after any other failure', async () => {
     vi.mocked(postSearch).mockRejectedValue(httpError(500, {}))
     await open(`${LIST}/edit/page-all`)
-    expect(errors()).toHaveLength(1)
-    expect(errors()[0]).toContain('Could not load the privileges.')
+    expect(shownErrors(drawer())).toEqual([
+      expect.stringContaining('Could not load the privileges.'),
+    ])
     expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(alerts()).toBe('')
   })
 
   it('shows no assignment when that could not be loaded, and says why in the drawer', async () => {

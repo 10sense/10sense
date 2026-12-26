@@ -5,10 +5,10 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import searchFixture from '@/tests/fixtures/settings/core-snapshots-search.json'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { useSnapshotsStore } from '../../stores/snapshots'
 import SnapshotsView from '../SnapshotsView.vue'
 import SnapshotsActions from '../../components/SnapshotsActions.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -99,11 +99,10 @@ describe('SnapshotsView', () => {
   })
 
   it('reports a failed load', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountView()
     await flushPromises()
-    expect(errors().join(' ')).toContain('Could not load the snapshots.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the snapshots.')
     expect(wrapper.text()).not.toContain('There are no snapshots.')
     expect(addLink(wrapper).exists()).toBe(false)
   })

@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { chooseAt, optionLabels } from '@/tests/select'
 import fixture from '@/tests/fixtures/settings/core-firmware-info-plugins.handmade.json'
 import detailsFixture from '@/tests/fixtures/settings/core-firmware-details.json'
@@ -12,7 +13,6 @@ import PluginsView from '../../views/PluginsView.vue'
 import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
 import { useFirmwareJobStore } from '../../stores/job'
 import PluginDetail from '../PluginDetail.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -159,7 +159,6 @@ describe('plugins tab', () => {
   })
 
   it('reports why the list could not be loaded', async () => {
-    const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
       if (path !== '/core/firmware/info') return Promise.resolve(nothingRuns)
@@ -169,7 +168,7 @@ describe('plugins tab', () => {
     })
     const { wrapper } = await open(LIST)
     await vi.waitFor(() =>
-      expect(errors().join(' ')).toContain('Could not load the package information.')
+      expect(shownErrors(wrapper).join(' ')).toContain('Could not load the package information.')
     )
     expect(wrapper.text()).not.toContain('No plugins were found.')
   })
@@ -494,8 +493,7 @@ describe('plugin drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('leaves a failed list to the page', async () => {
-    const { errors } = recordToasts()
+  it('says why the list did not load, as the page behind does', async () => {
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
       if (path !== '/core/firmware/info') return Promise.resolve(nothingRuns)
@@ -505,10 +503,10 @@ describe('plugin drawer', () => {
     })
     await open(`${LIST}/edit/os-wireguard`)
     await vi.waitFor(() =>
-      expect(errors().join()).toContain('Could not load the package information.')
+      expect(shownErrors().join()).toContain('Could not load the package information.')
     )
-    expect(drawer().textContent).not.toContain('Could not load the package information.')
-    expect(errors()).toHaveLength(1)
+    expect(shownErrors()).toHaveLength(2)
+    expect(shownErrors(drawer())).toHaveLength(1)
   })
 
   it('shows the details as text, whatever they hold', async () => {
@@ -526,11 +524,9 @@ describe('plugin drawer', () => {
   })
 
   it('stays whole when the details cannot be loaded', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/os-acme-client`)
-    expect(errors().join()).toContain('Could not load the plugin details.')
-    expect(drawer().textContent).not.toContain('Could not load the plugin details.')
+    expect(shownErrors().join()).toContain('Could not load the plugin details.')
     expect(cards()).toEqual(['os-acme-client 4.10 Not installed'])
     expect(button('Install plugin')).toBeDefined()
   })

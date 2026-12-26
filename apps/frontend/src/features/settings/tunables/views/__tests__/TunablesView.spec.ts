@@ -3,12 +3,12 @@ import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-u
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import rows from '@/tests/fixtures/settings/core-tunables-configured-search_item.handmade.json'
 import { inShell } from '@/tests/reconfigureShell'
 import { useTunablesStore } from '../../stores/tunables'
 import TunablesView from '../TunablesView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(),
@@ -126,10 +126,9 @@ describe('TunablesView', () => {
   })
 
   it('says why the list could not be loaded', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the tunables.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the tunables.')
     expect(wrapper.text()).not.toContain('No tunables.')
   })
 })

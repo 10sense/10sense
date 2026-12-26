@@ -139,7 +139,7 @@ async function removeSelected() {
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <Notice
       v-if="geoip.unsourced"
       variant="warning"
@@ -151,7 +151,10 @@ async function removeSelected() {
       }}</router-link>
     </Notice>
     <TableSizeBar />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('firewall.aliases.empty') }}</template>
       <template #toolbar>
         <TableToolbar

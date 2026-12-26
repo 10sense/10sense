@@ -15,9 +15,12 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <Dhcpv4Gate records />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.kea.dhcpv4.options.empty') }}</template>
       <ListTable
         :caption="$t('services.kea.dhcpv4.options.caption')"

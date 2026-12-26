@@ -6,6 +6,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import settingsFixture from '@/tests/fixtures/settings/syslog-settings-get.json'
 import emptySearch from '@/tests/fixtures/settings/syslog-settings-search_destinations.json'
 import searchFixture from '@/tests/fixtures/settings/syslog-settings-search_destinations.handmade.json'
@@ -15,7 +16,6 @@ import { settingsPaths } from '../../../paths'
 import LocalView from '../LocalView.vue'
 import RemoteView from '../RemoteView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
-import { recordToasts } from '@/tests/toasts'
 import { INVALID_HINT, saveHint, verified } from '@/tests/saveButton'
 
 vi.mock('@/lib/api', () => ({
@@ -312,10 +312,9 @@ describe('Logging / Remote', () => {
   })
 
   it('reports a failed load and does not claim that the list is empty', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
     await open(loggingRemote)
-    expect(errors().join(' ')).toContain('Could not load the destinations.')
+    expect(shownErrors().join(' ')).toContain('Could not load the destinations.')
     expect(document.body.textContent).not.toContain('There are no remote destinations.')
   })
 

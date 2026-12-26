@@ -8,7 +8,7 @@ import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { servicesPaths } from '../../paths'
@@ -55,8 +55,10 @@ function save() {
     :close-to="servicesPaths.idsRulesets"
     :saving="store.toggle.busy"
   >
-    <!-- Any other failed load is the page's to report. -->
-    <DeniedNotice v-if="store.list.denied" />
+    <LoadErrorNotice
+      v-if="store.list.error"
+      :error="store.list.error"
+    />
     <form
       v-else-if="ruleset"
       id="ids-ruleset-form"

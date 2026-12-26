@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import { reportingPaths } from '../paths'
 import { useUnboundOverviewStore } from '../stores/unboundOverview'
 import SourceGate from './SourceGate.vue'
@@ -12,12 +12,12 @@ onMounted(() => void store.enabled.load())
 </script>
 
 <template>
-  <DeniedNotice
-    v-if="store.enabled.denied"
+  <LoadErrorNotice
+    v-if="store.enabled.error"
     :error="store.enabled.error"
   />
   <SourceGate
-    :is-on="store.enabled.data ?? undefined"
+    :is-on="store.enabled.error ? undefined : (store.enabled.data ?? undefined)"
     :text="$t('reporting.unbound.off.text')"
     :action-label="$t('reporting.unbound.off.action')"
     :action-to="reportingPaths.unboundSettings"

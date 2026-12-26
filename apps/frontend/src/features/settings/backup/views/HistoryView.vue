@@ -15,8 +15,11 @@ const detailPath = ({ id }: Backup) => `${settingsPaths.backupHistory}/edit/${id
 </script>
 
 <template>
-  <TabPage :error="store.list.error">
-    <TableContainer :empty="store.list.empty">
+  <TabPage>
+    <TableContainer
+      :error="store.list.error"
+      :empty="store.list.empty"
+    >
       <template #empty>{{ $t('settings.backup.history.empty') }}</template>
       <ListTable
         :caption="$t('settings.backup.history.caption')"

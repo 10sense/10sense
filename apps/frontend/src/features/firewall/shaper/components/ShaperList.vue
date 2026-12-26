@@ -76,10 +76,13 @@ const csv = computed(() =>
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <ActionError :action="toggle" />
     <ActionError :action="reset" />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t(`firewall.shaper.${kind}.empty`) }}</template>
       <template #toolbar>
         <TableToolbar

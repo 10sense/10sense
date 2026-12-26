@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { httpError } from '@/tests/apiErrors'
 import { recordToasts } from '@/tests/toasts'
 import { useUnboundQueriesStore } from '../../stores/unboundQueries'
@@ -78,12 +79,10 @@ describe('QueryQuickAction', () => {
     expect(errors()).toEqual([])
   })
 
-  it('reports another failure as a toast, and shows nothing in place', async () => {
-    const { errors } = recordToasts()
+  it('says why after another failure too, and offers nothing', async () => {
     policies = () => Promise.reject(httpError(500))
     const wrapper = await show()
-    expect(errors()).toHaveLength(1)
-    expect(wrapper.find('.v-alert[role=alert]').exists()).toBe(false)
+    expect(shownErrors(wrapper)).toHaveLength(1)
     expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
     expect(wrapper.find('a').exists()).toBe(false)
     expect(wrapper.find('button').exists()).toBe(false)

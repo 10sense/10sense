@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
@@ -11,7 +11,6 @@ import FactList from '@/features/app/components/facts/FactList.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { interfacesPaths } from '../../paths'
 import { captureDetails, type CaptureDetail } from '../models'
 import { usePacketCaptureStore } from '../stores/packetCapture'
@@ -40,7 +39,6 @@ const total = computed(() =>
   (packets.data ?? []).reduce((sum, group) => sum + group.packets.length, 0)
 )
 
-useLoadFailure(() => packets.error)
 const load = () => packets.load(props.id, detail.value)
 watch(
   () => props.id,
@@ -72,8 +70,7 @@ function remove() {
     :close-to="interfacesPaths.packetCapture"
     :record="job"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
-    :denied="store.list.denied"
+    :error="store.list.error"
     :gone-text="t('interfaces.packet_capture.gone')"
   >
     <template #default="{ record: job }">
@@ -203,8 +200,8 @@ function remove() {
 
         <!-- Always mounted, for its live region. -->
         <StateNotice :state="packets.loading && !packets.data ? 'loading' : undefined" />
-        <DeniedNotice
-          v-if="packets.denied"
+        <LoadErrorNotice
+          v-if="packets.error"
           :error="packets.error"
         />
         <EmptyListCard v-else-if="packets.data && total === 0">

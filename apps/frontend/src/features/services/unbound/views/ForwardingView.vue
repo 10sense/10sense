@@ -4,7 +4,6 @@ import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { servicesPaths } from '../../paths'
 import ServerTable from '../components/ServerTable.vue'
@@ -34,12 +33,8 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
 </script>
 
 <template>
-  <TabPage :error="[form.loadError, list.error]">
+  <TabPage>
     <UnboundGate />
-    <DeniedNotice
-      v-if="form.denied"
-      :error="form.loadError"
-    />
     <SettingsForm
       :form="form"
       id-prefix="unbound-forwarding"
@@ -91,7 +86,6 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
     </h2>
     <ServerTable
       :list="list"
-      :denied="list.denied"
       :path="servicesPaths.unboundForwarding"
     >
       <template #notice>

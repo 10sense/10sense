@@ -169,7 +169,7 @@ const to = (row: LiveEntry) => ({
 </script>
 
 <template>
-  <TabPage :error="store.error">
+  <TabPage>
     <LiveFilters
       v-model:filters="filters"
       v-model:any="any"
@@ -183,7 +183,10 @@ const to = (row: LiveEntry) => ({
         />
       </template>
     </LiveFilters>
-    <TableContainer :empty="empty">
+    <TableContainer
+      :error="store.error"
+      :empty="empty"
+    >
       <template #empty>{{ $t('firewall.log_files.live.empty') }}</template>
       <template #toolbar>
         <TableToolbar

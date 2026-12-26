@@ -4,11 +4,11 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import values from '@/tests/fixtures/settings/core-firmware-get.json'
 import choices from '@/tests/fixtures/settings/core-firmware-get_options.json'
 import rejected from '@/tests/fixtures/settings/core-firmware-set.handmade.json'
 import SettingsView from '../SettingsView.vue'
-import { recordToasts } from '@/tests/toasts'
 import { verified } from '@/tests/saveButton'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -167,9 +167,8 @@ describe('Updates / Settings', () => {
   })
 
   it('says why the settings could not be loaded', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('offline'))
     await mountView()
-    expect(errors().join(' ')).toContain('Could not load the firmware settings.')
+    expect(shownErrors().join(' ')).toContain('Could not load the firmware settings.')
   })
 })

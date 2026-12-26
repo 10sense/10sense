@@ -5,7 +5,7 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -16,7 +16,6 @@ import { vpnPaths } from '../../paths'
 import { useIpsecSessionsStore, type IpsecSession } from '../stores/ipsecSessions'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** A connection, read-only, its child SAs while it is up, and bringing it up or down. */
 const props = defineProps<{ id: string }>()
@@ -42,8 +41,6 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
   void store.act.run(session, action)
 }
 
-useLoadFailure(() => store.children.error)
-
 /** An end's configured IKE ID; "%any" lets a peer give any, so it names nobody. */
 const identityOf = (id: string) => (id === '%any' ? '' : id)
 </script>
@@ -52,8 +49,7 @@ const identityOf = (id: string) => (id === '%any' ? '' : id)
   <RecordDrawer
     :record="session"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
-    :denied="store.list.denied"
+    :error="store.list.error"
     :gone-text="$t('vpn.status.gone')"
     :title="$t('vpn.status.ipsec.titles.connection')"
     :close-to="vpnPaths.statusIpsec"
@@ -161,12 +157,12 @@ const identityOf = (id: string) => (id === '%any' ? '' : id)
         >
           {{ $t('vpn.status.ipsec.phase2.title') }}
         </h2>
-        <DeniedNotice
-          v-if="store.children.denied"
+        <LoadErrorNotice
+          v-if="store.children.error"
           :error="store.children.error"
         />
         <p
-          v-else-if="!children && !store.children.error"
+          v-else-if="!children"
           class="text-medium-emphasis mb-0"
           role="status"
         >

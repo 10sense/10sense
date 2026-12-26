@@ -43,8 +43,7 @@ async function run(session: OpenvpnSession, action: SessionAction) {
   <RecordDrawer
     :record="session"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
-    :denied="store.list.denied"
+    :error="store.list.error"
     :gone-text="$t('vpn.status.gone')"
     :title="
       session && !session.isClient

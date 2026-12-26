@@ -15,7 +15,7 @@ onMounted(() => void store.storage.load())
 </script>
 
 <template>
-  <TabPage :error="store.storage.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.storage"

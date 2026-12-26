@@ -19,9 +19,12 @@ useNetworkInterfaceColors(computed(() => list.rows.map((row) => row.interface)))
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <Dhcpv6Gate records />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.kea.dhcpv6.subnets.empty') }}</template>
       <ListTable
         :caption="$t('services.kea.dhcpv6.subnets.caption')"

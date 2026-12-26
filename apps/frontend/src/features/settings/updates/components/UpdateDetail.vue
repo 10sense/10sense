@@ -11,6 +11,7 @@ import { useFirmwareStatusStore } from '../stores/firmwareStatus'
 import type { ChangeKind } from '../updateStatus'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
 import FirmwareJobPanel from './FirmwareJobPanel.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import ContentPlaceholder from './ContentPlaceholder.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -31,7 +32,8 @@ const info = useFirmwareInfoStore()
 
 /**
  * What the last check found. It stays when a read of it fails, as while an
- * update restarts the firewall's web server: the page's alert says so.
+ * update restarts the firewall's web server: the page says so.
+ * Only without one is the failure shown here.
  */
 const result = computed(() => update.status)
 const isUpgrade = computed(() => result.value?.state === 'upgrade')
@@ -55,7 +57,7 @@ const upToDate = computed(
 
 const state = computed(() => {
   if (hasOffer.value || finished.value) return undefined
-  // A failed first read: the page says it (a toast, or its notice of a refusal).
+  // A failed first read has a notice of its own.
   if (!update.status) return update.error ? undefined : 'loading'
   return 'empty'
 })
@@ -163,6 +165,10 @@ async function install() {
     <ContentPlaceholder
       v-else-if="state === 'loading'"
       :lines="[70, 100, 60, 45, 40, 45]"
+    />
+    <LoadErrorNotice
+      v-else-if="!update.status && !finished"
+      :error="update.error"
     />
 
     <div v-if="hasOffer && result">

@@ -8,7 +8,6 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
 import UnboundGate from '../components/UnboundGate.vue'
@@ -29,12 +28,8 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
 </script>
 
 <template>
-  <TabPage :error="[form.loadError, list.error]">
+  <TabPage>
     <UnboundGate />
-    <DeniedNotice
-      v-if="form.denied"
-      :error="form.loadError"
-    />
     <SettingsForm
       :form="form"
       id-prefix="unbound-acl"
@@ -51,7 +46,7 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
     </SettingsForm>
     <TableContainer
       :empty="list.empty"
-      :denied="list.denied"
+      :error="list.error"
     >
       <template #empty>{{ $t('services.unbound.acls.empty') }}</template>
       <ListTable

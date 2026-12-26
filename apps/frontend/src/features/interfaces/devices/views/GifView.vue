@@ -22,8 +22,11 @@ const addressName = (value: string) =>
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('interfaces.tunnels.gif.empty') }}</template>
       <template #toolbar>
         <TableToolbar

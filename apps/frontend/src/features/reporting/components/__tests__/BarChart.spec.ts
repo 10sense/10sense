@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { text } from '@shared/i18n/message'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import BarChart from '../BarChart.vue'
 
@@ -53,9 +54,9 @@ describe('BarChart', () => {
     expect(wrapper.find('ol').exists()).toBe(false)
   })
 
-  it('says that the firewall refused the bars, in place of them', () => {
-    const wrapper = mountChart({ denied: true })
-    expect(wrapper.get('[role=alert]').text()).toContain('lacks the privilege')
+  it('says why the data did not load, in place of what was there', () => {
+    const wrapper = mountChart({ error: [text('Could not load it.')] })
+    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
     expect(wrapper.find('button').exists()).toBe(false)
     expect(wrapper.find('ol').exists()).toBe(false)
   })

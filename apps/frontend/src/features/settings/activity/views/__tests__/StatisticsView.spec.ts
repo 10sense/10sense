@@ -5,9 +5,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import memoryFixture from '@/tests/fixtures/settings/diagnostics-system-memory.json'
 import { getJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import StatisticsView from '../StatisticsView.vue'
 import StatisticsActions from '../../components/StatisticsActions.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -168,12 +168,11 @@ describe('StatisticsView', () => {
   })
 
   it('does not say there are none when they could not be read', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('reported no memory')
     expect(wrapper.text()).not.toContain('Totals')
-    expect(errors().join(' ')).toContain('Could not load the memory statistics.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the memory statistics.')
   })
 
   it('shows the text of the firewall as text', async () => {

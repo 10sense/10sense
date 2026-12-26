@@ -8,11 +8,11 @@ import versionCapture from '@/tests/fixtures/settings/core-hasync_status-version
 import servicesFixture from '@/tests/fixtures/settings/core-hasync_status-services.handmade.json'
 import versionFixture from '@/tests/fixtures/settings/core-hasync_status-version.handmade.json'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import ServiceDetail from '../../components/ServiceDetail.vue'
 import { useHasyncStatusStore } from '../../stores/status'
 import StatusView from '../StatusView.vue'
 import StatusActions from '../../components/StatusActions.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 
@@ -164,13 +164,12 @@ describe('StatusView', () => {
   })
 
   it('does not say that the backup firewall is unreachable when a request failed', async () => {
-    const { errors } = recordToasts()
     answers['/core/hasync_status/version'] = () => {
       throw new Error('network')
     }
     await openPage()
     expect(page().textContent).not.toContain('could not be reached')
-    expect(errors().join(' ')).toContain('Could not load the versions of the backup firewall.')
+    expect(shownErrors().join(' ')).toContain('Could not load the versions of the backup firewall.')
   })
 
   it('warns when the backup firewall runs another version', async () => {
@@ -189,12 +188,11 @@ describe('StatusView', () => {
   })
 
   it('does not say that there are no services when the services could not be loaded', async () => {
-    const { errors } = recordToasts()
     answers['/core/hasync_status/services'] = () => {
       throw new Error('network')
     }
     await openPage()
-    expect(errors().join(' ')).toContain('Could not load the services of the backup firewall.')
+    expect(shownErrors().join(' ')).toContain('Could not load the services of the backup firewall.')
     expect(page().textContent).not.toContain('reports no services')
   })
 

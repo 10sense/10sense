@@ -273,7 +273,7 @@ describe('RevocationEditor of an authority with a key and a list', () => {
           .map((el) => el.textContent?.trim())
           .filter(Boolean)
       ).toEqual([
-        'Could not download the revocation list of "froggleca". Check the connection to the firewall.',
+        'Could not download the revocation list of "froggleca". The firewall sent an unexpected answer.',
       ])
     )
   })

@@ -3,8 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { httpError } from '@/tests/apiErrors'
-import { recordToasts } from '@/tests/toasts'
 import { useInterfacesAssignmentStore } from '../../stores/assignment'
 import { useInterfacesOverviewStore } from '../../stores/overview'
 import OverviewView from '../OverviewView.vue'
@@ -31,17 +31,16 @@ async function mountView() {
 
 describe('interfaces OverviewView', () => {
   it('says that the interfaces were refused, and reports devices that failed', async () => {
-    const { errors } = recordToasts()
     const wrapper = await mountView()
     vi.mocked(getJson).mockRejectedValueOnce(httpError(403))
     await useInterfacesOverviewStore().list.load()
     vi.mocked(getJson).mockRejectedValue(httpError(500))
     await useInterfacesAssignmentStore().devices.load()
     await flushPromises()
-    expect(wrapper.findAll('.v-alert[role=alert]').map((alert) => alert.text())).toEqual([
-      'The API key lacks the privilege for this action.',
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('The API key lacks the privilege for this action.'),
+      expect.stringContaining('The firewall reported an error (HTTP 500).'),
     ])
-    expect(errors()).toHaveLength(1)
   })
 
   it('has placeholders for the unassigned devices until the interfaces are known', async () => {

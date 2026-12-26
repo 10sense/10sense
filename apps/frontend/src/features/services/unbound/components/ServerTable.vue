@@ -15,8 +15,6 @@ defineProps<{
   list: ListSlice<Server>
   /** The list's route. */
   path: string
-  /** As `TableContainer`'s: the firewall refused the list. */
-  denied?: boolean
 }>()
 defineSlots<{
   /** Below the table, inside its frame: e.g. how the servers are chosen. */
@@ -27,7 +25,7 @@ defineSlots<{
 <template>
   <TableContainer
     :empty="list.empty"
-    :denied="denied"
+    :error="list.error"
   >
     <template #empty>{{ $t('services.unbound.servers.empty') }}</template>
     <ListTable

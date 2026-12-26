@@ -17,8 +17,11 @@ const to = (entry: SpdEntry) => editPath(vpnPaths.ipsecSpd, entry.id)
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('vpn.ipsec_databases.spd.empty') }}</template>
       <template #toolbar>
         <TableToolbar

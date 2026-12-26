@@ -58,8 +58,11 @@ const headers = computed((): DataColumn<WireguardEntry>[] => [
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('vpn.status.wireguard.empty') }}</template>
       <template #toolbar>
         <TableToolbar

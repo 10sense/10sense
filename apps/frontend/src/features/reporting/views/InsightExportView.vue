@@ -44,67 +44,70 @@ function download() {
 </script>
 
 <template>
-  <TabPage :error="[insight.source.error]">
+  <TabPage>
     <InsightGate>
-      <ActionError :action="store.download" />
-      <FilterBar>
-        <FilterField
-          id="export-collection"
-          :label="$t('reporting.insight.export.collection')"
-        >
-          <OptionSelect
+      <!-- The gate says why there is nothing to choose from. -->
+      <template v-if="!insight.source.error">
+        <ActionError :action="store.download" />
+        <FilterBar>
+          <FilterField
             id="export-collection"
-            :model-value="collection?.name ?? ''"
-            :options="asOptions(collections.map(({ name }) => name))"
-            small
-            @update:model-value="pickedCollection = $event"
-          />
-        </FilterField>
-        <FilterField
-          id="export-resolution"
-          :label="$t('reporting.insight.export.resolution')"
-        >
-          <OptionSelect
+            :label="$t('reporting.insight.export.collection')"
+          >
+            <OptionSelect
+              id="export-collection"
+              :model-value="collection?.name ?? ''"
+              :options="asOptions(collections.map(({ name }) => name))"
+              small
+              @update:model-value="pickedCollection = $event"
+            />
+          </FilterField>
+          <FilterField
             id="export-resolution"
-            :model-value="resolution"
-            :options="asOptions(resolutions)"
-            small
-            @update:model-value="pickedResolution = $event"
-          />
-        </FilterField>
-      </FilterBar>
-      <FilterBar>
-        <FilterField
-          id="export-from"
-          :label="$t('reporting.common.date_from')"
-        >
-          <DateField
+            :label="$t('reporting.insight.export.resolution')"
+          >
+            <OptionSelect
+              id="export-resolution"
+              :model-value="resolution"
+              :options="asOptions(resolutions)"
+              small
+              @update:model-value="pickedResolution = $event"
+            />
+          </FilterField>
+        </FilterBar>
+        <FilterBar>
+          <FilterField
             id="export-from"
-            v-model="from"
-            :max="to"
-          />
-        </FilterField>
-        <FilterField
-          id="export-to"
-          :label="$t('reporting.common.date_to')"
-        >
-          <DateField
+            :label="$t('reporting.common.date_from')"
+          >
+            <DateField
+              id="export-from"
+              v-model="from"
+              :max="to"
+            />
+          </FilterField>
+          <FilterField
             id="export-to"
-            v-model="to"
-            :min="from"
-          />
-        </FilterField>
-      </FilterBar>
-      <v-btn
-        color="primary"
-        variant="flat"
-        size="small"
-        :disabled="!collection || store.download.busy"
-        :loading="store.download.busy"
-        @click="download"
-      >
-        {{ $t('reporting.insight.export.submit') }}
-      </v-btn>
+            :label="$t('reporting.common.date_to')"
+          >
+            <DateField
+              id="export-to"
+              v-model="to"
+              :min="from"
+            />
+          </FilterField>
+        </FilterBar>
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
+          :disabled="!collection || store.download.busy"
+          :loading="store.download.busy"
+          @click="download"
+        >
+          {{ $t('reporting.insight.export.submit') }}
+        </v-btn>
+      </template>
     </InsightGate>
   </TabPage>
 </template>

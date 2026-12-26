@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import fixture from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import PackagesView from '../../views/PackagesView.vue'
 import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
@@ -246,15 +247,14 @@ describe('package drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('leaves a failed list to the page', async () => {
-    const { errors } = recordToasts()
+  it('says why the list did not load, as the page behind does', async () => {
     failListOnce(500)
     await open(`${LIST}/edit/curl`)
     await vi.waitFor(() =>
-      expect(errors().join()).toContain('Could not load the package information.')
+      expect(shownErrors().join()).toContain('Could not load the package information.')
     )
-    expect(drawer().textContent).not.toContain('Could not load the package information.')
-    expect(errors()).toHaveLength(1)
+    expect(shownErrors()).toHaveLength(2)
+    expect(shownErrors(drawer())).toHaveLength(1)
   })
 
   it('shows the license as text, whatever it holds', async () => {
@@ -275,12 +275,10 @@ describe('package drawer', () => {
   })
 
   it('stays whole when the license cannot be loaded', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/curl`)
     await openLicense()
-    expect(errors().join()).toContain('Could not load the license.')
-    expect(drawer().textContent).not.toContain('Could not load the license.')
+    expect(shownErrors().join()).toContain('Could not load the license.')
     expect(cards()).toEqual(['curl', 'Actions'])
     expect(button('Lock')).toBeDefined()
   })

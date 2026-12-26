@@ -8,7 +8,6 @@ import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The authentication rounds and children of a saved IPsec connection, each opening its drawer.
@@ -25,8 +24,6 @@ watch(
   (id) => void Promise.all([locals.show(id), remotes.show(id), children.show(id)]),
   { immediate: true }
 )
-
-useLoadFailure(() => [locals.list.error, remotes.list.error, children.list.error])
 </script>
 
 <template>
@@ -36,7 +33,7 @@ useLoadFailure(() => [locals.list.error, remotes.list.error, children.list.error
     </h2>
     <TableContainer
       :empty="locals.list.empty"
-      :denied="locals.list.denied"
+      :error="locals.list.error"
     >
       <template #empty>{{ $t('vpn.ipsec_local.empty') }}</template>
       <ListTable
@@ -82,7 +79,7 @@ useLoadFailure(() => [locals.list.error, remotes.list.error, children.list.error
     </h2>
     <TableContainer
       :empty="remotes.list.empty"
-      :denied="remotes.list.denied"
+      :error="remotes.list.error"
     >
       <template #empty>{{ $t('vpn.ipsec_remote.empty') }}</template>
       <ListTable
@@ -128,7 +125,7 @@ useLoadFailure(() => [locals.list.error, remotes.list.error, children.list.error
     </h2>
     <TableContainer
       :empty="children.list.empty"
-      :denied="children.list.denied"
+      :error="children.list.error"
     >
       <template #empty>{{ $t('vpn.ipsec_child.empty') }}</template>
       <ListTable

@@ -19,8 +19,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
   <KernelEntryDrawer
     :entry="entry"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
-    :denied="store.list.denied"
+    :error="store.list.error"
     :drop="store.drop"
     :title="$t('vpn.ipsec_databases.spd.title_one')"
     :heading="entry ? `${entry.source} → ${entry.destination}` : ''"

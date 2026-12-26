@@ -25,10 +25,10 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SectionCard
-        v-if="store.isLoaded"
+        v-if="store.isLoaded && !list.error"
         :title="$t('settings.activity.statistics.sections.totals')"
         :description="$t('settings.activity.statistics.intro')"
       >
@@ -48,7 +48,10 @@ onMounted(() => void list.load())
         </template>
       </SectionCard>
     </v-form-column>
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('settings.activity.statistics.empty') }}</template>
       <ListTable
         :caption="$t('settings.activity.statistics.caption')"
@@ -72,6 +75,6 @@ onMounted(() => void list.load())
         </template>
       </ListTable>
     </TableContainer>
-    <MemoryZonesTable v-if="store.isLoaded" />
+    <MemoryZonesTable v-if="store.isLoaded && !list.error" />
   </TabPage>
 </template>

@@ -15,8 +15,11 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('vpn.openvpn_override.empty') }}</template>
       <ListTable
         :caption="$t('vpn.openvpn_override.caption', { title: $t('vpn.openvpn.title') })"

@@ -40,8 +40,11 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('firewall.groups.empty') }}</template>
       <template #toolbar>
         <TableToolbar

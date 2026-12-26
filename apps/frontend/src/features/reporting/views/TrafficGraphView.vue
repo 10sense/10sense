@@ -61,8 +61,7 @@ useBackgroundPoll(
 
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
-/** Not when the interfaces to measure did not load. */
-const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError && !store.error)
+const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError)
 /**
  * The lines run an interval behind, as upstream, and the firewall's answer
  * time more (a value is stamped when it comes): the next comes before it shows.
@@ -98,7 +97,7 @@ const hostsOut = computed(() => hostsChart('out'))
 </script>
 
 <template>
-  <TabPage :error="[store.error, store.hostsError]">
+  <TabPage>
     <FilterBar>
       <FilterField
         id="traffic-interfaces"
@@ -156,7 +155,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="ratesIn"
           :empty="store.rates.length > 0 ? false : null"
           :loading="isWaitingForRates"
-          :denied="store.denied"
+          :error="store.error"
         />
       </v-col>
       <v-col>
@@ -165,7 +164,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="ratesOut"
           :empty="store.rates.length > 0 ? false : null"
           :loading="isWaitingForRates"
-          :denied="store.denied"
+          :error="store.error"
         />
       </v-col>
       <v-col>
@@ -174,7 +173,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="hostsIn"
           :empty="store.hostsLoaded ? false : null"
           :loading="isWaitingForHosts"
-          :denied="store.hostsDenied"
+          :error="store.hostsError"
         />
       </v-col>
       <v-col>
@@ -183,7 +182,7 @@ const hostsOut = computed(() => hostsChart('out'))
           :config="hostsOut"
           :empty="store.hostsLoaded ? false : null"
           :loading="isWaitingForHosts"
-          :denied="store.hostsDenied"
+          :error="store.hostsError"
         />
       </v-col>
     </ChartGrid>

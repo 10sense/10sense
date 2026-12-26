@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { shownErrors } from '@/tests/shownErrors'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
 import { httpError } from '@/tests/apiErrors'
-import { recordToasts } from '@/tests/toasts'
 import { reloadTo } from '@/lib/reload'
 import InstancesListView from '../views/InstancesListView.vue'
 
@@ -36,16 +36,14 @@ beforeEach(() => {
 })
 
 describe('InstancesListView', () => {
-  it('reports a 403 of the backend as a toast in its words, not as a missing privilege', async () => {
-    const { errors } = recordToasts()
+  it('says a 403 of the backend in its words, not as a missing privilege', async () => {
     vi.mocked(listInstances).mockRejectedValue(
       httpError(403, { code: 'forbidden', errorMessage: 'This request is not allowed.' })
     )
     const wrapper = await list()
-    expect(errors()).toEqual([
+    expect(shownErrors(wrapper)).toEqual([
       'Could not load the instances. The multi-admin backend refused the request.',
     ])
-    expect(wrapper.find('.v-alert[role=alert]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('privilege')
   })
 

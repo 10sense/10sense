@@ -190,16 +190,14 @@ describe('vouchers', () => {
     expect(store.list).toMatchObject({ empty: null, loaded: false })
     expect(store.list.error).toEqual([
       msg('services.captive_portal.vouchers.errors.providers'),
-      msg('errors.cause.unreachable'),
+      msg('errors.cause.unexpected'),
     ])
-    expect(store.list.denied).toBe(false)
   })
 
   it('are refused when the voucher servers are', async () => {
     get.mockRejectedValue(httpError(403))
     const store = useCaptivePortalVouchersStore()
     await store.list.load()
-    expect(store.list.denied).toBe(true)
     expect(store.list.error).toEqual(store.providers.error)
   })
 

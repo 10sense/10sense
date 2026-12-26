@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { editPath, settingsPaths } from '../../paths'
 import RevokedCount from '../components/RevokedCount.vue'
 import { useRevocationStore } from '../stores/revocation'
@@ -17,21 +16,22 @@ import { useRevocationStore } from '../stores/revocation'
  */
 const store = useRevocationStore()
 
-useLoadFailure(() => store.counts.error)
-
 onMounted(() => void store.list.load())
 // Counts that have not started are of no use to a tab that is left.
 onBeforeUnmount(() => store.counts.cancel())
 </script>
 
 <template>
-  <TabPage :error="store.list.error">
-    <DeniedNotice
-      v-if="store.counts.denied"
+  <TabPage>
+    <LoadErrorNotice
+      v-if="store.counts.error"
       :error="store.counts.error"
     />
     <!-- No add: a list belongs to an authority. -->
-    <TableContainer :empty="store.list.empty">
+    <TableContainer
+      :error="store.list.error"
+      :empty="store.list.empty"
+    >
       <template #empty>
         {{ $t('settings.certificates.revocation.empty') }}
         <v-btn

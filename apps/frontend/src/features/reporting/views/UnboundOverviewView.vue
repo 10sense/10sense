@@ -115,14 +115,12 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
 </script>
 
 <template>
-  <TabPage
-    :error="[store.enabled.error, store.queries.error, store.clients.error, store.totals.error]"
-  >
+  <TabPage>
     <UnboundGate>
       <StatCards
         :stats="stats"
         :loading="store.totals.loading || isPending"
-        :denied="store.totals.denied"
+        :error="store.totals.error"
       />
       <FilterBar>
         <template #end>
@@ -139,7 +137,7 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
             :config="queryChart.option"
             :empty="queryChart.empty"
             :loading="store.queries.loading || isPending"
-            :denied="store.queries.denied"
+            :error="store.queries.error"
           >
             <template #controls>
               <UnboundChartControls
@@ -156,7 +154,7 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
             :config="clientChart.option"
             :empty="clientChart.empty"
             :loading="store.clients.loading || isPending"
-            :denied="store.clients.denied"
+            :error="store.clients.error"
           >
             <template #controls>
               <UnboundChartControls
@@ -180,7 +178,7 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
             :bars="bars(store.totals.data?.passedDomains)"
             :format="formatNumber"
             :loading="store.totals.loading || isPending"
-            :denied="store.totals.denied"
+            :error="store.totals.error"
           />
         </v-col>
         <v-col>
@@ -189,7 +187,7 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
             :bars="bars(store.totals.data?.blockedDomains)"
             :format="formatNumber"
             :loading="store.totals.loading || isPending"
-            :denied="store.totals.denied"
+            :error="store.totals.error"
           />
         </v-col>
       </ChartGrid>

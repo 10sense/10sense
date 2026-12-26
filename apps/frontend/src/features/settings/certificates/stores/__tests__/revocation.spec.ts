@@ -134,8 +134,9 @@ describe('revocation list', () => {
       vi.mocked(postSearch).mockRejectedValue(new Error('down'))
     }
     await store.list.load()
+    const what = failing === 'search' ? 'revocation lists' : 'authorities'
     expect(rendered(store.list.error)).toBe(
-      'Could not load the revocation lists. Check the connection to the firewall.'
+      `Could not load the ${what}. The firewall sent an unexpected answer.`
     )
     expect(store.list.loading).toBe(false)
   })

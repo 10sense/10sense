@@ -53,8 +53,7 @@ const info = computed((): [label: string, value: string][] =>
     :close-to="settingsPaths.activityStatistics"
     :record="type"
     :loaded="store.isLoaded && !list.error"
-    :failed="!!list.error"
-    :denied="list.denied"
+    :error="list.error"
     :loading="list.loading"
   >
     <SectionCard :title="$t('settings.activity.statistics.sections.type')">

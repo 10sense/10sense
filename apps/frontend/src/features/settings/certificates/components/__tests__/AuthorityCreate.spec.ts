@@ -1,10 +1,10 @@
-import { recordToasts } from '@/tests/toasts'
 import { optionLabels } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
 import searchFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
 import { INVALID_HINT, saveHint } from '@/tests/saveButton'
@@ -286,11 +286,9 @@ describe('AuthorityCreate', () => {
   })
 
   it('says why the options could not be loaded, and has nothing to save', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(errors().join()).toContain('Could not load the options for a new authority.')
-    expect(query('.route-drawer [role=alert]')).toBeNull()
+    expect(shownErrors().join()).toContain('Could not load the options for a new authority.')
     expect(button('Save')).toBeUndefined()
   })
 })

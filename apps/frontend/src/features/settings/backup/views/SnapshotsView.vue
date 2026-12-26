@@ -27,10 +27,11 @@ const notice = computed(() =>
 </script>
 
 <template>
-  <TabPage :error="store.list.error">
+  <TabPage>
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="notice" />
     <TableContainer
+      :error="store.list.error"
       v-if="store.supported !== false"
       :empty="store.list.empty"
     >

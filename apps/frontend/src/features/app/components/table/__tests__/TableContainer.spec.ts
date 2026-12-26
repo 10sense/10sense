@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { text, type Message } from '@shared/i18n/message'
 import { h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import ListTable from '../ListTable.vue'
@@ -17,7 +18,7 @@ interface Thing {
 
 function mountContainer(props: {
   empty: boolean | null
-  denied?: boolean
+  error?: Message[] | null
   rows?: Thing[]
   loading?: boolean
 }) {
@@ -40,13 +41,14 @@ function mountContainer(props: {
 }
 
 const shown = (wrapper: ReturnType<typeof mountContainer>) => ({
-  table: wrapper.find('thead').exists(),
-  rows: wrapper.findAll('tbody tr td').filter((cell) => cell.text() !== '').length,
+  table: wrapper.find('thead').exists() && wrapper.get('thead').isVisible(),
+  rows: wrapper.findAll('tbody tr td').filter((cell) => cell.text() !== '' && cell.isVisible())
+    .length,
   toolbar: wrapper.find('#search').exists(),
   add: wrapper.findAll('#add').length,
   sentence: wrapper.text().includes('There are no things yet.'),
   placeholder: wrapper.find('.v-skeleton-loader').exists(),
-  denied: wrapper.text().includes('lacks the privilege'),
+  error: wrapper.find('.v-alert[role=alert]').exists(),
 })
 const list = {
   table: true,
@@ -55,7 +57,7 @@ const list = {
   add: 1,
   sentence: false,
   placeholder: false,
-  denied: false,
+  error: false,
 }
 const noTable = { ...list, table: false, toolbar: false }
 
@@ -81,11 +83,14 @@ describe('TableContainer', () => {
     expect(wrapper.find('[inert]').exists()).toBe(false)
   })
 
-  it('says that the firewall refused the list in place of the table, whatever it held', () => {
+  it('says why the list did not load in place of the table, whatever it held; the controls stay', async () => {
     for (const empty of [null, true, false]) {
-      const wrapper = mountContainer({ empty, denied: true, rows: [{ id: 'a' }] })
-      expect(shown(wrapper)).toEqual({ ...noTable, denied: true })
-      expect(wrapper.find('button').exists()).toBe(false)
+      const wrapper = mountContainer({ empty, rows: [{ id: 'a' }] })
+      await wrapper.setProps({ error: [text('Could not load the things.')] })
+      expect(shown(wrapper)).toEqual({ ...list, table: false, error: true })
+      expect(wrapper.get('.v-alert').text()).toBe('Could not load the things.')
+      await wrapper.setProps({ error: null, empty: false })
+      expect(shown(wrapper)).toEqual({ ...list, rows: 1 })
       wrapper.unmount()
     }
   })

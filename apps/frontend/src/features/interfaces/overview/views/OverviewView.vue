@@ -6,7 +6,6 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
@@ -25,7 +24,6 @@ onMounted(() => {
   void checkPending()
 })
 
-useLoadFailure(() => [list.error, devices.error])
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
   list.empty === null || devices.empty === null ? null : assignment.unassigned.length === 0
@@ -58,7 +56,7 @@ function stateOf(row: InterfaceRow): string {
     </div>
     <TableContainer
       :empty="list.empty"
-      :denied="list.denied"
+      :error="list.error"
     >
       <template #empty>{{ $t('interfaces.overview.empty') }}</template>
       <template #toolbar>
@@ -108,7 +106,7 @@ function stateOf(row: InterfaceRow): string {
     <h2 class="text-title-medium mt-4">{{ $t('interfaces.unassigned.title') }}</h2>
     <TableContainer
       :empty="unassignedEmpty"
-      :denied="devices.denied"
+      :error="devices.error"
     >
       <template #empty>{{ $t('interfaces.unassigned.empty') }}</template>
       <ListTable

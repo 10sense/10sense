@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { text as message, type Message } from '@shared/i18n/message'
 import { h } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -13,8 +14,7 @@ interface Lease {
 async function mountDrawer(props: {
   record?: Lease
   loaded: boolean
-  failed?: boolean
-  denied?: boolean
+  error?: Message[] | null
   loading?: boolean
   goneText?: string
 }) {
@@ -23,7 +23,7 @@ async function mountDrawer(props: {
     routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
   })
   await router.push('/leases/edit/a')
-  mount(RecordDrawer<Lease>, {
+  const wrapper = mount(RecordDrawer<Lease>, {
     props: { title: 'Lease', closeTo: '/leases', record: undefined, ...props },
     slots: {
       default: ({ record }: { record: Lease }) => h('p', { id: 'address' }, record.address),
@@ -32,7 +32,7 @@ async function mountDrawer(props: {
     attachTo: document.body,
   })
   await flushPromises()
-  return router
+  return wrapper
 }
 
 const drawer = () => document.querySelector('.route-drawer')!
@@ -67,32 +67,37 @@ describe('RecordDrawer', () => {
     expect(text()).not.toContain('not found')
   })
 
-  it('says that the record could not be loaded when its source failed, not that it is gone', async () => {
-    await mountDrawer({ loaded: false, failed: true })
+  it('says why its source did not load, not that the record is gone', async () => {
+    await mountDrawer({ loaded: false, error: [message('Could not load the leases.')] })
     expect(status()).toBe('')
     expect(drawer().querySelector('.v-alert[role=alert]')?.textContent).toContain(
-      'This entry could not be loaded.'
+      'Could not load the leases.'
     )
     expect(text()).not.toContain('not found')
     expect(drawer().querySelector('#address')).toBeNull()
   })
 
-  it('says that its source was refused, also in place of a record from before', async () => {
-    await mountDrawer({ loaded: true, failed: true, denied: true, record: { address: '1' } })
+  it('hides a record from before when its source fails, and shows it again when one works', async () => {
+    const wrapper = await mountDrawer({ loaded: true, record: { address: '1' } })
+    const hidden = () => drawer().querySelector('#address')!.closest('[style*="display: none"]')
+    expect(hidden()).toBeNull()
+    await wrapper.setProps({ error: [message('Could not load the leases.')] })
     expect(drawer().querySelector('.v-alert[role=alert]')?.textContent).toContain(
-      'lacks the privilege'
+      'Could not load the leases.'
     )
-    expect(drawer().querySelector('#address')).toBeNull()
-    expect(text()).not.toContain('could not be loaded')
+    expect(hidden()).not.toBeNull()
+    await wrapper.setProps({ error: null })
+    expect(drawer().querySelector('.v-alert[role=alert]')).toBeNull()
+    expect(hidden()).toBeNull()
   })
 
   it('closes with its Close button', async () => {
-    const router = await mountDrawer({ record: { address: '192.0.2.1' }, loaded: true })
+    const wrapper = await mountDrawer({ record: { address: '192.0.2.1' }, loaded: true })
     const close = [...drawer().querySelectorAll('button')].find(
       (button) => button.textContent?.trim() === 'Close'
     )!
     close.click()
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/leases')
+    expect(wrapper.vm.$router.currentRoute.value.path).toBe('/leases')
   })
 })

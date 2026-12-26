@@ -1,10 +1,10 @@
-import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { AxiosError, type AxiosResponse } from 'axios'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { copyImage } from '@/lib/clipboard'
 import { saveBase64 } from '@/lib/download'
 import userFixture from '@/tests/fixtures/settings/auth-user-get.json'
@@ -333,11 +333,9 @@ describe('UserEditor', () => {
   })
 
   it('says that a user could not be loaded', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('offline'))
     await open()
-    expect(errors().join()).toContain('Could not load the user.')
-    expect(document.querySelector('.route-drawer [role=alert]')).toBeNull()
+    expect(shownErrors().join()).toContain('Could not load the user.')
     expect(button('Save')).toBeUndefined()
   })
 

@@ -5,8 +5,7 @@ import { rendered } from './messages'
 
 /**
  * Records the toasts of the current test (`notify` on the bus), e.g. a failed
- * load that `useLoadFailure` reports, or a failed action that no component shows.
- * Call it before mounting.
+ * action that no component shows. Call it before mounting.
  */
 export function recordToasts() {
   const toasts: Notification[] = []

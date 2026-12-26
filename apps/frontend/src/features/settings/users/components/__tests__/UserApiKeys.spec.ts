@@ -4,6 +4,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, type Pinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { bus } from '@/lib/bus'
 import { copyText } from '@/lib/clipboard'
 import { saveText } from '@/lib/download'
@@ -135,12 +136,10 @@ describe('UserApiKeys', () => {
     expect(errors()).toEqual([])
   })
 
-  it('reports another failed load as a toast, and does not say that there is no key', async () => {
-    const { errors } = recordToasts()
+  it('says why the keys did not load after another failure, and does not say that there is no key', async () => {
     vi.mocked(postSearch).mockRejectedValue(httpError(500))
     await open()
-    expect(errors()).toEqual([expect.stringContaining('Could not load the API keys.')])
-    expect(document.querySelector('[role=alert].v-alert')).toBeNull()
+    expect(shownErrors()).toEqual([expect.stringContaining('Could not load the API keys.')])
     expect(document.body.textContent).not.toContain('No API keys.')
     expect(document.body.textContent).not.toContain('Loading…')
     expect(button('Retry')).toBeUndefined()

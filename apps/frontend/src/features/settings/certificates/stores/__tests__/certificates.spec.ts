@@ -156,7 +156,7 @@ describe('certificate list', () => {
     vi.mocked(postSearch).mockRejectedValue(new Error('down'))
     await store.list.load()
     expect(rendered(store.list.error)).toBe(
-      'Could not load the certificates. Check the connection to the firewall.'
+      'Could not load the certificates. The firewall sent an unexpected answer.'
     )
   })
 })

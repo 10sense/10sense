@@ -12,12 +12,11 @@ import { mdiClose, mdiPlus } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
 import MiddleTruncate from './MiddleTruncate.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { keepFocus } from '@/features/app/composables/keepFocus'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { useApiKeysStore, type NewApiKey as NewKey } from '../stores/apiKeys'
 import NewApiKey from './NewApiKey.vue'
 
@@ -34,7 +33,6 @@ const props = defineProps<{
 
 const id = useId()
 const { list, creation, removal } = useApiKeysStore()
-useLoadFailure(() => list.error)
 // Right away: the tabs of the drawer are all rendered when it opens.
 void list.load()
 
@@ -92,12 +90,12 @@ function remove(keyId: string) {
   <ActionError :action="removal" />
   <!-- Always mounted, for its live region. -->
   <StateNotice :state="list.loading && !keys.length ? 'loading' : undefined" />
-  <DeniedNotice
-    v-if="list.denied"
+  <LoadErrorNotice
+    v-if="list.error"
     :error="list.error"
   />
-
   <v-list
+    v-else
     :aria-labelledby="`${id}-label`"
     select-strategy="leaf"
   >

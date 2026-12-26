@@ -20,7 +20,7 @@ onMounted(() => void form.load())
 </script>
 
 <template>
-  <TabPage :error="form.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="form"

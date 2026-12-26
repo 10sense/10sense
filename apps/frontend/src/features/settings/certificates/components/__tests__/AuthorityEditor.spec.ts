@@ -1,9 +1,9 @@
-import { recordToasts } from '@/tests/toasts'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { saveText } from '@/lib/download'
 import existingFixture from '@/tests/fixtures/settings/trust-ca-get-existing.handmade.json'
 import dumpFixture from '@/tests/fixtures/settings/trust-ca-raw_dump.handmade.json'
@@ -197,11 +197,9 @@ describe('AuthorityEditor', () => {
   })
 
   it('says why it could not be loaded, and has nothing to save', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(errors().join()).toContain('Could not load the authority.')
-    expect(query('.route-drawer [role=alert]')).toBeNull()
+    expect(shownErrors().join()).toContain('Could not load the authority.')
     expect(button('Save')).toBeUndefined()
   })
 

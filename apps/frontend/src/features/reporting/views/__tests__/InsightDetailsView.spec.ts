@@ -3,8 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { httpError } from '@/tests/apiErrors'
-import { recordToasts } from '@/tests/toasts'
 import { useInsightDetailsStore, type Flow } from '../../stores/insightDetails'
 import InsightDetailsView from '../InsightDetailsView.vue'
 
@@ -42,40 +42,24 @@ async function mountView() {
 }
 
 describe('InsightDetailsView', () => {
-  it('keeps the total and the flows after a reload that failed', async () => {
-    const { errors } = recordToasts()
-    const { wrapper, list } = await mountView()
-    list.rows = [flow]
-    list.loading = false
-    vi.mocked(getJson).mockRejectedValue(httpError(500))
-    await list.load()
-    await flushPromises()
-    expect(errors().join()).toContain('Could not load the flows.')
-    expect(wrapper.get('dl dd').text()).toBe('2 KiB')
-    expect(wrapper.text()).toContain('192.0.2.1')
-  })
-
-  it('has no total, not 0, after a first load that failed', async () => {
-    const { wrapper, list } = await mountView()
-    vi.mocked(getJson).mockRejectedValue(httpError(500))
-    await list.load()
-    await flushPromises()
-    expect(wrapper.get('dl dd').text()).toBe('–')
-    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(false)
-  })
-
-  it('says in place of the total and of the flows that they were refused', async () => {
-    const { errors } = recordToasts()
-    const { wrapper, list } = await mountView()
-    vi.mocked(getJson).mockRejectedValue(httpError(403))
-    await list.load()
-    await flushPromises()
-    expect(errors()).toEqual([])
-    expect(wrapper.find('dl').exists()).toBe(false)
-    expect(wrapper.find('table').exists()).toBe(false)
-    expect(wrapper.findAll('.v-alert[role=alert]').map((alert) => alert.text())).toEqual([
-      'The API key lacks the privilege for this action.',
-      'The API key lacks the privilege for this action.',
-    ])
-  })
+  it.each([
+    [403, 'The API key lacks the privilege for this action.'],
+    [500, 'The firewall reported an error (HTTP 500).'],
+  ])(
+    'says in place of the total and of the flows why they did not load (%i)',
+    async (status, why) => {
+      const { wrapper, list } = await mountView()
+      list.rows = [flow]
+      list.loading = false
+      vi.mocked(getJson).mockRejectedValue(httpError(status))
+      await list.load()
+      await flushPromises()
+      expect(wrapper.find('dl').exists()).toBe(false)
+      expect(wrapper.get('table').isVisible()).toBe(false)
+      expect(shownErrors(wrapper)).toEqual([
+        `Could not load the flows. ${why}`,
+        `Could not load the flows. ${why}`,
+      ])
+    }
+  )
 })

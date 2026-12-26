@@ -1,10 +1,10 @@
-import { recordToasts } from '@/tests/toasts'
 import { optionLabels, chosenValue } from '@/tests/select'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import { bus } from '@/lib/bus'
 import { saveText } from '@/lib/download'
 import type { Message } from '@shared/i18n/message'
@@ -420,11 +420,9 @@ describe('CertificateCreate', () => {
   })
 
   it('says why the options could not be loaded, and has nothing to save', async () => {
-    const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    expect(errors().join()).toContain('Could not load the options for a new certificate.')
-    expect(query('.route-drawer [role=alert]')).toBeNull()
+    expect(shownErrors().join()).toContain('Could not load the options for a new certificate.')
     expect(button('Save')).toBeUndefined()
   })
 })

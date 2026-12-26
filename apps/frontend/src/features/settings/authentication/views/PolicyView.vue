@@ -16,7 +16,7 @@ onMounted(() => void store.policy.load())
 </script>
 
 <template>
-  <TabPage :error="store.policy.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.policy"

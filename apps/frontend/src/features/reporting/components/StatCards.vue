@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import type { Message } from '@shared/i18n/message'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 
 /**
  * Headline numbers. A value that is not there yet is a placeholder while
  * loading, else "–".
  */
-const { denied = false } = defineProps<{
+const { error = null } = defineProps<{
   stats: { label: string; value?: string; note?: string }[]
   loading?: boolean
-  /** The firewall refused the numbers: that in place of them. */
-  denied?: boolean
+  /** Why the numbers did not load: in place of them. */
+  error?: Message[] | null
 }>()
 </script>
 
 <template>
-  <DeniedNotice v-if="denied" />
+  <LoadErrorNotice
+    v-if="error"
+    :error="error"
+  />
   <v-row
     v-else
     tag="dl"

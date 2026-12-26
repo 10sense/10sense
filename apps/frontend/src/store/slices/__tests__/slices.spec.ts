@@ -4,7 +4,7 @@ import { AxiosError, type AxiosResponse } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { msg, text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
-import { httpError, otherFailures } from '@/tests/apiErrors'
+import { httpError } from '@/tests/apiErrors'
 import { rendered, rendersAs } from '@/tests/messages'
 import {
   applySlice,
@@ -138,7 +138,7 @@ describe('listSlice', () => {
     await list.load()
     expect(list.rows).toEqual([1])
     expect(rendered(list.error)).toBe(
-      'Could not load the routes. Check the connection to the firewall.'
+      'Could not load the routes. The firewall sent an unexpected answer.'
     )
     expect(list.loading).toBe(false)
   })
@@ -161,43 +161,30 @@ describe('listSlice', () => {
     expect(list.loading).toBe(false)
   })
 
-  it.each(otherFailures)('is refused after a 403, and no longer after %s', async (_, other) => {
-    const fetch = vi.fn().mockRejectedValue(httpError(403))
-    const slice = listSlice<number>({ loadFailed: msg('app.interfaces.load_failed'), fetch })
-    expect(slice.denied).toBe(false)
-    await slice.load()
-    expect(slice.denied).toBe(true)
-    expect(slice.error).not.toBeNull()
-    fetch.mockRejectedValue(other())
-    await slice.load()
-    expect(slice.denied).toBe(false)
-    expect(slice.error).not.toBeNull()
-  })
-
-  it('is refused until the next answer, or until cleared', async () => {
+  it('keeps its error until the next answer, or until cleared', async () => {
     const next = deferred<number[]>()
     const fetch = vi.fn().mockRejectedValueOnce(httpError(403)).mockReturnValueOnce(next.promise)
     const slice = listSlice<number>({ loadFailed: msg('app.interfaces.load_failed'), fetch })
     await slice.load()
     const reload = slice.load()
-    expect(slice.denied).toBe(true)
+    expect(slice.error).not.toBeNull()
     next.resolve([1])
     await reload
-    expect(slice).toMatchObject({ denied: false, error: null })
+    expect(slice).toMatchObject({ error: null })
     fetch.mockRejectedValueOnce(httpError(403))
     await slice.load()
-    expect(slice.denied).toBe(true)
+    expect(slice.error).not.toBeNull()
     slice.clear()
-    expect(slice).toMatchObject({ denied: false, error: null })
+    expect(slice).toMatchObject({ error: null })
   })
 
-  it('says so of a quiet load too', async () => {
+  it('has the error of a quiet load too', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(httpError(403)).mockResolvedValueOnce([1])
     const slice = listSlice<number>({ loadFailed: msg('app.interfaces.load_failed'), fetch })
     await slice.loadQuietly()
-    expect(slice.denied).toBe(true)
+    expect(slice.error).not.toBeNull()
     await slice.loadQuietly()
-    expect(slice.denied).toBe(false)
+    expect(slice.error).toBeNull()
   })
 })
 
@@ -380,19 +367,7 @@ describe('editorSlice', () => {
     expect(rendered(editor.loadError)).toContain('Could not load the route.')
   })
 
-  it.each(otherFailures)('is refused after a 403, and no longer after %s', async (_, other) => {
-    const read = vi.fn().mockRejectedValueOnce(httpError(403)).mockRejectedValueOnce(other())
-    const { editor } = makeEditor(async () => ({}), { read })
-    expect(editor.denied).toBe(false)
-    await editor.open('a')
-    expect(editor.denied).toBe(true)
-    expect(editor.loadError).not.toBeNull()
-    await editor.open('a')
-    expect(editor.denied).toBe(false)
-    expect(editor.loadError).not.toBeNull()
-  })
-
-  it('is refused until it is closed or another record is opened, and not by a save', async () => {
+  it('keeps its error until it is closed or another record is opened, and has none of a save', async () => {
     const read = vi
       .fn()
       .mockRejectedValueOnce(httpError(403))
@@ -401,14 +376,14 @@ describe('editorSlice', () => {
     const { editor } = makeEditor(() => Promise.reject(httpError(403)), { read })
     await editor.open('a')
     editor.close()
-    expect(editor.denied).toBe(false)
+    expect(editor.loadError).toBeNull()
     await editor.open('a')
-    expect(editor.denied).toBe(true)
+    expect(editor.loadError).not.toBeNull()
     await editor.open('a')
-    expect(editor.denied).toBe(false)
+    expect(editor.loadError).toBeNull()
     expect(await editor.save({ name: 'x' })).toBe(false)
     expect(editor.saveError).not.toBeNull()
-    expect(editor.denied).toBe(false)
+    expect(editor.loadError).toBeNull()
   })
 
   it('maps validations, with the model prefix removed', async () => {
@@ -520,7 +495,7 @@ describe('editorSlice', () => {
       })
       expect(emit).toHaveBeenCalledExactlyOnceWith('notify', {
         severity: 'danger',
-        message: rendersAs('Could not save the route. Check the connection to the firewall.'),
+        message: rendersAs('Could not save the route. The firewall sent an unexpected answer.'),
       })
     })
   })

@@ -54,8 +54,7 @@ watch(
     :close-to="settingsPaths.updatesStatus"
     :record="release"
     :loaded="info.isLoaded && !info.error"
-    :failed="!!info.error"
-    :denied="info.denied"
+    :error="info.error"
   >
     <template #default="{ record: release }">
       <p

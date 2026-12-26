@@ -11,8 +11,11 @@ onMounted(() => void store.list.load())
 </script>
 
 <template>
-  <TabPage :error="store.list.error">
-    <TableContainer :empty="store.list.empty">
+  <TabPage>
+    <TableContainer
+      :error="store.list.error"
+      :empty="store.list.empty"
+    >
       <template #empty>{{ $t('reporting.netflow.cache.empty') }}</template>
       <ListTable
         :caption="$t('reporting.netflow.cache.caption')"

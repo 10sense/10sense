@@ -18,8 +18,6 @@ export interface ListSlice<Row> {
   /** A load has ended, with an answer or an error: the list has been asked for. */
   readonly attempted: boolean
   error: Message[] | null
-  /** The last load ended refused, for a missing privilege (`error` says so too): asking again does not help. */
-  readonly denied: boolean
   /** Only the newest call may write state. */
   load(): Promise<void>
   /**
@@ -57,7 +55,6 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
     rows: [] as Row[],
     loading: false,
     error: null as Message[] | null,
-    denied: false,
     get empty(): boolean | null {
       return answered.value ? state.rows.length === 0 : null
     },

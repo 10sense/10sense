@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import getFixture from '@/tests/fixtures/settings/trust-crl-get-list.handmade.json'
 import authorityFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
 import searchFixture from '@/tests/fixtures/settings/trust-crl-search.handmade.json'
@@ -77,8 +78,7 @@ describe('RevocationView', () => {
     expect(rowsOf()[0]).toEqual(['froggleca', '1'])
   })
 
-  it('leaves the cell of a count that failed empty, and reports it as a toast', async () => {
-    const { errors } = recordToasts()
+  it('leaves the cell of a count that failed empty, and says why once, above the list', async () => {
     await show()
     open[0]!.reject(httpError(500))
     await flushPromises()
@@ -89,8 +89,9 @@ describe('RevocationView', () => {
     ])
     expect(document.querySelector('tbody [role=progressbar]')).toBeNull()
     expect(document.querySelector('tbody button')).toBeNull()
-    expect(document.querySelector('.v-alert')).toBeNull()
-    expect(errors()).toEqual([expect.stringContaining('Could not count the revoked certificates.')])
+    expect(shownErrors()).toEqual([
+      expect.stringContaining('Could not count the revoked certificates.'),
+    ])
   })
 
   it('says once above the table that the counts were refused, without a toast', async () => {
@@ -109,15 +110,14 @@ describe('RevocationView', () => {
     expect(errors()).toEqual([])
   })
 
-  it('reports several failed counts with one toast', async () => {
-    const { errors } = recordToasts()
+  it('says why once for several failed counts', async () => {
     search = { rows: searchFixture.rows.map((row) => ({ ...row, crl_descr: 'list' })) }
     await show()
     for (const { reject } of open) {
       reject(httpError(500))
       await flushPromises()
     }
-    expect(errors()).toHaveLength(1)
+    expect(shownErrors()).toHaveLength(1)
   })
 
   it('links every row to the drawer of its authority', async () => {

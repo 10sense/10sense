@@ -17,8 +17,8 @@ export function apiError(error: unknown) {
 }
 
 /**
- * `what` failed, followed by the reason when the backend gave one. Never a refusal
- * (`isRefusal`): the backend's own 403 is about the request, not a privilege.
+ * `what` failed, followed by the reason when the backend gave one. Not
+ * `failure`'s 403: the backend's own is about the request, not a privilege.
  */
 export function multiadminFailure(error: unknown, what: Message): Message[] {
   const body = apiError(error)

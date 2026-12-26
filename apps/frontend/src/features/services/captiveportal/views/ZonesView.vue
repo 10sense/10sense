@@ -21,9 +21,12 @@ useNetworkInterfaceColors(interfaces)
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <CaptivePortalGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.captive_portal.zones.empty') }}</template>
       <ActionError :action="toggle" />
       <ListTable

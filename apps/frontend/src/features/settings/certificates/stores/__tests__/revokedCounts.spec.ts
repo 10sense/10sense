@@ -66,7 +66,6 @@ describe('revoked counts', () => {
       b: { state: 'done', count: 2 },
     })
     expect(counts.error).not.toBeNull()
-    expect(counts.denied).toBe(false)
     counts.request(['a', 'b'])
     expect(counts.byId.a).toEqual({ state: 'loading' })
     expect(counts.error).toBeNull()

@@ -3,9 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
 import GroupsView from '../GroupsView.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -63,10 +63,9 @@ describe('GroupsView', () => {
   })
 
   it('reports a failed load, not an empty list', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the groups.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the groups.')
     expect(wrapper.text()).not.toContain('There are no groups.')
   })
 })

@@ -89,7 +89,7 @@ const columns = computed((): DataColumn<Rule>[] => [
 </script>
 
 <template>
-  <TabPage :error="store.list.error">
+  <TabPage>
     <RuleList
       :rules="store"
       :columns="columns"

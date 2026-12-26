@@ -9,7 +9,7 @@ import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -114,9 +114,9 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage :error="[store.tables.error, store.entries.error]">
-    <DeniedNotice
-      v-if="store.tables.denied"
+  <TabPage>
+    <LoadErrorNotice
+      v-if="store.tables.error"
       :error="store.tables.error"
     />
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
@@ -176,7 +176,7 @@ const table = useColumns(columns)
 
     <TableContainer
       :empty="empty"
-      :denied="store.entries.denied"
+      :error="store.entries.error"
     >
       <template #empty>
         {{

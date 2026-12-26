@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import type { Message } from '@shared/i18n/message'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 
 /** One bar of a `BarChart`, largest first; `note` is shown instead of the value. */
@@ -16,7 +17,7 @@ const {
   bars,
   format,
   loading = false,
-  denied = false,
+  error = null,
 } = defineProps<{
   title: string
   /** undefined while they are not known: no answer yet, or a first load that failed. */
@@ -24,8 +25,8 @@ const {
   format: (value: number) => string
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
-  /** The firewall refused the data: that in place of the bars. */
-  denied?: boolean
+  /** Why the data did not load: in place of what was drawn before, too. */
+  error?: Message[] | null
 }>()
 /** A bar's label, when it is more than text. */
 defineSlots<{ label?(props: { label: string }): unknown }>()
@@ -55,7 +56,10 @@ const shown = (value: number) => Math.max(value, max.value / 100)
     >
       {{ title }}
     </h2>
-    <DeniedNotice v-if="denied" />
+    <LoadErrorNotice
+      v-if="error"
+      :error="error"
+    />
     <ol
       v-else-if="state === 'placeholder'"
       class="list-none mb-0"

@@ -3,9 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import fixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
 import AuthoritiesView from '../AuthoritiesView.vue'
-import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -73,10 +73,9 @@ describe('AuthoritiesView', () => {
   })
 
   it('says why the list could not be loaded', async () => {
-    const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValue(new Error('down'))
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the authorities.')
+    expect(shownErrors(wrapper).join(' ')).toContain('Could not load the authorities.')
     expect(wrapper.text()).not.toContain('No certificate authorities.')
   })
 })

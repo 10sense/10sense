@@ -9,7 +9,6 @@ import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { useInstanceStore } from '@/store/instanceStore'
 import type { Instance } from '@shared/zod/multiadmin/instance.dto'
 import { instancesPath } from '../paths'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /** Multi-admin: the managed firewalls. */
 const instances = useInstanceStore()
@@ -20,7 +19,6 @@ async function load() {
   await instances.refreshStatuses()
 }
 onMounted(load)
-useLoadFailure(() => instances.list.error)
 
 const editPath = (instance: Instance) => `${instancesPath}/edit/${instance.id}`
 const statusOf = (instance: Instance) => instanceRowStatus(instances.statuses[instance.id])
@@ -35,7 +33,10 @@ function openRow(instance: Instance) {
 <template>
   <div>
     <h1 class="text-title-large mb-3">{{ $t('multiadmin.title') }}</h1>
-    <TableContainer :empty="instances.list.empty">
+    <TableContainer
+      :empty="instances.list.empty"
+      :error="instances.list.error"
+    >
       <template #empty>{{ $t('multiadmin.instances.empty') }}</template>
       <ListTable
         :caption="$t('multiadmin.instances.caption')"

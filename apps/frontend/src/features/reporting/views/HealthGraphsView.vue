@@ -12,7 +12,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useHealthCategory } from '../composables/useHealthCategory'
 import { useHealthGraphStore } from '../stores/healthGraph'
@@ -76,87 +76,86 @@ const isEmpty = computed(
 </script>
 
 <template>
-  <TabPage :error="[reports.list.error, store.graph.error]">
+  <TabPage>
     <ActionError :action="store.exportCsv" />
-    <DeniedNotice
-      v-if="reports.list.denied"
-      :error="reports.list.error"
-    />
-    <FilterBar v-if="categories.length || !reports.isLoaded">
-      <FilterField
-        id="health-category"
-        :label="$t('reporting.health.graphs.filters.category')"
-      >
-        <OptionSelect
+    <LoadErrorNotice :error="reports.list.error">
+      <FilterBar v-if="categories.length || !reports.isLoaded">
+        <FilterField
           id="health-category"
-          v-model="category"
-          :options="categories"
-          small
-        />
-      </FilterField>
-      <FilterField
-        id="health-subject"
-        :label="$t('reporting.health.graphs.filters.subject')"
-      >
-        <OptionSelect
+          :label="$t('reporting.health.graphs.filters.category')"
+        >
+          <OptionSelect
+            id="health-category"
+            v-model="category"
+            :options="categories"
+            small
+          />
+        </FilterField>
+        <FilterField
           id="health-subject"
-          v-model="subject"
-          :options="subjects"
-          small
-        />
-      </FilterField>
-      <FilterField
-        id="health-granularity"
-        :label="$t('reporting.health.graphs.filters.granularity')"
-      >
-        <OptionSelect
+          :label="$t('reporting.health.graphs.filters.subject')"
+        >
+          <OptionSelect
+            id="health-subject"
+            v-model="subject"
+            :options="subjects"
+            small
+          />
+        </FilterField>
+        <FilterField
           id="health-granularity"
-          v-model="detail"
-          :options="details"
-          small
+          :label="$t('reporting.health.graphs.filters.granularity')"
+        >
+          <OptionSelect
+            id="health-granularity"
+            v-model="detail"
+            :options="details"
+            small
+          />
+        </FilterField>
+        <v-switch
+          v-model="stacked"
+          :label="$t('reporting.common.stacked')"
         />
-      </FilterField>
-      <v-switch
-        v-model="stacked"
-        :label="$t('reporting.common.stacked')"
-      />
-      <v-switch
-        v-model="logarithmic"
-        :label="$t('reporting.common.logarithmic')"
-      />
-    </FilterBar>
-    <Notice
-      v-if="isEmpty"
-      variant="warning"
-      >{{ $t('reporting.health.graphs.empty') }}</Notice
-    >
-    <ChartGrid>
-      <!-- Where the first chart will be; its title is not known yet either. -->
-      <v-col v-if="charts.length === 0 && store.graph.denied">
-        <ChartFrame
-          :title="subjectName"
-          denied
+        <v-switch
+          v-model="logarithmic"
+          :label="$t('reporting.common.logarithmic')"
         />
-      </v-col>
-      <v-col v-else-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
-        <ChartFrame
-          title=""
-          empty
-          loading
-        />
-      </v-col>
-      <v-col
-        v-for="chart in charts"
-        :key="chart.title"
+      </FilterBar>
+      <Notice
+        v-if="isEmpty"
+        variant="warning"
+        >{{ $t('reporting.health.graphs.empty') }}</Notice
       >
-        <ChartFrame
-          :title="chart.title"
-          :config="chart.option"
-          :empty="chart.empty"
-          :loading="store.graph.loading"
-          :denied="store.graph.denied"
-        />
-      </v-col>
-    </ChartGrid>
+      <ChartGrid>
+        <!-- One, where the first chart is. -->
+        <v-col v-if="store.graph.error">
+          <ChartFrame
+            :title="subjectName"
+            :error="store.graph.error"
+          />
+        </v-col>
+        <v-col v-else-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
+          <ChartFrame
+            title=""
+            empty
+            loading
+          />
+        </v-col>
+        <template v-else>
+          <v-col
+            v-for="chart in charts"
+            :key="chart.title"
+          >
+            <ChartFrame
+              :title="chart.title"
+              :config="chart.option"
+              :empty="chart.empty"
+              :loading="store.graph.loading"
+            />
+          </v-col>
+        </template>
+      </ChartGrid>
+    </LoadErrorNotice>
   </TabPage>
 </template>

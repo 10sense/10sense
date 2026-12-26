@@ -135,7 +135,7 @@ function mountTemplate(template: string, bindings: Record<string, unknown> = {})
 
 async function mountForm(slice = newSlice()) {
   const wrapper = mountTemplate(
-    `<TabPage :error="slice.loadError">
+    `<TabPage>
       <SettingsForm :form="slice" id-prefix="log" :field-label="label">
         <template #default="{ form, options, errors }">
           <SectionCard title="Local">
@@ -215,78 +215,35 @@ describe('TabPage frame', () => {
 
 describe('TabPage list and apply', () => {
   const template = `<TabPage :apply="apply">Rows</TabPage>`
-  const listTemplate = `<TabPage :error="list.error">Rows</TabPage>`
   const newApply = (run: () => Promise<unknown>) =>
     applySlice({ applied: 'common.apply', id: 'apply:syslog', run })
 
-  it('reports a failed load in a toast', async () => {
-    const fetch = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([])
-    const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
-    await list.load()
-    mountTemplate(listTemplate, { list })
-    expect(toasts).toMatchObject([{ severity: 'danger', message: list.error }])
-    expect(list.error).toContainEqual(text('Could not load the rows.'))
-    expect(button('Retry')).toBeUndefined()
-  })
-
-  it('keeps the rows after a reload that failed, which is a toast, once', async () => {
+  it.each([
+    [403, 'The API key lacks the privilege for this action.'],
+    [500, 'The firewall reported an error (HTTP 500).'],
+  ])('says why its source did not load in place of the content (%i)', async (status, why) => {
     const fetch = vi
       .fn()
       .mockResolvedValueOnce([{ id: 'a' }])
-      .mockRejectedValue(new Error('boom'))
+      .mockRejectedValueOnce(httpError(status))
+      .mockResolvedValue([{ id: 'b' }])
     const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
     await list.load()
-    mountTemplate(`<TabPage :error="list.error">{{ list.rows.length }} rows</TabPage>`, { list })
-    await list.load()
+    const wrapper = mountTemplate(
+      `<TabPage :error="list.error"><p id="rows">{{ list.rows.length }} rows</p></TabPage>`,
+      { list }
+    )
+    expect(wrapper.get('#rows').isVisible()).toBe(true)
     await list.load()
     await flushPromises()
-    expect(toasts).toHaveLength(1)
-    expect(shownAlerts()).toEqual([])
-    expect(document.body.textContent).toContain('1 rows')
-  })
-
-  it('says above the tab what the firewall refused, without a toast or Retry', async () => {
-    const fetch = vi.fn().mockRejectedValueOnce(httpError(403)).mockResolvedValue([])
-    const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
-    await list.load()
-    mountTemplate(listTemplate, { list })
-    expect(alertText()).toContain(
-      'Could not load the rows. The API key lacks the privilege for this action.'
-    )
+    expect(alertText()).toContain(`Could not load the rows. ${why}`)
+    expect(wrapper.get('#rows').isVisible()).toBe(false)
     expect(button('Retry')).toBeUndefined()
     expect(toasts).toEqual([])
     await list.load()
     await flushPromises()
     expect(shownAlerts()).toEqual([])
-  })
-
-  it('with several sources, leaves a refusal to its place and reports the other failure', async () => {
-    const refused = listSlice({
-      loadFailed: text('Could not load the rows.'),
-      fetch: vi.fn().mockRejectedValue(httpError(403)),
-    })
-    const failed = listSlice({
-      loadFailed: text('Could not load the choices.'),
-      fetch: vi.fn().mockRejectedValue(new Error('boom')),
-    })
-    await Promise.all([refused.load(), failed.load()])
-    mountTemplate(`<TabPage :error="[refused.error, failed.error]">Rows</TabPage>`, {
-      refused,
-      failed,
-    })
-    expect(shownAlerts()).toEqual([])
-    expect(toasts).toMatchObject([{ severity: 'danger', message: failed.error }])
-  })
-
-  it('leaves a failure during an outage to the overlay', async () => {
-    onTestFinished(() => bus.emit('api:restored'))
-    bus.emit('api:unreachable', { cause: 'unreachable' })
-    const fetch = vi.fn().mockRejectedValue(new Error('boom'))
-    const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
-    await list.load()
-    mountTemplate(`<TabPage :error="list.error">Rows</TabPage>`, { list })
-    expect(toasts).toEqual([])
-    expect(shownAlerts()).toEqual([])
+    expect(wrapper.get('#rows').isVisible()).toBe(true)
   })
 
   it('shows the pending changes and applies them', async () => {
@@ -458,14 +415,19 @@ describe('TabPage form tab', () => {
     expect(write).not.toHaveBeenCalled()
   })
 
-  it('reports a failed load in a toast', async () => {
+  it('says why the form did not load in place of it, also of one loaded before', async () => {
+    const { wrapper, slice } = await mountEdited()
     read.mockRejectedValueOnce(new Error('boom'))
-    const slice = newSlice()
     await slice.load()
-    await mountForm(slice)
-    expect(toasts).toMatchObject([{ severity: 'danger', message: slice.loadError }])
-    expect(slice.loadError).toContainEqual(text('Could not load the settings.'))
-    expect(isHeld()).toBe(true)
+    await flushPromises()
+    expect(toasts).toEqual([])
+    expect(alertText()).toContain('Could not load the settings.')
+    expect(wrapper.get('#log-files').isVisible()).toBe(false)
+    expect(wrapper.get('button[type=submit]').isVisible()).toBe(false)
+    await slice.load()
+    await flushPromises()
+    expect(shownAlerts()).toEqual([])
+    expect(wrapper.get('#log-files').isVisible()).toBe(true)
   })
 
   it('saves the edited values', async () => {
@@ -622,12 +584,14 @@ describe('TabPage error summary', () => {
     expectNoErrors()
     loading.reject(new Error('boom'))
     await flushPromises()
-    // The failed load is a toast, not an alert of the form.
-    expect(toasts).toContainEqual(
-      expect.objectContaining({ severity: 'danger', message: slice.loadError })
-    )
-    expectNoErrors()
+    // Only that it did not load.
+    expect(alertText().trim()).toMatch(/^Could not load the settings\./)
+    expect(shownAlerts()).toHaveLength(1)
     expect(scrolledTo).toEqual([])
+    await slice.load()
+    await flushPromises()
+    expectNoErrors()
+    await edit()
 
     reject({ files: 'Too many.' })
     await submit()

@@ -44,9 +44,7 @@ const knownEditor = computed(() =>
     : {
         detail: null,
         loading: isPending.value,
-        // The page behind reports any other failure to load the list.
-        loadError: list.denied ? list.error : null,
-        denied: list.denied,
+        loadError: list.error,
         validations: {},
         saving: false,
         saveError: null,

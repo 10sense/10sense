@@ -1,12 +1,10 @@
-import { AxiosError } from 'axios'
+import { AxiosError, AxiosHeaders } from 'axios'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { reactive } from 'vue'
-import { failure, transportFailure, isAborted, isDenied, isRefusal } from '../apiErrors'
-import { multiadminFailure } from '../multiadminErrors'
+import { failure, transportFailure, isAborted, isDenied } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -51,14 +49,34 @@ describe('failure', () => {
     ])
   })
 
-  it('advises checking the connection for a network error or any other failure', () => {
-    for (const error of [new AxiosError('Network Error'), new Error('boom')]) {
+  it('names the status that the firewall answered with', () => {
+    expect(rendered(failure(httpError(500), what))).toBe(
+      'Could not load the routes. The firewall reported an error (HTTP 500).'
+    )
+    expect(failure(httpError(404), what)).toEqual([
+      what,
+      msg('errors.cause.failed', { status: 404 }),
+    ])
+  })
+
+  it('advises checking the connection when nothing answered for the firewall', () => {
+    for (const error of [new AxiosError('Network Error', AxiosError.ERR_NETWORK), httpError(502)]) {
       expect(failure(error, what)).toEqual([what, msg('errors.cause.unreachable')])
     }
-    expect(rendered(failure(new Error('boom'), what))).toBe(
-      'Could not load the routes. Check the connection to the firewall.'
+  })
+
+  it('does not blame the connection when the firewall was found up', () => {
+    const config = { headers: new AxiosHeaders(), resent: true }
+    const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+    expect(rendered(failure(error, what))).toBe(
+      'Could not load the routes. The firewall is up, but did not answer this request.'
     )
   })
+
+  it('says that the answer was unexpected for an error of our own', () => {
+    expect(failure(new Error('boom'), what)).toEqual([what, msg('errors.cause.unexpected')])
+  })
+
   it('says that the answer was unexpected, and logs where but never what', () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     onTestFinished(() => log.mockRestore())
@@ -89,30 +107,6 @@ describe('isDenied', () => {
       expect(isDenied(error())).toBe(false)
     }
   )
-})
-
-describe('isRefusal', () => {
-  it('goes with the message of a refusal, also through reactive state', () => {
-    const state = reactive({ error: failure(httpError(403), what) })
-    expect(isRefusal(state.error)).toBe(true)
-    expect(isRefusal(failure(httpError(403, { errorMessage: 'No' }), what))).toBe(true)
-  })
-
-  it('does not go by the wording', () => {
-    expect(isRefusal([what, msg('errors.cause.forbidden')])).toBe(false)
-  })
-
-  it('does not name a 403 of the multi-admin backend’s own API', () => {
-    expect(isRefusal(multiadminFailure(httpError(403), what))).toBe(false)
-  })
-
-  it.each(otherFailures)('does not name %s', (_, error) => {
-    expect(isRefusal(failure(error(), what))).toBe(false)
-  })
-
-  it('does not name a load that worked', () => {
-    expect(isRefusal(null)).toBe(false)
-  })
 })
 
 describe('isAborted', () => {

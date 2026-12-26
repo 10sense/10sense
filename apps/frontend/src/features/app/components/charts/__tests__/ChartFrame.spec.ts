@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { text } from '@shared/i18n/message'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import type { ChartConfig } from '../chartjs'
@@ -87,12 +88,17 @@ describe('ChartFrame', () => {
     expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
   })
 
-  it('says that the firewall refused the data, in place of the plot', () => {
-    const wrapper = mountFrame({ denied: true })
+  it('turns to the reason when a load fails, and back to the chart when one works', async () => {
+    const wrapper = mountFrame()
+    expect(chart(wrapper).exists()).toBe(true)
+    await wrapper.setProps({ error: [text('Could not load it.')] })
     expect(wrapper.get('h2').text()).toBe('Traffic in')
-    expect(wrapper.get('[role=alert]').text()).toContain('lacks the privilege')
+    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
     expect(wrapper.find('button').exists()).toBe(false)
     expect(chart(wrapper).exists()).toBe(false)
+    await wrapper.setProps({ error: null })
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
+    expect(chart(wrapper).exists()).toBe(true)
   })
 
   it('has a placeholder for a title that is not there yet, and needs no chart for it', () => {

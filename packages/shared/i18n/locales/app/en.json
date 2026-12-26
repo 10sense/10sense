@@ -429,9 +429,11 @@
     "apply": "Could not apply the changes.",
     "apply_status": "The firewall did not apply the changes (status \"{status}\").",
     "cause": {
+      "failed": "The firewall reported an error (HTTP {status}).",
       "forbidden": "The API key lacks the privilege for this action.",
       "forbidden_user": "Your user lacks the privilege for this action.",
       "in_use": "Something else on the firewall still uses it.",
+      "no_answer": "The firewall is up, but did not answer this request.",
       "unexpected": "The firewall sent an unexpected answer.",
       "unreachable": "Check the connection to the firewall."
     },
@@ -10914,7 +10916,6 @@
         "danger": "Danger"
       },
       "drawer": {
-        "load_failed": "This entry could not be loaded.",
         "not_found": "This entry was not found."
       },
       "not_applied": {

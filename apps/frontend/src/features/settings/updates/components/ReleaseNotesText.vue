@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { isRefusal } from '@/lib/apiErrors'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import { useReleaseNotesStore } from '../stores/releaseNotes'
 
 /** The release notes of a version as read so far. The parent asks for them. */
@@ -10,18 +8,14 @@ const props = defineProps<{ version: string }>()
 
 const notes = useReleaseNotesStore()
 const held = computed(() => notes.get(props.version))
-
-useLoadFailure(() => held.value?.error)
 </script>
 
 <template>
   <div class="release-notes text-break">
-    <DeniedNotice
-      v-if="isRefusal(held?.error)"
-      :error="held?.error"
+    <LoadErrorNotice
+      v-if="held?.error"
+      :error="held.error"
     />
-    <!-- Any other failure to load is a toast. -->
-    <template v-else-if="held?.error" />
     <p
       v-else-if="held?.hasNone"
       class="mb-0"

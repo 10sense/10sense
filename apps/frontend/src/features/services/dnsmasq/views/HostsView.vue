@@ -61,9 +61,12 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <DnsmasqGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.dnsmasq.hosts.empty') }}</template>
       <template #toolbar>
         <TableToolbar

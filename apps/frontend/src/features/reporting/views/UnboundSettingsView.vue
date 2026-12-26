@@ -16,7 +16,7 @@ onMounted(() => void store.settings.load())
 <template>
   <!-- FIXME - why reportingPage?
     -->
-  <TabPage :error="store.settings.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.settings"

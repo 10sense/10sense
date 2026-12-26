@@ -65,9 +65,7 @@ const { error: saveError } = useActionError(
 const editor = computed(() => ({
   detail: !props.id || template.value ? {} : null,
   loading: !!props.id && store.list.loading,
-  // The list is the page's: any other failure to load it is reported there.
-  loadError: store.list.denied ? store.list.error : null,
-  denied: !!props.id && store.list.denied,
+  loadError: props.id ? store.list.error : null,
   validations: {},
   saving: store.save.busy,
   saveError: saveError.value,

@@ -126,8 +126,11 @@ async function dropExpired() {
 </script>
 
 <template>
-  <TabPage :error="store.list.error">
-    <TableContainer :empty="store.list.empty">
+  <TabPage>
+    <TableContainer
+      :error="store.list.error"
+      :empty="store.list.empty"
+    >
       <template #empty>
         <template v-if="noProviders">
           {{ $t('services.captive_portal.vouchers.no_providers') }}

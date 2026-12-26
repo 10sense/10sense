@@ -233,6 +233,9 @@ const COUNTS_AT_ONCE = 3
  * removing one takes effect at once: the firewall publishes it itself. Whether an
  * authority has a private key comes from the authorities store.
  */
+/** Ends a load of the lists in the error of the authorities (`authorities.list.error`). */
+class AuthoritiesNotLoaded extends Error {}
+
 export const useRevocationStore = defineStore('settings/revocation', () => {
   const authorities = useAuthoritiesStore()
 
@@ -247,16 +250,16 @@ export const useRevocationStore = defineStore('settings/revocation', () => {
 
   const list = listSlice<Revocation>({
     loadFailed: msg('settings.certificates.revocation.errors.load'),
-    // Refused the authorities: their message says so, and is known as a refusal.
+    // The authorities' own message says why.
     describeError: (error, what) =>
-      (authorities.list.denied && authorities.list.error) || failure(error, what),
+      (error instanceof AuthoritiesNotLoaded && authorities.list.error) || failure(error, what),
     async fetch() {
       const [search] = await Promise.all([
         getJson('/trust/crl/search').then((answer) => CrlSearchSchema.parse(answer)),
         // The one place that reads trust/ca/search; it knows which have a key.
         authorities.list.load(),
       ])
-      if (authorities.list.error) throw new Error('The authorities could not be read.')
+      if (authorities.list.error) throw new AuthoritiesNotLoaded()
       const keys = new Map(authorities.list.rows.map(({ refid, hasKey }) => [refid, hasKey]))
       const rows = search.rows.map(
         (row): Revocation => ({

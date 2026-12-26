@@ -19,7 +19,7 @@ const flags = ['flag2', 'flag3', 'flag4'] as const
 </script>
 
 <template>
-  <TabPage :error="store.pps.loadError">
+  <TabPage>
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.pps"

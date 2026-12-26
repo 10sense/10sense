@@ -112,9 +112,12 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <Dhcpv6Gate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.kea.dhcpv6.leases.empty') }}</template>
       <template #toolbar>
         <TableToolbar

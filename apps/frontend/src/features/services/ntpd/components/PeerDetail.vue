@@ -50,8 +50,7 @@ const facts = computed<[string, string][]>(() => {
   <RecordDrawer
     :record="peer"
     :loaded="!!store.report.data"
-    :failed="!!store.report.error"
-    :denied="store.report.denied"
+    :error="store.report.error"
     :title="$t('services.network_time.status.title_one')"
     :close-to="servicesPaths.networkTimeStatus"
   >

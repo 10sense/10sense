@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import { msg } from '@shared/i18n/message'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
@@ -11,7 +12,6 @@ import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { useFirmwareStatusStore } from '../../stores/firmwareStatus'
 import { useFirmwareJobStore } from '../../stores/job'
 import FirmwareJobPanel from '../../components/FirmwareJobPanel.vue'
-import { recordToasts } from '@/tests/toasts'
 import StatusView from '../StatusView.vue'
 
 vi.mock('@/lib/api', () => ({
@@ -358,7 +358,6 @@ describe('Updates / Status', () => {
     })
 
     it('shows no old result after a check that was given up and a failed read', async () => {
-      const { errors } = recordToasts()
       answers['/core/firmware/status'] = updates
       const { wrapper, job } = await mountView()
       expect(wrapper.text()).toContain('Details...')
@@ -371,21 +370,21 @@ describe('Updates / Status', () => {
       job.status = 'failed'
       job.error = [msg('settings.updates.job.errors.start')]
       await flushPromises()
-      expect(errors().join(' ')).toContain('Could not read the result of the update check.')
+      expect(shownErrors(wrapper).join(' ')).toContain(
+        'Could not read the result of the update check.'
+      )
       expect(wrapper.text()).not.toContain('Details...')
     })
 
     it('says once that the result could not be read', async () => {
-      const { errors } = recordToasts()
       vi.mocked(getJson).mockImplementation(async (path) => {
         if ((path as string) === '/core/firmware/status') throw new Error('offline')
         return answers[path as string] ?? nothingRuns
       })
       const { wrapper } = await mountView()
-      // One toast, none in the card.
-      expect(errors()).toHaveLength(1)
-      expect(errors()[0]).toContain('Could not read the result of the update check.')
-      expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
+      expect(shownErrors(wrapper)).toHaveLength(1)
+      expect(shownErrors(wrapper)[0]).toContain('Could not read the result of the update check.')
+      expect(wrapper.find('.section-card .v-alert').exists()).toBe(true)
     })
 
     it('says nothing could be read while the firewall reboots', async () => {
@@ -528,7 +527,6 @@ describe('Updates / Status', () => {
   })
 
   it('says that the package information could not be loaded', async () => {
-    const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation(async (path) => {
       if (path === '/core/firmware/info' && !failed) {
@@ -538,6 +536,6 @@ describe('Updates / Status', () => {
       return answers[path as string] ?? nothingRuns
     })
     await mountView()
-    expect(errors().join(' ')).toContain('Could not load the package information.')
+    expect(shownErrors().join(' ')).toContain('Could not load the package information.')
   })
 })

@@ -16,8 +16,11 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('interfaces.wireless.devices.empty') }}</template>
       <template #toolbar>
         <TableToolbar

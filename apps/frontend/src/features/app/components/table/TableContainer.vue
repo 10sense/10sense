@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, provide, useTemplateRef, watch } from 'vue'
+import type { Message } from '@shared/i18n/message'
 import { keepFocus } from '@/features/app/composables/keepFocus'
 import { listPendingKey } from '../apiNotice'
-import DeniedNotice from '../DeniedNotice.vue'
+import LoadErrorNotice from '../LoadErrorNotice.vue'
 import EmptyListCard from '../EmptyListCard.vue'
 
 /**
@@ -11,26 +12,22 @@ import EmptyListCard from '../EmptyListCard.vue'
  * `DataTable`) and what goes with it. When `empty`, an empty state with the
  * `empty` sentence and the Add button instead of the controls and the table.
  * Before the first answer the frame is there already, and the table shows its
- * placeholder rows while it loads: nothing moves when the rows arrive. It stays
- * so, without rows, when the first load fails (`listPendingKey`); its Refresh
- * and Add can be used.
+ * placeholder rows while it loads (`listPendingKey`): nothing moves when the rows
+ * arrive. When the list did not load, the reason in place of the table; the
+ * controls stay, to refresh or search again.
  */
 const props = defineProps<{
   /** The list has no entries (`ListSlice.empty`). null while that is not known yet. */
   empty: boolean | null
-  /**
-   * The firewall refused the list (`ListSlice.denied`): that, in place of the
-   * table, its controls and the empty state. Give it where a tab has more than
-   * this list to load; a tab with one list says so itself (`TabPage`).
-   */
-  denied?: boolean
+  /** Why the list did not load (`ListSlice.error`): in place of the table, also of its earlier rows. */
+  error?: Message[] | null
 }>()
 
 provide(
   listPendingKey,
   computed(() => props.empty === null)
 )
-const hasTable = computed(() => !props.denied && props.empty !== true)
+const hasTable = computed(() => !!props.error || props.empty !== true)
 
 const root = useTemplateRef<HTMLElement>('root')
 // The control in use may go with the table, e.g. Refresh or a search begun before the first answer.
@@ -74,11 +71,7 @@ defineSlots<{
     >
       <template #text>
         <EmptyListCard>
-          <DeniedNotice v-if="denied" />
-          <div
-            v-else
-            class="text-medium-emphasis"
-          >
+          <div class="text-medium-emphasis">
             <slot name="empty" />
           </div>
           <div
@@ -92,7 +85,9 @@ defineSlots<{
     </v-list-empty>
     <div v-if="hasTable">
       <slot name="toolbar" />
-      <slot />
+      <LoadErrorNotice :error="error">
+        <slot />
+      </LoadErrorNotice>
     </div>
   </div>
 </template>

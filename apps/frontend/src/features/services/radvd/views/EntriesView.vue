@@ -21,8 +21,11 @@ useNetworkInterfaceColors(interfaces)
 </script>
 
 <template>
-  <TabPage :error="list.error">
-    <TableContainer :empty="list.empty">
+  <TabPage>
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.router_advertisements.entries.empty') }}</template>
       <template #toolbar>
         <TableToolbar

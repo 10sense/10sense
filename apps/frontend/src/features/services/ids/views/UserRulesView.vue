@@ -16,9 +16,12 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <IdsGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.intrusion_detection.user_rules.empty') }}</template>
       <ActionError :action="toggle" />
       <ListTable

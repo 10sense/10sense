@@ -10,7 +10,7 @@ import { useEditorDraft } from '@/features/app/composables/useEditorDraft'
 import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import DownloadButton from '../../components/DownloadButton.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
@@ -58,7 +58,7 @@ type DrawerState = { state?: 'loading' } | { state: 'error' | 'empty'; message: 
 const notice = computed((): DrawerState => {
   if (isKnown.value) return {}
   if (list.loading) return { state: 'loading' }
-  // Refused: a notice of its own. Any other failure is a toast of the page behind.
+  // Has a notice of its own.
   if (list.error) return {}
   if (row.value) {
     return { state: 'error', message: t('settings.certificates.revocation.errors.key_unknown') }
@@ -157,8 +157,8 @@ function remove() {
     <template v-if="draft">
       <!-- Always mounted, for its live region. -->
       <StateNotice v-bind="notice" />
-      <DeniedNotice
-        v-if="!isKnown && list.denied"
+      <LoadErrorNotice
+        v-if="!isKnown && list.error"
         :error="list.error"
       />
 

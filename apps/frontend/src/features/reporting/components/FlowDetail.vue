@@ -40,8 +40,7 @@ function lookUp(flow: Flow) {
     :close-to="reportingPaths.insightDetails"
     :record="flow"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
-    :denied="store.list.denied"
+    :error="store.list.error"
     :gone-text="$t('reporting.insight.details.gone')"
   >
     <template #default="{ record: flow }">

@@ -14,7 +14,6 @@ import { useDraft } from '@/features/app/composables/useDraft'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { formatList } from '@/lib/format'
 import type { ModelValue } from '@/lib/model/wire'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { exportFields } from '../fields'
 import {
@@ -127,11 +126,8 @@ function save(account: ExportAccount) {
 </script>
 
 <template>
-  <TabPage :error="[sources.error, accounts.error]">
-    <DeniedNotice
-      v-if="sources.denied"
-      :error="sources.error"
-    />
+  <!-- Without the servers there is nothing to set or to list. -->
+  <TabPage :error="sources.error">
     <v-row>
       <v-col
         cols="12"
@@ -154,27 +150,29 @@ function save(account: ExportAccount) {
         <section aria-labelledby="openvpn-export-accounts">
           <TableContainer
             :empty="sources.data ? store.servers.length === 0 : null"
-            :denied="accounts.denied"
+            :error="accounts.error"
           >
             <template #empty>{{ $t('vpn.openvpn_export.empty') }}</template>
 
-            <h2
-              id="openvpn-export-accounts"
-              class="text-title-large mb-2"
-            >
-              {{ $t('vpn.openvpn_export.accounts.title') }}
-            </h2>
+            <template #toolbar>
+              <h2
+                id="openvpn-export-accounts"
+                class="text-title-large mb-2"
+              >
+                {{ $t('vpn.openvpn_export.accounts.title') }}
+              </h2>
 
-            <TableToolbar
-              :refreshable="!!serverId"
-              :loading="accounts.loading"
-              @refresh="accounts.load(serverId)"
-            >
-              <SearchField
-                v-model="search"
-                :label="$t('vpn.openvpn_export.accounts.search')"
-              />
-            </TableToolbar>
+              <TableToolbar
+                :refreshable="!!serverId"
+                :loading="accounts.loading"
+                @refresh="accounts.load(serverId)"
+              >
+                <SearchField
+                  v-model="search"
+                  :label="$t('vpn.openvpn_export.accounts.search')"
+                />
+              </TableToolbar>
+            </template>
 
             <p class="text-body-small text-medium-emphasis mb-2">
               {{ $t('vpn.openvpn_export.accounts.description') }}

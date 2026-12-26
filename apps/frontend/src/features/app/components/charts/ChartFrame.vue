@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
+import type { Message } from '@shared/i18n/message'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 import type { ChartConfig } from './chartjs'
-import DeniedNotice from '../DeniedNotice.vue'
+import LoadErrorNotice from '../LoadErrorNotice.vue'
 import ChartView from './ChartView.vue'
 import PlotPlaceholder from './PlotPlaceholder.vue'
 
 /**
  * A chart under its title, or a placeholder until there is data, or a note
- * that there is none; dimmed while it loads again. Only its title when no load
- * runs and none has worked (the tab says why).
+ * that there is none; dimmed while it loads again. When a load failed,
+ * the reason in place of the plot until one works.
  */
 const {
   title,
   config,
   loading = false,
   empty = false,
-  denied = false,
+  error = null,
   height = 220,
 } = defineProps<{
   /** '' while there is nothing at all: a placeholder for it. */
@@ -27,8 +28,8 @@ const {
   loading?: boolean
   /** No data to draw; null while that is not known: no answer yet, or a first load that failed. */
   empty?: boolean | null
-  /** The firewall refused the data: that in place of the plot. */
-  denied?: boolean
+  /** Why the data did not load: in place of what was drawn before, too. */
+  error?: Message[] | null
   /** Of the plot, in pixels. */
   height?: number
 }>()
@@ -68,7 +69,10 @@ const plot = computed(() => {
       </h2>
       <slot name="controls" />
     </div>
-    <DeniedNotice v-if="denied" />
+    <LoadErrorNotice
+      v-if="error"
+      :error="error"
+    />
     <PlotPlaceholder
       v-else-if="state === 'placeholder' && plot"
       :height="height"

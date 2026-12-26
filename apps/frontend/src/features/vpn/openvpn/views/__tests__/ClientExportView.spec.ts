@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import { httpError } from '@/tests/apiErrors'
-import { recordToasts } from '@/tests/toasts'
+import { shownErrors } from '@/tests/shownErrors'
 import { inShell } from '@/tests/reconfigureShell'
 import ClientExportView from '../ClientExportView.vue'
 import { useOpenvpnClientExportStore } from '../../stores/clientExport'
@@ -92,19 +92,18 @@ describe('OpenVPN ClientExportView', () => {
   })
 
   it.each([
-    [500, 1, false],
-    [403, 0, true],
-  ])('reports accounts that did not load (%i)', async (status, toasts, refused) => {
-    const { errors } = recordToasts()
+    [500, 'The firewall reported an error (HTTP 500).'],
+    [403, 'The API key lacks the privilege for this action.'],
+  ])('says in place of the accounts why they did not load (%i)', async (status, why) => {
     vi.mocked(getJson).mockImplementation((path) =>
       path === '/openvpn/export/accounts/{vpnid}'
         ? Promise.reject(httpError(status))
         : Promise.resolve(answers[path])
     )
     const wrapper = await mountView()
-    expect(errors()).toHaveLength(toasts)
-    expect(wrapper.text().includes('lacks the privilege')).toBe(refused)
-    expect(wrapper.text()).not.toContain('Could not load')
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining(why)])
+    expect(wrapper.get('table').isVisible()).toBe(false)
+    expect(wrapper.find('button[aria-label*="Refresh"]').isVisible()).toBe(true)
     // Nothing was searched.
     expect(wrapper.text()).not.toContain(noMatch)
   })

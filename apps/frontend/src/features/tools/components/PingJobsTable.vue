@@ -11,8 +11,6 @@ import type { PingJob } from '../stores/toolsStore'
 defineProps<{
   jobs: PingJob[]
   loading: boolean
-  /** Hides the "no jobs" text when the list failed to load. */
-  failed: boolean
   /** Jobs with a request in flight; their actions are disabled. */
   busyIds: string[]
 }>()
@@ -46,7 +44,7 @@ const rowClass = (job: PingJob) => (job.running ? '' : 'text-medium-emphasis')
     :row-key="(j) => j.id"
     :row-class="rowClass"
     :loading="loading"
-    :empty-text="failed ? undefined : $t('tools.ping.jobs.empty')"
+    :empty-text="$t('tools.ping.jobs.empty')"
   >
     <template #header>
       <th scope="col">{{ $t('tools.ping.jobs.columns.host') }}</th>

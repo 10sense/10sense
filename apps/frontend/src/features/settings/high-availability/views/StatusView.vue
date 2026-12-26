@@ -9,7 +9,7 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
-import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsPaths } from '../../paths'
 import { useHasyncStatusStore, type Service } from '../stores/status'
@@ -28,9 +28,9 @@ const isConnected = computed(() => store.connection === 'connected')
 </script>
 
 <template>
-  <TabPage :error="[store.versions.error, store.services.error]">
-    <DeniedNotice
-      v-if="store.versions.denied"
+  <TabPage>
+    <LoadErrorNotice
+      v-if="store.versions.error"
       :error="store.versions.error"
     />
     <!-- Always mounted, for its live region. -->
@@ -39,7 +39,7 @@ const isConnected = computed(() => store.connection === 'connected')
     />
 
     <Notice
-      v-if="store.connection === 'unreachable'"
+      v-if="!store.versions.error && store.connection === 'unreachable'"
       variant="warning"
     >
       {{ $t('settings.high_availability.status.unreachable') }}
@@ -54,7 +54,7 @@ const isConnected = computed(() => store.connection === 'connected')
       </template>
     </Notice>
 
-    <template v-if="store.peer">
+    <template v-if="store.peer && !store.versions.error">
       <v-form-column class="default-form-width">
         <SectionCard :title="$t('settings.high_availability.status.sections.versions')">
           <template #info>
@@ -86,7 +86,7 @@ const isConnected = computed(() => store.connection === 'connected')
     <TableContainer
       v-if="isConnected"
       :empty="store.empty"
-      :denied="store.services.denied"
+      :error="store.services.error"
     >
       <template #empty>{{ $t('settings.high_availability.status.no_services') }}</template>
       <ListTable

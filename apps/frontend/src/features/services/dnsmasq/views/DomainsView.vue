@@ -15,9 +15,12 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage :error="list.error">
+  <TabPage>
     <DnsmasqGate />
-    <TableContainer :empty="list.empty">
+    <TableContainer
+      :error="list.error"
+      :empty="list.empty"
+    >
       <template #empty>{{ $t('services.dnsmasq.domains.empty') }}</template>
       <ListTable
         :caption="$t('services.dnsmasq.domains.caption')"

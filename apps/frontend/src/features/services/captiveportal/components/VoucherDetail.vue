@@ -41,8 +41,7 @@ async function expire(id: string) {
   <RecordDrawer
     :record="voucher"
     :loaded="store.isLoaded"
-    :failed="!!store.list.error"
-    :denied="store.list.denied"
+    :error="store.list.error"
     :gone-text="$t('services.captive_portal.vouchers.gone')"
     :title="$t('services.captive_portal.vouchers.title_one')"
     :close-to="servicesPaths.captivePortalVouchers"

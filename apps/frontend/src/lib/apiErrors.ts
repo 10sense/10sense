@@ -1,4 +1,3 @@
-import { toRaw } from 'vue'
 import { AxiosError, isAxiosError } from 'axios'
 import { ZodError } from 'zod'
 import { msg, text, type Message } from '@shared/i18n/message'
@@ -7,32 +6,27 @@ import { pluginMode } from './mode'
 
 /**
  * Why a call failed, as a complete sentence: the 403 privilege problem, an
- * answer that its schema rejects, else the generic "check the connection" advice.
+ * answer that is not as expected, a request that got no answer, else the error that
+ * the firewall answered with.
  */
 export function cause(error: unknown): Message {
   if (error instanceof ZodError) {
     logIssues(error)
     return msg('errors.cause.unexpected')
   }
-  return isDenied(error) ? deniedCause() : msg('errors.cause.unreachable')
+  if (isDenied(error)) return deniedCause()
+  // Thrown by our own code, for an answer that tells of no error of its own.
+  if (!isAxiosError(error)) return msg('errors.cause.unexpected')
+  if (!error.response || transportFailure(error)) {
+    // Sent again after a check that the firewall answered (./apiOutage).
+    return msg(error.config?.resent ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
+  }
+  return msg('errors.cause.failed', { status: error.response.status })
 }
 
 /** The sentence for a refusal. In plugin mode there is no API key: the privilege is the signed-in user's. */
-export const deniedCause = (): Message =>
+const deniedCause = (): Message =>
   msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
-
-/** The messages of refusals, which `failure` worded. */
-const refusals = new WeakSet<Message[]>()
-
-/**
- * Whether a failed load's message is that of a refusal, for what is given the
- * message only: a refusal is shown in its place (`DeniedNotice`), any other
- * failure is a toast (`useLoadFailure`). The message itself, not a copy; one
- * read from reactive state is a proxy of it. Only `failure` words refusals: a 403
- * of the multi-admin backend's own API is no missing privilege (./multiadminErrors).
- */
-export const isRefusal = (message: Message[] | null | undefined): boolean =>
-  !!message && refusals.has(toRaw(message))
 
 /**
  * The firewall refused the request with a 403: the user or API key lacks the
@@ -128,7 +122,7 @@ function isInUse(message: string): boolean {
  * carries the firewall's own message, shown verbatim instead, except the
  * safe-delete refusal: its config references mean nothing to a reader, so it
  * becomes `what` and "something still uses it". A 403 always says the privilege
- * is missing, and its message is remembered as a refusal's (`isRefusal`).
+ * is missing.
  */
 export function failure(error: unknown, what: Message): Message[] {
   const data: unknown = isAxiosError(error) ? error.response?.data : undefined
@@ -136,7 +130,5 @@ export function failure(error: unknown, what: Message): Message[] {
     const message = String(data.errorMessage)
     return isInUse(message) ? [what, msg('errors.cause.in_use')] : [text(message)]
   }
-  const message = [what, cause(error)]
-  if (isDenied(error)) refusals.add(message)
-  return message
+  return [what, cause(error)]
 }

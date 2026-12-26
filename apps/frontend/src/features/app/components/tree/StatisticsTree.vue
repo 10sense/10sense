@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
+import LoadErrorNotice from '../LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import type { DataSlice } from '@/store/slices'
@@ -47,7 +48,7 @@ watch(
 </script>
 
 <template>
-  <TabPage :error="slice.error">
+  <TabPage>
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
       <SearchField
         v-model="search"
@@ -58,25 +59,27 @@ watch(
         @click="slice.load()"
       />
     </div>
-    <v-skeleton-loader
-      v-if="!slice.data && slice.loading"
-      type="list-item@8"
-    />
-    <v-sheet
-      v-else-if="slice.data"
-      border
-      rounded
-    >
-      <v-treeview
-        v-model:opened="opened"
-        :items="slice.data"
-        :search="search"
-        :aria-label="label"
-        :no-data-text="t('app.statistics_tree.no_match')"
-        density="compact"
-        indent-lines
-        items-registration="props"
+    <LoadErrorNotice :error="slice.error">
+      <v-skeleton-loader
+        v-if="!slice.data && slice.loading"
+        type="list-item@8"
       />
-    </v-sheet>
+      <v-sheet
+        v-else-if="slice.data"
+        border
+        rounded
+      >
+        <v-treeview
+          v-model:opened="opened"
+          :items="slice.data"
+          :search="search"
+          :aria-label="label"
+          :no-data-text="t('app.statistics_tree.no_match')"
+          density="compact"
+          indent-lines
+          items-registration="props"
+        />
+      </v-sheet>
+    </LoadErrorNotice>
   </TabPage>
 </template>
