@@ -20,7 +20,6 @@ onMounted(() => void store.settings.load())
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="store.settings"
         id-prefix="health"
         text-base="reporting.health.settings"
