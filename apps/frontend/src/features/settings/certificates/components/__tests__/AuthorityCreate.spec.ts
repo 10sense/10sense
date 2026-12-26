@@ -7,6 +7,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import blankFixture from '@/tests/fixtures/settings/trust-ca-get.json'
 import searchFixture from '@/tests/fixtures/settings/trust-ca-search.handmade.json'
+import { INVALID_HINT, saveHint } from '@/tests/saveButton'
 import AuthorityCreate from '../AuthorityCreate.vue'
 import { button, cards, enter, labels, query, submit, title } from './helpers'
 
@@ -60,6 +61,16 @@ const saves = () =>
 /** The live checks. */
 const checks = () =>
   vi.mocked(postJson).mock.calls.filter(([path]) => String(path).startsWith('/tensense/model/'))
+
+/** The check passes; only the save is refused. */
+const refuseSaves = (validations: Record<string, string>) =>
+  vi
+    .mocked(postJson)
+    .mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : { result: 'failed', validations }
+    )
 
 /** What the form sends: the one request to add. */
 const sent = () => (saves()[0]![1] as { ca: Record<string, string> }).ca
@@ -210,6 +221,7 @@ describe('AuthorityCreate', () => {
       await enter('authority-crt_payload', 'CERT')
       await enter('authority-action', 'ocsp')
       await submit()
+      expect(saves()).toHaveLength(1)
       expect(JSON.stringify(vi.mocked(postJson).mock.calls)).not.toContain('NOT-A-REAL-KEY')
     })
 
@@ -227,10 +239,7 @@ describe('AuthorityCreate', () => {
     })
 
     it('is not in the message when the firewall refuses the import', async () => {
-      vi.mocked(postJson).mockResolvedValue({
-        result: 'failed',
-        validations: { 'ca.crt_payload': 'Not a certificate.' },
-      })
+      refuseSaves({ 'ca.crt_payload': 'Not a certificate.' })
       const { path } = await open()
       await enter('authority-action', 'existing')
       await enter('authority-prv_payload', KEY)
@@ -243,11 +252,9 @@ describe('AuthorityCreate', () => {
   })
 
   it('puts the firewall’s messages on the fields and stays open', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'ca.descr': 'Description is required.' },
-    })
+    refuseSaves({ 'ca.descr': 'Description is required.' })
     const { path } = await open()
+    await enter('authority-commonname', 'Sub CA')
     await submit()
 
     const input = query('#authority-descr')!
@@ -275,7 +282,7 @@ describe('AuthorityCreate', () => {
     )
     // The check is not a save.
     expect(saves()).toEqual([])
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
   })
 
   it('says why the options could not be loaded, and has nothing to save', async () => {

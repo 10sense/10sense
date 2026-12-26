@@ -20,6 +20,11 @@ export interface ModelDetail {
   id: string | null
   form: ModelValues
   options: ModelOptions
+  /**
+   * A new record that opens with values of where it was asked for (a lease, a
+   * device): it can be saved as it opens, although nothing in it was edited.
+   */
+  seeded?: boolean
 }
 
 export interface ModelEditorOptions {
@@ -62,6 +67,8 @@ export interface ModelEditorOptions {
   validator?: FormValidator<ModelValues>
   /** The values of a new record, from those `get` gives it and the options it offers. */
   initial?(form: ModelValues, options: ModelOptions): ModelValues
+  /** `initial` gave the new record values of its context (`ModelDetail.seeded`), not just defaults. */
+  seeded?(): boolean
   /** After an accepted save, e.g. reload the list and mark pending. */
   onSaved(): Promise<void>
 }
@@ -103,7 +110,8 @@ export function modelEditorSlice(
     async read(id) {
       const { values, options: choices } = readModel(nodeOf(await options.get(id), node), fields)
       const form = id === undefined && options.initial ? options.initial(values, choices) : values
-      return { id: id ?? null, form, options: choices }
+      const seeded = id === undefined && options.seeded?.() === true
+      return { id: id ?? null, form, options: choices, ...(seeded && { seeded }) }
     },
     validator:
       options.validator ?? (options.rules ? modelValidator(fields, options.rules) : undefined),

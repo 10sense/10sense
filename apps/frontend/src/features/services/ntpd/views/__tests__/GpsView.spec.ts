@@ -6,6 +6,7 @@ import { getJson, postJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
 import { useNtpdSettingsStore } from '../../stores/settings'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { verified } from '@/tests/saveButton'
 import GpsView from '../GpsView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -109,10 +110,14 @@ describe('GpsView', () => {
 
   it('opens the Initialization card when the firewall refuses its commands', async () => {
     const wrapper = await mountView()
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'settings.ntpd.gps.initcmd': 'Bad command.' },
-    })
+    // The check passes; only the save is refused.
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      String(path).includes('validate')
+        ? { result: 'ok' }
+        : { result: 'failed', validations: { 'settings.ntpd.gps.initcmd': 'Bad command.' } }
+    )
+    await wrapper.get('#ntpd-gps-refid').setValue('PPS')
+    await verified()
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(wrapper.text()).toContain('Bad command.')

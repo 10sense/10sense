@@ -1,9 +1,8 @@
 <script setup lang="ts" generic="D extends object">
-import { useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
+import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { useLoadFailure } from '../composables/useLoadFailure'
 import RouteDrawer from './RouteDrawer.vue'
-import DisabledHint from './DisabledHint.vue'
 import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
 import type { DrawerEditor } from './editorDrawer'
@@ -28,6 +27,13 @@ const props = withDefaults(
     saveDisabled?: boolean
     /** Why Save is disabled, in a popover on it. */
     saveHint?: string
+    /** The form has no edits: Save has nothing to save. */
+    clean?: boolean
+    /**
+     * The firewall is checking the form's last edit: Save says so and waits. Also
+     * when `saveDisabled`, which is about the answer before.
+     */
+    verifying?: boolean
     /** Save's text when the form does more than save, e.g. "Start capture"; with `busyLabel`. */
     submitLabel?: string
     /** Save's text while the editor saves. */
@@ -82,9 +88,13 @@ watch(
   { flush: 'post' }
 )
 
-// Save can be pressed while saving, and Enter submits a form without Save.
+/** Nothing to save; a button that does more than save (`submitLabel`) always has something to do. */
+const isClean = computed(() => props.clean && props.submitLabel === undefined)
+
+// Save can be pressed while it does not save, and Enter submits a form without Save.
 function submit() {
-  if (props.readOnly || props.editor.saving) return
+  if (props.readOnly || props.editor.saving || isClean.value || props.verifying) return
+  if (props.saveDisabled) return
   emit('submit')
 }
 </script>
@@ -144,17 +154,17 @@ function submit() {
         v-if="editor.detail"
         name="actions"
       />
-      <DisabledHint
+      <!-- A button that does more than save (`submitLabel`) is not held by a form without edits. -->
+      <SaveButton
         v-if="editor.detail && !readOnly"
-        :hint="saveDisabled ? saveHint : undefined"
-      >
-        <SaveButton
-          :form="formId"
-          :busy="editor.saving"
-          :disabled="saveDisabled"
-          :label="editor.saving ? (busyLabel ?? $t('common.saving')) : submitLabel"
-        />
-      </DisabledHint>
+        :form="formId"
+        :busy="editor.saving"
+        :disabled="saveDisabled && !verifying"
+        :hint="saveHint"
+        :clean="isClean"
+        :verifying="verifying"
+        :label="editor.saving ? (busyLabel ?? $t('common.saving')) : submitLabel"
+      />
     </template>
   </RouteDrawer>
 </template>

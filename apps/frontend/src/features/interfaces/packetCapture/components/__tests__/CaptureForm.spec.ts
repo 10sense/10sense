@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
+import { INVALID_HINT, isHeld, saveButton, saveHint } from '@/tests/saveButton'
 import { interfacesPaths } from '../../../paths'
 import CaptureForm from '../CaptureForm.vue'
 
@@ -52,7 +53,13 @@ const button = (label: string) => buttons().find((b) => b.textContent?.trim() ==
 describe('CaptureForm', () => {
   it('starts the capture instead of saving it', async () => {
     await openDrawer()
+    // An interface must be chosen first, which Save's hint says.
+    expect(saveButton().textContent).toContain('Start capture')
+    expect(saveHint()).toBe(INVALID_HINT)
+    button('Select all')!.click()
+    await flushPromises()
     expect(button('Start capture')?.type).toBe('submit')
+    expect(isHeld()).toBe(false)
     expect(button('Save')).toBeUndefined()
   })
 

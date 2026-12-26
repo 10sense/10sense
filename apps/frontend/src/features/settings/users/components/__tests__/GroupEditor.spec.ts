@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import itemFixture from '@/tests/fixtures/settings/auth-group-get.json'
 import searchFixture from '@/tests/fixtures/settings/auth-group-search.json'
+import { INVALID_HINT, saveHint, verified } from '@/tests/saveButton'
 import GroupEditor from '../GroupEditor.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -47,6 +48,15 @@ const validatePath = '/tensense/model/validate/{module}/{controller}/{path}/{uui
 /** What was saved, not what was checked. */
 const saves = () =>
   vi.mocked(postJson).mock.calls.filter(([path]) => !String(path).startsWith('/tensense/model/'))
+/** The check passes; only the save is refused. */
+const refuseSaves = (validations: Record<string, string>) =>
+  vi
+    .mocked(postJson)
+    .mockImplementation(async (path) =>
+      String(path).startsWith('/tensense/model/')
+        ? { result: 'ok' }
+        : { result: 'failed', validations }
+    )
 const field = (name: string) => $<HTMLInputElement>(`#group-${name}`)!
 const describedBy = (el: Element) =>
   el
@@ -73,7 +83,9 @@ async function editPrivileges() {
   await vi.waitFor(() => expect($('[role=tree]')).not.toBeNull())
 }
 
+/** Submits the form once the firewall has checked the last edit. */
 async function submit() {
+  await verified()
   $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
 }
@@ -156,15 +168,13 @@ describe('GroupEditor', () => {
   })
 
   it('shows rejected fields', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: {
-        'group.name': 'Bad name.',
-        'group.priv': 'Bad privilege.',
-        'group.source_networks': 'Bad network.',
-      },
+    refuseSaves({
+      'group.name': 'Bad name.',
+      'group.priv': 'Bad privilege.',
+      'group.source_networks': 'Bad network.',
     })
     const { path } = await openDrawer('a')
+    await type('description', 'Operators')
     await submit()
     expect(field('name').getAttribute('aria-invalid')).toBe('true')
     expect(describedBy(field('name'))).toContain('Bad name.')
@@ -178,11 +188,9 @@ describe('GroupEditor', () => {
     vi.mocked(getJson).mockResolvedValue({
       group: { ...systemGroup.group, source_networks: '10.0.0.0/8,192.168.0.0/16' },
     })
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'group.source_networks': 'Bad network.' },
-    })
+    refuseSaves({ 'group.source_networks': 'Bad network.' })
     await openDrawer('a')
+    await type('description', 'Operators')
     await submit()
     expect(field('source_networks').getAttribute('aria-invalid')).toBe('true')
     const removers = all('.v-chip__close')
@@ -212,7 +220,7 @@ describe('GroupEditor', () => {
       { module: 'auth', controller: 'group', path: 'group', uuid: 'a' }
     )
     // A rejection of the check keeps Save from asking the firewall again.
-    expect(button('Save')!.matches(':disabled, [aria-disabled=true]')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
     expect(saves()).toEqual([])
   })
 

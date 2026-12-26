@@ -33,7 +33,7 @@ watch(
   { immediate: true }
 )
 // Provides `dirty` to the drawer.
-useFormChecks({
+const { dirty } = useFormChecks({
   values: draft,
   saved: rule,
   validator: null,
@@ -80,6 +80,7 @@ useLoadFailure(
       <DrawerFooter
         :form-id="rules.info.data?.sid === id ? 'ids-rule-form' : undefined"
         :saving="rules.save.busy"
+        :clean="!dirty"
         @close="cancel"
       />
     </template>

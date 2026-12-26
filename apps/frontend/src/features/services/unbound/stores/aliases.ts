@@ -41,6 +41,8 @@ export const useUnboundAliasesStore = defineStore('services/unbound/aliases', ()
       id
         ? postJson('/unbound/settings/set_host_alias/{uuid}', body, { uuid: id })
         : postJson('/unbound/settings/add_host_alias', body),
+    // An alias of the override it was added on can be saved as it opens.
+    seeded: () => newFor.value !== null,
     verify: modelCheck({ module: 'unbound', controller: 'settings', path: 'aliases.alias' }),
     rules: UnboundUnboundAliasesAliasItem,
     errors: {

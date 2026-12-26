@@ -101,7 +101,9 @@ const alerts = () =>
 /** An alert opens in its transition, so not at once. */
 const alerted = (message: string) => vi.waitFor(() => expect(alerts()).toContain(message))
 
+/** Presses Save once the form shows the last edit. */
 async function save() {
+  await flushPromises()
   button('Save')!.click()
   await flushPromises()
 }
@@ -313,7 +315,9 @@ describe('privilege drawer', () => {
     const answer = deferred<unknown>()
     vi.mocked(postJson).mockReturnValue(answer.promise)
     await open(`${LIST}/edit/page-all`)
+    checkbox('root').click()
     await save()
+    expect(postJson).toHaveBeenCalledOnce()
     await router.push(`${LIST}/edit/page-dash`)
     await flushPromises()
     checkbox('root').click()

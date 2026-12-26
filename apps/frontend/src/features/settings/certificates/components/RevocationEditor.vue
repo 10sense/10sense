@@ -40,7 +40,7 @@ const textBase = 'settings.certificates.revocation'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
-const { draft, save, closeAfter } = useEditorDraft({
+const { draft, save, closeAfter, pending } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.certificatesRevocation,
@@ -142,11 +142,13 @@ function remove() {
 </script>
 
 <template>
+  <!-- Never clean: a save signs the list anew, also unchanged (upstream `CrlController::setAction`). -->
   <FormDrawer
     v-slot="{ detail }"
     :title="name || $t('settings.certificates.revocation.title_one')"
     :close-to="settingsPaths.certificatesRevocation"
     form-id="revocation-form"
+    :verifying="pending"
     :read-only="!isKnown"
     :editor="editor"
     @submit="save"

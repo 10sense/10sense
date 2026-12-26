@@ -96,6 +96,7 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
         ? postJson('/interfaces/assignment/set_item/{ifname}', body, { ifname: id })
         : postJson('/interfaces/assignment/add_item', body),
     initial: (form) => (device.value ? { ...form, if: device.value } : form),
+    seeded: () => !!device.value,
     errors: {
       load: msg('interfaces.assignment.errors.load'),
       save: msg('interfaces.assignment.errors.save'),
