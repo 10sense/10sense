@@ -21,7 +21,13 @@ export const useFirmwareLogStore = defineStore('settings/firmwareLog', () => {
     loading.value = true
     try {
       text.value = FirmwareLogSchema.parse(
-        await postJson('/core/firmware/log/{clear}', {}, { clear: String(clear) })
+        await postJson(
+          '/core/firmware/log/{clear}',
+          {},
+          { clear: String(clear) },
+          // The same path clears it, which must not be sent twice.
+          clear ? undefined : { retry: true }
+        )
       )
       error.value = null
       return true

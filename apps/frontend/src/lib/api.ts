@@ -353,8 +353,21 @@ export async function getJson(
   return response.data
 }
 
-/** POSTs that only check what they are sent: they wait through an outage like a read. */
-const CHECKS = new Set<PostPath>([
+/**
+ * POSTs that only read, or only check what they are sent: they wait through an
+ * outage like a GET. For searches see `postSearch`.
+ */
+const READS = new Set<PostPath>([
+  '/core/firmware/changelog/{version}',
+  '/core/firmware/details/{package}',
+  '/core/firmware/license/{package}',
+  '/diagnostics/firewall/query_pf_top',
+  '/diagnostics/firewall/query_states',
+  '/diagnostics/log/{module}/{scope}',
+  '/firewall/alias_util/list/{alias}',
+  '/ids/service/query_alerts',
+  '/ipsec/sessions/search_phase2',
+  '/unbound/diagnostics/test_blocklist',
   '/tensense/settings/validate',
   '/tensense/model/validate/{module}/{controller}/{path}',
   '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
@@ -390,7 +403,7 @@ export async function postJson(
 ): Promise<unknown> {
   // Undefined, not false, for the rest: false would keep its failure from
   // starting an outage, and send it during one.
-  const retry = options?.retry ?? (CHECKS.has(path) || undefined)
+  const retry = options?.retry ?? (READS.has(path) || undefined)
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.post<unknown>(fillPath(path, params), body, {
     ...options,

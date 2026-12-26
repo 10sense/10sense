@@ -93,9 +93,9 @@ export const isRead = (method?: string) => ['get', 'head', 'options'].includes(m
  * - A request with `retry: false` is left alone (see `AxiosRequestConfig.retry`).
  *   One with `retry: 'report'`, or with its own longer timeout and no
  *   `retry: true`, is always sent, and does not wait through an outage, but its
- *   failure has the firewall checked too. One that may be sent again (a read, `'report'`) waits for that check:
- *   its failure is passed on when the firewall is down, else it is sent again
- *   once, unless it is slow and timed out.
+ *   failure has the firewall checked too. One that may be sent again (a read,
+ *   `'report'`) waits for that check: its failure is passed on when the firewall
+ *   is down, else it is sent again once, unless it is slow and timed out.
  *
  * A failure that the first check clears goes unnoticed: no event tells of it, so
  * a page whose load keeps failing on a firewall that answers does not load again

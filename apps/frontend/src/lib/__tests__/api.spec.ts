@@ -106,6 +106,14 @@ describe('plugin:missing', () => {
   })
 })
 
+describe('postJson', () => {
+  it('has a POST that only reads wait through an outage, and no other', async () => {
+    await api.postJson('/diagnostics/firewall/query_states', {})
+    await api.postJson('/diagnostics/firewall/flush_states', {})
+    expect(transport.mock.calls.map(([{ retry }]) => retry)).toEqual([true, undefined])
+  })
+})
+
 describe('postSearch', () => {
   it('asks for every row by naming no row count', async () => {
     const answer = { total: 1, rowCount: 9999, current: 1, rows: [{ Number: '3' }] }
