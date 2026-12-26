@@ -9,6 +9,7 @@ import choices from '@/tests/fixtures/settings/core-firmware-get_options.json'
 import rejected from '@/tests/fixtures/settings/core-firmware-set.handmade.json'
 import SettingsView from '../SettingsView.vue'
 import { recordToasts } from '@/tests/toasts'
+import { verified } from '@/tests/saveButton'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -44,7 +45,9 @@ const select = (wrapper: View, label: string) => {
 }
 const shown = (el: { element: Element }) => optionLabels(el.element)
 
+/** Submits the form once the firewall has checked the last edit. */
 async function save(wrapper: View) {
+  await verified()
   await wrapper.get('form').trigger('submit')
   await flushPromises()
 }
@@ -76,7 +79,11 @@ describe('Updates / Settings', () => {
     const buttons = wrapper.findAll('button').filter((b) => b.text() === 'Save')
     expect(buttons).toHaveLength(1)
     expect(buttons[0]?.attributes('type')).toBe('submit')
-    expect(buttons[0]?.attributes('aria-disabled')).not.toBe('true')
+    // Loaded, there is nothing to save yet.
+    expect(buttons[0]?.attributes('aria-disabled')).toBe('true')
+    await wrapper.get('#firmware-reboot').setValue(true)
+    await verified()
+    expect(buttons[0]?.attributes('aria-disabled')).toBeUndefined()
   })
 
   it('offers what the firewall offers, and selects what it holds', async () => {
@@ -96,6 +103,7 @@ describe('Updates / Settings', () => {
     )
     const wrapper = await mountView()
     expect(chosenValue(select(wrapper, 'Mirror').element)).toBe('https://pkg.example.test')
+    await wrapper.get('#firmware-reboot').setValue(true)
     await save(wrapper)
     expect(vi.mocked(postJson).mock.calls[0]?.[1]).toEqual({
       firmware: {
@@ -103,7 +111,7 @@ describe('Updates / Settings', () => {
         flavour: '',
         type: '',
         subscription: '',
-        reboot: '0',
+        reboot: '1',
         aux: '0',
       },
     })
@@ -145,6 +153,7 @@ describe('Updates / Settings', () => {
   it('shows the sentences of a refusal in the error summary', async () => {
     vi.mocked(postJson).mockResolvedValue(rejected)
     const wrapper = await mountView()
+    await wrapper.get('#firmware-reboot').setValue(true)
     await save(wrapper)
     await vi.waitFor(() =>
       expect(wrapper.get('.v-alert.text-error').text()).toContain(

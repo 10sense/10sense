@@ -109,6 +109,7 @@ export const useDnsmasqHostsStore = defineStore('services/dnsmasq/hosts', () => 
       },
       describe: hostName,
       initial: (form) => ({ ...form, ...prefill.value }),
+      seeded: () => Object.keys(prefill.value ?? {}).length > 0,
     },
     remove: (uuid) => postJson('/dnsmasq/settings/del_host/{uuid}', {}, { uuid }),
     removeFailed: (name) => msg('services.dnsmasq.hosts.errors.remove', { name }),

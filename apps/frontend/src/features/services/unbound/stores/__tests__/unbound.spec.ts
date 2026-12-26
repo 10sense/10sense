@@ -177,6 +177,8 @@ describe('aliases', () => {
     expect(get).toHaveBeenCalledWith('/unbound/settings/get_host_alias', undefined, {
       host: 'id-A',
     })
+    // On its override, it can be saved as it opens.
+    expect(store.editor.detail?.seeded).toBe(true)
     expect(await store.editor.save({ ...store.editor.detail!.form, hostname: 'files' })).toBe(true)
     expect(search).toHaveBeenCalledWith('/unbound/settings/search_host_override')
     expect(useUnboundServiceStore().apply.pending).toBe(true)

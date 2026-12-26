@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { typeInto } from '@/tests/saveButton'
 import GatewayGroupEditor from '../GatewayGroupEditor.vue'
 
 // The store is mocked: this tests how the drawer presents what the store says.
@@ -87,10 +88,11 @@ describe('GatewayGroupEditor', () => {
     })
     const { wrapper, router } = await mountDrawer()
 
+    await typeInto(document.querySelector('#group-name'), 'WANGW2')
     document.body.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
 
-    expect(mock.editor.save).toHaveBeenCalledWith(form, [])
+    expect(mock.editor.save).toHaveBeenCalledWith({ ...form, name: 'WANGW2' }, [])
     const name = document.body.querySelector<HTMLInputElement>('#group-name')!
     expect(name.getAttribute('aria-invalid')).toBe('true')
     expect(document.body.textContent).toContain('A gateway group with this name exists.')
@@ -101,6 +103,7 @@ describe('GatewayGroupEditor', () => {
   it('closes to the list after a successful save', async () => {
     mock.editor.save.mockImplementation(async () => true)
     const { wrapper, router } = await mountDrawer()
+    await typeInto(document.querySelector('#group-name'), 'WANGW2')
     document.body.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/routing/gateway-groups')

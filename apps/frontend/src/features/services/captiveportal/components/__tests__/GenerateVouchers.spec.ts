@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { VNavigationDrawer } from 'vuetify/components'
+import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
 import { servicesPaths } from '../../../paths'
@@ -60,17 +60,17 @@ async function open() {
     router,
     drawer,
     group: () => drawer.get('input[id$="-group"]'),
-    persistent: () => !!drawer.findComponent(VNavigationDrawer).props('persistent'),
+    dirty: () => hasUnsavedChanges(drawer),
   }
 }
 
-it('stays open on a click beside it while it holds unsaved edits', async () => {
-  const { group, persistent } = await open()
-  expect(persistent()).toBe(false)
+it('has unsaved edits while a field differs from how it opened', async () => {
+  const { group, dirty } = await open()
+  expect(dirty()).toBe(false)
   await group().setValue('Lobby')
-  expect(persistent()).toBe(true)
+  expect(dirty()).toBe(true)
   await group().setValue('')
-  expect(persistent()).toBe(false)
+  expect(dirty()).toBe(false)
 })
 
 it('shares no element id with the page under it', async () => {

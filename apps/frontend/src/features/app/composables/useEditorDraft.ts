@@ -53,6 +53,11 @@ export interface EditorDraft<Form> {
    * a field holds text it cannot take. false until loaded.
    */
   dirty: ComputedRef<boolean>
+  /**
+   * Nothing to save: no edits. A new record is as it opened, with its defaults
+   * only, unless it opened with values of its context (`seeded`, see `ModelDetail`).
+   */
+  clean: ComputedRef<boolean>
   /** Saves the draft, then closes the drawer. */
   save(): Promise<void>
   /** Closes the drawer after another action, such as a removal. See `useCloseAfter`. */
@@ -73,7 +78,7 @@ export interface EditorDraft<Form> {
  */
 export function useEditorDraft<
   Form extends object,
-  Detail extends { id: string | null; form: Form },
+  Detail extends { id: string | null; form: Form; seeded?: boolean },
 >({
   editor,
   id,
@@ -113,9 +118,11 @@ export function useEditorDraft<
 
   onScopeDispose(() => editor.close())
 
+  const clean = computed(() => !checks.dirty.value && !editor.detail?.seeded)
+
   async function save() {
     const form = draft.value
-    if (!form || editor.saving) return
+    if (!form || editor.saving || checks.pending.value) return
     checks.markSubmitted()
     await closeAfter(() => editor.save(form, skip()), next)
   }
@@ -129,6 +136,7 @@ export function useEditorDraft<
     invalid: checks.invalid,
     pending: checks.pending,
     dirty: checks.dirty,
+    clean,
     save,
     closeAfter,
     drawer: (formId) => ({
@@ -136,8 +144,10 @@ export function useEditorDraft<
       formId,
       editor,
       skeleton: true,
-      saveDisabled: checks.invalid.value || checks.pending.value,
+      saveDisabled: checks.invalid.value,
       saveHint: checks.invalid.value ? t('app.form.invalid_hint') : undefined,
+      clean: clean.value,
+      verifying: checks.pending.value,
       // draft is null for a moment after the record has loaded.
       ready: draft.value !== null,
       onSubmit: () => void save(),

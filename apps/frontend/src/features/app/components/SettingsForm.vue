@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
-import DisabledHint from '@/features/app/components/DisabledHint.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
 import { useTranslation } from 'i18next-vue'
@@ -17,6 +16,7 @@ import type { ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
+import { keepsTab, useUnsavedChanges } from '../leaveGuard'
 
 /**
  * The form of a tab that saves. A form tab puts it in the default slot of its
@@ -24,7 +24,8 @@ import { keepFocus } from '../composables/keepFocus'
  * `v-form-column` around it for a form's width, or nothing for the page's.
  * Under the fields, next to the Save button the user just pressed: the error
  * summary, the "saved but not applied" notice and Save. The fields are blocked
- * while the form loads or saves.
+ * while the form loads or saves. Leaving the tab with unsaved edits asks first
+ * (`installLeaveGuard`); a drawer over the tab leaves them be.
  */
 const props = defineProps<{
   form: SettingsFormSlice<Form, Options>
@@ -92,6 +93,13 @@ const checks = useFormChecks({
   fields: () => (props.model && values.value ? fieldsContext : undefined),
 })
 const { errors, required, valid, invalid, markSubmitted } = checks
+useUnsavedChanges({
+  // The slice still holds the edits of an earlier visit until it has loaded again.
+  // Samples cannot be saved: nothing is lost with them. Nor while it saves: the
+  // edits are sent, and the slice goes on without the tab.
+  dirty: () => checks.dirty.value && !props.form.loading && !props.form.saving && !sample?.value,
+  stays: keepsTab,
+})
 const fieldOf = (key: string) => props.model?.fields.find((field) => field.key === key)
 function update(key: string, value: ModelValue) {
   if (values.value) (values.value as ModelValues)[key] = value
@@ -152,6 +160,11 @@ const wasRejected = computed(
 /** The tab shows samples: the fields can be tried, not saved. */
 const sample = inject(tabSampleKey, undefined)
 
+/**
+ * Nothing to save. A button that does more than save (`submitLabel`, e.g. Apply,
+ * which also reconfigures the service) always has something to do.
+ */
+const isClean = computed(() => !checks.dirty.value && props.submitLabel === undefined)
 const isBlocked = computed(() => props.form.loading || props.form.saving)
 const isSaveBusy = computed(() => isBlocked.value || props.form.applying)
 const save = computed(() => ({ busy: isSaveBusy.value }))
@@ -168,6 +181,8 @@ function showFooter() {
 
 async function submit() {
   if (isSaveBusy.value || !values.value || sample?.value) return
+  // Enter in a field comes here without Save.
+  if (isClean.value || checks.pending.value || invalid.value) return
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
@@ -295,18 +310,17 @@ function applyAgain() {
       </v-alert>
 
       <div class="d-flex justify-end mb-3">
-        <DisabledHint
+        <SaveButton
+          ref="saveButton"
+          v-bind="save"
+          :label="submitLabel"
+          :disabled="!values || sample || (invalid && !checks.pending.value)"
           :hint="
             sample ? $t('app.sample.save_hint') : invalid ? $t('app.form.invalid_hint') : undefined
           "
-        >
-          <SaveButton
-            ref="saveButton"
-            v-bind="save"
-            :label="submitLabel"
-            :disabled="!values || sample || invalid || checks.pending.value"
-          />
-        </DisabledHint>
+          :clean="isClean"
+          :verifying="checks.pending.value"
+        />
       </div>
     </div>
   </v-form>

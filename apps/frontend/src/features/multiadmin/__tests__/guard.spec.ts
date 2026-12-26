@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { effectScope } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -6,6 +7,7 @@ import { buildRoutes } from '@/router'
 import { bus } from '@/lib/bus'
 import { listInstances } from '@/lib/multiadminApi'
 import { useInstanceStore } from '@/store/instanceStore'
+import { installLeaveGuard, isAskingToLeave, useUnsavedChanges } from '@/features/app/leaveGuard'
 import { installInstanceGuard } from '../guard'
 
 vi.mock('@/lib/multiadminApi', () => ({ listInstances: vi.fn() }))
@@ -101,6 +103,20 @@ describe('guard', () => {
     await router.push('/dashboard')
     bus.emit('instance:lost')
     await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/multiadmin')
+  })
+
+  it('instance:lost does not ask about unsaved changes', async () => {
+    sessionStorage.setItem('10sense.instance', 'a')
+    const router = guarded()
+    installLeaveGuard(router)
+    await router.push('/dashboard')
+    const scope = effectScope()
+    scope.run(() => useUnsavedChanges({ dirty: true, stays: () => false }))
+    bus.emit('instance:lost')
+    await flushPromises()
+    scope.stop()
+    expect(isAskingToLeave.value).toBe(false)
     expect(router.currentRoute.value.path).toBe('/multiadmin')
   })
 })

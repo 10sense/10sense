@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import SelectField from '@/features/app/components/form/SelectField.vue'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useAliasesStore } from '../../stores/aliases'
 import AliasEditor from '../AliasEditor.vue'
 
@@ -156,12 +157,21 @@ describe('AliasEditor', () => {
 
   it('saves the content one entry per line, and leaves it to apply', async () => {
     const { apply } = await openDrawer('a1')
+    await typeInto(field('description'), 'Web farm')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([
       [
         '/firewall/alias/set_item/{uuid}',
-        { alias: expect.objectContaining({ name: 'web', type: 'host', content: '10.0.0.1' }) },
+        {
+          alias: expect.objectContaining({
+            name: 'web',
+            type: 'host',
+            content: '10.0.0.1',
+            description: 'Web farm',
+          }),
+        },
         { uuid: 'a1' },
       ],
     ])
@@ -172,6 +182,7 @@ describe('AliasEditor', () => {
     await openDrawer('a1')
     await wrapper.find('#firewall-alias-updatefreq').setValue('abc')
     await choose('firewall-alias-type', 'network')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([

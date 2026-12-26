@@ -10,6 +10,7 @@ import caListFixture from '@/tests/fixtures/settings/trust-cert-ca_list.json'
 import dumpFixture from '@/tests/fixtures/settings/trust-cert-raw_dump.handmade.json'
 import fileFixture from '@/tests/fixtures/settings/trust-cert-generate_file.handmade.json'
 import searchFixture from '@/tests/fixtures/settings/trust-cert-search.handmade.json'
+import { INVALID_HINT, saveHint } from '@/tests/saveButton'
 import CertificateEditor from '../CertificateEditor.vue'
 import { button, cards, enter, fields, info, query, queryAll, submit, title } from './helpers'
 
@@ -210,17 +211,20 @@ describe('CertificateEditor', () => {
       { cert: { action: 'import', descr: '' } },
       { module: 'trust', controller: 'cert', path: 'cert', uuid: id }
     )
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
   })
 
   it('ties a rejected field to its message and stays open', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { 'cert.descr': 'Please enter a description.' },
-    })
+    // The check passes; only the save is refused.
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      isCheck(path)
+        ? { result: 'ok' }
+        : { result: 'failed', validations: { 'cert.descr': 'Please enter a description.' } }
+    )
     const { path } = await open()
     await enter('certificate-descr', '')
     await submit()
+    expect(calls()).toHaveLength(1)
 
     expect(query('#certificate-descr')!.getAttribute('aria-invalid')).toBe('true')
     await vi.waitFor(() =>

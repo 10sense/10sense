@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useGroupsStore } from '../../stores/groups'
 import GroupEditor from '../GroupEditor.vue'
 
@@ -77,12 +78,16 @@ describe('GroupEditor', () => {
 
   it('saves the group and leaves it to apply', async () => {
     const { apply } = await openDrawer('g1')
+    await typeInto(field('descr'), 'Internal')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([
       [
         '/firewall/group/set_item/{uuid}',
-        { group: { ifname: 'lans', members: 'lan', sequence: '5', nogroup: '0', descr: 'Inside' } },
+        {
+          group: { ifname: 'lans', members: 'lan', sequence: '5', nogroup: '0', descr: 'Internal' },
+        },
         { uuid: 'g1' },
       ],
     ])
