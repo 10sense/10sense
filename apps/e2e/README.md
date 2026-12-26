@@ -33,4 +33,5 @@ Route x when x fault x request. Names read `route | when | fault | request`.
 - `src/api.ts`: the replay and the faults.
 - `src/page.ts`: what the page shows, when it has settled, navigation inside the app.
 - `src/oracles.ts`: the rules.
+- `src/known.ts`: the violations the design accepts, each with its reason. They are reported and fail no case.
 - `src/matrix.spec.ts`: the cases.

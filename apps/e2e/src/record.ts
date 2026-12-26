@@ -1,19 +1,29 @@
 import { expect, test, type Request } from '@playwright/test'
 // The fixtures tool's redaction: secrets and what identifies the lab become placeholders.
 import { Redactor } from '../../../tools/fixtures/redact.mjs'
-import { saveRecording, type Exchange } from './recording'
+import { pathOf, saveRecording, type Exchange } from './recording'
 import { ROUTES, SHELL_ROUTE } from './routes'
 
 /** How long a route is watched (ms): long enough for a few rounds of a poll. */
 const WATCH = 8000
 
-function redact(redactor: Redactor, exchange: Exchange): Exchange {
-  if (!exchange.contentType.startsWith('application/json')) return exchange
+/** JSON text redacted, or as it is when it is no JSON. `path` is the operation's, as the redactor knows it. */
+function redactJson(redactor: Redactor, text: string, path: string): string {
   try {
-    const body: unknown = JSON.parse(exchange.body)
-    return { ...exchange, body: JSON.stringify(redactor.redact(body, exchange.url)) }
+    return JSON.stringify(redactor.redact(JSON.parse(text) as unknown, path))
   } catch {
-    return exchange
+    return text
+  }
+}
+
+/** The answer and what was posted. The query stays: the replay finds an answer by it. */
+function redact(redactor: Redactor, exchange: Exchange): Exchange {
+  const path = pathOf(exchange.url).replace(/^\/api\//, '')
+  const { body, postData, contentType } = exchange
+  return {
+    ...exchange,
+    postData: postData === null ? null : redactJson(redactor, postData, path),
+    body: contentType.startsWith('application/json') ? redactJson(redactor, body, path) : body,
   }
 }
 
@@ -42,9 +52,12 @@ for (const route of [SHELL_ROUTE, ...ROUTES.map((r) => r.path)]) {
     // for nothing to be under way: a poll asks again at once.
     const asked = new Set<string>()
     const answered = new Set<string>()
+    const isApi = (request: Request) => new URL(request.url()).pathname.startsWith('/api/')
     const key = (request: Request) => `${request.method()} ${new URL(request.url()).pathname}`
-    page.on('request', (request) => asked.add(key(request)))
+    page.on('request', (request) => isApi(request) && asked.add(key(request)))
     page.on('requestfinished', (request) => answered.add(key(request)))
+    // Given up by the app, as a search that a newer one replaces: not waited for.
+    page.on('requestfailed', (request) => answered.add(key(request)))
     await page.goto(route)
     await page.waitForTimeout(WATCH)
     await expect

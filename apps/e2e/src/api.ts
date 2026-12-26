@@ -42,14 +42,22 @@ export class ReplayApi {
   #byPath = new Map<string, Exchange[]>()
   #served = new Map<string, number>()
 
-  /** The first recording that knows a request answers it. */
+  /**
+   * The first recording that knows a request answers it, alone: the answers of
+   * another route's visit do not follow its own.
+   */
   constructor(recordings: Recording[]) {
     for (const { exchanges } of recordings) {
+      const byUrl = new Map<string, Exchange[]>()
+      const byPath = new Map<string, Exchange[]>()
       for (const exchange of exchanges) {
         const { method, url } = exchange
-        push(this.#byUrl, `${method} ${url}`, exchange)
-        push(this.#byPath, targetKey({ method, path: pathOf(url) }), exchange)
+        push(byUrl, `${method} ${url}`, exchange)
+        push(byPath, targetKey({ method, path: pathOf(url) }), exchange)
       }
+      for (const [key, answers] of byUrl) if (!this.#byUrl.has(key)) this.#byUrl.set(key, answers)
+      for (const [key, answers] of byPath)
+        if (!this.#byPath.has(key)) this.#byPath.set(key, answers)
     }
   }
 

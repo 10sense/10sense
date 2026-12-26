@@ -36,16 +36,17 @@ for (const { title, tests } of specs(report)) {
   counts[result.status] = (counts[result.status] ?? 0) + 1
   const attachment = result.attachments.find(({ name }) => name === 'violations')
   if (!attachment?.body) {
-    if (result.status === 'failed')
+    if (result.status !== 'passed' && result.status !== 'skipped')
       groups.set('harness: the case did not finish', [
         ...(groups.get('harness: the case did not finish') ?? []),
         title,
       ])
     continue
   }
-  const { violations } = JSON.parse(Buffer.from(attachment.body, 'base64').toString()) as {
-    violations: { oracle: string; detail: string }[]
-  }
+  const { violations, accepted } = JSON.parse(
+    Buffer.from(attachment.body, 'base64').toString()
+  ) as Record<'violations' | 'accepted', { oracle: string; detail: string }[]>
+  if (accepted.length) counts.accepted = (counts.accepted ?? 0) + 1
   for (const { oracle, detail } of violations) {
     groups.set(oracle, [
       ...(groups.get(oracle) ?? []),

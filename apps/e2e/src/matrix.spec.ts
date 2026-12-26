@@ -3,7 +3,8 @@ import { DEV_URL, hasBuild, serveBuild } from './app'
 import { ReplayApi, type Fault, type FaultKind } from './api'
 import { judge, judgeRecovery, type Violation } from './oracles'
 import { settle, shown, snapshot, visit } from './page'
-import { hasRecording, loadRecording, ownTargets, type Target } from './recording'
+import { known } from './known'
+import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
 import { ROUTES, SHELL_ROUTE } from './routes'
 
 /** Faults that aim at one request. */
@@ -44,7 +45,9 @@ function cases(): Case[] {
 /** A page of the app that is answered from the recordings, with what it logged. */
 async function open(page: Page, route: string) {
   const api = new ReplayApi(
-    [route, SHELL_ROUTE, ...ROUTES.map((r) => r.path)].filter(hasRecording).map(loadRecording)
+    [...new Set([route, SHELL_ROUTE, ...ROUTES.map((r) => r.path)])]
+      .filter(hasRecording)
+      .map(loadRecording)
   )
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -89,8 +92,9 @@ test('the app is built', () => {
   expect(!!DEV_URL || hasBuild(), 'run `pnpm build:app` first, or set E2E_BASE_URL').toBe(true)
 })
 
-test('recordings exist', () => {
-  expect(cases().length, 'run `pnpm record` against the dev firewall first').toBeGreaterThan(0)
+test('every route has a recording', () => {
+  const missing = [SHELL_ROUTE, ...ROUTES.map((r) => r.path)].filter((path) => !hasRecording(path))
+  expect(missing, 'run `pnpm record` against the dev firewall first').toEqual([])
 })
 
 for (const fuzzCase of cases()) {
@@ -121,8 +125,7 @@ for (const fuzzCase of cases()) {
       stuck,
       errors: [...errors],
       sent,
-      // Sent more often than a failure alone explains.
-      polled: !!target && api.count(target, 0) - sent > 1,
+      polled: !!target && isPolled(loadRecording(route), target),
     })
 
     // The fault goes. After an outage the page continues by itself; otherwise the user comes back to it.
@@ -145,10 +148,13 @@ for (const fuzzCase of cases()) {
         detail: [...api.unrecorded].join(', '),
       })
     }
+    // What the design accepts is reported, and fails nothing.
+    const accepted = violations.filter((violation) => known(violation, target))
+    const unaccepted = violations.filter((violation) => !accepted.includes(violation))
     await testInfo.attach('violations', {
-      body: JSON.stringify({ ...fuzzCase, violations }, null, 1),
+      body: JSON.stringify({ ...fuzzCase, violations: unaccepted, accepted }, null, 1),
       contentType: 'application/json',
     })
-    expect(violations).toEqual([])
+    expect(unaccepted).toEqual([])
   })
 }

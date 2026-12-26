@@ -47,6 +47,18 @@ export interface Target {
 export const pathOf = (url: string) => url.split('?')[0]!
 export const targetKey = ({ method, path }: Target) => `${method} ${path}`
 
+/**
+ * How often a route asks for `target` while it is watched. Three times or more
+ * is taken for a poll: two can be two parts of the page asking once each.
+ */
+export function isPolled(recording: Recording, target: Target): boolean {
+  const key = targetKey(target)
+  const asked = recording.exchanges.filter(
+    ({ method, url }) => targetKey({ method, path: pathOf(url) }) === key
+  )
+  return asked.length >= 3
+}
+
 /** The distinct requests of `recording` that `shell` does not make too. */
 export function ownTargets(recording: Recording, shell: Recording): Target[] {
   const shared = new Set(
