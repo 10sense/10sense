@@ -1,11 +1,9 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
 import { DnsmasqDnsmasqHostsItem } from '@shared/api/generated/rules/dnsmasq'
 import { msg } from '@shared/i18n/message'
-import { CsvImportResultSchema } from '@shared/zod/common.dto'
 import { HostSearchSchema, type HostSearchRow } from '@shared/zod/services/dnsmasq.dto'
 import type { ModelValues } from '@/lib/model/wire'
 import { schemaFields } from '@/lib/model/schema'
@@ -116,46 +114,20 @@ export const useDnsmasqHostsStore = defineStore('services/dnsmasq/hosts', () => 
     removed: (name) => msg('services.dnsmasq.hosts.notify.removed', { name }),
   })
 
-  /** Downloads the hosts as CSV. */
-  const exportCsv = actionSlice<[]>({
-    failed: msg('services.dnsmasq.hosts.errors.export'),
-    failure: downloadFailure,
-    async run() {
-      await downloadFile('/dnsmasq/settings/download_hosts', undefined, {
-        fallbackName: 'dnsmasq_hosts.csv',
-      })
-    },
-  })
-
   /**
-   * Adds hosts from CSV, as exported here or by Kea (`ip_address`,
-   * `hw_address`, `hostname`, `description`). The firewall saves the rows it
-   * accepts and names the others.
+   * The hosts as CSV. An import adds hosts, as exported here or by Kea
+   * (`ip_address`, `hw_address`, `hostname`, `description`).
    */
-  const importCsv = actionSlice<[payload: string]>({
-    failed: msg('services.dnsmasq.hosts.errors.import'),
-    async run(payload) {
-      const result = CsvImportResultSchema.parse(
-        await postJson('/dnsmasq/settings/upload_hosts', { payload })
-      )
-      const changed = result.inserted + result.updated > 0
-      if (changed) await list.load()
-      const rejected = result.validations.map(({ sequence, message }) =>
-        msg('services.dnsmasq.hosts.import.row_error', { row: Number(sequence) + 1, message })
-      )
-      // What was imported is pending, also when some rows were refused.
-      if (rejected.length > 0) {
-        if (changed) service.apply.mark()
-        return rejected
-      }
-      service.apply.mark({
-        severity: 'success',
-        message: msg('services.dnsmasq.hosts.notify.imported', {
-          inserted: result.inserted,
-          updated: result.updated,
-        }),
-      })
-    },
+  const { exportCsv, importCsv } = csvSlices({
+    download: '/dnsmasq/settings/download_hosts',
+    upload: '/dnsmasq/settings/upload_hosts',
+    fallbackName: 'dnsmasq_hosts.csv',
+    exportFailed: msg('services.dnsmasq.hosts.errors.export'),
+    importFailed: msg('services.dnsmasq.hosts.errors.import'),
+    rowError: (row, message) => msg('services.dnsmasq.hosts.import.row_error', { row, message }),
+    imported: (counts) => msg('services.dnsmasq.hosts.notify.imported', counts),
+    reload: () => list.load(),
+    apply: service.apply,
   })
 
   return { list, prefill, editor, removal, exportCsv, importCsv }

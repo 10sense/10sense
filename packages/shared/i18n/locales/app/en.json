@@ -6793,8 +6793,8 @@
         },
         "gone": "This rule is not installed.",
         "notify": {
-          "alerted_many": "{count, plural, one {# rule now alerts.} other {# rules now alert.}}",
-          "dropped_many": "{count, plural, one {# rule now drops.} other {# rules now drop.}}",
+          "alerted_many": "{count, plural, one {# rule set to alert.} other {# rules set to alert.}} Apply to activate.",
+          "dropped_many": "{count, plural, one {# rule set to drop.} other {# rules set to drop.}} Apply to activate.",
           "saved": "Rule {sid} was saved."
         },
         "references": "References",

@@ -5,6 +5,7 @@ import { msg, type Message, type MessageParams } from '@shared/i18n/message'
 import { failure, isNotFound } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
+import { notifyDone } from './notify'
 import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
 import { showsOn, splitRejection } from './rejection'
 
@@ -89,9 +90,9 @@ export interface EditorOptions<Form, Detail> {
    */
   notify: { created: ParseKeys; saved: ParseKeys }
   /**
-   * The source that the save leaves to apply: the notification goes to its
-   * list of changes (and marks it pending). Without it, the notification is a
-   * plain toast.
+   * The source that the save leaves to apply: the notification is a toast
+   * either way, and with it also goes to its list of changes (and marks it
+   * pending).
    */
   apply?: ApplySlice
   /** Model path prefix of the validation keys. */
@@ -248,13 +249,11 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
         const name = options.describe(sent, detail)
         const key = detail.id === null ? options.notify.created : options.notify.saved
         const override = await options.onSaved(detail, sent)
-        // Each says to apply the changes: the pending-changes menu shows it.
         const saved: Notification = {
           severity: 'success',
           message: override ? msg(override.key, { name, ...override.params }) : msg(key, { name }),
         }
-        if (options.apply) options.apply.mark(saved)
-        else bus.emit('notify', saved)
+        notifyDone(saved, options.apply)
         return true
       } catch (error) {
         const message = failure(error, options.errors.save)
