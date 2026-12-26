@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { actionSlice, modelCheck, notifyDone, recordSlices } from '@/store/slices'
 import { KeaKeaDhcpv4ReservationsReservationItem } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
 import { CsvImportResultSchema } from '@shared/zod/common.dto'
@@ -135,13 +135,16 @@ export const useKeaReservations4Store = defineStore('services/kea/dhcpv4/reserva
         if (changed) service.apply.mark()
         return rejected
       }
-      service.apply.mark({
-        severity: 'success',
-        message: msg('services.kea.dhcpv4.reservations.notify.imported', {
-          inserted: result.inserted,
-          updated: result.updated,
-        }),
-      })
+      notifyDone(
+        {
+          severity: 'success',
+          message: msg('services.kea.dhcpv4.reservations.notify.imported', {
+            inserted: result.inserted,
+            updated: result.updated,
+          }),
+        },
+        service.apply
+      )
     },
   })
 

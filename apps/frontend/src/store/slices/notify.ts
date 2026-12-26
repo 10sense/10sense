@@ -3,6 +3,15 @@ import { msg, type Message } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
 
+/**
+ * Tells that something was saved, removed or changed: a toast, and with `apply`
+ * also a line in the changes that source has to apply.
+ */
+export function notifyDone(done: Notification, apply?: ApplySlice) {
+  apply?.mark(done)
+  bus.emit('notify', done)
+}
+
 /** Outcome of one action run over several records. */
 export interface Batch {
   /**
@@ -17,7 +26,7 @@ export interface Batch {
   /** Names of the records that already had the requested state. */
   unchanged?: string[]
   failed: number
-  /** The source that the change leaves to apply: it lists the message instead of a toast. */
+  /** The source that the change leaves to apply: it lists the message too. */
   apply?: ApplySlice
 }
 
@@ -42,8 +51,8 @@ const batchMessage = (
 /**
  * Notifies the outcome. When everything failed it stays silent: the list shows
  * the error inline. With `apply`, what changed is left pending in that source,
- * and its message is listed there rather than shown. The messages choose singular or plural themselves (ICU
- * `plural` on `count`); `name` is only meaningful when `count` is 1.
+ * and its message is listed there too. The messages choose singular or plural
+ * themselves (ICU `plural` on `count`); `name` is only meaningful when `count` is 1.
  */
 export function notifyBatch({ keys, verb, changed, unchanged = [], failed, apply }: Batch) {
   const succeeded = changed.length + unchanged.length
@@ -66,12 +75,12 @@ export function notifyBatch({ keys, verb, changed, unchanged = [], failed, apply
     )
   }
   if (changed.length > 0) {
-    // The changes may be pending: then the pending-changes menu shows it.
-    const done: Notification = {
-      severity: 'success',
-      message: batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }),
-    }
-    if (apply) apply.mark(done)
-    else bus.emit('notify', done)
+    notifyDone(
+      {
+        severity: 'success',
+        message: batchMessage(keys, verb, '', { count: changed.length, name: changed[0] ?? '' }),
+      },
+      apply
+    )
   }
 }

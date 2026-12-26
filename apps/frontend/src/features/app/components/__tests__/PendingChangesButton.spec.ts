@@ -111,7 +111,7 @@ describe('PendingChangesButton', () => {
     expect(buttonOf('Apply changes')).toBeUndefined()
   })
 
-  it('lists every change saved until an apply succeeds, instead of toasts', async () => {
+  it('lists every change saved until an apply succeeds', async () => {
     const dnsmasq = slice('apply:dnsmasq')
     dnsmasq.mark(saved('Saved lan.'))
     dnsmasq.mark(saved('Saved wan.'))

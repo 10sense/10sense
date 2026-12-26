@@ -212,16 +212,18 @@ describe('editorSlice', () => {
     })
   })
 
-  it('lists the save in its source instead of notifying, with `apply`', async () => {
+  it('lists the save in its source and notifies it, with `apply`', async () => {
     const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
     const { editor } = makeEditor(async () => ({ result: 'saved' }), { apply })
     await editor.open()
     await editor.save({ name: 'new' })
     expect(apply.pending).toBe(true)
-    expect(apply.changes).toEqual([
-      { severity: 'success', message: rendersAs('Route "new" created. Apply to activate.') },
-    ])
-    expect(emit).not.toHaveBeenCalled()
+    const saved = {
+      severity: 'success',
+      message: rendersAs('Route "new" created. Apply to activate.'),
+    }
+    expect(apply.changes).toEqual([saved])
+    expect(emit.mock.calls).toEqual([['notify', saved]])
   })
 
   it('does not mark its source for a rejected save', async () => {
@@ -687,14 +689,13 @@ describe('notifyBatch', () => {
     ])
   })
 
-  it('lists the change in its source instead of notifying, with `apply`', () => {
+  it('lists the change in its source and notifies it, with `apply`', () => {
     const apply = applySlice({ ...labels, run: async () => ({ status: 'ok' }) })
     notifyBatch({ ...batch, verb: 'removed', changed: ['a'], apply })
     expect(apply.pending).toBe(true)
-    expect(apply.changes).toEqual([
-      { severity: 'success', message: rendersAs('Gateway a removed.') },
-    ])
-    expect(messages()).toEqual([])
+    const removed = { severity: 'success', message: rendersAs('Gateway a removed.') }
+    expect(apply.changes).toEqual([removed])
+    expect(messages()).toEqual([removed])
   })
 
   it('still warns about a partial failure with `apply`', () => {

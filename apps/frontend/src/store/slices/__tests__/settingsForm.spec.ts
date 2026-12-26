@@ -547,7 +547,7 @@ describe('settingsFormSlice verify', () => {
 })
 
 describe('settingsFormSlice with a source to apply', () => {
-  it('lists the save in the source when the form does not apply itself', async () => {
+  it('lists the save in the source and notifies it when the form does not apply itself', async () => {
     const apply = applySlice({
       applied: 'routing.routes.apply.applied',
       id: 'apply:test',
@@ -556,9 +556,8 @@ describe('settingsFormSlice with a source to apply', () => {
     const settings = await loadedSettings({ apply })
     expect(await settings.save()).toBe(true)
     expect(apply.pending).toBe(true)
-    expect(apply.changes).toEqual([
-      { severity: 'success', message: rendersAs(SAVED), id: 'settings:test' },
-    ])
-    expect(emit).not.toHaveBeenCalled()
+    const saved = { severity: 'success', message: rendersAs(SAVED), id: 'settings:test' }
+    expect(apply.changes).toEqual([saved])
+    expect(emit.mock.calls).toEqual([['notify', saved]])
   })
 })
