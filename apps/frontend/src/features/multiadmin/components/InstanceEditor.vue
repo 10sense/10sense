@@ -131,8 +131,7 @@ async function remove() {
     form-id="instance-form"
     :editor="editor"
     :unavailable="editor.unavailable ? render(editor.unavailable) : undefined"
-    :save-disabled="!draft || !editor.canSave(draft)"
-    :clean="!dirty"
+    :save="{ blocked: !draft || !editor.canSave(draft), clean: !dirty }"
     @submit="save"
   >
     <template #actions>

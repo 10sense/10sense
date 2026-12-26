@@ -34,6 +34,7 @@ const model: SettingsModel = {
         :model="model"
         id-prefix="monit-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
       >
         <SectionCard :title="$t('services.monit.settings.sections.general')">
           <FormFields

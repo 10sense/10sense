@@ -18,6 +18,7 @@ import { focusField } from '../composables/focusField'
 import { useFieldText } from '../composables/useFieldText'
 import LoadErrorNotice from './LoadErrorNotice.vue'
 import SaveButton from './SaveButton.vue'
+import { saveState } from './saveState'
 import { fieldBinders, type FieldBinders } from './form/fieldBinders'
 import { isCustomized } from './form/isCustomized'
 import { formFieldsContext, type SettingsModel } from './form/settingsLayout'
@@ -25,7 +26,8 @@ import type { ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
-import { keepsTab, useUnsavedChanges } from '../leaveGuard'
+import { keepsTab } from '../formStays'
+import { useUnsavedChanges } from '../leaveGuard'
 
 /**
  * The form of a tab that saves. A form tab puts it in the default slot of its
@@ -54,6 +56,11 @@ const props = defineProps<{
   model?: SettingsModel
   /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
   submitLabel?: string
+  /**
+   * Save has something to do without edits too, e.g. Apply, which also
+   * reconfigures the service: the form is never `clean`.
+   */
+  savesUnchanged?: boolean
 }>()
 defineSlots<{
   default(props: {
@@ -175,14 +182,17 @@ const wasRejected = computed(
 /** The tab shows samples: the fields can be tried, not saved. */
 const sample = inject(tabSampleKey, undefined)
 
-/**
- * Nothing to save. A button that does more than save (`submitLabel`, e.g. Apply,
- * which also reconfigures the service) always has something to do.
- */
-const isClean = computed(() => !checks.dirty.value && props.submitLabel === undefined)
 const isBlocked = computed(() => props.form.loading || props.form.saving)
 const isSaveBusy = computed(() => isBlocked.value || props.form.applying)
-const save = computed(() => ({ busy: isSaveBusy.value }))
+const state = computed(() =>
+  saveState({
+    busy: isSaveBusy.value,
+    blocked: !values.value || sample?.value,
+    clean: !checks.dirty.value && !props.savesUnchanged,
+    verifying: checks.pending.value,
+    invalid: invalid.value,
+  })
+)
 
 const saveButton = useTemplateRef<ComponentPublicInstance>('saveButton')
 const loadNotice = useTemplateRef<{ notice: HTMLElement | null }>('loadNotice')
@@ -211,9 +221,8 @@ function showFooter() {
 }
 
 async function submit() {
-  if (isSaveBusy.value || !values.value || sample?.value) return
   // Enter in a field comes here without Save.
-  if (isClean.value || checks.pending.value || invalid.value) return
+  if (state.value !== 'ready') return
   submitted.value = true
   markSubmitted()
   // Blocking the form takes the focus from the field in which Enter was pressed.
@@ -343,14 +352,9 @@ function applyAgain() {
       >
         <SaveButton
           ref="saveButton"
-          v-bind="save"
+          :state="state"
+          :hint="sample ? $t('app.sample.save_hint') : undefined"
           :label="submitLabel"
-          :disabled="!values || sample || (invalid && !checks.pending.value)"
-          :hint="
-            sample ? $t('app.sample.save_hint') : invalid ? $t('app.form.invalid_hint') : undefined
-          "
-          :clean="isClean"
-          :verifying="checks.pending.value"
         />
       </div>
     </div>

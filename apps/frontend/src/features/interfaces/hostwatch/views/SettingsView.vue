@@ -22,6 +22,7 @@ const model: SettingsModel = { fields: hostwatchFields, textBase: 'interfaces.ho
         :form="form"
         id-prefix="hostwatch-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
         :model="model"
       >
         <SectionCard :title="$t('interfaces.hostwatch.settings.sections.general')">

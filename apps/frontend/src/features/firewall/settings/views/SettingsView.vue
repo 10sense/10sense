@@ -42,6 +42,7 @@ const model = computed<SettingsModel>(() => ({
         id-prefix="firewall-settings"
         :model="model"
         :submit-label="t('common.apply')"
+        saves-unchanged
       >
         <template #default="{ form: values }">
           <SectionCard

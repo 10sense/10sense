@@ -129,6 +129,8 @@ describe('hosts', () => {
     await store.editor.open()
     const form = store.editor.detail!.form
     expect(form).toMatchObject({ host: 'nas', ip: ['10.0.0.21'], hwaddr: ['bc:24:11:00:00:21'] })
+    // With its context's values, it can be saved as it opens.
+    expect(store.editor.detail?.seeded).toBe(true)
     expect(await store.editor.save(form)).toBe(true)
     expect(post).toHaveBeenCalledWith(
       '/dnsmasq/settings/add_host',

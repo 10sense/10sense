@@ -166,7 +166,7 @@ async function submit() {
     :close-to="servicesPaths.captivePortalVouchers"
     form-id="captive-portal-vouchers-generate"
     :editor="editor"
-    :save-disabled="!ready"
+    :save="{ blocked: !ready }"
     :save-hint="ready ? undefined : $t('services.captive_portal.vouchers.generate.hint')"
     @submit="submit"
   >

@@ -12,10 +12,11 @@ export {
   type SettingsFormOptions,
 } from './settingsForm'
 export { selectionSlice, type SelectionSlice } from './selection'
-export { batchKey, notifyBatch, type Batch } from './notify'
+export { batchKey, notifyBatch, notifyDone, type Batch } from './notify'
 export {
   modelCheck,
   modelEditorSlice,
+  seedWith,
   type ModelDetail,
   type ModelEditorOptions,
   type ModelTarget,
