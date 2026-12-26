@@ -16,10 +16,7 @@ onMounted(() => void store.console.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.console.loadError"
-    :retry="store.console.load"
-  >
+  <TabPage :error="store.console.loadError">
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.console"

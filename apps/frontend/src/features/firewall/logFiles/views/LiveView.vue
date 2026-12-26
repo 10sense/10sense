@@ -169,10 +169,7 @@ const to = (row: LiveEntry) => ({
 </script>
 
 <template>
-  <TabPage
-    :error="store.error"
-    :retry="store.load"
-  >
+  <TabPage :error="store.error">
     <LiveFilters
       v-model:filters="filters"
       v-model:any="any"

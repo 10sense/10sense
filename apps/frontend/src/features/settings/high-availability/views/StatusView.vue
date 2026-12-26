@@ -9,6 +9,7 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { settingsPaths } from '../../paths'
 import { useHasyncStatusStore, type Service } from '../stores/status'
@@ -19,9 +20,6 @@ const currentId = useCurrentId()
 
 onMounted(() => void store.load())
 
-/** For the page's error and Retry: either request can fail. */
-const loadState = computed(() => ({ error: store.loadError, load: store.load }))
-
 // The key can hold characters that a path treats specially; the router decodes them again.
 const detailPath = ({ key }: Service) =>
   `${settingsPaths.highAvailabilityStatus}/edit/${encodeURIComponent(key)}`
@@ -30,10 +28,11 @@ const isConnected = computed(() => store.connection === 'connected')
 </script>
 
 <template>
-  <TabPage
-    :error="loadState.error"
-    :retry="loadState.load"
-  >
+  <TabPage :error="[store.versions.error, store.services.error]">
+    <DeniedNotice
+      v-if="store.versions.denied"
+      :error="store.versions.error"
+    />
     <!-- Always mounted, for its live region. -->
     <StateNotice
       :state="store.connection === 'unknown' && store.versions.loading ? 'loading' : undefined"
@@ -87,6 +86,7 @@ const isConnected = computed(() => store.connection === 'connected')
     <TableContainer
       v-if="isConnected"
       :empty="store.empty"
+      :denied="store.services.denied"
     >
       <template #empty>{{ $t('settings.high_availability.status.no_services') }}</template>
       <ListTable

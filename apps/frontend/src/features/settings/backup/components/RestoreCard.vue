@@ -10,7 +10,7 @@ import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useRestoreStore } from '../stores/restore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { saysDenied } from '@/lib/apiErrors'
+import { isRefusal } from '@/lib/apiErrors'
 import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
 import { once } from '@/lib/bus'
 
@@ -24,10 +24,7 @@ import { once } from '@/lib/bus'
 const store = useRestoreStore()
 onMounted(() => void store.load())
 
-useLoadFailure(
-  () => store.loadError,
-  () => store.load()
-)
+useLoadFailure(() => store.loadError)
 
 // The card says that the firewall reboots: the app's connection-lost dialog
 // would only contradict it, until the firewall answers again.
@@ -50,7 +47,7 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
     :description="$t('settings.backup.backups.restore.description')"
   >
     <DeniedNotice
-      v-if="saysDenied(store.loadError)"
+      v-if="isRefusal(store.loadError)"
       :error="store.loadError"
     />
     <MultiSelectField

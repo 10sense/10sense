@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { msg, text } from '@shared/i18n/message'
+import { text } from '@shared/i18n/message'
 import { getJson } from '@/lib/api'
+import { failure } from '@/lib/apiErrors'
+import { httpError } from '@/tests/apiErrors'
 import { recordToasts } from '@/tests/toasts'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
 import { useHealthGraphStore } from '../../stores/healthGraph'
@@ -17,7 +19,7 @@ vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: v
 enableAutoUnmount(afterEach)
 
 const failed = [text('Could not load it.')]
-const refused = [...failed, msg('errors.cause.forbidden')]
+const refused = failure(httpError(403), text('Could not load it.'))
 const pending = () => new Promise<never>(() => {})
 
 beforeEach(() => {

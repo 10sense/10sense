@@ -14,7 +14,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { saysDenied } from '@/lib/apiErrors'
+import { isRefusal } from '@/lib/apiErrors'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
@@ -70,10 +70,7 @@ const diff = useBackupDiff(
   () => pair.value.newer,
   () => pair.value.older
 )
-useLoadFailure(
-  () => diff.state.error,
-  () => diff.retry()
-)
+useLoadFailure(() => diff.state.error)
 
 const diffLineClass = (line: string) =>
   line.startsWith('@@')
@@ -152,7 +149,7 @@ const title = computed(() =>
             :options="others"
           />
           <DeniedNotice
-            v-if="saysDenied(diff.state.error)"
+            v-if="isRefusal(diff.state.error)"
             :error="diff.state.error"
           />
           <!-- Kept mounted: its live region announces "Loading…". -->

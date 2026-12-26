@@ -114,10 +114,7 @@ const counters = computed(
 </script>
 
 <template>
-  <TabPage
-    :error="stats.error"
-    :retry="stats.load"
-  >
+  <TabPage :error="stats.error">
     <UnboundGate />
     <AsyncStateFeedback
       :loading="stats.loading"

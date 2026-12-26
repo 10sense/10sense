@@ -31,10 +31,7 @@ onMounted(load)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="load"
-  >
+  <TabPage :error="list.error">
     <UnboundGate />
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.unbound.blocklists.empty') }}</template>

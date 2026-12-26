@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import info from '@/tests/fixtures/settings/core-firmware-info.handmade.json'
 import none from '@/tests/fixtures/settings/core-firmware-status.json'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 import StatusView from '../../views/StatusView.vue'
 import ReleaseDetail from '../ReleaseDetail.vue'
 
@@ -103,16 +103,13 @@ describe('Updates / Status / release drawer', () => {
     expect(text()).toContain('This release is installed.')
   })
 
-  it('says in a toast when the notes could not be read, and reads them when the firewall answers', async () => {
+  it('says in a toast when the notes could not be read', async () => {
     const { errors } = recordToasts()
     vi.mocked(postJson).mockRejectedValueOnce(new Error('down'))
     await open('25.7.11')
     expect(errors().join()).toContain('Could not load the release notes.')
     expect(text()).not.toContain('Could not load the release notes.')
     expect(text()).not.toContain('Loading')
-    restoreConnection()
-    await flushPromises()
-    expect(drawer().querySelector('.release-notes')?.textContent).toContain('Fixes')
   })
 
   it('leaves a list that failed to load to the page: one toast, and the drawer says that it did not load', async () => {

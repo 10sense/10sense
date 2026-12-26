@@ -1,20 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
-import { msg, type Message } from '@shared/i18n/message'
+import { msg, text, type Message } from '@shared/i18n/message'
+import { describing, failure } from '@/lib/apiErrors'
+import { multiadminFailure } from '@/lib/multiadminErrors'
 import { bus, type Notification } from '@/lib/bus'
+import { httpError } from '@/tests/apiErrors'
 import { useLoadFailure } from '../useLoadFailure'
 
 const failed = [msg('routing.routes.errors.load'), msg('errors.cause.unexpected')]
-const refused = [msg('routing.routes.errors.load'), msg('errors.cause.forbidden')]
+const refused = failure(httpError(403), msg('routing.routes.errors.load'))
 const toasts: Notification[] = []
 const onNotify = (notification: Notification) => void toasts.push(notification)
 
 function setup(initial: Message[] | null = null) {
   const error = ref<Message[] | null>(initial)
-  const retry = vi.fn()
   const scope = effectScope()
-  scope.run(() => useLoadFailure(error, retry))
-  return { error, retry, scope }
+  scope.run(() => useLoadFailure(error))
+  return { error, scope }
 }
 
 beforeEach(() => {
@@ -49,17 +51,33 @@ describe('useLoadFailure', () => {
     scope.stop()
   })
 
-  it('leaves a missing privilege to a notice in its place, and still loads again', async () => {
-    const { error, retry, scope } = setup(refused)
-    error.value = [msg('routing.routes.errors.load'), msg('errors.cause.forbidden_user')]
-    await nextTick()
+  it('leaves a missing privilege to a notice in its place', async () => {
+    const { error, scope } = setup(refused)
     expect(toasts).toEqual([])
-    bus.emit('api:restored')
-    expect(retry).toHaveBeenCalledOnce()
     // Another failure after it is one to report.
     error.value = failed
     await nextTick()
     expect(toasts).toHaveLength(1)
+    scope.stop()
+  })
+
+  it('reports each source that failed, whatever became of the others', async () => {
+    const other = [text('Could not load the gateways.')]
+    const sources = ref<(Message[] | null)[]>([refused, null, failed])
+    const scope = effectScope()
+    scope.run(() => useLoadFailure(sources))
+    expect(toasts.map(({ message }) => message)).toEqual([failed])
+    sources.value = [refused, other, failed]
+    await nextTick()
+    expect(toasts.map(({ message }) => message)).toEqual([failed, other])
+    scope.stop()
+  })
+
+  it('reports multi-admin failures by the answer, not by their words', () => {
+    const { scope } = setup(
+      describing(httpError(403), multiadminFailure(httpError(403), msg('multiadmin.errors.load')))
+    )
+    expect(toasts).toEqual([])
     scope.stop()
   })
 
@@ -70,19 +88,6 @@ describe('useLoadFailure', () => {
     await nextTick()
     expect(toasts).toEqual([])
     scope.stop()
-  })
-
-  it('loads again what failed once the firewall answers, and nothing else', () => {
-    const { error, retry, scope } = setup()
-    bus.emit('api:restored')
-    expect(retry).not.toHaveBeenCalled()
-    error.value = failed
-    bus.emit('api:restored')
-    expect(retry).toHaveBeenCalledOnce()
-
-    scope.stop()
-    bus.emit('api:restored')
-    expect(retry).toHaveBeenCalledOnce()
   })
 
   it('leaves a missing plugin to its overlay, until the reload', async () => {

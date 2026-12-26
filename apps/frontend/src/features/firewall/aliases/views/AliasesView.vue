@@ -139,10 +139,7 @@ async function removeSelected() {
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <Notice
       v-if="geoip.unsourced"
       variant="warning"

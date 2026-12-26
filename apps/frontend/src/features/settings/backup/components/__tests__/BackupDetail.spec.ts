@@ -8,7 +8,7 @@ import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.j
 import diffFixture from '@/tests/fixtures/settings/core-backup-diff-this.json'
 import { getJson, postJson } from '@/lib/api'
 import { downloadFile } from '@/lib/download'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 import { useBackupHistoryStore } from '../../stores/history'
 import BackupDetail from '../BackupDetail.vue'
 
@@ -159,7 +159,7 @@ describe('BackupDetail: a backup that is not the newest', () => {
     expect(diffBlock()).toBeNull()
   })
 
-  it('says in a toast when the changes could not be loaded, and tries again when the firewall answers', async () => {
+  it('says in a toast when the changes could not be loaded', async () => {
     const { errors } = recordToasts()
     diffAnswer = async () => {
       throw new Error('down')
@@ -168,10 +168,6 @@ describe('BackupDetail: a backup that is not the newest', () => {
     expect(errors().join()).toContain('Could not load the changes.')
     expect(drawer().textContent).not.toContain('Could not load the changes.')
     expect(diffBlock()).toBeNull()
-    diffAnswer = async () => diffFixture
-    restoreConnection()
-    await flushPromises()
-    expect(diffBlock()).not.toBeNull()
   })
 
   it('shows only the answer for the latest choice when switching quickly', async () => {

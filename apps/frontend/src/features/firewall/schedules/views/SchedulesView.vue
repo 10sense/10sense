@@ -94,7 +94,6 @@ const lineTo = ({ kind, id, schedule }: Line) =>
   <TabPage
     sample
     :error="list.error"
-    :retry="list.load"
   >
     <TableContainer :empty="list.empty">
       <template #empty>{{ t('firewall.schedules.empty') }}</template>

@@ -101,10 +101,7 @@ const ruleLink = (row: Session) => ruleEditPath(row.rule.label)
 </script>
 
 <template>
-  <TabPage
-    :error="store.sessions.error"
-    :retry="() => store.sessions.reload()"
-  >
+  <TabPage :error="store.sessions.error">
     <TableContainer :empty="empty">
       <template #empty>{{ $t('firewall.diagnostics.sessions.empty') }}</template>
       <template #toolbar>

@@ -62,10 +62,7 @@ const status = (job: CaptureJob): RowStatus =>
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.packet_capture.empty') }}</template>
       <ListTable

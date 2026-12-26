@@ -45,10 +45,7 @@ const columns = computed((): DataColumn<Rule>[] => [
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage :error="store.list.error">
     <RuleList
       :rules="store"
       :columns="columns"

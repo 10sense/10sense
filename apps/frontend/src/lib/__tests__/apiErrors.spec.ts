@@ -4,7 +4,9 @@ import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure, isAborted, isDenied, saysDenied } from '../apiErrors'
+import { reactive } from 'vue'
+import { describing, failure, transportFailure, isAborted, isDenied, isRefusal } from '../apiErrors'
+import { multiadminFailure } from '../multiadminErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -89,20 +91,25 @@ describe('isDenied', () => {
   )
 })
 
-describe('saysDenied', () => {
-  it.each([false, true])('tells a refusal by its message (plugin mode: %s)', (plugin) => {
-    mode.plugin = plugin
-    expect(saysDenied(failure(httpError(403), what))).toBe(true)
-    expect(saysDenied(failure(httpError(403, { errorMessage: 'No' }), what))).toBe(true)
-    mode.plugin = false
+describe('isRefusal', () => {
+  it('goes with the message of a refusal, also through reactive state', () => {
+    const state = reactive({ error: failure(httpError(403), what) })
+    expect(isRefusal(state.error)).toBe(true)
+    expect(isRefusal(failure(httpError(403, { errorMessage: 'No' }), what))).toBe(true)
+  })
+
+  it('does not go by the wording', () => {
+    const refusal = httpError(403)
+    expect(isRefusal(describing(refusal, multiadminFailure(refusal, what)))).toBe(true)
+    expect(isRefusal([what, msg('errors.cause.forbidden')])).toBe(false)
   })
 
   it.each(otherFailures)('does not name %s', (_, error) => {
-    expect(saysDenied(failure(error(), what))).toBe(false)
+    expect(isRefusal(failure(error(), what))).toBe(false)
   })
 
   it('does not name a load that worked', () => {
-    expect(saysDenied(null)).toBe(false)
+    expect(isRefusal(null)).toBe(false)
   })
 })
 

@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
-import { failure, saysDenied } from '@/lib/apiErrors'
+import { failure, isRefusal } from '@/lib/apiErrors'
 import { hostNames } from '@/lib/reverseLookup'
 import { dataSlice } from '@/store/slices'
 import { msg, type Message } from '@shared/i18n/message'
@@ -28,7 +28,7 @@ export const useLiveLogStore = defineStore('firewall/log-files/live', () => {
   const loading = ref(false)
   const error = ref<Message[] | null>(null)
   /** The last read was refused, for a missing privilege. */
-  const denied = computed(() => saysDenied(error.value))
+  const denied = computed(() => isRefusal(error.value))
   const historySize = ref<HistorySize>(1000)
 
   // A load replaces what a poll still running would add.

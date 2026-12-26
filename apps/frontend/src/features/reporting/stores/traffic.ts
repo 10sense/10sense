@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
-import { failure, saysDenied } from '@/lib/apiErrors'
+import { failure, isRefusal } from '@/lib/apiErrors'
 import { uniqueNames, useInterfacesStore } from '@/store/interfacesStore'
 import { msg, type Message } from '@shared/i18n/message'
 import { TopHostsSchema, TrafficCountersSchema } from '@shared/zod/reporting/traffic.dto'
@@ -81,8 +81,8 @@ export const useTrafficStore = defineStore('reporting/traffic', () => {
   const error = ref<Message[] | null>(null)
   const hostsError = ref<Message[] | null>(null)
   /** The last measurement was refused, for a missing privilege. */
-  const denied = computed(() => saysDenied(error.value))
-  const hostsDenied = computed(() => saysDenied(hostsError.value))
+  const denied = computed(() => isRefusal(error.value))
+  const hostsDenied = computed(() => isRefusal(hostsError.value))
   /** Oldest first. */
   const rates = shallowRef<TrafficSample[]>([])
   const hostRates = shallowRef<TrafficSample[]>([])

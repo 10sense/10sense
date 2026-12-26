@@ -82,10 +82,7 @@ async function dropSelected() {
 </script>
 
 <template>
-  <TabPage
-    :error="store.states.error"
-    :retry="() => store.states.reload()"
-  >
+  <TabPage :error="store.states.error">
     <TableContainer :empty="empty">
       <template #empty>{{ $t('firewall.diagnostics.states.empty') }}</template>
       <template

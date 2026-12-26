@@ -43,14 +43,6 @@ const liveTime = (span: string) => ({
   paused: !live.value,
 })
 
-const error = computed(
-  () => store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error
-)
-const retry = async () => {
-  await store.enabled.load()
-  await store.loadOverview()
-}
-
 const stats = computed(() => {
   const totals = store.totals.data
   const number = (value?: number) => (value === undefined ? undefined : formatNumber(value))
@@ -124,8 +116,7 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
 
 <template>
   <TabPage
-    :error="error"
-    :retry="retry"
+    :error="[store.enabled.error, store.queries.error, store.clients.error, store.totals.error]"
   >
     <UnboundGate>
       <StatCards

@@ -38,10 +38,7 @@ const option = computed(() => pie(logCountsSource(counts.data ?? [], title.value
 </script>
 
 <template>
-  <TabPage
-    :error="counts.error"
-    :retry="() => counts.load(group)"
-  >
+  <TabPage :error="counts.error">
     <section class="border rounded pa-4 mb-3">
       <v-tabs
         v-model="group"

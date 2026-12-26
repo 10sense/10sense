@@ -46,10 +46,7 @@ onMounted(() => void info.load())
 </script>
 
 <template>
-  <TabPage
-    :error="info.error"
-    :retry="info.reload"
-  >
+  <TabPage :error="info.error">
     <v-menu>
       <template #activator="{ props: activator }">
         <v-btn

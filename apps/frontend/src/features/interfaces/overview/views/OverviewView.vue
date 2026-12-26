@@ -25,14 +25,13 @@ onMounted(() => {
   void checkPending()
 })
 
-useLoadFailure(
-  () => list.error ?? devices.error,
-  () => Promise.all([list.load(), devices.load()])
-)
+useLoadFailure(() => [list.error, devices.error])
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
   list.empty === null || devices.empty === null ? null : assignment.unassigned.length === 0
 )
+/** The devices, or the first load of the interfaces, without which it is not known which are unassigned. */
+const unassignedLoading = computed(() => devices.loading || (list.empty === null && list.loading))
 
 /** Upstream's assignment icon: a plug, green while enabled; unplugged and grey until applied. */
 const iconOf = (row: InterfaceRow) => (row.pending ? mdiPowerPlugOff : mdiPowerPlug)
@@ -118,7 +117,7 @@ function stateOf(row: InterfaceRow): string {
         :row-key="(row) => row.device"
         :to="(row) => assignPath(interfacesPaths.interfaces, row.device)"
         :is-current="(row) => $route.query.device === row.device"
-        :loading="devices.loading"
+        :loading="unassignedLoading"
       >
         <template #header>
           <th scope="col">{{ $t('interfaces.unassigned.columns.device') }}</th>

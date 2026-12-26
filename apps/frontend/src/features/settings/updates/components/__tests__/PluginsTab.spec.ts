@@ -12,7 +12,7 @@ import PluginsView from '../../views/PluginsView.vue'
 import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
 import { useFirmwareJobStore } from '../../stores/job'
 import PluginDetail from '../PluginDetail.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -158,7 +158,7 @@ describe('plugins tab', () => {
     )
   })
 
-  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+  it('reports why the list could not be loaded', async () => {
     const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
@@ -172,9 +172,6 @@ describe('plugins tab', () => {
       expect(errors().join(' ')).toContain('Could not load the package information.')
     )
     expect(wrapper.text()).not.toContain('No plugins were found.')
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(8)
   })
 
   it('shows the job that runs', async () => {
@@ -497,7 +494,7 @@ describe('plugin drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('leaves a failed list to the page, and shows the plugin once it loads again', async () => {
+  it('leaves a failed list to the page', async () => {
     const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation((path) => {
@@ -512,9 +509,6 @@ describe('plugin drawer', () => {
     )
     expect(drawer().textContent).not.toContain('Could not load the package information.')
     expect(errors()).toHaveLength(1)
-    restoreConnection()
-    await flushPromises()
-    expect(cards()[0]?.startsWith('os-wireguard ')).toBe(true)
   })
 
   it('shows the details as text, whatever they hold', async () => {
@@ -531,7 +525,7 @@ describe('plugin drawer', () => {
     expect(details()).toBeNull()
   })
 
-  it('stays whole when the details cannot be loaded, and loads them again', async () => {
+  it('stays whole when the details cannot be loaded', async () => {
     const { errors } = recordToasts()
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/os-acme-client`)
@@ -539,9 +533,6 @@ describe('plugin drawer', () => {
     expect(drawer().textContent).not.toContain('Could not load the plugin details.')
     expect(cards()).toEqual(['os-acme-client 4.10 Not installed'])
     expect(button('Install plugin')).toBeDefined()
-    restoreConnection()
-    await flushPromises()
-    expect(details()?.textContent?.trim()).toBe(detailsFixture.details.trim())
   })
 
   it('shows another plugin when another row is opened', async () => {

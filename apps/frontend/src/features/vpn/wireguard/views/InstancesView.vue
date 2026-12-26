@@ -9,6 +9,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { useRowCard } from '@/features/app/components/table/useRowCard'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, vpnPaths } from '../../paths'
 import PasteInstanceModal from '../components/PasteInstanceModal.vue'
@@ -139,10 +140,12 @@ const card = useRowCard(
 </script>
 
 <template>
-  <TabPage
-    :error="instances.list.error ?? peers.list.error"
-    :retry="load"
-  >
+  <TabPage :error="[instances.list.error, peers.list.error]">
+    <!-- Once, not in each instance's group. -->
+    <DeniedNotice
+      v-if="peers.list.denied"
+      :error="peers.list.error"
+    />
     <TableContainer
       :empty="instances.list.empty"
       :denied="instances.list.denied"

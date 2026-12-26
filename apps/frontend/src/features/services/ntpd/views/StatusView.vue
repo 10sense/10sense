@@ -18,10 +18,7 @@ useBackgroundPoll(() => report.loadQuietly(), 30_000)
 </script>
 
 <template>
-  <TabPage
-    :error="report.error"
-    :retry="report.load"
-  >
+  <TabPage :error="report.error">
     <TableContainer :empty="store.empty">
       <template #empty>{{ $t('services.network_time.status.empty') }}</template>
       <template #toolbar>

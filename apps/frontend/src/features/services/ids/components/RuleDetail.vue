@@ -46,10 +46,7 @@ function saved() {
   void closeAfter(async () => true)
 }
 
-useLoadFailure(
-  () => rules.info.error,
-  () => rules.info.load(props.id)
-)
+useLoadFailure(() => rules.info.error)
 </script>
 
 <template>

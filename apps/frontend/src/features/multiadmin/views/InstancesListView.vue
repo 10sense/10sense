@@ -20,7 +20,7 @@ async function load() {
   await instances.refreshStatuses()
 }
 onMounted(load)
-useLoadFailure(() => instances.list.error, load)
+useLoadFailure(() => instances.list.error)
 
 const editPath = (instance: Instance) => `${instancesPath}/edit/${instance.id}`
 const statusOf = (instance: Instance) => instanceRowStatus(instances.statuses[instance.id])

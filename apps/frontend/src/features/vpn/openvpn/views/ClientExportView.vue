@@ -13,8 +13,8 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useDraft } from '@/features/app/composables/useDraft'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { formatList } from '@/lib/format'
-import { useMessage } from '@/lib/useMessage'
 import type { ModelValue } from '@/lib/model/wire'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { exportFields } from '../fields'
 import {
@@ -33,7 +33,6 @@ import {
 const store = useOpenvpnClientExportStore()
 const { sources, accounts, download } = store
 const { t } = useTranslation()
-const { render } = useMessage()
 
 onMounted(() => void sources.load())
 
@@ -114,6 +113,9 @@ const shownAccounts = computed(() => {
   )
 })
 
+/** The accounts, or before them the servers, without which it is not known whose to load. */
+const accountsLoading = computed(() => accounts.loading || (!serverId.value && sources.loading))
+
 const accountName = (account: ExportAccount) =>
   account.certref ? account.description : t('vpn.openvpn_export.accounts.none')
 
@@ -125,10 +127,11 @@ function save(account: ExportAccount) {
 </script>
 
 <template>
-  <TabPage
-    :error="sources.error"
-    :retry="sources.load"
-  >
+  <TabPage :error="[sources.error, accounts.error]">
+    <DeniedNotice
+      v-if="sources.denied"
+      :error="sources.error"
+    />
     <v-row>
       <v-col
         cols="12"
@@ -149,7 +152,10 @@ function save(account: ExportAccount) {
         md="6"
       >
         <section aria-labelledby="openvpn-export-accounts">
-          <TableContainer :empty="sources.data ? store.servers.length === 0 : null">
+          <TableContainer
+            :empty="sources.data ? store.servers.length === 0 : null"
+            :denied="accounts.denied"
+          >
             <template #empty>{{ $t('vpn.openvpn_export.empty') }}</template>
 
             <h2
@@ -160,7 +166,7 @@ function save(account: ExportAccount) {
             </h2>
 
             <TableToolbar
-              refreshable
+              :refreshable="!!serverId"
               :loading="accounts.loading"
               @refresh="accounts.load(serverId)"
             >
@@ -181,20 +187,13 @@ function save(account: ExportAccount) {
               >{{ $t('vpn.openvpn_export.invalid') }}</v-alert
             >
 
-            <v-alert
-              v-if="accounts.error"
-              color="error"
-              class="mb-2"
-              >{{ render(accounts.error) }}</v-alert
-            >
-
             <ActionError :action="download" />
 
             <ListTable
               :caption="$t('vpn.openvpn_export.accounts.caption')"
               :rows="shownAccounts"
               :row-key="(account) => account.certref || '-'"
-              :loading="accounts.loading"
+              :loading="accountsLoading"
               :empty-text="$t('vpn.openvpn_export.accounts.no_match')"
             >
               <template #header>

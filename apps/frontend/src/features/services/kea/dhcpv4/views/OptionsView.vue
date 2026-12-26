@@ -15,10 +15,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <Dhcpv4Gate records />
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.kea.dhcpv4.options.empty') }}</template>

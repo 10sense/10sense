@@ -42,11 +42,6 @@ watch([isOn, () => store.filters.from, () => store.filters.to], loadInterfaces, 
 watch(isOn, load, { immediate: true })
 watchDebounced(() => ({ ...store.filters }), load, { debounce: 400 })
 const refresh = () => Promise.all([loadInterfaces(), load()])
-const error = computed(() => insight.source.error ?? insight.active.error ?? store.list.error)
-const retry = async () => {
-  await insight.source.load()
-  await refresh()
-}
 
 const stats = computed(() => [
   {
@@ -94,10 +89,7 @@ const cells: Record<string, (row: Flow) => string> = {
 </script>
 
 <template>
-  <TabPage
-    :error="error"
-    :retry="retry"
-  >
+  <TabPage :error="[insight.source.error, insight.active.error, store.list.error]">
     <InsightGate>
       <FilterBar>
         <FilterField

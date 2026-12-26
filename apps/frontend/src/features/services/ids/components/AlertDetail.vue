@@ -100,10 +100,7 @@ const actionLabel = (action: string) =>
       ? t('services.intrusion_detection.alerts.actions.allowed')
       : action
 
-useLoadFailure(
-  () => alerts.detail.error,
-  () => alerts.detail.load(props.id)
-)
+useLoadFailure(() => alerts.detail.error)
 </script>
 
 <template>

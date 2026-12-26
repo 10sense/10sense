@@ -11,7 +11,7 @@ import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { useFirmwareStatusStore } from '../../stores/firmwareStatus'
 import { useFirmwareJobStore } from '../../stores/job'
 import FirmwareJobPanel from '../../components/FirmwareJobPanel.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 import StatusView from '../StatusView.vue'
 
 vi.mock('@/lib/api', () => ({
@@ -375,7 +375,7 @@ describe('Updates / Status', () => {
       expect(wrapper.text()).not.toContain('Details...')
     })
 
-    it('says once that the result could not be read, and reads it again when the firewall answers', async () => {
+    it('says once that the result could not be read', async () => {
       const { errors } = recordToasts()
       vi.mocked(getJson).mockImplementation(async (path) => {
         if ((path as string) === '/core/firmware/status') throw new Error('offline')
@@ -386,12 +386,6 @@ describe('Updates / Status', () => {
       expect(errors()).toHaveLength(1)
       expect(errors()[0]).toContain('Could not read the result of the update check.')
       expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
-      vi.mocked(getJson).mockClear()
-      vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
-      restoreConnection()
-      await flushPromises()
-      expect(vi.mocked(getJson)).toHaveBeenCalledWith('/core/firmware/status')
-      expect(errors()).toHaveLength(1)
     })
 
     it('says nothing could be read while the firewall reboots', async () => {
@@ -533,7 +527,7 @@ describe('Updates / Status', () => {
     expect(reads('/core/firmware/status')).toBe(2)
   })
 
-  it('says that the package information could not be loaded, and loads it again when the firewall answers', async () => {
+  it('says that the package information could not be loaded', async () => {
     const { errors } = recordToasts()
     let failed = false
     vi.mocked(getJson).mockImplementation(async (path) => {
@@ -543,10 +537,7 @@ describe('Updates / Status', () => {
       }
       return answers[path as string] ?? nothingRuns
     })
-    const { wrapper } = await mountView()
+    await mountView()
     expect(errors().join(' ')).toContain('Could not load the package information.')
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.get('.section-card dd').text()).toBe('OPNsense 26.1.2')
   })
 })

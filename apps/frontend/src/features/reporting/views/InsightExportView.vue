@@ -44,10 +44,7 @@ function download() {
 </script>
 
 <template>
-  <TabPage
-    :error="insight.source.error"
-    :retry="insight.source.load"
-  >
+  <TabPage :error="insight.source.error">
     <InsightGate>
       <ActionError :action="store.download" />
       <FilterBar>

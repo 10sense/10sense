@@ -4,17 +4,19 @@ import ApiNotice from './ApiNotice.vue'
 import DeniedNotice from './DeniedNotice.vue'
 import SampleNotice from './SampleNotice.vue'
 import { tabNoticeKey, tabSampleKey } from './apiNotice'
-import { useLoadFailure } from '../composables/useLoadFailure'
-import type { Message } from '@shared/i18n/message'
-import { saysDenied } from '@/lib/apiErrors'
+import { isList, useLoadFailure, type LoadErrors } from '../composables/useLoadFailure'
+import { isRefusal } from '@/lib/apiErrors'
 
 /**
  * A tab of a page of tabs, under its page's `PageFrame` (the parent route),
  * which has the title and tabs; the tab's buttons are a view of the route
  * (`withActions`). Reports why the tab could not load: a missing privilege in a
  * notice above its content, anything else in a toast (`useLoadFailure`). The tab
- * passes its store's state and loads it when it is mounted. A tab with more than
- * one source also gives each source's `denied` to what shows it.
+ * passes its store's state and loads it when it is mounted.
+ *
+ * A tab with several sources passes a list with the error of each. It has no
+ * notice above it: each source's refusal shows where its data would be, by
+ * giving its `denied` to the frame, chart or drawer, or with a `DeniedNotice`.
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
  * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
@@ -24,9 +26,8 @@ import { saysDenied } from '@/lib/apiErrors'
  * tab's concern: the app shell covers the app (PluginMissingOverlay).
  */
 const props = defineProps<{
-  error?: Message[] | null
-  /** Loads again what failed, once the firewall answers after an outage. */
-  retry?: () => Promise<unknown>
+  /** Why the tab's source could not load; with several sources, a list with each one's. */
+  error?: LoadErrors
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
   /** Shows samples until OPNsense has the API: says so and disables its form's Save. */
@@ -47,10 +48,12 @@ provide(
   tabSampleKey,
   computed(() => props.sample)
 )
-useLoadFailure(
-  () => props.error,
-  () => props.retry?.()
-)
+useLoadFailure(() => props.error)
+/** The refusal of a tab's only source. */
+const refusal = computed(() => {
+  const { error } = props
+  return !isList(error) && isRefusal(error) ? error : null
+})
 </script>
 
 <template>
@@ -63,8 +66,8 @@ useLoadFailure(
       />
     </v-form-column>
     <SampleNotice v-if="sample" />
-    <v-form-column v-if="saysDenied(error)">
-      <DeniedNotice :error="error" />
+    <v-form-column v-if="refusal">
+      <DeniedNotice :error="refusal" />
     </v-form-column>
 
     <slot />

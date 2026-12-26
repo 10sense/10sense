@@ -1,3 +1,4 @@
+import { toRaw } from 'vue'
 import { AxiosError, isAxiosError } from 'axios'
 import { ZodError } from 'zod'
 import { msg, text, type Message } from '@shared/i18n/message'
@@ -20,17 +21,26 @@ export function cause(error: unknown): Message {
 export const deniedCause = (): Message =>
   msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
 
+/** The messages of refusals. */
+const refusals = new WeakSet<Message[]>()
+
 /**
- * Whether a failed load's message (`failure`) is that of a refusal (`isDenied`),
- * for what is given the message only: a refusal is shown in its place
- * (`DeniedNotice`), any other failure is a toast (`useLoadFailure`).
+ * `message`, remembered as that of a refusal if `error` is one (`isDenied`),
+ * however it is worded. `failure` does it; what words an error itself does it here.
  */
-export const saysDenied = (message: Message[] | null | undefined): boolean =>
-  !!message?.some(
-    (sentence) =>
-      'key' in sentence &&
-      (sentence.key === 'errors.cause.forbidden' || sentence.key === 'errors.cause.forbidden_user')
-  )
+export function describing(error: unknown, message: Message[]): Message[] {
+  if (isDenied(error)) refusals.add(toRaw(message))
+  return message
+}
+
+/**
+ * Whether a failed load's message is that of a refusal, for what is given the
+ * message only: a refusal is shown in its place (`DeniedNotice`), any other
+ * failure is a toast (`useLoadFailure`). The message itself, not a copy; one
+ * read from reactive state is a proxy of it.
+ */
+export const isRefusal = (message: Message[] | null | undefined): boolean =>
+  !!message && refusals.has(toRaw(message))
 
 /**
  * The firewall refused the request with a 403: the user or API key lacks the
@@ -126,7 +136,7 @@ function isInUse(message: string): boolean {
  * carries the firewall's own message, shown verbatim instead, except the
  * safe-delete refusal: its config references mean nothing to a reader, so it
  * becomes `what` and "something still uses it". A 403 always says the privilege
- * is missing (`saysDenied`).
+ * is missing.
  */
 export function failure(error: unknown, what: Message): Message[] {
   const data: unknown = isAxiosError(error) ? error.response?.data : undefined
@@ -134,5 +144,5 @@ export function failure(error: unknown, what: Message): Message[] {
     const message = String(data.errorMessage)
     return isInUse(message) ? [what, msg('errors.cause.in_use')] : [text(message)]
   }
-  return [what, cause(error)]
+  return describing(error, [what, cause(error)])
 }

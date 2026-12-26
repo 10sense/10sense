@@ -31,10 +31,7 @@ useNetworkInterfaceColors(
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <DnsmasqGate />
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.dnsmasq.ranges.empty') }}</template>

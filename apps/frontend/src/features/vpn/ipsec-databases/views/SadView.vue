@@ -17,10 +17,7 @@ const to = (entry: SadEntry) => editPath(vpnPaths.ipsecSad, entry.id)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.ipsec_databases.sad.empty') }}</template>
       <template #toolbar>

@@ -98,10 +98,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.reload"
-  >
+  <TabPage :error="list.error">
     <IdsGate />
     <TableContainer :empty="empty">
       <template #empty>{{ $t('services.intrusion_detection.rules.empty') }}</template>

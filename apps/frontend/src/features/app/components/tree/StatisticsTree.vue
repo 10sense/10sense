@@ -47,10 +47,7 @@ watch(
 </script>
 
 <template>
-  <TabPage
-    :error="slice.error"
-    :retry="() => slice.load()"
-  >
+  <TabPage :error="slice.error">
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
       <SearchField
         v-model="search"

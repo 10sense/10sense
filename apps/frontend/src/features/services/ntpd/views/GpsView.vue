@@ -36,10 +36,7 @@ const checksum = computed(() => (sentence.value ? nmeaChecksum(sentence.value) :
 </script>
 
 <template>
-  <TabPage
-    :error="store.gps.loadError"
-    :retry="store.gps.load"
-  >
+  <TabPage :error="store.gps.loadError">
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.gps"

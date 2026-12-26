@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { msg, type Message } from '@shared/i18n/message'
 import { FirmwareInfoSchema } from '@shared/zod/settings/updates/firmwareInfo.dto'
 import { getJson } from '@/lib/api'
-import { failure, saysDenied } from '@/lib/apiErrors'
+import { failure, isRefusal } from '@/lib/apiErrors'
 import { useFirmwareJobStore } from './job'
 
 export interface FirmwarePackage {
@@ -116,7 +116,7 @@ export const useFirmwareInfoStore = defineStore('settings/firmwareInfo', () => {
   const loading = ref(false)
   const error = ref<Message[] | null>(null)
   /** The last load was refused, for a missing privilege. */
-  const denied = computed(() => saysDenied(error.value))
+  const denied = computed(() => isRefusal(error.value))
 
   const installedPackages = computed(() => packages.value.filter((p) => p.installed))
   /** The listed release that is installed; empty when there is none. */

@@ -42,10 +42,7 @@ function run(session: IpsecSession, action: 'connect' | 'disconnect') {
   void store.act.run(session, action)
 }
 
-useLoadFailure(
-  () => store.children.error,
-  () => session.value?.connected && store.children.load(session.value.id)
-)
+useLoadFailure(() => store.children.error)
 
 /** An end's configured IKE ID; "%any" lets a peer give any, so it names nobody. */
 const identityOf = (id: string) => (id === '%any' ? '' : id)

@@ -24,10 +24,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <TabPage
-    :error="retention.loadError"
-    :retry="retention.load"
-  >
+  <TabPage :error="retention.loadError">
     <v-form-column class="default-form-width">
       <DownloadCard />
 

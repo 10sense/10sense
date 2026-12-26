@@ -26,10 +26,7 @@ watch(
   { immediate: true }
 )
 
-useLoadFailure(
-  () => locals.list.error ?? remotes.list.error ?? children.list.error,
-  () => Promise.all([locals.list.load(), remotes.list.load(), children.list.load()])
-)
+useLoadFailure(() => [locals.list.error, remotes.list.error, children.list.error])
 </script>
 
 <template>

@@ -16,10 +16,7 @@ onMounted(() => void store.performance.load())
 </script>
 
 <template>
-  <TabPage
-    :error="store.performance.loadError"
-    :retry="store.performance.load"
-  >
+  <TabPage :error="store.performance.loadError">
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="store.performance"

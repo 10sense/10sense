@@ -18,10 +18,7 @@ onMounted(() => void settings.load())
 </script>
 
 <template>
-  <TabPage
-    :error="settings.loadError"
-    :retry="settings.load"
-  >
+  <TabPage :error="settings.loadError">
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="settings"

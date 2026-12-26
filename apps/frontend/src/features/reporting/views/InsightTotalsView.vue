@@ -71,13 +71,6 @@ watch([isOn, range], loadInterfaces, { immediate: true })
 watch([isOn, range], loadSeries, { immediate: true })
 watch([isOn, range, device, lookUp, count], loadTop, { immediate: true })
 const load = () => Promise.all([loadInterfaces(), loadSeries(), loadTop()])
-const error = computed(
-  () => insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error
-)
-const retry = async () => {
-  await insight.source.load()
-  await load()
-}
 
 const stats = computed(() => {
   const top = store.top.data
@@ -131,8 +124,7 @@ const bars = (items?: InsightTop['ports']): Bar[] | undefined =>
 
 <template>
   <TabPage
-    :error="error"
-    :retry="retry"
+    :error="[insight.source.error, insight.active.error, store.series.error, store.top.error]"
   >
     <InsightGate>
       <FilterBar>

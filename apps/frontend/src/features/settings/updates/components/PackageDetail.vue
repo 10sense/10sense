@@ -14,7 +14,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { saysDenied } from '@/lib/apiErrors'
+import { isRefusal } from '@/lib/apiErrors'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
@@ -39,10 +39,7 @@ const isSet = computed(() => pkg.value?.name === 'base' || pkg.value?.name === '
 
 const isAddressable = computed(() => isAddressablePackageName(props.id))
 
-useLoadFailure(
-  () => license.error,
-  () => pkg.value && license.load(pkg.value.name)
-)
+useLoadFailure(() => license.error)
 
 /** The license section, closed at first: its text is read when it opens. */
 const licenseOpen = ref(false)
@@ -194,7 +191,7 @@ const reinstallConfirm = computed(() => {
               {{ $t('settings.updates.packages.license.unavailable') }}
             </Notice>
             <DeniedNotice
-              v-else-if="saysDenied(license.error)"
+              v-else-if="isRefusal(license.error)"
               :error="license.error"
             />
             <StateNotice

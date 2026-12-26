@@ -92,7 +92,7 @@ describe('GatewayGroupsListView', () => {
     wrapper.unmount()
   })
 
-  it('reports a load error in a toast, and reloads when the firewall answers again', async () => {
+  it('reports a load error in a toast', async () => {
     const notify = vi.fn()
     bus.on('notify', notify)
     onTestFinished(() => bus.off('notify', notify))
@@ -105,10 +105,6 @@ describe('GatewayGroupsListView', () => {
       })
     )
     expect(document.body.textContent).not.toContain('No gateway groups configured.')
-
-    bus.emit('api:restored')
-    await flushPromises()
-    expect(mock.groups.list.load).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
 })

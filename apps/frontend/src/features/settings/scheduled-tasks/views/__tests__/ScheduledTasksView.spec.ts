@@ -8,7 +8,7 @@ import { inShell } from '@/tests/reconfigureShell'
 import { useJobsStore } from '../../stores/jobs'
 import ScheduledTasksView from '../ScheduledTasksView.vue'
 import SettingsFrame from '../../../components/SettingsFrame.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({
   getJson: vi.fn(),
@@ -117,15 +117,11 @@ describe('ScheduledTasksView', () => {
     expect(wrapper.text()).toContain('There are no jobs.')
   })
 
-  it('reports a failed load, not an empty list, and loads again when the firewall answers', async () => {
+  it('reports a failed load, not an empty list', async () => {
     const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
     expect(errors().join(' ')).toContain('Could not load the jobs.')
     expect(wrapper.text()).not.toContain('There are no jobs.')
-
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.text()).toContain('Nightly update')
   })
 })

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { saysDenied } from '@/lib/apiErrors'
+import { isRefusal } from '@/lib/apiErrors'
 import { useReleaseNotesStore } from '../stores/releaseNotes'
 
 /** The release notes of a version as read so far. The parent asks for them. */
@@ -11,16 +11,13 @@ const props = defineProps<{ version: string }>()
 const notes = useReleaseNotesStore()
 const held = computed(() => notes.get(props.version))
 
-useLoadFailure(
-  () => held.value?.error,
-  () => notes.load(props.version)
-)
+useLoadFailure(() => held.value?.error)
 </script>
 
 <template>
   <div class="release-notes text-break">
     <DeniedNotice
-      v-if="saysDenied(held?.error)"
+      v-if="isRefusal(held?.error)"
       :error="held?.error"
     />
     <!-- Any other failure to load is a toast. -->

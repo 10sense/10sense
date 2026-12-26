@@ -12,6 +12,7 @@ import Notice from '@/features/app/components/Notice.vue'
 import ChartGrid from '../components/ChartGrid.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { useHealthCategory } from '../composables/useHealthCategory'
 import { useHealthGraphStore } from '../stores/healthGraph'
@@ -42,7 +43,6 @@ const loadGraph = async () => {
 }
 onMounted(() => void reports.list.load())
 watch([category, subject, detail], loadGraph, { immediate: true })
-const retry = () => Promise.all([reports.list.load(), loadGraph()])
 
 /** Of the subject chosen: while another one loads, its graph is not shown under that name. */
 const graph = computed(() => {
@@ -76,11 +76,12 @@ const isEmpty = computed(
 </script>
 
 <template>
-  <TabPage
-    :error="reports.list.error ?? store.graph.error"
-    :retry="retry"
-  >
+  <TabPage :error="[reports.list.error, store.graph.error]">
     <ActionError :action="store.exportCsv" />
+    <DeniedNotice
+      v-if="reports.list.denied"
+      :error="reports.list.error"
+    />
     <FilterBar v-if="categories.length || !reports.isLoaded">
       <FilterField
         id="health-category"

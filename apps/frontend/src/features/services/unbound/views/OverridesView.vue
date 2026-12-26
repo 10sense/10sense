@@ -141,10 +141,7 @@ const value = (row: HostOverride) =>
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <UnboundGate />
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.unbound.overrides.empty') }}</template>

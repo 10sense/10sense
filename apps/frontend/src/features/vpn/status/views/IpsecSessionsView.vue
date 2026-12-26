@@ -18,10 +18,7 @@ const to = (session: IpsecSession) => editPath(vpnPaths.statusIpsec, encodeURICo
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('vpn.status.ipsec.empty') }}</template>
       <template #toolbar>

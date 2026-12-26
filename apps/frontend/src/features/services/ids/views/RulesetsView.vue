@@ -49,10 +49,7 @@ const busy = computed(() => toggle.busy || toggleAll.busy || updateRules.busy)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <IdsGate />
     <Notice
       v-if="rulesets.anyInstalled === false"

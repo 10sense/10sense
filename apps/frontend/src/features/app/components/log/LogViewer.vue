@@ -28,7 +28,7 @@ const { t } = useTranslation()
 const log = useLogStore().log(props.service, props.module)
 const { list } = log
 onMounted(() => void list.load())
-useLoadFailure(() => list.error, list.load)
+useLoadFailure(() => list.error)
 
 const search = ref('')
 const severity = ref('')

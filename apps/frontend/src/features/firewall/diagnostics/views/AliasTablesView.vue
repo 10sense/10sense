@@ -7,7 +7,9 @@ import { mdiPlus } from '@mdi/js'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
+import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -112,10 +114,11 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage
-    :error="store.tables.error ?? store.entries.error"
-    :retry="async () => refresh()"
-  >
+  <TabPage :error="[store.tables.error, store.entries.error]">
+    <DeniedNotice
+      v-if="store.tables.denied"
+      :error="store.tables.error"
+    />
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
       <template v-if="tableOptions.length > 0">
         <label
@@ -202,7 +205,10 @@ const table = useColumns(columns)
           </template>
         </ConfirmPopover>
       </template>
-      <template #toolbar>
+      <template
+        v-if="selected !== null"
+        #toolbar
+      >
         <TableToolbar :table="table">
           <SearchField v-model="store.search" />
         </TableToolbar>
@@ -253,6 +259,8 @@ const table = useColumns(columns)
           </v-btn>
         </template>
       </DataTable>
+      <!-- Until it is known which table to show. -->
+      <PlaceholderCard v-else-if="store.tables.loading" />
     </TableContainer>
   </TabPage>
 </template>

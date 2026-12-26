@@ -3,6 +3,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { instanceStatus, listInstances } from '@/lib/multiadminApi'
+import { httpError } from '@/tests/apiErrors'
+import { recordToasts } from '@/tests/toasts'
 import { reloadTo } from '@/lib/reload'
 import InstancesListView from '../views/InstancesListView.vue'
 
@@ -34,6 +36,14 @@ beforeEach(() => {
 })
 
 describe('InstancesListView', () => {
+  it('says once that the list was refused, in its place', async () => {
+    const { errors } = recordToasts()
+    vi.mocked(listInstances).mockRejectedValue(httpError(403))
+    const wrapper = await list()
+    expect(errors()).toEqual([])
+    expect(wrapper.findAll('.v-alert[role=alert]')).toHaveLength(1)
+  })
+
   it('shows each instance', async () => {
     const rows = (await list()).findAll('tbody tr')
     expect(rows).toHaveLength(2)

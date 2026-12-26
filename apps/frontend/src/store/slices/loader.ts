@@ -1,5 +1,5 @@
 import type { Message } from '@shared/i18n/message'
-import { isDenied } from '@/lib/apiErrors'
+import { describing, isRefusal } from '@/lib/apiErrors'
 
 export interface LoaderOptions<Answer, Args extends unknown[]> {
   /** The slice's state, of which the loader writes these three. */
@@ -45,8 +45,8 @@ export function createLoader<Answer, Args extends unknown[]>(
       state.denied = false
     } catch (error) {
       if (call !== latest) return
-      state.error = options.describeError(error)
-      state.denied = isDenied(error)
+      state.error = describing(error, options.describeError(error))
+      state.denied = isRefusal(state.error)
     } finally {
       if (call === latest) {
         running = 0

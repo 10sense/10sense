@@ -36,10 +36,7 @@ useBackgroundPoll(() => report.loadQuietly(), 10_000, { enabled: starting })
 </script>
 
 <template>
-  <TabPage
-    :error="report.error"
-    :retry="report.load"
-  >
+  <TabPage :error="report.error">
     <MonitGate />
     <template v-if="report.data?.running === false">
       <Notice

@@ -27,10 +27,7 @@ const notice = computed(() =>
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage :error="store.list.error">
     <!-- Always mounted, for its live region. -->
     <StateNotice v-bind="notice" />
     <TableContainer

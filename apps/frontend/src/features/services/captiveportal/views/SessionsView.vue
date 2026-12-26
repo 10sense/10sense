@@ -85,10 +85,7 @@ const table = useColumns(columns)
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <CaptivePortalGate />
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('services.captive_portal.sessions.empty') }}</template>

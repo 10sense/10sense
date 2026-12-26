@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { httpError } from '@/tests/apiErrors'
+import { recordToasts } from '@/tests/toasts'
 import { inShell } from '@/tests/reconfigureShell'
 import ClientExportView from '../ClientExportView.vue'
 import { useOpenvpnClientExportStore } from '../../stores/clientExport'
@@ -81,6 +83,29 @@ beforeEach(() => {
 })
 
 describe('OpenVPN ClientExportView', () => {
+  it('has placeholder rows, and no Refresh, until the servers are known', async () => {
+    vi.mocked(getJson).mockImplementation(() => new Promise(() => {}))
+    const wrapper = await mountView()
+    expect(wrapper.find('table .v-skeleton-loader').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label*="Refresh"]').exists()).toBe(false)
+  })
+
+  it.each([
+    [500, 1, false],
+    [403, 0, true],
+  ])('reports accounts that did not load (%i)', async (status, toasts, refused) => {
+    const { errors } = recordToasts()
+    vi.mocked(getJson).mockImplementation((path) =>
+      path === '/openvpn/export/accounts/{vpnid}'
+        ? Promise.reject(httpError(status))
+        : Promise.resolve(answers[path])
+    )
+    const wrapper = await mountView()
+    expect(errors()).toHaveLength(toasts)
+    expect(wrapper.text().includes('lacks the privilege')).toBe(refused)
+    expect(wrapper.text()).not.toContain('Could not load')
+  })
+
   it('lists the first server’s certificates, each with its download', async () => {
     const wrapper = await mountView()
     expect(getJson).toHaveBeenCalledWith('/openvpn/export/accounts/{vpnid}', { vpnid: 'rw' })

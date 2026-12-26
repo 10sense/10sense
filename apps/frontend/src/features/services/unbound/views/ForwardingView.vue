@@ -4,6 +4,7 @@ import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { servicesPaths } from '../../paths'
 import ServerTable from '../components/ServerTable.vue'
@@ -29,17 +30,16 @@ onMounted(() => {
 onMounted(() => void settings.nameservers.load())
 const nameservers = computed(() => settings.nameservers.data)
 
-const error = computed(() => form.loadError ?? list.error)
-const retry = () => Promise.all([form.load(), list.load()])
 const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unbound.forwarding' }
 </script>
 
 <template>
-  <TabPage
-    :error="error"
-    :retry="retry"
-  >
+  <TabPage :error="[form.loadError, list.error]">
     <UnboundGate />
+    <DeniedNotice
+      v-if="form.denied"
+      :error="form.loadError"
+    />
     <SettingsForm
       :form="form"
       id-prefix="unbound-forwarding"

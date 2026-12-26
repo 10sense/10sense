@@ -76,10 +76,7 @@ const csv = computed(() =>
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <ActionError :action="toggle" />
     <ActionError :action="reset" />
     <TableContainer :empty="list.empty">

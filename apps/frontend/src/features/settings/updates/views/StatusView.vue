@@ -8,6 +8,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import type { RowStatus } from '@/features/app/components/table/status'
 import { msg } from '@shared/i18n/message'
+import { isRefusal } from '@/lib/apiErrors'
 import { useMessage } from '@/lib/useMessage'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
@@ -15,6 +16,7 @@ import FirmwareJobPanel from '../components/FirmwareJobPanel.vue'
 import FirmwareRebootModal from '../components/FirmwareRebootModal.vue'
 import UpToDate from '../components/UpToDate.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, settingsPaths } from '../../paths'
 import { releaseDay, useFirmwareInfoStore, type FirmwareRelease } from '../stores/firmwareInfo'
@@ -35,8 +37,7 @@ const options = useFirmwareOptionsStore()
  * What could not be read. None while the firewall reboots, when nothing can be
  * read and the job says why.
  */
-const error = computed(() => (job.status === 'rebooting' ? null : (info.error ?? update.error)))
-const retry = () => Promise.all([info.reload(), update.load()])
+const errors = computed(() => (job.status === 'rebooting' ? [] : [info.error, update.error]))
 
 const installed = computed(() => {
   // null: a placeholder while it loads.
@@ -183,10 +184,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <TabPage
-    :error="error"
-    :retry="retry"
-  >
+  <TabPage :error="errors">
     <!-- Stacked below `lg`; side by side from there where there is room. -->
     <v-form-column class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
       <!-- A form's width, shrinking in the row when the panel needs the room. -->
@@ -235,6 +233,10 @@ onMounted(() => {
                 <dd class="mb-2">{{ result.licensedUntil }}</dd>
               </template>
             </InfoList>
+            <DeniedNotice
+              v-if="isRefusal(update.error)"
+              :error="update.error"
+            />
             <div
               role="status"
               :class="{ 'opacity-50': stale }"

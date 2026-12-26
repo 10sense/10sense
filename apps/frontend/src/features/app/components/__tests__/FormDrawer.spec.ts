@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { msg, text } from '@shared/i18n/message'
+import { text } from '@shared/i18n/message'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import { failure } from '@/lib/apiErrors'
+import { httpError } from '@/tests/apiErrors'
 import { recordToasts } from '@/tests/toasts'
 import { isHeld, saveButton, saveHint } from '@/tests/saveButton'
 import FormDrawer from '../FormDrawer.vue'
@@ -88,7 +90,7 @@ describe('FormDrawer', () => {
 
   it('says in place of the form what the firewall refused, without a toast or Retry', async () => {
     const { errors } = recordToasts()
-    const loadError = [text('Could not load the thing.'), msg('errors.cause.forbidden')]
+    const loadError = failure(httpError(403), text('Could not load the thing.'))
     const wrapper = mountForm(editor({ loadError, denied: true, detail: null }))
     await flushPromises()
     const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!

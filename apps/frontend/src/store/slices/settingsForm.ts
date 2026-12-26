@@ -2,7 +2,7 @@ import { reactive, ref } from 'vue'
 import type { ParseKeys } from 'i18next'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
-import { failure, isDenied, isNotFound } from '@/lib/apiErrors'
+import { failure, isRefusal, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
 import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
@@ -195,7 +195,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
       } catch (error) {
         if (call !== latest) return
         state.loadError = failure(error, options.errors.load)
-        denied.value = isDenied(error)
+        denied.value = isRefusal(state.loadError)
       } finally {
         if (call === latest) state.loading = false
       }

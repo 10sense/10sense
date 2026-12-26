@@ -10,7 +10,7 @@ import PackagesView from '../../views/PackagesView.vue'
 import { useFirmwareInfoStore } from '../../stores/firmwareInfo'
 import { useFirmwareJobStore } from '../../stores/job'
 import PackageDetail from '../PackageDetail.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 enableAutoUnmount(afterEach)
@@ -172,7 +172,7 @@ describe('packages tab', () => {
     expect(wrapper.get('main').text()).toContain('No packages were found on the system.')
   })
 
-  it('reports why the list could not be loaded, and loads it again when the firewall answers', async () => {
+  it('reports why the list could not be loaded', async () => {
     const { errors } = recordToasts()
     failListOnce(403)
     const { wrapper } = await open(LIST)
@@ -182,10 +182,6 @@ describe('packages tab', () => {
     expect(errors()).toEqual([])
     expect(wrapper.text()).not.toContain('No packages were found')
     expect(wrapper.find('main .v-skeleton-loader').exists()).toBe(false)
-    restoreConnection()
-    await flushPromises()
-    expect(loadError(wrapper)).toBeUndefined()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
   })
 
   it('shows the job that runs', async () => {
@@ -250,7 +246,7 @@ describe('package drawer', () => {
     expect(postJson).not.toHaveBeenCalled()
   })
 
-  it('leaves a failed list to the page, and shows the package once it loads again', async () => {
+  it('leaves a failed list to the page', async () => {
     const { errors } = recordToasts()
     failListOnce(500)
     await open(`${LIST}/edit/curl`)
@@ -259,10 +255,6 @@ describe('package drawer', () => {
     )
     expect(drawer().textContent).not.toContain('Could not load the package information.')
     expect(errors()).toHaveLength(1)
-    restoreConnection()
-    await flushPromises()
-    expect(cards()[0]).toBe('curl')
-    expect(cards()).toHaveLength(2)
   })
 
   it('shows the license as text, whatever it holds', async () => {
@@ -282,7 +274,7 @@ describe('package drawer', () => {
     expect(drawer().querySelector('pre')).toBeNull()
   })
 
-  it('stays whole when the license cannot be loaded, and loads it again', async () => {
+  it('stays whole when the license cannot be loaded', async () => {
     const { errors } = recordToasts()
     vi.mocked(postJson).mockRejectedValueOnce(httpError(500))
     await open(`${LIST}/edit/curl`)
@@ -291,9 +283,6 @@ describe('package drawer', () => {
     expect(drawer().textContent).not.toContain('Could not load the license.')
     expect(cards()).toEqual(['curl', 'Actions'])
     expect(button('Lock')).toBeDefined()
-    restoreConnection()
-    await flushPromises()
-    expect(drawer().querySelector('pre')?.textContent).toBe('MIT license')
   })
 
   it('shows another package when another row is opened', async () => {

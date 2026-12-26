@@ -68,10 +68,7 @@ async function remove() {
 </script>
 
 <template>
-  <TabPage
-    :error="count.error"
-    :retry="() => count.load()"
-  >
+  <TabPage :error="count.error">
     <v-form-column class="default-form-width">
       <StateNotice
         v-if="count.data === null && count.loading"

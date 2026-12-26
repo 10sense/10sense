@@ -23,8 +23,3 @@ export function recordToasts() {
         .map(({ message }) => rendered(message)),
   }
 }
-
-/** The firewall answers again after an outage: what failed to load loads again. */
-export function restoreConnection() {
-  bus.emit('api:restored')
-}

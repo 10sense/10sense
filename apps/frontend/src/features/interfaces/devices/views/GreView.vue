@@ -22,10 +22,7 @@ const addressName = (value: string) =>
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.tunnels.gre.empty') }}</template>
       <template #toolbar>

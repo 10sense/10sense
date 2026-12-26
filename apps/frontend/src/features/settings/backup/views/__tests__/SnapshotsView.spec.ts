@@ -8,7 +8,7 @@ import { getJson, postJson, postSearch } from '@/lib/api'
 import { useSnapshotsStore } from '../../stores/snapshots'
 import SnapshotsView from '../SnapshotsView.vue'
 import SnapshotsActions from '../../components/SnapshotsActions.vue'
-import { recordToasts, restoreConnection } from '@/tests/toasts'
+import { recordToasts } from '@/tests/toasts'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
 
@@ -98,7 +98,7 @@ describe('SnapshotsView', () => {
     expect(wrapper.text()).not.toContain(notice)
   })
 
-  it('reports a failed load, and loads again when the firewall answers', async () => {
+  it('reports a failed load', async () => {
     const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
     const wrapper = await mountView()
@@ -106,10 +106,6 @@ describe('SnapshotsView', () => {
     expect(errors().join(' ')).toContain('Could not load the snapshots.')
     expect(wrapper.text()).not.toContain('There are no snapshots.')
     expect(addLink(wrapper).exists()).toBe(false)
-
-    restoreConnection()
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 
   // Upstream derives the uuid from the second of creation, and acts on the first

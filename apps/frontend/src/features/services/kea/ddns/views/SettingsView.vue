@@ -35,10 +35,7 @@ const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.d
 </script>
 
 <template>
-  <TabPage
-    :error="form.loadError"
-    :retry="form.load"
-  >
+  <TabPage :error="form.loadError">
     <v-form-column class="default-form-width">
       <SettingsForm
         :form="form"

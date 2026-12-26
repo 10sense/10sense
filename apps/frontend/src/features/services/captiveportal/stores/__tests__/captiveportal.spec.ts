@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { msg } from '@shared/i18n/message'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { httpError } from '@/tests/apiErrors'
 import { saveText } from '@/lib/download'
 import { useCaptivePortalServiceStore } from '../service'
 import { useCaptivePortalSessionsStore } from '../sessions'
@@ -188,9 +189,18 @@ describe('vouchers', () => {
     expect(store.providers.error).not.toBeNull()
     expect(store.list).toMatchObject({ empty: null, loaded: false })
     expect(store.list.error).toEqual([
-      msg('services.captive_portal.vouchers.errors.load'),
+      msg('services.captive_portal.vouchers.errors.providers'),
       msg('errors.cause.unreachable'),
     ])
+    expect(store.list.denied).toBe(false)
+  })
+
+  it('are refused when the voucher servers are', async () => {
+    get.mockRejectedValue(httpError(403))
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    expect(store.list.denied).toBe(true)
+    expect(store.list.error).toEqual(store.providers.error)
   })
 
   it('save the passwords of new vouchers as CSV', async () => {

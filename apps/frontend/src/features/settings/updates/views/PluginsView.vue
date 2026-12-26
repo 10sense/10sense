@@ -138,10 +138,7 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
 </script>
 
 <template>
-  <TabPage
-    :error="page.error"
-    :retry="page.load"
-  >
+  <TabPage :error="page.error">
     <!-- Always there: it follows the job that runs, and the actions wait for it. -->
     <FirmwareJobPanel />
     <Notice

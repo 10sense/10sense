@@ -47,10 +47,7 @@ const hint = (node: ActivityNode) =>
 </script>
 
 <template>
-  <TabPage
-    :error="activity.error"
-    :retry="activity.load"
-  >
+  <TabPage :error="activity.error">
     <div class="d-flex flex-wrap justify-end align-center ga-3 mb-3">
       <v-switch
         id="shaper-status-rules"

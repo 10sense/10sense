@@ -20,10 +20,7 @@ onBeforeUnmount(() => store.counts.cancel())
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage :error="store.list.error">
     <!-- No add: a list belongs to an authority. -->
     <TableContainer :empty="store.list.empty">
       <template #empty>

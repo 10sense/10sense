@@ -25,10 +25,7 @@ function iconOf(row: VipStatus) {
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <v-alert
       :model-value="store.message !== ''"
       color="warning"

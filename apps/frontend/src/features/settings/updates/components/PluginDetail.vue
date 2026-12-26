@@ -17,7 +17,7 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
-import { saysDenied } from '@/lib/apiErrors'
+import { isRefusal } from '@/lib/apiErrors'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 
 /**
@@ -42,10 +42,7 @@ const state = computed(() =>
 
 const isAddressable = computed(() => isAddressablePackageName(props.id))
 
-useLoadFailure(
-  () => details.error,
-  () => plugin.value && details.load(plugin.value.name)
-)
+useLoadFailure(() => details.error)
 
 // The details are loaded when the drawer opens, and again for another plugin.
 watch(
@@ -183,7 +180,7 @@ const installConfirm = computed(() => {
               {{ $t('settings.updates.plugins.details.unavailable') }}
             </Notice>
             <DeniedNotice
-              v-else-if="saysDenied(details.error)"
+              v-else-if="isRefusal(details.error)"
               :error="details.error"
             />
             <ContentPlaceholder

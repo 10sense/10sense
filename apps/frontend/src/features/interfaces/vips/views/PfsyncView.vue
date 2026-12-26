@@ -13,10 +13,7 @@ onMounted(() => void list.load())
 </script>
 
 <template>
-  <TabPage
-    :error="list.error"
-    :retry="list.load"
-  >
+  <TabPage :error="list.error">
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.vips.pfsync.empty') }}</template>
       <template #toolbar>

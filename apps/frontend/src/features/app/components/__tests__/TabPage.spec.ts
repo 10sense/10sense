@@ -135,7 +135,7 @@ function mountTemplate(template: string, bindings: Record<string, unknown> = {})
 
 async function mountForm(slice = newSlice()) {
   const wrapper = mountTemplate(
-    `<TabPage :error="slice.loadError" :retry="slice.load">
+    `<TabPage :error="slice.loadError">
       <SettingsForm :form="slice" id-prefix="log" :field-label="label">
         <template #default="{ form, options, errors }">
           <SectionCard title="Local">
@@ -215,11 +215,11 @@ describe('TabPage frame', () => {
 
 describe('TabPage list and apply', () => {
   const template = `<TabPage :apply="apply">Rows</TabPage>`
-  const listTemplate = `<TabPage :error="list.error" :retry="list.load">Rows</TabPage>`
+  const listTemplate = `<TabPage :error="list.error">Rows</TabPage>`
   const newApply = (run: () => Promise<unknown>) =>
     applySlice({ applied: 'common.apply', id: 'apply:syslog', run })
 
-  it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
+  it('reports a failed load in a toast', async () => {
     const fetch = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([])
     const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
     await list.load()
@@ -227,11 +227,6 @@ describe('TabPage list and apply', () => {
     expect(toasts).toMatchObject([{ severity: 'danger', message: list.error }])
     expect(list.error).toContainEqual(text('Could not load the rows.'))
     expect(button('Retry')).toBeUndefined()
-
-    bus.emit('api:restored')
-    await flushPromises()
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(list.error).toBeNull()
   })
 
   it('keeps the rows after a reload that failed, which is a toast, once', async () => {
@@ -263,6 +258,24 @@ describe('TabPage list and apply', () => {
     await list.load()
     await flushPromises()
     expect(shownAlerts()).toEqual([])
+  })
+
+  it('with several sources, leaves a refusal to its place and reports the other failure', async () => {
+    const refused = listSlice({
+      loadFailed: text('Could not load the rows.'),
+      fetch: vi.fn().mockRejectedValue(httpError(403)),
+    })
+    const failed = listSlice({
+      loadFailed: text('Could not load the choices.'),
+      fetch: vi.fn().mockRejectedValue(new Error('boom')),
+    })
+    await Promise.all([refused.load(), failed.load()])
+    mountTemplate(`<TabPage :error="[refused.error, failed.error]">Rows</TabPage>`, {
+      refused,
+      failed,
+    })
+    expect(shownAlerts()).toEqual([])
+    expect(toasts).toMatchObject([{ severity: 'danger', message: failed.error }])
   })
 
   it('leaves a failure during an outage to the overlay', async () => {
@@ -445,7 +458,7 @@ describe('TabPage form tab', () => {
     expect(write).not.toHaveBeenCalled()
   })
 
-  it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
+  it('reports a failed load in a toast', async () => {
     read.mockRejectedValueOnce(new Error('boom'))
     const slice = newSlice()
     await slice.load()
@@ -453,11 +466,6 @@ describe('TabPage form tab', () => {
     expect(toasts).toMatchObject([{ severity: 'danger', message: slice.loadError }])
     expect(slice.loadError).toContainEqual(text('Could not load the settings.'))
     expect(isHeld()).toBe(true)
-
-    bus.emit('api:restored')
-    await flushPromises()
-    expect(slice.loadError).toBeNull()
-    expect(input().value).toBe('31')
   })
 
   it('saves the edited values', async () => {

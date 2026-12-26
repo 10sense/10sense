@@ -24,10 +24,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage :error="store.list.error">
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('services.captive_portal.templates.empty') }}</template>
       <ListTable

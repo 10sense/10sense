@@ -73,10 +73,7 @@ const routeName = (r: RoutingTableEntry) =>
 </script>
 
 <template>
-  <TabPage
-    :error="store.list.error"
-    :retry="store.list.load"
-  >
+  <TabPage :error="store.list.error">
     <TableContainer :empty="store.list.empty">
       <template #empty>{{ $t('routing.table.empty') }}</template>
       <template #toolbar>

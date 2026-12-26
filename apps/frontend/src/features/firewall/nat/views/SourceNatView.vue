@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import type { DataColumn } from '@/features/app/components/table/useColumns'
 import { useFieldText } from '@/features/app/composables/useFieldText'
@@ -25,9 +26,6 @@ onMounted(() => {
   void store.networks.load()
   void store.ports.load()
 })
-
-const error = computed(() => mode.loadError ?? store.list.error)
-const retry = () => Promise.all([mode.load(), store.list.load()])
 
 const network = (rule: Rule, key: 'source' | 'destination' | 'target') =>
   selectorText(
@@ -111,10 +109,11 @@ const columns = computed((): DataColumn<Rule>[] => [
 </script>
 
 <template>
-  <TabPage
-    :error="error"
-    :retry="retry"
-  >
+  <TabPage :error="[mode.loadError, store.list.error]">
+    <DeniedNotice
+      v-if="mode.denied"
+      :error="mode.loadError"
+    />
     <SettingsForm
       :form="mode"
       id-prefix="firewall-source-nat-mode"
