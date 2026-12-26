@@ -1,5 +1,11 @@
 import { onScopeDispose, readonly, shallowRef, toValue, type MaybeRefOrGetter } from 'vue'
-import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router'
+import {
+  isNavigationFailure,
+  NavigationFailureType,
+  type RouteLocationNormalized,
+  type RouteLocationRaw,
+  type Router,
+} from 'vue-router'
 import { isSame } from './composables/isSame'
 
 /** A form whose edits a navigation would throw away. */
@@ -25,8 +31,9 @@ let waiting: RouteLocationNormalized | null = null
 let waitingFrom: RouteLocationNormalized | null = null
 /** Navigations the drawer has no say in any more (`drawerSettled`). */
 const settled = new WeakSet<RouteLocationNormalized>()
-/** Those that waited and have their answer: they end after the next may have asked. */
-const answered = new WeakSet<RouteLocationNormalized>()
+/** The order navigations started in: one older than the one that waits cannot take its place. */
+const started = new WeakMap<RouteLocationNormalized, number>()
+let starts = 0
 /** Where `leaveUnasked` is going, while it does. */
 let unasked: { fullPath: string } | null = null
 
@@ -37,12 +44,19 @@ export const isAskingToLeave = readonly(asking)
 export function answerLeave(leave: boolean): void {
   const reply = answer
   answer = null
-  if (waiting) answered.add(waiting)
   waiting = null
+  waitingFrom = null
   // Closed first: the dialog gives the focus back before the page changes.
   asking.value = false
   reply?.(leave)
 }
+
+/**
+ * Another navigation has taken the place of the one that waits. The router has
+ * cancelled that one already and drops it once it may go on. Not refused: the
+ * router would put the history back for it, which is the newer one's by now.
+ */
+const takeOver = () => answerLeave(true)
 
 /** Asks before a navigation throws away this form's edits, while the calling component lives. */
 export function useUnsavedChanges(form: UnsavedChanges): void {
@@ -97,18 +111,18 @@ export function drawerSettled(to: RouteLocationNormalized): void {
  * loaded, as whether a form stays depends on them.
  */
 export function installLeaveGuard(router: Router): void {
+  router.beforeEach((to) => void started.set(to, ++starts))
   router.beforeResolve((to, from) => {
     const going = leaves(to, from)
     if (going.some((form) => toValue(form.saving))) return false
     const asks = going.some((form) => toValue(form.dirty))
     if (!asks) {
       // The navigation that still waited is over: this one takes its place.
-      answerLeave(false)
+      takeOver()
       return true
     }
     // The dialog stays open, now about this navigation.
-    answer?.(false)
-    if (waiting) answered.add(waiting)
+    answer?.(true)
     asking.value = true
     waiting = to
     waitingFrom = from
@@ -118,10 +132,61 @@ export function installLeaveGuard(router: Router): void {
   // already is, or stopped earlier): it has cancelled the one that waits, and the
   // question with it.
   const supersede = (to: RouteLocationNormalized) => {
-    if (waiting && to !== waiting && !answered.has(to)) answerLeave(false)
+    if (!waiting || to === waiting) return
+    // One that started before, and only ends now: say once its page has loaded.
+    const order = started.get(to)
+    if (order !== undefined && order < (started.get(waiting) ?? 0)) return
+    takeOver()
   }
   router.afterEach(supersede)
   router.onError((_error, to) => supersede(to))
+  keepHistoryInStep(router)
+}
+
+/**
+ * Keeps the browser's history where the page is. A back or forward that another
+ * navigation cancels has moved the history already, and the router leaves it
+ * there: right when the other one goes through, as the page then follows. When
+ * that one fails, the router puts back its own step only; the steps before it
+ * are put back here.
+ */
+function keepHistoryInStep(router: Router): void {
+  const { history } = router.options
+  /** How far the history has moved, and how far the page has followed. */
+  let moved = 0
+  let shown = 0
+  /** The step of the back or forward that has just happened, for the navigation it starts. */
+  let step = 0
+  /** The step a back or forward navigation came by, and where the history then was. */
+  const steps = new WeakMap<RouteLocationNormalized, { step: number; at: string }>()
+  history.listen((_to, _from, { delta }) => {
+    moved += delta
+    step = delta
+  })
+  router.beforeEach((to) => {
+    if (step) steps.set(to, { step, at: history.location })
+    step = 0
+  })
+  const putBack = () => {
+    if (moved !== shown) router.go(shown - moved)
+  }
+  const failed = (to: RouteLocationNormalized) => {
+    // One that started before the latest: that one decides.
+    if ((started.get(to) ?? starts) < starts) return
+    const own = steps.get(to)
+    if (!own) return putBack()
+    // Its own step the router puts back. A browser does that after this, and
+    // counts a second step from where it still is: wait for the first.
+    moved -= own.step
+    if (history.location !== own.at) return putBack()
+    const latest = starts
+    window.addEventListener('popstate', () => latest === starts && putBack(), { once: true })
+  }
+  router.afterEach((to, _from, failure) => {
+    if (!failure) shown = moved
+    else if (!isNavigationFailure(failure, NavigationFailureType.cancelled)) failed(to)
+  })
+  router.onError((_error, to) => failed(to))
 }
 
 const isSameRecord = (a: Record<string, unknown>, b: Record<string, unknown>) =>

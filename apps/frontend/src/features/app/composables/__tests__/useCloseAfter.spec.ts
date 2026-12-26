@@ -19,6 +19,8 @@ let closeAfter: ReturnType<typeof useCloseAfter>
 const path = () => router.currentRoute.value.path
 /** Gives the page that is slow to load. */
 let load: () => void
+/** Fails the page that does not load. */
+let fail: () => void
 
 const page = { template: '<div />' }
 
@@ -50,6 +52,10 @@ beforeEach(async () => {
     history: createMemoryHistory(),
     routes: [
       { path: '/list/edit/:id', components: { detail: Drawer } },
+      {
+        path: '/broken',
+        component: () => new Promise((_, reject) => (fail = () => reject(new Error('chunk')))),
+      },
       { path: '/slow', component: () => new Promise((resolve) => (load = () => resolve(page))) },
       { path: '/:p(.*)*', component: page },
     ],
@@ -112,7 +118,22 @@ it('leaves the question open for the unsaved edits of the tab under the drawer',
   await succeed()
   expect(isAskingToLeave.value).toBe(true)
   expect(path()).toBe('/list/edit/a')
+  // Kept for the tab's edits: the drawer closes, its record being saved or gone.
+  answerLeave(false)
+  await flushPromises()
+  expect(path()).toBe('/list')
   tab.stop()
+})
+
+it('closes the drawer when the page the user went to fails to load', async () => {
+  router.onError(() => {})
+  const succeed = run()
+  void router.push('/broken').catch(() => {})
+  await flushPromises()
+  await succeed()
+  fail()
+  await flushPromises()
+  expect(path()).toBe('/list')
 })
 
 it('does not ask about saved edits when the next page loads after the answer', async () => {

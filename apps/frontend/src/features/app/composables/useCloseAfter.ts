@@ -22,24 +22,32 @@ export function useCloseAfter(closeTo: string) {
   // it fails, that is: the user may keep editing instead (`installLeaveGuard`).
   let departures = 0
   let leaving: RouteLocationNormalized | null = null
+  /** Those that wait for the navigation under way to end. */
+  const ended: (() => void)[] = []
+  function settle() {
+    leaving = null
+    for (const done of ended.splice(0)) done()
+  }
   const stops = [
     router.beforeEach((to, from) => {
       // A jump within the page, such as the skip link, leaves the drawer open.
-      leaving = to.path === from.path ? null : to
+      if (to.path === from.path) settle()
+      else leaving = to
     }),
     router.afterEach((to, _from, failure) => {
       // Else another navigation has taken over.
       if (leaving !== to) return
-      leaving = null
       if (!failure) departures++
+      settle()
     }),
     router.onError((_error, to) => {
-      if (leaving === to) leaving = null
+      if (leaving === to) settle()
     }),
   ]
   onScopeDispose(() => {
     for (const stop of stops) stop()
     departures++
+    settle()
   })
 
   /** `action` tells whether it succeeded; `to` is where to go then, `closeTo` by default. */
@@ -49,9 +57,13 @@ export function useCloseAfter(closeTo: string) {
   ): Promise<void> {
     const before = departures
     if (!(await action()) || departures !== before) return
-    if (!leaving) return void (await leaveUnasked(router, to()))
     // The user is on the way out, and is not asked about this drawer's edits:
-    // the form is saved now, or gone with its record.
-    drawerSettled(leaving)
+    // the form is saved now, or gone with its record. If they stay after all,
+    // kept by other edits or by a page that fails to load, the drawer closes.
+    while (leaving) {
+      drawerSettled(leaving)
+      await new Promise<void>((resolve) => ended.push(resolve))
+    }
+    if (departures === before) await leaveUnasked(router, to())
   }
 }

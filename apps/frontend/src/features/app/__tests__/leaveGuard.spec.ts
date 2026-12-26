@@ -15,6 +15,8 @@ const page = { template: '<div />' }
 let router: Router
 let scope: EffectScope
 const path = () => router.currentRoute.value.path
+/** Gives the page that is slow to load. */
+let load: () => void
 
 /** A form with unsaved edits, on every page but those it `stays` on. */
 function dirtyForm(stays: (path: string) => boolean = () => false) {
@@ -42,6 +44,7 @@ beforeEach(async () => {
     routes: [
       { path: '/login', name: 'Login', component: page },
       { path: '/old', redirect: '/b' },
+      { path: '/slow', component: () => new Promise((resolve) => (load = () => resolve(page))) },
       { path: '/:p(.*)*', component: page },
     ],
   })
@@ -108,7 +111,7 @@ describe('installLeaveGuard', () => {
     expect(router.currentRoute.value.fullPath).toBe(to)
   })
 
-  it('answers a navigation with "stay" when another takes its place, and asks anew', async () => {
+  it('answers a navigation that another takes the place of, and another takes its place, and asks anew', async () => {
     dirtyForm()
     const first = router.push('/b')
     await flushPromises()
@@ -155,6 +158,74 @@ describe('installLeaveGuard', () => {
     answerLeave(true)
     await flushPromises()
     expect(path()).toBe('/start')
+  })
+})
+
+describe('browser back and forward while it asks', () => {
+  const place = () => router.options.history.location
+
+  beforeEach(async () => {
+    await router.push('/c')
+    dirtyForm()
+    router.back()
+    await flushPromises()
+  })
+
+  it('goes back twice, to where the history is', async () => {
+    router.back()
+    await flushPromises()
+    expect(isAskingToLeave.value).toBe(true)
+    answerLeave(true)
+    await flushPromises()
+    expect(path()).toBe('/start')
+    expect(place()).toBe('/start')
+  })
+
+  it('stays, where the history is, when kept after going back twice', async () => {
+    router.back()
+    await flushPromises()
+    answerLeave(false)
+    await flushPromises()
+    expect(path()).toBe('/c')
+    expect(place()).toBe('/c')
+  })
+
+  it('puts the history back when a navigation to where the user is closes the question', async () => {
+    await go('/c')
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/c')
+    expect(place()).toBe('/c')
+  })
+
+  it('closes the question on forward, back where the user is', async () => {
+    router.forward()
+    await flushPromises()
+    expect(isAskingToLeave.value).toBe(false)
+    expect(path()).toBe('/c')
+    expect(place()).toBe('/c')
+    router.back()
+    await flushPromises()
+    answerLeave(true)
+    await flushPromises()
+    expect(path()).toBe('/a')
+    expect(place()).toBe('/a')
+  })
+})
+
+describe('a navigation that started before the one that waits', () => {
+  it('leaves the question open when it ends, cancelled, once its page has loaded', async () => {
+    dirtyForm()
+    const slow = router.push('/slow')
+    await flushPromises()
+    await ask('/b')
+    expect(isAskingToLeave.value).toBe(true)
+    load()
+    expect(await slow).toBeTruthy()
+    await flushPromises()
+    expect(isAskingToLeave.value).toBe(true)
+    answerLeave(true)
+    await flushPromises()
+    expect(path()).toBe('/b')
   })
 })
 
