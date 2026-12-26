@@ -55,6 +55,10 @@ function save() {
     :close-to="servicesPaths.idsRulesets"
     :saving="store.toggle.busy"
   >
+    <LoadError
+      :error="ruleset ? null : store.list.error"
+      :retry="store.list.load"
+    />
     <form
       v-if="ruleset"
       id="ids-ruleset-form"
@@ -109,13 +113,8 @@ function save() {
       </section>
       <ActionError :action="store.toggle" />
     </form>
-    <LoadError
-      v-else-if="store.list.error"
-      :error="store.list.error"
-      :retry="store.list.load"
-    />
     <StateNotice
-      v-else-if="store.list.loaded"
+      v-else-if="store.list.loaded && !store.list.error"
       state="empty"
       :message="$t('services.intrusion_detection.rulesets.gone')"
     />
