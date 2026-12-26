@@ -8,9 +8,7 @@ import {
   type AuthTesterResult,
 } from '@shared/zod/settings/authentication/servers.dto'
 import { getJson, postJson } from '@/lib/api'
-import { failure } from '@/lib/apiErrors'
-import { actionSlice } from '@/store/slices'
-import type { Message } from '@shared/i18n/message'
+import { actionSlice, dataSlice } from '@/store/slices'
 
 /**
  * The login test (the plugin's `auth_tester`: the legacy diag_authentication.php).
@@ -18,9 +16,12 @@ import type { Message } from '@shared/i18n/message'
  * answer, and never shown again.
  */
 export const useAuthTesterStore = defineStore('settings/authentication/tester', () => {
-  const servers = ref<string[]>([])
-  const loading = ref(false)
-  const loadError = ref<Message[] | null>(null)
+  const servers = dataSlice<string[]>({
+    loadFailed: msg('settings.authentication.tester.errors.load'),
+    async fetch() {
+      return AuthTesterServersSchema.parse(await getJson('/tensense/auth_tester/servers')).servers
+    },
+  })
   const server = ref('')
   const username = ref('')
   const password = ref('')
@@ -30,19 +31,11 @@ export const useAuthTesterStore = defineStore('settings/authentication/tester', 
   /** Whom the result is about: the username field may change after the test. */
   const testedAs = ref('')
 
+  /** Loads the servers, and chooses the first when the chosen one is not among them. */
   async function load() {
-    loading.value = true
-    loadError.value = null
-    try {
-      servers.value = AuthTesterServersSchema.parse(
-        await getJson('/tensense/auth_tester/servers')
-      ).servers
-      if (!servers.value.includes(server.value)) server.value = servers.value[0] ?? ''
-    } catch (error) {
-      loadError.value = failure(error, msg('settings.authentication.tester.errors.load'))
-    } finally {
-      loading.value = false
-    }
+    await servers.load()
+    const { data } = servers
+    if (data && !data.includes(server.value)) server.value = data[0] ?? ''
   }
 
   const test = actionSlice<[]>({
@@ -78,8 +71,6 @@ export const useAuthTesterStore = defineStore('settings/authentication/tester', 
 
   return {
     servers,
-    loading,
-    loadError,
     server,
     username,
     password,

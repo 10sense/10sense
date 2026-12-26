@@ -17,18 +17,18 @@ onMounted(() => {
   void store.load()
 })
 
-const servers = computed(() => store.servers.map((value) => ({ value, label: value })))
+const servers = computed(() => (store.servers.data ?? []).map((value) => ({ value, label: value })))
 const result = computed(() => store.result)
 </script>
 
 <template>
-  <TabPage :error="store.loadError">
+  <TabPage :error="store.servers.error">
     <ActionError :action="store.test" />
     <ToolForm
       :submit-label="$t('settings.authentication.tester.test')"
       :busy-label="$t('settings.authentication.tester.testing')"
       :busy="store.test.busy"
-      :invalid="store.servers.length === 0"
+      :invalid="servers.length === 0"
       :errors="store.validations"
       @submit="store.test.run()"
     >

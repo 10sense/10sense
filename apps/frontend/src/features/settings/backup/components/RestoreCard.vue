@@ -43,15 +43,15 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
     :description="$t('settings.backup.backups.restore.description')"
   >
     <LoadErrorNotice
-      v-if="store.loadError"
-      :error="store.loadError"
+      v-if="store.areaOptions.error"
+      :error="store.areaOptions.error"
     />
     <MultiSelectField
       v-else
       id="restore-areas"
       v-model="store.areas"
       :label="$t('settings.backup.backups.restore.fields.areas.label')"
-      :options="store.areaOptions"
+      :options="store.areaOptions.data ?? []"
       :error="store.validations.areas"
     />
     <Notice
