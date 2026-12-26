@@ -17,9 +17,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  frontend:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,4 +34,45 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm type-check
-      - run: pnpm test
+      # The frontend's specs run in the `specs` job.
+      - run: pnpm exec turbo run test --filter='!@10sense/frontend'
+
+  specs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Every shard reports its failures, not only the first one to fail.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No version here: the action reads packageManager from package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # `pnpm test` generates these through turbo, which this job bypasses so that
+      # --shard reaches only the frontend's specs.
+      - run: pnpm generate
+      - run: pnpm -C apps/frontend test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # The check that the ruleset of `main` requires: keep its name.
+  frontend:
+    needs: [checks, specs]
+    # Without this a failed job above would skip this one, and GitHub counts a
+    # skipped required check as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHECKS: ${{ needs.checks.result }}
+          SPECS: ${{ needs.specs.result }}
+        run: |
+          echo "checks: $CHECKS, specs: $SPECS"
+          [ "$CHECKS" = success ] && [ "$SPECS" = success ]
