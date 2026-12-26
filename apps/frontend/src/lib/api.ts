@@ -319,20 +319,15 @@ const probeHttp = axios.create({
 // Below every interceptor of `http`: one added after this would run twice for a
 // read that is sent again.
 const outages = handleOutages(http, {
-  probe: async ({ headers }, timeout) => {
+  probe: ({ headers }, timeout, signal) => {
     const instance = headers.get(INSTANCE_HEADER)
-    const status = new AbortController()
-    try {
-      await probeHttp.get(PROBE_PATH, {
-        headers: instance ? { [INSTANCE_HEADER]: instance } : {},
-        timeout,
-        signal: status.signal,
-      })
-    } finally {
-      // Only the status was asked for: the rest of the answer is given up.
-      status.abort()
-    }
+    return probeHttp.get(PROBE_PATH, {
+      headers: instance ? { [INSTANCE_HEADER]: instance } : {},
+      timeout,
+      signal,
+    })
   },
+  sameFirewall: (a, b) => a.headers.get(INSTANCE_HEADER) === b.headers.get(INSTANCE_HEADER),
 })
 
 /** During an outage: checks now whether the firewall answers again. */

@@ -122,13 +122,23 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * and must not pass any of them a second time. Request interceptors run in
  * reverse: what is refused here has not passed the others.
  *
- * `probe` gets the config of a request that failed, and a timeout (ms) when it
- * must be shorter than the probe's own, which is that of `http`. It must not go
- * through `http`, whose interceptors could announce a lost session.
+ * `probe` gets the config of a request that failed, a timeout (ms) when it
+ * must be shorter than the probe's own, which is that of `http`, and a signal
+ * that gives the check up, or what is left of its answer once the status is in
+ * (the probe need not read on). It must not go through `http`, whose interceptors
+ * could announce a lost session. `sameFirewall` tells whether two requests went
+ * to the same firewall, where there is more than one: the answer of another
+ * firewall says nothing of the one that is checked.
  */
 export function handleOutages(
   http: AxiosInstance,
-  { probe }: { probe: (failed: Config, timeout?: number) => Promise<unknown> }
+  {
+    probe,
+    sameFirewall = () => true,
+  }: {
+    probe: (failed: Config, timeout: number | undefined, signal: AbortSignal) => Promise<unknown>
+    sameFirewall?: (a: Config, b: Config) => boolean
+  }
 ) {
   let outage: Outage | null = null
   /** The last request that failed on the way. */
@@ -137,6 +147,10 @@ export function handleOutages(
   let ended = 0
   let attempt = 0
   let checking = false
+  /** Gives up the check under way. */
+  let giveUp = new AbortController()
+  /** The page is being left: the browser gives up its requests, which tells nothing. */
+  let leaving = false
   let timer: ReturnType<typeof setTimeout> | undefined
   /**
    * Errors already dealt with here. One can come by again: an interceptor of
@@ -184,13 +198,17 @@ export function handleOutages(
     current.within = undefined
     let cause: OutageCause | null = null
     let aborted = false
+    giveUp = new AbortController()
     try {
-      await probe(failed, within)
+      await probe(failed, within, giveUp.signal)
     } catch (error) {
       cause = transportFailure(error)
-      aborted = isAborted(error)
+      // A fetch that the browser gives up fails like one that got no answer.
+      aborted = isAborted(error) || leaving
     } finally {
       checking = false
+      // Only the status was asked for: what is left of the answer is given up.
+      giveUp.abort()
     }
     // Another request was answered meanwhile (see `answered`), so this check is
     // of an outage that is over. One that began since could not check until now.
@@ -211,6 +229,8 @@ export function handleOutages(
 
   function restore({ shown, late, end }: Outage) {
     clearTimeout(timer)
+    // A check under way is of this outage: the next one must not wait for it.
+    giveUp.abort()
     outage = null
     failed = null
     attempt = 0
@@ -225,8 +245,8 @@ export function handleOutages(
    * The firewall answered a request of `http`: it is not away, whatever the
    * check under way will find.
    */
-  function answered() {
-    if (outage) restore(outage)
+  function answered(config: Config) {
+    if (outage && failed && sameFirewall(config, failed)) restore(outage)
   }
 
   /** Waits for the end of an outage, unless the request is cancelled. */
@@ -262,7 +282,7 @@ export function handleOutages(
     const { config } = error
     const cause = transportFailure(error)
     // An error of the firewall's is an answer too.
-    if (!cause && error.response) answered()
+    if (!cause && error.response) answered(config)
     if (!cause || leftAlone(config)) return passOn(error)
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
@@ -275,7 +295,7 @@ export function handleOutages(
 
   http.interceptors.request.use(gate)
   http.interceptors.response.use((response) => {
-    answered()
+    answered(response.config)
     return response
   }, onFailure)
 
@@ -287,6 +307,9 @@ export function handleOutages(
   }
 
   if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => (leaving = true))
+    // Back from the browser's page cache.
+    window.addEventListener('pageshow', () => (leaving = false))
     window.addEventListener('online', retryNow)
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') retryNow()

@@ -40,7 +40,8 @@ function client() {
   const http = axios.create(config)
   const probeHttp = axios.create(config)
   const control = handleOutages(http, {
-    probe: (_, timeout) => probeHttp.get('/probe', { timeout }),
+    probe: (_, timeout, signal) => probeHttp.get('/probe', { timeout, signal }),
+    sameFirewall: (a, b) => a.headers.get('X-Firewall') === b.headers.get('X-Firewall'),
   })
   return { http, ...control }
 }
@@ -135,7 +136,8 @@ describe('handleOutages', () => {
     await tick(0)
     await http.get('/b').catch(() => {})
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
-    // Whatever the check finds now, it is of an outage that is over.
+    // The check is given up; whatever it finds now, it is of an outage that is over.
+    expect(transport.mock.calls[1]?.[0].signal).toMatchObject({ aborted: true })
     check('down')
     await tick(5000)
     expect(calls()).toEqual(['get /a', 'get /probe', 'get /b', 'get /a'])
@@ -153,6 +155,38 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(types().at(-1)).toBe('api:restored')
     expect(calls()).toEqual(['get /a', 'get /probe', 'post /log', 'get /a'])
+  })
+
+  it('does not take the answer of another firewall for that of the one that is away', async () => {
+    const { http } = client()
+    const to = (firewall: string) => ({ headers: { 'X-Firewall': firewall } })
+    transport.mockImplementation((config) =>
+      config.url === '/b' ? { data: { ok: true } } : firewall
+    )
+    firewall = 'down'
+    const read = http.get('/a', to('one'))
+    await tick(0)
+    await http.post('/b', {}, { retry: false, ...to('two') })
+    expect(types()).not.toContain('api:restored')
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
+  it('takes a check that fails while the page is left for no answer either way', async () => {
+    const { http } = client()
+    window.dispatchEvent(new Event('pagehide'))
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(1000)
+    expect(types()).toEqual([])
+    // The page is shown again, from the browser's cache.
+    window.dispatchEvent(new Event('pageshow'))
+    await tick(1)
+    expect(types()).toContain('api:unreachable')
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
   })
 
   it('checks an outage that began while the check of the one before was still on its way', async () => {
