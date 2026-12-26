@@ -101,14 +101,6 @@ const info = () =>
     ])
   )
 const isBlocked = (label: string) => button(label).disabled
-/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
-const alerts = () =>
-  [...document.querySelectorAll<HTMLElement>('[role="alert"]')].filter(
-    (alert) => alert.textContent?.trim() !== ''
-  )
-const alertTexts = () => alerts().map((alert) => alert.textContent?.trim())
-const retry = () =>
-  [...alerts()[0]!.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Retry')!
 
 describe('StatusView', () => {
   it('shows the versions and the services, each a link to its drawer', async () => {
@@ -171,23 +163,14 @@ describe('StatusView', () => {
     })
   })
 
-  it('says that a request failed, not that the backup firewall is unreachable, and loads again on Retry', async () => {
+  it('does not say that the backup firewall is unreachable when a request failed', async () => {
     const { errors } = recordToasts()
     answers['/core/hasync_status/version'] = () => {
       throw new Error('network')
     }
     await openPage()
     expect(page().textContent).not.toContain('could not be reached')
-    expect(alertTexts()).toEqual([
-      expect.stringContaining('Could not load the versions of the backup firewall.'),
-    ])
-    expect(errors()).toEqual([])
-
-    answers['/core/hasync_status/version'] = () => versionFixture
-    retry().click()
-    await flushPromises()
-    expect(page().textContent).toContain('Backup firewall versions')
-    expect(alertTexts()).toEqual([])
+    expect(errors().join(' ')).toContain('Could not load the versions of the backup firewall.')
   })
 
   it('warns when the backup firewall runs another version', async () => {
@@ -211,10 +194,7 @@ describe('StatusView', () => {
       throw new Error('network')
     }
     await openPage()
-    expect(alertTexts()).toEqual([
-      expect.stringContaining('Could not load the services of the backup firewall.'),
-    ])
-    expect(errors()).toEqual([])
+    expect(errors().join(' ')).toContain('Could not load the services of the backup firewall.')
     expect(page().textContent).not.toContain('reports no services')
   })
 

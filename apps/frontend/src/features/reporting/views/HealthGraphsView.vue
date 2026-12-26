@@ -131,7 +131,13 @@ const isEmpty = computed(
     >
     <ChartGrid>
       <!-- Where the first chart will be; its title is not known yet either. -->
-      <v-col v-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
+      <v-col v-if="charts.length === 0 && store.graph.denied">
+        <ChartFrame
+          :title="subjectName"
+          denied
+        />
+      </v-col>
+      <v-col v-else-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
         <ChartFrame
           title=""
           empty
@@ -147,7 +153,7 @@ const isEmpty = computed(
           :config="chart.option"
           :empty="chart.empty"
           :loading="store.graph.loading"
-          :failed="!!store.graph.error"
+          :denied="store.graph.denied"
         />
       </v-col>
     </ChartGrid>

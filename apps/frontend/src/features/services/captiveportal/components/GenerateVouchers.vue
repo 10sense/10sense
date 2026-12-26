@@ -142,7 +142,9 @@ const { error: saveError } = useActionError(
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
   loading: store.providers.loading,
-  loadError: store.providers.data ? null : store.providers.error,
+  // The vouchers page reports any other failure to load the voucher servers.
+  loadError: store.providers.denied ? store.providers.error : null,
+  denied: store.providers.denied,
   validations: {},
   saving: store.generate.busy,
   saveError: saveError.value,
@@ -166,7 +168,6 @@ async function submit() {
     :close-to="servicesPaths.captivePortalVouchers"
     form-id="captive-portal-vouchers-generate"
     :editor="editor"
-    :retry="store.providers.load"
     :save-disabled="!ready"
     :save-hint="ready ? undefined : $t('services.captive_portal.vouchers.generate.hint')"
     @submit="submit"

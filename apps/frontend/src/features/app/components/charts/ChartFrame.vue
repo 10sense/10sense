@@ -8,15 +8,14 @@ import PlotPlaceholder from './PlotPlaceholder.vue'
 
 /**
  * A chart under its title, or a placeholder until there is data, or a note
- * that there is none; dimmed while it loads again. Only its title when its
- * data did not load (the tab says why).
+ * that there is none; dimmed while it loads again. Only its title when no load
+ * runs and none has worked (the tab says why).
  */
 const {
   title,
   config,
   loading = false,
   empty = false,
-  failed = undefined,
   denied = false,
   height = 220,
 } = defineProps<{
@@ -26,10 +25,8 @@ const {
   config?: ChartConfig
   /** A placeholder until there is data, then the chart dimmed. */
   loading?: boolean
-  /** No data to draw. */
-  empty?: boolean
-  /** The data did not load; by default, whether the tab's load failed. */
-  failed?: boolean
+  /** No data to draw; null while that is not known: no answer yet, or a first load that failed. */
+  empty?: boolean | null
   /** The firewall refused the data: that in place of the plot. */
   denied?: boolean
   /** Of the plot, in pixels. */
@@ -41,8 +38,7 @@ defineSlots<{ controls?(): unknown }>()
 const titleId = useId()
 const state = useLoadState(
   () => loading,
-  () => !empty,
-  () => failed
+  () => (empty === null ? null : !empty)
 )
 /** A picture of a plot for lines and dots (and a chart not known yet); a box for the rest. */
 const plot = computed(() => {
@@ -91,7 +87,7 @@ const plot = computed(() => {
       {{ $t('app.charts.no_data') }}
     </p>
     <ChartView
-      v-else-if="config && state !== 'failed'"
+      v-else-if="config && state !== 'unknown'"
       :label="title"
       :config="config"
       :height="height"

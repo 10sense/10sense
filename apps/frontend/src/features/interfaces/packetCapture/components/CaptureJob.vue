@@ -72,6 +72,7 @@ function remove() {
     :record="job"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="t('interfaces.packet_capture.gone')"
   >
     <template #default="{ record: job }">

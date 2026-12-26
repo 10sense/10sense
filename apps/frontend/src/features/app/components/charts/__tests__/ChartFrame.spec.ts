@@ -80,6 +80,21 @@ describe('ChartFrame', () => {
     expect(wrapper.text()).toContain('No data.')
   })
 
+  it('has only its title after a first load that failed: no plot, placeholder or "no data"', () => {
+    const wrapper = mountFrame({ empty: null })
+    expect(wrapper.text()).toBe('Traffic in')
+    expect(chart(wrapper).exists()).toBe(false)
+    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
+  })
+
+  it('says that the firewall refused the data, in place of the plot', () => {
+    const wrapper = mountFrame({ denied: true })
+    expect(wrapper.get('h2').text()).toBe('Traffic in')
+    expect(wrapper.get('[role=alert]').text()).toContain('lacks the privilege')
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(chart(wrapper).exists()).toBe(false)
+  })
+
   it('has a placeholder for a title that is not there yet, and needs no chart for it', () => {
     const wrapper = mountFrame({ title: '', config: undefined, loading: true, empty: true })
     expect(wrapper.get('h2').find('.v-skeleton-loader').exists()).toBe(true)

@@ -32,15 +32,11 @@ const update = useFirmwareStatusStore()
 const options = useFirmwareOptionsStore()
 
 /**
- * What could not be read: the tab reports the last check's result, the list of
- * releases its own, so that either shows without the other. None while the
- * firewall reboots, when nothing can be read and the job says why.
+ * What could not be read. None while the firewall reboots, when nothing can be
+ * read and the job says why.
  */
-const errors = computed(() =>
-  job.status === 'rebooting'
-    ? { update: null, info: null }
-    : { update: update.error, info: info.error }
-)
+const error = computed(() => (job.status === 'rebooting' ? null : (info.error ?? update.error)))
+const retry = () => Promise.all([info.reload(), update.load()])
 
 const installed = computed(() => {
   // null: a placeholder while it loads.
@@ -188,8 +184,8 @@ onMounted(() => {
 
 <template>
   <TabPage
-    :error="errors.update"
-    :retry="update.load"
+    :error="error"
+    :retry="retry"
   >
     <!-- Stacked below `lg`; side by side from there where there is room. -->
     <v-form-column class="d-flex flex-column flex-lg-row flex-lg-wrap align-lg-start gc-3">
@@ -291,8 +287,7 @@ onMounted(() => {
     </h2>
     <TableContainer
       :empty="info.isLoaded ? info.changelog.length === 0 : null"
-      :error="errors.info"
-      :retry="info.reload"
+      :denied="info.denied"
     >
       <template #empty>{{ $t('settings.updates.status.releases.empty') }}</template>
       <ListTable

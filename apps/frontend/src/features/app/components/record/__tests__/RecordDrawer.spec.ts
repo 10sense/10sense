@@ -14,6 +14,7 @@ async function mountDrawer(props: {
   record?: Lease
   loaded: boolean
   failed?: boolean
+  denied?: boolean
   loading?: boolean
   goneText?: string
 }) {
@@ -74,6 +75,15 @@ describe('RecordDrawer', () => {
     )
     expect(text()).not.toContain('not found')
     expect(drawer().querySelector('#address')).toBeNull()
+  })
+
+  it('says that its source was refused, also in place of a record from before', async () => {
+    await mountDrawer({ loaded: true, failed: true, denied: true, record: { address: '1' } })
+    expect(drawer().querySelector('.v-alert[role=alert]')?.textContent).toContain(
+      'lacks the privilege'
+    )
+    expect(drawer().querySelector('#address')).toBeNull()
+    expect(text()).not.toContain('could not be loaded')
   })
 
   it('closes with its Close button', async () => {

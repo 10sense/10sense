@@ -4,6 +4,7 @@ import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { servicesPaths } from '../../paths'
 import { useIdsRulesStore, type RuleInfo } from '../stores/rules'
@@ -58,7 +59,11 @@ useLoadFailure(
     :close-to="servicesPaths.idsRules"
     :saving="rules.save.busy"
   >
-    <template v-if="rule && draft">
+    <DeniedNotice
+      v-if="rules.info.denied"
+      :error="rules.info.error"
+    />
+    <template v-else-if="rule && draft">
       <RuleFacts :rule="rule" />
       <section class="border rounded pa-4 mb-3">
         <RuleActionForm

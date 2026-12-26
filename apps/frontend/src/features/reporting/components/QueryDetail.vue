@@ -51,6 +51,7 @@ const facts = computed((): [string, string][] => {
     :record="query"
     :loaded="store.isLoaded"
     :failed="!!store.list.error || overview.enabled.data === false"
+    :denied="store.list.denied"
     :gone-text="$t('reporting.unbound.details.gone')"
   >
     <template #default="{ record: query }">

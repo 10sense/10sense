@@ -6,6 +6,7 @@ import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
 import { useLogStore, type LogEntry } from '../../stores/logStore'
@@ -27,6 +28,7 @@ const { t } = useTranslation()
 const log = useLogStore().log(props.service, props.module)
 const { list } = log
 onMounted(() => void list.load())
+useLoadFailure(() => list.error, list.load)
 
 const search = ref('')
 const severity = ref('')
@@ -113,8 +115,7 @@ const idPrefix = `log-${props.module}-${props.service}`
   <div>
     <TableContainer
       :empty="empty"
-      :error="list.error"
-      :retry="list.load"
+      :denied="list.denied"
     >
       <template #empty>{{ $t('app.log.empty') }}</template>
       <template #toolbar>

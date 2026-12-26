@@ -51,6 +51,8 @@ const props = defineProps<{
   add: string
   /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or manage. */
   readonly?: boolean
+  /** As `TableContainer`'s: the firewall refused the rules, on a page with more to load. */
+  denied?: boolean
 }>()
 
 const { t } = useTranslation()
@@ -171,8 +173,7 @@ function reload() {
 <template>
   <TableContainer
     :empty="list.empty"
-    :error="list.error"
-    :retry="list.load"
+    :denied="denied"
   >
     <template #empty>{{ empty }}</template>
     <template #toolbar>

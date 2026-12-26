@@ -5,6 +5,7 @@ import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
 import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -55,6 +56,7 @@ const identityOf = (id: string) => (id === '%any' ? '' : id)
     :record="session"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="$t('vpn.status.gone')"
     :title="$t('vpn.status.ipsec.titles.connection')"
     :close-to="vpnPaths.statusIpsec"
@@ -162,8 +164,12 @@ const identityOf = (id: string) => (id === '%any' ? '' : id)
         >
           {{ $t('vpn.status.ipsec.phase2.title') }}
         </h2>
+        <DeniedNotice
+          v-if="store.children.denied"
+          :error="store.children.error"
+        />
         <p
-          v-if="!children && !store.children.error"
+          v-else-if="!children && !store.children.error"
           class="text-medium-emphasis mb-0"
           role="status"
         >

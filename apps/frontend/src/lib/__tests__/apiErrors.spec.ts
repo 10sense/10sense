@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure, isAborted, isDenied } from '../apiErrors'
+import { failure, transportFailure, isAborted, isDenied, saysDenied } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -87,6 +87,23 @@ describe('isDenied', () => {
       expect(isDenied(error())).toBe(false)
     }
   )
+})
+
+describe('saysDenied', () => {
+  it.each([false, true])('tells a refusal by its message (plugin mode: %s)', (plugin) => {
+    mode.plugin = plugin
+    expect(saysDenied(failure(httpError(403), what))).toBe(true)
+    expect(saysDenied(failure(httpError(403, { errorMessage: 'No' }), what))).toBe(true)
+    mode.plugin = false
+  })
+
+  it.each(otherFailures)('does not name %s', (_, error) => {
+    expect(saysDenied(failure(error(), what))).toBe(false)
+  })
+
+  it('does not name a load that worked', () => {
+    expect(saysDenied(null)).toBe(false)
+  })
 })
 
 describe('isAborted', () => {

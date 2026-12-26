@@ -92,31 +92,23 @@ describe('GatewayGroupsListView', () => {
     wrapper.unmount()
   })
 
-  it('reports a load error above the list, and reloads on Retry and when the firewall answers again', async () => {
+  it('reports a load error in a toast, and reloads when the firewall answers again', async () => {
     const notify = vi.fn()
     bus.on('notify', notify)
     onTestFinished(() => bus.off('notify', notify))
     mock.groups.list.error = [text('Could not load gateway groups')]
-    // What the list says after a first load that failed.
-    mock.groups.list.empty = null
     const { wrapper } = await mountList()
-    const alerts = wrapper.findAll('[role="alert"]').filter((alert) => alert.text() !== '')
-    expect(alerts.map((alert) => alert.text())).toEqual([
-      expect.stringContaining('Could not load gateway groups'),
-    ])
-    expect(notify).not.toHaveBeenCalled()
+    expect(notify).toHaveBeenCalledWith(
+      expect.objectContaining({
+        severity: 'danger',
+        message: [text('Could not load gateway groups')],
+      })
+    )
     expect(document.body.textContent).not.toContain('No gateway groups configured.')
-    expect(wrapper.find('table').exists()).toBe(false)
-
-    await alerts[0]!
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    expect(mock.groups.list.load).toHaveBeenCalledTimes(2)
 
     bus.emit('api:restored')
     await flushPromises()
-    expect(mock.groups.list.load).toHaveBeenCalledTimes(3)
+    expect(mock.groups.list.load).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
 })

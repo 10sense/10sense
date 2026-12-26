@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import backupsFixture from '@/tests/fixtures/settings/core-backup-backups-this.json'
@@ -24,14 +24,6 @@ async function mountView() {
   await flushPromises()
   return wrapper
 }
-
-/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
-const alerts = (wrapper: VueWrapper) =>
-  wrapper.findAll('[role="alert"]').filter((alert) => alert.text() !== '')
-const retry = (wrapper: VueWrapper) =>
-  alerts(wrapper)[0]!
-    .findAll('button')
-    .find((b) => b.text() === 'Retry')!
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -65,27 +57,11 @@ describe('HistoryView', () => {
     expect(wrapper.find('table').exists()).toBe(false)
   })
 
-  it('shows placeholder rows until the firewall answers', async () => {
-    vi.mocked(getJson).mockReturnValue(new Promise(() => {}))
-    const wrapper = await mountView()
-    expect(wrapper.find('tbody[aria-hidden=true]').exists()).toBe(true)
-    expect(wrapper.text()).not.toContain('No backups are available.')
-  })
-
-  it('says that the list could not be read, not that there are none, and reads again on Retry', async () => {
+  it('does not say there are none when the list could not be read', async () => {
     const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('No backups are available.')
-    expect(alerts(wrapper).map((alert) => alert.text())).toEqual([
-      expect.stringContaining('Could not load the backups.'),
-    ])
-    expect(errors()).toEqual([])
-
-    vi.mocked(getJson).mockResolvedValue(backupsFixture)
-    await retry(wrapper).trigger('click')
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(backupsFixture.items.length)
-    expect(alerts(wrapper)).toEqual([])
+    expect(errors().join(' ')).toContain('Could not load the backups.')
   })
 })

@@ -55,6 +55,7 @@ watch(
     :record="release"
     :loaded="info.isLoaded && !info.error"
     :failed="!!info.error"
+    :denied="info.denied"
   >
     <template #default="{ record: release }">
       <p

@@ -26,6 +26,9 @@ onMounted(() => {
   void store.ports.load()
 })
 
+const error = computed(() => mode.loadError ?? store.list.error)
+const retry = () => Promise.all([mode.load(), store.list.load()])
+
 const network = (rule: Rule, key: 'source' | 'destination' | 'target') =>
   selectorText(
     store.networks.data,
@@ -109,8 +112,8 @@ const columns = computed((): DataColumn<Rule>[] => [
 
 <template>
   <TabPage
-    :error="mode.loadError"
-    :retry="mode.load"
+    :error="error"
+    :retry="retry"
   >
     <SettingsForm
       :form="mode"
@@ -143,6 +146,7 @@ const columns = computed((): DataColumn<Rule>[] => [
     <RuleList
       v-else-if="store.listedMode"
       :rules="store"
+      :denied="store.list.denied"
       :columns="columns"
       :list-path="firewallPaths.natSourceNat"
       name="firewall-source-nat"

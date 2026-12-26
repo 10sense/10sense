@@ -170,17 +170,6 @@ describe('privileges tab', () => {
     expect(wrapper.text()).not.toContain('There are no privileges.')
     restoreConnection()
     await flushPromises()
-    expect(wrapper.find('main [role=alert]').exists()).toBe(false)
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(2)
-  })
-
-  it('loads the list again on Retry', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
-    const wrapper = await open(LIST)
-    const retry = wrapper.findAll('main [role=alert] button').find((b) => b.text() === 'Retry')!
-    await retry.trigger('click')
-    await flushPromises()
-    expect(wrapper.find('main [role=alert]').exists()).toBe(false)
     expect(wrapper.findAll('main tbody tr')).toHaveLength(2)
   })
 })
@@ -233,22 +222,27 @@ describe('privilege drawer', () => {
     expect(button('Save')).toBeUndefined()
   })
 
-  it('says that the list could not be loaded, not "not found", and loads it on Retry', async () => {
+  it('says that the list was refused, not "not found"', async () => {
     const { errors } = recordToasts()
-    vi.mocked(postSearch).mockRejectedValueOnce(httpError(403, {}))
-    const wrapper = await open(`${LIST}/edit/page-all`)
+    vi.mocked(postSearch).mockRejectedValue(httpError(403, {}))
+    await open(`${LIST}/edit/page-all`)
     expect(errors()).toEqual([])
-    const notices = wrapper.findAll('main [role=alert]')
-    expect(notices).toHaveLength(1)
-    expect(notices[0]!.text()).toContain('Could not load the privileges.')
     expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(alerts()).toContain('Could not load the privileges.')
+    expect(alerts()).toBe(
+      'Could not load the privileges. The API key lacks the privilege for this action.'
+    )
     expect(button('Save')).toBeUndefined()
+    expect(button('Retry')).toBeUndefined()
+  })
 
-    drawer().querySelector<HTMLElement>('[role=alert] button')!.click()
-    await flushPromises()
+  it('leaves any other failure to load the list to the page, once', async () => {
+    const { errors } = recordToasts()
+    vi.mocked(postSearch).mockRejectedValue(httpError(500, {}))
+    await open(`${LIST}/edit/page-all`)
+    expect(errors()).toHaveLength(1)
+    expect(errors()[0]).toContain('Could not load the privileges.')
+    expect(drawer().textContent).not.toContain('This entry was not found.')
     expect(alerts()).toBe('')
-    expect(button('Save')).toBeDefined()
   })
 
   it('shows no assignment when that could not be loaded, and says why in the drawer', async () => {
@@ -256,17 +250,11 @@ describe('privilege drawer', () => {
     vi.mocked(getJson).mockRejectedValue(httpError(403, {}))
     await open(`${LIST}/edit/page-all`)
     expect(errors()).toEqual([])
-    expect(alerts()).toContain(
+    expect(alerts()).toBe(
       'Could not load who holds the privilege. The API key lacks the privilege for this action.'
     )
     expect(drawer().querySelectorAll('input')).toHaveLength(0)
     expect(button('Save')).toBeUndefined()
-
-    vi.mocked(getJson).mockReset().mockResolvedValue(item)
-    drawer().querySelector<HTMLElement>('[role=alert] button')!.click()
-    await flushPromises()
-    expect(alerts()).toBe('')
-    expect(button('Save')).toBeDefined()
   })
 
   it('saves at once, without asking, and closes', async () => {

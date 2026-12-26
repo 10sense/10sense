@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { text } from '@shared/i18n/message'
+import { msg, text } from '@shared/i18n/message'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
@@ -42,7 +42,6 @@ function mountForm(
     clean?: boolean
     verifying?: boolean
     submitLabel?: string
-    retry?: () => unknown
     onSubmit?: () => void
   } = {}
 ) {
@@ -75,23 +74,28 @@ describe('FormDrawer', () => {
     wrapper.unmount()
   })
 
-  it('says in the drawer that the record could not be loaded, without a toast', async () => {
+  it('reports a failed load in a toast, and has neither a form nor placeholders', async () => {
     const { errors } = recordToasts()
-    const retry = vi.fn()
-    const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }), {
-      retry,
-    })
+    const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
     await flushPromises()
-    const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
-    expect(notice.textContent).toContain('Could not load')
-    expect(errors()).toEqual([])
+    expect(errors()).toEqual(['Could not load'])
+    expect(body().querySelector('.route-drawer .v-alert')).toBeNull()
+    expect(body().querySelector('.v-skeleton-loader')).toBeNull()
     expect(body().querySelector('form')).toBeNull()
     expect(body().querySelector('button[type=submit]')).toBeNull()
+    wrapper.unmount()
+  })
 
-    notice.querySelector<HTMLElement>('button')!.click()
-    expect(retry).toHaveBeenCalledOnce()
-    await wrapper.setProps({ retry: undefined })
+  it('says in place of the form what the firewall refused, without a toast or Retry', async () => {
+    const { errors } = recordToasts()
+    const loadError = [text('Could not load the thing.'), msg('errors.cause.forbidden')]
+    const wrapper = mountForm(editor({ loadError, denied: true, detail: null }))
+    await flushPromises()
+    const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
+    expect(notice.textContent).toContain('Could not load the thing. The API key lacks')
     expect(notice.querySelector('button')).toBeNull()
+    expect(errors()).toEqual([])
+    expect(body().querySelector('form')).toBeNull()
     wrapper.unmount()
   })
 

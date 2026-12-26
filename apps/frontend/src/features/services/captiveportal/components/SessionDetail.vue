@@ -51,6 +51,7 @@ function disconnect(session: Session) {
     :record="session"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="$t('services.captive_portal.sessions.gone')"
     :title="$t('services.captive_portal.sessions.title_one')"
     :close-to="servicesPaths.captivePortalSessions"

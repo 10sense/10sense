@@ -30,6 +30,7 @@ const allowedContext = ({ description, device }: WireguardEntry) =>
     :record="entry"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="$t('vpn.status.gone')"
     :title="
       entry?.kind === 'instance'

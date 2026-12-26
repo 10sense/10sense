@@ -29,13 +29,15 @@ onMounted(() => {
 onMounted(() => void settings.nameservers.load())
 const nameservers = computed(() => settings.nameservers.data)
 
+const error = computed(() => form.loadError ?? list.error)
+const retry = () => Promise.all([form.load(), list.load()])
 const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unbound.forwarding' }
 </script>
 
 <template>
   <TabPage
-    :error="form.loadError"
-    :retry="form.load"
+    :error="error"
+    :retry="retry"
   >
     <UnboundGate />
     <SettingsForm
@@ -89,6 +91,7 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
     </h2>
     <ServerTable
       :list="list"
+      :denied="list.denied"
       :path="servicesPaths.unboundForwarding"
     >
       <template #notice>

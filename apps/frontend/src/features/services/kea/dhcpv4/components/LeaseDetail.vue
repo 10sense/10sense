@@ -69,6 +69,7 @@ async function remove(lease: Lease4) {
     :record="lease"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="$t('services.kea.dhcpv4.leases.gone')"
     :title="$t('services.kea.dhcpv4.leases.title_one')"
     :close-to="servicesPaths.keaDhcpv4Leases"

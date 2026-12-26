@@ -1,14 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h, nextTick, reactive, ref } from 'vue'
+import { computed, defineComponent, h, ref } from 'vue'
 import { mount } from '@vue/test-utils'
-import { text, type Message } from '@shared/i18n/message'
-import {
-  listPendingKey,
-  tabLoadErrorKey,
-  tabLoadFailedKey,
-} from '@/features/app/components/apiNotice'
+import { listPendingKey } from '@/features/app/components/apiNotice'
 import ListTable from '../ListTable.vue'
-import TableContainer from '../TableContainer.vue'
 
 const push = vi.fn()
 const params = ref<Record<string, string>>({})
@@ -149,56 +143,6 @@ describe('ListTable', () => {
     expect(mountTable({ emptyText: 'Nothing here.' }).text()).not.toContain('Nothing here.')
   })
 
-  it('shows neither a table nor the empty text for a load that failed, nor the rows from before', () => {
-    const failed = mountTable({ rows: [], emptyText: 'Nothing here.', failed: true })
-    expect(failed.find('table').exists()).toBe(false)
-    expect(failed.text()).not.toContain('Nothing here.')
-    expect(mountTable({ failed: true }).find('table').exists()).toBe(false)
-    // Nor while the next attempt runs: the error stays until the answer.
-    expect(mountTable({ failed: true, loading: true }).find('table').exists()).toBe(false)
-  })
-
-  it('says in its place why its tab or frame did not load, with Retry', async () => {
-    const claimed = reactive(new Set<symbol>())
-    const retry = vi.fn()
-    const error = ref<Message[] | null>([text('Could not load the things.')])
-    const provide = {
-      [tabLoadErrorKey as symbol]: {
-        error: computed(() => error.value),
-        retry: computed(() => retry),
-        claimed,
-      },
-      [tabLoadFailedKey as symbol]: computed(() => error.value !== null),
-    }
-    const wrapper = mountTable({}, provide)
-    expect(wrapper.find('table').exists()).toBe(false)
-    expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the things.')
-    expect(claimed.size).toBe(1)
-    await wrapper.get('.v-alert button').trigger('click')
-    expect(retry).toHaveBeenCalledOnce()
-
-    error.value = null
-    await nextTick()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(rows.length)
-    expect(wrapper.find('.v-alert').exists()).toBe(false)
-    expect(claimed.size).toBe(0)
-  })
-
-  it('leaves the error to its tab when its own rows loaded', () => {
-    const claimed = reactive(new Set<symbol>())
-    const provide = {
-      [tabLoadErrorKey as symbol]: {
-        error: computed(() => [text('Could not load something else.')]),
-        retry: computed(() => undefined),
-        claimed,
-      },
-      [tabLoadFailedKey as symbol]: computed(() => true),
-    }
-    const wrapper = mountTable({ failed: false }, provide)
-    expect(wrapper.findAll('tbody tr')).toHaveLength(rows.length)
-    expect(claimed.size).toBe(0)
-  })
-
   it('says that it is loading and marks the table busy', () => {
     const idle = mountTable()
     expect(idle.find('[role="status"]').text()).toBe('')
@@ -209,12 +153,16 @@ describe('ListTable', () => {
     expect(wrapper.find('.v-table').attributes('aria-busy')).toBe('true')
   })
 
-  it('has placeholder rows while its frame waits for the first answer, whatever it is told', () => {
+  it('says nothing of no rows while its frame has no answer: placeholders only while it loads', async () => {
     const provide = { [listPendingKey as symbol]: computed(() => true) }
-    const wrapper = mountTable({ rows: [], emptyText: 'Nothing here.' }, provide)
-    expect(wrapper.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
-    expect(wrapper.text()).not.toContain('Nothing here.')
-    expect(wrapper.find('[role="status"]').text()).toBe('Loading…')
+    const first = mountTable({ rows: [], emptyText: 'Nothing here.', loading: true }, provide)
+    expect(first.findAll('tbody .v-skeleton-loader')).toHaveLength(5)
+    // A first load that failed: the header, and nothing else.
+    const failed = mountTable({ rows: [], emptyText: 'Nothing here.' }, provide)
+    expect(failed.find('thead').exists()).toBe(true)
+    expect(failed.findAll('tbody tr')).toHaveLength(0)
+    expect(failed.text()).not.toContain('Nothing here.')
+    expect(failed.find('[role="status"]').text()).toBe('')
   })
 
   it('shows a progress line only while rows it has load again', () => {
@@ -232,42 +180,5 @@ describe('ListTable', () => {
     const again = mountTable({ loading: true })
     expect(again.find('tbody').classes()).toContain('reloading')
     expect(again.find('tbody .v-skeleton-loader').exists()).toBe(false)
-  })
-
-  it('keeps the focus inside when Retry brings the rows back', async () => {
-    const error = ref<Message[] | null>([text('Could not load the things.')])
-    const wrapper = mount(
-      defineComponent({
-        setup: () => () =>
-          h(
-            TableContainer,
-            { empty: false, error: error.value, retry: () => (error.value = null) },
-            {
-              empty: () => 'None',
-              default: () =>
-                h(
-                  ListTable<Row>,
-                  { caption: 'Things', rows, rowKey: (r: Row) => r.id },
-                  {
-                    header: () => h('th', 'Name'),
-                    row: ({ row }: { row: Row }) => h('td', row.name),
-                  }
-                ),
-            }
-          ),
-      }),
-      { attachTo: document.body }
-    )
-    await nextTick()
-    expect(wrapper.findAll('[role=alert]')).toHaveLength(1)
-    const button = wrapper.get('[role=alert] button')
-    ;(button.element as HTMLElement).focus()
-    await button.trigger('click')
-    await nextTick()
-    expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    expect(wrapper.findAll('tbody tr')).toHaveLength(rows.length)
-    expect(document.activeElement).not.toBe(document.body)
-    expect(wrapper.element.contains(document.activeElement)).toBe(true)
-    wrapper.unmount()
   })
 })

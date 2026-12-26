@@ -286,6 +286,7 @@ const to = (row: LiveEntry) => ({
         :caption="$t('firewall.log_files.live.caption')"
         :to="to"
         :row-class="rowClass"
+        :loading="store.loading && !store.loaded"
       >
         <template #item.time="{ value, to: link }">
           <RowLink :to="link">{{ value }}</RowLink>

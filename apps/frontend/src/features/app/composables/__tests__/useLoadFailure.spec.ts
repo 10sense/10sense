@@ -4,7 +4,8 @@ import { msg, type Message } from '@shared/i18n/message'
 import { bus, type Notification } from '@/lib/bus'
 import { useLoadFailure } from '../useLoadFailure'
 
-const failed = [msg('routing.routes.errors.load'), msg('errors.cause.forbidden')]
+const failed = [msg('routing.routes.errors.load'), msg('errors.cause.unexpected')]
+const refused = [msg('routing.routes.errors.load'), msg('errors.cause.forbidden')]
 const toasts: Notification[] = []
 const onNotify = (notification: Notification) => void toasts.push(notification)
 
@@ -48,6 +49,20 @@ describe('useLoadFailure', () => {
     scope.stop()
   })
 
+  it('leaves a missing privilege to a notice in its place, and still loads again', async () => {
+    const { error, retry, scope } = setup(refused)
+    error.value = [msg('routing.routes.errors.load'), msg('errors.cause.forbidden_user')]
+    await nextTick()
+    expect(toasts).toEqual([])
+    bus.emit('api:restored')
+    expect(retry).toHaveBeenCalledOnce()
+    // Another failure after it is one to report.
+    error.value = failed
+    await nextTick()
+    expect(toasts).toHaveLength(1)
+    scope.stop()
+  })
+
   it('leaves an outage to the overlay', async () => {
     const { error, scope } = setup()
     bus.emit('api:unreachable', { cause: 'unreachable' })
@@ -68,17 +83,6 @@ describe('useLoadFailure', () => {
     scope.stop()
     bus.emit('api:restored')
     expect(retry).toHaveBeenCalledOnce()
-  })
-
-  it('only loads again, without a toast, where the failure is shown in place', () => {
-    const error = ref<Message[] | null>(failed)
-    const retry = vi.fn()
-    const scope = effectScope()
-    scope.run(() => useLoadFailure(error, retry, { toast: false }))
-    expect(toasts).toEqual([])
-    bus.emit('api:restored')
-    expect(retry).toHaveBeenCalledOnce()
-    scope.stop()
   })
 
   it('leaves a missing plugin to its overlay, until the reload', async () => {

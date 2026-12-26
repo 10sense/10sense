@@ -22,6 +22,7 @@ const host = computed(() => store.talkers.find(({ id }) => id === props.id))
     :record="host"
     :loaded="store.hostsLoaded"
     :failed="!!store.hostsError"
+    :denied="store.hostsDenied"
     :gone-text="$t('reporting.traffic.top_talkers.gone')"
   >
     <template #default="{ record: host }">

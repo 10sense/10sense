@@ -20,6 +20,8 @@ const props = defineProps<{
   loaded: boolean
   /** The list failed to load, which its page reports: neither loading nor gone. */
   failed: boolean
+  /** The firewall refused the list. */
+  denied: boolean
   drop: ActionSlice<[entry: Entry]>
   title: string
   heading: string
@@ -44,6 +46,7 @@ async function run(entry: Entry) {
     :record="entry"
     :loaded="loaded"
     :failed="failed"
+    :denied="denied"
     :gone-text="$t('vpn.ipsec_databases.gone')"
     :title="title"
     :close-to="closeTo"

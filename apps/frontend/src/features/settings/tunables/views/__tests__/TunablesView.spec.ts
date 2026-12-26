@@ -129,29 +129,11 @@ describe('TunablesView', () => {
     const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    // Inline above the list, not as a toast.
-    expect(errors()).toEqual([])
-    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
-    expect(alert.text()).toContain('Could not load the tunables.')
+    expect(errors().join(' ')).toContain('Could not load the tunables.')
     expect(wrapper.text()).not.toContain('No tunables.')
-    expect(wrapper.find('table').exists()).toBe(false)
 
     restoreConnection()
     await flushPromises()
     expect(wrapper.findAll('tbody tr')).toHaveLength(3)
-    expect(wrapper.text()).not.toContain('Could not load the tunables.')
-  })
-
-  it('loads the list again on Retry', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
-    const { wrapper } = await mountView()
-    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
-    await alert
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-      .trigger('click')
-    await flushPromises()
-    expect(wrapper.findAll('tbody tr')).toHaveLength(3)
-    expect(wrapper.text()).not.toContain('Could not load the tunables.')
   })
 })

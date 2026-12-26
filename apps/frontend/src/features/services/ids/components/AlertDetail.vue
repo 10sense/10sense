@@ -7,6 +7,7 @@ import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RouteDrawer from '@/features/app/components/RouteDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import DrawerFooter from '@/features/app/components/DrawerFooter.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import { formatDateTime } from '@/lib/format'
 import { useInterfacesStore } from '@/store/interfacesStore'
@@ -112,7 +113,11 @@ useLoadFailure(
     :close-to="servicesPaths.idsAlerts"
     :saving="rules.save.busy"
   >
-    <template v-if="alert && !alerts.detail.error">
+    <DeniedNotice
+      v-if="alerts.detail.denied"
+      :error="alerts.detail.error"
+    />
+    <template v-else-if="alert && !alerts.detail.error">
       <section class="border rounded pa-4 mb-3">
         <h2 class="text-title-large font-weight-semibold text-break mb-3">{{ alert.message }}</h2>
         <FactList>

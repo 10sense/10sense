@@ -140,13 +140,12 @@ const card = useRowCard(
 
 <template>
   <TabPage
-    :error="peers.list.error"
-    :retry="peers.list.load"
+    :error="instances.list.error ?? peers.list.error"
+    :retry="load"
   >
     <TableContainer
       :empty="instances.list.empty"
-      :error="instances.list.error"
-      :retry="instances.list.load"
+      :denied="instances.list.denied"
     >
       <template #empty>{{ $t('vpn.wireguard_instance.empty') }}</template>
       <DataTable

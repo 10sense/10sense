@@ -13,6 +13,8 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import { saysDenied } from '@/lib/apiErrors'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { mdiLock, mdiLockOpenVariant } from '@mdi/js'
@@ -136,6 +138,7 @@ const reinstallConfirm = computed(() => {
     :record="pkg"
     :loaded="info.isLoaded"
     :failed="!!info.error"
+    :denied="info.denied"
     :loading="info.loading"
   >
     <template #default="{ record: pkg }">
@@ -190,6 +193,10 @@ const reinstallConfirm = computed(() => {
             >
               {{ $t('settings.updates.packages.license.unavailable') }}
             </Notice>
+            <DeniedNotice
+              v-else-if="saysDenied(license.error)"
+              :error="license.error"
+            />
             <StateNotice
               v-else-if="license.loading"
               state="loading"

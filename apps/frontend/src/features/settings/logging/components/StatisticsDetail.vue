@@ -51,6 +51,7 @@ const counters = computed((): [label: string, value: string][] =>
     :record="object"
     :loaded="store.isLoaded && !list.error"
     :failed="!!list.error"
+    :denied="list.denied"
     :loading="list.loading"
   >
     <SectionCard :title="$t('settings.logging.statistics.sections.object')">

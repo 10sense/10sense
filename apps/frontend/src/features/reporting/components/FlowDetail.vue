@@ -41,6 +41,7 @@ function lookUp(flow: Flow) {
     :record="flow"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="$t('reporting.insight.details.gone')"
   >
     <template #default="{ record: flow }">

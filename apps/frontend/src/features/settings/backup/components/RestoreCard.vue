@@ -9,6 +9,8 @@ import Notice from '@/features/app/components/Notice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { useRestoreStore } from '../stores/restore'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import { saysDenied } from '@/lib/apiErrors'
 import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
 import { once } from '@/lib/bus'
 
@@ -47,6 +49,10 @@ useExpectedDowntime(() => !!store.outcome?.rebooting && !back.value)
     :title="$t('settings.backup.backups.sections.restore')"
     :description="$t('settings.backup.backups.restore.description')"
   >
+    <DeniedNotice
+      v-if="saysDenied(store.loadError)"
+      :error="store.loadError"
+    />
     <MultiSelectField
       id="restore-areas"
       v-model="store.areas"

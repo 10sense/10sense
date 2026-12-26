@@ -42,10 +42,10 @@ watch([isOn, () => store.filters.from, () => store.filters.to], loadInterfaces, 
 watch(isOn, load, { immediate: true })
 watchDebounced(() => ({ ...store.filters }), load, { debounce: 400 })
 const refresh = () => Promise.all([loadInterfaces(), load()])
-/** The tab reports what the filters need, the frame its flows. */
+const error = computed(() => insight.source.error ?? insight.active.error ?? store.list.error)
 const retry = async () => {
   await insight.source.load()
-  await loadInterfaces()
+  await refresh()
 }
 
 const stats = computed(() => [
@@ -53,7 +53,7 @@ const stats = computed(() => [
     label: t('reporting.insight.details.total'),
     // Not 0 before it is known.
     value:
-      store.list.loading && store.list.rows.length === 0
+      store.list.rows.length === 0 && (store.list.loading || !store.list.loaded)
         ? undefined
         : formatBytes(store.list.rows.reduce((sum, { bytes }) => sum + bytes, 0)),
   },
@@ -95,7 +95,7 @@ const cells: Record<string, (row: Flow) => string> = {
 
 <template>
   <TabPage
-    :error="insight.source.error ?? insight.active.error"
+    :error="error"
     :retry="retry"
   >
     <InsightGate>
@@ -176,12 +176,11 @@ const cells: Record<string, (row: Flow) => string> = {
       <StatCards
         :stats="stats"
         :loading="store.list.loading"
-        :failed="store.list.error ? true : undefined"
+        :denied="store.list.denied"
       />
       <TableContainer
         :empty="store.empty"
-        :error="store.list.error"
-        :retry="load"
+        :denied="store.list.denied"
       >
         <template #empty>{{ $t('reporting.insight.details.empty') }}</template>
         <DataTable

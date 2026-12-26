@@ -56,6 +56,7 @@ const info = computed((): [label: string, value: string][] =>
     :record="thread"
     :loaded="store.isLoaded && !list.error"
     :failed="!!list.error"
+    :denied="list.denied"
     :loading="list.loading"
   >
     <SectionCard :title="$t('settings.activity.processes.sections.thread')">

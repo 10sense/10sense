@@ -74,9 +74,6 @@ const load = () => Promise.all([loadInterfaces(), loadSeries(), loadTop()])
 const error = computed(
   () => insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error
 )
-/** Its own load failed, or it had not answered when the tab's did: then nothing, not "no data". */
-const unanswered = (source: { data: unknown; error: unknown }) =>
-  !!source.error || (!!error.value && source.data == null)
 const retry = async () => {
   await insight.source.load()
   await load()
@@ -121,14 +118,15 @@ const directionChart = (direction: 'in' | 'out') => {
   })
   return {
     option: timeChart(source, { stacked: stacked.value, format: formatBitrate }),
-    empty: isEmptySource(source),
+    // null: no answer yet, or none that worked.
+    empty: data ? isEmptySource(source) : null,
   }
 }
 const chartIn = computed(() => directionChart('in'))
 const chartOut = computed(() => directionChart('out'))
 
-const bars = (items: InsightTop['ports'] = []): Bar[] =>
-  items.map(({ label, value }) => ({ label: label || t('reporting.common.other'), value }))
+const bars = (items?: InsightTop['ports']): Bar[] | undefined =>
+  items?.map(({ label, value }) => ({ label: label || t('reporting.common.other'), value }))
 </script>
 
 <template>
@@ -180,7 +178,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
       <StatCards
         :stats="stats"
         :loading="store.top.loading"
-        :failed="unanswered(store.top)"
+        :denied="store.top.denied"
       />
       <ChartGrid>
         <v-col>
@@ -189,7 +187,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartIn.option"
             :empty="chartIn.empty"
             :loading="store.series.loading"
-            :failed="unanswered(store.series)"
+            :denied="store.series.denied"
           />
         </v-col>
         <v-col>
@@ -198,7 +196,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :config="chartOut.option"
             :empty="chartOut.empty"
             :loading="store.series.loading"
-            :failed="unanswered(store.series)"
+            :denied="store.series.denied"
           />
         </v-col>
       </ChartGrid>
@@ -214,7 +212,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.ports)"
             :format="formatBytes"
             :loading="store.top.loading"
-            :failed="unanswered(store.top)"
+            :denied="store.top.denied"
           />
         </v-col>
         <v-col>
@@ -223,7 +221,7 @@ const bars = (items: InsightTop['ports'] = []): Bar[] =>
             :bars="bars(store.top.data?.sources)"
             :format="formatBytes"
             :loading="store.top.loading"
-            :failed="unanswered(store.top)"
+            :denied="store.top.denied"
           >
             <template #label="{ label }">
               <!-- Not a name looked up, nor "Other". -->

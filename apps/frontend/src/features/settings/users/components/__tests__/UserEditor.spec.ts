@@ -336,21 +336,9 @@ describe('UserEditor', () => {
     const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('offline'))
     await open()
-    expect(errors()).toEqual([])
-    // Other alerts in the drawer are empty live regions.
-    const alerts = () =>
-      [...document.querySelectorAll('.route-drawer [role=alert]')]
-        .map((a) => a.textContent?.trim())
-        .join('')
-    expect(alerts()).toContain('Could not load the user.')
-    expect(document.querySelector('#user-form')).toBeNull()
+    expect(errors().join()).toContain('Could not load the user.')
+    expect(document.querySelector('.route-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
-
-    vi.mocked(getJson).mockResolvedValue({ user: { ...user } })
-    button('Retry')!.click()
-    await flushPromises()
-    expect(alerts()).toBe('')
-    expect(button('Save')).toBeDefined()
   })
 
   describe('OTP seed', () => {

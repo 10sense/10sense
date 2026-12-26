@@ -13,6 +13,8 @@ import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import { saysDenied } from '@/lib/apiErrors'
 import StateNotice from '@/features/app/components/StateNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import { settingsPaths } from '../../paths'
@@ -119,6 +121,7 @@ const title = computed(() =>
     :record="backup"
     :loaded="store.isLoaded && !list.error"
     :failed="!!list.error"
+    :denied="list.denied"
     :loading="list.loading"
   >
     <template #default="{ record: backup }">
@@ -147,6 +150,10 @@ const title = computed(() =>
             v-model="compareWith"
             :label="$t('settings.backup.history.fields.compare.label')"
             :options="others"
+          />
+          <DeniedNotice
+            v-if="saysDenied(diff.state.error)"
+            :error="diff.state.error"
           />
           <!-- Kept mounted: its live region announces "Loading…". -->
           <StateNotice

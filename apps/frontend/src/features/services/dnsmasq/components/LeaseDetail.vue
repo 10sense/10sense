@@ -50,6 +50,7 @@ const findReservation = (lease: Lease) => ({
     :record="lease"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :gone-text="$t('services.dnsmasq.leases.gone')"
     :title="$t('services.dnsmasq.leases.title_one')"
     :close-to="servicesPaths.dnsmasqLeases"

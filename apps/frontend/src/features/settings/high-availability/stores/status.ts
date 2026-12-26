@@ -217,7 +217,9 @@ export const useHasyncStatusStore = defineStore('settings/hasync-status', () => 
       isLoaded.value = true
     } finally {
       loads--
-      if (loads === 0) hadNone.value = peer.value ? services.rows.length === 0 : null
+      // Only an answer says so: a load that failed keeps the last.
+      if (loads === 0 && !loadError.value)
+        hadNone.value = peer.value ? services.rows.length === 0 : null
     }
   }
 

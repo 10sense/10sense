@@ -16,17 +16,14 @@ const {
   bars,
   format,
   loading = false,
-  // Not false when left out: the tab's state then.
-  failed = undefined,
   denied = false,
 } = defineProps<{
   title: string
-  bars: Bar[]
+  /** undefined while they are not known: no answer yet, or a first load that failed. */
+  bars: Bar[] | undefined
   format: (value: number) => string
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
-  /** The bars did not load: neither bars nor "no data". By default, whether the tab's load failed. */
-  failed?: boolean
   /** The firewall refused the data: that in place of the bars. */
   denied?: boolean
 }>()
@@ -39,10 +36,9 @@ const PLACEHOLDERS = [90, 70, 55, 40, 30]
 const titleId = useId()
 const state = useLoadState(
   () => loading,
-  () => bars.length > 0,
-  () => failed
+  () => (bars ? bars.length > 0 : null)
 )
-const max = computed(() => Math.max(1, ...bars.map(({ value }) => value)))
+const max = computed(() => Math.max(1, ...(bars ?? []).map(({ value }) => value)))
 /** A sliver for the smallest values, as on a chart, so that each row has a bar. */
 const shown = (value: number) => Math.max(value, max.value / 100)
 </script>
@@ -84,7 +80,7 @@ const shown = (value: number) => Math.max(value, max.value / 100)
       {{ $t('app.charts.no_data') }}
     </p>
     <ol
-      v-else-if="state !== 'failed'"
+      v-else-if="state !== 'unknown'"
       class="list-none mb-0"
       :class="{ reloading: state === 'reloading' }"
     >

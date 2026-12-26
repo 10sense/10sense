@@ -1,11 +1,9 @@
 <script setup lang="ts" generic="T">
 import type { RouteLocationRaw } from 'vue-router'
-import { computed, inject } from 'vue'
+import { inject } from 'vue'
 import { useRouter } from 'vue-router'
-import { useLoadFailed, useLoadState } from '@/features/app/composables/useLoadState'
-import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
+import { useLoadState } from '@/features/app/composables/useLoadState'
 import { listPendingKey } from '../apiNotice'
-import LoadError from '../LoadError.vue'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 
@@ -14,38 +12,29 @@ import { useCurrentId } from '@/features/app/composables/useCurrentId'
  * each row's cells. A click on a row (not on a control in it) opens its detail
  * view; the row's own link does the same for keyboard and screen-reader users.
  */
-const props = withDefaults(
-  defineProps<{
-    /** Names the table for screen readers. */
-    caption: string
-    rows: readonly T[]
-    rowKey: (row: T) => string
-    /** The row's detail view; a row is clickable only when this returns a location. */
-    to?: (row: T) => RouteLocationRaw | undefined
-    /** Called on a click on a row instead of opening its detail view; makes rows clickable. */
-    onRowClick?: (row: T) => void
-    /** Whether a row is the open record; by default its key is the route's `id`. */
-    isCurrent?: (row: T) => boolean
-    /** Classes for a row's `<tr>`. */
-    rowClass?: (row: T) => string | Record<string, boolean>
-    /** Rows that can be on or off: an off row is faded (its `RowLink` takes `enabled` too). */
-    rowEnabled?: (row: T) => boolean
-    /** Attributes and event handlers for a row's `<tr>`. */
-    rowAttrs?: (row: T) => Record<string, unknown>
-    loading?: boolean
-    /**
-     * The rows did not load; by default, whether the tab's or the frame's load failed. No table
-     * then, also of rows from before: in its place why, where the tab or the frame knows.
-     */
-    failed?: boolean
-    /** Shown below the table when there are no rows and nothing is loading. */
-    emptyText?: string
-    /** The column headers are read out but not shown, for a table that a heading names. */
-    headerHidden?: boolean
-  }>(),
-  // Not false when left out: the tab's state then.
-  { failed: undefined }
-)
+const props = defineProps<{
+  /** Names the table for screen readers. */
+  caption: string
+  rows: readonly T[]
+  rowKey: (row: T) => string
+  /** The row's detail view; a row is clickable only when this returns a location. */
+  to?: (row: T) => RouteLocationRaw | undefined
+  /** Called on a click on a row instead of opening its detail view; makes rows clickable. */
+  onRowClick?: (row: T) => void
+  /** Whether a row is the open record; by default its key is the route's `id`. */
+  isCurrent?: (row: T) => boolean
+  /** Classes for a row's `<tr>`. */
+  rowClass?: (row: T) => string | Record<string, boolean>
+  /** Rows that can be on or off: an off row is faded (its `RowLink` takes `enabled` too). */
+  rowEnabled?: (row: T) => boolean
+  /** Attributes and event handlers for a row's `<tr>`. */
+  rowAttrs?: (row: T) => Record<string, unknown>
+  loading?: boolean
+  /** Shown below the table when there are no rows and nothing is loading. */
+  emptyText?: string
+  /** The column headers are read out but not shown, for a table that a heading names. */
+  headerHidden?: boolean
+}>()
 
 defineSlots<{
   /** The `<th scope="col">` cells. */
@@ -62,20 +51,12 @@ defineSlots<{
 /** Of the placeholder rows, in per cent. */
 const PLACEHOLDERS = [85, 70, 78, 60, 72]
 
-/** Its frame waits for the list's first answer (`TableContainer`): placeholder rows, whatever `loading` says. */
+/** Its frame has no answer of the list (`TableContainer`): no rows says nothing yet. */
 const pending = inject(listPendingKey, undefined)
-const isLoading = computed(() => props.loading || pending?.value || false)
-const loaded = useLoadState(
-  isLoading,
-  () => props.rows.length > 0,
-  () => props.failed
+const state = useLoadState(
+  () => props.loading,
+  () => props.rows.length > 0 || (pending?.value ? null : false)
 )
-const state = computed(() =>
-  pending?.value && loaded.value !== 'failed' ? 'placeholder' : loaded.value
-)
-
-const hasFailed = useLoadFailed(() => props.failed)
-const loadError = useTabLoadError(() => hasFailed.value)
 
 const router = useRouter()
 const currentId = useCurrentId()
@@ -103,17 +84,10 @@ function handleClick(row: T, event: Event) {
     <span
       class="d-sr-only"
       role="status"
-      >{{ isLoading ? $t('common.loading') : '' }}</span
+      >{{ loading ? $t('common.loading') : '' }}</span
     >
-    <LoadError
-      :error="loadError.error.value"
-      :retry="loadError.retry.value"
-    />
     <!-- The line of a table that loads again, as `v-data-table` has it (`DataTable`). -->
-    <div
-      v-if="!hasFailed"
-      class="position-relative"
-    >
+    <div class="position-relative">
       <v-progress-linear
         absolute
         indeterminate
@@ -121,7 +95,7 @@ function handleClick(row: T, event: Event) {
         height="2"
         aria-hidden="true"
       />
-      <v-table :aria-busy="isLoading || undefined">
+      <v-table :aria-busy="loading || undefined">
         <caption class="d-sr-only">
           {{
             caption

@@ -24,6 +24,7 @@ const variant = computed(() => (service.value ? monitStatus(service.value).sever
     :record="service"
     :loaded="!!store.report.data"
     :failed="!!store.report.error"
+    :denied="store.report.denied"
     :title="$t('services.monit.status.title_one')"
     :close-to="servicesPaths.monitStatus"
   >

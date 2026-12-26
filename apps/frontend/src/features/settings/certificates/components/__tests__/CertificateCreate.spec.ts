@@ -423,15 +423,8 @@ describe('CertificateCreate', () => {
     const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     await open()
-    // Inline in the drawer, not as a toast.
-    expect(errors()).toEqual([])
-    const alert = [...document.querySelectorAll('.route-drawer [role=alert]')].find((el) =>
-      el.textContent?.includes('Could not load the options for a new certificate.')
-    )
-    expect(alert).toBeDefined()
-    expect([...alert!.querySelectorAll('button')].map((b) => b.textContent?.trim())).toEqual([
-      'Retry',
-    ])
+    expect(errors().join()).toContain('Could not load the options for a new certificate.')
+    expect(query('.route-drawer [role=alert]')).toBeNull()
     expect(button('Save')).toBeUndefined()
   })
 })

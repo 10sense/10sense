@@ -21,6 +21,7 @@ const entry = computed(() => store.list.rows.find(({ id }) => id === props.id))
     :entry="entry"
     :loaded="store.isLoaded"
     :failed="!!store.list.error"
+    :denied="store.list.denied"
     :drop="store.drop"
     :title="$t('vpn.ipsec_databases.sad.title_one')"
     :heading="entry ? `${entry.protocol.toUpperCase()} ${entry.spi}` : ''"

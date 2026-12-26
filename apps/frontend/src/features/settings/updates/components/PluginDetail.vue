@@ -16,6 +16,8 @@ import ContentPlaceholder from './ContentPlaceholder.vue'
 import InfoList from '../../components/InfoList.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import { saysDenied } from '@/lib/apiErrors'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 
 /**
@@ -154,6 +156,7 @@ const installConfirm = computed(() => {
     :record="plugin"
     :loaded="info.isLoaded"
     :failed="!!info.error"
+    :denied="info.denied"
     :loading="info.loading"
   >
     <template #default="{ record: plugin }">
@@ -179,6 +182,10 @@ const installConfirm = computed(() => {
             >
               {{ $t('settings.updates.plugins.details.unavailable') }}
             </Notice>
+            <DeniedNotice
+              v-else-if="saysDenied(details.error)"
+              :error="details.error"
+            />
             <ContentPlaceholder
               v-else-if="details.loading"
               :lines="[50, 100, 80]"

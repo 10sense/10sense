@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
+import { saysDenied } from '@/lib/apiErrors'
 import { useReleaseNotesStore } from '../stores/releaseNotes'
 
 /** The release notes of a version as read so far. The parent asks for them. */
@@ -17,8 +19,12 @@ useLoadFailure(
 
 <template>
   <div class="release-notes text-break">
-    <!-- A failure to load is a toast. -->
-    <template v-if="held?.error" />
+    <DeniedNotice
+      v-if="saysDenied(held?.error)"
+      :error="held?.error"
+    />
+    <!-- Any other failure to load is a toast. -->
+    <template v-else-if="held?.error" />
     <p
       v-else-if="held?.hasNone"
       class="mb-0"

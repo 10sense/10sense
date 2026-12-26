@@ -70,9 +70,8 @@ async function retry() {
 
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
-const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError)
-/** Also when the interfaces to measure did not load. */
-const hostsFailed = computed(() => !!store.hostsError || (!!store.error && !store.hostsLoaded))
+/** Not when the interfaces to measure did not load. */
+const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError && !store.error)
 /**
  * The lines run an interval behind, as upstream, and the firewall's answer
  * time more (a value is stamped when it comes): the next comes before it shows.
@@ -167,36 +166,36 @@ const hostsOut = computed(() => hostsChart('out'))
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.in')"
           :config="ratesIn"
-          :empty="isWaitingForRates"
+          :empty="store.rates.length > 0 ? false : null"
           :loading="isWaitingForRates"
-          :failed="!!store.error"
+          :denied="store.denied"
         />
       </v-col>
       <v-col>
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.out')"
           :config="ratesOut"
-          :empty="isWaitingForRates"
+          :empty="store.rates.length > 0 ? false : null"
           :loading="isWaitingForRates"
-          :failed="!!store.error"
+          :denied="store.denied"
         />
       </v-col>
       <v-col>
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_in')"
           :config="hostsIn"
-          :empty="isWaitingForHosts"
+          :empty="store.hostsLoaded ? false : null"
           :loading="isWaitingForHosts"
-          :failed="hostsFailed"
+          :denied="store.hostsDenied"
         />
       </v-col>
       <v-col>
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_out')"
           :config="hostsOut"
-          :empty="isWaitingForHosts"
+          :empty="store.hostsLoaded ? false : null"
           :loading="isWaitingForHosts"
-          :failed="hostsFailed"
+          :denied="store.hostsDenied"
         />
       </v-col>
     </ChartGrid>

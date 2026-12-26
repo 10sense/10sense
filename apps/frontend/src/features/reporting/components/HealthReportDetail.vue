@@ -46,6 +46,7 @@ async function remove() {
     :record="report"
     :loaded="reports.isLoaded"
     :failed="!!reports.list.error"
+    :denied="reports.list.denied"
     :gone-text="$t('reporting.health.reports.gone')"
   >
     <template #default="{ record: report }">

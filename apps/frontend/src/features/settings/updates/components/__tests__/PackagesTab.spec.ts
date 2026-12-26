@@ -177,23 +177,12 @@ describe('packages tab', () => {
     failListOnce(403)
     const { wrapper } = await open(LIST)
     await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
+    // A missing privilege is said on the page, without Retry.
+    expect(loadError(wrapper)!.find('button').exists()).toBe(false)
     expect(errors()).toEqual([])
     expect(wrapper.text()).not.toContain('No packages were found')
-    expect(wrapper.find('main table').exists()).toBe(false)
+    expect(wrapper.find('main .v-skeleton-loader').exists()).toBe(false)
     restoreConnection()
-    await flushPromises()
-    expect(loadError(wrapper)).toBeUndefined()
-    expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
-  })
-
-  it('loads a failed list again with Retry', async () => {
-    failListOnce(500)
-    const { wrapper } = await open(LIST)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    const retry = loadError(wrapper)!
-      .findAll('button')
-      .find((b) => b.text() === 'Retry')!
-    await retry.trigger('click')
     await flushPromises()
     expect(loadError(wrapper)).toBeUndefined()
     expect(wrapper.findAll('main tbody tr')).toHaveLength(4)
@@ -264,15 +253,12 @@ describe('package drawer', () => {
   it('leaves a failed list to the page, and shows the package once it loads again', async () => {
     const { errors } = recordToasts()
     failListOnce(500)
-    const { wrapper } = await open(`${LIST}/edit/curl`)
-    await vi.waitFor(() => expect(loadError(wrapper)).toBeDefined())
-    expect(drawer().textContent).not.toContain('Could not load the package information.')
-    expect(drawer().querySelector('[role="alert"]')?.textContent).toContain(
-      'This entry could not be loaded.'
+    await open(`${LIST}/edit/curl`)
+    await vi.waitFor(() =>
+      expect(errors().join()).toContain('Could not load the package information.')
     )
-    expect(drawer().textContent).not.toContain('This entry was not found.')
-    expect(cards()).toEqual([])
-    expect(errors()).toEqual([])
+    expect(drawer().textContent).not.toContain('Could not load the package information.')
+    expect(errors()).toHaveLength(1)
     restoreConnection()
     await flushPromises()
     expect(cards()[0]).toBe('curl')
