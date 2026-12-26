@@ -43,3 +43,33 @@ it('has unsaved edits while the ruleset is switched but not saved', async () => 
   await enabled.setValue(true)
   expect(dirty()).toBe(false)
 })
+
+it('says that the rulesets did not load, with Retry, when the drawer opens on a list that failed', async () => {
+  vi.mocked(postJson).mockReset().mockRejectedValueOnce(new Error('down'))
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  await router.push(`${servicesPaths.idsRulesets}/edit/botcc.rules`)
+  const store = useIdsRulesetsStore()
+  await store.list.load()
+  const wrapper = mount(RulesetDetail, {
+    props: { id: 'botcc.rules' },
+    attachTo: document.body,
+    global: { plugins: [router] },
+  })
+  await flushPromises()
+  const alert = wrapper.get('.v-alert')
+  expect(alert.text()).not.toBe('')
+  expect(wrapper.find('form').exists()).toBe(false)
+
+  vi.mocked(postJson).mockResolvedValue({
+    rows: [
+      { filename: 'botcc.rules', description: 'ET botcc', enabled: '1', modified_local: null },
+    ],
+  })
+  await alert.get('button').trigger('click')
+  await flushPromises()
+  expect(wrapper.find('.v-alert').exists()).toBe(false)
+  expect(wrapper.find('form').exists()).toBe(true)
+})

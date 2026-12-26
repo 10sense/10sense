@@ -47,17 +47,26 @@ const scaleOut = ref('')
 const maximum = (scale: string) => (scale ? Number(scale) : undefined)
 
 // From the start of each: the charts get a sample every interval, as chosen.
-useBackgroundPoll(
+const rates = useBackgroundPoll(
   () => store.pollRates(),
   () => Number(interval.value),
   { fromStart: true }
 )
 // The firewall measures for a few seconds, so this is seldom as fast.
-useBackgroundPoll(
+const hosts = useBackgroundPoll(
   () => store.pollHosts(shown.value.map(({ id }) => id)),
   () => Math.max(1000, Number(interval.value)),
   { fromStart: true }
 )
+
+/**
+ * Both, as the tab reports either one's failure: the polls at once, not a
+ * request of its own, which a poll under way would replace.
+ */
+async function retry() {
+  rates.restart()
+  hosts.restart()
+}
 
 /** Rates need two measurements; hosts take a few seconds to measure. */
 const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
@@ -101,7 +110,7 @@ const hostsOut = computed(() => hostsChart('out'))
 <template>
   <TabPage
     :error="store.error ?? store.hostsError"
-    :retry="store.pollRates"
+    :retry="retry"
   >
     <FilterBar>
       <FilterField

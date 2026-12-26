@@ -41,9 +41,10 @@ watch([isOn, () => store.filters.from, () => store.filters.to], loadInterfaces, 
 watch(isOn, load, { immediate: true })
 watchDebounced(() => ({ ...store.filters }), load, { debounce: 400 })
 const refresh = () => Promise.all([loadInterfaces(), load()])
+/** The tab reports what the filters need, the frame its flows. */
 const retry = async () => {
   await insight.source.load()
-  await refresh()
+  await loadInterfaces()
 }
 
 /** The firewall filters: a search without hits is not a list without flows. */
@@ -108,7 +109,7 @@ const cells: Record<string, (row: Flow) => string> = {
 
 <template>
   <TabPage
-    :error="insight.source.error ?? insight.active.error ?? store.list.error"
+    :error="insight.source.error ?? insight.active.error"
     :retry="retry"
   >
     <InsightGate>
@@ -190,7 +191,11 @@ const cells: Record<string, (row: Flow) => string> = {
         :stats="stats"
         :loading="store.list.loading"
       />
-      <TableContainer :empty="empty">
+      <TableContainer
+        :empty="empty"
+        :error="store.list.error"
+        :retry="load"
+      >
         <template #empty>{{ $t('reporting.insight.details.empty') }}</template>
         <DataTable
           :headers="table.headers"

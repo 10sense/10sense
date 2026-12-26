@@ -63,15 +63,16 @@ defineSlots<{
 
 <template>
   <div>
-    <!-- The Add button has its place before the first answer too: most lists have entries. -->
+    <!-- The Add button has its place before the first answer too (most lists have entries),
+         and when the list did not load: adding needs no list. -->
     <div
-      v-if="((empty === false || isPending) && $slots.add) || $slots.actions"
+      v-if="((empty !== true || hasFailed) && $slots.add) || $slots.actions"
       class="d-flex flex-wrap align-center justify-end ga-2 mb-2"
     >
       <slot name="actions" />
       <!-- Out of reach until it is known where it goes; the list's own actions are not. -->
       <div
-        v-if="(empty === false || isPending) && $slots.add"
+        v-if="(empty !== true || hasFailed) && $slots.add"
         :inert="isPending || undefined"
       >
         <slot name="add" />
