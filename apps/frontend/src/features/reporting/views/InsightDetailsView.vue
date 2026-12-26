@@ -190,6 +190,7 @@ const cells: Record<string, (row: Flow) => string> = {
       <StatCards
         :stats="stats"
         :loading="store.list.loading"
+        :failed="store.list.error ? true : undefined"
       />
       <TableContainer
         :empty="empty"
