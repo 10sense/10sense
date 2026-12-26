@@ -30,6 +30,16 @@ describe('crash report store', () => {
     expect(store.email).toBe('me@example.com')
   })
 
+  it('does not bring back a removed address when the report does not load again', async () => {
+    const store = useCrashReportStore()
+    await store.load()
+    store.email = ''
+    vi.mocked(getJson).mockRejectedValueOnce(new Error('offline'))
+    await store.submit.run()
+    expect(store.report.error).not.toBeNull()
+    expect(store.email).toBe('')
+  })
+
   it.each([
     ['submit', 'submitted'],
     ['dismiss', 'dismissed'],

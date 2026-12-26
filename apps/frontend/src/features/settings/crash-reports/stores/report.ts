@@ -32,7 +32,8 @@ export const useCrashReportStore = defineStore('settings/crash-reports', () => {
   /** Loads the report, whose address fills an empty email field. */
   async function loadReport() {
     await report.load()
-    if (report.data) email.value ||= report.data.email
+    // After a failure the data is the last report's, whose address the user may have removed.
+    if (report.data && !report.error) email.value ||= report.data.email
   }
 
   async function load() {
