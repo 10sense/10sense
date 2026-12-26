@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { until } from '@vueuse/core'
 import { useDefaults } from 'vuetify'
 import { VDataTableVirtual } from 'vuetify/components/VDataTable'
 import { mdiArrowDown } from '@mdi/js'
@@ -146,6 +147,8 @@ async function loadOlder({ done }: { done: (status: 'ok' | 'error') => void }) {
     const end = above.offsetTop + above.offsetHeight
     if (scrollTop <= end) await keepPlace(element, added, first, end - scrollTop)
   }
+  // Another search is loading: `ok` would have the loader ask again and again meanwhile.
+  await until(() => log.loading).toBe(false)
   done(log.olderError ? 'error' : 'ok')
 }
 
@@ -180,7 +183,7 @@ async function keepPlace(element: HTMLElement, index: number, id: number, top: n
       :height="height"
       :loading="log.loading"
       :aria-busy="log.loading || undefined"
-      :hide-no-data="log.loads === 0"
+      :hide-no-data="log.loads === 0 || log.reach === 'more'"
       disable-sort
       fixed-header
     >
@@ -264,7 +267,9 @@ async function keepPlace(element: HTMLElement, index: number, id: number, top: n
         <v-skeleton-loader type="table-row@5" />
       </template>
       <template #no-data>
-        <v-no-matches :text="$t('app.log.no_matches')" />
+        <v-no-matches
+          :text="log.reach === 'limit' ? $t('app.log.limit_empty') : $t('app.log.no_matches')"
+        />
       </template>
     </v-data-table-virtual>
     <div class="position-absolute bottom-0 right-0 me-6 mb-4">

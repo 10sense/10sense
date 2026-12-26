@@ -184,6 +184,20 @@ describe('poll', () => {
     expect(messages(log)).toEqual(written(Math.max(0, lines.length - 100)))
   })
 
+  it('loads again after a failed load, also when it was behind', async () => {
+    const log = await open(250)
+    write(1200)
+    await log.poll()
+    expect(log.behind).toBe(true)
+    post.mockRejectedValueOnce(new Error('no'))
+    await log.load(all)
+    expect(log.error).not.toBeNull()
+    await log.poll()
+    expect(log.error).toBeNull()
+    expect(log.behind).toBe(false)
+    expect(messages(log)).toEqual(written(lines.length - 100))
+  })
+
   it('keeps the entries when it fails', async () => {
     const log = await open(250)
     post.mockRejectedValueOnce(new Error('no'))
@@ -240,6 +254,25 @@ describe('loadOlder', () => {
     write(350)
     expect(await log.loadOlder()).toBeGreaterThan(0)
     expect(messages(log)).toEqual(written(1000 - log.rows.length, 1000))
+  })
+
+  it('gets past any number of entries that no poll has added', async () => {
+    const log = await open(1000)
+    write(12_000)
+    let added = 0
+    for (let retries = 0; added === 0 && retries < 5; retries++) added = await log.loadOlder()
+    expect(added).toBeGreaterThan(0)
+    expect(log.olderError).toBeNull()
+    expect(messages(log)).toEqual(written(1000 - log.rows.length, 1000))
+  })
+
+  it('asks for nothing while another search loads', async () => {
+    const log = await open(500)
+    const loading = log.load({ search: 'line', severity: '' })
+    const { length } = post.mock.calls
+    expect(await log.loadOlder()).toBe(0)
+    expect(post).toHaveBeenCalledTimes(length)
+    await loading
   })
 
   it('keeps the entries when it fails, and can be tried again', async () => {

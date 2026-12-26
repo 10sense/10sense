@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { VInfiniteScroll } from 'vuetify/components/VInfiniteScroll'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import { postJson } from '@/lib/api'
+import { useLogStore } from '../../../stores/logStore'
 import LogViewer from '../LogViewer.vue'
 
 /** `v-intersect` of the end of the entries: jsdom has no layout, so the spec says when it is in view. */
@@ -173,6 +174,41 @@ describe('LogViewer', () => {
     expect(wrapper.text()).toContain('line 20')
     await vi.advanceTimersByTimeAsync(5000)
     expect(wrapper.find('.v-alert').exists()).toBe(false)
+  })
+
+  it('holds the loader of older entries until another search has loaded', async () => {
+    count = 300
+    const wrapper = await mountViewer()
+    let answer = () => {}
+    post.mockImplementationOnce(
+      () => new Promise((resolve) => (answer = () => resolve({ rows: [], total_rows: 0 })))
+    )
+    wrapper.getComponent(OptionSelect).vm.$emit('update:modelValue', 'Error')
+    await flushPromises()
+    const done = vi.fn()
+    wrapper.getComponent(VInfiniteScroll).vm.$emit('load', { side: 'start', done })
+    await vi.advanceTimersByTimeAsync(300)
+    expect(done).not.toHaveBeenCalled()
+    answer()
+    await vi.advanceTimersByTimeAsync(300)
+    expect(done).toHaveBeenCalledWith('ok')
+  })
+
+  it('does not say that nothing matches before it has looked, and says when it stopped', async () => {
+    const log = useLogStore().log('system', 'core', 'radvd')
+    count = 300
+    const wrapper = mount(LogViewer, {
+      props: { service: 'system', process: 'radvd' },
+      attachTo: document.body,
+    })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(log.rows).toEqual([])
+    expect(log.reach).toBe('more')
+    expect(wrapper.text()).not.toContain('No entries match')
+    log.reach = 'limit'
+    await flushPromises()
+    expect(wrapper.text()).toContain('Search to find older entries.')
+    expect(wrapper.text()).not.toContain('No entries match')
   })
 
   it('tells the loader whether the older entries came', async () => {

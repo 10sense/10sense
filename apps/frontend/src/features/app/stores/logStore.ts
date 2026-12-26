@@ -203,8 +203,9 @@ function createLog(module: string, scope: string, process?: string): Log {
     },
 
     async poll() {
-      if (state.loading || state.behind) return
+      if (state.loading) return
       if (held.length === 0 || state.error) return loader.loadQuietly(query)
+      if (state.behind) return
       if (held.length >= 2 * MAX_ROWS) {
         state.behind = true
         return
@@ -214,23 +215,32 @@ function createLog(module: string, scope: string, process?: string): Log {
     },
 
     async loadOlder() {
+      // `query` is of the entries to come, not of those held.
+      if (state.loading || state.error) return 0
       const { loads } = state
       const asked = query
       const stale = () => loads !== state.loads || state.loading
       state.olderError = null
+      let size = PAGE
       try {
         for (let tries = 0; tries < TRIES; tries++) {
           if (held.length >= MAX_ROWS) {
             state.reach = 'limit'
             return 0
           }
-          const page = pageBefore(depth)
+          const page = pageBefore(depth, size)
           const rows = await fetchPage(asked, page)
           if (stale()) return 0
           const isLast = rows.length < page.rowCount
           const shift = shiftOf(rows.map(lineOf), heldLines())
-          if (shift === null && isLast) break
+          if (shift === null && isLast) {
+            // The entries held are no longer in the log, e.g. it was cleared.
+            depth = held.length
+            break
+          }
           depth = pageEnd(page)
+          // All newer than those held: many came that no poll has added.
+          if (shift === null) size = Math.min(2 * size, CATCH_UP)
           if (isLast) state.reach = 'start'
           if (shift !== null && shift > 0) {
             const added = older(rows.slice(0, shift))
@@ -242,8 +252,7 @@ function createLog(module: string, scope: string, process?: string): Log {
           }
           if (isLast) return 0
         }
-        // The entries held are no longer where they were, e.g. in a log that was cleared.
-        depth = held.length
+        // Another try goes on from `depth`.
         state.olderError = [msg('app.log.errors.older')]
       } catch (error) {
         if (!stale()) state.olderError = failure(error, msg('app.log.errors.older'))

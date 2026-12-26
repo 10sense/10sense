@@ -42,13 +42,13 @@ export interface LogPage {
 
 /**
  * The page that has the entry `depth` entries back from the newest, enough
- * entries after it to join on, and older ones.
+ * entries after it to join on, and older ones; of `size` entries or more.
  */
-export function pageBefore(depth: number): LogPage {
+export function pageBefore(depth: number, size = PAGE): LogPage {
   const from = Math.max(0, depth - SHARED)
-  const skipped = Math.floor(from / PAGE)
+  const skipped = Math.floor(from / size)
   return skipped === 0
-    ? { rowCount: depth + PAGE, current: 1 }
+    ? { rowCount: depth + size, current: 1 }
     : { rowCount: Math.floor(from / skipped), current: skipped + 1 }
 }
 
