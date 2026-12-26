@@ -12,14 +12,7 @@ import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The authentication rounds and children of a saved IPsec connection, each opening its drawer.
- *
- * TODO: opening or adding a part discards unsaved edits of the connection without asking. The
- * part's route renders in the same `detail` view, so the connection's drawer unmounts, and
- * nothing guards a navigation away from a dirty drawer (no `onBeforeRouteLeave` anywhere; the
- * same holds for the menu, a link to another record and browser back, in every drawer). The app
- * has no "discard changes?" dialog or text yet: Cancel, the close button and Escape discard on
- * purpose (`RouteDrawer`). A guard would go in `RouteDrawer`, and must let its own close and
- * `useCloseAfter`'s closes after a save or a removal through.
+ * A part's drawer takes the place of the connection's, which asks first about unsaved edits.
  */
 const props = defineProps<{ connection: string }>()
 

@@ -49,9 +49,10 @@ function generatePsk() {
   void psk.run((key) => form.set('psk', key.psk))
 }
 
-// The generator is the list's, so the drawer makes way for it.
+// The generator is the list's, so the drawer makes way for it, unless the
+// user keeps editing.
 async function showConfig(id: string) {
-  await router.push(props.closeTo)
+  if (await router.push(props.closeTo)) return
   await generator.openPeerConfig(id)
 }
 </script>

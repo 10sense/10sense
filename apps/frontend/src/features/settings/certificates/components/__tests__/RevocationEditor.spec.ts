@@ -170,6 +170,7 @@ describe('RevocationEditor of an authority with a key and a list', () => {
       validations: { 'crl.caref': 'Certificate private key missing' },
     })
     const { path } = await open()
+    await enter('revocation-descr', 'Edited')
     await submit()
 
     await vi.waitFor(() =>

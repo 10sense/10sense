@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import { readModel, writeModel, type ModelValues } from '@/lib/model/wire'
 import { chooseValue } from '@/tests/select'
+import { isHeld, saveButton, saveHint } from '@/tests/saveButton'
 import { FirewallSettingsSchema } from '@shared/zod/firewall/settings.dto'
 import { settingsTabs, tabFields, type SettingsTab } from '../../fields'
 import { sampleSettings } from '../../sample'
@@ -66,7 +67,9 @@ describe('SettingsView', () => {
     expect(tabFields(tab)).toHaveLength(fields)
     for (const { key } of tabFields(tab)) expect(field(key), key).not.toBeNull()
     expect(wrapper.text()).toContain('Sample data.')
-    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+    expect(isHeld()).toBe(true)
+    expect(saveHint()).toBe('Sample data cannot be saved.')
+    saveButton().click()
     await wrapper.get('form').trigger('submit')
     expect(getJson).not.toHaveBeenCalled()
     expect(postJson).not.toHaveBeenCalled()

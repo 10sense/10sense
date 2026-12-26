@@ -1,5 +1,6 @@
 import { START_LOCATION, type Router } from 'vue-router'
 import { bus } from '@/lib/bus'
+import { leaveUnasked } from '@/features/app/leaveGuard'
 import { useInstanceStore } from '@/store/instanceStore'
 import { instancesPath } from './paths'
 
@@ -21,6 +22,7 @@ export function installInstanceGuard(router: Router): void {
     const route = router.currentRoute.value
     // During the first navigation the guard above decides; pushing would
     // override where the user is going.
-    if (route !== START_LOCATION && !managing(route.path)) void router.push(instancesPath)
+    // Unasked: without the firewall there is nowhere to save the edits.
+    if (route !== START_LOCATION && !managing(route.path)) void leaveUnasked(router, instancesPath)
   })
 }

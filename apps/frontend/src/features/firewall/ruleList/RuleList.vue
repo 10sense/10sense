@@ -5,6 +5,7 @@ import { useTranslation } from 'i18next-vue'
 import { useLocalStorage } from '@vueuse/core'
 import { mdiBell, mdiBellOutline, mdiCircle, mdiDragVertical } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
+import { leaveUnasked } from '@/features/app/leaveGuard'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
@@ -157,7 +158,7 @@ async function removeChosen() {
   // The drawer can't stay open on a rule that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !list.rows.some((rule) => rule.id === open)) {
-    await router.push(props.listPath)
+    await leaveUnasked(router, props.listPath)
   }
 }
 

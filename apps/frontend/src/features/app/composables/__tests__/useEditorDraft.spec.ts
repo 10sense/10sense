@@ -17,6 +17,7 @@ interface Form {
 interface Detail {
   id: string | null
   form: Form
+  seeded?: boolean
 }
 
 function deferred<T>() {
@@ -223,6 +224,7 @@ describe('useEditorDraft save', () => {
   it('goes where `next` says after a save, e.g. to the new record', async () => {
     next = '/list/edit/new-id'
     await openAt('/list/create')
+    drawer.draft.value!.name = 'new'
     await drawer.save()
     await flushPromises()
     expect(path()).toBe('/list/edit/new-id')
@@ -351,7 +353,7 @@ describe('useEditorDraft closeAfter', () => {
 })
 
 describe('useEditorDraft drawer', () => {
-  it('gives the drawer its props, Save enabled for a valid draft', async () => {
+  it('gives the drawer its props, Save not disabled for a valid draft', async () => {
     await openAt('/list/edit/a')
     expect(drawer.drawer('thing-form')).toMatchObject({
       closeTo: '/list',
@@ -360,6 +362,8 @@ describe('useEditorDraft drawer', () => {
       skeleton: true,
       saveDisabled: false,
       saveHint: undefined,
+      clean: true,
+      verifying: false,
       ready: true,
     })
   })
@@ -376,9 +380,66 @@ describe('useEditorDraft drawer', () => {
 
   it('saves on submit', async () => {
     await openAt('/list/edit/a')
+    drawer.draft.value!.name = 'EDITED'
     drawer.drawer('thing-form').onSubmit()
     await flushPromises()
     expect(write).toHaveBeenCalledTimes(1)
     expect(path()).toBe('/list')
   })
+  it.each([
+    ['a new record', '/list/create'],
+    ['an existing record', '/list/edit/a'],
+  ])('is clean until %s is edited, and once the edit is undone', async (_, at) => {
+    await openAt(at)
+    const { name } = drawer.draft.value!
+    const isClean = () => drawer.drawer('thing-form').clean
+    expect(isClean()).toBe(true)
+    drawer.draft.value!.name = 'EDITED'
+    expect(isClean()).toBe(false)
+    drawer.draft.value!.name = name
+    expect(isClean()).toBe(true)
+  })
+
+  it('is not clean for a new record that opened with values of its context, and saves it', async () => {
+    read.mockImplementation(async (id) => ({ ...record(id), seeded: true }))
+    await openAt('/list/create')
+    expect(drawer.dirty.value).toBe(false)
+    expect(drawer.drawer('thing-form').clean).toBe(false)
+    drawer.drawer('thing-form').onSubmit()
+    await flushPromises()
+    expect(write).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['a new record', '/list/create'],
+    ['an existing record', '/list/edit/a'],
+  ])(
+    'verifies from an edit of %s until the firewall answers, and saves only then',
+    async (_, at) => {
+      const verify = vi.fn<NonNullable<typeof editor.verify>>().mockResolvedValue(null)
+      editor.verify = verify
+      await openAt(at)
+      const binding = () => drawer.drawer('thing-form')
+      // The check on load has its answer.
+      expect(binding().verifying).toBe(false)
+
+      const answer = deferred<null>()
+      verify.mockReturnValueOnce(answer.promise)
+      drawer.draft.value!.name = 'EDITED'
+      await flushPromises()
+      expect(binding()).toMatchObject({ clean: false, verifying: true, saveDisabled: false })
+      await vi.waitFor(() => expect(verify).toHaveBeenCalledTimes(2))
+      expect(binding().verifying).toBe(true)
+      binding().onSubmit()
+      await flushPromises()
+      expect(write).not.toHaveBeenCalled()
+
+      answer.resolve(null)
+      await flushPromises()
+      expect(binding()).toMatchObject({ clean: false, verifying: false, saveDisabled: false })
+      binding().onSubmit()
+      await flushPromises()
+      expect(write).toHaveBeenCalledTimes(1)
+    }
+  )
 })

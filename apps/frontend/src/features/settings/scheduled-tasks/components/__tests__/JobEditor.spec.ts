@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import searchFixture from '@/tests/fixtures/settings/cron-settings-search_jobs.handmade.json'
 import itemFixture from '@/tests/fixtures/settings/cron-settings-get_job.handmade.json'
+import { INVALID_HINT, isHeld, saveHint, verified } from '@/tests/saveButton'
 import { useJobsStore } from '../../stores/jobs'
 import JobEditor from '../JobEditor.vue'
 
@@ -81,7 +82,9 @@ const choose = (label: string) => chooseOption(command(), label)
 const popoverButton = (label: string) =>
   all('.confirm-popover button').find((b) => text(b) === label)!
 
+/** Submits the form once the firewall has checked the last edit. */
 async function submit() {
+  await verified()
   $('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
 }
@@ -174,10 +177,11 @@ describe('JobEditor', () => {
     await type('description', 'New')
     await vi.waitFor(() => expect(command().getAttribute('aria-invalid')).toBe('true'))
     expect(describedBy(command())).toContain('Select a command from the list.')
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
 
     await choose('Periodic interface reset')
-    await vi.waitFor(() => expect(button('Save')!.hasAttribute('disabled')).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
     await submit()
     expect(calls()[0]).toMatchObject([
       '/cron/settings/add_job',
@@ -199,7 +203,7 @@ describe('JobEditor', () => {
     )
     expect(field('weekdays').getAttribute('aria-invalid')).toBe('true')
     expect(checks().at(-1)![1]).toMatchObject({ job: { weekdays: '8' } })
-    expect(button('Save')!.hasAttribute('disabled')).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
     expect(calls()).toEqual([])
 
     vi.mocked(postJson).mockImplementation(async (path) =>
@@ -213,7 +217,8 @@ describe('JobEditor', () => {
           }
     )
     await type('weekdays', '7')
-    await vi.waitFor(() => expect(button('Save')!.hasAttribute('disabled')).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
     await submit()
     for (const name of ['command', ...texts]) {
       expect(field(name).getAttribute('aria-invalid'), name).toBe('true')

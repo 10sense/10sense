@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { expectListedFields, isOpen } from '@/tests/advancedPanels'
+import { typeInto, verified } from '@/tests/saveButton'
 import { useSourceNatStore } from '../../stores/sourceNat'
 import SourceNatEditor from '../SourceNatEditor.vue'
 
@@ -112,6 +113,8 @@ describe('SourceNatEditor', () => {
 
   it('saves the rule and leaves it to apply', async () => {
     const { apply } = await openDrawer('r1')
+    await typeInto(field('description'), 'Web traffic')
+    await verified()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(calls()).toEqual([
@@ -128,7 +131,7 @@ describe('SourceNatEditor', () => {
             staticnatport: '1',
             'endpoint-independent': '1',
             nonat: '0',
-            description: 'Web out',
+            description: 'Web traffic',
           }),
         },
         { uuid: 'r1' },

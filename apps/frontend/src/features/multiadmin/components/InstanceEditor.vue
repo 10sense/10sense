@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, toRef, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import DetailSection from './DetailSection.vue'
@@ -8,6 +7,7 @@ import RemoveButton from '@/features/app/components/RemoveButton.vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextAreaField from '@/features/app/components/form/TextAreaField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
+import { useCloseAfter } from '@/features/app/composables/useCloseAfter'
 import { useFieldText } from '@/features/app/composables/useFieldText'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { useMessage } from '@/lib/useMessage'
@@ -22,7 +22,7 @@ import { mdiCheck, mdiClose } from '@mdi/js'
 /** Drawer to add (no `id`) or edit one managed firewall. */
 const props = defineProps<{ id?: string }>()
 
-const router = useRouter()
+const closeAfter = useCloseAfter(instancesPath)
 const { t } = useTranslation()
 const { render } = useMessage()
 const text = useFieldText('multiadmin.instances')
@@ -31,7 +31,7 @@ const instances = useInstanceStore()
 
 const draft = ref<InstanceForm | null>(null)
 // Provides `dirty` to the drawer. The backend checks an instance only when it is tested or saved.
-const { errors, markSubmitted } = useFormChecks({
+const { errors, markSubmitted, dirty } = useFormChecks({
   values: draft,
   saved: () => editor.detail?.form,
   validator: null,
@@ -112,14 +112,15 @@ async function test() {
 }
 
 async function save() {
-  if (!draft.value || !editor.canSave(draft.value)) return
+  const form = draft.value
+  if (!form || !editor.canSave(form)) return
   markSubmitted()
-  if (await editor.save(draft.value)) await router.push(instancesPath)
+  await closeAfter(() => editor.save(form))
 }
 
 async function remove() {
-  if (!props.id) return
-  if (await instances.remove(props.id)) await router.push(instancesPath)
+  const { id } = props
+  if (id) await closeAfter(() => instances.remove(id))
 }
 </script>
 
@@ -131,6 +132,7 @@ async function remove() {
     :editor="editor"
     :unavailable="editor.unavailable ? render(editor.unavailable) : undefined"
     :save-disabled="!draft || !editor.canSave(draft)"
+    :clean="!dirty"
     @submit="save"
   >
     <template #actions>

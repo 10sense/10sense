@@ -47,6 +47,8 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
   /** Inspect mode, as upstream remembers it. */
   const inspect = useLocalStorage('10sense.firewall.rules.inspect', false)
 
+  /** The new rule opened on the interface or group of its view. */
+  let onView = false
   const rules = ruleListSlices({
     endpoint: 'filter',
     path: 'rules.rule',
@@ -62,10 +64,12 @@ export const useFilterRulesStore = defineStore('firewall/rules/filterRules', () 
       ...(inspect.value && { show_all: 1 }),
     }),
     // The other views are never among the options (see `allRules`).
-    initial: (form, options) =>
-      options.interface?.some(({ value }) => value === newRuleView.value)
-        ? { ...form, interface: [newRuleView.value] }
-        : form,
+    initial: (form, options) => {
+      onView = options.interface?.some(({ value }) => value === newRuleView.value) ?? false
+      return onView ? { ...form, interface: [newRuleView.value] } : form
+    },
+    // A rule for the view it was added in can be saved as it opens.
+    seeded: () => onView,
   })
 
   /** The views to choose from, in upstream's order: floating, groups, interfaces, all. */

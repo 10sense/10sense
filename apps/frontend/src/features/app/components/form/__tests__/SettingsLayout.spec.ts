@@ -7,6 +7,7 @@ import { msg } from '@shared/i18n/message'
 import { settingsFormSlice } from '@/store/slices'
 import type { FormValidator } from '@/features/app/validation/formValidator'
 import { isOpen, panelOf, toggle } from '@/tests/advancedPanels'
+import { INVALID_HINT, isHeld, saveHint } from '@/tests/saveButton'
 import SettingsForm from '../../SettingsForm.vue'
 import FormFields from '../FormFields.vue'
 import SettingsPanel from '../SettingsPanel.vue'
@@ -69,6 +70,13 @@ async function mountForm(
   return form
 }
 
+/** Types into a field, as a user would. */
+function type(key: string, value: string) {
+  const control = input(key) as HTMLInputElement
+  control.value = value
+  control.dispatchEvent(new Event('input'))
+}
+
 describe('the layout of a settings form', () => {
   it('has the fields where the template puts them, panels in between included', async () => {
     await mountForm()
@@ -80,9 +88,7 @@ describe('the layout of a settings form', () => {
 
   it('writes to the form', async () => {
     const form = await mountForm()
-    const control = input('a') as HTMLInputElement
-    control.value = '9'
-    control.dispatchEvent(new Event('input'))
+    type('a', '9')
     expect(form.form!.a).toBe('9')
   })
 
@@ -104,12 +110,16 @@ describe('the layout of a settings form', () => {
       required: () => [],
       covers: () => true,
     }
-    const save = () => document.querySelector<HTMLButtonElement>('button[type="submit"]')!
     await mountForm(() => ['a', 'b'], undefined, validator)
-    expect(save().disabled).toBe(false)
+    type('c', '9')
+    await flushPromises()
+    expect(isHeld()).toBe(false)
     document.body.innerHTML = ''
     await mountForm(() => ['a'], undefined, validator)
-    expect(save().disabled).toBe(true)
+    type('c', '9')
+    await flushPromises()
+    expect(isHeld()).toBe(true)
+    expect(saveHint()).toBe(INVALID_HINT)
   })
 
   it("gives a custom field's control to the template, in a panel too", async () => {
@@ -124,6 +134,8 @@ describe('the layout of a settings form', () => {
 
   it('opens the panel of a rejected field, and lists the errors in the order of the page', async () => {
     await mountForm()
+    type('e', '9')
+    await flushPromises()
     document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
     await flushPromises()
     expect(isOpen(panelOf(input('a')))).toBe(true)

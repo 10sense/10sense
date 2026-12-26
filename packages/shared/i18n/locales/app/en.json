@@ -73,10 +73,17 @@
     "form": {
       "advanced": "Advanced",
       "customized": "{count} customized",
+      "discard": {
+        "confirm": "Discard",
+        "keep": "Keep editing",
+        "message": "Your unsaved changes will be lost.",
+        "title": "Discard changes?"
+      },
       "invalid_hint": "To save, correct the fields that show a message and fill in the fields marked with an asterisk.",
       "invalid_tab": "(has fields to correct)",
       "required": "(required)",
-      "required_placeholder": "Required"
+      "required_placeholder": "Required",
+      "verifying": "Verifying…"
     },
     "help": {
       "label": "Help: {label}"

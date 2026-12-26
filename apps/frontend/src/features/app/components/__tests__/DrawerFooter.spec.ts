@@ -4,7 +4,7 @@ import DrawerFooter from '../DrawerFooter.vue'
 
 enableAutoUnmount(afterEach)
 
-const mountFooter = (props: { formId?: string; saving?: boolean } = {}) =>
+const mountFooter = (props: { formId?: string; saving?: boolean; clean?: boolean } = {}) =>
   mount(DrawerFooter, {
     props,
     attachTo: document.body,
@@ -41,6 +41,11 @@ describe('DrawerFooter', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
+  it('disables Cancel while saving: the drawer waits for the save', () => {
+    const wrapper = mountFooter({ formId: 'job-form', saving: true })
+    expect(wrapper.findAll('button')[0]!.attributes('disabled')).toBeDefined()
+  })
+
   it('Save submits the form', async () => {
     const submits = countSubmits()
     const wrapper = mountFooter({ formId: 'job-form' })
@@ -61,6 +66,24 @@ describe('DrawerFooter', () => {
     await save!.trigger('click')
     expect(submits()).toBe(0)
     await wrapper.setProps({ saving: false })
+    await save!.trigger('click')
+    expect(submits()).toBe(1)
+  })
+
+  it('blocks Save, but not Cancel, while the form has no edits', async () => {
+    const submits = countSubmits()
+    const wrapper = mountFooter({ formId: 'job-form', clean: true })
+    expect(labels(wrapper)).toEqual(['Cancel', 'Save'])
+    const [cancel, save] = wrapper.findAll('button')
+    expect(save!.attributes('aria-disabled')).toBe('true')
+    expect(save!.attributes('disabled')).toBeUndefined()
+    await save!.trigger('click')
+    expect(submits()).toBe(0)
+    await cancel!.trigger('click')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+
+    await wrapper.setProps({ clean: false })
+    expect(save!.attributes('aria-disabled')).toBeUndefined()
     await save!.trigger('click')
     expect(submits()).toBe(1)
   })

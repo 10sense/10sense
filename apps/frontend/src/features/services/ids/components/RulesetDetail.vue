@@ -28,7 +28,7 @@ watch(
   { immediate: true }
 )
 // Provides `dirty` to the drawer.
-useFormChecks({
+const { dirty } = useFormChecks({
   values: computed(() => (ruleset.value ? { enabled: enabled.value } : null)),
   saved: () => ruleset.value && { enabled: ruleset.value.enabled },
   validator: null,
@@ -52,6 +52,7 @@ function save() {
     :loading="!ruleset && store.list.empty === null && !store.list.error"
     :title="$t('services.intrusion_detection.rulesets.title_one')"
     :close-to="servicesPaths.idsRulesets"
+    :saving="store.toggle.busy"
   >
     <form
       v-if="ruleset"
@@ -112,11 +113,12 @@ function save() {
       state="empty"
       :message="$t('services.intrusion_detection.rulesets.gone')"
     />
-    <template #footer="{ close }">
+    <template #footer="{ cancel }">
       <DrawerFooter
         :form-id="ruleset ? 'ids-ruleset-form' : undefined"
         :saving="store.toggle.busy"
-        @close="close"
+        :clean="!dirty"
+        @close="cancel"
       />
     </template>
   </RouteDrawer>

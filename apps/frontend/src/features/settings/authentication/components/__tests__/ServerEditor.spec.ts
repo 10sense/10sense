@@ -3,6 +3,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { INVALID_HINT, isHeld, saveHint, verified } from '@/tests/saveButton'
 import ServerEditor from '../ServerEditor.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -87,7 +88,8 @@ const button = (name: string) =>
     | undefined
 /** Presses Save once the plugin's check of the form, which follows typing, has answered. */
 async function save() {
-  await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+  await verified()
+  expect(isHeld()).toBe(false)
   button('Save')!.click()
   await flushPromises()
 }
@@ -136,9 +138,11 @@ describe('ServerEditor', () => {
     await vi.waitFor(() =>
       expect(text(input('ldap_authcn')!.closest('.field'))).toContain('(required)')
     )
-    expect(button('Save')!.disabled).toBe(true)
+    await verified()
+    expect(saveHint()).toBe(INVALID_HINT)
     await type('ldap_authcn', 'ou=people')
-    await vi.waitFor(() => expect(button('Save')!.disabled).toBe(false))
+    await verified()
+    expect(isHeld()).toBe(false)
   })
 
   it('sets the port to that of the transport', async () => {
@@ -224,10 +228,12 @@ describe('ServerEditor', () => {
 
   it('sets the server by its id', async () => {
     const { path } = await openDrawer('a1')
+    await type('host', 'ldap2.example.com')
     await save()
     await vi.waitFor(() => expect(path()).toBe(list))
-    const [url, , params] = vi.mocked(postJson).mock.calls.at(-1)!
+    const [url, body, params] = vi.mocked(postJson).mock.calls.at(-1)!
     expect(url).toBe('/tensense/auth_servers/set/{id}')
+    expect(body).toMatchObject({ server: { host: 'ldap2.example.com' } })
     expect(params).toEqual({ id: 'a1' })
   })
 

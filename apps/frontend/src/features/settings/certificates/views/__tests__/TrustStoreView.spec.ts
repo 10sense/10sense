@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
 import fixture from '@/tests/fixtures/settings/trust-settings-get.json'
+import { verified } from '@/tests/saveButton'
 import TrustStoreView from '../TrustStoreView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
@@ -50,7 +51,9 @@ const descriptions = (wrapper: View, el: { attributes(name: string): string | un
     .filter(Boolean)
     .map((id) => wrapper.get(`[id="${id}"]`).text())
 
+/** Submits the form once the firewall has checked the last edit. */
 async function save(wrapper: View) {
+  await verified()
   await wrapper.get('form').trigger('submit')
   await flushPromises()
 }
@@ -71,7 +74,11 @@ describe('Certificates / Trust store', () => {
     const buttons = wrapper.findAll('button').filter((b) => b.text() === 'Save')
     expect(buttons).toHaveLength(1)
     expect(buttons[0]?.attributes('type')).toBe('submit')
-    expect(buttons[0]?.attributes('aria-disabled')).not.toBe('true')
+    // Loaded, there is nothing to save yet.
+    expect(buttons[0]?.attributes('aria-disabled')).toBe('true')
+    await checkbox(wrapper, 'Fetch certificate revocation lists').setValue(true)
+    await verified()
+    expect(buttons[0]?.attributes('aria-disabled')).toBeUndefined()
     expect(buttons[0]?.attributes('disabled')).toBeUndefined()
   })
 
@@ -105,11 +112,14 @@ describe('Certificates / Trust store', () => {
     ['store_intermediate_certs', 'Store intermediate certificates'],
     ['fetch_crls', 'Fetch certificate revocation lists'],
   ])('shows a message about %s on its checkbox and sums it up', async (field, label) => {
-    vi.mocked(postJson).mockResolvedValue({
-      result: 'failed',
-      validations: { [`trust.${field}`]: 'Not like that.' },
-    })
+    // The check passes; only the save is refused.
+    vi.mocked(postJson).mockImplementation(async (path) =>
+      path === '/trust/settings/set'
+        ? { result: 'failed', validations: { [`trust.${field}`]: 'Not like that.' } }
+        : { result: 'ok' }
+    )
     const wrapper = await mountView()
+    await checkbox(wrapper, label).setValue(true)
     await save(wrapper)
     const found = checkbox(wrapper, label)
     expect(found.attributes('aria-invalid')).toBe('true')
