@@ -19,7 +19,7 @@ export interface ListSlice<Row> {
   load(): Promise<void>
   /**
    * As `load`, for a poll: nothing shows it as loading once the firewall has
-   * answered, and it stands back while another load runs.
+   * answered or a load has failed, and it stands back while another load runs.
    */
   loadQuietly(): Promise<void>
   /** Back to before the first answer, e.g. for another list in its place; a load still running is dropped. */
@@ -43,7 +43,7 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
   const answered = ref(false)
   async function run(quiet: boolean) {
     const call = (running = ++latest)
-    if (!quiet || !answered.value) state.loading = true
+    if (!quiet || (!answered.value && !state.error)) state.loading = true
     try {
       const rows = await options.fetch(state.rows as Row[])
       if (call !== latest) return

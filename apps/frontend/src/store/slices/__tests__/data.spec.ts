@@ -89,4 +89,23 @@ describe('dataSlice', () => {
     expect(slice.error).not.toBeNull()
     expect(slice.data).toBe('loaded')
   })
+
+  it('loads quietly after a first load that failed: the failure stays as it is until an answer', async () => {
+    let finish!: (value: string) => void
+    let fails = true
+    const slice = dataSlice({
+      loadFailed: msg('app.interfaces.load_failed'),
+      fetch: () =>
+        fails ? Promise.reject(new Error('down')) : new Promise<string>((r) => (finish = r)),
+    })
+    await slice.load()
+    fails = false
+    const poll = slice.loadQuietly()
+    expect(slice.loading).toBe(false)
+    expect(slice.error).not.toBeNull()
+    finish('back')
+    await poll
+    expect(slice.error).toBeNull()
+    expect(slice.data).toBe('back')
+  })
 })

@@ -33,7 +33,7 @@ onMounted(() => {
   if (!store.choices.data && !store.choices.loading) void store.choices.load()
 })
 // Jobs start, end (at their count) and come and go without this page: it keeps
-// up with them. A poll does not dim the table, as a reload would each second.
+// up with them, quietly. Nor does a reload after an action dim the table.
 useBackgroundPoll(() => list.loadQuietly(), 1000, { whileHidden: true })
 
 /** The row's icon buttons, by what they do to which job: their tooltip and accessible name. */
@@ -73,7 +73,7 @@ const status = (job: CaptureJob): RowStatus =>
         :rows="list.rows"
         :row-key="(row) => row.id"
         :to="(row) => editPath(interfacesPaths.packetCapture, row.id)"
-        :loading="list.loading"
+        :loading="list.loading && list.empty === null"
       >
         <template #header>
           <th scope="col" />

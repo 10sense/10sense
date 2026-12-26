@@ -10,8 +10,8 @@ export interface DataSlice<Data, Args extends unknown[]> {
   /** Only the newest call may write state. */
   load(...args: Args): Promise<void>
   /**
-   * As `load`, for a poll: nothing shows it as loading once there is data, and
-   * it stands back while another load runs.
+   * As `load`, for a poll: nothing shows it as loading once there is data or a
+   * load has failed, and it stands back while another load runs.
    */
   loadQuietly(...args: Args): Promise<void>
   /** Back to before the first load; a load still running is dropped. */
@@ -33,7 +33,7 @@ export function dataSlice<Data, Args extends unknown[] = []>(
   let running = 0
   async function run(quiet: boolean, args: Args) {
     const call = (running = ++latest)
-    if (!quiet || state.data === null) state.loading = true
+    if (!quiet || (state.data === null && !state.error)) state.loading = true
     try {
       const data = await options.fetch(...args)
       if (call !== latest) return
