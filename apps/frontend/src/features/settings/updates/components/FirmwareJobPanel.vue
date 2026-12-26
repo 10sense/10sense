@@ -4,6 +4,7 @@ import type { ParseKeys } from 'i18next'
 import type { Message } from '@shared/i18n/message'
 import { copyText } from '@/lib/clipboard'
 import { useMessage } from '@/lib/useMessage'
+import { useExpectedDowntime } from '@/features/app/composables/useExpectedDowntime'
 import { useFirmwareJobStore, type FirmwareJobState } from '../stores/job'
 import OutputBlock from '../../components/OutputBlock.vue'
 import { mdiContentCopy } from '@mdi/js'
@@ -49,6 +50,9 @@ const statusKey = computed<ParseKeys | null>(() => statusKeys[job.status])
 const quiet = computed(
   () => props.compact && ['starting', 'running', 'rebooting', 'done'].includes(job.status)
 )
+// An update restarts the web GUI, and may reboot: not the app's connection-lost
+// dialog's to tell, unless the firewall stays away while the job runs.
+useExpectedDowntime(() => job.busy && !job.reconnecting)
 const visible = computed(() => !props.dismissed && (statusKey.value !== null || job.error !== null))
 const layout = computed(() =>
   props.compact ? 'd-flex flex-column mb-3' : 'border rounded pa-4 mb-3'

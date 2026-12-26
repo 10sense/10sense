@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
 import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
 import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
-import { getJson, type RequestOptions } from '@/lib/api'
+import { getJson, type ReadOptions } from '@/lib/api'
 import { isAborted, transportFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
@@ -36,7 +36,7 @@ interface PendingReboot {
  * keeps answering for a few seconds after it accepted the reboot).
  */
 export const useHealthStore = defineStore('health', () => {
-  /** Whether the last poll got an answer, of any status; null before the first poll. */
+  /** Whether the firewall answers, with any status; null before the first poll. */
   const isReachable = ref<boolean | null>(null)
   /** The HTTP status of the last poll, error statuses included; null without an answer. */
   const lastHttpStatus = ref<number | null>(null)
@@ -48,32 +48,44 @@ export const useHealthStore = defineStore('health', () => {
   const rebootPending = computed(() => reboot.value !== null)
   /** A poll under way: a second one waits for it instead of overlapping. */
   let running: Promise<void> | null = null
+  /** It was away since `isSystemBooted` was last asked. */
+  let wasAway = true
   /** Gives up the poll under way. */
   let cancel = new AbortController()
 
   bus.on('instance:reboot', () => {
     reboot.value = { at: Date.now(), seen: false }
-    // One under way was sent as if nothing was expected: it would hold up the
-    // polls that follow the reboot, and start an outage when it fails.
+    // One under way was sent as if nothing was expected: with its long timeout it
+    // would hold up the polls that follow the reboot.
     cancel.abort()
     running = null
   })
-  // The firewall answers again after an outage: not left for down until the next
-  // poll. One under way may have been sent before that, and tell of the outage.
-  bus.on('api:restored', () => void Promise.resolve(running).then(poll))
+  // A poll waits through an outage, as every read does: that the firewall is away
+  // is the outage's to say.
+  bus.on('api:unreachable', () => {
+    isReachable.value = false
+    lastHttpStatus.value = null
+    wentAway()
+  })
+  // It answers again: not left for down until the next poll.
+  bus.on('api:restored', () => {
+    isReachable.value = true
+    void Promise.resolve(running).then(poll)
+  })
+
+  function wentAway() {
+    wasAway = true
+    if (reboot.value) reboot.value.seen = true
+  }
 
   /**
-   * A poll is sent as it is, also during an outage: it does not wait through one.
-   * A failed one has the firewall checked, so that the app shell shows an outage
-   * on an idle page too, unless the firewall is about to reboot. It fails only
-   * when that check does (see `retry: 'report'`). It has the client's own timeout
-   * then, as the outage's probe has: with a shorter one, a slow firewall would
-   * fail the poll and pass the probe, over and over.
+   * A failed poll has the firewall checked, so that the app shell shows an outage
+   * on an idle page too. While a reboot is pending it times out sooner, and so
+   * does the check that follows (see lib/apiOutage): a firewall that goes down
+   * silently is noticed within two of these timeouts.
    */
-  const options = (signal: AbortSignal): RequestOptions =>
-    rebootPending.value
-      ? { timeout: REBOOT_INTERVAL, retry: false, signal }
-      : { retry: 'report', signal }
+  const options = (signal: AbortSignal): ReadOptions =>
+    rebootPending.value ? { timeout: REBOOT_INTERVAL, signal } : { signal }
 
   async function askTime(signal: AbortSignal) {
     try {
@@ -111,21 +123,18 @@ export const useHealthStore = defineStore('health', () => {
   }
 
   async function check(signal: AbortSignal) {
-    const wasReachable = isReachable.value
     await askTime(signal)
     if (signal.aborted) return
-    if (!isReachable.value) {
-      if (reboot.value) reboot.value.seen = true
-      return
-    }
+    if (!isReachable.value) return wentAway()
     // Once it answers again, and while it boots. While a reboot is pending also
     // when not known: in plugin mode the session is likely gone after it, so
     // the status is unreadable until the user has logged in again.
     if (
-      wasReachable !== true ||
+      wasAway ||
       isSystemBooted.value === false ||
       (reboot.value && isSystemBooted.value === null)
     ) {
+      wasAway = false
       await askBooted(signal)
       if (signal.aborted) return
     }

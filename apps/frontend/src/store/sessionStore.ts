@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios'
 import { SessionSchema } from '@shared/zod/tensense/session.dto'
 import { urlMask } from '@/lib/acl'
 import { getJson } from '@/lib/api'
+import { failInOutage } from '@/lib/apiOutage'
 
 export type SessionStatus = 'unknown' | 'signedIn' | 'signedOut'
 
@@ -29,8 +30,8 @@ export const useSessionStore = defineStore('session', () => {
    */
   const can = (url: string) => masks.value?.some((mask) => mask.test(url)) ?? true
 
-  /** The request under way, one that waits through an outage and one that does not. */
-  const pending = new Map<boolean, Promise<SessionStatus>>()
+  /** The request under way. */
+  let pending: Promise<SessionStatus> | null = null
 
   function clear(next: SessionStatus) {
     status.value = next
@@ -41,11 +42,9 @@ export const useSessionStore = defineStore('session', () => {
     access.value = null
   }
 
-  async function fetchSession(retry: boolean): Promise<SessionStatus> {
+  async function fetchSession(): Promise<SessionStatus> {
     try {
-      const session = SessionSchema.parse(
-        await getJson('/tensense/session/get', undefined, undefined, { retry })
-      )
+      const session = SessionSchema.parse(await getJson('/tensense/session/get'))
       status.value = 'signedIn'
       username.value = session.username
       hostname.value = session.hostname ?? null
@@ -60,17 +59,14 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   /**
-   * Asks the firewall again. Callers at the same time share one request. `wait`
-   * waits through an outage (lib/apiOutage), for a request that does so itself;
-   * the guard and the login page must hear that nothing answers.
+   * Asks the firewall again. Callers at the same time share one request,
+   * which waits through an outage as every read (lib/apiOutage). `wait` waits
+   * with it, for a request that does so itself; the guard and the login page
+   * must hear that nothing answers.
    */
   function refresh({ wait = false } = {}): Promise<SessionStatus> {
-    let request = pending.get(wait)
-    if (!request) {
-      request = fetchSession(wait).finally(() => pending.delete(wait))
-      pending.set(wait, request)
-    }
-    return request
+    pending ??= fetchSession().finally(() => (pending = null))
+    return wait ? pending : failInOutage(pending)
   }
 
   /** The status, asking the firewall only when it is not known yet. */

@@ -6,7 +6,7 @@ import {
   type CheckPackage,
   type FirmwareStatus,
 } from '@shared/zod/settings/updates/firmwareStatus.dto'
-import { getJson, type GetPath, type RequestOptions } from '@/lib/api'
+import { getJson, type GetPath } from '@/lib/api'
 
 /**
  * - `unchecked`: no check result is on the firewall. Never ran, was interrupted
@@ -253,10 +253,8 @@ const STATUS = '/core/firmware/status' as GetPath
  * core/firmware/status). Only reads what the firewall has: it never starts a
  * check. Rejects when the firewall does not answer or its answer is not one.
  */
-export async function readUpdateStatus(options?: RequestOptions): Promise<UpdateStatus> {
-  return toStatus(
-    await (options ? getJson(STATUS, undefined, undefined, options) : getJson(STATUS))
-  )
+export async function readUpdateStatus(): Promise<UpdateStatus> {
+  return toStatus(await getJson(STATUS))
 }
 
 /**

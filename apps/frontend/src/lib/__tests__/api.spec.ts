@@ -1,6 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { failure } from '../apiErrors'
+import { failure, isDenied } from '../apiErrors'
 import { bus } from '../bus'
 import { msg, text } from '@shared/i18n/message'
 
@@ -35,6 +35,14 @@ const request = () => transport.mock.calls[0]![0]
 const body = () => JSON.parse(request().data as string) as unknown
 
 describe('getJson', () => {
+  it('fails as refused when the API key lacks the privilege', async () => {
+    // As ApiControllerBase answers a key.
+    transport.mockReturnValue({ status: 403, data: { status: 403, message: 'Forbidden' } })
+    const error = await api.getJson('/core/hasync_status/services').catch((e: unknown) => e)
+    expect(isDenied(error)).toBe(true)
+    expect(transport).toHaveBeenCalledOnce()
+  })
+
   it('keeps the default timeout, with or without a query', async () => {
     await api.getJson('/core/backup/backups/{host}', { host: 'this' }, { a: 'b' })
     expect(request()).toMatchObject({
@@ -95,6 +103,14 @@ describe('plugin:missing', () => {
     transport.mockReturnValue({ status: 500 })
     await expect(api.getJson('/tensense/settings/get')).rejects.toBeInstanceOf(AxiosError)
     expect(missing).not.toHaveBeenCalled()
+  })
+})
+
+describe('postJson', () => {
+  it('has a POST that only reads wait through an outage, and no other', async () => {
+    await api.postJson('/diagnostics/firewall/query_states', {})
+    await api.postJson('/diagnostics/firewall/flush_states', {})
+    expect(transport.mock.calls.map(([{ retry }]) => retry)).toEqual([true, undefined])
   })
 })
 

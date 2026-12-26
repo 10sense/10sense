@@ -1,8 +1,8 @@
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import type { ParseKeys } from 'i18next'
 import { msg, type Message, type MessageParams } from '@shared/i18n/message'
-import { failure, isNotFound } from '@/lib/apiErrors'
+import { failure, isDenied, isNotFound } from '@/lib/apiErrors'
 import { bus, type Notification } from '@/lib/bus'
 import type { ApplySlice } from './apply'
 import { holdsSave, type FormValidator } from '@/features/app/validation/formValidator'
@@ -39,6 +39,8 @@ export interface EditorSlice<Form, Detail> {
   defaults?: Form | null
   loading: boolean
   loadError: Message[] | null
+  /** Opening the record was refused, for a missing privilege. Not said of a save. */
+  readonly denied: boolean
   /** Messages by field of the form. */
   validations: FieldMessages
   /** The form's own checks, for the form to run as the user types; null without. */
@@ -148,6 +150,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
 ): EditorSlice<Form, Detail> {
   /** Counts the records opened and closed. */
   let latest = 0
+  const denied = ref(false)
 
   /** The form without its read-only keys: where a message can show. */
   const editable = (form: Form): object =>
@@ -159,6 +162,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
     state.defaults = null
     state.loading = false
     state.loadError = null
+    denied.value = false
     state.validations = {}
     state.saving = false
     state.saveError = null
@@ -178,6 +182,9 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
     validator: options.validator ?? null,
     loading: false,
     loadError: null as Message[] | null,
+    get denied(): boolean {
+      return denied.value
+    },
     validations: {} as FieldMessages,
     saving: false,
     saveError: null as Message[] | null,
@@ -192,6 +199,7 @@ export function editorSlice<Form extends object, Detail extends { id: string | n
       } catch (error) {
         if (call !== latest) return
         state.loadError = failure(error, options.errors.load)
+        denied.value = isDenied(error)
       } finally {
         if (call === latest) state.loading = false
       }

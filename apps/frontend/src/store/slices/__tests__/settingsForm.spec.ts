@@ -5,6 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { ZodError } from 'zod'
 import { msg, type Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
+import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered, rendersAs } from '@/tests/messages'
 import { applySlice, saveOutcome, settingsFormSlice, type SettingsFormOptions } from '..'
 
@@ -103,6 +104,34 @@ describe('settingsFormSlice load', () => {
     next.resolve(loaded('a'))
     await retry
     expect(settings.loadError).toBeNull()
+  })
+
+  it.each(otherFailures)('is refused after a 403, and no longer after %s', async (_, other) => {
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockRejectedValueOnce(httpError(403)).mockRejectedValueOnce(other())
+    const settings = makeSettings({ read })
+    expect(settings.denied).toBe(false)
+    await settings.load()
+    expect(settings.denied).toBe(true)
+    await settings.load()
+    expect(settings.denied).toBe(false)
+    expect(settings.loadError).not.toBeNull()
+  })
+
+  it('is refused until the firewall answers, and not by a save', async () => {
+    const next = deferred<ReturnType<typeof loaded>>()
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockRejectedValueOnce(httpError(403)).mockReturnValueOnce(next.promise)
+    const settings = makeSettings({ read, write: () => Promise.reject(httpError(403)) })
+    await settings.load()
+    const retry = settings.load()
+    expect(settings.denied).toBe(true)
+    next.resolve(loaded('a'))
+    await retry
+    expect(settings.denied).toBe(false)
+    await settings.save()
+    expect(settings.saveError).not.toBeNull()
+    expect(settings.denied).toBe(false)
   })
 
   it('lets only the newest load write state', async () => {

@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { msg } from '@shared/i18n/message'
+import { httpError, otherFailures } from '@/tests/apiErrors'
 import { pagedSlice, type PageQuery } from '..'
 
 function deferred<T>() {
@@ -84,5 +85,35 @@ describe('pagedSlice', () => {
     late.resolve({ rows: [2], total: 1 })
     await load
     expect(list).toMatchObject({ rows: [], total: 0, empty: null })
+  })
+
+  it.each(otherFailures)('is refused after a 403, and no longer after %s', async (_, other) => {
+    const fetch = vi.fn().mockRejectedValue(httpError(403))
+    const slice = pagedSlice<number>({ loadFailed: msg('app.interfaces.load_failed'), fetch })
+    expect(slice.denied).toBe(false)
+    await slice.load(page(1))
+    expect(slice.denied).toBe(true)
+    expect(slice.error).not.toBeNull()
+    fetch.mockRejectedValue(other())
+    await slice.load(page(1))
+    expect(slice.denied).toBe(false)
+    expect(slice.error).not.toBeNull()
+  })
+
+  it('is refused until the next answer, or until cleared', async () => {
+    const next = deferred<{ rows: number[]; total: number }>()
+    const fetch = vi.fn().mockRejectedValueOnce(httpError(403)).mockReturnValueOnce(next.promise)
+    const slice = pagedSlice<number>({ loadFailed: msg('app.interfaces.load_failed'), fetch })
+    await slice.load(page(1))
+    const reload = slice.load(page(1))
+    expect(slice.denied).toBe(true)
+    next.resolve({ rows: [1], total: 1 })
+    await reload
+    expect(slice).toMatchObject({ denied: false, error: null })
+    fetch.mockRejectedValueOnce(httpError(403))
+    await slice.load(page(1))
+    expect(slice.denied).toBe(true)
+    slice.clear()
+    expect(slice).toMatchObject({ denied: false, error: null })
   })
 })

@@ -7,6 +7,7 @@ import { postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import ConnectionLostOverlay from '../../components/shell/ConnectionLostOverlay.vue'
 import { useConnectionStore } from '../../stores/connectionStore'
+import { REBOOT_INTERVAL } from '../../stores/healthStore'
 import { useHealthcheck } from '../useHealthcheck'
 
 // The health check, the API client, the stores and the overlay together, on a
@@ -73,7 +74,7 @@ beforeEach(async () => {
     if (!up || glitches-- > 0) {
       throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
     }
-    const data = { metadata: { system: {} } }
+    const data = { metadata: { system: { status: 'OK', message: '', title: 'System' } } }
     return { status: 200, statusText: '', headers: {}, config, data }
   })
   mount(Shell, { attachTo: document.body, global: { stubs: { transition: false } } })
@@ -166,24 +167,55 @@ describe('an outage while the page is idle', () => {
     expect(useConnectionStore().state).toBe('online')
   })
 
-  it('is not started by a health check under way when a reboot comes', async () => {
+  it('is told as a restart while a reboot asked for here is pending, until it is over', async () => {
+    const instanceUp = vi.fn()
+    bus.on('instance:up', instanceUp)
+    bus.emit('instance:reboot')
+    await tick(5000)
+    up = false
+    await tick(60_000)
+    expect(useConnectionStore().state).toBe('offline')
+    expect(overlay()).toContain('Firewall is restarting or shutting down')
+    expect(overlay()).not.toContain('Check that it is running')
+    expect(instanceUp).not.toHaveBeenCalled()
+
+    up = true
+    await tick(10_000)
+    expect(instanceUp).toHaveBeenCalledOnce()
+    expect(useConnectionStore().state).toBe('online')
+    expect(overlay()).toBeNull()
+  })
+
+  it('is noticed within two poll timeouts when the firewall goes silent in a reboot', async () => {
     const unreachable = vi.fn()
     bus.on('api:unreachable', unreachable)
+    bus.emit('instance:reboot')
+    await tick(0)
+    hangs = true
+    up = false
+    // The pause before the next poll, then the poll and the check that follows it.
+    await tick(2 * REBOOT_INTERVAL)
+    expect(unreachable).not.toHaveBeenCalled()
+    // A little more: the timer that starts the check takes a moment too.
+    await tick(REBOOT_INTERVAL + 10)
+    expect(unreachable).toHaveBeenCalledOnce()
+    expect(useConnectionStore().state).toBe('offline')
+  })
+
+  it('does not show while a page tells of the reboot itself', async () => {
+    const release = useConnectionStore().expectDowntime()
+    bus.emit('instance:reboot')
+    up = false
+    await tick(60_000)
+    expect(useConnectionStore()).toMatchObject({ state: 'offline', downtimeExpected: true })
+    release()
+  })
+
+  it('is noticed by a health check that hangs when the reboot comes', async () => {
     hangs = true
     await tick(30_000)
     bus.emit('instance:reboot')
     await tick(60_000)
     expect(useConnectionStore().state).toBe('offline')
-    expect(unreachable).not.toHaveBeenCalled()
-  })
-
-  it('is not started by the health check while a reboot is pending', async () => {
-    const unreachable = vi.fn()
-    bus.on('api:unreachable', unreachable)
-    bus.emit('instance:reboot')
-    up = false
-    await tick(60_000)
-    expect(useConnectionStore().state).toBe('offline')
-    expect(unreachable).not.toHaveBeenCalled()
   })
 })

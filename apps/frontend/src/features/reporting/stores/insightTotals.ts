@@ -70,6 +70,7 @@ export const useInsightTotalsStore = defineStore('reporting/insight/totals', () 
             field: 'if,direction',
           },
           undefined,
+          // The firewall adds up the flows of the whole range for each answer.
           { timeout: 60_000 }
         )
       )

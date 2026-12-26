@@ -94,15 +94,13 @@ export interface RequestOptions {
   /** Overrides the default request timeout (ms) for slow actions. */
   timeout?: number
   /**
-   * When the request fails on the way to the firewall (see ./apiOutage): true
-   * waits through the outage and sends it again, which reads do by default; set
-   * it on a POST that only reads or checks, never on one that changes
-   * something. false is for a caller that handles no answer itself, such as a
-   * poll that waits for a reboot: the request is always sent and its failure
-   * passed on. 'report' is as false, but the failure also starts an outage, for
-   * the health check.
+   * For a POST that fails on the way to the firewall (see ./apiOutage): true
+   * waits through the outage and sends it again, as every read does. Set it on
+   * a POST that only reads or checks, never on one that changes something (or
+   * list it in `READS`). false is for a caller that handles no answer itself:
+   * the request is always sent, and its failure starts no outage.
    */
-  retry?: boolean | 'report'
+  retry?: boolean
   /** Cancels the request. */
   signal?: AbortSignal
   /**
@@ -112,6 +110,9 @@ export interface RequestOptions {
    */
   optional?: boolean
 }
+
+/** A GET always waits through an outage: it has no say in that. */
+export type ReadOptions = Omit<RequestOptions, 'retry'>
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -210,7 +211,7 @@ if (pluginMode) {
       // Asking about the session in the session's own request would wait for itself.
       if (response.config.url === SESSION_PATH) throw refusal(response, 403)
       const status = await useSessionStore()
-        .refresh()
+        .refresh({ wait: true })
         .catch(() => 'unknown')
       if (status === 'signedOut') {
         bus.emit('session:lost')
@@ -307,9 +308,12 @@ const probeHttp = axios.create({ baseURL, timeout, transitional })
 // Below every interceptor of `http`: one added after this would run twice for a
 // read that is sent again.
 const outages = handleOutages(http, {
-  probe: ({ headers }) => {
+  probe: ({ headers }, timeout) => {
     const instance = headers.get(INSTANCE_HEADER)
-    return probeHttp.get(PROBE_PATH, { headers: instance ? { [INSTANCE_HEADER]: instance } : {} })
+    return probeHttp.get(PROBE_PATH, {
+      headers: instance ? { [INSTANCE_HEADER]: instance } : {},
+      timeout,
+    })
   },
 })
 
@@ -341,7 +345,7 @@ export async function getJson(
   params?: PathParams,
   /** Query string parameters. */
   query?: Record<string, string>,
-  options?: RequestOptions
+  options?: ReadOptions
 ): Promise<unknown> {
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.get<unknown>(fillPath(path, params), {
@@ -352,8 +356,21 @@ export async function getJson(
   return response.data
 }
 
-/** POSTs that only check what they are sent: they wait through an outage like a read. */
-const CHECKS = new Set<PostPath>([
+/**
+ * POSTs that only read, or only check what they are sent: they wait through an
+ * outage like a GET. For searches see `postSearch`.
+ */
+const READS = new Set<PostPath>([
+  '/core/firmware/changelog/{version}',
+  '/core/firmware/details/{package}',
+  '/core/firmware/license/{package}',
+  '/diagnostics/firewall/query_pf_top',
+  '/diagnostics/firewall/query_states',
+  '/diagnostics/log/{module}/{scope}',
+  '/firewall/alias_util/list/{alias}',
+  '/ids/service/query_alerts',
+  '/ipsec/sessions/search_phase2',
+  '/unbound/diagnostics/test_blocklist',
   '/tensense/settings/validate',
   '/tensense/model/validate/{module}/{controller}/{path}',
   '/tensense/model/validate/{module}/{controller}/{path}/{uuid}',
@@ -389,7 +406,7 @@ export async function postJson(
 ): Promise<unknown> {
   // Undefined, not false, for the rest: false would keep its failure from
   // starting an outage, and send it during one.
-  const retry = options?.retry ?? (CHECKS.has(path) || undefined)
+  const retry = options?.retry ?? (READS.has(path) || undefined)
   const optional = options?.optional ?? OPTIONAL.has(path)
   const response = await http.post<unknown>(fillPath(path, params), body, {
     ...options,
@@ -460,7 +477,7 @@ export interface FileResponse {
 export function getFile(
   path: GetPath,
   params?: PathParams,
-  options?: RequestOptions
+  options?: ReadOptions
 ): Promise<FileResponse> {
   return fileResponse(http.get<Blob>(fillPath(path, params), { ...options, responseType: 'blob' }))
 }

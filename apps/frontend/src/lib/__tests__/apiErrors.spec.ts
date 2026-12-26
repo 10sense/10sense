@@ -1,9 +1,10 @@
-import { AxiosError, type AxiosResponse } from 'axios'
+import { AxiosError } from 'axios'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
+import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure, isAborted } from '../apiErrors'
+import { failure, transportFailure, isAborted, isDenied } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -12,12 +13,6 @@ vi.mock('../mode', () => ({
     return mode.plugin
   },
 }))
-
-function httpError(status: number, data?: unknown): AxiosError {
-  const error = new AxiosError('failed')
-  error.response = { status, data } as AxiosResponse
-  return error
-}
 
 const what = msg('routing.routes.errors.load')
 
@@ -79,6 +74,19 @@ describe('failure', () => {
     expect(logged).toContain('user.kind')
     expect(logged).not.toContain('hunter')
   })
+})
+
+describe('isDenied', () => {
+  it('names a missing privilege', () => {
+    expect(isDenied(httpError(403))).toBe(true)
+  })
+
+  it.each([...otherFailures, ['a lost session', () => httpError(401)] as const])(
+    'does not name %s',
+    (_, error) => {
+      expect(isDenied(error())).toBe(false)
+    }
+  )
 })
 
 describe('isAborted', () => {

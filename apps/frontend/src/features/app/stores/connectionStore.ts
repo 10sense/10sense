@@ -32,6 +32,9 @@ export const useConnectionStore = defineStore('connection', () => {
     return health.isReachable ? 'online' : 'offline'
   })
 
+  /** A restart or shutdown that was asked for here explains the outage. */
+  const restarting = computed(() => health?.rebootPending ?? false)
+
   bus.on('api:unreachable', ({ cause }) => {
     outage.value = { attempt: 0, nextAt: null, ...outage.value, cause }
   })
@@ -61,5 +64,5 @@ export const useConnectionStore = defineStore('connection', () => {
     }
   }
 
-  return { state, outage, downtimeExpected, expectDowntime }
+  return { state, outage, restarting, downtimeExpected, expectDowntime }
 })
