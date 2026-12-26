@@ -2,3 +2,5 @@
 /.recordings/
 /test-results/
 /report/
+# The app, built for the cases (`pnpm build:app`).
+/.app/

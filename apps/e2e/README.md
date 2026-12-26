@@ -6,12 +6,16 @@ The app runs in Chromium against the dev server. Its API requests are answered f
 
 ## Run
 
-1. Start the dev server in `apps/frontend`: `pnpm exec vite --host localhost --port 5174`. Set `E2E_BASE_URL` for another port.
-2. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. They hold the firewall's configuration: the directory is gitignored and stays local.
+1. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
+2. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. It needs the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). The answers hold the firewall's configuration: the directory is gitignored and stays local.
 3. `pnpm fuzz` runs the matrix. `pnpm fuzz -g "traffic"` runs the cases whose name matches.
-4. `node src/summary.ts` prints the last run's violations by rule.
+4. `pnpm summary` prints the last run's violations by rule.
 
-A failed case keeps a Playwright trace in `test-results/`.
+Options, as environment variables:
+
+- `E2E_BASE_URL`: run the cases against a dev server instead of the build. Slower, but Vue's warnings count as errors there.
+- `E2E_TRACE=1`: keep a Playwright trace of each failed case in `test-results/`. Off by default: tracing slows every case.
+- `E2E_WORKERS`: how many cases run at once. By default the number of cores less four.
 
 ## The matrix
 
@@ -24,6 +28,7 @@ Route x when x fault x request. Names read `route | when | fault | request`.
 ## Files
 
 - `src/routes.ts`: the routes under test.
+- `src/app.ts`: the built app, served from disk.
 - `src/record.ts`, `src/recording.ts`: the recorder and its files.
 - `src/api.ts`: the replay and the faults.
 - `src/page.ts`: what the page shows, when it has settled, navigation inside the app.

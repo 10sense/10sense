@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import { DEV_URL, hasBuild, serveBuild } from './app'
 import { ReplayApi, type Fault, type FaultKind } from './api'
 import { judge, judgeRecovery, type Violation } from './oracles'
 import { settle, shown, snapshot, visit } from './page'
@@ -51,9 +52,20 @@ async function open(page: Page, route: string) {
     if (message.type() === 'error') errors.push(message.text())
   })
   await api.attach(page)
+  if (!DEV_URL) await serveBuild(page)
   await page.goto(SHELL_ROUTE)
   await settle(page, api)
   return { api, errors }
+}
+
+/** Waits for the outage overlay, and a moment more for what may show under it. */
+async function overlay(page: Page): Promise<string[]> {
+  await expect
+    .poll(async () => (await shown(page)).outage, { timeout: 10_000 })
+    .not.toBeNull()
+    .catch(() => undefined)
+  await page.waitForTimeout(500)
+  return []
 }
 
 /** A route's page without a fault, taken once per worker: what recovery is compared with. */
@@ -73,6 +85,10 @@ async function baselineOf(route: string, context: BrowserContext): Promise<strin
   return baseline
 }
 
+test('the app is built', () => {
+  expect(!!DEV_URL || hasBuild(), 'run `pnpm build:app` first, or set E2E_BASE_URL').toBe(true)
+})
+
 test('recordings exist', () => {
   expect(cases().length, 'run `pnpm record` against the dev firewall first').toBeGreaterThan(0)
 })
@@ -87,7 +103,6 @@ for (const fuzzCase of cases()) {
       await visit(page, route)
       await settle(page, api)
       await visit(page, SHELL_ROUTE)
-      await settle(page, api)
     }
 
     const fault: Fault | null = kind === 'control' ? null : { kind, target }
@@ -95,7 +110,8 @@ for (const fuzzCase of cases()) {
     errors.length = 0
     api.fault = fault
     await visit(page, route)
-    const stuck = await settle(page, api)
+    // Under an outage the reads wait, so the page does not settle: the overlay is what to wait for.
+    const stuck = kind === 'outage' ? await overlay(page) : await settle(page, api)
     const sent = target ? api.count(target, mark) : 0
     test.skip(!!target && sent === 0, 'the request is not sent on this visit')
 
@@ -118,7 +134,6 @@ for (const fuzzCase of cases()) {
         .catch(() => undefined)
     } else if (kind !== 'control') {
       await visit(page, SHELL_ROUTE)
-      await settle(page, api)
       await visit(page, route)
     }
     const stuckAfter = await settle(page, api)

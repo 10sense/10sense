@@ -71,7 +71,7 @@ export function shown(page: Page): Promise<Shown> {
 }
 
 /** How long no request may run for the page to count as settled (ms). */
-const QUIET = 700
+const QUIET = 500
 
 /**
  * Waits until the app has stopped asking and shows nothing as loading. Returns
@@ -81,7 +81,7 @@ export async function settle(page: Page, api: ReplayApi, timeout = 12_000): Prom
   const until = Date.now() + timeout
   let busy: string[] = []
   while (Date.now() < until) {
-    await page.waitForTimeout(150)
+    await page.waitForTimeout(100)
     if (!api.idle(QUIET)) {
       busy = ['requests under way']
       continue
