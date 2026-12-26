@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { CsvImportResultSchema } from '../common.dto'
 
 // Unbound DNS (OPNsense\Unbound\Api\SettingsController, DiagnosticsController,
 // ServiceController). The record `get_*` endpoints are read field by field
@@ -31,9 +30,6 @@ export const HostOverrideSearchSchema = z.looseObject({
   ),
 })
 export type HostOverrideSearchRow = z.infer<typeof HostOverrideSearchSchema>['rows'][number]
-
-/** upload_host_overrides: what was saved, and why the other rows were not. */
-export const HostOverrideImportSchema = CsvImportResultSchema
 
 /** search_forward and search_dot: the same model (`dots.dot`), by type. */
 export const ServerSearchSchema = z.looseObject({

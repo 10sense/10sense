@@ -1,11 +1,9 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, modelCheck, notifyDone, recordSlices } from '@/store/slices'
+import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
 import { KeaKeaDhcpv6ReservationsReservationItem } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
-import { CsvImportResultSchema } from '@shared/zod/common.dto'
 import { Reservation6SearchSchema, type Reservation6SearchRow } from '@shared/zod/services/kea.dto'
 import type { ModelValues } from '@/lib/model/wire'
 import { schemaFields } from '@/lib/model/schema'
@@ -152,52 +150,22 @@ export const useKeaReservations6Store = defineStore('services/kea/dhcpv6/reserva
     removed: (name) => msg('services.kea.dhcpv6.reservations.notify.removed', { name }),
   })
 
-  /** Downloads the reservations as CSV. */
-  const exportCsv = actionSlice<[]>({
-    failed: msg('services.kea.dhcpv6.reservations.errors.export'),
-    failure: downloadFailure,
-    async run() {
-      await downloadFile('/kea/dhcpv6/download_reservations', undefined, {
-        fallbackName: 'kea_reservations6.csv',
-      })
-    },
-  })
-
   /**
-   * Adds and updates reservations from CSV, as exported (keyed by DUID and
-   * subnet). The firewall puts a row without a subnet in the subnet of its
-   * address, saves the rows it accepts and names the others.
+   * The reservations as CSV. An import adds and updates them, as exported
+   * (keyed by DUID and subnet). The firewall puts a row without a subnet in the
+   * subnet of its address.
    */
-  const importCsv = actionSlice<[payload: string]>({
-    failed: msg('services.kea.dhcpv6.reservations.errors.import'),
-    async run(payload) {
-      const result = CsvImportResultSchema.parse(
-        await postJson('/kea/dhcpv6/upload_reservations', { payload })
-      )
-      const changed = result.inserted + result.updated > 0
-      if (changed) await list.load()
-      const rejected = result.validations.map(({ sequence, message }) =>
-        msg('services.kea.dhcpv6.reservations.import.row_error', {
-          row: Number(sequence) + 1,
-          message,
-        })
-      )
-      // What was imported is pending, also when some rows were refused.
-      if (rejected.length > 0) {
-        if (changed) service.apply.mark()
-        return rejected
-      }
-      notifyDone(
-        {
-          severity: 'success',
-          message: msg('services.kea.dhcpv6.reservations.notify.imported', {
-            inserted: result.inserted,
-            updated: result.updated,
-          }),
-        },
-        service.apply
-      )
-    },
+  const { exportCsv, importCsv } = csvSlices({
+    download: '/kea/dhcpv6/download_reservations',
+    upload: '/kea/dhcpv6/upload_reservations',
+    fallbackName: 'kea_reservations6.csv',
+    exportFailed: msg('services.kea.dhcpv6.reservations.errors.export'),
+    importFailed: msg('services.kea.dhcpv6.reservations.errors.import'),
+    rowError: (row, message) =>
+      msg('services.kea.dhcpv6.reservations.import.row_error', { row, message }),
+    imported: (counts) => msg('services.kea.dhcpv6.reservations.notify.imported', counts),
+    reload: () => list.load(),
+    apply: service.apply,
   })
 
   return { list, prefill, refusedFields, editor, removal, exportCsv, importCsv }
