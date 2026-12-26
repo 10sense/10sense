@@ -55,7 +55,7 @@ interface Line {
   record: { kind: 'instance'; instance: Instance } | { kind: 'peer'; peer: Peer }
 }
 
-const peersLoaded = computed(() => peers.list.empty !== null && !peers.list.error)
+const peersLoaded = computed(() => peers.list.loaded && !peers.list.error)
 const lines = computed<Line[]>(() =>
   instances.list.rows.flatMap((instance, group): Line[] => [
     {

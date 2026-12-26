@@ -202,7 +202,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     },
   })
 
-  const isLoaded = computed(() => list.empty !== null)
+  const isLoaded = computed(() => list.loaded)
 
   return {
     providers,
