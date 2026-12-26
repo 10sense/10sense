@@ -90,6 +90,21 @@ describe('settingsFormSlice load', () => {
     expect(settings.loading).toBe(false)
   })
 
+  // A notice that goes away while the next attempt runs would flicker on every retry.
+  it('keeps the error of a failed load until the firewall answers', async () => {
+    const next = deferred<ReturnType<typeof loaded>>()
+    const read = vi.fn<SliceOptions['read']>()
+    read.mockRejectedValueOnce(new Error('down')).mockReturnValueOnce(next.promise)
+    const settings = makeSettings({ read })
+    await settings.load()
+    expect(settings.loadError).not.toBeNull()
+    const retry = settings.load()
+    expect(settings.loadError).not.toBeNull()
+    next.resolve(loaded('a'))
+    await retry
+    expect(settings.loadError).toBeNull()
+  })
+
   it('lets only the newest load write state', async () => {
     const first = deferred<ReturnType<typeof loaded>>()
     const second = deferred<ReturnType<typeof loaded>>()

@@ -56,6 +56,10 @@ async function mountView(path = '/settings/updates/status') {
   await flushPromises()
   return { wrapper, job: useFirmwareJobStore(), router }
 }
+type View = Awaited<ReturnType<typeof mountView>>['wrapper']
+/** The alert that says `text`: the job panel may show one of its own. */
+const alertWith = (wrapper: View, text: string) =>
+  wrapper.findAll('[role="alert"]').find((el) => el.text().includes(text))
 type Wrapper = Awaited<ReturnType<typeof mountView>>['wrapper']
 
 const checkButton = (wrapper: Wrapper) =>
@@ -180,6 +184,7 @@ describe('Updates / Status', () => {
     answers['/core/firmware/info'] = { ...info, changelog: [] }
     const { wrapper } = await mountView()
     expect(wrapper.text()).toContain('The firewall lists no releases.')
+    expect(wrapper.find('table').exists()).toBe(false)
   })
 
   describe('the check', () => {
@@ -370,27 +375,50 @@ describe('Updates / Status', () => {
       job.status = 'failed'
       job.error = [msg('settings.updates.job.errors.start')]
       await flushPromises()
-      expect(errors().join(' ')).toContain('Could not read the result of the update check.')
+      expect(errors()).toEqual([])
+      expect(alertWith(wrapper, 'Could not read the result of the update check.')).toBeDefined()
       expect(wrapper.text()).not.toContain('Details...')
     })
 
-    it('says once that the result could not be read, and reads it again when the firewall answers', async () => {
+    it('says once, above the page, that the result could not be read, and reads it again when the firewall answers', async () => {
       const { errors } = recordToasts()
       vi.mocked(getJson).mockImplementation(async (path) => {
         if ((path as string) === '/core/firmware/status') throw new Error('offline')
         return answers[path as string] ?? nothingRuns
       })
       const { wrapper } = await mountView()
-      // One toast, none in the card.
-      expect(errors()).toHaveLength(1)
-      expect(errors()[0]).toContain('Could not read the result of the update check.')
+      // One alert above the page, none in the card, no toast.
+      const said = () =>
+        wrapper
+          .findAll('[role="alert"]')
+          .filter((el) => el.text().includes('Could not read the result of the update check.'))
+      expect(said()).toHaveLength(1)
+      expect(errors()).toEqual([])
       expect(wrapper.find('.section-card .v-alert').exists()).toBe(false)
       vi.mocked(getJson).mockClear()
       vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
       restoreConnection()
       await flushPromises()
       expect(vi.mocked(getJson)).toHaveBeenCalledWith('/core/firmware/status')
-      expect(errors()).toHaveLength(1)
+      expect(said()).toHaveLength(0)
+      expect(errors()).toEqual([])
+    })
+
+    it('reads the result again with Retry', async () => {
+      vi.mocked(getJson).mockImplementation(async (path) => {
+        if ((path as string) === '/core/firmware/status') throw new Error('offline')
+        return answers[path as string] ?? nothingRuns
+      })
+      const { wrapper } = await mountView()
+      answers['/core/firmware/status'] = updates
+      vi.mocked(getJson).mockImplementation(async (path) => answers[path as string] ?? nothingRuns)
+      await alertWith(wrapper, 'Could not read the result of the update check.')!
+        .findAll('button')
+        .find((b) => b.text() === 'Retry')!
+        .trigger('click')
+      await flushPromises()
+      expect(alertWith(wrapper, 'Could not read the result of the update check.')).toBeUndefined()
+      expect(wrapper.text()).toContain('Details...')
     })
 
     it('says nothing could be read while the firewall reboots', async () => {
@@ -543,9 +571,22 @@ describe('Updates / Status', () => {
       return answers[path as string] ?? nothingRuns
     })
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the package information.')
+    expect(errors()).toEqual([])
+    expect(alertWith(wrapper, 'Could not load the package information.')).toBeDefined()
+    // The releases are not known: no table, and no claim that there are none.
+    expect(wrapper.find('table').exists()).toBe(false)
     restoreConnection()
     await flushPromises()
+    expect(alertWith(wrapper, 'Could not load the package information.')).toBeUndefined()
     expect(wrapper.get('.section-card dd').text()).toBe('OPNsense 26.1.2')
+  })
+  it('keeps the releases when only the result of the last check could not be read', async () => {
+    vi.mocked(getJson).mockImplementation(async (path) => {
+      if ((path as string) === '/core/firmware/status') throw new Error('offline')
+      return answers[path as string] ?? nothingRuns
+    })
+    const { wrapper } = await mountView()
+    expect(wrapper.findAll('.v-alert').some((alert) => alert.find('button').exists())).toBe(true)
+    expect(wrapper.find('table').exists()).toBe(true)
   })
 })

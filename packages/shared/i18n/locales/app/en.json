@@ -10916,6 +10916,7 @@
         "danger": "Danger"
       },
       "drawer": {
+        "load_failed": "This entry could not be loaded.",
         "not_found": "This entry was not found."
       },
       "not_applied": {

@@ -75,10 +75,24 @@ describe('UsersView', () => {
     const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the users.')
+    expect(errors()).toEqual([])
+    expect(wrapper.get('[role=alert]').text()).toContain('Could not load the users.')
     expect(wrapper.text()).not.toContain('No users configured.')
     restoreConnection()
     await flushPromises()
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
+    expect(wrapper.findAll('tbody tr')).toHaveLength(2)
+  })
+
+  it('loads the users again on Retry', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
+    const { wrapper } = await mountView()
+    await wrapper
+      .findAll('[role=alert] button')
+      .find((b) => b.text() === 'Retry')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
     expect(wrapper.findAll('tbody tr')).toHaveLength(2)
   })
 })

@@ -1,8 +1,9 @@
 <script setup lang="ts" generic="D extends object">
 import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
-import { useLoadFailure } from '../composables/useLoadFailure'
 import RouteDrawer from './RouteDrawer.vue'
+import LoadError from './LoadError.vue'
+import PlaceholderCard from './PlaceholderCard.vue'
 import SaveButton from './SaveButton.vue'
 import StateNotice from './StateNotice.vue'
 import type { DrawerEditor } from './editorDrawer'
@@ -10,9 +11,9 @@ import type { DrawerEditor } from './editorDrawer'
 /**
  * Drawer scaffolding for a create/edit record: loading state, why there is
  * nothing to edit, save error (a live region), the form (default slot, given
- * `detail`) and a Cancel/Save footer. A failed load is an error toast
- * (`useLoadFailure`), as on the pages. Emits `submit` for the parent to validate and save, but
- * not while the editor saves.
+ * `detail`) and a Cancel/Save footer. A failed load says so in place of the
+ * form, with Retry when `retry` is given (`LoadError`), as on the pages. Emits
+ * `submit` for the parent to validate and save, but not while the editor saves.
  *
  * The save error, if any, shows above the form; it may be out of view when the
  * user saves, so a failed save scrolls to it. Field messages show at their fields.
@@ -43,11 +44,11 @@ const props = withDefaults(
      * shows its values as text or disables the fields.
      */
     readOnly?: boolean
-    /** While the record loads: a placeholder card instead of "Loading…". */
-    skeleton?: boolean
+    /** Loads the record again after a failed load: a Retry button with the error. */
+    retry?: () => unknown
     /**
      * Why there is nothing to edit, shown in place of the form: the record is
-     * gone, or cannot be edited here. Not a failure, which is a toast.
+     * gone, or cannot be edited here. Not a failure: see `editor.loadError`.
      */
     unavailable?: string
     /**
@@ -60,8 +61,6 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
-
-useLoadFailure(() => props.editor.loadError)
 
 defineSlots<{
   default(props: { detail: D }): unknown
@@ -103,16 +102,19 @@ function submit() {
   <RouteDrawer
     :title="title"
     :close-to="closeTo"
-    :loading="skeleton && editor.loading"
     :saving="editor.saving"
   >
-    <p
-      v-if="editor.loading"
-      class="text-medium-emphasis"
+    <LoadError
+      :error="editor.loadError"
+      :retry="retry"
+    />
+    <!-- The placeholder says nothing: this does, and is there before the record loads. -->
+    <span
+      class="d-sr-only"
       role="status"
+      >{{ editor.loading ? $t('common.loading') : '' }}</span
     >
-      {{ $t('common.loading') }}
-    </p>
+    <PlaceholderCard v-if="editor.loading" />
     <StateNotice
       v-else-if="unavailable"
       state="empty"

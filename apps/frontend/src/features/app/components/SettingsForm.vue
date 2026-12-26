@@ -41,8 +41,6 @@ const props = defineProps<{
   textBase?: string
   /** For a form of model fields: the slot places them with `FormFields`, `SettingsPanel` and `SettingsPanelCard`. */
   model?: SettingsModel
-  /** Until the values first arrive: a placeholder card instead of a spinner. */
-  skeleton?: boolean
   /** The submit button's text, where Save does more (e.g. "Apply"); Save by default. */
   submitLabel?: string
 }>()
@@ -207,23 +205,16 @@ function applyAgain() {
       role="status"
       >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >
-    <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
+    <!-- While loading or saving: the cards fade in place and keep the keyboard out.
+         Values, and the user's edits to them, stay after a reload that failed. -->
     <AsyncStateFeedback
       :loading="form.loading"
       :has-data="values !== null"
+      :failed="values !== null ? false : undefined"
       :busy="form.saving"
     >
       <template #placeholder>
-        <PlaceholderCard
-          v-if="skeleton"
-          fields
-        />
-        <!-- Room for the fields during the first load, without a placeholder card. -->
-        <v-sheet
-          v-else
-          min-height="6rem"
-          color="transparent"
-        />
+        <PlaceholderCard fields />
       </template>
       <slot
         v-if="values"

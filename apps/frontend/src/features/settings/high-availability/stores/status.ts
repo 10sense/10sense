@@ -198,11 +198,20 @@ export const useHasyncStatusStore = defineStore('settings/hasync-status', () => 
   /** A load has finished, so that "not found" is not said of a service that has not been asked for. */
   const isLoaded = ref(false)
 
+  /** The loads under way: each is two requests, with a moment between them when neither runs. */
+  const loads = ref(0)
+  const loading = computed(() => loads.value > 0)
+
   /** The versions, then the services if the backup firewall answered. */
   async function load() {
-    await versions.load()
-    await services.load()
-    isLoaded.value = true
+    loads.value++
+    try {
+      await versions.load()
+      await services.load()
+      isLoaded.value = true
+    } finally {
+      loads.value--
+    }
   }
 
   const loadError = computed(() => versions.error ?? services.error)
@@ -258,7 +267,7 @@ export const useHasyncStatusStore = defineStore('settings/hasync-status', () => 
     },
   })
 
-  return { versions, peer, connection, services, isLoaded, load, loadError, act }
+  return { versions, peer, connection, services, isLoaded, loading, load, loadError, act }
 })
 
 function postService(action: ServiceAction, { name, instance }: Service): Promise<unknown> {

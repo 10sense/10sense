@@ -8,7 +8,7 @@ import type { paths } from '@shared/api/generated/opnsense'
 import { useInstanceStore } from '@/store/instanceStore'
 import { useSessionStore } from '@/store/sessionStore'
 import { isNotFound } from './apiErrors'
-import { isRead, retryOutages } from './apiRetry'
+import { isRead, handleOutages } from './apiOutage'
 import { bus } from './bus'
 import { multiMode, pluginMode } from './mode'
 
@@ -94,7 +94,7 @@ export interface RequestOptions {
   /** Overrides the default request timeout (ms) for slow actions. */
   timeout?: number
   /**
-   * When the request fails on the way to the firewall (see ./apiRetry): true
+   * When the request fails on the way to the firewall (see ./apiOutage): true
    * waits through the outage and sends it again, which reads do by default; set
    * it on a POST that only reads or checks, never on one that changes
    * something. false is for a caller that handles no answer itself, such as a
@@ -143,7 +143,7 @@ export const RECONFIGURE_TIMEOUT = 120_000
 const INSTANCE_HEADER = 'X-Instance-Id'
 
 // Multi-admin: every request names the firewall it is for. One that is sent
-// again (see ./apiRetry) keeps the one it was for.
+// again (see ./apiOutage) keeps the one it was for.
 http.interceptors.request.use((config) => {
   if (multiMode) {
     const id = useInstanceStore().currentId
@@ -306,7 +306,7 @@ const probeHttp = axios.create({ baseURL, timeout, transitional })
 // Reads wait through an outage of the firewall's API, which the app shell shows.
 // Below every interceptor of `http`: one added after this would run twice for a
 // read that is sent again.
-const outages = retryOutages(http, {
+const outages = handleOutages(http, {
   probe: ({ headers }) => {
     const instance = headers.get(INSTANCE_HEADER)
     return probeHttp.get(PROBE_PATH, { headers: instance ? { [INSTANCE_HEADER]: instance } : {} })

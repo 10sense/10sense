@@ -23,7 +23,8 @@ export interface FormDrawerBinding {
   closeTo: string
   formId: string
   editor: DrawerEditor
-  skeleton: boolean
+  /** Loads the record again after a failed load. */
+  retry: () => unknown
   saveDisabled: boolean
   saveHint: string | undefined
   clean: boolean

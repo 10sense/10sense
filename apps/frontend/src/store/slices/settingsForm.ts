@@ -174,10 +174,10 @@ export function settingsFormSlice<Form extends object, Options = null>(
       if (state.saving) return
       const call = ++latest
       state.loading = true
-      state.loadError = null
       try {
         const loaded = await options.read()
         if (call !== latest) return
+        state.loadError = null
         state.form = loaded.form as typeof state.form
         state.saved = { ...loaded.form } as typeof state.saved
         state.options = loaded.options as typeof state.options

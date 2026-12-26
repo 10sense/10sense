@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import memoryFixture from '@/tests/fixtures/settings/diagnostics-system-memory.json'
@@ -36,6 +36,14 @@ const answer = (types: unknown[], zones: unknown[]) => ({
     'memory-zone-statistics': { zone: zones },
   },
 })
+
+/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
+const alerts = (wrapper: VueWrapper) =>
+  wrapper.findAll('[role="alert"]').filter((alert) => alert.text() !== '')
+const retry = (wrapper: VueWrapper) =>
+  alerts(wrapper)[0]!
+    .findAll('button')
+    .find((b) => b.text() === 'Retry')!
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -136,9 +144,10 @@ describe('StatisticsView', () => {
     reply(answer([{ type: 'fresh', 'in-use': 1, 'memory-use': 1024, requests: 2, size: [] }], []))
     await flushPromises()
     expect(getJson).toHaveBeenCalledTimes(2)
-    const [types, zones] = wrapper.findAll('table')
-    expect(types!.findAll('tbody tr')).toHaveLength(1)
-    expect(zones!.findAll('tbody tr')).toHaveLength(0)
+    // No zones: their sentence, in place of their table.
+    const tables = wrapper.findAll('table')
+    expect(tables).toHaveLength(1)
+    expect(tables[0]!.findAll('tbody tr')).toHaveLength(1)
     expect(wrapper.text()).toContain('1 KiB')
     expect(wrapper.text()).toContain('The firewall reported no memory zones.')
   })
@@ -162,15 +171,26 @@ describe('StatisticsView', () => {
     vi.mocked(getJson).mockResolvedValue(answer([], []))
     const wrapper = await mountView()
     expect(wrapper.text()).toContain('The firewall reported no memory types.')
+    expect(wrapper.text()).toContain('The firewall reported no memory zones.')
+    expect(wrapper.find('table').exists()).toBe(false)
   })
 
-  it('does not say there are none when they could not be read', async () => {
+  it('says that they could not be read, not that there are none, and reads again on Retry', async () => {
     const { errors } = recordToasts()
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const wrapper = await mountView()
     expect(wrapper.text()).not.toContain('reported no memory')
     expect(wrapper.text()).not.toContain('Totals')
-    expect(errors().join(' ')).toContain('Could not load the memory statistics.')
+    expect(alerts(wrapper).map((alert) => alert.text())).toEqual([
+      expect.stringContaining('Could not load the memory statistics.'),
+    ])
+    expect(errors()).toEqual([])
+
+    vi.mocked(getJson).mockResolvedValue(memoryFixture)
+    await retry(wrapper).trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Totals')
+    expect(alerts(wrapper)).toEqual([])
   })
 
   it('shows the text of the firewall as text', async () => {

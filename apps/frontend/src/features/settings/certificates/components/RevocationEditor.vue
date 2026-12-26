@@ -40,7 +40,7 @@ const textBase = 'settings.certificates.revocation'
 const { t } = useTranslation()
 const text = useFieldText(textBase)
 const { list, editor, removal, download } = useRevocationStore()
-const { draft, save, closeAfter, pending } = useEditorDraft({
+const { draft, save, closeAfter, pending, reload } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.certificatesRevocation,
@@ -151,6 +151,7 @@ function remove() {
     :verifying="pending"
     :read-only="!isKnown"
     :editor="editor"
+    :retry="reload"
     @submit="save"
   >
     <template v-if="draft">

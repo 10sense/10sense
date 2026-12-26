@@ -64,16 +64,13 @@ function prefillName(url: string) {
   autoName = host
 }
 
-watch(
-  () => props.id,
-  async (id) => {
-    draft.value = null
-    await editor.open(id)
-    draft.value = editor.detail ? { ...editor.detail.form } : null
-    autoName = hostOf(draft.value?.url ?? '')
-  },
-  { immediate: true }
-)
+async function load() {
+  draft.value = null
+  await editor.open(props.id)
+  draft.value = editor.detail ? { ...editor.detail.form } : null
+  autoName = hostOf(draft.value?.url ?? '')
+}
+watch(() => props.id, load, { immediate: true })
 onUnmounted(() => editor.close())
 
 // Named as saved, not as edited.
@@ -130,6 +127,7 @@ async function remove() {
     :close-to="instancesPath"
     form-id="instance-form"
     :editor="editor"
+    :retry="load"
     :unavailable="editor.unavailable ? render(editor.unavailable) : undefined"
     :save-disabled="!draft || !editor.canSave(draft)"
     :clean="!dirty"

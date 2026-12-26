@@ -12,7 +12,7 @@ import {
   type SlotsType,
   type VNode,
 } from 'vue'
-import { loadState } from '@/features/app/composables/useLoadState'
+import { useLoadState } from '@/features/app/composables/useLoadState'
 import PlaceholderCard from './PlaceholderCard.vue'
 
 /** Gives each element or component of the slot's output, through fragments, `props`. */
@@ -36,7 +36,8 @@ function withProps(nodes: VNode[], props: Record<string, unknown>): VNode[] {
  * - before there is any data: the `placeholder` slot (a placeholder card);
  * - with data: the content, which stays rendered and only fades while it
  *   reloads or is `busy` (e.g. saving), with the keyboard kept out;
- * - loaded without data: the `empty` slot, or the content when there is none.
+ * - loaded without data: the `empty` slot, or the content when there is none;
+ * - not loaded, and without data: nothing. What reports the failure says why.
  *
  * It renders no element of its own: the fade (`.reloading`, `inert`,
  * `aria-busy`) goes on the content's own root elements. A render function,
@@ -52,6 +53,8 @@ export default defineComponent({
     hasData: { type: Boolean, required: true },
     /** Something else changes the data, e.g. a save or an action. */
     busy: { type: Boolean as PropType<boolean>, default: false },
+    /** The load failed; by default, whether the tab's did (`useLoadFailed`). */
+    failed: { type: Boolean as PropType<boolean | undefined>, default: undefined },
   },
   slots: Object as SlotsType<{
     /** The card or widget. */
@@ -62,10 +65,15 @@ export default defineComponent({
     empty?: () => VNode[]
   }>,
   setup(props, { slots }) {
-    const state = computed(() => loadState(props.loading, props.hasData))
+    const state = useLoadState(
+      () => props.loading,
+      () => props.hasData,
+      () => props.failed
+    )
     const isFaded = computed(() => state.value === 'reloading' || (props.busy && props.hasData))
     return () => {
       if (state.value === 'placeholder') return slots.placeholder?.() ?? h(PlaceholderCard)
+      if (state.value === 'failed') return undefined
       if (state.value === 'empty' && slots.empty) return slots.empty()
       // Always passed, also when off: a slot's compiled elements diff only their own
       // dynamic attributes, so the fade would otherwise stay after it ends.

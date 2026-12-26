@@ -26,7 +26,6 @@ onMounted(() => void form.load())
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="form"
         id-prefix="firewall-geoip"
         text-base="firewall.aliases.geoip"

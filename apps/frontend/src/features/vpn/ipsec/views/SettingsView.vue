@@ -36,7 +36,6 @@ const model: SettingsModel = {
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="form"
         :model="model"
         id-prefix="ipsec-settings"

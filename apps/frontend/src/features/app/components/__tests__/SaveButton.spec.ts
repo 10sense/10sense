@@ -56,19 +56,23 @@ describe('SaveButton', () => {
   })
 
   it.each([
-    ['clean', { clean: true }],
-    ['busy', { busy: true }],
-    ['disabled', { disabled: true }],
-  ])('looks disabled while %s and does not submit, but can keep the focus', (_, props) => {
-    const { wrapper, el, submitsOnClick, spins } = mountSave(props)
-    expect(wrapper.text()).toBe('Save')
-    expect(el.getAttribute('aria-disabled')).toBe('true')
-    expect(wrapper.classes()).toContain('v-btn--disabled')
-    // A native `disabled` would lose the focus.
-    expect(el.disabled).toBe(false)
-    expect(spins()).toBe(false)
-    expect(submitsOnClick()).toBe(0)
-  })
+    ['clean', { clean: true }, false],
+    ['busy', { busy: true }, true],
+    ['disabled', { disabled: true }, false],
+  ])(
+    'looks disabled while %s and does not submit, but can keep the focus',
+    (_, props, spinning) => {
+      const { wrapper, el, submitsOnClick, spins } = mountSave(props)
+      expect(wrapper.text()).toBe('Save')
+      expect(el.getAttribute('aria-disabled')).toBe('true')
+      expect(wrapper.classes()).toContain('v-btn--disabled')
+      // A native `disabled` would lose the focus.
+      expect(el.disabled).toBe(false)
+      // Only a save that runs shows that it works.
+      expect(spins()).toBe(spinning)
+      expect(submitsOnClick()).toBe(0)
+    }
+  )
 
   it('says that it verifies, in the warning colour, and does not submit', async () => {
     const { wrapper, el, submitsOnClick, spins } = mountSave({ verifying: true, label: 'Apply' })
@@ -88,14 +92,14 @@ describe('SaveButton', () => {
   })
 
   it.each([
-    ['saves', { busy: true }],
-    ['has no edits', { clean: true }],
-    ['cannot be saved', { disabled: true }],
-  ])('does not say that it verifies while the form %s', (_, props) => {
+    ['saves', { busy: true }, true],
+    ['has no edits', { clean: true }, false],
+    ['cannot be saved', { disabled: true }, false],
+  ])('does not say that it verifies while the form %s', (_, props, spinning) => {
     const { wrapper, submitsOnClick, spins } = mountSave({ verifying: true, ...props })
     expect(wrapper.text()).toBe('Save')
     expect(wrapper.classes()).not.toContain('bg-warning')
-    expect(spins()).toBe(false)
+    expect(spins()).toBe(spinning)
     expect(submitsOnClick()).toBe(0)
   })
 

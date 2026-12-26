@@ -97,6 +97,11 @@ const all = <E extends HTMLElement>(selector: string) => [
 ]
 const textOf = (element: Element | null | undefined) => element?.textContent?.trim()
 const button = (label: string) => all('button').find((b) => textOf(b) === label)
+/** The notices of a failure on the page, as the user reads them (an action's is empty until it fails). */
+const loadErrors = () =>
+  all('[role="alert"]')
+    .map(textOf)
+    .filter((text) => text !== '')
 /** The control with this label, less the mark of a required field. */
 function field<E extends HTMLElement = HTMLInputElement>(label: string): E {
   const found = all<HTMLLabelElement>('label').find(
@@ -315,11 +320,24 @@ describe('Logging / Remote', () => {
     const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
     await open(loggingRemote)
-    expect(errors().join(' ')).toContain('Could not load the destinations.')
+    expect(loadErrors()).toEqual([expect.stringContaining('Could not load the destinations.')])
+    expect(errors()).toEqual([])
     expect(document.body.textContent).not.toContain('There are no remote destinations.')
+    // Adding needs no list.
+    expect(all('a').map(textOf)).toContain('Add destination')
     restoreConnection()
     await flushPromises()
     expect(all('tbody tr')).toHaveLength(1)
+    expect(loadErrors()).toEqual([])
+  })
+
+  it('loads again on Retry after a failed load', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('network'))
+    await open(loggingRemote)
+    expect(all('tbody tr')).toHaveLength(0)
+    await click(button('Retry'))
+    expect(all('tbody tr')).toHaveLength(1)
+    expect(loadErrors()).toEqual([])
   })
 
   it('applies saved changes on request', async () => {

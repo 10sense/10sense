@@ -28,16 +28,17 @@ const loaded = ref(false)
 const canTest = computed(
   () => loaded.value && list.rows.some((row) => row.enabled) && !apply.pending
 )
-onMounted(async () => {
+async function load() {
   await list.load()
   loaded.value = list.error === null
-})
+}
+onMounted(load)
 </script>
 
 <template>
   <TabPage
     :error="list.error"
-    :retry="list.load"
+    :retry="load"
   >
     <UnboundGate />
     <TableContainer :empty="list.empty">

@@ -8,7 +8,6 @@ import { connectionPartPath } from '../../paths'
 import { useChildrenStore } from '../stores/children'
 import { useLocalsStore } from '../stores/locals'
 import { useRemotesStore } from '../stores/remotes'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The authentication rounds and children of a saved IPsec connection, each opening its drawer.
@@ -25,11 +24,6 @@ watch(
   (id) => void Promise.all([locals.show(id), remotes.show(id), children.show(id)]),
   { immediate: true }
 )
-
-useLoadFailure(
-  () => locals.list.error ?? remotes.list.error ?? children.list.error,
-  () => Promise.all([locals.list.load(), remotes.list.load(), children.list.load()])
-)
 </script>
 
 <template>
@@ -37,7 +31,11 @@ useLoadFailure(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_local.part_title') }}
     </h2>
-    <TableContainer :empty="locals.list.empty">
+    <TableContainer
+      :empty="locals.list.empty"
+      :error="locals.list.error"
+      :retry="locals.list.load"
+    >
       <template #empty>{{ $t('vpn.ipsec_local.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_local.caption', { title: $t('vpn.ipsec.title') })"
@@ -80,7 +78,11 @@ useLoadFailure(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_remote.part_title') }}
     </h2>
-    <TableContainer :empty="remotes.list.empty">
+    <TableContainer
+      :empty="remotes.list.empty"
+      :error="remotes.list.error"
+      :retry="remotes.list.load"
+    >
       <template #empty>{{ $t('vpn.ipsec_remote.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_remote.caption', { title: $t('vpn.ipsec.title') })"
@@ -123,7 +125,11 @@ useLoadFailure(
     <h2 class="text-body-large font-weight-semibold mb-2">
       {{ $t('vpn.ipsec_child.part_title') }}
     </h2>
-    <TableContainer :empty="children.list.empty">
+    <TableContainer
+      :empty="children.list.empty"
+      :error="children.list.error"
+      :retry="children.list.load"
+    >
       <template #empty>{{ $t('vpn.ipsec_child.empty') }}</template>
       <ListTable
         :caption="$t('vpn.ipsec_child.caption', { title: $t('vpn.ipsec.title') })"

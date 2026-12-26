@@ -18,7 +18,7 @@ const props = defineProps<{ id: string }>()
 
 const store = usePrivilegesStore()
 const { list, editor } = store
-const { draft, save, clean, pending } = useEditorDraft({
+const { draft, save, clean, pending, reload } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.usersPrivileges,
@@ -28,9 +28,8 @@ const privilege = computed(() => list.rows.find(({ id }) => id === props.id))
 
 const { t } = useTranslation()
 const isPending = computed(() => list.loading || (!store.isLoaded && !list.error))
-/** A list that failed to load says so on the page behind. */
 const missing = computed(() =>
-  !privilege.value && store.isLoaded && !list.loading
+  !privilege.value && store.isLoaded && !list.loading && !list.error
     ? t('settings.common.drawer.not_found')
     : undefined
 )
@@ -45,7 +44,7 @@ const knownEditor = computed(() =>
     : {
         detail: null,
         loading: isPending.value,
-        loadError: null,
+        loadError: list.error,
         validations: {},
         saving: false,
         saveError: null,
@@ -62,6 +61,7 @@ const knownEditor = computed(() =>
     :verifying="pending"
     :editor="knownEditor"
     :unavailable="missing"
+    :retry="privilege ? reload : list.load"
     @submit="save"
   >
     <template v-if="privilege">

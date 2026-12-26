@@ -63,6 +63,20 @@ describe('StateNotice', () => {
     expect(onRetry).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps Retry busy until the caller’s retry settles, and does not start another', async () => {
+    let settle!: () => void
+    const onRetry = vi.fn(() => new Promise<void>((resolve) => (settle = resolve)))
+    const wrapper = mountNotice({ state: 'error', message: 'x', onRetry })
+    const button = wrapper.get('button')
+    await button.trigger('click')
+    expect(button.classes()).toContain('v-btn--loading')
+    await button.trigger('click')
+    expect(onRetry).toHaveBeenCalledTimes(1)
+    settle()
+    await flushPromises()
+    expect(button.classes()).not.toContain('v-btn--loading')
+  })
+
   it('shows the caller’s actions under the message', () => {
     const wrapper = mountNotice(
       { state: 'unreachable', message: 'Not accessible.' },

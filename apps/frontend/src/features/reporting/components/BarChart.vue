@@ -15,12 +15,16 @@ const {
   bars,
   format,
   loading = false,
+  // Not false when left out: the tab's state then.
+  failed = undefined,
 } = defineProps<{
   title: string
   bars: Bar[]
   format: (value: number) => string
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
+  /** The bars did not load: neither bars nor "no data". By default, whether the tab's load failed. */
+  failed?: boolean
 }>()
 /** A bar's label, when it is more than text. */
 defineSlots<{ label?(props: { label: string }): unknown }>()
@@ -31,7 +35,8 @@ const PLACEHOLDERS = [90, 70, 55, 40, 30]
 const titleId = useId()
 const state = useLoadState(
   () => loading,
-  () => bars.length > 0
+  () => bars.length > 0,
+  () => failed
 )
 const max = computed(() => Math.max(1, ...bars.map(({ value }) => value)))
 /** A sliver for the smallest values, as on a chart, so that each row has a bar. */
@@ -74,9 +79,9 @@ const shown = (value: number) => Math.max(value, max.value / 100)
       {{ $t('app.charts.no_data') }}
     </p>
     <ol
-      v-else
+      v-else-if="state !== 'failed'"
       class="list-none mb-0"
-      :class="{ 'opacity-50': state === 'reloading' }"
+      :class="{ reloading: state === 'reloading' }"
     >
       <li
         v-for="({ label, value, note }, i) in bars"

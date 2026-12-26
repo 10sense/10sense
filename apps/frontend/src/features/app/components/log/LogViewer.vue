@@ -9,7 +9,6 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import { formatDateTime } from '@/lib/format'
 import { useLogStore, type LogEntry } from '../../stores/logStore'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 
 /**
  * The log file of a service, newest first: searched, filtered by severity,
@@ -108,16 +107,15 @@ const columns = computed((): DataColumn<LogEntry>[] => [
 const table = useColumns(columns)
 
 const idPrefix = `log-${props.module}-${props.service}`
-
-useLoadFailure(
-  () => list.error,
-  () => list.load()
-)
 </script>
 
 <template>
   <div>
-    <TableContainer :empty="empty">
+    <TableContainer
+      :empty="empty"
+      :error="list.error"
+      :retry="list.load"
+    >
       <template #empty>{{ $t('app.log.empty') }}</template>
       <template #toolbar>
         <TableToolbar

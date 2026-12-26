@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import OutputBlock from '../../components/OutputBlock.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
@@ -38,29 +39,31 @@ const summary = computed(() => store.summary.join('\n'))
         </template>
       </SectionCard>
     </v-form-column>
-    <ListTable
-      :caption="$t('settings.activity.processes.caption')"
-      :rows="list.rows"
-      :row-key="(row) => row.id"
-      :to="(row) => editPath(settingsPaths.activityProcesses, row.id)"
-      :loading="list.loading"
-      :empty-text="store.isLoaded ? $t('settings.activity.processes.empty') : undefined"
-    >
-      <template #header>
-        <th scope="col">{{ $t('settings.activity.processes.columns.pid') }}</th>
-        <th scope="col">{{ $t('settings.activity.processes.columns.user') }}</th>
-        <th scope="col">{{ $t('settings.activity.processes.columns.cpu') }}</th>
-        <th scope="col">{{ $t('settings.activity.processes.columns.command') }}</th>
-      </template>
-      <template #row="{ row, to }">
-        <th scope="row">
-          <!-- A thread that started after procstat ran has no PID; the link needs a text. -->
-          <RowLink :to="to">{{ row.pid || '–' }}</RowLink>
-        </th>
-        <td>{{ row.user }}</td>
-        <td>{{ row.cpu }}</td>
-        <td class="text-break">{{ row.command }}</td>
-      </template>
-    </ListTable>
+    <TableContainer :empty="list.empty">
+      <template #empty>{{ $t('settings.activity.processes.empty') }}</template>
+      <ListTable
+        :caption="$t('settings.activity.processes.caption')"
+        :rows="list.rows"
+        :row-key="(row) => row.id"
+        :to="(row) => editPath(settingsPaths.activityProcesses, row.id)"
+        :loading="list.loading"
+      >
+        <template #header>
+          <th scope="col">{{ $t('settings.activity.processes.columns.pid') }}</th>
+          <th scope="col">{{ $t('settings.activity.processes.columns.user') }}</th>
+          <th scope="col">{{ $t('settings.activity.processes.columns.cpu') }}</th>
+          <th scope="col">{{ $t('settings.activity.processes.columns.command') }}</th>
+        </template>
+        <template #row="{ row, to }">
+          <th scope="row">
+            <!-- A thread that started after procstat ran has no PID; the link needs a text. -->
+            <RowLink :to="to">{{ row.pid || '–' }}</RowLink>
+          </th>
+          <td>{{ row.user }}</td>
+          <td>{{ row.cpu }}</td>
+          <td class="text-break">{{ row.command }}</td>
+        </template>
+      </ListTable>
+    </TableContainer>
   </TabPage>
 </template>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import DateField from '../components/DateField.vue'
 import InterfaceSelect from '../components/InterfaceSelect.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
+import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableTools from '@/features/app/components/table/TableTools.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
@@ -40,10 +41,26 @@ watch([isOn, () => store.filters.from, () => store.filters.to], loadInterfaces, 
 watch(isOn, load, { immediate: true })
 watchDebounced(() => ({ ...store.filters }), load, { debounce: 400 })
 const refresh = () => Promise.all([loadInterfaces(), load()])
+/** The tab reports what the filters need, the frame its flows. */
 const retry = async () => {
   await insight.source.load()
-  await refresh()
+  await loadInterfaces()
 }
+
+/** The firewall filters: a search without hits is not a list without flows. */
+const isFiltered = computed(() => {
+  const { device, port, destination, source } = store.filters
+  return [device, port, destination, source].some((value) => value.trim() !== '')
+})
+/**
+ * Once a filter was used the table stays: the list's answer is to the filters
+ * of its request, which are no longer those of the form when one is cleared.
+ */
+const wasFiltered = shallowRef(false)
+watch(isFiltered, (filtered) => (wasFiltered.value ||= filtered), { immediate: true })
+const empty = computed(() =>
+  wasFiltered.value && store.list.empty !== null ? false : store.list.empty
+)
 
 const stats = computed(() => [
   {
@@ -92,7 +109,7 @@ const cells: Record<string, (row: Flow) => string> = {
 
 <template>
   <TabPage
-    :error="insight.source.error ?? insight.active.error ?? store.list.error"
+    :error="insight.source.error ?? insight.active.error"
     :retry="retry"
   >
     <InsightGate>
@@ -173,28 +190,35 @@ const cells: Record<string, (row: Flow) => string> = {
       <StatCards
         :stats="stats"
         :loading="store.list.loading"
+        :failed="store.list.error ? true : undefined"
       />
-      <DataTable
-        :headers="table.headers"
-        :items="store.list.rows"
-        item-value="id"
-        :caption="$t('reporting.insight.details.caption')"
-        :to="(row) => detailPath(reportingPaths.insightDetails, row.id)"
-        :loading="store.list.loading"
-        :empty-text="$t('reporting.insight.details.empty')"
+      <TableContainer
+        :empty="empty"
+        :error="store.list.error"
+        :retry="load"
       >
-        <template #item.service="{ item: row, to }">
-          <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
-        </template>
-        <!-- The cells of plain text, as `cells` formats them. -->
-        <template
-          v-for="(format, key) in cells"
-          :key="key"
-          #[`item.${key}`]="{ item: row }"
+        <template #empty>{{ $t('reporting.insight.details.empty') }}</template>
+        <DataTable
+          :headers="table.headers"
+          :items="store.list.rows"
+          item-value="id"
+          :caption="$t('reporting.insight.details.caption')"
+          :to="(row) => detailPath(reportingPaths.insightDetails, row.id)"
+          :loading="store.list.loading"
         >
-          {{ format(row) }}
-        </template>
-      </DataTable>
+          <template #item.service="{ item: row, to }">
+            <RowLink :to="to">{{ row.service || $t('reporting.common.other') }}</RowLink>
+          </template>
+          <!-- The cells of plain text, as `cells` formats them. -->
+          <template
+            v-for="(format, key) in cells"
+            :key="key"
+            #[`item.${key}`]="{ item: row }"
+          >
+            {{ format(row) }}
+          </template>
+        </DataTable>
+      </TableContainer>
     </InsightGate>
   </TabPage>
 </template>

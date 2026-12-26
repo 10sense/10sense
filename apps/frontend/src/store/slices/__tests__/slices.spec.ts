@@ -28,6 +28,32 @@ function deferred<T>() {
 }
 
 describe('listSlice', () => {
+  it('loads quietly once the firewall has answered, and stands back while another load runs', async () => {
+    const answers: ((rows: number[]) => void)[] = []
+    const fetch = vi.fn(() => new Promise<number[]>((resolve) => answers.push(resolve)))
+    const list = listSlice<number>({ loadFailed: msg('routing.routes.errors.load'), fetch })
+    // Nothing to keep showing yet: the first one shows.
+    const first = list.loadQuietly()
+    expect(list.loading).toBe(true)
+    await list.loadQuietly()
+    expect(fetch).toHaveBeenCalledOnce()
+    answers[0]!([])
+    await first
+    expect(list.loading).toBe(false)
+
+    const poll = list.loadQuietly()
+    expect(list.loading).toBe(false)
+    answers[1]!([1])
+    await poll
+    expect(list.rows).toEqual([1])
+
+    // After `clear`, a quiet load is a first one again.
+    list.clear()
+    void list.loadQuietly()
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(list.loading).toBe(true)
+  })
+
   it('loads rows and passes the previous rows to fetch', async () => {
     const seen: number[][] = []
     const list = listSlice<number>({
@@ -68,6 +94,31 @@ describe('listSlice', () => {
     answer = []
     await list.load()
     expect(list.empty).toBe(false)
+  })
+
+  it('does not know whether it is empty after a first load that failed', async () => {
+    const fetch = vi.fn<() => Promise<number[]>>().mockRejectedValueOnce(new Error('down'))
+    const list = listSlice<number>({ loadFailed: msg('routing.routes.errors.load'), fetch })
+    await list.load()
+    expect(list).toMatchObject({ empty: null, loaded: false })
+    expect(list.error).not.toBeNull()
+    fetch.mockResolvedValue([])
+    await list.load()
+    expect(list).toMatchObject({ empty: true, loaded: true, error: null })
+  })
+
+  it('clears back to before the first answer, dropping a load that runs', async () => {
+    const late = deferred<number[]>()
+    const fetch = vi.fn<() => Promise<number[]>>().mockResolvedValueOnce([1])
+    const list = listSlice<number>({ loadFailed: msg('routing.routes.errors.load'), fetch })
+    await list.load()
+    fetch.mockReturnValueOnce(late.promise)
+    const load = list.load()
+    list.clear()
+    expect(list).toMatchObject({ rows: [], empty: null, loaded: false, loading: false })
+    late.resolve([2])
+    await load
+    expect(list).toMatchObject({ rows: [], empty: null, loaded: false })
   })
 
   it('reports a failure and keeps the rows', async () => {

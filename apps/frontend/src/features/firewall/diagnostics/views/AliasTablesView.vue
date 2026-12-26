@@ -78,6 +78,15 @@ const empty = computed(() => {
   return store.search.trim() !== '' && empty !== null ? false : empty
 })
 
+/**
+ * Why there are no entries to show: without a table, that the tables did not
+ * load. With one, the tables' own error is the tab's, and the entries stay.
+ */
+const listError = computed(() =>
+  selected.value === null ? store.tables.error : store.entries.error
+)
+const retryList = () => (selected.value === null ? store.tables.load() : store.entries.reload())
+
 const address = ref('')
 async function quickAdd() {
   const value = address.value.trim()
@@ -113,8 +122,8 @@ const table = useColumns(columns)
 
 <template>
   <TabPage
-    :error="store.tables.error ?? store.entries.error"
-    :retry="async () => refresh()"
+    :error="selected === null ? null : store.tables.error"
+    :retry="store.tables.load"
   >
     <div class="d-flex flex-wrap align-center ga-2 mb-4">
       <template v-if="tableOptions.length > 0">
@@ -171,7 +180,11 @@ const table = useColumns(columns)
     <ActionError :action="store.flush" />
     <ActionError :action="store.removal" />
 
-    <TableContainer :empty="empty">
+    <TableContainer
+      :empty="empty"
+      :error="listError"
+      :retry="retryList"
+    >
       <template #empty>
         {{
           selected === null

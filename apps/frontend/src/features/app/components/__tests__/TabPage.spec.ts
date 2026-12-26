@@ -218,19 +218,45 @@ describe('TabPage list and apply', () => {
   const newApply = (run: () => Promise<unknown>) =>
     applySlice({ applied: 'common.apply', id: 'apply:syslog', run })
 
-  it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
+  const failingList = () => {
     const fetch = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValue([])
-    const list = listSlice({ loadFailed: text('Could not load the rows.'), fetch })
+    return { fetch, list: listSlice({ loadFailed: text('Could not load the rows.'), fetch }) }
+  }
+
+  it('says above the tab that the load failed, and loads again when the firewall answers', async () => {
+    const { fetch, list } = failingList()
     await list.load()
     mountTemplate(listTemplate, { list })
-    expect(toasts).toMatchObject([{ severity: 'danger', message: list.error }])
-    expect(list.error).toContainEqual(text('Could not load the rows.'))
-    expect(button('Retry')).toBeUndefined()
+    expect(alertText()).toContain('Could not load the rows.')
+    expect(toasts).toEqual([])
 
     bus.emit('api:restored')
     await flushPromises()
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(list.error).toBeNull()
+    expect(shownAlerts()).toEqual([])
+  })
+
+  it('loads again on Retry, which is busy meanwhile', async () => {
+    const { fetch, list } = failingList()
+    await list.load()
+    mountTemplate(listTemplate, { list })
+    const loading = deferred<never[]>()
+    fetch.mockReturnValueOnce(loading.promise)
+    button('Retry')!.click()
+    await flushPromises()
+    expect(button('Retry')!.closest('.v-btn--loading')).not.toBeNull()
+    loading.resolve([])
+    await flushPromises()
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(shownAlerts()).toEqual([])
+  })
+
+  it('offers no Retry when the tab has none', async () => {
+    const { list } = failingList()
+    await list.load()
+    mountTemplate(`<TabPage :error="list.error">Rows</TabPage>`, { list })
+    expect(alertText()).toContain('Could not load the rows.')
+    expect(button('Retry')).toBeUndefined()
   })
 
   it('shows the pending changes and applies them', async () => {
@@ -402,13 +428,16 @@ describe('TabPage form tab', () => {
     expect(write).not.toHaveBeenCalled()
   })
 
-  it('reports a failed load in a toast, and loads again when the firewall answers', async () => {
+  it('says above the form that the load failed, and loads again when the firewall answers', async () => {
     read.mockRejectedValueOnce(new Error('boom'))
     const slice = newSlice()
     await slice.load()
     await mountForm(slice)
-    expect(toasts).toMatchObject([{ severity: 'danger', message: slice.loadError }])
-    expect(slice.loadError).toContainEqual(text('Could not load the settings.'))
+    expect(alertText()).toContain('Could not load the settings.')
+    expect(toasts).toEqual([])
+    // Neither fields nor their placeholder: the notice stands for them.
+    expect(input()).toBeNull()
+    expect(all('.v-skeleton-loader')).toEqual([])
     expect(isHeld()).toBe(true)
 
     bus.emit('api:restored')
@@ -563,19 +592,18 @@ describe('TabPage error summary', () => {
     await mountForm(slice)
     // Nothing may show itself, or scroll, some ticks after the mount.
     await new Promise((resolve) => setTimeout(resolve, 50))
-    const expectNoErrors = () => {
+    const expectNoErrors = (shown: HTMLElement[] = []) => {
       expect(all('form .v-alert')).toEqual([])
-      expect(shownAlerts()).toEqual([])
+      expect(shownAlerts()).toEqual(shown)
       expect(input().getAttribute('aria-invalid')).not.toBe('true')
     }
     expectNoErrors()
     loading.reject(new Error('boom'))
     await flushPromises()
-    // The failed load is a toast, not an alert of the form.
-    expect(toasts).toContainEqual(
-      expect.objectContaining({ severity: 'danger', message: slice.loadError })
-    )
-    expectNoErrors()
+    // The failed load is said above the form, not in it, and the values stay.
+    const [notice] = shownAlerts()
+    expect(notice?.textContent).toContain('Could not load the settings.')
+    expectNoErrors([notice!])
     expect(scrolledTo).toEqual([])
 
     reject({ files: 'Too many.' })

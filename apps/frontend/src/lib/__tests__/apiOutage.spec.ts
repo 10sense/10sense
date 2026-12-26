@@ -5,7 +5,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { retryOutages } from '../apiRetry'
+import { handleOutages } from '../apiOutage'
 import { bus } from '../bus'
 
 /** What the fake network does with a request: no answer, a timeout, or an answer. */
@@ -37,7 +37,7 @@ function client() {
   }
   const http = axios.create(config)
   const probeHttp = axios.create(config)
-  const control = retryOutages(http, { probe: () => probeHttp.get('/probe') })
+  const control = handleOutages(http, { probe: () => probeHttp.get('/probe') })
   return { http, ...control }
 }
 
@@ -61,7 +61,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('retryOutages', () => {
+describe('handleOutages', () => {
   it('passes answers through, errors included', async () => {
     const { http } = client()
     transport.mockReturnValueOnce({ status: 500, data: { errorMessage: 'no' } })
@@ -381,7 +381,7 @@ describe('retryOutages', () => {
       },
     }
     const http = axios.create(settings)
-    retryOutages(http, { probe: () => axios.create(settings).get('/probe') })
+    handleOutages(http, { probe: () => axios.create(settings).get('/probe') })
     return { http, hangUp: () => hangUps.shift()!(), sends: () => hangUps.length }
   }
 
@@ -466,7 +466,7 @@ describe('retryOutages', () => {
       },
     }
     const http = axios.create(settings)
-    retryOutages(http, { probe: () => axios.create(settings).get('/probe') })
+    handleOutages(http, { probe: () => axios.create(settings).get('/probe') })
     firewall = 'down'
     void http.get('/a').catch(() => undefined)
     await tick(0)
