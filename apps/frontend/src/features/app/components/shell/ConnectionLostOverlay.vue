@@ -8,7 +8,8 @@ import { useConnectionStore } from '../../stores/connectionStore'
 
 /**
  * Covers the whole app while the firewall's API does not answer (see
- * lib/apiOutage): why, and a spinner that lights up while a check runs.
+ * lib/apiOutage): why, or that a restart asked for here is under way, and a
+ * spinner that lights up while a check runs.
  * What the page loads waits meanwhile and arrives once the firewall answers,
  * so the page under it needs no error of its own. Once it answers, the dialog
  * says so for a few seconds, then goes.
@@ -17,7 +18,7 @@ import { useConnectionStore } from '../../stores/connectionStore'
  * drawer and dialog of the app (theirs start at 2400), so nothing under it
  * can be used until the firewall answers.
  */
-const { outage } = storeToRefs(useConnectionStore())
+const { outage, restarting } = storeToRefs(useConnectionStore())
 
 /** How long "Reconnected" shows before the dialog goes. */
 const RESTORED_MS = 3000
@@ -126,12 +127,19 @@ function onHidden() {
           <v-card-title
             tag="h2"
             class="text-wrap mt-5"
-            >{{ $t('app.connection.title') }}</v-card-title
+            >{{
+              $t(restarting ? 'app.connection.restarting' : 'app.connection.title')
+            }}</v-card-title
           >
         </v-card-item>
         <v-card-text>
-          <p>{{ $t(causeKey) }}</p>
-          <p class="mt-2">{{ $t('app.connection.waiting') }}</p>
+          <p
+            v-if="!restarting"
+            class="mb-2"
+          >
+            {{ $t(causeKey) }}
+          </p>
+          <p>{{ $t('app.connection.waiting') }}</p>
         </v-card-text>
       </div>
       <!-- Turns from grey to the primary colour while a check runs. -->
