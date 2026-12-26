@@ -11,7 +11,7 @@ import {
 import { unrefElement } from '@vueuse/core'
 import { firewallPaths } from '@/features/firewall/paths'
 import { singleIp, type AddressContext } from '../addressContext'
-import { useAddressLookupStore, type Neighbor } from '../stores/addressLookupStore'
+import { useAddressLookupStore } from '../stores/addressLookupStore'
 import CopyableLabel from './CopyableLabel.vue'
 import NetworkInterfaceLabel from './interfaces/NetworkInterfaceLabel.vue'
 import RelativeTime from './RelativeTime.vue'
@@ -43,57 +43,27 @@ const card = useTemplateRef<ComponentPublicInstance>('card')
 
 watch(() => singleIp(props.address), store.lookUp, { immediate: true })
 
-/** `key` is its label's, in the catalog. */
-type Fact =
-  | {
-      key: 'hostname' | 'description' | 'identity' | 'interface' | 'mac' | 'vendor' | 'client_id'
-      value: string
-    }
-  | { key: 'last_seen'; value: number }
-type Known = [key: Fact['key'], value: Fact['value'] | null | undefined]
-const known = (facts: Known[]) =>
-  facts.flatMap(([key, value]) => (value ? [{ key, value } as Fact] : []))
-
-const facts = computed(() => {
-  const { context } = props
-  return known([
-    ['hostname', context.hostname],
-    ['description', context.description],
-    ['identity', context.identity],
-    ['interface', context.interfaceName],
-    ['mac', context.mac],
-    ['vendor', context.vendor],
-    ['client_id', context.clientId],
-  ])
+/** Whether the screen knows more than the address and its name. */
+const hasFacts = computed(() => {
+  const { hostname, description, identity, interfaceName, mac, vendor, clientId } = props.context
+  return !!(hostname || description || identity || interfaceName || mac || vendor || clientId)
 })
 
 /**
- * What a device adds to the facts above it, which are not repeated: another MAC
- * address shows, the same one does not. All of it when it adds nothing.
+ * The devices with only what they add to the facts above them: another MAC
+ * address shows, the same one does not. A device that adds nothing is left out.
  */
-function neighborFacts({ mac, vendor, interfaceName, lastSeen }: Neighbor) {
-  const all = known([
-    ['mac', mac],
-    ['vendor', vendor],
-    ['interface', interfaceName],
-    ['last_seen', lastSeen],
-  ])
-  const added = all.filter(
-    ({ key, value }) => !facts.value.some((fact) => fact.key === key && fact.value === value)
-  )
-  return added.length > 0 ? added : all
-}
-
-/** What the screen knows, then each device; the first device has their title. */
-const blocks = computed(() =>
-  [
-    { isNeighbor: false, facts: facts.value },
-    ...(store.neighbors.data ?? []).map((neighbor, i) => ({
-      isNeighbor: i === 0,
-      facts: neighborFacts(neighbor),
-    })),
-  ].filter((block) => block.facts.length > 0)
-)
+const neighbors = computed(() => {
+  const { context } = props
+  return (store.neighbors.data ?? [])
+    .map(({ mac, vendor, interfaceName, lastSeen }) => ({
+      mac: mac === context.mac ? '' : mac,
+      vendor: vendor === context.vendor ? '' : vendor,
+      interfaceName: interfaceName === context.interfaceName ? '' : interfaceName,
+      lastSeen,
+    }))
+    .filter((device) => Object.values(device).some(Boolean))
+})
 
 const tablePath = (table: string) => ({ path: firewallPaths.diagnosticsAliases, query: { table } })
 
@@ -114,76 +84,137 @@ function onOpened() {
       role="dialog"
       :aria-labelledby="titleId"
       tabindex="-1"
-      max-width="24rem"
-      class="pa-3"
+      min-width="24rem"
+      max-width="32rem"
+      min-height="24rem"
+      color="bg-surface-light"
     >
-      <div class="d-flex flex-wrap align-center ga-1">
-        <!-- The margin is for the copy icon, which hangs after the text. -->
+      <v-card-title class="bg-background">
         <h2
           :id="titleId"
-          class="text-body-large font-weight-semibold text-break me-5"
+          class="text-title-large text-break"
         >
           <CopyableLabel
             ><code>{{ text }}</code></CopyableLabel
           >
-        </h2>
-        <div
-          role="status"
-          class="d-flex flex-wrap align-center ga-1"
-        >
+
           <template v-if="store.aliases.data?.length">
             <span class="d-sr-only">{{ $t('app.address_panel.aliases.title') }}</span>
             <v-status-chip
               v-for="table in store.aliases.data"
               :key="table"
-              color="info"
               :to="tablePath(table)"
               @click="emit('close')"
+              class="ml-2"
+              color="info"
               >{{ table }}</v-status-chip
             >
+            <v-spinner
+              v-if="store.aliases.loading || store.neighbors.loading"
+              :aria-label="$t('common.loading')"
+            />
           </template>
-          <v-spinner
-            v-if="store.aliases.loading || store.neighbors.loading"
-            :aria-label="$t('common.loading')"
-          />
-        </div>
-      </div>
-      <section
-        v-for="(block, i) in blocks"
-        :key="i"
-      >
-        <hr class="my-2" />
-        <h3
-          v-if="block.isNeighbor"
-          class="text-body-medium font-weight-semibold mb-1"
-        >
-          {{ $t('app.address_panel.neighbors.title') }}
-        </h3>
+        </h2>
+      </v-card-title>
+      <v-divider />
+      <v-card-item v-if="hasFacts">
         <v-list
           :lines="false"
+          bg-color="transparent"
           class="py-0"
         >
           <v-list-item
-            v-for="fact in block.facts"
-            :key="fact.key"
-            :subtitle="$t(`app.address_panel.fields.${fact.key}`)"
+            v-if="context.hostname"
+            :subtitle="$t('app.address_panel.fields.hostname')"
             class="px-0 text-break"
           >
-            <RelativeTime
-              v-if="fact.key === 'last_seen'"
-              :time="fact.value"
-            />
-            <CopyableLabel v-else-if="fact.key === 'hostname' || fact.key === 'mac'">{{
-              fact.value
-            }}</CopyableLabel>
-            <NetworkInterfaceLabel
-              v-else-if="fact.key === 'interface'"
-              :name="fact.value"
-            />
-            <template v-else>{{ fact.value }}</template>
+            <CopyableLabel>{{ context.hostname }}</CopyableLabel>
+          </v-list-item>
+          <v-list-item
+            v-if="context.description"
+            :subtitle="$t('app.address_panel.fields.description')"
+            class="px-0 text-break"
+          >
+            {{ context.description }}
+          </v-list-item>
+          <v-list-item
+            v-if="context.identity"
+            :subtitle="$t('app.address_panel.fields.identity')"
+            class="px-0 text-break"
+          >
+            {{ context.identity }}
+          </v-list-item>
+          <v-list-item
+            v-if="context.interfaceName"
+            :subtitle="$t('app.address_panel.fields.interface')"
+            class="px-0 text-break"
+          >
+            <NetworkInterfaceLabel :name="context.interfaceName" />
+          </v-list-item>
+          <v-list-item
+            v-if="context.mac"
+            :subtitle="$t('app.address_panel.fields.mac')"
+            class="px-0 text-break"
+          >
+            <CopyableLabel>{{ context.mac }}</CopyableLabel>
+          </v-list-item>
+          <v-list-item
+            v-if="context.vendor"
+            :subtitle="$t('app.address_panel.fields.vendor')"
+            class="px-0 text-break"
+          >
+            {{ context.vendor }}
+          </v-list-item>
+          <v-list-item
+            v-if="context.clientId"
+            :subtitle="$t('app.address_panel.fields.client_id')"
+            class="px-0 text-break"
+          >
+            {{ context.clientId }}
           </v-list-item>
         </v-list>
-      </section>
+      </v-card-item>
+      <v-card-item v-if="neighbors.length">
+        <h3 class="text-body-medium font-weight-semibold mb-1">
+          {{ $t('app.address_panel.neighbors.title') }}
+        </h3>
+        <v-list
+          v-for="(device, i) in neighbors"
+          :key="i"
+          :lines="false"
+          bg-color="transparent"
+          class="py-0"
+        >
+          <v-list-item
+            v-if="device.mac"
+            :subtitle="$t('app.address_panel.fields.mac')"
+            class="px-0 text-break"
+          >
+            <CopyableLabel>{{ device.mac }}</CopyableLabel>
+          </v-list-item>
+          <v-list-item
+            v-if="device.vendor"
+            :subtitle="$t('app.address_panel.fields.vendor')"
+            class="px-0 text-break"
+          >
+            <CopyableLabel>{{ device.vendor }}</CopyableLabel>
+          </v-list-item>
+          <v-list-item
+            v-if="device.interfaceName"
+            :subtitle="$t('app.address_panel.fields.interface')"
+            class="px-0 text-break"
+          >
+            <NetworkInterfaceLabel :name="device.interfaceName" />
+          </v-list-item>
+          <v-list-item
+            v-if="device.lastSeen"
+            :subtitle="$t('app.address_panel.fields.last_seen')"
+            class="px-0 text-break"
+          >
+            <RelativeTime :time="device.lastSeen" />
+          </v-list-item>
+        </v-list>
+      </v-card-item>
     </v-card>
   </v-context-popover>
 </template>
