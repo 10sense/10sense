@@ -18,7 +18,7 @@ const props = defineProps<{ id: string }>()
 
 const store = usePrivilegesStore()
 const { list, editor } = store
-const { draft, save, clean, pending, reload } = useEditorDraft({
+const { draft, save, saveFlags, reload } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.usersPrivileges,
@@ -57,8 +57,7 @@ const knownEditor = computed(() =>
     :title="privilege?.name ?? $t('settings.users.privileges.title_one')"
     :close-to="settingsPaths.usersPrivileges"
     form-id="privilege-form"
-    :clean="clean"
-    :verifying="pending"
+    :save="saveFlags"
     :editor="knownEditor"
     :unavailable="missing"
     :retry="privilege ? reload : list.load"

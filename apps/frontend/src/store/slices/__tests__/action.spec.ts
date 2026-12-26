@@ -62,12 +62,13 @@ describe('actionSlice', () => {
       return { apply, action: makeAction({ apply, ...options }) }
     }
 
-    it('lists the success in the source instead of a toast', async () => {
+    it('lists the success in the source and notifies it', async () => {
       const { apply, action } = make({ done: text('Removed x.') })
       expect(await action.run('stop', 'x')).toBe(true)
       expect(apply.pending).toBe(true)
-      expect(apply.changes).toEqual([{ severity: 'success', message: text('Removed x.') }])
-      expect(emit).not.toHaveBeenCalled()
+      const removed = { severity: 'success', message: text('Removed x.') }
+      expect(apply.changes).toEqual([removed])
+      expect(notifications()).toEqual([removed])
     })
 
     it('marks the source without a change when there is no `done`', async () => {

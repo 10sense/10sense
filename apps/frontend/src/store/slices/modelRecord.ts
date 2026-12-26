@@ -6,6 +6,7 @@ import {
   writeModel,
   type ModelField,
   type ModelOptions,
+  type ModelValue,
   type ModelValues,
 } from '@/lib/model/wire'
 import type { ModelRules } from '@shared/api/modelRules'
@@ -65,10 +66,14 @@ export interface ModelEditorOptions {
   rules?: ModelRules
   /** The form's own checks, instead of those of `rules`. */
   validator?: FormValidator<ModelValues>
-  /** The values of a new record, from those `get` gives it and the options it offers. */
+  /** The values of a new record, from those `get` gives it and the options it offers: its defaults. */
   initial?(form: ModelValues, options: ModelOptions): ModelValues
-  /** `initial` gave the new record values of its context (`ModelDetail.seeded`), not just defaults. */
-  seeded?(): boolean
+  /**
+   * A new record with the values of where it was asked for (a lease, a device),
+   * or undefined when it was asked for nowhere in particular. With them it can be
+   * saved as it opens (`ModelDetail.seeded`). `form` is what `initial` returned.
+   */
+  seed?(form: ModelValues, options: ModelOptions): ModelValues | undefined
   /** After an accepted save, e.g. reload the list and mark pending. */
   onSaved(): Promise<void>
 }
@@ -96,6 +101,19 @@ export const modelCheck =
         })
       : postJson('/tensense/model/validate/{module}/{controller}/{path}', body, { ...target })
 
+/**
+ * A `seed` that lays `values()`, e.g. a prefill, over the new record. Without
+ * any (none, or an empty object) the record is not seeded.
+ */
+export const seedWith =
+  <Values extends { [Key in keyof Values]?: ModelValue }>(
+    values: () => Values | null | undefined
+  ) =>
+  (form: ModelValues): ModelValues | undefined => {
+    const given = values()
+    return given && Object.keys(given).length > 0 ? { ...form, ...given } : undefined
+  }
+
 /** An `editorSlice` for a record of model fields. */
 export function modelEditorSlice(
   options: ModelEditorOptions
@@ -109,9 +127,11 @@ export function modelEditorSlice(
     readonly: fields.filter((field) => field.readonly).map((field) => field.key),
     async read(id) {
       const { values, options: choices } = readModel(nodeOf(await options.get(id), node), fields)
-      const form = id === undefined && options.initial ? options.initial(values, choices) : values
-      const seeded = id === undefined && options.seeded?.() === true
-      return { id: id ?? null, form, options: choices, ...(seeded && { seeded }) }
+      if (id !== undefined) return { id, form: values, options: choices }
+      const form = options.initial ? options.initial(values, choices) : values
+      const seed = options.seed?.(form, choices)
+      const seeded = seed !== undefined
+      return { id: null, form: seed ?? form, options: choices, ...(seeded && { seeded }) }
     },
     validator:
       options.validator ?? (options.rules ? modelValidator(fields, options.rules) : undefined),

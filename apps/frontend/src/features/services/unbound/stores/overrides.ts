@@ -1,11 +1,9 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { downloadFailure, downloadFile } from '@/lib/download'
-import { actionSlice, modelCheck, recordSlices } from '@/store/slices'
+import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
 import { UnboundUnboundHostsHostItem } from '@shared/api/generated/rules/unbound'
 import { msg } from '@shared/i18n/message'
 import {
-  HostOverrideImportSchema,
   HostOverrideSearchSchema,
   type HostAliasRow,
   type HostOverrideSearchRow,
@@ -133,45 +131,18 @@ export const useUnboundOverridesStore = defineStore('services/unbound/overrides'
     removed: (name) => msg('services.unbound.overrides.notify.removed', { name }),
   })
 
-  /** Downloads the overrides as CSV. */
-  const exportCsv = actionSlice<[]>({
-    failed: msg('services.unbound.overrides.errors.export'),
-    failure: downloadFailure,
-    async run() {
-      await downloadFile('/unbound/settings/download_host_overrides', undefined, {
-        fallbackName: 'unbound_host_overrides.csv',
-      })
-    },
-  })
-
-  /**
-   * Adds and updates overrides from CSV, as exported (keyed by `@uuid`). The
-   * firewall saves the rows it accepts and names the others.
-   */
-  const importCsv = actionSlice<[payload: string]>({
-    failed: msg('services.unbound.overrides.errors.import'),
-    async run(payload) {
-      const result = HostOverrideImportSchema.parse(
-        await postJson('/unbound/settings/upload_host_overrides', { payload })
-      )
-      const changed = result.inserted + result.updated > 0
-      if (changed) await list.load()
-      const rejected = result.validations.map(({ sequence, message }) =>
-        msg('services.unbound.overrides.import.row_error', { row: Number(sequence) + 1, message })
-      )
-      // What was imported is pending, also when some rows were refused.
-      if (rejected.length > 0) {
-        if (changed) service.apply.mark()
-        return rejected
-      }
-      service.apply.mark({
-        severity: 'success',
-        message: msg('services.unbound.overrides.notify.imported', {
-          inserted: result.inserted,
-          updated: result.updated,
-        }),
-      })
-    },
+  /** The overrides as CSV. An import adds and updates them, as exported (keyed by `@uuid`). */
+  const { exportCsv, importCsv } = csvSlices({
+    download: '/unbound/settings/download_host_overrides',
+    upload: '/unbound/settings/upload_host_overrides',
+    fallbackName: 'unbound_host_overrides.csv',
+    exportFailed: msg('services.unbound.overrides.errors.export'),
+    importFailed: msg('services.unbound.overrides.errors.import'),
+    rowError: (row, message) =>
+      msg('services.unbound.overrides.import.row_error', { row, message }),
+    imported: (counts) => msg('services.unbound.overrides.notify.imported', counts),
+    reload: () => list.load(),
+    apply: service.apply,
   })
 
   return { list, editor, removal, exportCsv, importCsv }

@@ -3,6 +3,7 @@ import type { Message } from '@shared/i18n/message'
 import { failure as defaultFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import type { ApplySlice } from './apply'
+import { notifyDone } from './notify'
 
 export interface ActionSlice<Args extends unknown[]> {
   /** One of its calls runs. Another one does nothing meanwhile. */
@@ -40,8 +41,8 @@ export interface ActionOptions<Args extends unknown[]> {
   done?: CallMessage<Args>
   /**
    * The source that the action leaves to apply, e.g. a removal: `done` is then
-   * listed in its changes, with the saves, instead of a toast. Actions that
-   * leave nothing to apply do not set it.
+   * also listed in its changes, with the saves. Actions that leave nothing to
+   * apply do not set it.
    */
   apply?: ApplySlice
   /** Turns what `run` throws into messages, e.g. `downloadFailure` for a download. */
@@ -95,9 +96,7 @@ export function actionSlice<Args extends unknown[]>(
         return false
       }
       if (options.done) {
-        const done = { severity: 'success' as const, message: sentence(options.done, args) }
-        if (options.apply) options.apply.mark(done)
-        else bus.emit('notify', done)
+        notifyDone({ severity: 'success', message: sentence(options.done, args) }, options.apply)
       } else options.apply?.mark()
       return true
     },

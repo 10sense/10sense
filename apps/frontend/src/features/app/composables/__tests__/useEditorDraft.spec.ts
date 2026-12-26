@@ -369,10 +369,7 @@ describe('useEditorDraft drawer', () => {
       closeTo: '/list',
       formId: 'thing-form',
       editor,
-      saveDisabled: false,
-      saveHint: undefined,
-      clean: true,
-      verifying: false,
+      save: { clean: true, verifying: false, invalid: false },
       ready: true,
     })
   })
@@ -401,7 +398,7 @@ describe('useEditorDraft drawer', () => {
   ])('is clean until %s is edited, and once the edit is undone', async (_, at) => {
     await openAt(at)
     const { name } = drawer.draft.value!
-    const isClean = () => drawer.drawer('thing-form').clean
+    const isClean = () => drawer.drawer('thing-form').save.clean
     expect(isClean()).toBe(true)
     drawer.draft.value!.name = 'EDITED'
     expect(isClean()).toBe(false)
@@ -413,7 +410,7 @@ describe('useEditorDraft drawer', () => {
     read.mockImplementation(async (id) => ({ ...record(id), seeded: true }))
     await openAt('/list/create')
     expect(drawer.dirty.value).toBe(false)
-    expect(drawer.drawer('thing-form').clean).toBe(false)
+    expect(drawer.drawer('thing-form').save.clean).toBe(false)
     drawer.drawer('thing-form').onSubmit()
     await flushPromises()
     expect(write).toHaveBeenCalledTimes(1)
@@ -430,22 +427,22 @@ describe('useEditorDraft drawer', () => {
       await openAt(at)
       const binding = () => drawer.drawer('thing-form')
       // The check on load has its answer.
-      expect(binding().verifying).toBe(false)
+      expect(binding().save.verifying).toBe(false)
 
       const answer = deferred<null>()
       verify.mockReturnValueOnce(answer.promise)
       drawer.draft.value!.name = 'EDITED'
       await flushPromises()
-      expect(binding()).toMatchObject({ clean: false, verifying: true, saveDisabled: false })
+      expect(binding().save).toEqual({ clean: false, verifying: true, invalid: false })
       await vi.waitFor(() => expect(verify).toHaveBeenCalledTimes(2))
-      expect(binding().verifying).toBe(true)
+      expect(binding().save.verifying).toBe(true)
       binding().onSubmit()
       await flushPromises()
       expect(write).not.toHaveBeenCalled()
 
       answer.resolve(null)
       await flushPromises()
-      expect(binding()).toMatchObject({ clean: false, verifying: false, saveDisabled: false })
+      expect(binding().save).toEqual({ clean: false, verifying: false, invalid: false })
       binding().onSubmit()
       await flushPromises()
       expect(write).toHaveBeenCalledTimes(1)

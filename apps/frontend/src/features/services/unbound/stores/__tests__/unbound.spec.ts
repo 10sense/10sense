@@ -211,7 +211,7 @@ describe('aliases', () => {
 })
 
 describe('pending changes', () => {
-  it('lists a removal with the saves, instead of a toast', async () => {
+  it('lists a removal with the saves, and notifies it', async () => {
     post.mockResolvedValueOnce({ result: 'deleted' })
     search.mockResolvedValueOnce({ rows: [] })
     const notify = vi.spyOn(bus, 'emit')
@@ -219,10 +219,12 @@ describe('pending changes', () => {
     expect(await removal.run('id-A', 'nas.lab.example')).toBe(true)
     const { apply } = useUnboundServiceStore()
     expect(apply.pending).toBe(true)
-    expect(apply.changes).toEqual([
-      { severity: 'success', message: rendersAs('Removed nas.lab.example and its aliases.') },
-    ])
-    expect(notify).not.toHaveBeenCalledWith('notify', expect.anything())
+    const removed = {
+      severity: 'success',
+      message: rendersAs('Removed nas.lab.example and its aliases.'),
+    }
+    expect(apply.changes).toEqual([removed])
+    expect(notify).toHaveBeenCalledWith('notify', removed)
   })
 
   it('lists a blocklist change under the blocklists, not the records', async () => {
@@ -239,8 +241,10 @@ describe('pending changes', () => {
     const { importCsv } = useUnboundOverridesStore()
     search.mockResolvedValue({ rows: [] })
     post.mockResolvedValueOnce({ inserted: 1, updated: 0, validations: [] })
+    const notify = vi.spyOn(bus, 'emit')
     await importCsv.run('csv')
     expect(service.apply.changes).toHaveLength(1)
+    expect(notify).toHaveBeenCalledWith('notify', service.apply.changes[0])
 
     service.apply.settle()
     post.mockResolvedValueOnce({

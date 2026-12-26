@@ -75,7 +75,7 @@ function setStart(value: string) {
 <template>
   <FormDrawer
     v-bind="form.drawer"
-    save-disabled
+    :save="{ blocked: true }"
     :save-hint="t('app.sample.save_hint')"
   >
     <SampleNotice />

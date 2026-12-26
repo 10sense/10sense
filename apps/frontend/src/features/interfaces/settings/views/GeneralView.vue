@@ -25,6 +25,7 @@ const model: SettingsModel = { fields: generalFields, textBase: 'interfaces.sett
         :form="form"
         id-prefix="interface-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
         :model="model"
       >
         <SectionCard :title="$t('interfaces.settings.sections.general')">
