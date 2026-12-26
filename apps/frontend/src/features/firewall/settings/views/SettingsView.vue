@@ -33,10 +33,7 @@ const model = computed<SettingsModel>(() => ({
 </script>
 
 <template>
-  <TabPage
-    sample
-    :error="form.loadError"
-  >
+  <TabPage sample>
     <v-form-column class="default-form-width">
       <!-- Its own form a tab: the messages of a save belong to one. -->
       <SettingsForm

@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { httpError } from '@/tests/apiErrors'
+import { shownErrors } from '@/tests/shownErrors'
 import { useWirelessStore } from '../../../devices/stores/wireless'
 import { useWirelessStatusStore } from '../../stores/wirelessStatus'
 import StatusView from '../StatusView.vue'
@@ -137,6 +139,16 @@ describe('wireless StatusView', () => {
       expect.anything()
     )
     expect(wrapper.text()).toContain('Nearby networks (2)')
+  })
+
+  it('says why a reload failed, not that the device is not applied', async () => {
+    const { wrapper } = await open('/status?device=ath0_wlan2')
+    vi.mocked(getJson).mockRejectedValue(httpError(500))
+    await useWirelessStatusStore().status.load('ath0_wlan2')
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('does not exist on the firewall yet')
+    // The networks and the stations.
+    expect(shownErrors(wrapper)).toHaveLength(2)
   })
 
   it('offers no scan with a device that is not applied', async () => {

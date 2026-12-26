@@ -135,7 +135,7 @@ const stations = useColumns(stationColumns)
     </StateNotice>
     <template v-else-if="device !== undefined">
       <h2
-        v-if="!status || status.present"
+        v-if="store.status.error || !status || status.present"
         class="text-title-medium mb-2"
       >
         {{
@@ -186,7 +186,7 @@ const stations = useColumns(stationColumns)
       <ActionError :action="store.rescan" />
 
       <StateNotice
-        v-if="status && !status.present"
+        v-if="!store.status.error && status && !status.present"
         state="empty"
         :message="$t('interfaces.wireless.status.not_applied', { device })"
       />

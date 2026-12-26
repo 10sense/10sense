@@ -91,11 +91,11 @@ const lineTo = ({ kind, id, schedule }: Line) =>
 </script>
 
 <template>
-  <TabPage
-    sample
-    :error="list.error"
-  >
-    <TableContainer :empty="list.empty">
+  <TabPage sample>
+    <TableContainer
+      :empty="list.empty"
+      :error="list.error"
+    >
       <template #empty>{{ t('firewall.schedules.empty') }}</template>
       <template #toolbar>
         <TableToolbar

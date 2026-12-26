@@ -72,6 +72,18 @@ describe('SnapshotsView', () => {
     expect(wrapper.text()).not.toContain(notice)
   })
 
+  it('says why asking again failed, not that snapshots need ZFS', async () => {
+    vi.mocked(getJson).mockResolvedValue({ supported: false })
+    const wrapper = await mountView()
+    await flushPromises()
+    expect(wrapper.text()).toContain(notice)
+    vi.mocked(getJson).mockRejectedValue(new Error('odd'))
+    await useSnapshotsStore().list.load()
+    await flushPromises()
+    expect(wrapper.text()).not.toContain(notice)
+    expect(shownErrors(wrapper)).toEqual([expect.stringContaining('Could not load the snapshots.')])
+  })
+
   it('says so when there are no snapshots, in place of the table', async () => {
     vi.mocked(postSearch).mockResolvedValue({ rows: [] })
     const wrapper = await mountView()

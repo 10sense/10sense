@@ -21,7 +21,7 @@ const filter = usePackageFilterStore()
 const detailPath = ({ name }: FirmwarePackage) => editPath(settingsPaths.updatesPackages, name)
 
 /** The firewall answered, and has no installed package: something is wrong with it. */
-const hasNone = computed(() => info.isLoaded && info.installedPackages.length === 0)
+const hasNone = computed(() => !info.error && info.isLoaded && info.installedPackages.length === 0)
 const emptyText = computed(() =>
   info.isLoaded && !hasNone.value && filter.isActive
     ? t('settings.updates.packages.empty_filtered')
