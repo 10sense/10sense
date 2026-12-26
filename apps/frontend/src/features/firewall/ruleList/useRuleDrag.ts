@@ -18,7 +18,7 @@ export interface RuleDragOptions<Rule extends Draggable> {
  * rule moves the dragged ones before it (`move_rule_before`). Nothing moves on
  * the page itself; the list reloads in the firewall's new order. The handle
  * takes `handleAttrs`, the row `rowAttrs` (`DataTable`'s `rowAttrs`).
- * "Move here" in manage mode does the same without a pointer.
+ * "Move here", for the chosen rules, does the same without a pointer.
  */
 export function useRuleDrag<Rule extends Draggable>(options: RuleDragOptions<Rule>) {
   /** The ids being dragged; empty while there is no drag. */

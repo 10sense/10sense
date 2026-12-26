@@ -210,7 +210,7 @@ describe('routing store: static routes', () => {
     await store.routes.list.load()
   }
 
-  it('filters by family and prunes the selection to visible routes', async () => {
+  it('filters by family', async () => {
     const store = useRoutingStore()
     vi.mocked(getJson).mockImplementation(async (path) =>
       path === '/routes/routes/ecmp_enabled'
@@ -225,12 +225,8 @@ describe('routing store: static routes', () => {
     await store.routes.list.load()
     expect(store.routes.familyCounts).toEqual({ all: 3, inet: 2, inet6: 1 })
 
-    store.routes.selection.start()
-    store.routes.selection.setAll(true)
-    expect(store.routes.selection.ids).toEqual(['r1', 'r2', 'r3'])
     store.routes.family = 'inet'
     expect(store.routes.filtered.map((r) => r.id)).toEqual(['r1', 'r2'])
-    expect(store.routes.selection.ids).toEqual(['r1', 'r2'])
     expect(store.routes.filtersActive).toBe(true)
   })
 
@@ -271,11 +267,9 @@ describe('routing store: static routes', () => {
     expect(emit).toHaveBeenLastCalledWith('system:changed')
   })
 
-  it('keeps a route that could not be removed selected', async () => {
+  it('keeps a route that could not be removed', async () => {
     const store = useRoutingStore()
     await reload(store)
-    store.routes.selection.start()
-    store.routes.selection.setAll(true)
     vi.mocked(postJson)
       .mockResolvedValueOnce({ result: 'deleted' })
       .mockResolvedValueOnce({ result: 'not found' })
@@ -284,9 +278,9 @@ describe('routing store: static routes', () => {
       path === '/routes/routes/ecmp_enabled' ? { status: 'on' } : { rows: [routeSearch.rows[1]] }
     )
 
-    await store.routes.removeMany.run(store.routes.selection.ids)
+    await store.routes.removeMany.run(['r1', 'r2'])
 
-    expect(store.routes.selection.ids).toEqual(['r2'])
+    expect(store.routes.list.rows.map((r) => r.id)).toEqual(['r2'])
   })
 
   it("removes the drawer's route by name and marks the change pending", async () => {

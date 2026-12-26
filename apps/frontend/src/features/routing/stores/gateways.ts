@@ -1,5 +1,4 @@
 import { defineStore } from 'pinia'
-import { computed } from 'vue'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
 import { RoutingGatewaysGateway_itemItem } from '@shared/api/generated/rules/routing'
@@ -9,14 +8,7 @@ import {
   GatewaySearchSchema,
   type GatewaySearchRow,
 } from '@shared/zod/routing/gateway.dto'
-import {
-  actionSlice,
-  modelCheck,
-  notifyBatch,
-  recordSlices,
-  selectionSlice,
-  type Batch,
-} from '@/store/slices'
+import { actionSlice, modelCheck, notifyBatch, recordSlices, type Batch } from '@/store/slices'
 import { gatewaySeverity, type Severity } from '../gatewayStatus'
 import { gatewayModel } from '../models'
 import { useGatewayApplyStore } from './gatewayApply'
@@ -138,9 +130,6 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
     removed: (name) => msg('routing.gateways.batch.removed', { count: 1, name }),
   })
 
-  const selectable = computed(() => list.rows.filter(isSelectable))
-  const selection = selectionSlice(selectable, (gw: GatewayRow) => gw.id)
-
   /**
    * One request per gateway (upstream's grid does the same). Successes are
    * notified, those already in the requested state apart; the list reloads
@@ -183,7 +172,7 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
     if (failed > 0) return []
   }
 
-  /** Enables or disables gateways, from manage mode. */
+  /** Enables or disables gateways. */
   const toggle = actionSlice<[ids: string[], enabled: boolean]>({
     failed: (_, enabled) =>
       msg(enabled ? 'routing.gateways.errors.enable' : 'routing.gateways.errors.disable'),
@@ -202,7 +191,7 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
       ),
   })
 
-  /** Removes gateways, from manage mode. */
+  /** Removes gateways. */
   const removeMany = actionSlice<[ids: string[]]>({
     failed: (ids) =>
       msg(
@@ -217,5 +206,5 @@ export const useGatewaysStore = defineStore('routing/gateways', () => {
       ),
   })
 
-  return { list, editor, selection, selectable, toggle, removeMany, removal }
+  return { list, editor, toggle, removeMany, removal }
 })
