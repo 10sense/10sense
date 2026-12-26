@@ -1,6 +1,7 @@
 import { reactive, ref } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
+import { createLoader, type Loader } from './loader'
 
 export interface ListSlice<Row> {
   rows: Row[]
@@ -36,31 +37,19 @@ export interface ListOptions<Row> {
 }
 
 export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
-  let latest = 0
-  /** The newest call while it runs, else 0. */
-  let running = 0
   /** The firewall has answered with rows, possibly none. */
   const answered = ref(false)
-  async function run(quiet: boolean) {
-    const call = (running = ++latest)
-    if (!quiet || (!answered.value && !state.error)) state.loading = true
-    try {
-      const rows = await options.fetch(state.rows as Row[])
-      if (call !== latest) return
+  const loader: Loader<[]> = createLoader({
+    state: () => state,
+    hasAnswer: () => answered.value,
+    fetch: () => options.fetch(state.rows),
+    receive(rows: Row[]) {
       state.rows = rows
       answered.value = true
-      state.error = null
-    } catch (error) {
-      if (call !== latest) return
-      state.error = (options.describeError ?? failure)(error, options.loadFailed)
-    } finally {
-      if (call === latest) {
-        running = 0
-        state.loading = false
-      }
-    }
-  }
-  const state = reactive({
+    },
+    describeError: (error) => (options.describeError ?? failure)(error, options.loadFailed),
+  })
+  const state: ListSlice<Row> = reactive({
     rows: [] as Row[],
     loading: false,
     error: null as Message[] | null,
@@ -70,17 +59,12 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
     get loaded(): boolean {
       return answered.value
     },
-    load: () => run(false),
-    loadQuietly: async () => {
-      if (!running) await run(true)
-    },
+    load: () => loader.load(),
+    loadQuietly: () => loader.loadQuietly(),
     clear() {
-      latest++
-      running = 0
+      loader.reset()
       state.rows = []
       answered.value = false
-      state.loading = false
-      state.error = null
     },
   }) as unknown as ListSlice<Row>
   return state

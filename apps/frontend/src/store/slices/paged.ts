@@ -2,6 +2,7 @@ import { reactive, ref } from 'vue'
 import type { Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
 import type { TableOptions } from '@/lib/api'
+import { createLoader, type Loader } from './loader'
 
 /** The page the table shows: `DataTable`'s `update:options`, which `load` takes as it is. */
 export type PageQuery = TableOptions
@@ -34,10 +35,20 @@ export function pagedSlice<Row>(options: {
   loadFailed: Message
   fetch(query: PageQuery): Promise<{ rows: Row[]; total: number }>
 }): PagedSlice<Row> {
-  let latest = 0
   let last: PageQuery = { page: 1, itemsPerPage: 25, sortBy: [] }
   const answered = ref(false)
-  const state = reactive({
+  const loader: Loader<[query: PageQuery]> = createLoader({
+    state: () => state,
+    hasAnswer: () => answered.value,
+    fetch: options.fetch,
+    receive({ rows, total }: { rows: Row[]; total: number }) {
+      state.rows = rows
+      state.total = total
+      answered.value = true
+    },
+    describeError: (error) => failure(error, options.loadFailed),
+  })
+  const state: PagedSlice<Row> = reactive({
     rows: [] as Row[],
     total: 0,
     loading: false,
@@ -48,32 +59,16 @@ export function pagedSlice<Row>(options: {
     get loaded(): boolean {
       return answered.value
     },
-    async load(query: PageQuery) {
+    load(query: PageQuery) {
       last = query
-      const call = ++latest
-      state.loading = true
-      try {
-        const { rows, total } = await options.fetch(query)
-        if (call !== latest) return
-        state.rows = rows
-        state.total = total
-        answered.value = true
-        state.error = null
-      } catch (error) {
-        if (call !== latest) return
-        state.error = failure(error, options.loadFailed)
-      } finally {
-        if (call === latest) state.loading = false
-      }
+      return loader.load(query)
     },
     reload: () => state.load(last),
     clear() {
-      latest++
+      loader.reset()
       state.rows = []
       state.total = 0
       answered.value = false
-      state.loading = false
-      state.error = null
     },
   }) as unknown as PagedSlice<Row>
   return state
