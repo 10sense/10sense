@@ -40,7 +40,7 @@ const ranges = computed(() => list.rows.find(({ id }) => id === props.id)?.range
 <template>
   <FormDrawer
     v-bind="form.drawer"
-    save-disabled
+    :save="{ blocked: true }"
     :save-hint="t('app.sample.save_hint')"
   >
     <SampleNotice />

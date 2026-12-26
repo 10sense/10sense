@@ -167,7 +167,7 @@ async function submit() {
     form-id="captive-portal-vouchers-generate"
     :editor="editor"
     :retry="store.providers.load"
-    :save-disabled="!ready"
+    :save="{ blocked: !ready }"
     :save-hint="ready ? undefined : $t('services.captive_portal.vouchers.generate.hint')"
     @submit="submit"
   >

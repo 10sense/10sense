@@ -1,59 +1,57 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
+import { useTranslation } from 'i18next-vue'
+import type { SaveState } from './saveState'
 
 /**
  * A form's submit button: of a settings form, or in a drawer's footer, where
  * `form` (passed on to the button) names the form it submits.
  *
- * It does not submit while the form saves (`busy`: it shows that it works), has
- * no edits (`clean`), cannot be saved (`disabled`, with a `hint` that says why)
- * or the firewall checks its last edit (`verifying`): it then says so, in the
- * warning colour, as the answer may hold the save. It is never natively
- * disabled, as that would lose the keyboard focus: it has it after a save, when
- * the form is clean again, and may have it when a check fails.
+ * It shows the `state` that the form has decided on (`saveState`) and submits
+ * only when that is `ready`. While the firewall checks the form's last edit it
+ * says so, in the warning colour, as the answer may hold the save. It is never
+ * natively disabled, as that would lose the keyboard focus: it has it after a
+ * save, when the form is clean again, and may have it when a check fails.
  */
 const props = defineProps<{
-  busy: boolean
-  /** Cannot be saved as it is, e.g. a check fails. */
-  disabled?: boolean
-  /** Why it is `disabled`, in a tooltip on hover or keyboard focus. */
+  state: SaveState
+  /** Why it is `blocked`, in a tooltip on hover or keyboard focus. */
   hint?: string
   label?: string
-  /** The form has no edits: nothing to save. */
-  clean?: boolean
-  /** The firewall is checking the form's last edit. */
-  verifying?: boolean
 }>()
 
+const { t } = useTranslation()
 const hintId = useId()
-/** Looks disabled. */
-const idle = computed(() => props.busy || props.clean || props.disabled)
-const checking = computed(() => props.verifying && !idle.value)
-const shownHint = computed(() => (props.disabled && !props.busy ? props.hint : undefined))
+const isVerifying = computed(() => props.state === 'verifying')
+const looksDisabled = computed(() => props.state !== 'ready' && !isVerifying.value)
+const shownHint = computed(() => {
+  if (props.state === 'invalid') return t('app.form.invalid_hint')
+  return props.state === 'blocked' ? props.hint : undefined
+})
 
 /** Also blocks Enter in a field, which clicks the button. */
 function block(event: MouseEvent) {
-  if (idle.value || checking.value) event.preventDefault()
+  if (props.state !== 'ready') event.preventDefault()
 }
 </script>
 
 <template>
   <v-btn
     type="submit"
-    :color="checking ? 'warning' : 'primary'"
+    :color="isVerifying ? 'warning' : 'primary'"
     variant="flat"
-    :loading="busy"
-    :aria-disabled="idle || checking ? 'true' : undefined"
-    :class="{ 'v-btn--disabled pointer-events-auto': idle }"
+    :loading="state === 'saving'"
+    :aria-disabled="state === 'ready' ? undefined : 'true'"
+    :class="{ 'v-btn--disabled pointer-events-auto': looksDisabled }"
     @click="block"
   >
     <template
-      v-if="checking"
+      v-if="isVerifying"
       #prepend
     >
       <v-spinner />
     </template>
-    {{ checking ? $t('app.form.verifying') : (label ?? $t('common.save')) }}
+    {{ isVerifying ? $t('app.form.verifying') : (label ?? $t('common.save')) }}
     <template v-if="shownHint">
       <!-- Hidden, so that it is not part of the button's name; a description may still point to it. -->
       <span

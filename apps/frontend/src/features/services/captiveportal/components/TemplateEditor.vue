@@ -103,8 +103,7 @@ function remove() {
         ? $t('services.captive_portal.templates.gone')
         : undefined
     "
-    :save-disabled="!ready"
-    :clean="!dirty"
+    :save="{ blocked: !ready, clean: !dirty }"
     :save-hint="ready ? undefined : $t('services.captive_portal.templates.hint')"
     @submit="submit"
   >
