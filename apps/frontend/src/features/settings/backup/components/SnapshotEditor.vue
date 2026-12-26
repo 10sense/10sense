@@ -22,7 +22,7 @@ const { t } = useTranslation()
 const { render } = useMessage()
 const text = useFieldText('settings.backup.snapshots')
 const { editor, list, removal, activation } = useSnapshotsStore()
-const { draft, save, closeAfter, clean, pending, reload } = useEditorDraft({
+const { draft, save, closeAfter, saveFlags, reload } = useEditorDraft({
   editor,
   id: () => props.id,
   closeTo: settingsPaths.backupSnapshots,
@@ -89,8 +89,7 @@ function activate(id: string) {
     :title="title"
     :close-to="settingsPaths.backupSnapshots"
     form-id="snapshot-form"
-    :clean="clean"
-    :verifying="pending"
+    :save="saveFlags"
     :editor="formEditor"
     :unavailable="unavailable"
     :retry="reload"

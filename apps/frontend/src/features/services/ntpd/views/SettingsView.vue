@@ -50,6 +50,7 @@ async function readLeapFile(file: File | File[] | null | undefined, form: { leap
         id-prefix="ntpd-settings"
         text-base="services.network_time.settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
       >
         <template #default="{ form, errors, required, bind }">
           <SectionCard :title="text.section('general')">

@@ -2,12 +2,11 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import { defineComponent, effectScope } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, RouterView, type Router } from 'vue-router'
+import { keepsDrawer, keepsTab } from '../../formStays'
 import {
   answerLeave,
   installLeaveGuard,
   isAskingToLeave,
-  keepsDrawer,
-  keepsTab,
   useUnsavedChanges,
 } from '../../leaveGuard'
 import { useCloseAfter } from '../useCloseAfter'
@@ -27,7 +26,7 @@ const page = { template: '<div />' }
 /** A drawer with unsaved edits. */
 const Drawer = defineComponent({
   setup() {
-    useUnsavedChanges({ dirty: true, stays: keepsDrawer })
+    useUnsavedChanges({ dirty: true, stays: keepsDrawer, settledWithDrawer: true })
     closeAfter = useCloseAfter('/list')
     return () => null
   },

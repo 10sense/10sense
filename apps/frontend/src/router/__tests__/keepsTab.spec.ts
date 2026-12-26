@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createMemoryHistory, createRouter, loadRouteLocation } from 'vue-router'
-import { keepsTab } from '@/features/app/leaveGuard'
+import { keepsTab } from '@/features/app/formStays'
 import { firewallPaths } from '@/features/firewall/paths'
 import { servicesPaths } from '@/features/services/paths'
 import { settingsPaths } from '@/features/settings/paths'

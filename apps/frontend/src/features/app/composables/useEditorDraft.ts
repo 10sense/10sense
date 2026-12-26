@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef, type Ref } from 'vue'
-import { useTranslation } from 'i18next-vue'
 import type { EditorSlice } from '@/store/slices'
 import type { FormDrawerBinding } from '../components/editorDrawer'
+import type { SaveFlags } from '../components/saveState'
 import { useCloseAfter } from './useCloseAfter'
 import { useFormChecks } from './useFormChecks'
 import type { FormFieldsContext } from '../components/form/settingsLayout'
@@ -56,10 +56,12 @@ export interface EditorDraft<Form> {
    */
   dirty: ComputedRef<boolean>
   /**
-   * Nothing to save: no edits. A new record is as it opened, with its defaults
-   * only, unless it opened with values of its context (`seeded`, see `ModelDetail`).
+   * What the form knows about its Save, for the `save` of a `FormDrawer`
+   * (`drawer` passes it). It is `clean` without edits: a new record is as it
+   * opened, with its defaults only, unless it opened with values of its context
+   * (`seeded`, see `ModelDetail`).
    */
-  clean: ComputedRef<boolean>
+  saveFlags: ComputedRef<Omit<SaveFlags, 'busy'>>
   /** Saves the draft, then closes the drawer. */
   save(): Promise<void>
   /** Closes the drawer after another action, such as a removal. See `useCloseAfter`. */
@@ -90,7 +92,6 @@ export function useEditorDraft<
   skip = () => [],
   fields,
 }: EditorDraftOptions<Form, Detail>): EditorDraft<Form> {
-  const { t } = useTranslation()
   const closeAfter = useCloseAfter(closeTo)
   const draft = ref(null) as Ref<Form | null>
   // Provides the fields' state by name, and `dirty` to the drawer's guard.
@@ -121,7 +122,11 @@ export function useEditorDraft<
     editor.close()
   })
 
-  const clean = computed(() => !checks.dirty.value && !editor.detail?.seeded)
+  const saveFlags = computed(() => ({
+    clean: !checks.dirty.value && !editor.detail?.seeded,
+    verifying: checks.pending.value,
+    invalid: checks.invalid.value,
+  }))
 
   async function save() {
     const form = draft.value
@@ -141,7 +146,7 @@ export function useEditorDraft<
     invalid: checks.invalid,
     pending: checks.pending,
     dirty: checks.dirty,
-    clean,
+    saveFlags,
     save,
     closeAfter,
     drawer: (formId) => ({
@@ -149,10 +154,7 @@ export function useEditorDraft<
       formId,
       editor,
       retry: reload,
-      saveDisabled: checks.invalid.value,
-      saveHint: checks.invalid.value ? t('app.form.invalid_hint') : undefined,
-      clean: clean.value,
-      verifying: checks.pending.value,
+      save: saveFlags.value,
       // draft is null for a moment after the record has loaded.
       ready: draft.value !== null,
       onSubmit: () => void save(),
