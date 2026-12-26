@@ -9,6 +9,9 @@ type Wire = string | number | boolean | null | undefined
 /** The value as text, empty when missing. */
 export const text = (value: Wire) => (value === null || value === undefined ? '' : String(value))
 
+/** A name from OpenVPN's status, which writes "UNDEF" for a client without one. */
+export const openvpnName = (value: Wire) => (value === 'UNDEF' ? '' : text(value))
+
 /** The value as a number, or null when missing or no number. */
 export function count(value: Wire): number | null {
   if (value === null || value === undefined || value === '') return null

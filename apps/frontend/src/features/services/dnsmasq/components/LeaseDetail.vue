@@ -2,6 +2,7 @@
 import { severityColor } from '@/features/app/components/table/status'
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
@@ -65,7 +66,15 @@ const findReservation = (lease: Lease) => ({
           >
             <IpAddressLabel
               :address="lease.ip"
-              context="address"
+              :context="
+                addressContext('address', {
+                  hostname: lease.hostname,
+                  mac: lease.mac,
+                  vendor: lease.vendor,
+                  clientId: lease.clientId,
+                  interfaceName: lease.interface,
+                })
+              "
             />
           </FactItem>
           <FactItem :label="$t('services.dnsmasq.leases.columns.interface')">

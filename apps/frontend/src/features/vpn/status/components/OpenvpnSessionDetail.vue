@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
@@ -83,7 +84,12 @@ async function run(session: OpenvpnSession, action: SessionAction) {
           >
             <IpAddressLabel
               :address="session.realAddress"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', {
+                  identity: session.username || session.commonName,
+                  description: session.description,
+                })
+              "
             />
           </FactItem>
           <FactItem
@@ -92,7 +98,12 @@ async function run(session: OpenvpnSession, action: SessionAction) {
           >
             <IpAddressLabel
               :address="session.virtualAddress"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', {
+                  identity: session.username || session.commonName,
+                  description: session.description,
+                })
+              "
             />
           </FactItem>
           <FactItem
@@ -101,7 +112,12 @@ async function run(session: OpenvpnSession, action: SessionAction) {
           >
             <IpAddressLabel
               :address="session.virtualIpv6"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', {
+                  identity: session.username || session.commonName,
+                  description: session.description,
+                })
+              "
             />
           </FactItem>
           <FactItem

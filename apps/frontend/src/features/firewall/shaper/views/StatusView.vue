@@ -225,14 +225,14 @@ const hint = (node: ActivityNode) =>
                           <IpAddressLabel
                             v-if="flow.Source"
                             :address="flow.Source"
-                            context="address"
+                            :context="{ name: 'address' }"
                           />
                         </td>
                         <td>
                           <IpAddressLabel
                             v-if="flow.Destination"
                             :address="flow.Destination"
-                            context="address"
+                            :context="{ name: 'address' }"
                           />
                         </td>
                         <td class="text-end">{{ formatNumber(flow.pkt) }}</td>

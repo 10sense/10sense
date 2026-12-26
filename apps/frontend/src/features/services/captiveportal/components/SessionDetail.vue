@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
@@ -70,7 +71,7 @@ function disconnect(session: Session) {
             >
               <IpAddressLabel
                 :address="address"
-                context="address"
+                :context="addressContext('address', { mac: session.mac, identity: session.user })"
               />
             </div>
           </FactItem>

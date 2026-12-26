@@ -63,7 +63,7 @@ const facts = computed<[string, string][]>(() => {
           >
             <IpAddressLabel
               :address="peer.server"
-              context="address"
+              :context="{ name: 'address' }"
             />
             <v-status-chip
               :color="severityColor(status.severity)"
@@ -96,7 +96,7 @@ const facts = computed<[string, string][]>(() => {
               <IpAddressLabel
                 v-if="isIp(value)"
                 :address="value"
-                context="address"
+                :context="{ name: 'address' }"
               />
               <template v-else>{{ value }}</template>
             </v-list-item>

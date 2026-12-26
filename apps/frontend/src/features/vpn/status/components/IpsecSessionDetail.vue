@@ -3,6 +3,7 @@ import { severityColor } from '@/features/app/components/table/status'
 import { computed, watch } from 'vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
@@ -44,6 +45,9 @@ useLoadFailure(
   () => store.children.error,
   () => session.value?.connected && store.children.load(session.value.id)
 )
+
+/** An end's configured IKE ID; "%any" lets a peer give any, so it names nobody. */
+const identityOf = (id: string) => (id === '%any' ? '' : id)
 </script>
 
 <template>
@@ -83,7 +87,12 @@ useLoadFailure(
           >
             <IpAddressLabel
               :address="session.localAddress"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', {
+                  identity: identityOf(session.localId),
+                  description: session.description,
+                })
+              "
             />
           </FactItem>
           <FactItem
@@ -92,7 +101,12 @@ useLoadFailure(
           >
             <IpAddressLabel
               :address="session.remoteAddress"
-              context="vpn-peer"
+              :context="
+                addressContext('vpn-peer', {
+                  identity: identityOf(session.remoteId),
+                  description: session.description,
+                })
+              "
             />
           </FactItem>
           <FactItem
@@ -179,7 +193,7 @@ useLoadFailure(
                 >
                   <IpAddressLabel
                     :address="subnet"
-                    context="vpn-peer"
+                    :context="addressContext('vpn-peer', { description: child.description })"
                   />
                 </div>
               </FactItem>
@@ -193,7 +207,7 @@ useLoadFailure(
                 >
                   <IpAddressLabel
                     :address="subnet"
-                    context="vpn-peer"
+                    :context="addressContext('vpn-peer', { description: child.description })"
                   />
                 </div>
               </FactItem>

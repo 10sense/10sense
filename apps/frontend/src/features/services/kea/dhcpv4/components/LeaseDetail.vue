@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
@@ -84,7 +85,15 @@ async function remove(lease: Lease4) {
           >
             <IpAddressLabel
               :address="lease.ip"
-              context="address"
+              :context="
+                addressContext('address', {
+                  hostname: lease.hostname,
+                  mac: lease.mac,
+                  vendor: lease.vendor,
+                  clientId: lease.clientId,
+                  interfaceName: lease.interface,
+                })
+              "
             />
           </FactItem>
           <FactItem

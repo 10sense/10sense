@@ -89,7 +89,7 @@ const opened = ref(['groups', 'locations', 'attributes'])
             >
               <IpAddressLabel
                 :address="network"
-                context="where-used"
+                :context="{ name: 'where-used' }"
               />
             </div>
           </v-list-item-subtitle>

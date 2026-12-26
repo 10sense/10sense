@@ -3,7 +3,7 @@ import { getJson } from '@/lib/api'
 import { listSlice } from '@/store/slices'
 import { msg, type Message } from '@shared/i18n/message'
 import { OpenvpnRoutesSchema } from '@shared/zod/vpn/status.dto'
-import { epoch, openvpnType, text } from './values'
+import { epoch, openvpnName, openvpnType, text } from './values'
 
 /** A network an OpenVPN server routes to one of its clients. */
 export interface OpenvpnRoute {
@@ -29,7 +29,7 @@ export const useOpenvpnRoutesStore = defineStore('vpn/status/openvpn-routes', ()
       return rows.map((row) => ({
         id: `${row.id}:${text(row.virtual_address)}:${text(row.real_address)}`,
         network: text(row.virtual_address),
-        commonName: text(row.common_name),
+        commonName: openvpnName(row.common_name),
         name: text(row.description),
         type: openvpnType(row.type),
         realAddress: text(row.real_address),

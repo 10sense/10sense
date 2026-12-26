@@ -3,7 +3,7 @@ import { mdiCancel, mdiCheck, mdiHelp } from '@mdi/js'
 import { useTranslation } from 'i18next-vue'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import { severityColor } from '@/features/app/components/table/status'
-import type { AddressContext } from '@/features/app/addressContext'
+import type { AddressContextName } from '@/features/app/addressContext'
 import type { BlocklistTest } from '../stores/tester'
 
 /**
@@ -27,7 +27,7 @@ interface Fact {
   label: string
   value?: string
   addresses?: string[]
-  context?: AddressContext
+  context?: AddressContextName
 }
 
 /** The details that are there, labelled; a domain that passes has none. */
@@ -121,7 +121,7 @@ function facts(row: BlocklistTest): Fact[] {
                     v-for="address in fact.addresses"
                     :key="address"
                     :address="address"
-                    :context="fact.context ?? 'address'"
+                    :context="{ name: fact.context ?? 'address' }"
                   />
                   <template v-if="fact.value">{{ fact.value }}</template>
                 </dd>

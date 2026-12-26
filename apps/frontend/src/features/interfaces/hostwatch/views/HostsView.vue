@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
@@ -148,7 +149,14 @@ watch(
         <template #item.ip="{ item: row }">
           <IpAddressLabel
             :address="row.ip"
-            context="address"
+            :context="
+              addressContext('address', {
+                hostname: hosts.names.get(row.ip),
+                mac: row.mac,
+                vendor: row.organization,
+                interfaceName: row.interfaceName,
+              })
+            "
           />
         </template>
         <template #item.hostname="{ item: row }">

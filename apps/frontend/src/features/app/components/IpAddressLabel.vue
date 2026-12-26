@@ -8,11 +8,14 @@ import CopyableLabel from './CopyableLabel.vue'
  * a form, or in a row that opens a record.
  */
 const { port = '' } = defineProps<{
-  /** As the firewall gives it: an IP, a network, or an IP and port in one. */
+  /**
+   * As the firewall gives it: an IP, a network, an IP and port in one, or at
+   * times a host name (a DNS client, a ping target). Check before looking it up.
+   */
   address: string
   /** Where it is a field of its own: shown, and copied, after the address. */
   port?: string
-  /** What the address is about here; nothing shows it yet. */
+  /** The question it raises here, and what is known about it; nothing shows it yet. */
   context: AddressContext
 }>()
 </script>

@@ -52,7 +52,7 @@ defineProps<{ peers: RecentPeer[] }>()
             >
               <IpAddressLabel
                 :address="peer.address"
-                context="address"
+                :context="{ name: 'address' }"
               />
             </th>
             <td class="text-end text-no-wrap">{{ formatBitrate(peer.rate) }}</td>

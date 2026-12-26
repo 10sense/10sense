@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CopyableLabel from '@/features/app/components/CopyableLabel.vue'
+import { addressContext } from '@/features/app/addressContext'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
@@ -34,7 +35,7 @@ const sourceOut = computed(() => talkerSource(props.samples, 'out', line.value))
     <h2 class="text-title-large font-weight-semibold text-break mb-1">
       <IpAddressLabel
         :address="host.address"
-        context="address"
+        :context="addressContext('address', { hostname: host.hostname })"
       />
     </h2>
     <p

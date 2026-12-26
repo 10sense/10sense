@@ -19,6 +19,8 @@ export interface IpsecSession {
   id: string
   /** Its description, else its name. */
   name: string
+  /** As configured: empty without one. */
+  description: string
   connected: boolean
   version: string
   /** IKEv1, which strongSwan deprecates. */
@@ -39,7 +41,10 @@ export interface IpsecSession {
 /** A child SA (phase 2) of a connection that is up. */
 export interface IpsecChild {
   id: string
+  /** Its description, else its name in swanctl. */
   name: string
+  /** As configured: empty without one. */
+  description: string
   localSubnets: string[]
   remoteSubnets: string[]
   state: string
@@ -67,6 +72,7 @@ export const useIpsecSessionsStore = defineStore('vpn/status/ipsec-sessions', ()
         return {
           id: row.name,
           name: text(row.phase1desc) || row.name,
+          description: text(row.phase1desc),
           connected: row.connected,
           version,
           deprecated: version === '1' || version.toLowerCase().includes('ikev1'),
@@ -99,6 +105,7 @@ export const useIpsecSessionsStore = defineStore('vpn/status/ipsec-sessions', ()
         rows: rows.map((row, index) => ({
           id: `${row.name}:${index}`,
           name: text(row.phase2desc) || row.name,
+          description: text(row.phase2desc),
           localSubnets: items(row['local-ts']),
           remoteSubnets: items(row['remote-ts']),
           state: text(row.state),

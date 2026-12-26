@@ -146,7 +146,7 @@ async function dropSelected() {
           <IpAddressLabel
             v-else-if="item[key]"
             v-bind="item[key]"
-            context="address"
+            :context="{ name: 'address' }"
           />
         </template>
         <template #item.gateway="{ item }">
@@ -158,7 +158,7 @@ async function dropSelected() {
           <IpAddressLabel
             v-else-if="item.gateway"
             :address="item.gateway"
-            context="gateway"
+            :context="{ name: 'gateway' }"
           />
         </template>
         <template #item.descr="{ item }">
