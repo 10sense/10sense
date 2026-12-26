@@ -37,6 +37,9 @@ export interface VoucherRequest {
   group: string
 }
 
+/** Ends a load of the vouchers in its error state: `providers.error` says why. */
+class ProvidersNotLoaded extends Error {}
+
 const stateOf = (state: string): VoucherState =>
   state === 'valid' || state === 'expired' ? state : 'unused'
 
@@ -73,7 +76,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     async fetch() {
       if (!providers.data) await providers.load()
       // Without the voucher servers the vouchers are not known: not "none".
-      if (!providers.data) throw new Error('The voucher servers did not load')
+      if (!providers.data) throw new ProvidersNotLoaded()
       const server = provider.value
       if (!server) return []
       const groups = NameListSchema.parse(
