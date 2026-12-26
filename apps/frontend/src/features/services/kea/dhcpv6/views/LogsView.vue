@@ -9,7 +9,7 @@ import TabPage from '@/features/app/components/TabPage.vue'
   <TabPage>
     <LogViewer
       service="kea"
-      :processes="['kea-dhcp6']"
+      process="kea-dhcp6"
     />
   </TabPage>
 </template>

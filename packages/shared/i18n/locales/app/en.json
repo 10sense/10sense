@@ -116,7 +116,9 @@
     },
     "log": {
       "all_severities": "All severities",
-      "caption": "Log entries",
+      "auto_refresh": "Auto refresh",
+      "behind": "There are many new entries. Go to the newest.",
+      "caption": "Log entries, oldest first",
       "columns": {
         "message": "Message",
         "pid": "PID",
@@ -126,11 +128,16 @@
       },
       "empty": "The log is empty.",
       "errors": {
-        "load": "Could not load the log."
+        "load": "Could not load the log.",
+        "older": "Could not load older entries.",
+        "refresh": "Could not refresh the log."
       },
+      "limit": "Showing the newest {count, number} entries. Search to find older ones.",
+      "new_entries": "{count, plural, one {# new entry. Go to the newest.} other {# new entries. Go to the newest.}}",
       "no_matches": "No entries match the search or the severity.",
+      "retry": "Retry",
       "severity_filter": "Severity",
-      "truncated": "Showing the newest {shown, number} of {total, number} entries."
+      "start": "Start of the log"
     },
     "manage": {
       "selected": "{count, plural, one {# selected} other {# selected}}"

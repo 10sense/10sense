@@ -1,0 +1,180 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { VInfiniteScroll } from 'vuetify/components/VInfiniteScroll'
+import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
+import { postJson } from '@/lib/api'
+import LogViewer from '../LogViewer.vue'
+
+/** `v-intersect` of the end of the entries: jsdom has no layout, so the spec says when it is in view. */
+const intersect = vi.hoisted((): { tell: (inView: boolean) => void } => ({ tell: () => {} }))
+vi.mock('vuetify/directives', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('vuetify/directives')>()),
+  Intersect: {
+    mounted: (_element: Element, { value }: { value: (inView: boolean) => void }) => {
+      intersect.tell = value
+    },
+  },
+}))
+
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  postJson: vi.fn(),
+}))
+const post = vi.mocked(postJson)
+enableAutoUnmount(afterEach)
+
+let count = 0
+beforeEach(() => {
+  vi.useFakeTimers()
+  count = 20
+  post.mockReset()
+  post.mockImplementation(async (_path, body) => {
+    const { rowCount, searchPhrase } = body as { rowCount: number; searchPhrase: string }
+    const rows = Array.from({ length: Math.min(count, rowCount) }, (_, i) => ({
+      timestamp: '2026-12-10T21:14:47',
+      severity: 'Error',
+      process_name: 'kea',
+      pid: '1',
+      rnum: i + 1,
+      line: `line ${count - i}`,
+    }))
+    return { rows: searchPhrase === 'nothing' ? [] : rows, total_rows: rows.length }
+  })
+})
+afterEach(() => vi.useRealTimers())
+
+async function mountViewer() {
+  const wrapper = mount(LogViewer, { props: { service: 'kea' }, attachTo: document.body })
+  await vi.advanceTimersByTimeAsync(500)
+  return wrapper
+}
+type Wrapper = Awaited<ReturnType<typeof mountViewer>>
+
+/** The end of the entries comes into view, or leaves it. */
+async function end(inView: boolean) {
+  intersect.tell(inView)
+  await vi.advanceTimersByTimeAsync(100)
+}
+const arrow = (wrapper: Wrapper) => wrapper.get('.v-fab .v-btn')
+const shown = (wrapper: Wrapper) => (arrow(wrapper).element as HTMLElement).style.display !== 'none'
+const button = (wrapper: Wrapper, name: string) =>
+  wrapper.findAll('button').find((b) => b.text() === name || b.attributes('aria-label') === name)!
+const bodies = () => post.mock.calls.map(([, body]) => body)
+
+describe('LogViewer', () => {
+  it('shows the oldest entry at the top and the newest at the bottom', async () => {
+    const wrapper = await mountViewer()
+    const rows = wrapper.findAll('tbody tr[data-entry]')
+    expect(rows[0]!.text()).toContain('line 1')
+    expect(rows.at(-1)!.text()).toContain('line 20')
+    expect(rows[0]!.get('td').attributes('role')).toBe('rowheader')
+    expect(wrapper.text()).toContain('Start of the log')
+  })
+
+  it('refreshes every 5 seconds, unless Auto refresh is off', async () => {
+    const wrapper = await mountViewer()
+    const before = post.mock.calls.length
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(post).toHaveBeenCalledTimes(before + 1)
+
+    const toggle = button(wrapper, 'Auto refresh')
+    expect(toggle.attributes('aria-pressed')).toBe('true')
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-pressed')).toBe('false')
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(post).toHaveBeenCalledTimes(before + 1)
+
+    await button(wrapper, 'Refresh').trigger('click')
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(before + 2)
+  })
+
+  it('counts the new entries out of view, and not those seen', async () => {
+    const wrapper = await mountViewer()
+    await end(true)
+    expect(shown(wrapper)).toBe(false)
+
+    count += 1
+    const { length } = post.mock.calls
+    while (post.mock.calls.length === length) await vi.advanceTimersByTimeAsync(10)
+    // The new row pushes the end out of view, which the browser tells within a frame.
+    await end(false)
+    expect(shown(wrapper)).toBe(true)
+    expect(arrow(wrapper).text()).toBe('1 new entry. Go to the newest.')
+    const status = () => wrapper.get('.d-sr-only[role="status"]').text()
+    expect(status()).toBe('1 new entry. Go to the newest.')
+
+    count += 2
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(arrow(wrapper).text()).toBe('3 new entries. Go to the newest.')
+    expect(status()).toBe('1 new entry. Go to the newest.')
+
+    await arrow(wrapper).trigger('click')
+    expect(document.activeElement?.classList).toContain('v-table__wrapper')
+    await end(true)
+    expect(shown(wrapper)).toBe(false)
+    await end(false)
+    expect(shown(wrapper)).toBe(false)
+  })
+
+  it('counts new entries that fit in the table as seen', async () => {
+    const wrapper = await mountViewer()
+    await end(true)
+    count += 1
+    await vi.advanceTimersByTimeAsync(5100)
+    await end(false)
+    expect(shown(wrapper)).toBe(false)
+  })
+
+  it('starts again at the newest entries when it is too far behind', async () => {
+    const wrapper = await mountViewer()
+    count += 2000
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(arrow(wrapper).text()).toBe('There are many new entries. Go to the newest.')
+    await arrow(wrapper).trigger('click')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(wrapper.text()).toContain('line 1921')
+    expect(shown(wrapper)).toBe(false)
+  })
+
+  it('searches once the typing stops, and at once by severity', async () => {
+    const wrapper = await mountViewer()
+    const before = post.mock.calls.length
+    await wrapper.get('input[type="search"]').setValue('not')
+    await vi.advanceTimersByTimeAsync(300)
+    await wrapper.get('input[type="search"]').setValue('nothing')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(bodies().slice(before)).toEqual([{ rowCount: 100, current: 1, searchPhrase: 'nothing' }])
+    expect(wrapper.text()).toContain('No entries match the search or the severity.')
+
+    wrapper.getComponent(OptionSelect).vm.$emit('update:modelValue', 'Error')
+    await flushPromises()
+    expect(bodies().at(-1)).toMatchObject({ searchPhrase: 'nothing', severity: ['Error'] })
+  })
+
+  it('keeps the entries when a refresh fails, and says so', async () => {
+    const wrapper = await mountViewer()
+    post.mockRejectedValueOnce(new Error('no'))
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(wrapper.get('.v-alert').text()).toContain('Could not refresh the log.')
+    expect(wrapper.text()).toContain('line 20')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(wrapper.find('.v-alert').exists()).toBe(false)
+  })
+
+  it('tells the loader whether the older entries came', async () => {
+    count = 300
+    const wrapper = await mountViewer()
+    const scroll = wrapper.getComponent(VInfiniteScroll)
+    const done = vi.fn()
+    const load = async () => {
+      scroll.vm.$emit('load', { side: 'start', done })
+      await vi.advanceTimersByTimeAsync(300)
+    }
+    post.mockRejectedValueOnce(new Error('no'))
+    await load()
+    expect(done).toHaveBeenLastCalledWith('error')
+    await load()
+    expect(done).toHaveBeenLastCalledWith('ok')
+  })
+})

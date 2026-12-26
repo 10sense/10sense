@@ -163,6 +163,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     AdvancedPanel: { VExpansionPanels: { flat: true, static: true, eager: true } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
+    LogTable: { VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
     // Tier 0 on small screens: as high as its buttons (Vuetify's 56 cuts their labels).

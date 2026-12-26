@@ -8,7 +8,8 @@ const text = z.string().catch('')
 /**
  * One entry, newest first. `timestamp` is the firewall's local time without a
  * zone (`2026-12-10T21:14:47`); `severity` the syslog severity by name
- * ("Error", "Notice", ...); `rnum` its number in the file.
+ * ("Error", "Notice", ...); `rnum` its number counted back from the newest line,
+ * which changes with every new one.
  */
 const LogRow = z.looseObject({
   timestamp: text,
@@ -20,7 +21,10 @@ const LogRow = z.looseObject({
 })
 export type LogRow = z.infer<typeof LogRow>
 
-/** The newest entries (upstream returns at most 5000), and how many the file holds. */
+/**
+ * A page of the entries, newest first. `total_rows` is not how many there are: the
+ * firewall stops counting one entry past the page.
+ */
 export const LogSearchSchema = z.looseObject({
   rows: z.array(LogRow),
   total_rows: z.coerce.number().catch(0),
