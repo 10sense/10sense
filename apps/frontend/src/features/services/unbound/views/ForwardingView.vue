@@ -39,7 +39,6 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
   >
     <UnboundGate />
     <SettingsForm
-      skeleton
       :form="form"
       id-prefix="unbound-forwarding"
       :model="model"

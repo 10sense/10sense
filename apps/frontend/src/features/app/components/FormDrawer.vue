@@ -44,8 +44,6 @@ const props = withDefaults(
      * shows its values as text or disables the fields.
      */
     readOnly?: boolean
-    /** While the record loads: a placeholder card; false for the word "Loading…" instead. */
-    skeleton?: boolean
     /** Loads the record again after a failed load: a Retry button with the error. */
     retry?: () => unknown
     /**
@@ -59,7 +57,7 @@ const props = withDefaults(
      */
     ready?: boolean
   }>(),
-  { ready: true, skeleton: true }
+  { ready: true }
 )
 const emit = defineEmits<{ submit: [] }>()
 const { render } = useMessage()
@@ -116,14 +114,7 @@ function submit() {
       role="status"
       >{{ editor.loading ? $t('common.loading') : '' }}</span
     >
-    <PlaceholderCard v-if="editor.loading && skeleton" />
-    <p
-      v-else-if="editor.loading"
-      class="text-medium-emphasis"
-      aria-hidden="true"
-    >
-      {{ $t('common.loading') }}
-    </p>
+    <PlaceholderCard v-if="editor.loading" />
     <StateNotice
       v-else-if="unavailable"
       state="empty"

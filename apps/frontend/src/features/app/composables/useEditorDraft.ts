@@ -148,7 +148,6 @@ export function useEditorDraft<
       closeTo,
       formId,
       editor,
-      skeleton: true,
       retry: reload,
       saveDisabled: checks.invalid.value,
       saveHint: checks.invalid.value ? t('app.form.invalid_hint') : undefined,

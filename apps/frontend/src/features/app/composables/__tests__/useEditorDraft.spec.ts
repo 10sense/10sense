@@ -369,7 +369,6 @@ describe('useEditorDraft drawer', () => {
       closeTo: '/list',
       formId: 'thing-form',
       editor,
-      skeleton: true,
       saveDisabled: false,
       saveHint: undefined,
       clean: true,

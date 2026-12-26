@@ -26,7 +26,6 @@ const model: SettingsModel = { fields: ipv6Fields, textBase: 'interfaces.setting
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="form"
         id-prefix="interface-settings"
         :submit-label="$t('common.apply')"
