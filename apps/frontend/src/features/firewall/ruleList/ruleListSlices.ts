@@ -157,6 +157,8 @@ export interface RuleListOptions {
   query?: () => SearchParams & Record<string, unknown>
   /** The values of a new rule (see `ModelEditorOptions.initial`). */
   initial?: ModelEditorOptions['initial']
+  /** `initial` gave the new rule values of where it was asked for (see `ModelEditorOptions.seeded`). */
+  seeded?: ModelEditorOptions['seeded']
 }
 
 /**
@@ -236,6 +238,7 @@ export function ruleListSlices(options: RuleListOptions) {
           ? postJson(`${base}/set_rule/{uuid}`, body, { uuid: id })
           : postJson(`${base}/add_rule`, body),
       initial: options.initial,
+      seeded: options.seeded,
       errors: {
         load: msg('firewall.rule_list.errors.load_one'),
         save: msg('firewall.rule_list.errors.save'),

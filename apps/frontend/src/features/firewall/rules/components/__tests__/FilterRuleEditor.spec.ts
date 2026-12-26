@@ -189,11 +189,11 @@ describe('FilterRuleEditor', () => {
     expect(apply.pending).toBe(true)
   })
 
-  it('adds a rule on the interface of the view it is added from', async () => {
+  it('adds a rule on the interface of the view it is added from, as it opens', async () => {
     answer = rule({ interface: option([], { lan: 'LAN', wan: 'WAN' }), description: '' })
     await openDrawer('/firewall/rules/wan/create')
     expect(text()).toContain('New rule')
-    await typeInto(field('description'), 'Website')
+    await verified()
     await submit()
     expect(calls()[0]![0]).toBe('/firewall/filter/add_rule')
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: 'wan' } })
