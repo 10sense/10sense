@@ -664,6 +664,27 @@ describe('TabPage saved but not applied', () => {
     expect(document.activeElement).toBe(save())
   })
 
+  it('can still be applied when the form does not load again', async () => {
+    const { slice } = await mountNotApplied()
+    read.mockRejectedValueOnce(new Error('boom'))
+    await slice.load()
+    await flushPromises()
+    expect(alertText()).toContain('Could not load the settings.')
+    expect(input().closest('[style*="display: none"]')).not.toBeNull()
+    expect(save().closest('[style*="display: none"]')).not.toBeNull()
+    // Save had it.
+    const noticeOfLoad = document.activeElement!
+    expect(noticeOfLoad.textContent).toContain('Could not load the settings.')
+    const again = button('Apply again')!
+    expect(again.closest('[style*="display: none"]')).toBeNull()
+    again.focus()
+    again.click()
+    await flushPromises()
+    expect(reconfigure).toHaveBeenCalledTimes(2)
+    expect(button('Apply again')).toBeUndefined()
+    expect(document.activeElement).toBe(noticeOfLoad)
+  })
+
   it('does not take the focus from elsewhere when the apply succeeds', async () => {
     await mountNotApplied()
     button('Apply again')!.click()

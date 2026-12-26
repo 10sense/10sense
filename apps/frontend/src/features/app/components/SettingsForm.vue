@@ -1,7 +1,15 @@
 <script setup lang="ts" generic="Form extends object, Options">
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
 import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
-import { computed, inject, ref, useTemplateRef, type ComponentPublicInstance } from 'vue'
+import {
+  computed,
+  inject,
+  nextTick,
+  ref,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
@@ -26,7 +34,8 @@ import { keepsTab, useUnsavedChanges } from '../leaveGuard'
  * Under the fields, next to the Save button the user just pressed: the error
  * summary, the "saved but not applied" notice and Save. The fields are blocked
  * while the form loads or saves. When it did not load, the reason is shown in
- * place of it all (`form.loadError`). Leaving the tab with unsaved edits asks first
+ * place of the fields and Save (`form.loadError`); what is saved but not applied
+ * can still be applied. Leaving the tab with unsaved edits asks first
  * (`installLeaveGuard`); a drawer over the tab leaves them be.
  */
 const props = defineProps<{
@@ -176,7 +185,23 @@ const isSaveBusy = computed(() => isBlocked.value || props.form.applying)
 const save = computed(() => ({ busy: isSaveBusy.value }))
 
 const saveButton = useTemplateRef<ComponentPublicInstance>('saveButton')
-const focusFallback = () => saveButton.value?.$el as HTMLElement | undefined
+const loadNotice = useTemplateRef<{ notice: HTMLElement | null }>('loadNotice')
+const saveRow = useTemplateRef<HTMLElement>('saveRow')
+const focusFallback = () =>
+  props.form.loadError
+    ? loadNotice.value?.notice
+    : (saveButton.value?.$el as HTMLElement | undefined)
+// Save goes with the fields.
+watch(
+  () => !!props.form.loadError,
+  async (failed) => {
+    if (!failed) return
+    await nextTick()
+    if (saveRow.value?.contains(document.activeElement)) {
+      loadNotice.value?.notice?.focus({ preventScroll: true })
+    }
+  }
+)
 
 const footer = useTemplateRef<HTMLElement>('footer')
 /** A message pushes Save down, and the field in which Enter was pressed may be far above it. */
@@ -213,7 +238,10 @@ function applyAgain() {
       role="status"
       >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >
-    <LoadErrorNotice :error="form.loadError">
+    <LoadErrorNotice
+      ref="loadNotice"
+      :error="form.loadError"
+    >
       <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
       <AsyncStateFeedback
         :loading="form.loading"
@@ -233,98 +261,98 @@ function applyAgain() {
           :bind="bind"
         />
       </AsyncStateFeedback>
+    </LoadErrorNotice>
 
-      <div ref="footer">
-        <v-alert
-          v-if="hasErrors"
-          color="error"
-          class="mb-3"
+    <div ref="footer">
+      <v-alert
+        v-if="hasErrors && !form.loadError"
+        color="error"
+        class="mb-3"
+      >
+        <p
+          v-if="saveError"
+          class="mb-0"
         >
-          <p
-            v-if="saveError"
-            class="mb-0"
+          {{ render(saveError) }}
+        </p>
+        <p
+          v-else-if="hasErrors"
+          class="mb-0"
+        >
+          {{ $t('app.detail_form.rejected') }}
+        </p>
+        <ul
+          v-if="fieldErrors.length > 0"
+          class="mt-2 mb-0 ps-3"
+        >
+          <li
+            v-for="{ id, field, message } in fieldErrors"
+            :key="field"
           >
-            {{ render(saveError) }}
-          </p>
-          <p
-            v-else-if="hasErrors"
-            class="mb-0"
-          >
-            {{ $t('app.detail_form.rejected') }}
-          </p>
-          <ul
-            v-if="fieldErrors.length > 0"
-            class="mt-2 mb-0 ps-3"
-          >
-            <li
-              v-for="{ id, field, message } in fieldErrors"
-              :key="field"
+            <a
+              class="font-weight-bold"
+              :href="`#${id}`"
+              @click.prevent="focusField(id)"
+              >{{ labelOf(field) }}</a
             >
-              <a
-                class="font-weight-bold"
-                :href="`#${id}`"
-                @click.prevent="focusField(id)"
-                >{{ labelOf(field) }}</a
-              >
-              <div>{{ message }}</div>
-            </li>
-          </ul>
-        </v-alert>
+            <div>{{ message }}</div>
+          </li>
+        </ul>
+      </v-alert>
 
-        <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
+      <!-- FIXME - if the firewall rejected the Apply, will it accept it if the data is resubmitted? is this logic adopted from
          the upstream code? if not, remove
          
          -->
-        <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
-        <v-alert
-          v-if="form.pending"
-          color="warning"
-          role="note"
-          class="mb-3"
+      <!-- Not a live region (`role="note"` in place of v-alert's own): the slice's toast already announces the failure. -->
+      <v-alert
+        v-if="form.pending"
+        color="warning"
+        role="note"
+        class="mb-3"
+      >
+        <p class="font-weight-semibold mb-1">
+          {{
+            wasRejected
+              ? $t('settings.common.not_applied.earlier')
+              : $t('settings.common.not_applied.text')
+          }}
+        </p>
+        <p
+          v-if="form.applyError"
+          class="mb-2"
         >
-          <p class="font-weight-semibold mb-1">
-            {{
-              wasRejected
-                ? $t('settings.common.not_applied.earlier')
-                : $t('settings.common.not_applied.text')
-            }}
-          </p>
-          <p
-            v-if="form.applyError"
-            class="mb-2"
-          >
-            {{ render(form.applyError) }}
-          </p>
-          <v-btn
-            color="primary"
-            variant="flat"
-            size="small"
-            :loading="form.applying && !form.saving"
-            :disabled="(form.applying && !form.saving) || form.saving"
-            @click="applyAgain"
-          >
-            {{ $t('settings.common.not_applied.apply') }}
-          </v-btn>
-        </v-alert>
+          {{ render(form.applyError) }}
+        </p>
+        <v-btn
+          color="primary"
+          variant="flat"
+          size="small"
+          :loading="form.applying && !form.saving"
+          :disabled="(form.applying && !form.saving) || form.saving"
+          @click="applyAgain"
+        >
+          {{ $t('settings.common.not_applied.apply') }}
+        </v-btn>
+      </v-alert>
 
-        <div class="d-flex justify-end mb-3">
-          <SaveButton
-            ref="saveButton"
-            v-bind="save"
-            :label="submitLabel"
-            :disabled="!values || sample || (invalid && !checks.pending.value)"
-            :hint="
-              sample
-                ? $t('app.sample.save_hint')
-                : invalid
-                  ? $t('app.form.invalid_hint')
-                  : undefined
-            "
-            :clean="isClean"
-            :verifying="checks.pending.value"
-          />
-        </div>
+      <div
+        v-show="!form.loadError"
+        ref="saveRow"
+        class="d-flex justify-end mb-3"
+      >
+        <SaveButton
+          ref="saveButton"
+          v-bind="save"
+          :label="submitLabel"
+          :disabled="!values || sample || (invalid && !checks.pending.value)"
+          :hint="
+            sample ? $t('app.sample.save_hint') : invalid ? $t('app.form.invalid_hint') : undefined
+          "
+          :clean="isClean"
+          :verifying="checks.pending.value"
+        />
       </div>
-    </LoadErrorNotice>
+    </div>
   </v-form>
 </template>

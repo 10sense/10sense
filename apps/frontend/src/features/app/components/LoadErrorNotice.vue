@@ -25,6 +25,10 @@ const { render } = useMessage()
 
 const notice = useTemplateRef<HTMLElement>('notice')
 const content = useTemplateRef<HTMLElement>('content')
+defineExpose({
+  /** The notice's element, for the focus of a control outside the slot that goes with it. */
+  notice,
+})
 // The control in use may go with the content.
 watch(
   () => !!props.error,
