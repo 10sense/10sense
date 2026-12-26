@@ -7,6 +7,7 @@ import { getJson, postJson } from '@/lib/api'
 import { inShell } from '@/tests/reconfigureShell'
 import { servicesPaths } from '../../../paths'
 import VouchersView from '../../views/VouchersView.vue'
+import { useCaptivePortalVouchersStore } from '../../stores/vouchers'
 import GenerateVouchers from '../GenerateVouchers.vue'
 
 vi.mock('@/lib/api', async (importOriginal) => ({
@@ -71,6 +72,23 @@ it('has unsaved edits while a field differs from how it opened', async () => {
   expect(dirty()).toBe(true)
   await group().setValue('')
   expect(dirty()).toBe(false)
+})
+
+it('keeps its form while the voucher servers are asked for again', async () => {
+  const { drawer, group } = await open()
+  const input = group().element
+  const asked = () =>
+    vi.mocked(getJson).mock.calls.filter(([path]) => path.includes('list_providers')).length
+  expect(asked()).toBe(1)
+  let answer!: (value: unknown) => void
+  vi.mocked(getJson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+  useCaptivePortalVouchersStore().choose('Vouchers B')
+  await flushPromises()
+  expect(asked()).toBe(2)
+  expect(drawer.element.contains(input)).toBe(true)
+  answer(['Vouchers A', 'Vouchers B'])
+  await flushPromises()
+  expect(drawer.element.contains(input)).toBe(true)
 })
 
 it('shares no element id with the page under it', async () => {

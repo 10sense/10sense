@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import SelectField from '@/features/app/components/form/SelectField.vue'
@@ -14,14 +14,12 @@ import { useCaptivePortalVouchersStore } from '../stores/vouchers'
 
 /**
  * Generates a batch of vouchers, as upstream's dialog: the firewall answers
- * with their passwords, once, and the store saves them as CSV.
+ * with their passwords, once, and the store saves them as CSV. The page under
+ * the drawer loads the voucher servers, with its list.
  */
 const { t } = useTranslation()
 const store = useCaptivePortalVouchersStore()
 const closeAfter = useCloseAfter(servicesPaths.captivePortalVouchers)
-onMounted(() => {
-  if (!store.providers.data) void store.providers.load()
-})
 
 const CUSTOM = 'custom'
 const HOUR = 3600
@@ -133,15 +131,16 @@ const ready = computed(
     group.value.trim() !== ''
 )
 
-// The form, which shows the error, is not there while the voucher servers load.
+// The form, which shows the error, is not there without the voucher servers.
 const { error: saveError } = useActionError(
   store.generate,
-  () => !!store.providers.data && !store.providers.loading
+  () => !!store.providers.data && !store.providers.error
 )
 /** `FormDrawer`'s view of the generation: nothing to load but the voucher servers. */
 const editor = computed(() => ({
   detail: store.providers.data ? {} : null,
-  loading: store.providers.loading,
+  // Asking for them again, as every load of the list does, leaves the form in place.
+  loading: store.providers.loading && !store.providers.data,
   loadError: store.providers.error,
   validations: {},
   saving: store.generate.busy,

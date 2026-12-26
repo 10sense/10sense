@@ -194,6 +194,29 @@ describe('vouchers', () => {
     ])
   })
 
+  it('ask for the voucher servers at every load', async () => {
+    let servers: unknown = []
+    get.mockImplementation(async (path) => (path.includes('list_providers') ? servers : []))
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    expect(store.provider).toBe('')
+    servers = ['Vouchers']
+    await store.list.load()
+    expect(store.provider).toBe('Vouchers')
+    // An answer that is no list of names is a failure, not "no voucher server".
+    servers = { status: 'error' }
+    await store.list.load()
+    expect(store.providers.error).not.toBeNull()
+    expect(store.list.error).toEqual(store.providers.error)
+  })
+
+  it('take a voucher server whose name is a number', async () => {
+    get.mockImplementation(async (path) => (path.includes('list_providers') ? [123] : []))
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    expect(store.provider).toBe('123')
+  })
+
   it('are refused when the voucher servers are', async () => {
     get.mockRejectedValue(httpError(403))
     const store = useCaptivePortalVouchersStore()

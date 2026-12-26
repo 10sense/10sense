@@ -77,9 +77,10 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
     describeError: (error, what) =>
       (error instanceof ProvidersNotLoaded && providers.error) || failure(error, what),
     async fetch() {
-      if (!providers.data) await providers.load()
+      // Every time: a server may have been added, renamed or removed since.
+      await providers.load()
       // Without the voucher servers the vouchers are not known: not "none".
-      if (!providers.data) throw new ProvidersNotLoaded()
+      if (providers.error || !providers.data) throw new ProvidersNotLoaded()
       const server = provider.value
       if (!server) return []
       const groups = NameListSchema.parse(

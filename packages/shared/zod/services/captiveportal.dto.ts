@@ -54,8 +54,11 @@ export type SessionSearchRow = z.infer<typeof SessionSearchSchema>['rows'][numbe
 /** session/disconnect: the session as removed, `terminateCause` "UNKNOWN" when there was none. */
 export const DisconnectResultSchema = z.looseObject({ terminateCause: z.string().optional() })
 
-/** voucher/list_providers and list_voucher_groups: plain names. */
-export const NameListSchema = z.array(z.string()).catch([])
+/**
+ * voucher/list_providers and list_voucher_groups: plain names. The servers' are
+ * PHP array keys, so a name such as "123" comes as a number.
+ */
+export const NameListSchema = z.array(z.union([z.string(), z.number().transform(String)]))
 
 /**
  * voucher/list_vouchers: times in seconds. Upstream gives an unused voucher
