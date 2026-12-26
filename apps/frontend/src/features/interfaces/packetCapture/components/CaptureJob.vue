@@ -5,6 +5,7 @@ import { mdiDownload, mdiPlay, mdiStop } from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import RecordDrawer from '@/features/app/components/record/RecordDrawer.vue'
+import StateNotice from '@/features/app/components/StateNotice.vue'
 import FactItem from '@/features/app/components/facts/FactItem.vue'
 import FactList from '@/features/app/components/facts/FactList.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -200,6 +201,8 @@ function remove() {
           </v-btn-toggle>
         </div>
 
+        <!-- Always mounted, for its live region. -->
+        <StateNotice :state="packets.loading && !packets.data ? 'loading' : undefined" />
         <DeniedNotice
           v-if="packets.denied"
           :error="packets.error"

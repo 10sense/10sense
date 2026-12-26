@@ -133,6 +133,23 @@ describe('CaptureJob', () => {
     }
   })
 
+  it('says that the packets are loading, until they are there', async () => {
+    let answer!: (value: unknown) => void
+    vi.mocked(getJson).mockImplementation(async (path) =>
+      path === '/diagnostics/packet_capture/search_jobs'
+        ? { rows: [job] }
+        : new Promise((resolve) => (answer = resolve))
+    )
+    await openDrawer('job1')
+    const announced = () =>
+      [...drawer()!.querySelectorAll('[role=status]')].map((region) => region.textContent?.trim())
+    expect(announced()).toContain('Loading…')
+    answer(view('normal'))
+    await flushPromises()
+    expect(announced()).not.toContain('Loading…')
+    expect(text()).toContain('UDP (normal)')
+  })
+
   describe('when the packets do not load', () => {
     const failing = (status: number) =>
       vi.mocked(getJson).mockImplementation(async (path) => {
@@ -157,6 +174,7 @@ describe('CaptureJob', () => {
       failing(500)
       await openDrawer('job1')
       expect(errors()).toEqual([expect.stringContaining('Could not load the captured packets.')])
+      expect(text()).not.toContain('Loading…')
       expect(drawer()!.querySelector('.v-alert[role=alert]')).toBeNull()
       expect(text()).not.toContain(none)
       expect(button('Retry')).toBeUndefined()

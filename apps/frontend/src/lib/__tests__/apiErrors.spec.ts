@@ -5,7 +5,7 @@ import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
 import { reactive } from 'vue'
-import { describing, failure, transportFailure, isAborted, isDenied, isRefusal } from '../apiErrors'
+import { failure, transportFailure, isAborted, isDenied, isRefusal } from '../apiErrors'
 import { multiadminFailure } from '../multiadminErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
@@ -99,9 +99,11 @@ describe('isRefusal', () => {
   })
 
   it('does not go by the wording', () => {
-    const refusal = httpError(403)
-    expect(isRefusal(describing(refusal, multiadminFailure(refusal, what)))).toBe(true)
     expect(isRefusal([what, msg('errors.cause.forbidden')])).toBe(false)
+  })
+
+  it('does not name a 403 of the multi-admin backend’s own API', () => {
+    expect(isRefusal(multiadminFailure(httpError(403), what))).toBe(false)
   })
 
   it.each(otherFailures)('does not name %s', (_, error) => {

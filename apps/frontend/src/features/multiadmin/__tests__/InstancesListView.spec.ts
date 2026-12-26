@@ -36,12 +36,17 @@ beforeEach(() => {
 })
 
 describe('InstancesListView', () => {
-  it('says once that the list was refused, in its place', async () => {
+  it('reports a 403 of the backend as a toast in its words, not as a missing privilege', async () => {
     const { errors } = recordToasts()
-    vi.mocked(listInstances).mockRejectedValue(httpError(403))
+    vi.mocked(listInstances).mockRejectedValue(
+      httpError(403, { code: 'forbidden', errorMessage: 'This request is not allowed.' })
+    )
     const wrapper = await list()
-    expect(errors()).toEqual([])
-    expect(wrapper.findAll('.v-alert[role=alert]')).toHaveLength(1)
+    expect(errors()).toEqual([
+      'Could not load the instances. The multi-admin backend refused the request.',
+    ])
+    expect(wrapper.find('.v-alert[role=alert]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('privilege')
   })
 
   it('shows each instance', async () => {

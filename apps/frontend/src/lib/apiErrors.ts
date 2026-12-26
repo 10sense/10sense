@@ -21,23 +21,15 @@ export function cause(error: unknown): Message {
 export const deniedCause = (): Message =>
   msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
 
-/** The messages of refusals. */
+/** The messages of refusals, which `failure` worded. */
 const refusals = new WeakSet<Message[]>()
-
-/**
- * `message`, remembered as that of a refusal if `error` is one (`isDenied`),
- * however it is worded. `failure` does it; what words an error itself does it here.
- */
-export function describing(error: unknown, message: Message[]): Message[] {
-  if (isDenied(error)) refusals.add(toRaw(message))
-  return message
-}
 
 /**
  * Whether a failed load's message is that of a refusal, for what is given the
  * message only: a refusal is shown in its place (`DeniedNotice`), any other
  * failure is a toast (`useLoadFailure`). The message itself, not a copy; one
- * read from reactive state is a proxy of it.
+ * read from reactive state is a proxy of it. Only `failure` words refusals: a 403
+ * of the multi-admin backend's own API is no missing privilege (./multiadminErrors).
  */
 export const isRefusal = (message: Message[] | null | undefined): boolean =>
   !!message && refusals.has(toRaw(message))
@@ -136,7 +128,7 @@ function isInUse(message: string): boolean {
  * carries the firewall's own message, shown verbatim instead, except the
  * safe-delete refusal: its config references mean nothing to a reader, so it
  * becomes `what` and "something still uses it". A 403 always says the privilege
- * is missing.
+ * is missing, and its message is remembered as a refusal's (`isRefusal`).
  */
 export function failure(error: unknown, what: Message): Message[] {
   const data: unknown = isAxiosError(error) ? error.response?.data : undefined
@@ -144,5 +136,7 @@ export function failure(error: unknown, what: Message): Message[] {
     const message = String(data.errorMessage)
     return isInUse(message) ? [what, msg('errors.cause.in_use')] : [text(message)]
   }
-  return describing(error, [what, cause(error)])
+  const message = [what, cause(error)]
+  if (isDenied(error)) refusals.add(message)
+  return message
 }

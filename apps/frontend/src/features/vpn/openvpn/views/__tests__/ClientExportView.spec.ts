@@ -68,6 +68,7 @@ async function mountView() {
   return wrapper
 }
 
+const noMatch = 'No certificate matches'
 const downloads = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
   wrapper.findAll('button[aria-label^="Download"]')
 
@@ -104,6 +105,16 @@ describe('OpenVPN ClientExportView', () => {
     expect(errors()).toHaveLength(toasts)
     expect(wrapper.text().includes('lacks the privilege')).toBe(refused)
     expect(wrapper.text()).not.toContain('Could not load')
+    // Nothing was searched.
+    expect(wrapper.text()).not.toContain(noMatch)
+  })
+
+  it('says that no certificate matches the search', async () => {
+    const wrapper = await mountView()
+    expect(wrapper.text()).not.toContain(noMatch)
+    await wrapper.find('input[type=search]').setValue('nobody')
+    await flushPromises()
+    expect(wrapper.text()).toContain(noMatch)
   })
 
   it('lists the first server’s certificates, each with its download', async () => {

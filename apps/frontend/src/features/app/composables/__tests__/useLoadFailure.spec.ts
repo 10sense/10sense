@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { msg, text, type Message } from '@shared/i18n/message'
-import { describing, failure } from '@/lib/apiErrors'
+import { failure } from '@/lib/apiErrors'
 import { multiadminFailure } from '@/lib/multiadminErrors'
 import { bus, type Notification } from '@/lib/bus'
 import { httpError } from '@/tests/apiErrors'
@@ -73,11 +73,9 @@ describe('useLoadFailure', () => {
     scope.stop()
   })
 
-  it('reports multi-admin failures by the answer, not by their words', () => {
-    const { scope } = setup(
-      describing(httpError(403), multiadminFailure(httpError(403), msg('multiadmin.errors.load')))
-    )
-    expect(toasts).toEqual([])
+  it('reports a 403 of the multi-admin backend, which is no missing privilege', () => {
+    const { scope } = setup(multiadminFailure(httpError(403), msg('multiadmin.errors.load')))
+    expect(toasts).toHaveLength(1)
     scope.stop()
   })
 

@@ -194,7 +194,7 @@ function save(account: ExportAccount) {
               :rows="shownAccounts"
               :row-key="(account) => account.certref || '-'"
               :loading="accountsLoading"
-              :empty-text="$t('vpn.openvpn_export.accounts.no_match')"
+              :empty-text="accounts.data ? $t('vpn.openvpn_export.accounts.no_match') : undefined"
             >
               <template #header>
                 <th scope="col">{{ $t('vpn.openvpn_export.accounts.columns.certificate') }}</th>

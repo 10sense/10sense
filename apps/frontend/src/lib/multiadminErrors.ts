@@ -16,7 +16,10 @@ export function apiError(error: unknown) {
   return ErrorSchema.safeParse(isAxiosError(error) ? error.response?.data : undefined).data
 }
 
-/** `what` failed, followed by the reason when the backend gave one. */
+/**
+ * `what` failed, followed by the reason when the backend gave one. Never a refusal
+ * (`isRefusal`): the backend's own 403 is about the request, not a privilege.
+ */
 export function multiadminFailure(error: unknown, what: Message): Message[] {
   const body = apiError(error)
   return body ? [what, codeMessage(body.code, body.detail)] : [what]

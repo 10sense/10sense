@@ -35,10 +35,7 @@ function openRow(instance: Instance) {
 <template>
   <div>
     <h1 class="text-title-large mb-3">{{ $t('multiadmin.title') }}</h1>
-    <TableContainer
-      :empty="instances.list.empty"
-      :denied="instances.list.denied"
-    >
+    <TableContainer :empty="instances.list.empty">
       <template #empty>{{ $t('multiadmin.instances.empty') }}</template>
       <ListTable
         :caption="$t('multiadmin.instances.caption')"
