@@ -7,6 +7,7 @@ import { postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import ConnectionLostOverlay from '../../components/shell/ConnectionLostOverlay.vue'
 import { useConnectionStore } from '../../stores/connectionStore'
+import { REBOOT_INTERVAL } from '../../stores/healthStore'
 import { useHealthcheck } from '../useHealthcheck'
 
 // The health check, the API client, the stores and the overlay together, on a
@@ -183,6 +184,22 @@ describe('an outage while the page is idle', () => {
     expect(instanceUp).toHaveBeenCalledOnce()
     expect(useConnectionStore().state).toBe('online')
     expect(overlay()).toBeNull()
+  })
+
+  it('is noticed within two poll timeouts when the firewall goes silent in a reboot', async () => {
+    const unreachable = vi.fn()
+    bus.on('api:unreachable', unreachable)
+    bus.emit('instance:reboot')
+    await tick(0)
+    hangs = true
+    up = false
+    // The pause before the next poll, then the poll and the check that follows it.
+    await tick(2 * REBOOT_INTERVAL)
+    expect(unreachable).not.toHaveBeenCalled()
+    // A little more: the timer that starts the check takes a moment too.
+    await tick(REBOOT_INTERVAL + 10)
+    expect(unreachable).toHaveBeenCalledOnce()
+    expect(useConnectionStore().state).toBe('offline')
   })
 
   it('does not show while a page tells of the reboot itself', async () => {

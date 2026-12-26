@@ -37,7 +37,9 @@ function client() {
   }
   const http = axios.create(config)
   const probeHttp = axios.create(config)
-  const control = handleOutages(http, { probe: () => probeHttp.get('/probe') })
+  const control = handleOutages(http, {
+    probe: (_, timeout) => probeHttp.get('/probe', { timeout }),
+  })
   return { http, ...control }
 }
 
@@ -217,15 +219,46 @@ describe('handleOutages', () => {
   it.each([
     ['the usual timeout', undefined],
     ['a long one', { timeout: 60_000 }],
-  ])('passes on a read that timed out on a firewall that answers, with %s', async (_, options) => {
-    const { http } = client()
-    transport.mockImplementation((config) => (config.url === '/slow' ? 'timeout' : firewall))
-    const read = http.get('/slow', options).catch((error: unknown) => error)
-    await tick(60_000)
-    await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT' })
-    expect(calls()).toEqual(['get /slow', 'get /probe'])
-    expect(types()).toEqual([])
-  })
+  ])(
+    'treats a read that timed out on a firewall that answers as any failed one, with %s',
+    async (_, options) => {
+      const { http } = client()
+      transport.mockReturnValueOnce('timeout')
+      const once = http.get('/a', options)
+      await tick(0)
+      await expect(once).resolves.toMatchObject({ data: { ok: true } })
+      expect(calls()).toEqual(['get /a', 'get /probe', 'get /a'])
+      transport.mockClear()
+
+      transport.mockImplementation((config) => (config.url === '/slow' ? 'timeout' : firewall))
+      const read = http.get('/slow', options).catch((error: unknown) => error)
+      await tick(60_000)
+      await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT' })
+      // Sent again once, not forever.
+      expect(calls()).toEqual(['get /slow', 'get /probe', 'get /slow', 'get /probe'])
+      expect(types()).toEqual([])
+    }
+  )
+
+  it.each([
+    ['a shorter timeout', 'timeout', 2500, 2500],
+    ['a longer one', 'timeout', 60_000, 15000],
+    ['a shorter one that failed otherwise', 'down', 2500, 15000],
+  ] as const)(
+    'gives the check after a request with %s the time it needs',
+    async (_, reply, timeout, expected) => {
+      const { http } = client()
+      firewall = reply
+      const read = http.get('/a', { timeout })
+      await tick(1000)
+      const checks = transport.mock.calls.slice(1).map(([config]) => config.timeout)
+      // Only the first: the checks of the outage are as patient as ever.
+      expect(checks).toEqual([expected, 15000])
+      firewall = {}
+      await tick(2000)
+      await read
+    }
+  )
 
   it('does not tell of a failure on a firewall that answers, so that a page does not load again forever', async () => {
     const { http } = client()

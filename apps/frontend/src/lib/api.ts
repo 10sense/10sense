@@ -308,9 +308,12 @@ const probeHttp = axios.create({ baseURL, timeout, transitional })
 // Below every interceptor of `http`: one added after this would run twice for a
 // read that is sent again.
 const outages = handleOutages(http, {
-  probe: ({ headers }) => {
+  probe: ({ headers }, timeout) => {
     const instance = headers.get(INSTANCE_HEADER)
-    return probeHttp.get(PROBE_PATH, { headers: instance ? { [INSTANCE_HEADER]: instance } : {} })
+    return probeHttp.get(PROBE_PATH, {
+      headers: instance ? { [INSTANCE_HEADER]: instance } : {},
+      timeout,
+    })
   },
 })
 

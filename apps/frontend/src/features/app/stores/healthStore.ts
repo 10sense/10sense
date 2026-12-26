@@ -80,8 +80,9 @@ export const useHealthStore = defineStore('health', () => {
 
   /**
    * A failed poll has the firewall checked, so that the app shell shows an outage
-   * on an idle page too. While a reboot is pending it times out sooner, to notice
-   * a firewall that goes down silently.
+   * on an idle page too. While a reboot is pending it times out sooner, and so
+   * does the check that follows (see lib/apiOutage): a firewall that goes down
+   * silently is noticed within two of these timeouts.
    */
   const options = (signal: AbortSignal): ReadOptions =>
     rebootPending.value ? { timeout: REBOOT_INTERVAL, signal } : { signal }

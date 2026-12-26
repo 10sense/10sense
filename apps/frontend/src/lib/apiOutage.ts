@@ -44,15 +44,17 @@ interface Outage {
    * got the failure too late for that outage's `api:restored`.
    */
   late: boolean
+  /** The timeout of the first check (ms); undefined for the probe's own. */
+  within?: number
   /** Settles at its end: whether a check had failed. */
   over: Promise<boolean>
   end(wasDown: boolean): void
 }
 
-function newOutage(): Outage {
+function newOutage(within?: number): Outage {
   let end!: Outage['end']
   const over = new Promise<boolean>((resolve) => (end = resolve))
-  return { shown: null, late: false, over, end }
+  return { shown: null, late: false, within, over, end }
 }
 
 /** A request that changes nothing on the firewall. */
@@ -89,10 +91,10 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  *   the outage if there is one, and is sent again. Its caller only sees it take
  *   longer. When the firewall was up all along it is sent again once only: the
  *   read itself may be what fails.
- * - A read that timed out on a firewall that answers the check is not sent again:
- *   it is slow, and would take as long again. Its failure is passed on, and no
- *   outage begins. It is sent again only when an outage was on since it was sent,
- *   which explains it.
+ * - A timeout is a failure like the others, whatever the request's own timeout.
+ *   But the check it causes takes no longer than the request was given: a caller
+ *   that expects an answer sooner hears as soon that the firewall is away. The
+ *   checks after that one have the probe's own timeout again.
  * - Any other request fails as before (it may have reached the firewall).
  * - During the outage new reads wait at once, and other new requests fail
  *   without being sent: one held back could otherwise apply long after the
@@ -117,12 +119,13 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * and must not pass any of them a second time. Request interceptors run in
  * reverse: what is refused here has not passed the others.
  *
- * `probe` gets the config of a request that failed, and must not go through
- * `http`, whose interceptors could announce a lost session.
+ * `probe` gets the config of a request that failed, and a timeout (ms) when it
+ * must be shorter than the probe's own, which is that of `http`. It must not go
+ * through `http`, whose interceptors could announce a lost session.
  */
 export function handleOutages(
   http: AxiosInstance,
-  { probe }: { probe: (failed: Config) => Promise<unknown> }
+  { probe }: { probe: (failed: Config, timeout?: number) => Promise<unknown> }
 ) {
   let outage: Outage | null = null
   /** The last request that failed on the way. */
@@ -149,10 +152,12 @@ export function handleOutages(
   const leftAlone = ({ method, retry }: Config) => !isRead(method) && retry === false
 
   /** Has the firewall checked, unless it is being checked already. */
-  function begin(config: Config): Outage {
+  function begin(config: Config, cause: OutageCause): Outage {
     failed = config
     if (outage) return outage
-    outage = newOutage()
+    const { timeout = 0 } = config
+    const sooner = cause === 'timeout' && timeout < (http.defaults.timeout ?? 0)
+    outage = newOutage(sooner ? timeout : undefined)
     attempt = 0
     schedule()
     return outage
@@ -171,10 +176,12 @@ export function handleOutages(
     clearTimeout(timer)
     checking = true
     if (outage.shown) bus.emit('api:retrying', { attempt, nextAt: null })
+    const { within } = outage
+    outage.within = undefined
     let cause: OutageCause | null = null
     let aborted = false
     try {
-      await probe(failed)
+      await probe(failed, within)
     } catch (error) {
       cause = transportFailure(error)
       aborted = isAborted(error)
@@ -238,14 +245,12 @@ export function handleOutages(
     const { config } = error
     const cause = transportFailure(error)
     if (!cause || leftAlone(config)) return passOn(error)
-    const current = begin(config)
-    const late = config.outagesBefore !== ended
-    if (late) current.late = true
+    const current = begin(config, cause)
+    if (config.outagesBefore !== ended) current.late = true
     if (!waits(config)) return passOn(error)
     const wasDown = await waitFor(current, config)
-    // The firewall was up, so the request itself may be what fails: not a second
-    // time, and not one that timed out, unless an outage since it was sent explains it.
-    if (!wasDown && (config.resent || (cause === 'timeout' && !late))) return passOn(error)
+    // The firewall was up both times, so the request itself is what fails.
+    if (!wasDown && config.resent) return passOn(error)
     return http.request({ ...config, resent: !wasDown })
   }
 
