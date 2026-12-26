@@ -15,6 +15,7 @@ const SHARED = 10
  * do not share enough. Both hold their lines' contents.
  */
 export function shiftOf(a: readonly string[], b: readonly string[]): number | null {
+  if (a.length === 0 || b.length === 0) return null
   const at = startIn(a, b)
   if (at !== null) return at
   const before = startIn(b, a)

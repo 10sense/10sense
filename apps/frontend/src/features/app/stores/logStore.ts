@@ -45,7 +45,7 @@ export interface Log {
   refreshError: Message[] | null
   /** Why the last `loadOlder` failed; `rows` are as they were. */
   olderError: Message[] | null
-  /** There are more new entries than `poll` adds: only `load` shows them. */
+  /** `poll` cannot add the new entries, too many or in a log that was cleared: only `load` shows them. */
   behind: boolean
   /** Starts again at the newest entries that match; only the newest call may write state. */
   load(query: LogQuery): Promise<void>
@@ -65,6 +65,8 @@ interface Held {
 const CATCH_UP = 1000
 /** `loadOlder` stops here, and `poll` at twice as many. */
 const MAX_ROWS = 5000
+/** As long as the firewall gives its script (ms): a rare word has it read the whole log. */
+const SEARCH_TIMEOUT = 120_000
 /** Pages `loadOlder` tries, when new entries have moved those it looks for. */
 const TRIES = 10
 
@@ -94,19 +96,25 @@ function createLog(module: string, scope: string, process?: string): Log {
   let nextId = 0
   let firstId = 0
   let polling: Promise<void> | null = null
+  /** Of the query now: another one drops them. */
+  let requests = new AbortController()
 
   /** A page of the entries that match, oldest first: the firewall gives the newest first. */
   async function fetchPage({ search, severity }: LogQuery, page: LogPage): Promise<LogRow[]> {
+    // It cannot be asked for by process: the line has the name, but others may too.
+    const words = [process, search.trim()].filter(Boolean).join(' ')
     const answer = LogSearchSchema.parse(
       await postJson(
         '/diagnostics/log/{module}/{scope}',
         {
           ...page,
-          // It cannot be asked for by process: the line has the name, but others may too.
-          searchPhrase: [process, search.trim()].filter(Boolean).join(' '),
+          // The firewall's script takes a phrase that starts with a dash for an option of
+          // its own, and fails.
+          searchPhrase: words.startsWith('-') ? ` ${words}` : words,
           ...(severity && { severity: [severity] }),
         },
-        { module, scope }
+        { module, scope },
+        { timeout: SEARCH_TIMEOUT, signal: requests.signal }
       )
     )
     return answer.rows.reverse()
@@ -160,7 +168,7 @@ function createLog(module: string, scope: string, process?: string): Log {
           state.refreshError = null
           return
         }
-        // The whole log, without the entries held: it was cleared.
+        // The whole log, without the entries held: it was cleared, and may be empty.
         if (rows.length < rowCount) break
       }
       state.refreshError = null
@@ -189,6 +197,8 @@ function createLog(module: string, scope: string, process?: string): Log {
 
     load(next: LogQuery) {
       query = next
+      requests.abort()
+      requests = new AbortController()
       return loader.load(next)
     },
 
@@ -226,10 +236,9 @@ function createLog(module: string, scope: string, process?: string): Log {
             const added = older(rows.slice(0, shift))
             held = [...added, ...held]
             const entries = shown(added)
-            if (entries.length > 0) {
-              state.rows = [...entries, ...state.rows]
-              return entries.length
-            }
+            if (entries.length > 0) state.rows = [...entries, ...state.rows]
+            // None when they were all of other processes: there may still be older ones.
+            return entries.length
           }
           if (isLast) return 0
         }

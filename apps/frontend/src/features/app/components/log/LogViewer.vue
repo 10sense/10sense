@@ -46,7 +46,8 @@ useBackgroundPoll(() => log.poll(), 5000, { enabled: autoRefresh })
 const refreshing = shallowRef(false)
 async function refresh() {
   refreshing.value = true
-  await log.poll()
+  // Too far behind for a round to add anything.
+  await (log.behind ? load() : log.poll())
   refreshing.value = false
 }
 

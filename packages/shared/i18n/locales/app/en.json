@@ -117,7 +117,7 @@
     "log": {
       "all_severities": "All severities",
       "auto_refresh": "Auto refresh",
-      "behind": "There are many new entries. Go to the newest.",
+      "behind": "The log has moved on. Go to the newest entries.",
       "caption": "Log entries, oldest first",
       "columns": {
         "message": "Message",

@@ -91,9 +91,15 @@ watch(
   () => props.log.loads,
   async (loads) => {
     settled.value = false
+    if (loads === 0) return
     seenId.value = lastId.value
     await toNewest()
-    if (loads === props.log.loads) settled.value = true
+    if (loads !== props.log.loads) return
+    settled.value = true
+    // The row above the entries comes with it, and moves them down.
+    await nextTick()
+    const element = scroller()
+    if (element) element.scrollTop = element.scrollHeight
   },
   { immediate: true, flush: 'post' }
 )

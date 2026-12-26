@@ -80,7 +80,8 @@ describe('load', () => {
     expect(post).toHaveBeenCalledWith(
       '/diagnostics/log/{module}/{scope}',
       { rowCount: 100, current: 1, searchPhrase: '' },
-      { module: 'core', scope: 'kea' }
+      { module: 'core', scope: 'kea' },
+      { timeout: 120_000, signal: expect.any(AbortSignal) }
     )
     expect(messages(log)).toEqual(written(150))
     expect(log.rows.at(-1)).toMatchObject({
@@ -106,6 +107,14 @@ describe('load', () => {
       'line 410',
     ])
     expect(log.reach).toBe('start')
+  })
+
+  it('guards a search that starts with a dash, and drops the requests of the one before', async () => {
+    const log = await open(5)
+    const { signal } = post.mock.calls.at(-1)![3]!
+    await log.load({ search: '-> x', severity: '' })
+    expect(lastAsked().searchPhrase).toBe(' -> x')
+    expect(signal!.aborted).toBe(true)
   })
 
   it('tells an empty log from a search without matches', async () => {
@@ -161,7 +170,8 @@ describe('poll', () => {
 
   it.each([
     ['too many new entries', () => write(1200)],
-    ['a log that was cleared', () => ((lines = []), write(20, (n) => `after ${n}`))],
+    ['a log that was cleared', () => (lines = [])],
+    ['a log that was cleared and written to', () => ((lines = []), write(20, (n) => `after ${n}`))],
   ])('leaves the entries and says it is behind: %s', async (_, change) => {
     const log = await open(250)
     const { rows } = log
@@ -262,6 +272,18 @@ describe('the log of one process', () => {
     expect(log.rows).toEqual([])
     while (log.reach === 'more') await log.loadOlder()
     expect(messages(log)).toEqual(written(0, 150))
+  })
+
+  it('goes on past any number of entries of others', async () => {
+    write(5, (n) => `radvd ${n}`, 'radvd')
+    write(2500, (n) => `restarted radvd ${n}`, 'config')
+    const log = useLogStore().log('system', 'core', 'radvd')
+    await log.load(all)
+    while (log.reach === 'more') {
+      await log.loadOlder()
+      expect(log.olderError).toBeNull()
+    }
+    expect(messages(log)).toEqual(written(0, 5))
   })
 
   it('is empty when only others name it', async () => {

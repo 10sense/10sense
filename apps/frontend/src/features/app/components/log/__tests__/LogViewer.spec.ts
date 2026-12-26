@@ -130,11 +130,24 @@ describe('LogViewer', () => {
     const wrapper = await mountViewer()
     count += 2000
     await vi.advanceTimersByTimeAsync(5000)
-    expect(arrow(wrapper).text()).toBe('There are many new entries. Go to the newest.')
+    expect(arrow(wrapper).text()).toBe('The log has moved on. Go to the newest entries.')
     await arrow(wrapper).trigger('click')
     await vi.advanceTimersByTimeAsync(500)
     expect(wrapper.text()).toContain('line 1921')
     expect(shown(wrapper)).toBe(false)
+
+    count += 2000
+    await vi.advanceTimersByTimeAsync(5000)
+    await button(wrapper, 'Refresh').trigger('click')
+    await vi.advanceTimersByTimeAsync(500)
+    expect(wrapper.text()).toContain('line 3921')
+  })
+
+  it('does not ask for older entries before the first answer', async () => {
+    post.mockImplementation(() => new Promise(() => {}))
+    const wrapper = await mountViewer()
+    expect(wrapper.findComponent(VInfiniteScroll).exists()).toBe(false)
+    expect(post).toHaveBeenCalledTimes(1)
   })
 
   it('searches once the typing stops, and at once by severity', async () => {
