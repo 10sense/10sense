@@ -48,7 +48,9 @@ const closeTo = computed(
     :title="t('firewall.diagnostics.sessions.detail.title')"
     :close-to="closeTo"
     :record="session"
-    :loaded="!store.sessions.loading"
+    :loaded="store.sessions.loaded"
+    :failed="!!store.sessions.error"
+    :loading="store.sessions.loading"
     :gone-text="t('firewall.diagnostics.sessions.detail.gone')"
   >
     <template #default="{ record: session }">

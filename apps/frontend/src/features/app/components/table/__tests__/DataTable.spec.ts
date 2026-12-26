@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { h, ref, type VNode } from 'vue'
+import { computed, h, reactive, ref, type VNode } from 'vue'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { text } from '@shared/i18n/message'
+import { tabLoadErrorKey, tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import DataTable from '../DataTable.vue'
 import type { DataColumn } from '../useColumns'
 
@@ -17,7 +19,7 @@ const items: Row[] = [
   { sid: '2', msg: 'two' },
 ]
 
-async function mountTable(props: Record<string, unknown> = {}, slots = {}) {
+async function mountTable(props: Record<string, unknown> = {}, slots = {}, provide = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -36,7 +38,7 @@ async function mountTable(props: Record<string, unknown> = {}, slots = {}) {
       ...props,
     },
     slots,
-    global: { plugins: [router] },
+    global: { plugins: [router], provide },
     attachTo: document.body,
   })
   await flushPromises()
@@ -141,6 +143,37 @@ describe('DataTable', () => {
   it('says that nothing matches when there are no rows', async () => {
     const { wrapper } = await mountTable({ items: [] })
     expect(wrapper.text()).toContain('Nothing matches the search or the filters.')
+  })
+
+  it('does not say that nothing matches when the tab could not load', async () => {
+    const { wrapper } = await mountTable(
+      { items: [] },
+      {},
+      { [tabLoadFailedKey as symbol]: computed(() => true) }
+    )
+    expect(wrapper.text()).not.toContain('Nothing matches')
+  })
+
+  it('says why the tab could not load in place of the rows from before, and stays mounted', async () => {
+    const claimed = reactive(new Set<symbol>())
+    const { wrapper } = await mountTable(
+      { class: 'mine' },
+      {},
+      {
+        [tabLoadFailedKey as symbol]: computed(() => true),
+        [tabLoadErrorKey as symbol]: {
+          error: computed(() => [text('Could not load the rules.')]),
+          retry: computed(() => () => undefined),
+          claimed,
+        },
+      }
+    )
+    expect(wrapper.get('.v-alert[role=alert]').text()).toContain('Could not load the rules.')
+    expect(claimed.size).toBe(1)
+    expect(wrapper.find('table').exists()).toBe(true)
+    expect(wrapper.get('.data-table').isVisible()).toBe(false)
+    // The caller's attributes stay on the table.
+    expect(wrapper.get('.data-table').classes()).toContain('mine')
   })
 })
 

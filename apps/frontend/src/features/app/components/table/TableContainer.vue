@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import type { Message } from '@shared/i18n/message'
+import { useLoadFailed } from '@/features/app/composables/useLoadState'
+import { provideLoadError } from '@/features/app/composables/useTabLoadError'
 import EmptyListCard from '../EmptyListCard.vue'
+import LoadError from '../LoadError.vue'
 
 /**
  * The frame of a list: a row at the right with the list's own actions and its
@@ -7,14 +11,36 @@ import EmptyListCard from '../EmptyListCard.vue'
  * `DataTable`) and what goes with it. When `empty`, an empty state with the
  * `empty` sentence and the Add button instead of the controls and the table;
  * before the first answer, a placeholder line.
+ *
+ * When the list did not load, the frame stays and its table says why in its
+ * own place, with Retry (`useTabLoadError`); the frame says so itself where
+ * what it holds does not.
  */
-defineProps<{
+const props = defineProps<{
   /**
    * The list has no entries (`ListSlice.empty`). null while that is not known
    * yet: a placeholder line in place of both the table and the sentence.
    */
   empty: boolean | null
+  /**
+   * Why the list did not load (`ListSlice.error`), null when it did. Left
+   * out, the tab's error (`TabPage`), which a tab with one list has given
+   * already; give it where a tab or page has more to load than this list.
+   * Either always or never: the frame does not follow a change between the two.
+   */
+  error?: Message[] | null
+  /** Loads the list again, with `error`. */
+  retry?: () => unknown
 }>()
+
+const isOwn = props.error !== undefined
+const own = isOwn
+  ? provideLoadError(
+      () => props.error,
+      () => props.retry
+    )
+  : undefined
+const hasFailed = useLoadFailed(() => (isOwn ? !!props.error : undefined))
 defineSlots<{
   /** What shows without entries, e.g. "There are no host overrides yet." */
   empty(): unknown
@@ -42,12 +68,12 @@ defineSlots<{
       />
     </div>
     <v-skeleton-loader
-      v-if="empty === null"
+      v-if="empty === null && !hasFailed"
       type="text"
       max-width="40%"
     />
     <v-list-empty
-      v-else-if="empty"
+      v-else-if="empty === true && !hasFailed"
       text-width="100%"
       class="align-stretch"
     >
@@ -72,12 +98,19 @@ defineSlots<{
       </template>
     </v-list-empty>
     <!-- Mounted, hidden, before the first answer: a table the firewall pages
-         asks for its first page itself (DataTable's update:options). -->
+         asks for its first page itself (DataTable's update:options). Shown
+         when the list did not load: the table says so in its place. -->
     <div
-      v-if="empty !== true"
-      v-show="empty === false"
+      v-if="empty !== true || hasFailed"
+      v-show="empty === false || hasFailed"
     >
       <slot name="toolbar" />
+      <!-- Its own error, where nothing in the frame says it. -->
+      <LoadError
+        v-if="own"
+        :error="own.isClaimed.value ? null : error"
+        :retry="retry"
+      />
       <slot />
     </div>
   </div>

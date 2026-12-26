@@ -6,6 +6,9 @@ import { VDataTable, VDataTableServer, VDataTableVirtual } from 'vuetify/compone
 import type { TableOptions } from '@/lib/api'
 import { isRowClick } from '@/features/app/composables/rowClick'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
+import { useLoadFailed } from '@/features/app/composables/useLoadState'
+import { useTabLoadError } from '@/features/app/composables/useTabLoadError'
+import LoadError from '../LoadError.vue'
 import type { DataColumn } from './useColumns'
 import type { GroupHeaderScope, RowGroup } from './rowGroup'
 import { mdiChevronDown, mdiChevronRight } from '@mdi/js'
@@ -88,6 +91,13 @@ defineSlots<{
 }>()
 
 useDefaults()
+
+// The table is not the only root: the error of a load that failed is in its place.
+defineOptions({ inheritAttrs: false })
+
+/** The tab's or the frame's load failed: why, in place of the table, also of rows from before. */
+const hasFailed = useLoadFailed()
+const loadError = useTabLoadError(() => hasFailed.value)
 
 const router = useRouter()
 const currentId = useCurrentId()
@@ -267,12 +277,18 @@ const cellSlots = (slots: Record<string, unknown>) =>
 </script>
 
 <template>
+  <LoadError
+    :error="loadError.error.value"
+    :retry="loadError.retry.value"
+  />
+  <!-- Hidden, not gone, when the load failed: the firewall's page is asked for from here. -->
   <component
     :is="table"
+    v-show="!hasFailed"
     v-model="selected"
     class="data-table"
     :class="{ 'data-table--grouped': groupBy }"
-    v-bind="{ ...paging, ...grouping }"
+    v-bind="{ ...$attrs, ...paging, ...grouping }"
     :headers="columns"
     :items="items"
     :item-value="itemValue"
@@ -420,7 +436,10 @@ const cellSlots = (slots: Record<string, unknown>) =>
     </template>
     <!-- A list without entries never gets here (`TableContainer` says so instead). -->
     <template #no-data>
-      <v-no-matches :text="$t('app.table.no_matches')" />
+      <v-no-matches
+        v-if="!hasFailed"
+        :text="$t('app.table.no_matches')"
+      />
     </template>
   </component>
 </template>

@@ -45,6 +45,12 @@ const liveTime = (span: string) => ({
   paused: !live.value,
 })
 
+const error = computed(
+  () => store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error
+)
+/** Its own load failed, or it had not answered when the tab's did: then nothing, not "no data". */
+const unanswered = (source: { data: unknown; error: unknown }) =>
+  !!source.error || (!!error.value && source.data == null)
 const retry = async () => {
   await store.enabled.load()
   await store.loadOverview()
@@ -122,13 +128,14 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
 
 <template>
   <TabPage
-    :error="store.enabled.error ?? store.queries.error ?? store.clients.error ?? store.totals.error"
+    :error="error"
     :retry="retry"
   >
     <UnboundGate>
       <StatCards
         :stats="stats"
         :loading="store.totals.loading || isPending"
+        :failed="unanswered(store.totals)"
       />
       <FilterBar>
         <template #end>
@@ -145,6 +152,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :config="queryChart.option"
             :empty="queryChart.empty"
             :loading="(store.queries.loading && !store.isRefreshing) || isPending"
+            :failed="unanswered(store.queries)"
           >
             <template #controls>
               <UnboundChartControls
@@ -161,6 +169,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :config="clientChart.option"
             :empty="clientChart.empty"
             :loading="(store.clients.loading && !store.isRefreshing) || isPending"
+            :failed="unanswered(store.clients)"
           >
             <template #controls>
               <UnboundChartControls
@@ -184,6 +193,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :bars="bars(store.totals.data?.passedDomains)"
             :format="formatNumber"
             :loading="store.totals.loading || isPending"
+            :failed="unanswered(store.totals)"
           />
         </v-col>
         <v-col>
@@ -192,6 +202,7 @@ const bars = (counts: DomainCount[] = []): Bar[] =>
             :bars="bars(store.totals.data?.blockedDomains)"
             :format="formatNumber"
             :loading="store.totals.loading || isPending"
+            :failed="unanswered(store.totals)"
           />
         </v-col>
       </ChartGrid>

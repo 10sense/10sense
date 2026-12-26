@@ -26,9 +26,6 @@ onMounted(() => {
   void store.ports.load()
 })
 
-const error = computed(() => mode.loadError ?? store.list.error)
-const retry = () => Promise.all([mode.load(), store.list.load()])
-
 const network = (rule: Rule, key: 'source' | 'destination' | 'target') =>
   selectorText(
     store.networks.data,
@@ -112,8 +109,8 @@ const columns = computed((): DataColumn<Rule>[] => [
 
 <template>
   <TabPage
-    :error="error"
-    :retry="retry"
+    :error="mode.loadError"
+    :retry="mode.load"
   >
     <SettingsForm
       skeleton

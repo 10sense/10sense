@@ -8,16 +8,17 @@ import StatusDot from '@/features/app/components/table/StatusDot.vue'
 import { useInstanceStore } from '@/store/instanceStore'
 import type { Instance } from '@shared/zod/multiadmin/instance.dto'
 import { instancesPath } from '../paths'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
+import LoadError from '@/features/app/components/LoadError.vue'
 
 /** Multi-admin: the managed firewalls. */
 const instances = useInstanceStore()
 const router = useRouter()
 
-onMounted(async () => {
+async function load() {
   await instances.list.load()
   await instances.refreshStatuses()
-})
+}
+onMounted(load)
 
 const editPath = (instance: Instance) => `${instancesPath}/edit/${instance.id}`
 const statusOf = (instance: Instance) => instanceRowStatus(instances.statuses[instance.id])
@@ -27,16 +28,15 @@ function openRow(instance: Instance) {
   if (instance.enabled) instances.connect(instance.id)
   else void router.push(editPath(instance))
 }
-
-useLoadFailure(
-  () => instances.list.error,
-  () => instances.list.load()
-)
 </script>
 
 <template>
   <div>
     <h1 class="text-title-large mb-3">{{ $t('multiadmin.title') }}</h1>
+    <LoadError
+      :error="instances.list.error"
+      :retry="load"
+    />
     <ListTable
       :caption="$t('multiadmin.instances.caption')"
       :rows="instances.list.rows"
@@ -44,7 +44,8 @@ useLoadFailure(
       :on-row-click="openRow"
       :row-class="(r) => ({ 'text-medium-emphasis': !r.enabled })"
       :loading="instances.list.loading"
-      :empty-text="instances.list.error ? undefined : $t('multiadmin.instances.empty')"
+      :failed="!!instances.list.error"
+      :empty-text="$t('multiadmin.instances.empty')"
     >
       <template #header>
         <th scope="col">{{ $t('multiadmin.instances.columns.name') }}</th>

@@ -42,6 +42,7 @@ function mountForm(
     clean?: boolean
     verifying?: boolean
     submitLabel?: string
+    retry?: () => unknown
     onSubmit?: () => void
   } = {}
 ) {
@@ -74,13 +75,23 @@ describe('FormDrawer', () => {
     wrapper.unmount()
   })
 
-  it('reports a load error as a toast, not in the drawer', async () => {
+  it('says in the drawer that the record could not be loaded, without a toast', async () => {
     const { errors } = recordToasts()
-    const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }))
+    const retry = vi.fn()
+    const wrapper = mountForm(editor({ loadError: [text('Could not load')], detail: null }), {
+      retry,
+    })
     await flushPromises()
-    expect(errors()).toEqual(['Could not load'])
-    expect(body().querySelector('.route-drawer')?.textContent).not.toContain('Could not load')
+    const notice = body().querySelector('.route-drawer .v-alert[role=alert]')!
+    expect(notice.textContent).toContain('Could not load')
+    expect(errors()).toEqual([])
     expect(body().querySelector('form')).toBeNull()
+    expect(body().querySelector('button[type=submit]')).toBeNull()
+
+    notice.querySelector<HTMLElement>('button')!.click()
+    expect(retry).toHaveBeenCalledOnce()
+    await wrapper.setProps({ retry: undefined })
+    expect(notice.querySelector('button')).toBeNull()
     wrapper.unmount()
   })
 

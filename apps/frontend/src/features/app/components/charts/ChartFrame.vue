@@ -7,13 +7,15 @@ import PlotPlaceholder from './PlotPlaceholder.vue'
 
 /**
  * A chart under its title, or a placeholder until there is data, or a note
- * that there is none; dimmed while it loads again.
+ * that there is none; dimmed while it loads again. Only its title when its
+ * data did not load (the tab says why).
  */
 const {
   title,
   config,
   loading = false,
   empty = false,
+  failed = undefined,
   height = 220,
 } = defineProps<{
   /** '' while there is nothing at all: a placeholder for it. */
@@ -24,6 +26,8 @@ const {
   loading?: boolean
   /** No data to draw. */
   empty?: boolean
+  /** The data did not load; by default, whether the tab's load failed. */
+  failed?: boolean
   /** Of the plot, in pixels. */
   height?: number
 }>()
@@ -33,7 +37,8 @@ defineSlots<{ controls?(): unknown }>()
 const titleId = useId()
 const state = useLoadState(
   () => loading,
-  () => !empty
+  () => !empty,
+  () => failed
 )
 /** A picture of a plot for lines and dots (and a chart not known yet); a box for the rest. */
 const plot = computed(() => {
@@ -81,7 +86,7 @@ const plot = computed(() => {
       {{ $t('app.charts.no_data') }}
     </p>
     <ChartView
-      v-else-if="config"
+      v-else-if="config && state !== 'failed'"
       :label="title"
       :config="config"
       :height="height"

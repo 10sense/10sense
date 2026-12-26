@@ -14,6 +14,8 @@ export interface PagedSlice<Row> {
   loading: boolean
   /** As `ListSlice.empty`: null until the firewall's first answer. */
   readonly empty: boolean | null
+  /** As `ListSlice.loaded`. */
+  readonly loaded: boolean
   error: Message[] | null
   /** Asks for a page; only the newest call may write state. */
   load(query: PageQuery): Promise<void>
@@ -41,8 +43,10 @@ export function pagedSlice<Row>(options: {
     loading: false,
     error: null as Message[] | null,
     get empty(): boolean | null {
-      if (state.error) return false
       return answered.value ? state.total === 0 : null
+    },
+    get loaded(): boolean {
+      return answered.value
     },
     async load(query: PageQuery) {
       last = query

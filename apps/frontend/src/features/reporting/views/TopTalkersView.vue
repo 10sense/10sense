@@ -32,6 +32,9 @@ const rows = computed(() => {
   )
 })
 
+/** The rates' error only while they are what is missing: they are not polled here after that. */
+const error = computed(() => (store.isLoaded ? null : store.error) ?? store.hostsError)
+
 async function poll() {
   if (!store.isLoaded) await store.pollRates()
   await store.pollHosts(store.interfaces.map(({ id }) => id))
@@ -106,7 +109,7 @@ const cells: Record<string, (row: Talker) => string> = {
 
 <template>
   <TabPage
-    :error="store.error ?? store.hostsError"
+    :error="error"
     :retry="refresh"
   >
     <TableToolbar

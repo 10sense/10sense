@@ -3,10 +3,10 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
+import { provideLoadError } from '@/features/app/composables/useTabLoadError'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import PendingChangesButton from '@/features/app/components/PendingChangesButton.vue'
-import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import type { InterfaceRow } from '../stores/overview'
 import { assignPath, editPath, interfacesPaths } from '../../paths'
 import { useInterfacesAssignmentStore } from '../stores/assignment'
@@ -25,9 +25,10 @@ onMounted(() => {
   void checkPending()
 })
 
-useLoadFailure(
+// Both tables need both lists: the first says why they did not load.
+provideLoadError(
   () => list.error ?? devices.error,
-  () => Promise.all([list.load(), devices.load()])
+  () => () => Promise.all([list.load(), devices.load()])
 )
 /** Not known until both lists have loaded. */
 const unassignedEmpty = computed(() =>
@@ -57,7 +58,6 @@ function stateOf(row: InterfaceRow): string {
       </h1>
       <PendingChangesButton />
     </div>
-
     <TableContainer :empty="list.empty">
       <template #empty>{{ $t('interfaces.overview.empty') }}</template>
       <template #toolbar>

@@ -169,7 +169,11 @@ function reload() {
 </script>
 
 <template>
-  <TableContainer :empty="list.empty">
+  <TableContainer
+    :empty="list.empty"
+    :error="list.error"
+    :retry="list.load"
+  >
     <template #empty>{{ empty }}</template>
     <template #toolbar>
       <TableToolbar

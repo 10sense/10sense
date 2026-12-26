@@ -66,9 +66,12 @@ describe('RecordDrawer', () => {
     expect(text()).not.toContain('not found')
   })
 
-  it('leaves a failed load to the page behind', async () => {
+  it('says that the record could not be loaded when its source failed, not that it is gone', async () => {
     await mountDrawer({ loaded: false, failed: true })
     expect(status()).toBe('')
+    expect(drawer().querySelector('.v-alert[role=alert]')?.textContent).toContain(
+      'This entry could not be loaded.'
+    )
     expect(text()).not.toContain('not found')
     expect(drawer().querySelector('#address')).toBeNull()
   })

@@ -68,6 +68,7 @@ export const useMonitTestsStore = defineStore('services/monit/tests', () => {
     removeFailed: (name) => msg('services.monit.tests.errors.remove', { name }),
     removed: (name) => msg('services.monit.tests.notify.removed', { name }),
     // The services list their tests by name.
-    afterChange: () => (services.list.empty === null ? undefined : services.list.load()),
+    afterChange: () =>
+      services.list.loaded || services.list.error ? services.list.load() : undefined,
   })
 })

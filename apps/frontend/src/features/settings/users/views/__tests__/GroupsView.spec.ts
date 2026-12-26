@@ -66,11 +66,25 @@ describe('GroupsView', () => {
     const { errors } = recordToasts()
     vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the groups.')
+    expect(errors()).toEqual([])
+    expect(wrapper.get('[role=alert]').text()).toContain('Could not load the groups.')
     expect(wrapper.text()).not.toContain('There are no groups.')
 
     restoreConnection()
     await flushPromises()
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('admins')
+  })
+
+  it('loads the groups again on Retry', async () => {
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
+    const { wrapper } = await mountView()
+    await wrapper
+      .findAll('[role=alert] button')
+      .find((b) => b.text() === 'Retry')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
     expect(wrapper.text()).toContain('admins')
   })
 })

@@ -66,6 +66,6 @@ export const useDhcRelayDestinationsStore = defineStore('services/dhcrelay/desti
     removeFailed: (name) => msg('services.dhcp_relay.destinations.errors.remove', { name }),
     removed: (name) => msg('services.dhcp_relay.destinations.notify.removed', { name }),
     // The relays list their destinations by name.
-    afterChange: () => (relays.list.empty === null ? undefined : relays.list.load()),
+    afterChange: () => (relays.list.loaded || relays.list.error ? relays.list.load() : undefined),
   })
 })

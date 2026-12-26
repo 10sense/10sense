@@ -65,8 +65,7 @@ const { error: saveError } = useActionError(
 const editor = computed(() => ({
   detail: !props.id || template.value ? {} : null,
   loading: !!props.id && store.list.loading,
-  // The list is the page's: a failure to load it is shown there.
-  loadError: null,
+  loadError: props.id && !template.value ? store.list.error : null,
   validations: {},
   saving: store.save.busy,
   saveError: saveError.value,
@@ -98,8 +97,11 @@ function remove() {
     :close-to="servicesPaths.captivePortalTemplates"
     form-id="captive-portal-template"
     :editor="editor"
+    :retry="store.list.load"
     :unavailable="
-      id && !template && store.isLoaded ? $t('services.captive_portal.templates.gone') : undefined
+      id && !template && store.isLoaded && !store.list.error
+        ? $t('services.captive_portal.templates.gone')
+        : undefined
     "
     :save-disabled="!ready"
     :clean="!dirty"

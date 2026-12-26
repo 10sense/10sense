@@ -72,11 +72,23 @@ describe('AuthoritiesView', () => {
     expect(wrapper.text()).toContain('No certificate authorities.')
   })
 
-  it('says why the list could not be loaded', async () => {
+  it('says why the list could not be loaded, and loads it on Retry', async () => {
     const { errors } = recordToasts()
-    vi.mocked(postSearch).mockRejectedValue(new Error('down'))
+    vi.mocked(postSearch).mockRejectedValueOnce(new Error('down'))
     const { wrapper } = await mountView()
-    expect(errors().join(' ')).toContain('Could not load the authorities.')
+    // Inline above the list, not as a toast.
+    expect(errors()).toEqual([])
+    const alert = wrapper.findAll('[role="alert"]').find((a) => a.text() !== '')!
+    expect(alert.text()).toContain('Could not load the authorities.')
     expect(wrapper.text()).not.toContain('No certificate authorities.')
+    expect(wrapper.find('table').exists()).toBe(false)
+
+    await alert
+      .findAll('button')
+      .find((b) => b.text() === 'Retry')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('tbody tr')).toHaveLength(fixture.rows.length)
+    expect(wrapper.text()).not.toContain('Could not load the authorities.')
   })
 })

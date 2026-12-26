@@ -207,10 +207,12 @@ function applyAgain() {
       role="status"
       >{{ form.loading ? $t('common.loading') : form.saving ? $t('common.saving') : '' }}</span
     >
-    <!-- While loading or saving: the cards fade in place and keep the keyboard out. -->
+    <!-- While loading or saving: the cards fade in place and keep the keyboard out.
+         Values, and the user's edits to them, stay after a reload that failed. -->
     <AsyncStateFeedback
       :loading="form.loading"
       :has-data="values !== null"
+      :failed="values !== null ? false : undefined"
       :busy="form.saving"
     >
       <template #placeholder>
