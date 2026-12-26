@@ -102,7 +102,8 @@ describe('Updates / Audit', () => {
     expect(postJson).toHaveBeenCalledExactlyOnceWith(
       '/core/firmware/log/{clear}',
       {},
-      { clear: '0' }
+      { clear: '0' },
+      { retry: true }
     )
     expect(wrapper.text()).toContain('Upgrade log')
     expect(wrapper.get('pre').text()).toContain('Major OS version upgrade detected.')
@@ -120,7 +121,12 @@ describe('Updates / Audit', () => {
       .find((b) => b.text() === 'Clear')!
       .trigger('click')
     await flushPromises()
-    expect(postJson).toHaveBeenLastCalledWith('/core/firmware/log/{clear}', {}, { clear: '1' })
+    expect(postJson).toHaveBeenLastCalledWith(
+      '/core/firmware/log/{clear}',
+      {},
+      { clear: '1' },
+      undefined
+    )
     expect(wrapper.text()).not.toContain('Upgrade log')
     expect(await items()).not.toContain('Upgrade')
   })

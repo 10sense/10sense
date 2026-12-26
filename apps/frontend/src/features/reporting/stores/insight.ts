@@ -100,6 +100,7 @@ export async function fetchTop(query: TopQuery): Promise<InsightTopRecord[]> {
             filter_value: filters.map(([, value]) => value).join(','),
           }
         : undefined,
+      // The firewall adds up the flows of the whole range for each answer.
       { timeout: 60_000 }
     )
   )

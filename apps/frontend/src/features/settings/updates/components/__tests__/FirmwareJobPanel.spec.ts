@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { copyText } from '@/lib/clipboard'
 import { msg } from '@shared/i18n/message'
+import { useConnectionStore } from '@/features/app/stores/connectionStore'
 import { useFirmwareJobStore } from '../../stores/job'
 import FirmwareJobPanel from '../FirmwareJobPanel.vue'
 
@@ -51,6 +52,21 @@ async function installing(output = '') {
 }
 
 describe('FirmwareJobPanel', () => {
+  it('keeps the connection-lost dialog away while a job runs, unless the firewall stays away', async () => {
+    const connection = useConnectionStore()
+    const { job } = await installing()
+    expect(connection.downtimeExpected).toBe(true)
+    job.silentPolls = 5
+    await flushPromises()
+    expect(connection.downtimeExpected).toBe(false)
+    job.status = 'rebooting'
+    await flushPromises()
+    expect(connection.downtimeExpected).toBe(true)
+    job.status = 'done'
+    await flushPromises()
+    expect(connection.downtimeExpected).toBe(false)
+  })
+
   it('opens clean: a job that ended before the view is forgotten', async () => {
     const { job } = await installing('done\n***DONE***')
     await flushPromises()

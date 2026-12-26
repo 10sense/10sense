@@ -58,8 +58,7 @@ export const useUpdateAvailabilityStore = defineStore('updateAvailability', () =
 
   async function read(call: number) {
     try {
-      // Neither waits through an outage nor starts one: the health module watches for those.
-      const next = updateAvailability(await readUpdateStatus({ retry: false }))
+      const next = updateAvailability(await readUpdateStatus())
       if (call === latest && !jobRuns()) availability.value = next
     } catch {
       // What was shown stays until the firewall answers.

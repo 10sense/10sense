@@ -21,13 +21,11 @@ describe('useUpdateAvailabilityStore', () => {
     expect(useUpdateAvailabilityStore().availability).toEqual({ kind: 'none', version: '' })
   })
 
-  it('reads the update status without waiting through an outage', async () => {
+  it('reads the update status', async () => {
     vi.mocked(getJson).mockResolvedValue(updates)
     const store = useUpdateAvailabilityStore()
     await store.poll()
-    expect(getJson).toHaveBeenCalledExactlyOnceWith('/core/firmware/status', undefined, undefined, {
-      retry: false,
-    })
+    expect(getJson).toHaveBeenCalledExactlyOnceWith('/core/firmware/status')
     expect(store.availability.kind).toBe('updates')
   })
 

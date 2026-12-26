@@ -1,8 +1,8 @@
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import type { ParseKeys } from 'i18next'
 import { fieldErrors, SaveResultSchema } from '@shared/zod/common.dto'
 import { msg, type Message } from '@shared/i18n/message'
-import { failure, isNotFound } from '@/lib/apiErrors'
+import { failure, isDenied, isNotFound } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 import { applySlice, type ApplySlice } from './apply'
 import { notifyDone } from './notify'
@@ -17,6 +17,8 @@ export interface SettingsFormSlice<Form, Options = null> {
   options: Options | null
   loading: boolean
   loadError: Message[] | null
+  /** The last load ended refused, for a missing privilege. Not said of a save. */
+  readonly denied: boolean
   /** Messages from the firewall or the form's own checks, by field of `form`. */
   validations: FieldMessages
   /** The values as loaded or last saved, to tell what the user changed. */
@@ -123,6 +125,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
   options: SettingsFormOptions<Form, Options>
 ): SettingsFormSlice<Form, Options> {
   let latest = 0
+  const denied = ref(false)
   const { id, reconfigure } = options
   const applier = reconfigure
     ? applySlice({ applied: options.saved, id, run: () => reconfigure() })
@@ -156,6 +159,9 @@ export function settingsFormSlice<Form extends object, Options = null>(
     options: null as Options | null,
     loading: false,
     loadError: null as Message[] | null,
+    get denied(): boolean {
+      return denied.value
+    },
     validations: {} as FieldMessages,
     saved: null as Form | null,
     validator: options.validator ?? null,
@@ -178,6 +184,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
         const loaded = await options.read()
         if (call !== latest) return
         state.loadError = null
+        denied.value = false
         state.form = loaded.form as typeof state.form
         state.saved = { ...loaded.form } as typeof state.saved
         state.options = loaded.options as typeof state.options
@@ -186,6 +193,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
       } catch (error) {
         if (call !== latest) return
         state.loadError = failure(error, options.errors.load)
+        denied.value = isDenied(error)
       } finally {
         if (call === latest) state.loading = false
       }
@@ -224,6 +232,7 @@ export function settingsFormSlice<Form extends object, Options = null>(
         }
         // What the firewall holds is what the form shows.
         state.loadError = null
+        denied.value = false
         state.saved = { ...form } as typeof state.saved
         await applySaved()
         return true
