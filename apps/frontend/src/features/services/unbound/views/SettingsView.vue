@@ -35,6 +35,7 @@ const model: SettingsModel = {
         :model="model"
         id-prefix="unbound-settings"
         :submit-label="$t('common.apply')"
+        saves-unchanged
       >
         <SectionCard :title="$t('services.unbound.settings.sections.general')">
           <FormFields
