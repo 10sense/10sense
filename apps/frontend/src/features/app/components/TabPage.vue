@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, provide, useId } from 'vue'
 import ApiNotice from './ApiNotice.vue'
-import LoadError from './LoadError.vue'
+import DeniedNotice from './DeniedNotice.vue'
 import SampleNotice from './SampleNotice.vue'
 import { tabNoticeKey, tabSampleKey } from './apiNotice'
-import { provideLoadError } from '../composables/useTabLoadError'
+import { useLoadFailure } from '../composables/useLoadFailure'
 import type { Message } from '@shared/i18n/message'
+import { saysDenied } from '@/lib/apiErrors'
 
 /**
  * A tab of a page of tabs, under its page's `PageFrame` (the parent route),
  * which has the title and tabs; the tab's buttons are a view of the route
- * (`withActions`). Says why the tab could not load, with a Retry button: above
- * the tab's content, unless something inside says so in place of its own
- * content, as a list does in place of its table (`tabLoadErrorKey`). What the
- * tab shows then leaves out the data it could not load (`tabLoadFailedKey`).
- * The tab passes its store's state and loads it when it is mounted.
+ * (`withActions`). Reports why the tab could not load: a missing privilege in a
+ * notice above its content, anything else in a toast (`useLoadFailure`). The tab
+ * passes its store's state and loads it when it is mounted. A tab with more than
+ * one source also gives each source's `denied` to what shows it.
  *
  * A form tab puts a `SettingsForm` in the default slot. A static tab (no
  * OPNsense version has an API for it yet) sets `no-api`, and `save` where it
@@ -25,7 +25,7 @@ import type { Message } from '@shared/i18n/message'
  */
 const props = defineProps<{
   error?: Message[] | null
-  /** Loads again what failed: on Retry, and once the firewall answers after an outage. */
+  /** Loads again what failed, once the firewall answers after an outage. */
   retry?: () => Promise<unknown>
   /** The firewall has no API for this tab: says so and disables its cards. */
   noApi?: boolean
@@ -47,9 +47,9 @@ provide(
   tabSampleKey,
   computed(() => props.sample)
 )
-const { isClaimed } = provideLoadError(
+useLoadFailure(
   () => props.error,
-  () => props.retry
+  () => props.retry?.()
 )
 </script>
 
@@ -63,11 +63,8 @@ const { isClaimed } = provideLoadError(
       />
     </v-form-column>
     <SampleNotice v-if="sample" />
-    <v-form-column>
-      <LoadError
-        :error="isClaimed ? null : error"
-        :retry="retry"
-      />
+    <v-form-column v-if="saysDenied(error)">
+      <DeniedNotice :error="error" />
     </v-form-column>
 
     <slot />

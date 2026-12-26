@@ -1,5 +1,6 @@
 import { computed, onScopeDispose, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue'
 import type { Message } from '@shared/i18n/message'
+import { saysDenied } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
 /** An outage is on: the app shell's overlay explains it, so no toast says it again. */
@@ -23,8 +24,8 @@ export const loadFailuresExplained = computed(() => outage.value || pluginMissin
  *
  * Reads that fail on the way to the firewall never get here: they wait for it
  * under the app shell's overlay (lib/apiOutage). What gets here is the
- * firewall's own refusal (a missing privilege, an error message, an answer the
- * schema rejects), or a POST load that got no answer.
+ * firewall's own failure (an error message, an answer the schema rejects). A
+ * missing privilege is no toast: the caller shows a `DeniedNotice` in its place.
  */
 export function useLoadFailure(
   error: MaybeRefOrGetter<Message[] | null | undefined>,
@@ -34,7 +35,10 @@ export function useLoadFailure(
   // Once per failure, not per failed poll.
   if (toast) {
     watch(
-      () => toValue(error) ?? null,
+      () => {
+        const message = toValue(error)
+        return message && !saysDenied(message) ? message : null
+      },
       (failed, before) => {
         if (!failed || before || loadFailuresExplained.value) return
         bus.emit('notify', { severity: 'danger', message: failed })
