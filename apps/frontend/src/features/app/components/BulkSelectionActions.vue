@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
-import { unrefElement, useMutationObserver } from '@vueuse/core'
+import {
+  nextTick,
+  onBeforeUnmount,
+  onUnmounted,
+  useTemplateRef,
+  watch,
+  type ComponentPublicInstance,
+} from 'vue'
+import { unrefElement, useMutationObserver, useResizeObserver } from '@vueuse/core'
 import { useDefaults } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 
@@ -47,16 +54,53 @@ useMutationObserver(
   { subtree: true, attributeFilter: ['disabled'] }
 )
 
+const holdsFocus = () => unrefElement(bar)?.contains(document.activeElement) === true
+const focusMain = () => document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true })
+
 // Once the bar is gone, to the page's content. Asked before it goes.
 watch(
   () => props.selectedCount > 0,
   async (shown) => {
-    const hadFocus = unrefElement(bar)?.contains(document.activeElement)
+    const hadFocus = holdsFocus()
     focused = null
     if (shown || !hadFocus) return
     await nextTick()
-    document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true })
+    focusMain()
   }
+)
+
+// The bar goes with its list when an action removes the last row (`TableContainer`).
+let hadFocus = false
+onBeforeUnmount(() => {
+  hadFocus = holdsFocus()
+})
+onUnmounted(() => {
+  if (hadFocus && document.activeElement === document.body) focusMain()
+})
+
+/** Scrolls the row that has the focus (or what has it, outside a table) clear of the bar. */
+function reveal() {
+  const el = unrefElement(bar)
+  const active = document.activeElement
+  if (!el || !active?.closest('main') || el.contains(active)) return
+  const target = active.closest('tr') ?? active
+  // The page itself (`main`) has nothing to reveal.
+  if (target.matches('main')) return
+  if (target.getBoundingClientRect().bottom > el.getBoundingClientRect().top)
+    target.scrollIntoView({ block: 'nearest' })
+}
+
+// The bar appears, or wraps, over what was just chosen. In the next frame the layout
+// knows its height; then `v-main` grows by it, in a transition: only after that is there
+// room to scroll the last rows.
+useResizeObserver(
+  () => unrefElement(bar),
+  () =>
+    requestAnimationFrame(async () => {
+      const main = document.querySelector('main')
+      await Promise.allSettled(main?.getAnimations().map(({ finished }) => finished) ?? [])
+      reveal()
+    })
 )
 </script>
 

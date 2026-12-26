@@ -9,11 +9,11 @@ const mountBar = (count: number) =>
   mount(
     {
       components: { BulkSelectionActions, VBtn },
-      props: { count: Number, busy: Boolean },
+      props: { count: Number, busy: Boolean, empty: Boolean },
       emits: ['clear'],
       template: `
         <main tabindex="-1">
-          <BulkSelectionActions :selected-count="count" @clear="$emit('clear')">
+          <BulkSelectionActions v-if="!empty" :selected-count="count" @clear="$emit('clear')">
             <v-btn text="Remove" :disabled="busy" />
           </BulkSelectionActions>
         </main>`,
@@ -56,6 +56,14 @@ describe('BulkSelectionActions', () => {
 
     await wrapper.setProps({ count: 0 })
     await flushPromises()
+    expect(document.activeElement).toBe(wrapper.get('main').element)
+  })
+
+  it('gives the focus to the page when it goes with the whole list', async () => {
+    const wrapper = mountBar(0)
+    await wrapper.setProps({ count: 1 })
+    ;(wrapper.findAll('section button').at(-1)!.element as HTMLElement).focus()
+    await wrapper.setProps({ empty: true })
     expect(document.activeElement).toBe(wrapper.get('main').element)
   })
 
