@@ -28,7 +28,8 @@ export const useOpenvpnRoutesStore = defineStore('vpn/status/openvpn-routes', ()
       const { rows } = OpenvpnRoutesSchema.parse(await getJson('/openvpn/service/search_routes'))
       return rows.map((row) => ({
         id: `${row.id}:${text(row.virtual_address)}:${text(row.real_address)}`,
-        network: text(row.virtual_address),
+        // OpenVPN marks a cached route with a C right after its address.
+        network: text(row.virtual_address).replace(/C$/, ''),
         commonName: openvpnName(row.common_name),
         name: text(row.description),
         type: openvpnType(row.type),

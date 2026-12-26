@@ -168,7 +168,7 @@ describe('OpenVPN status', () => {
         {
           id: 'a',
           type: 'server',
-          virtual_address: '10.8.0.2',
+          virtual_address: '10.8.0.2C',
           real_address: '192.0.2.1:5000',
           last_ref__time_t_: '1700000000',
         },

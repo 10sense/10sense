@@ -7,6 +7,26 @@
         }
       }
     },
+    "address_panel": {
+      "aliases": {
+        "error": "Could not look up the aliases.",
+        "title": "Aliases that contain it"
+      },
+      "fields": {
+        "client_id": "Client ID",
+        "description": "Description",
+        "hostname": "Hostname",
+        "identity": "Identity",
+        "interface": "Interface",
+        "last_seen": "Last seen",
+        "mac": "MAC address",
+        "vendor": "Vendor"
+      },
+      "neighbors": {
+        "error": "Could not look up the device.",
+        "title": "Device on the local network"
+      }
+    },
     "charts": {
       "no_data": "No data."
     },
