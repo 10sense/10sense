@@ -42,7 +42,6 @@ const model = computed<SettingsModel>(() => ({
       <!-- Its own form a tab: the messages of a save belong to one. -->
       <SettingsForm
         :key="tab"
-        skeleton
         :form="form"
         id-prefix="firewall-settings"
         :model="model"

@@ -24,7 +24,6 @@ onMounted(() => void store.settings.load())
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="store.settings"
         id-prefix="netflow"
         text-base="reporting.netflow.capture"

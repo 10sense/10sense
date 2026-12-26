@@ -22,7 +22,6 @@ const model: SettingsModel = { fields: hostwatchFields, textBase: 'interfaces.ho
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="form"
         id-prefix="hostwatch-settings"
         :submit-label="$t('common.apply')"
