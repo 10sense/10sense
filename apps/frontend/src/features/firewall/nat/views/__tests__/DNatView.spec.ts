@@ -102,7 +102,7 @@ describe('DNatView', () => {
     ])
     await openClosed(wrapper, 1)
     const cells = ruleRows(wrapper).map((tr) =>
-      [...tr.element.querySelectorAll('td, th')].slice(4).map((c) => c.textContent!.trim())
+      [...tr.element.querySelectorAll('td, th')].slice(5).map((c) => c.textContent!.trim())
     )
     expect(cells).toEqual([
       ['lan', 'IPv4', 'TCP', '', 'any', 'LAN address', '22', '', '22', 'Anti-lockout'],

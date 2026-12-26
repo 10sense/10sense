@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
-import { useGatewaysStore } from '../gateways'
+import { isSelectable, useGatewaysStore } from '../gateways'
 import { useGatewayApplyStore } from '../gatewayApply'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
@@ -373,26 +373,22 @@ describe('routing store: gateways', () => {
       )
       const store = useRoutingStore()
       await store.gateways.list.load()
-      store.gateways.selection.start()
-      store.gateways.selection.setAll(true)
 
-      await store.gateways.removeMany.run(store.gateways.selection.ids)
+      await store.gateways.removeMany.run([UUID, OTHER])
 
-      expect(store.gateways.selection.ids).toEqual([OTHER])
+      expect(store.gateways.list.rows.map((g) => g.id)).toEqual([OTHER])
       expect(bus.emit).toHaveBeenCalledWith('notify', {
         severity: 'warning',
         message: rendersAs('1 of 2 gateways removed; 1 failed.'),
       })
     })
 
-    it('never selects virtual gateways', async () => {
+    it('rules virtual gateways out of bulk actions', async () => {
       vi.mocked(getJson).mockResolvedValue(searchResponse)
       const store = useRoutingStore()
       await store.gateways.list.load()
-      store.gateways.selection.setAll(true)
 
-      expect(store.gateways.selectable.map((g) => g.id)).toEqual([UUID])
-      expect(store.gateways.selection.ids).toEqual([UUID])
+      expect(store.gateways.list.rows.filter(isSelectable).map((g) => g.id)).toEqual([UUID])
     })
 
     it('sets enabled from `changed`, ignoring the inverted result text', async () => {

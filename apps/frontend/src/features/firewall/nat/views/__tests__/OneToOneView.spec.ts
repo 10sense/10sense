@@ -79,8 +79,6 @@ async function openClosed(wrapper: Wrapper, count: number) {
   expect(closed).toHaveLength(count)
   for (const button of closed) await button.trigger('click')
 }
-const button = (wrapper: Wrapper, text: string) =>
-  wrapper.findAll('button').find((b) => b.text().startsWith(text))!
 
 describe('OneToOneView', () => {
   it("lists the rules in upstream's columns, under their buckets", async () => {
@@ -89,7 +87,7 @@ describe('OneToOneView', () => {
     expect(groupTitles(wrapper)).toEqual(['Interface rules', 'Rules on missing interfaces'])
     await openClosed(wrapper, 1)
     const cells = ruleRows(wrapper).map((tr) =>
-      [...tr.element.querySelectorAll('td, th')].slice(4).map((c) => c.textContent!.trim())
+      [...tr.element.querySelectorAll('td, th')].slice(5).map((c) => c.textContent!.trim())
     )
     expect(cells).toEqual([
       ['WAN', 'BINAT', '203.0.113.10', '10.0.0.10', 'any', 'Web'],
@@ -150,7 +148,6 @@ describe('OneToOneView', () => {
 
   it('moves the chosen rules, in the order chosen, with "Move here"', async () => {
     const { wrapper } = await mountView()
-    await button(wrapper, 'Manage').trigger('click')
     const boxes = () => ruleRows(wrapper).map((tr) => tr.get('input[type="checkbox"]'))
     await boxes()[2]!.trigger('click')
     await boxes()[1]!.trigger('click')

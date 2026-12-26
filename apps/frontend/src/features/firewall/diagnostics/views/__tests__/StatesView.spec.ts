@@ -97,6 +97,7 @@ describe('StatesView', () => {
     const { wrapper } = await mountView()
     expect(queried()).toEqual([{ current: 1, rowCount: 25 }])
     expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
+      '',
       'Int',
       'Dir',
       'Proto',
@@ -113,7 +114,7 @@ describe('StatesView', () => {
       lan!
         .findAll('th, td')
         .map((c) => c.text())
-        .slice(0, 9)
+        .slice(1, 10)
     ).toEqual([
       'LAN',
       '',
@@ -131,34 +132,19 @@ describe('StatesView', () => {
     expect(wan!.find('[aria-label="Out"]').exists()).toBe(true)
   })
 
-  it('chooses a row by a click on its address while managing, with nothing to copy', async () => {
-    vi.mocked(postJson).mockResolvedValue({
-      total: 1,
-      rows: [{ ...rows[0], gateway: '192.0.2.254' }],
-    })
+  it('drops the chosen states once confirmed; their addresses can still be copied', async () => {
     const { wrapper } = await mountView()
-    const labels = () => wrapper.findAllComponents(IpAddressLabel).map((label) => label.text())
-    expect(labels()).toHaveLength(3)
-
-    await wrapper
-      .findAll('button')
-      .find((b) => b.text() === 'Manage')!
-      .trigger('click')
-    expect(labels()).toEqual([])
-    const row = wrapper.get('tbody tr')
-    const checkbox = () => row.get('input[type="checkbox"]').element as HTMLInputElement
-    for (const [address, chosen] of [
-      ['10.0.0.2', true],
-      ['192.0.2.1', false],
-      ['192.0.2.254', true],
-    ] as const) {
-      await row
-        .findAll('td span')
-        .filter((span) => span.text() === address)
-        .at(-1)!
-        .trigger('click')
-      expect(checkbox().checked).toBe(chosen)
-    }
+    const labels = wrapper.findAllComponents(IpAddressLabel).length
+    expect(labels).toBeGreaterThan(0)
+    await wrapper.get('tbody input[type="checkbox"]').trigger('click')
+    expect(wrapper.findAllComponents(IpAddressLabel)).toHaveLength(labels)
+    await wrapper.findAll('section button').at(-1)!.trigger('click')
+    await confirm('Drop')
+    expect(postJson).toHaveBeenCalledWith(
+      '/diagnostics/firewall/del_state/{stateid}/{creatorid}',
+      {},
+      { stateid: 'aa', creatorid: '01' }
+    )
   })
 
   it('filters by the rule of the URL, and puts another in it', async () => {

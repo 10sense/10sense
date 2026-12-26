@@ -165,11 +165,6 @@ async function click(el: HTMLElement) {
 }
 
 /** Clicks Proceed in the open confirmation popover. */
-async function proceed() {
-  await vi.waitFor(() => button('Proceed'))
-  await click(button('Proceed'))
-}
-
 beforeEach(() => {
   // Wide: the section drawer is beside the page. AppShellResponsive.spec.ts has the others.
   resizeWindow(1280)
@@ -361,14 +356,10 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     expect(tableRows()).toHaveLength(3)
   })
 
-  it('manages rows: select, disable, remove, done', async () => {
+  it('manages rows: select, disable, remove, clear', async () => {
     await open('/routing/routes/static')
-    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
-
-    await click(button('Manage'))
     expect(wrapper.findAll('tbody input[type="checkbox"]')).toHaveLength(3)
     expect(() => button('Remove')).toThrow() // no actions until something is selected
-    button('Done')
 
     await tableRows()[1]!.get('input[type="checkbox"]').trigger('click')
     const selectAll = () => wrapper.get<HTMLInputElement>('thead input[type="checkbox"]')
@@ -381,11 +372,12 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
       { uuid: '2', enabled: '0' }
     )
     expect(tableRows()[1]!.classes()).toContain('text-medium-emphasis')
-    expect(button('Enable')).toBeTruthy()
+    expect((button('Enable') as HTMLButtonElement).disabled).toBe(false)
 
     await click(button('Remove'))
     expect(document.body.textContent).toContain('Remove "10.11.11.1/32"?')
-    await proceed()
+    await vi.waitFor(() => popover())
+    await click(button('Remove', popover()))
     expect(tableRows()).toHaveLength(2)
 
     await selectAll().trigger('click')
@@ -393,8 +385,9 @@ describe('app shell with the Routing mock', { timeout: 20_000 }, () => {
     await click(button('Remove'))
     expect(document.body.textContent).toContain('Remove 2 routes?')
 
-    await click(button('Done'))
-    expect(wrapper.find('input[type="checkbox"]').exists()).toBe(false)
+    await click(wrapper.get<HTMLElement>('button[aria-label="Clear selection"]').element)
+    expect(wrapper.findAll('tbody input:checked')).toHaveLength(0)
+    expect(() => button('Remove')).toThrow()
     expect(tableRows()).toHaveLength(2)
   })
 

@@ -130,7 +130,7 @@ describe('RulesView', () => {
 
     await wrapper.get('tr.group-head button[aria-expanded="false"]').trigger('click')
     const cells = ruleRows(wrapper).map((tr) =>
-      [...tr.element.querySelectorAll('td, th')].slice(5).map((c) => c.textContent!.trim())
+      [...tr.element.querySelectorAll('td, th')].slice(6).map((c) => c.textContent!.trim())
     )
     expect(cells).toEqual([
       ['*', '*', '*', '*', '*', '*', '*', '*', '*', 'Default deny / state violation rule'],
@@ -210,7 +210,6 @@ describe('RulesView', () => {
       { selected_uuids: 'f-2', target_uuid: 'f-1' }
     )
 
-    await button(wrapper, 'Manage').trigger('click')
     await named('Float two').get('input[type="checkbox"]').trigger('click')
     expect(named('Float one').text()).toContain('Move here')
     expect(named('Web').text()).not.toContain('Move here')

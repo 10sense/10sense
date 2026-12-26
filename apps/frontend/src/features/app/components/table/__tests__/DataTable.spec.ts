@@ -77,36 +77,45 @@ describe('DataTable', () => {
     expect(router.currentRoute.value.path).toBe('/rules')
   })
 
-  it('chooses rows with their checkboxes, or a click on the row, while selecting', async () => {
+  it('chooses rows with their checkboxes; a click on the row still opens it', async () => {
     const selected = ref<string[]>([])
     const { wrapper, router } = await mountTable({
-      selecting: true,
+      selectable: true,
       selected: selected.value,
       'onUpdate:selected': (ids: string[]) => (selected.value = ids),
     })
-    await bodyRows(wrapper)[1]!.get('td:last-child').trigger('click')
+    await bodyRows(wrapper)[1]!.get('input[type=checkbox]').trigger('click')
     expect(selected.value).toEqual(['2'])
     expect(router.currentRoute.value.path).toBe('/rules')
+    await bodyRows(wrapper)[0]!.get('td:last-child').trigger('click')
+    await flushPromises()
+    expect(selected.value).toEqual(['2'])
+    expect(router.currentRoute.value.path).toBe('/rules/edit/1')
   })
 
-  it('does not choose a row that cannot be chosen, by a click or with select-all', async () => {
+  it('does not choose a row that cannot be chosen, by its checkbox or with select-all', async () => {
     const selected = ref<string[]>([])
     const { wrapper } = await mountTable({
-      selecting: true,
+      selectable: true,
       selected: selected.value,
       'onUpdate:selected': (ids: string[]) => (selected.value = ids),
       itemSelectable: (row: Row) => row.sid !== '1',
     })
     const [first] = bodyRows(wrapper)
-    expect(first!.classes()).not.toContain('cursor-pointer')
-    await first!.get('td:last-child').trigger('click')
-    expect(selected.value).toEqual([])
+    expect(first!.get('input[type=checkbox]').attributes('disabled')).toBeDefined()
     await wrapper.get('thead input[type=checkbox]').setValue(true)
     expect(selected.value).toEqual(['2'])
   })
 
+  it('does not open a row by a click beside its checkbox', async () => {
+    const { wrapper, router } = await mountTable({ selectable: true })
+    await bodyRows(wrapper)[0]!.get('td').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/rules')
+  })
+
   it('names each checkbox after its row, and says what select-all chooses', async () => {
-    const { wrapper } = await mountTable({ selecting: true })
+    const { wrapper } = await mountTable({ selectable: true })
     const labels = () =>
       wrapper.findAll('input[type=checkbox]').map((input) => input.attributes('aria-label'))
     expect(labels()).toEqual(['Select all rows on this page', 'Select 1', 'Select 2'])
@@ -119,7 +128,7 @@ describe('DataTable', () => {
     const selected = ref<string[]>([])
     const { wrapper } = await mountTable({
       items: many,
-      selecting: true,
+      selectable: true,
       selectStrategy: 'all',
       'onUpdate:selected': (ids: string[]) => (selected.value = ids),
     })

@@ -134,7 +134,7 @@ describe('SourceNatView', () => {
     ])
     expect(ruleRows(wrapper)[0]!.find('a').exists()).toBe(false)
     expect(has(wrapper, 'Add rule')).toBe(false)
-    expect(has(wrapper, 'Manage')).toBe(false)
+    expect(wrapper.find('thead input[type="checkbox"]').exists()).toBe(false)
     // Upstream's CSV is the configured rules, which this mode leaves alone.
     expect(wrapper.find('[aria-label="Import CSV"]').exists()).toBe(false)
     expect(wrapper.find('[aria-label="Export as CSV"]').exists()).toBe(false)

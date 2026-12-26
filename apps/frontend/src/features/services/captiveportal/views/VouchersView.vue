@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { mdiClockRemoveOutline } from '@mdi/js'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -15,7 +16,7 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatDateTime } from '@/lib/format'
-import { selectionSlice } from '@/store/slices'
+import { bulkSelectionSlice } from '@/store/slices'
 import { settingsPaths } from '@/features/settings/paths'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { createPath, editPath, servicesPaths } from '../../paths'
@@ -107,14 +108,13 @@ const table = useColumns(columns)
  * Expiring several vouchers at once, as upstream's "Expire selected vouchers":
  * the vouchers shown that can still be used.
  */
-const selection = selectionSlice(
+const selection = bulkSelectionSlice(
   () => rows.value.filter((row) => row.state !== 'expired'),
   (row: Voucher) => row.id
 )
-const managing = computed(() => selection.managing)
 async function expireSelected() {
   const ids = selection.rows.map((row) => row.id)
-  if (await store.expireMany.run(ids)) selection.stop()
+  if (await store.expireMany.run(ids)) selection.clear()
 }
 
 /** Drops the expired vouchers of the chosen group, or of every group. */
@@ -182,14 +182,14 @@ async function dropExpired() {
         :items="rows"
         item-value="id"
         :caption="$t('services.captive_portal.vouchers.caption')"
-        :to="managing ? undefined : (row) => editPath(servicesPaths.captivePortalVouchers, row.id)"
-        :selecting="managing"
+        :to="(row) => editPath(servicesPaths.captivePortalVouchers, row.id)"
+        selectable
         :item-selectable="(row: Voucher) => row.state !== 'expired'"
         :loading="store.list.loading"
       >
         <template #item.voucher="{ item: row, to }">
           <StatusDot :status="stateStatus(row.state)" />
-          <RowLink :to="managing ? undefined : to">{{ row.id }}</RowLink>
+          <RowLink :to="to">{{ row.id }}</RowLink>
         </template>
         <template #item.valid_from="{ item: row }">
           {{ time(row.from) }}
@@ -206,31 +206,26 @@ async function dropExpired() {
           <VoucherStateText :state="row.state" />
         </template>
       </DataTable>
-      <ManageBar
-        :managing="managing"
+      <BulkSelectionActions
         :selected-count="selection.rows.length"
-        @manage="selection.start()"
-        @done="selection.stop()"
+        @clear="selection.clear()"
       >
-        <template #actions>
-          <ConfirmingButton
-            variant="text"
-            size="small"
-            class="pa-0 text-error"
-            :title="$t('services.captive_portal.vouchers.expire_selected.title')"
-            :message="
-              $t('services.captive_portal.vouchers.expire_selected.message', {
-                count: selection.rows.length,
-              })
-            "
-            :confirm-label="$t('services.captive_portal.vouchers.expire_selected.label')"
-            :loading="store.expireMany.busy"
-            @confirm="expireSelected"
-          >
-            {{ $t('services.captive_portal.vouchers.expire_selected.label') }}
-          </ConfirmingButton>
-        </template>
-      </ManageBar>
+        <ConfirmingButton
+          color="error"
+          :prepend-icon="mdiClockRemoveOutline"
+          :title="$t('services.captive_portal.vouchers.expire_selected.title')"
+          :message="
+            $t('services.captive_portal.vouchers.expire_selected.message', {
+              count: selection.rows.length,
+            })
+          "
+          :confirm-label="$t('services.captive_portal.vouchers.expire_selected.label')"
+          :loading="store.expireMany.busy"
+          @confirm="expireSelected"
+        >
+          {{ $t('services.captive_portal.vouchers.expire_selected.label') }}
+        </ConfirmingButton>
+      </BulkSelectionActions>
       <template
         v-if="!noProviders"
         #add
