@@ -233,6 +233,8 @@ function onHeadClick(event: Event, group: RowGroup<T>) {
 
 function onClick(event: Event, { item }: { item: T }) {
   if (!isRowClick(event)) return
+  // Beside the checkbox, or on a disabled one, which lets clicks through.
+  if ((event.target as Element).closest('.v-data-table__td--select-row')) return
   if (props.onRowClick) return props.onRowClick(item)
   const target = props.to?.(item)
   if (target !== undefined) void router.push(target)

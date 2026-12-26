@@ -169,7 +169,7 @@ async function dropSelected() {
             "
             :confirm-label="$t('firewall.diagnostics.states.drop.label')"
             :loading="store.removal.running === item.id"
-            :disabled="store.removal.busy"
+            :disabled="store.removal.busy || store.removeMany.busy"
             @confirm="store.removal.run(item)"
           >
             {{ $t('firewall.diagnostics.states.drop.label')
@@ -201,6 +201,7 @@ async function dropSelected() {
           "
           :confirm-label="$t('firewall.diagnostics.states.drop.label')"
           :loading="store.removeMany.busy"
+          :disabled="store.removal.busy"
           @confirm="dropSelected"
         >
           {{ $t('firewall.diagnostics.states.drop.label') }}

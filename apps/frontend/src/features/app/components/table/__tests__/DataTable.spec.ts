@@ -107,6 +107,13 @@ describe('DataTable', () => {
     expect(selected.value).toEqual(['2'])
   })
 
+  it('does not open a row by a click beside its checkbox', async () => {
+    const { wrapper, router } = await mountTable({ selectable: true })
+    await bodyRows(wrapper)[0]!.get('td').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/rules')
+  })
+
   it('names each checkbox after its row, and says what select-all chooses', async () => {
     const { wrapper } = await mountTable({ selectable: true })
     const labels = () =>

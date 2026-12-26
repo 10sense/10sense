@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
+import { unrefElement, useMutationObserver } from '@vueuse/core'
 import { useDefaults } from 'vuetify'
 import { mdiClose } from '@mdi/js'
 
@@ -9,17 +11,53 @@ import { mdiClose } from '@mdi/js'
  * `v-bottom-sheet`: that is a modal dialog, and the list stays in use. The
  * buttons' look is the `BulkSelectionActions` defaults.
  */
-defineProps<{ selectedCount: number }>()
+const props = defineProps<{ selectedCount: number }>()
 const emit = defineEmits<{ clear: [] }>()
 defineSlots<{ default(): unknown }>()
 
 useDefaults()
 
-/** The bar goes, and its button with it: the focus moves to the page's content. */
-function clear() {
-  document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true })
-  emit('clear')
+const bar = useTemplateRef<ComponentPublicInstance>('bar')
+
+/**
+ * The bar's button that has the keyboard focus. An action takes the focus away
+ * when it disables its button, or ends the selection and so removes the bar.
+ */
+let focused: HTMLElement | null = null
+const isDisabled = (el: HTMLElement) => el.matches(':disabled')
+
+function onFocusin({ target }: FocusEvent) {
+  if (target !== unrefElement(bar)) focused = target as HTMLElement
 }
+/** The user moved on, unless the focus only went between the bar and its disabled button. */
+function onFocusout({ target, relatedTarget }: FocusEvent) {
+  const el = unrefElement(bar)
+  if (target === el ? relatedTarget === focused : relatedTarget === el) return
+  if (target === el || (focused && !isDisabled(focused))) focused = null
+}
+
+// While its button is disabled the bar itself has the focus, then the button again.
+useMutationObserver(
+  () => unrefElement(bar),
+  () => {
+    if (!focused?.isConnected) return
+    const target = isDisabled(focused) ? unrefElement(bar) : focused
+    if (document.activeElement !== target) target?.focus({ preventScroll: true })
+  },
+  { subtree: true, attributeFilter: ['disabled'] }
+)
+
+// Once the bar is gone, to the page's content. Asked before it goes.
+watch(
+  () => props.selectedCount > 0,
+  async (shown) => {
+    const hadFocus = unrefElement(bar)?.contains(document.activeElement)
+    focused = null
+    if (shown || !hadFocus) return
+    await nextTick()
+    document.querySelector<HTMLElement>('main')?.focus({ preventScroll: true })
+  }
+)
 </script>
 
 <template>
@@ -33,11 +71,15 @@ function clear() {
   >
   <v-footer
     v-if="selectedCount > 0"
+    ref="bar"
     app
+    tabindex="-1"
     tag="section"
     border="t"
     class="flex-wrap ga-4 pa-4 pa-md-8"
     :aria-label="$t('app.bulk_selection.label')"
+    @focusin="onFocusin"
+    @focusout="onFocusout"
   >
     <div class="d-flex align-center ga-2">
       <span class="text-title-medium">{{
@@ -49,7 +91,7 @@ function clear() {
         size="small"
         :aria-label="$t('app.bulk_selection.clear')"
         :title="$t('app.bulk_selection.clear')"
-        @click="clear"
+        @click="emit('clear')"
       />
     </div>
     <div class="d-flex flex-wrap ga-2 ms-auto">
