@@ -18,11 +18,11 @@ export function cause(error: unknown): Message {
   // Thrown by our own code, for an answer that tells of no error of its own.
   if (!isAxiosError(error)) return msg('errors.cause.unexpected')
   if (!error.response || transportFailure(error)) {
-    const { tooSlow, resent } = error.config ?? {}
+    const { tooSlow, resent, timedOut } = error.config ?? {}
     // The answer was coming in when the time was up (./apiOutage).
     if (tooSlow) return msg('errors.cause.too_slow')
-    // Sent again after a check that the firewall answered.
-    return msg(resent ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
+    // Sent again after a check that the firewall answered, or after a timeout.
+    return msg(resent || timedOut ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
   }
   return msg('errors.cause.failed', { status: error.response.status })
 }

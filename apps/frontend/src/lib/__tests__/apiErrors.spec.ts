@@ -73,6 +73,12 @@ describe('failure', () => {
     )
   })
 
+  it('does not blame the connection for a read that timed out twice', () => {
+    const config = { headers: new AxiosHeaders(), timedOut: true }
+    const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+    expect(failure(error, what)).toEqual([what, msg('errors.cause.no_answer')])
+  })
+
   it('blames the connection when the answer was coming in as the time was up', () => {
     const config = { headers: new AxiosHeaders(), tooSlow: true }
     const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)

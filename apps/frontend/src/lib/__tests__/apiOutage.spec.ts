@@ -486,6 +486,36 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
   })
 
+  it('fails a read that times out again after the outage that followed its first timeout', async () => {
+    const { http } = client()
+    firewall = 'timeout'
+    const read = http.get('/a').catch((error: unknown) => error)
+    await tick(1000)
+    expect(types()).toContain('api:unreachable')
+    // The firewall is back, but not for this read.
+    transport.mockImplementation((config) => (config.url === '/a' ? 'timeout' : firewall))
+    firewall = { data: { ok: true } }
+    await tick(2000)
+    await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { timedOut: true } })
+    await tick(5000)
+    // Sent twice in all; its second timeout still has the firewall checked.
+    expect(calls().filter((call) => call === 'get /a')).toHaveLength(2)
+    expect(calls().at(-1)).toBe('get /probe')
+    expect(types().filter((type) => type === 'api:unreachable')).toHaveLength(1)
+  })
+
+  it('sends a read again after every outage that it did not time out in', async () => {
+    const { http } = client()
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(0)
+    transport.mockImplementation((config) =>
+      config.url === '/a' && calls().length < 6 ? 'down' : { data: { ok: true } }
+    )
+    await tick(5000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
   it.each([
     ['a timeout', 'timeout' as const],
     ['a 504', { status: 504 }],

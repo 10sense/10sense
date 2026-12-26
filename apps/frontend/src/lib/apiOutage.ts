@@ -27,6 +27,8 @@ declare module 'axios' {
     outagesBefore?: number
     /** Set here: sent again after a failure although the firewall was up. */
     resent?: boolean
+    /** Set here: it has timed out before, without an answer. */
+    timedOut?: boolean
     /** Set here: when bytes of the answer last came in (epoch ms). */
     receivedAt?: number
     /** Set here: it timed out while its answer was coming in (see `handleOutages`). */
@@ -100,6 +102,9 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  *   longer. When the firewall was up all along it is sent again once only: the
  *   read itself may be what fails.
  * - A timeout is a failure like the others, whatever the request's own timeout.
+ *   But a read is sent again after one only once, also when an outage followed:
+ *   a read that is itself what the connection cannot carry would otherwise go
+ *   out again at the end of every outage, and bring on the next.
  *   But the check it causes takes no longer than the request was given: a caller
  *   that expects an answer sooner hears as soon that the firewall is away. The
  *   checks after that one have the probe's own timeout again.
@@ -325,10 +330,13 @@ export function handleOutages(
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
     if (!waits(config)) return passOn(error)
+    const timedOut = cause === 'timeout'
+    // Its second timeout: the firewall is checked, but the read does not wait.
+    if (timedOut && config.timedOut) return passOn(error)
     const wasDown = await waitFor(current, config)
     // The firewall was up both times, so the request itself is what fails.
     if (!wasDown && config.resent) return passOn(error)
-    return http.request({ ...config, resent: !wasDown })
+    return http.request({ ...config, resent: !wasDown, timedOut: timedOut || config.timedOut })
   }
 
   http.interceptors.request.use(gate)
