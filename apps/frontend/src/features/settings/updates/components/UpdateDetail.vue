@@ -55,7 +55,7 @@ const upToDate = computed(
 
 const state = computed(() => {
   if (hasOffer.value || finished.value) return undefined
-  // A failed first read: the page's alert says it, with its Retry.
+  // A failed first read: the page says it (a toast, or its notice of a refusal).
   if (!update.status) return update.error ? undefined : 'loading'
   return 'empty'
 })

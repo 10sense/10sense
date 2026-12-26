@@ -8,7 +8,9 @@ import { bus } from '@/lib/bus'
 import { copyText } from '@/lib/clipboard'
 import { saveText } from '@/lib/download'
 import { msg } from '@shared/i18n/message'
+import { httpError } from '@/tests/apiErrors'
 import { rendersAs } from '@/tests/messages'
+import { recordToasts } from '@/tests/toasts'
 import created from '@/tests/fixtures/settings/auth-user-add_api_key.handmade.json'
 import { useApiKeysStore } from '../../stores/apiKeys'
 import UserApiKeys from '../UserApiKeys.vue'
@@ -122,16 +124,26 @@ describe('UserApiKeys', () => {
     expect(button('Create API key')).toBeDefined()
   })
 
-  it('says that the keys could not be loaded, and tries again', async () => {
-    vi.mocked(postSearch).mockRejectedValueOnce(new Error('offline'))
+  it('says in place that the keys were refused, without a toast', async () => {
+    const { errors } = recordToasts()
+    vi.mocked(postSearch).mockRejectedValue(httpError(403))
     await open()
-    await vi.waitFor(() =>
-      expect(document.querySelector('[role=alert].v-alert.text-error')?.textContent).toContain(
-        'Could not load the API keys.'
-      )
+    expect(document.querySelector('[role=alert].v-alert')?.textContent).toContain(
+      'Could not load the API keys. The API key lacks the privilege'
     )
-    await click(button('Retry'))
-    expect(document.body.textContent).toContain('ALICEKEY')
+    expect(document.body.textContent).not.toContain('No API keys.')
+    expect(errors()).toEqual([])
+  })
+
+  it('reports another failed load as a toast, and does not say that there is no key', async () => {
+    const { errors } = recordToasts()
+    vi.mocked(postSearch).mockRejectedValue(httpError(500))
+    await open()
+    expect(errors()).toEqual([expect.stringContaining('Could not load the API keys.')])
+    expect(document.querySelector('[role=alert].v-alert')).toBeNull()
+    expect(document.body.textContent).not.toContain('No API keys.')
+    expect(document.body.textContent).not.toContain('Loading…')
+    expect(button('Retry')).toBeUndefined()
   })
 
   describe('creation', () => {

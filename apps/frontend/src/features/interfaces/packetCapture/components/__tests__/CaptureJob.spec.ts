@@ -3,6 +3,8 @@ import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/t
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson } from '@/lib/api'
+import { httpError } from '@/tests/apiErrors'
+import { recordToasts } from '@/tests/toasts'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
 import { interfacesPaths } from '../../../paths'
 import { usePacketCaptureStore } from '../../stores/packetCapture'
@@ -129,6 +131,46 @@ describe('CaptureJob', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  describe('when the packets do not load', () => {
+    const failing = (status: number) =>
+      vi.mocked(getJson).mockImplementation(async (path) => {
+        if (path === '/diagnostics/packet_capture/search_jobs') return { rows: [job] }
+        throw httpError(status)
+      })
+    const none = 'has no packets'
+
+    it('says a refusal in their place, without a toast', async () => {
+      const { errors } = recordToasts()
+      failing(403)
+      await openDrawer('job1')
+      expect(drawer()!.querySelector('.v-alert[role=alert]')?.textContent).toContain(
+        'Could not load the captured packets. The API key lacks the privilege'
+      )
+      expect(text()).not.toContain(none)
+      expect(errors()).toEqual([])
+    })
+
+    it('reports another failure as a toast, and shows nothing in their place', async () => {
+      const { errors } = recordToasts()
+      failing(500)
+      await openDrawer('job1')
+      expect(errors()).toEqual([expect.stringContaining('Could not load the captured packets.')])
+      expect(drawer()!.querySelector('.v-alert[role=alert]')).toBeNull()
+      expect(text()).not.toContain(none)
+      expect(button('Retry')).toBeUndefined()
+    })
+
+    it('keeps the packets it has when they fail at another level of detail', async () => {
+      const { errors } = recordToasts()
+      await openDrawer('job1')
+      failing(500)
+      button('High')!.click()
+      await flushPromises()
+      expect(errors()).toHaveLength(1)
+      expect(text()).toContain('UDP (normal)')
+    })
   })
 
   it('starts a stopped job again', async () => {

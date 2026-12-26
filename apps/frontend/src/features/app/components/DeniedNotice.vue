@@ -7,7 +7,7 @@ import StateNotice from './StateNotice.vue'
 
 /**
  * That the firewall refused to give what would be here, as the user or the API
- * key lacks the privilege for it. No Retry: asking again gives the same answer.
+ * key lacks the privilege for it. Asking again gives the same answer.
  * Any other failed load is a toast (`useLoadFailure`).
  */
 const { error = null } = defineProps<{

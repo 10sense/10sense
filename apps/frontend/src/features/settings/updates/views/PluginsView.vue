@@ -27,9 +27,6 @@ const info = useFirmwareInfoStore()
 const job = useFirmwareJobStore()
 const filter = usePluginFilterStore()
 
-// Retry asks again even when an earlier load worked.
-const page = computed(() => ({ error: info.error, load: () => info.reload() }))
-
 // A select's value is its key: a tier can be empty, and "all" is no tier.
 const ALL = 'all'
 const TIER_PREFIX = 'tier:'
@@ -138,7 +135,7 @@ watch([hasConflict, hasMissing, needsCheck], async (now, before) => {
 </script>
 
 <template>
-  <TabPage :error="page.error">
+  <TabPage :error="info.error">
     <!-- Always there: it follows the job that runs, and the actions wait for it. -->
     <FirmwareJobPanel />
     <Notice

@@ -3,15 +3,15 @@ import { computed, onMounted } from 'vue'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import Notice from '@/features/app/components/Notice.vue'
-import StateNotice from '@/features/app/components/StateNotice.vue'
-import { useMessage } from '@/lib/useMessage'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { policyAction, useUnboundQueriesStore, type DnsQuery } from '../stores/unboundQueries'
 
 /** Allows or blocks a query's domain in one of the blocklist policies. */
 const props = defineProps<{ query: DnsQuery }>()
 const store = useUnboundQueriesStore()
-const { render } = useMessage()
+useLoadFailure(() => store.policies.error)
 
 const policies = computed(() => store.policies.data ?? [])
 const choices = computed(() =>
@@ -38,20 +38,18 @@ onMounted(() => void store.policies.load())
         variant="secondary"
         >{{ $t('reporting.unbound.quick_action.match', { blocklist: query.blocklist }) }}</Notice
       >
-      <StateNotice
-        v-if="store.policies.error"
-        state="error"
-        :message="render(store.policies.error)"
-        @retry="store.policies.load()"
+      <DeniedNotice
+        v-if="store.policies.denied"
+        :error="store.policies.error"
       />
       <v-skeleton-loader
-        v-else-if="!store.policies.data"
+        v-else-if="store.policies.loading && !store.policies.data"
         class="d-block mb-3"
         :width="60"
         aria-hidden="true"
         type="text"
       />
-      <div v-else-if="policies.length === 0">
+      <div v-else-if="store.policies.data && policies.length === 0">
         <p class="mb-2">{{ $t('reporting.unbound.quick_action.none') }}</p>
         <v-btn
           variant="tonal"

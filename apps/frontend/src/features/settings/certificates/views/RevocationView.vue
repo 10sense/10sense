@@ -1,18 +1,23 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
+import DeniedNotice from '@/features/app/components/DeniedNotice.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
+import { useLoadFailure } from '@/features/app/composables/useLoadFailure'
 import { editPath, settingsPaths } from '../../paths'
 import RevokedCount from '../components/RevokedCount.vue'
 import { useRevocationStore } from '../stores/revocation'
 
 /**
  * One row per authority. The table comes from the search at once; each row's
- * count is filled in when it arrives, and a count that fails leaves the rest alone.
+ * count is filled in when it arrives, and a count that fails leaves its cell empty
+ * and the rest alone.
  */
 const store = useRevocationStore()
+
+useLoadFailure(() => store.counts.error)
 
 onMounted(() => void store.list.load())
 // Counts that have not started are of no use to a tab that is left.
@@ -21,6 +26,10 @@ onBeforeUnmount(() => store.counts.cancel())
 
 <template>
   <TabPage :error="store.list.error">
+    <DeniedNotice
+      v-if="store.counts.denied"
+      :error="store.counts.error"
+    />
     <!-- No add: a list belongs to an authority. -->
     <TableContainer :empty="store.list.empty">
       <template #empty>
@@ -51,10 +60,8 @@ onBeforeUnmount(() => store.counts.cancel())
           </th>
           <td>
             <RevokedCount
-              :name="row.name"
               :has-list="row.hasList"
               :count="store.counts.byId[row.id]"
-              @retry="store.counts.refresh(row.id)"
             />
           </td>
         </template>

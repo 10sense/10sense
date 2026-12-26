@@ -17,9 +17,6 @@ const { t } = useTranslation()
 const info = useFirmwareInfoStore()
 const filter = usePackageFilterStore()
 
-// Retry asks again even when an earlier load worked.
-const page = computed(() => ({ error: info.error, load: () => info.reload() }))
-
 const detailPath = ({ name }: FirmwarePackage) => editPath(settingsPaths.updatesPackages, name)
 
 /** The firewall answered, and has no installed package: something is wrong with it. */
@@ -34,7 +31,7 @@ onMounted(() => void info.load())
 </script>
 
 <template>
-  <TabPage :error="page.error">
+  <TabPage :error="info.error">
     <!-- Always there: it follows the job that runs, and the actions of the drawer wait for it. -->
     <FirmwareJobPanel />
     <Notice

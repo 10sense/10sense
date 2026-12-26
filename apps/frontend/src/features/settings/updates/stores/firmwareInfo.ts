@@ -95,8 +95,8 @@ export function releaseOf(version: string, listed: string[]) {
  * so:
  * - `load()` asks once, and a load that runs is shared. A tab calls it when it
  *   opens, and that costs nothing when the data is there.
- * - `reload()` asks again, e.g. for Retry. It is also called after a job ends
- *   (a job changes packages), but only when something has asked for the data.
+ * - `reload()` asks again after a job ends (a job changes packages), but only
+ *   when something has asked for the data.
  *   A reload requested while a request runs gets a request of its own after it,
  *   as the one that runs may have been asked before what changed.
  * - A failed reload keeps the data it has, and `error` says why it failed.

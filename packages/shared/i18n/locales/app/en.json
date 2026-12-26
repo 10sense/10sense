@@ -359,7 +359,6 @@
     "refresh": "Refresh",
     "remove": "Remove",
     "reset_columns": "Reset columns",
-    "retry": "Retry",
     "save": "Save",
     "saving": "Saving…",
     "search": "Search",
@@ -10788,20 +10787,18 @@
         },
         "count": {
           "done": "{count, number}",
-          "failed": "The count could not be loaded.",
           "loading": "Counting the revoked certificates",
-          "no_list": "No list",
-          "retry": "Retry",
-          "retry_for": "Retry the count for {name}"
+          "no_list": "No list"
         },
         "download_crl": "Download CRL",
         "download_ocsp": "Download OCSP index",
         "empty": "There are no certificate authorities. Add one on the Authorities tab first.",
         "errors": {
           "changed": "The revocation list was changed after it was opened. Close the drawer and open it again before saving.",
+          "count": "Could not count the revoked certificates.",
           "download_crl": "Could not download the revocation list of \"{name}\".",
           "download_ocsp": "Could not download the OCSP index of \"{name}\".",
-          "key_unknown": "It is not known whether the firewall holds a private key for this authority. Load the list of authorities again.",
+          "key_unknown": "It is not known whether the firewall holds a private key for this authority. Reload the page to load the authorities again.",
           "load": "Could not load the revocation lists.",
           "load_one": "Could not load the revocation list.",
           "not_found": "The authority has no revocation list to remove.",

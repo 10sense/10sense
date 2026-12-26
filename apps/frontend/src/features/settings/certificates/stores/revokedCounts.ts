@@ -1,21 +1,27 @@
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
+import type { Message } from '@shared/i18n/message'
+import { failure, isRefusal } from '@/lib/apiErrors'
 
 /** The revoked count of one authority: loading, known, or not to be had. */
 export type RevokedCount =
   | { state: 'loading' }
   | { state: 'done'; count: number }
-  | { state: 'failed' }
+  | { state: 'failed'; error: Message[] }
 
 export interface RevokedCounts {
   /** By authority; an authority that nobody asked about is absent. */
   byId: Record<string, RevokedCount>
+  /** Why a count failed, for all that did: they ask the same of the firewall. null while none has. */
+  readonly error: Message[] | null
+  /** As `ListSlice.denied`. */
+  readonly denied: boolean
   /** Counts the authorities not yet counted, and those whose count failed. */
   request(ids: readonly string[]): void
   /** Counts one authority again, before the others that wait. */
   refresh(id: string): void
   /** Drops what is known of one authority, e.g. because its list is gone. */
   forget(id: string): void
-  /** Drops the requests that have not started, e.g. because the tab is left. */
+  /** Drops the requests that have not started and the failures, e.g. because the tab is left. */
   cancel(): void
 }
 
@@ -29,9 +35,12 @@ export interface RevokedCounts {
 export function revokedCounts({
   fetch,
   limit,
+  loadFailed,
 }: {
   fetch(id: string): Promise<number>
   limit: number
+  /** The sentence for a failed count. */
+  loadFailed: Message
 }): RevokedCounts {
   /** Ids that wait for a free place, in order. */
   let queue: string[] = []
@@ -49,7 +58,7 @@ export function revokedCounts({
       void fetch(id)
         .then(
           (count): RevokedCount => ({ state: 'done', count }),
-          (): RevokedCount => ({ state: 'failed' })
+          (error): RevokedCount => ({ state: 'failed', error: failure(error, loadFailed) })
         )
         .then((result) => {
           // Not the newest request for this id, or forgotten meanwhile.
@@ -70,8 +79,19 @@ export function revokedCounts({
     else queue.push(id)
   }
 
+  const byId = reactive<Record<string, RevokedCount>>({})
+  const error = computed(() => {
+    for (const count of Object.values(byId)) if (count.state === 'failed') return count.error
+    return null
+  })
   const state: RevokedCounts = reactive({
-    byId: {} as Record<string, RevokedCount>,
+    byId,
+    get error() {
+      return error.value
+    },
+    get denied() {
+      return isRefusal(error.value)
+    },
     request(ids: readonly string[]) {
       for (const id of ids) {
         const known = state.byId[id]
@@ -95,6 +115,9 @@ export function revokedCounts({
         delete state.byId[id]
       }
       queue = []
+      for (const [id, { state: step }] of Object.entries(state.byId)) {
+        if (step === 'failed') delete state.byId[id]
+      }
     },
   })
   return state

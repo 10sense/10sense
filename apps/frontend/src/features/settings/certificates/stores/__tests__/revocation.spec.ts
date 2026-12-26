@@ -163,7 +163,7 @@ describe('revoked counts', () => {
 
     expect(store.list.error).toBeNull()
     expect(store.list.rows).toHaveLength(2)
-    expect(store.counts.byId[LAB]).toEqual({ state: 'failed' })
+    expect(store.counts.byId[LAB]).toMatchObject({ state: 'failed' })
   })
 
   it('are not asked for again for an authority that is counted, when the list reloads', async () => {

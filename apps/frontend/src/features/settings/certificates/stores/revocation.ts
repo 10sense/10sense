@@ -10,6 +10,7 @@ import {
 } from '@shared/zod/settings/certificates/revocation.dto'
 import { CertificateDumpSchema } from '@shared/zod/settings/certificates/shared.dto'
 import { getJson, postJson } from '@/lib/api'
+import { failure } from '@/lib/apiErrors'
 import { downloadFailure, saveText } from '@/lib/download'
 import { actionSlice, editorSlice, listSlice } from '@/store/slices'
 import { useAuthoritiesStore } from './authorities'
@@ -237,6 +238,7 @@ export const useRevocationStore = defineStore('settings/revocation', () => {
 
   const counts = revokedCounts({
     limit: COUNTS_AT_ONCE,
+    loadFailed: msg('settings.certificates.revocation.errors.count'),
     async fetch(id) {
       const { revoked } = readList(await getJson('/trust/crl/get/{caref}', { caref: id }))
       return revoked.size
@@ -245,6 +247,9 @@ export const useRevocationStore = defineStore('settings/revocation', () => {
 
   const list = listSlice<Revocation>({
     loadFailed: msg('settings.certificates.revocation.errors.load'),
+    // Refused the authorities: their message says so, and is known as a refusal.
+    describeError: (error, what) =>
+      (authorities.list.denied && authorities.list.error) || failure(error, what),
     async fetch() {
       const [search] = await Promise.all([
         getJson('/trust/crl/search').then((answer) => CrlSearchSchema.parse(answer)),
