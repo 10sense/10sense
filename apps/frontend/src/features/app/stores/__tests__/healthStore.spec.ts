@@ -84,7 +84,7 @@ describe('health store', () => {
   it.each([
     ['no answer', noAnswer(), false, null],
     ['a gateway error', answered(502), false, 502],
-    ['a timeout', new AxiosError('timeout', AxiosError.ECONNABORTED), false, null],
+    ['a timeout', new AxiosError('timeout', AxiosError.ETIMEDOUT), false, null],
     ['a lost session', answered(401), true, 401],
     ['a missing privilege', answered(403), true, 403],
   ])('takes %s for reachable: %s', async (_, error, reachable, code) => {

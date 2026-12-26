@@ -26,8 +26,8 @@ type AppEvents = {
   /** The next check of an outage: `nextAt` (epoch ms), or null while one runs. */
   'api:retrying': { attempt: number; nextAt: number | null }
   /**
-   * The firewall answers again, and what waited is sent. Also after a failure that
-   * the first check cleared, if a caller was given it.
+   * The firewall answers again after an outage, and what waited is sent. Once
+   * more after a request that was under way then has failed (see ./apiRetry).
    */
   'api:restored': void
   /**

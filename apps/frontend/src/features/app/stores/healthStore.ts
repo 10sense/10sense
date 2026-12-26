@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios'
 import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
 import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
 import { getJson, type RequestOptions } from '@/lib/api'
-import { transportFailure } from '@/lib/apiErrors'
+import { isAborted, transportFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
 /** How often the firewall is asked while nothing is expected of it (ms). */
@@ -64,8 +64,9 @@ export const useHealthStore = defineStore('health', () => {
 
   /**
    * A poll is sent as it is, also during an outage: it does not wait through one.
-   * A failed one starts an outage, so that the app shell shows it on an idle page
-   * too, unless the firewall is about to reboot. It has the client's own timeout
+   * A failed one has the firewall checked, so that the app shell shows an outage
+   * on an idle page too, unless the firewall is about to reboot. It fails only
+   * when that check does (see `retry: 'report'`). It has the client's own timeout
    * then, as the outage's probe has: with a shorter one, a slow firewall would
    * fail the poll and pass the probe, over and over.
    */
@@ -89,7 +90,8 @@ export const useHealthStore = defineStore('health', () => {
       const time = SystemTimeSchema.safeParse(answer)
       if (time.success) lastSystemTime.value = time.data
     } catch (error) {
-      if (signal.aborted) return
+      // Given up, by a reboot or by the browser: it tells nothing.
+      if (signal.aborted || isAborted(error)) return
       isReachable.value = transportFailure(error) === null
       lastHttpStatus.value = isAxiosError(error) ? (error.response?.status ?? null) : null
     }

@@ -44,6 +44,11 @@ describe('getJson', () => {
     })
   })
 
+  it('tells a timeout from a request the browser aborted', async () => {
+    await api.getJson('/core/backup/backups/{host}', { host: 'this' })
+    expect(request().transitional).toMatchObject({ clarifyTimeoutError: true })
+  })
+
   it('takes a timeout for a slow call', async () => {
     await api.getJson('/core/hasync_status/services', undefined, undefined, { timeout: 60000 })
     expect(request()).toMatchObject({ url: '/core/hasync_status/services', timeout: 60000 })

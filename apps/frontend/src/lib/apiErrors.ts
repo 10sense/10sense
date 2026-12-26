@@ -44,7 +44,8 @@ const GATEWAY_STATUSES = [502, 503, 504]
 
 /**
  * Why a request failed on the way to the firewall, or null when the firewall
- * answered (with any status) or the request was cancelled. A timeout counts:
+ * answered (with any status) or the request was cancelled, by its caller or by
+ * the browser. A timeout counts:
  * callers that expect a slow answer leave it to their own handling (see
  * ./apiRetry).
  */
@@ -54,10 +55,22 @@ export function transportFailure(error: unknown): OutageCause | null {
   if (response) {
     return GATEWAY_STATUSES.includes(response.status) || isProxyNoAnswer(error) ? 'gateway' : null
   }
-  if (error.code === AxiosError.ECONNABORTED || error.code === AxiosError.ETIMEDOUT)
-    return 'timeout'
+  // Not ECONNABORTED: with the client's `clarifyTimeoutError` that is a request
+  // the browser aborted, when the page is left.
+  if (error.code === AxiosError.ETIMEDOUT) return 'timeout'
   if (error.code !== AxiosError.ERR_NETWORK) return null
   return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'unreachable'
+}
+
+/**
+ * The request was given up before an answer came: cancelled by its caller, or
+ * aborted by the browser when the page is left. It tells nothing of the firewall.
+ */
+export function isAborted(error: unknown): boolean {
+  return (
+    isAxiosError(error) &&
+    (error.code === AxiosError.ERR_CANCELED || error.code === AxiosError.ECONNABORTED)
+  )
 }
 
 /** Logs where the answer is not as expected, but no values: they can be secret. */

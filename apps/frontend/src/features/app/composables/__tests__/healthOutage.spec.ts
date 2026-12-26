@@ -65,7 +65,7 @@ beforeEach(async () => {
       await new Promise((_, reject) => {
         config.signal?.addEventListener?.('abort', () => reject(new CanceledError()))
         setTimeout(
-          () => reject(new AxiosError('timeout', AxiosError.ECONNABORTED, config)),
+          () => reject(new AxiosError('timeout', AxiosError.ETIMEDOUT, config)),
           config.timeout
         )
       })
@@ -156,9 +156,10 @@ describe('an outage while the page is idle', () => {
     network.send.mockClear()
     glitches = 1
     await tick(30_000)
-    expect(useConnectionStore().state).toBe('offline')
+    // The firewall is not taken for down meanwhile either.
+    expect(useConnectionStore().state).toBe('online')
     await tick(5000)
-    // The check that failed, the probe, and the health check at the end of the outage.
+    // The check that failed, the probe that cleared it, and the check sent again.
     expect(sent().filter((url) => url === TIME)).toHaveLength(3)
     expect(unreachable).not.toHaveBeenCalled()
     expect(overlay()).toBeNull()

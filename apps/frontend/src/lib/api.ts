@@ -125,7 +125,14 @@ declare module 'axios' {
 // In plugin mode it is the login session's cookie, which the browser sends.
 const SESSION_PATH: PluginGetPath = '/tensense/session/get'
 
-const http = axios.create({ baseURL: '/api', timeout: 15000 })
+/**
+ * A timeout fails with ETIMEDOUT, not with the ECONNABORTED that axios also
+ * gives a request the browser aborted (a page that is left): only the first
+ * tells of the firewall (see `transportFailure`).
+ */
+const transitional = { clarifyTimeoutError: true }
+
+const http = axios.create({ baseURL: '/api', timeout: 15000, transitional })
 
 /**
  * The timeout (ms) of a request that applies changes, or starts, stops or
@@ -294,7 +301,7 @@ http.interceptors.response.use(undefined, (error: unknown) => {
 // The check whether the firewall answers has a client without interceptors.
 const PROBE_PATH: GetPath = '/diagnostics/system/system_time'
 const { baseURL, timeout } = http.defaults
-const probeHttp = axios.create({ baseURL, timeout })
+const probeHttp = axios.create({ baseURL, timeout, transitional })
 
 // Reads wait through an outage of the firewall's API, which the app shell shows.
 // Below every interceptor of `http`: one added after this would run twice for a

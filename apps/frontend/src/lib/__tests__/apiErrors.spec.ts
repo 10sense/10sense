@@ -3,7 +3,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure } from '../apiErrors'
+import { failure, transportFailure, isAborted } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -81,12 +81,20 @@ describe('failure', () => {
   })
 })
 
+describe('isAborted', () => {
+  it('names a request given up by its caller or by the browser', () => {
+    expect(isAborted(new AxiosError('x', AxiosError.ERR_CANCELED))).toBe(true)
+    expect(isAborted(new AxiosError('x', AxiosError.ECONNABORTED))).toBe(true)
+    expect(isAborted(new AxiosError('x', AxiosError.ETIMEDOUT))).toBe(false)
+    expect(isAborted(new Error('x'))).toBe(false)
+  })
+})
+
 describe('transportFailure', () => {
   const coded = (code: string) => new AxiosError('failed', code)
 
   it('names a request that got no answer', () => {
     expect(transportFailure(coded(AxiosError.ERR_NETWORK))).toBe('unreachable')
-    expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBe('timeout')
     expect(transportFailure(coded(AxiosError.ETIMEDOUT))).toBe('timeout')
   })
 
@@ -108,6 +116,8 @@ describe('transportFailure', () => {
     expect(transportFailure(httpError(403))).toBeNull()
     expect(transportFailure(httpError(404))).toBeNull()
     expect(transportFailure(coded(AxiosError.ERR_CANCELED))).toBeNull()
+    // A request the browser aborted, when the page is left.
+    expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBeNull()
     expect(transportFailure(new Error('x'))).toBeNull()
   })
 })
