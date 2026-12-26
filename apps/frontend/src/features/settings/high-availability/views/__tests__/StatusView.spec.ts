@@ -9,6 +9,7 @@ import servicesFixture from '@/tests/fixtures/settings/core-hasync_status-servic
 import versionFixture from '@/tests/fixtures/settings/core-hasync_status-version.handmade.json'
 import { getJson, postJson } from '@/lib/api'
 import ServiceDetail from '../../components/ServiceDetail.vue'
+import { useHasyncStatusStore } from '../../stores/status'
 import StatusView from '../StatusView.vue'
 import StatusActions from '../../components/StatusActions.vue'
 import { recordToasts } from '@/tests/toasts'
@@ -215,6 +216,23 @@ describe('StatusView', () => {
     ])
     expect(errors()).toEqual([])
     expect(page().textContent).not.toContain('reports no services')
+  })
+
+  it('does not say that there are no services while it asks a backup firewall that is back', async () => {
+    answers['/core/hasync_status/version'] = () => versionCapture
+    await openPage()
+    expect(page().textContent).toContain('could not be reached')
+
+    answers['/core/hasync_status/version'] = () => versionFixture
+    let answer!: (value: unknown) => void
+    answers['/core/hasync_status/services'] = () => new Promise((resolve) => (answer = resolve))
+    void useHasyncStatusStore().load()
+    await flushPromises()
+    expect(page().textContent).toContain('Backup firewall versions')
+    expect(page().textContent).not.toContain('reports no services')
+    answer(servicesFixture)
+    await flushPromises()
+    expect(rows()).toHaveLength(7)
   })
 
   it('links a service whose instance has colons', async () => {

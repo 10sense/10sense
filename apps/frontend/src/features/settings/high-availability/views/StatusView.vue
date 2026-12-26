@@ -28,7 +28,7 @@ const detailPath = ({ key }: Service) =>
 
 const isConnected = computed(() => store.connection === 'connected')
 const hasServices = computed(() => store.services.rows.length > 0)
-const isLoading = computed(() => store.versions.loading || store.services.loading)
+const isLoading = computed(() => store.loading || store.services.loading)
 /** What both requests last answered together. */
 const answered = shallowRef<{ connected: boolean; none: boolean } | null>(null)
 watchEffect(() => {
