@@ -116,6 +116,38 @@ describe('hasync status: loading', () => {
     expect(store.loadError).toBeNull()
   })
 
+  it('says whether the peer has no services once it answered, and through a reload', async () => {
+    const store = useHasyncStatusStore()
+    expect(store.empty).toBeNull()
+    answers['/core/hasync_status/services'] = () => servicesCapture
+    const first = store.load()
+    expect(store.empty).toBeNull()
+    await first
+    expect(store.empty).toBe(true)
+
+    answers['/core/hasync_status/services'] = () => servicesFixture
+    const reload = store.load()
+    expect(store.empty).toBe(true)
+    await reload
+    expect(store.empty).toBe(false)
+  })
+
+  it('does not know whether a peer has no services that was unreachable before', async () => {
+    answers['/core/hasync_status/version'] = () => versionCapture
+    const { store } = await loaded()
+    expect(store.empty).toBeNull()
+    answers['/core/hasync_status/version'] = () => versionFixture
+    let answer!: (value: unknown) => void
+    answers['/core/hasync_status/services'] = () => new Promise((resolve) => (answer = resolve))
+    const reload = store.load()
+    await vi.waitFor(() => expect(store.connection).toBe('connected'))
+    expect(store.empty).toBeNull()
+    await vi.waitFor(() => expect(answer).toBeDefined())
+    answer(servicesCapture)
+    await reload
+    expect(store.empty).toBe(true)
+  })
+
   it('says unreachable when the script reports an error', async () => {
     answers['/core/hasync_status/version'] = () => ({ status: 'error', message: 'refused' })
     const { store } = await loaded()

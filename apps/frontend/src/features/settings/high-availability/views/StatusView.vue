@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, watchEffect } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useCurrentId } from '@/features/app/composables/useCurrentId'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
@@ -27,24 +27,6 @@ const detailPath = ({ key }: Service) =>
   `${settingsPaths.highAvailabilityStatus}/edit/${encodeURIComponent(key)}`
 
 const isConnected = computed(() => store.connection === 'connected')
-const hasServices = computed(() => store.services.rows.length > 0)
-const isLoading = computed(() => store.loading || store.services.loading)
-/** What both requests last answered together. */
-const answered = shallowRef<{ connected: boolean; none: boolean } | null>(null)
-watchEffect(() => {
-  if (store.isLoaded && !isLoading.value) {
-    answered.value = { connected: isConnected.value, none: !hasServices.value }
-  }
-})
-/**
- * Only an answer says so. A reload keeps the last one, unless the peer was
- * unreachable then: its services were none, which says nothing of them now.
- */
-const isEmpty = computed(() => {
-  if (hasServices.value) return false
-  if (isLoading.value) return answered.value?.connected ? answered.value.none : null
-  return store.isLoaded ? true : null
-})
 </script>
 
 <template>
@@ -104,7 +86,7 @@ const isEmpty = computed(() => {
 
     <TableContainer
       v-if="isConnected"
-      :empty="isEmpty"
+      :empty="store.empty"
     >
       <template #empty>{{ $t('settings.high_availability.status.no_services') }}</template>
       <ListTable

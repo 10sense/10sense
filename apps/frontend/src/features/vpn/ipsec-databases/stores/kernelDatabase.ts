@@ -70,7 +70,7 @@ export function kernelDatabaseSlices<Row extends { id: string }>(
   })
 
   /** The list has loaded, and not failed: an id it lacks is gone. */
-  const isLoaded = computed(() => list.empty !== null && !list.error)
+  const isLoaded = computed(() => list.loaded && !list.error)
 
   return { list, drop, isLoaded }
 }

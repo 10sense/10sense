@@ -22,7 +22,7 @@ const props = defineProps<{ id?: string }>()
 const { editor, removal, ownPrefix } = useKeaPdPoolsStore()
 const subnets = useKeaSubnets6Store()
 onMounted(() => {
-  if (subnets.list.empty === null) void subnets.list.load()
+  if (!subnets.list.loaded) void subnets.list.load()
 })
 
 const form = useRecordForm({

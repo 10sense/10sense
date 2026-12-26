@@ -155,9 +155,7 @@ export const useShaperStore = defineStore('firewall/shaper', () => {
   /** The lists shown so far, again: a change shows in the others' columns. */
   const reloadShown = async () => {
     await Promise.all(
-      [pipes, queues, rules]
-        .filter(({ list }) => list.loaded || list.error)
-        .map(({ list }) => list.load())
+      [pipes, queues, rules].filter(({ list }) => list.attempted).map(({ list }) => list.load())
     )
   }
 

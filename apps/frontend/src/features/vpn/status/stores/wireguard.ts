@@ -69,7 +69,7 @@ export const useWireguardStatusStore = defineStore('vpn/status/wireguard', () =>
     },
   })
 
-  const isLoaded = computed(() => list.empty !== null)
+  const isLoaded = computed(() => list.loaded)
 
   return { list, isLoaded }
 })

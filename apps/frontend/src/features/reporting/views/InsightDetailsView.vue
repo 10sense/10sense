@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import DateField from '../components/DateField.vue'
@@ -22,6 +22,7 @@ import { dayEnd, dayStart, useInsightDetailsStore, type Flow } from '../stores/i
 
 const insight = useInsightStore()
 const store = useInsightDetailsStore()
+store.startVisit()
 const { t } = useTranslation()
 
 const interfaces = useInsightInterfaces()
@@ -46,21 +47,6 @@ const retry = async () => {
   await insight.source.load()
   await loadInterfaces()
 }
-
-/** The firewall filters: a search without hits is not a list without flows. */
-const isFiltered = computed(() => {
-  const { device, port, destination, source } = store.filters
-  return [device, port, destination, source].some((value) => value.trim() !== '')
-})
-/**
- * Once a filter was used the table stays: the list's answer is to the filters
- * of its request, which are no longer those of the form when one is cleared.
- */
-const wasFiltered = shallowRef(false)
-watch(isFiltered, (filtered) => (wasFiltered.value ||= filtered), { immediate: true })
-const empty = computed(() =>
-  wasFiltered.value && store.list.empty !== null ? false : store.list.empty
-)
 
 const stats = computed(() => [
   {
@@ -193,7 +179,7 @@ const cells: Record<string, (row: Flow) => string> = {
         :failed="store.list.error ? true : undefined"
       />
       <TableContainer
-        :empty="empty"
+        :empty="store.empty"
         :error="store.list.error"
         :retry="load"
       >

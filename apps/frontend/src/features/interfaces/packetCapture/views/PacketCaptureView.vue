@@ -73,7 +73,7 @@ const status = (job: CaptureJob): RowStatus =>
         :rows="list.rows"
         :row-key="(row) => row.id"
         :to="(row) => editPath(interfacesPaths.packetCapture, row.id)"
-        :loading="list.loading && list.empty === null"
+        :loading="list.loading && !list.loaded"
       >
         <template #header>
           <th scope="col" />

@@ -44,6 +44,31 @@ const override = (rr: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
+describe('blocklists', () => {
+  it('are current once loaded for the page, and not while an earlier visit is all there is', async () => {
+    const store = useUnboundBlocklistsStore()
+    search.mockResolvedValueOnce({ rows: [] })
+    await store.load()
+    expect(store.isCurrent).toBe(true)
+
+    // The page is opened again, and once more before that load has ended.
+    const answers: ((value: unknown) => void)[] = []
+    search.mockImplementation(() => new Promise((resolve) => answers.push(resolve)))
+    const loads = [store.load(), store.load()]
+    expect(store.isCurrent).toBe(false)
+    answers[0]!({ rows: [] })
+    await loads[0]
+    expect(store.isCurrent).toBe(false)
+    answers[1]!({ rows: [] })
+    await loads[1]
+    expect(store.isCurrent).toBe(true)
+
+    search.mockRejectedValueOnce(new Error('network'))
+    await store.load()
+    expect(store.isCurrent).toBe(false)
+  })
+})
+
 describe('host overrides', () => {
   it('shows each record type by its own value', async () => {
     search.mockResolvedValueOnce({
