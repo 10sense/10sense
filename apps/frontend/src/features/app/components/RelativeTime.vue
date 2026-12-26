@@ -22,9 +22,16 @@ const text = computed(() => {
 </script>
 
 <template>
-  <time
-    :datetime="new Date(time).toISOString()"
-    :title="formatDateTime(time)"
-    >{{ text }}</time
+  <v-tooltip
+    :text="formatDateTime(time)"
+    location="top"
   >
+    <template #activator="{ props: tip }">
+      <time
+        v-bind="tip"
+        :datetime="new Date(time).toISOString()"
+        >{{ text }}</time
+      >
+    </template>
+  </v-tooltip>
 </template>
