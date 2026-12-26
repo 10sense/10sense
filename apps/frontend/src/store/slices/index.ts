@@ -11,7 +11,7 @@ export {
   type SettingsFormSlice,
   type SettingsFormOptions,
 } from './settingsForm'
-export { selectionSlice, type SelectionSlice } from './selection'
+export { bulkSelectionSlice, type BulkSelectionSlice } from './bulkSelection'
 export { batchKey, notifyBatch, type Batch } from './notify'
 export {
   modelCheck,

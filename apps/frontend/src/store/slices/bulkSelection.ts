@@ -1,7 +1,7 @@
 import { reactive, watch, type MaybeRefOrGetter, toValue } from 'vue'
 
-export interface SelectionSlice<Row> {
-  managing: boolean
+export interface BulkSelectionSlice<Row> {
+  /** The chosen rows' ids, in the order they were chosen. */
   ids: string[]
   /** Selected rows that are currently visible. */
   rows: Row[]
@@ -9,21 +9,18 @@ export interface SelectionSlice<Row> {
   allSelected: boolean
   /** Some, but not all, visible rows are selected. */
   someSelected: boolean
-  start(): void
-  /** Leaves manage mode and clears the selection. */
-  stop(): void
+  clear(): void
   set(id: string, on: boolean): void
   /** Selects, or clears, every visible row. */
   setAll(on: boolean): void
 }
 
-/** Selection over `visibleRows`; ids that leave it are dropped. */
-export function selectionSlice<Row>(
+/** Rows of a list chosen for a bulk action, among `visibleRows`; ids that leave it are dropped. */
+export function bulkSelectionSlice<Row>(
   visibleRows: MaybeRefOrGetter<Row[]>,
   rowId: (row: Row) => string
-): SelectionSlice<Row> {
+): BulkSelectionSlice<Row> {
   const state = reactive({
-    managing: false,
     ids: [] as string[],
     get rows(): Row[] {
       const visible = toValue(visibleRows)
@@ -36,11 +33,7 @@ export function selectionSlice<Row>(
     get someSelected(): boolean {
       return state.rows.length > 0 && !state.allSelected
     },
-    start() {
-      state.managing = true
-    },
-    stop() {
-      state.managing = false
+    clear() {
       state.ids = []
     },
     set(id: string, on: boolean) {
@@ -50,7 +43,7 @@ export function selectionSlice<Row>(
     setAll(on: boolean) {
       state.ids = on ? toValue(visibleRows).map(rowId) : []
     },
-  }) as unknown as SelectionSlice<Row>
+  }) as unknown as BulkSelectionSlice<Row>
   watch(
     () => toValue(visibleRows).map(rowId),
     (visible) => {

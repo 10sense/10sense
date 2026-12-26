@@ -69,10 +69,10 @@ const bodyRows = () => [...document.body.querySelectorAll<HTMLElement>('tbody tr
 const rowOf = (name: string) => bodyRows().find((tr) => tr.textContent?.includes(name))!
 const checkbox = (row: HTMLElement) => row.querySelector<HTMLInputElement>('input[type=checkbox]')!
 
-async function manage() {
-  button('Manage').click()
-  await flushPromises()
-}
+const chosen = () =>
+  bodyRows()
+    .filter((row) => checkbox(row).checked)
+    .map((row) => row.querySelector('a')!.textContent?.trim())
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -80,34 +80,32 @@ beforeEach(() => {
 })
 
 describe('GatewaysListView', () => {
-  it('links each gateway to its drawer, without checkboxes', async () => {
+  it('links each gateway to its drawer, by its name or its row, chosen or not', async () => {
     const { router } = await mountList()
-    expect(document.body.querySelector('input[type=checkbox]')).toBeNull()
+    checkbox(rowOf('WAN_GW')).click()
+    await flushPromises()
     rowOf('WAN_GW').querySelector('a')!.click()
     await flushPromises()
     expect(router.currentRoute.value.path).toBe(`/routing/gateways/edit/${UUID}`)
   })
 
-  it('keeps the dynamic gateways listed while managing, but they cannot be chosen', async () => {
+  it('keeps the dynamic gateways listed but they cannot be chosen', async () => {
     const { router } = await mountList()
-    await manage()
     expect(bodyRows()).toHaveLength(3)
     expect(checkbox(rowOf('WAN_DHCP6')).disabled).toBe(true)
-    expect(rowOf('WAN_GW').querySelector('a')).toBeNull()
 
-    rowOf('WAN_DHCP6').click()
-    rowOf('WAN_GW').click()
+    checkbox(rowOf('WAN_DHCP6')).click()
+    checkbox(rowOf('WAN_GW')).click()
     await flushPromises()
-    expect(useGatewaysStore().selection.ids).toEqual([UUID])
+    expect(chosen()).toEqual(['WAN_GW'])
     expect(router.currentRoute.value.path).toBe('/routing/gateways')
   })
 
   it('selects every gateway that can be chosen with select-all', async () => {
     await mountList()
-    await manage()
     document.body.querySelector<HTMLInputElement>('thead input[type=checkbox]')!.click()
     await flushPromises()
-    expect([...useGatewaysStore().selection.ids].sort()).toEqual([UUID, OTHER].sort())
+    expect(chosen().sort()).toEqual(['BACKUP_GW', 'WAN_GW'])
   })
 
   it('sorts round-trip times by their number', async () => {
@@ -125,13 +123,13 @@ describe('GatewaysListView', () => {
     expect(names).toEqual(['A', 'C', 'B'])
   })
 
-  it('disables the chosen gateways', async () => {
+  it('disables the chosen gateways; Enable has nothing to do', async () => {
     await mountList()
     const store = useGatewaysStore()
     const run = vi.spyOn(store.toggle, 'run').mockResolvedValue(true)
-    await manage()
     checkbox(rowOf('BACKUP_GW')).click()
     await flushPromises()
+    expect(button('Enable').disabled).toBe(true)
     button('Disable').click()
     expect(run).toHaveBeenCalledExactlyOnceWith([OTHER], false)
   })

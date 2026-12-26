@@ -43,8 +43,11 @@
 
 /* CSS kept: Vuetify has no utility for a see-through tint of a theme colour
    (`bg-*` is the full colour and sets the text's colour too).
-   The open record's row (ListTable, DataTable): the primary colour at
-   Vuetify's own "activated" opacity. */
+   A chosen row (DataTable) and the open record's (ListTable, DataTable): the
+   primary colour at Vuetify's own "selected" and "activated" opacities. */
+.v-table tr[data-selected] {
+  background: rgba(var(--v-theme-primary), var(--v-selected-opacity));
+}
 .v-table tr.row-current {
   background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
 }

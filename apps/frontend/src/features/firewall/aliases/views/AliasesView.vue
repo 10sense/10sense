@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import Notice from '@/features/app/components/Notice.vue'
 import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -17,19 +17,26 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { formatNumber } from '@/lib/format'
-import { selectionSlice } from '@/store/slices'
+import { bulkSelectionSlice } from '@/store/slices'
 import { createPath, editPath, firewallPaths } from '../../paths'
 import TableSizeBar from '../components/TableSizeBar.vue'
 import { aliasCounters, aliasTypes, counterText } from '../models'
 import { useAliasesStore, type Alias } from '../stores/aliases'
 import { useGeoipStore } from '../stores/geoip'
-import { mdiCircle, mdiShuffleVariant } from '@mdi/js'
+import {
+  mdiCancel,
+  mdiCheckCircleOutline,
+  mdiCircle,
+  mdiDeleteOutline,
+  mdiDownload,
+  mdiShuffleVariant,
+} from '@mdi/js'
 
 /**
  * The aliases (alias.volt), by name: searched, and filtered by type and
  * category. The system aliases (bogons, the interface networks) are listed
- * but open nothing and can't be chosen. Manage mode enables, disables,
- * exports or removes several.
+ * but open nothing and can't be chosen. The chosen ones can be
+ * enabled, disabled, exported or removed together.
  */
 const store = useAliasesStore()
 const { list, categories, toggle } = store
@@ -114,12 +121,13 @@ const table = useColumns(columns)
 const detailPath = (row: Alias) =>
   row.system ? undefined : editPath(firewallPaths.aliasesList, row.id)
 
-const selection = selectionSlice(
+const selection = bulkSelectionSlice(
   () => rows.value.filter((row) => !row.system),
   (row: Alias) => row.id
 )
-const managing = computed(() => selection.managing)
 const selectedIds = computed(() => selection.rows.map((row) => row.id))
+const canEnable = computed(() => selection.rows.some((row) => !row.enabled))
+const canDisable = computed(() => selection.rows.some((row) => row.enabled))
 // One message for one or several aliases: the plural is the catalog's business.
 const removeParams = computed(() => ({
   count: selection.rows.length,
@@ -128,7 +136,7 @@ const removeParams = computed(() => ({
 
 async function removeSelected() {
   if (!(await store.removeMany.run(selectedIds.value))) return
-  selection.stop()
+  selection.clear()
   // The drawer can't stay open on an alias that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !list.rows.some((row) => row.id === open)) {
@@ -204,8 +212,8 @@ async function removeSelected() {
         :items="rows"
         item-value="id"
         :caption="$t('firewall.aliases.caption')"
-        :to="managing ? undefined : detailPath"
-        :selecting="managing"
+        :to="detailPath"
+        selectable
         :item-selectable="(row: Alias) => !row.system"
         :row-enabled="(row) => row.enabled"
         :loading="list.loading"
@@ -220,7 +228,7 @@ async function removeSelected() {
         </template>
         <template #item.name="{ item, to }">
           <RowLink
-            :to="managing ? undefined : to"
+            :to="to"
             :enabled="item.enabled"
             >{{ item.name }}</RowLink
           >
@@ -256,54 +264,43 @@ async function removeSelected() {
           {{ counterText(key, item.counters[key]) }}
         </template>
       </DataTable>
-      <ManageBar
-        :managing="managing"
+      <BulkSelectionActions
         :selected-count="selection.rows.length"
-        @manage="selection.start()"
-        @done="selection.stop()"
+        @clear="selection.clear()"
       >
-        <template #actions>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="toggle.busy"
-            @click="toggle.run(selectedIds, true)"
-          >
-            {{ $t('common.enable') }}
-          </v-btn>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="toggle.busy"
-            @click="toggle.run(selectedIds, false)"
-          >
-            {{ $t('common.disable') }}
-          </v-btn>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="store.exportSome.busy"
-            @click="store.exportSome.run(selectedIds)"
-          >
-            {{ $t('firewall.aliases.export_selected') }}
-          </v-btn>
-          <ConfirmingButton
-            variant="text"
-            size="small"
-            class="pa-0 text-error"
-            :title="$t('firewall.aliases.remove.title_selected', removeParams)"
-            :message="$t('firewall.aliases.remove.message_selected', removeParams)"
-            :confirm-label="$t('common.remove')"
-            :loading="store.removeMany.busy"
-            @confirm="removeSelected"
-          >
-            {{ $t('common.remove') }}
-          </ConfirmingButton>
-        </template>
-      </ManageBar>
+        <v-btn
+          :prepend-icon="mdiCheckCircleOutline"
+          :disabled="toggle.busy || !canEnable"
+          @click="toggle.run(selectedIds, true)"
+        >
+          {{ $t('common.enable') }}
+        </v-btn>
+        <v-btn
+          :prepend-icon="mdiCancel"
+          :disabled="toggle.busy || !canDisable"
+          @click="toggle.run(selectedIds, false)"
+        >
+          {{ $t('common.disable') }}
+        </v-btn>
+        <v-btn
+          :prepend-icon="mdiDownload"
+          :disabled="store.exportSome.busy"
+          @click="store.exportSome.run(selectedIds)"
+        >
+          {{ $t('firewall.aliases.export_selected') }}
+        </v-btn>
+        <ConfirmingButton
+          color="error"
+          :prepend-icon="mdiDeleteOutline"
+          :title="$t('firewall.aliases.remove.title_selected', removeParams)"
+          :message="$t('firewall.aliases.remove.message_selected', removeParams)"
+          :confirm-label="$t('common.remove')"
+          :loading="store.removeMany.busy"
+          @confirm="removeSelected"
+        >
+          {{ $t('common.remove') }}
+        </ConfirmingButton>
+      </BulkSelectionActions>
       <template #add>
         <AddButton :to="createPath(firewallPaths.aliasesList)">
           {{ $t('firewall.aliases.add') }}

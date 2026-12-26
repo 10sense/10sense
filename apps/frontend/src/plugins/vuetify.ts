@@ -161,6 +161,11 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     AddButton: { VBtn: { color: 'primary', variant: 'flat' } },
     // In a card, which has the surface and the shadow; the fields are there from the start.
     AdvancedPanel: { VExpansionPanels: { flat: true, static: true, eager: true } },
+    // Actions on the chosen rows: the icon over the label. Not in their confirmation (a card).
+    BulkSelectionActions: {
+      VBtn: { stacked: true, variant: 'text' },
+      VCard: { VBtn: { stacked: false } },
+    },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.

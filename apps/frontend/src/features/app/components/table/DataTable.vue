@@ -47,8 +47,8 @@ const props = defineProps<{
   /** More attributes and handlers for a row's `<tr>` (e.g. `useRowCard().rowAttrs`). */
   rowAttrs?: (row: T) => Record<string, unknown>
   loading?: boolean
-  /** Rows can be chosen, each with a checkbox, and a click on a row chooses it. */
-  selecting?: boolean
+  /** Rows can be chosen, each with its checkbox; a click on the row still opens it. */
+  selectable?: boolean
   /** What select-all chooses: the rows on this page (by default), or on every page. */
   selectStrategy?: 'page' | 'all'
   /** `itemsLength` only says whether there is a next page: the footer leaves the total out. */
@@ -73,7 +73,7 @@ const props = defineProps<{
    */
   groupValues?: readonly string[]
 }>()
-/** The chosen rows' keys (`itemValue`), while `selecting`. */
+/** The chosen rows' keys (`itemValue`), when `selectable`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
 const emit = defineEmits<{ 'update:options': [options: TableOptions] }>()
 
@@ -95,10 +95,8 @@ const currentId = useCurrentId()
 const keyOf = (row: T) => String(row[props.itemValue])
 const current = (row: T) =>
   props.isCurrent ? props.isCurrent(row) : keyOf(row) === currentId.value
-/** While `selecting`, a row that `item-selectable` rules out does nothing. */
-const clickable = (row: T, selectable = true) =>
-  props.selecting ? selectable : props.onRowClick !== undefined || props.to?.(row) !== undefined
-const navigates = computed(() => props.selecting || props.onRowClick || props.to)
+const clickable = (row: T) => props.onRowClick !== undefined || props.to?.(row) !== undefined
+const navigates = computed(() => props.onRowClick || props.to)
 
 /**
  * Vuetify draws every cell as `<td>`: the row's name is a row header to screen
@@ -114,8 +112,8 @@ const columns = computed(() => [
           title: '',
           sortable: false,
           width: 0,
-          headerProps: { class: 'pe-0' },
-          cellProps: { class: 'pe-0' },
+          headerProps: { class: 'group-toggle pe-0' },
+          cellProps: { class: 'group-toggle pe-0' },
         },
       ]
     : []),
@@ -177,12 +175,12 @@ const grouping = computed(() =>
 
 const isHead = (row: T) => props.groupBy !== undefined && props.groupHead?.(row) === true
 /** A row's attributes: those of its `<tr>`, and of its group's header row if it heads one. */
-const rowAttrsOf = (item: T, selectable?: boolean) =>
+const rowAttrsOf = (item: T) =>
   mergeProps(
     {
       class: [
         {
-          'cursor-pointer': clickable(item, selectable),
+          'cursor-pointer': clickable(item),
           'row-current': current(item),
           'text-medium-emphasis': props.rowEnabled?.(item) === false,
         },
@@ -193,10 +191,8 @@ const rowAttrsOf = (item: T, selectable?: boolean) =>
     props.rowAttrs?.(item) ?? {}
   )
 /** A head's own row is hidden: it is its group's header row. */
-const rowProps = ({ item, internalItem }: { item: T; internalItem: { selectable: boolean } }) =>
-  isHead(item)
-    ? mergeProps(rowAttrsOf(item), { class: 'd-none' })
-    : rowAttrsOf(item, internalItem.selectable)
+const rowProps = ({ item }: { item: T }) =>
+  isHead(item) ? mergeProps(rowAttrsOf(item), { class: 'd-none' }) : rowAttrsOf(item)
 
 /** A group's head, and its other rows. */
 const headOf = (group: RowGroup<T>) => group.items.find(({ raw }) => isHead(raw))?.raw
@@ -235,21 +231,8 @@ function onHeadClick(event: Event, group: RowGroup<T>) {
   if (target !== undefined) void router.push(target)
 }
 
-function onClick(
-  event: Event,
-  {
-    item,
-    internalItem,
-    toggleSelect,
-  }: {
-    item: T
-    internalItem: { selectable: boolean }
-    toggleSelect: (item: { selectable: boolean }) => void
-  }
-) {
+function onClick(event: Event, { item }: { item: T }) {
   if (!isRowClick(event)) return
-  // Vuetify's toggle selects even a row `item-selectable` rules out.
-  if (props.selecting) return internalItem.selectable && toggleSelect(internalItem)
   if (props.onRowClick) return props.onRowClick(item)
   const target = props.to?.(item)
   if (target !== undefined) void router.push(target)
@@ -278,7 +261,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
     :item-value="itemValue"
     :loading="loading"
     :aria-busy="loading || undefined"
-    :show-select="selecting"
+    :show-select="selectable"
     :select-strategy="selectStrategy"
     :select-all-label="selectStrategy === 'all' ? $t('app.table.select_all') : undefined"
     :row-props="rowProps"
@@ -333,7 +316,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
           >
             <td
               v-if="column.key === 'data-table-group'"
-              class="pe-0"
+              class="group-toggle pe-0"
             >
               <v-btn
                 :icon="isGroupOpen(group) ? mdiChevronDown : mdiChevronRight"
@@ -398,7 +381,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
           </template>
         </tr>
         <tr v-if="$slots['group-empty'] && isGroupOpen(group) && restOf(group).length === 0">
-          <td class="pe-0" />
+          <td class="group-toggle pe-0" />
           <td
             :colspan="shown.length - 1"
             class="group-empty"
@@ -429,7 +412,7 @@ const cellSlots = (slots: Record<string, unknown>) =>
 /* CSS kept: v-data-table has no props for these, and its cells are its own.
    Grouped: the column after the group toggle starts right after it, and the
    rows' names are indented under their head's. */
-.data-table--grouped :deep(tr > :nth-child(2)) {
+.data-table--grouped :deep(.group-toggle + *) {
   padding-inline-start: 0;
 }
 .data-table--grouped :deep(tbody tr:not(.group-head) > [role='rowheader']),

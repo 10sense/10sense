@@ -2,7 +2,8 @@
 import { computed, onMounted, ref, toRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { refDebounced } from '@vueuse/core'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import { mdiBellOutline, mdiCancel } from '@mdi/js'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -10,7 +11,7 @@ import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
-import { selectionSlice } from '@/store/slices'
+import { bulkSelectionSlice } from '@/store/slices'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { editPath, servicesPaths } from '../../paths'
 import IdsGate from '../components/IdsGate.vue'
@@ -69,12 +70,11 @@ watch(
   { deep: true }
 )
 
-/** Choosing rules of the page shown, to alert or drop them all (upstream's "Alert selected"). */
-const selection = selectionSlice(
+/** Choosing rules of the page shown (another page drops them), to alert or drop them all (upstream's "Alert selected"). */
+const selection = bulkSelectionSlice(
   () => list.rows,
   (row: InstalledRule) => row.sid
 )
-const managing = computed(() => selection.managing)
 async function setSelected(action: 'alert' | 'drop') {
   if (
     await setMany.run(
@@ -82,13 +82,8 @@ async function setSelected(action: 'alert' | 'drop') {
       action
     )
   )
-    selection.stop()
+    selection.clear()
 }
-// Another page has other rules: what was chosen goes with its page.
-watch(
-  () => list.rows,
-  () => selection.setAll(false)
-)
 
 const filtered = computed(
   () => rules.filters.search !== '' || Object.keys(rules.filters.filters).length > 0
@@ -137,7 +132,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
         :search="search"
         :caption="$t('services.intrusion_detection.rules.caption')"
         :to="(row) => editPath(servicesPaths.idsRules, row.sid)"
-        :selecting="managing"
+        selectable
         :loading="list.loading"
         @update:options="list.load"
       >
@@ -150,36 +145,28 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
           />
         </template>
         <template #item.sid="{ item, to }">
-          <RowLink :to="managing ? undefined : to">{{ item.sid }}</RowLink>
+          <RowLink :to="to">{{ item.sid }}</RowLink>
         </template>
       </DataTable>
-      <ManageBar
-        :managing="managing"
+      <BulkSelectionActions
         :selected-count="selection.rows.length"
-        @manage="selection.start()"
-        @done="selection.stop()"
+        @clear="selection.clear()"
       >
-        <template #actions>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="setMany.busy"
-            @click="setSelected('alert')"
-          >
-            {{ $t('services.intrusion_detection.rules.alert_selected') }}
-          </v-btn>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="setMany.busy"
-            @click="setSelected('drop')"
-          >
-            {{ $t('services.intrusion_detection.rules.drop_selected') }}
-          </v-btn>
-        </template>
-      </ManageBar>
+        <v-btn
+          :prepend-icon="mdiBellOutline"
+          :disabled="setMany.busy"
+          @click="setSelected('alert')"
+        >
+          {{ $t('services.intrusion_detection.rules.alert_selected') }}
+        </v-btn>
+        <v-btn
+          :prepend-icon="mdiCancel"
+          :disabled="setMany.busy"
+          @click="setSelected('drop')"
+        >
+          {{ $t('services.intrusion_detection.rules.drop_selected') }}
+        </v-btn>
+      </BulkSelectionActions>
     </TableContainer>
   </TabPage>
 </template>

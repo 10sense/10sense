@@ -2,8 +2,9 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import { mdiCancel, mdiCheckCircleOutline, mdiDeleteOutline } from '@mdi/js'
+import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
@@ -14,6 +15,7 @@ import { useColumns, type DataColumn } from '@/features/app/components/table/use
 import ActionError from '@/features/app/components/ActionError.vue'
 import { formatList } from '@/lib/format'
 import type { Option } from '@shared/zod/common.dto'
+import { bulkSelectionSlice } from '@/store/slices'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { routingPaths } from '../paths'
 import {
@@ -23,7 +25,7 @@ import {
   type StaticRoute,
 } from '../stores/staticRoutes'
 
-/** The static routes, filtered by address family; manage mode enables, disables or removes several. */
+/** The static routes, filtered by address family; the chosen ones can be enabled, disabled or removed together. */
 const { t } = useTranslation()
 const route = useRoute()
 const router = useRouter()
@@ -64,12 +66,15 @@ const table = useColumns(columns)
 
 const detailPath = (r: StaticRoute) => `${routingPaths.staticRoutes}/edit/${r.id}`
 
-const managing = computed(() => store.selection.managing)
-const selected = computed(() => store.selection.rows)
-/** Enable only when every selected route is disabled. */
-const selectionDisabled = computed(
-  () => selected.value.length > 0 && selected.value.every((r) => r.disabled)
+/** Only routes shown stay chosen, so a bulk action never hits hidden ones. */
+const selection = bulkSelectionSlice(
+  () => store.filtered,
+  (r: StaticRoute) => r.id
 )
+const selected = computed(() => selection.rows)
+const selectedIds = computed(() => selected.value.map((r) => r.id))
+const canEnable = computed(() => selected.value.some((r) => r.disabled))
+const canDisable = computed(() => selected.value.some((r) => !r.disabled))
 
 // One message for one or several routes: the plural is the catalog's business.
 const removeParams = computed(() => ({
@@ -77,15 +82,8 @@ const removeParams = computed(() => ({
   name: selected.value[0] ? routeLabel(selected.value[0]) : '',
 }))
 
-function toggleSelected() {
-  void store.toggle.run(
-    selected.value.map((r) => r.id),
-    selectionDisabled.value
-  )
-}
-
 async function removeSelected() {
-  await store.removeMany.run(selected.value.map((r) => r.id))
+  await store.removeMany.run(selectedIds.value)
   // The drawer can't stay open on a route that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !store.list.rows.some((r) => r.id === open)) {
@@ -131,20 +129,20 @@ async function removeSelected() {
       <ActionError :action="store.removeMany" />
 
       <DataTable
-        v-model:selected="store.selection.ids"
+        v-model:selected="selection.ids"
         :headers="table.headers"
         :items="store.filtered"
         item-value="id"
         :caption="$t('routing.routes.caption')"
-        :to="managing ? undefined : detailPath"
-        :selecting="managing"
+        :to="detailPath"
+        selectable
         select-strategy="all"
         :row-enabled="(r) => !r.disabled"
         :loading="store.list.loading"
       >
         <template #item.network="{ item: row, to }">
           <RowLink
-            :to="managing ? undefined : to"
+            :to="to"
             :enabled="!row.disabled"
           >
             {{ row.network }}
@@ -152,41 +150,36 @@ async function removeSelected() {
         </template>
       </DataTable>
 
-      <ManageBar
-        :managing="managing"
-        :selected-count="selected.length"
-        @manage="store.selection.start()"
-        @done="store.selection.stop()"
+      <BulkSelectionActions
+        :selected-count="selection.rows.length"
+        @clear="selection.clear()"
       >
-        <template #actions>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="store.toggle.busy"
-            @click="toggleSelected"
-          >
-            {{ selectionDisabled ? $t('common.enable') : $t('common.disable') }}
-          </v-btn>
-          <ConfirmPopover
-            :title="t('routing.routes.remove.title_selected', removeParams)"
-            :message="t('routing.routes.remove.message_selected', removeParams)"
-            @confirm="removeSelected"
-          >
-            <template #target="{ triggerAttrs }">
-              <v-btn
-                variant="text"
-                size="small"
-                class="pa-0 text-error"
-                :disabled="store.removeMany.busy"
-                v-bind="triggerAttrs"
-              >
-                {{ $t('common.remove') }}
-              </v-btn>
-            </template>
-          </ConfirmPopover>
-        </template>
-      </ManageBar>
+        <v-btn
+          :prepend-icon="mdiCheckCircleOutline"
+          :disabled="store.toggle.busy || !canEnable"
+          @click="store.toggle.run(selectedIds, true)"
+        >
+          {{ $t('common.enable') }}
+        </v-btn>
+        <v-btn
+          :prepend-icon="mdiCancel"
+          :disabled="store.toggle.busy || !canDisable"
+          @click="store.toggle.run(selectedIds, false)"
+        >
+          {{ $t('common.disable') }}
+        </v-btn>
+        <ConfirmingButton
+          color="error"
+          :prepend-icon="mdiDeleteOutline"
+          :title="$t('routing.routes.remove.title_selected', removeParams)"
+          :message="$t('routing.routes.remove.message_selected', removeParams)"
+          :confirm-label="$t('common.remove')"
+          :loading="store.removeMany.busy"
+          @confirm="removeSelected"
+        >
+          {{ $t('common.remove') }}
+        </ConfirmingButton>
+      </BulkSelectionActions>
 
       <template #add>
         <AddButton :to="`${routingPaths.staticRoutes}/create`">

@@ -3,10 +3,19 @@ import { computed, onMounted, ref, useSlots } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { useLocalStorage } from '@vueuse/core'
-import { mdiBell, mdiBellOutline, mdiCircle, mdiDragVertical } from '@mdi/js'
+import {
+  mdiBell,
+  mdiBellOffOutline,
+  mdiBellOutline,
+  mdiCancel,
+  mdiCheckCircleOutline,
+  mdiCircle,
+  mdiDeleteOutline,
+  mdiDragVertical,
+} from '@mdi/js'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -16,7 +25,7 @@ import RowLink from '@/features/app/components/table/RowLink.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
-import { selectionSlice } from '@/store/slices'
+import { bulkSelectionSlice } from '@/store/slices'
 import { createPath, editPath } from '../paths'
 import { groupRules, type RuleBucket } from './ruleGroups'
 import { movesBefore, ruleName, type Rule, type RuleListSlices } from './ruleListSlices'
@@ -26,10 +35,10 @@ import { useRuleDrag } from './useRuleDrag'
  * A page's rules, in the order the firewall evaluates them (nat_rule.volt):
  * grouped by bucket and, optionally, by runs of rules with the same
  * categories; searched and filtered by category. A rule is moved by dragging
- * its handle onto the rule it goes before, or, in manage mode, with "Move
+ * its handle onto the rule it goes before, or with "Move
  * here" on that rule, which moves the chosen rules in the order they were
- * chosen. Manage mode also turns rules or their logging on and off, and
- * removes them. Generated rules are read only, and their groups start closed,
+ * chosen. The chosen rules can also be removed, or they or their
+ * logging turned on and off. Generated rules are read only, and their groups start closed,
  * as do the defunct rules', as upstream's.
  *
  * Slots: `filters`, before the search (the filter rules' view); `toggles`,
@@ -48,7 +57,7 @@ const props = defineProps<{
   caption: string
   empty: string
   add: string
-  /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or manage. */
+  /** Only the firewall's own rules can be listed (Source NAT's automatic mode): nothing to add or choose. */
   readonly?: boolean
 }>()
 
@@ -125,13 +134,16 @@ const table = useColumns(columns)
 const movable = (rule: Rule) => !rule.automatic
 const detailPath = (rule: Rule) => (rule.automatic ? undefined : editPath(props.listPath, rule.id))
 
-const selection = selectionSlice(
+const selection = bulkSelectionSlice(
   () => filtered.value.filter(movable),
   (rule: Rule) => rule.id
 )
-const managing = computed(() => selection.managing)
 /** The chosen rules' ids, in the order they were chosen. */
 const chosen = computed(() => selection.ids)
+const canEnable = computed(() => selection.rows.some((rule) => !rule.enabled))
+const canDisable = computed(() => selection.rows.some((rule) => rule.enabled))
+const canLog = computed(() => selection.rows.some((rule) => !rule.log))
+const canUnlog = computed(() => selection.rows.some((rule) => rule.log))
 const chosenParams = computed(() => ({
   count: selection.rows.length,
   name: selection.rows[0] ? ruleName(selection.rows[0]) : '',
@@ -153,7 +165,7 @@ const drag = useRuleDrag<Rule>({
 
 async function removeChosen() {
   if (!(await removeMany.run(chosen.value))) return
-  selection.stop()
+  selection.clear()
   // The drawer can't stay open on a rule that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !list.rows.some((rule) => rule.id === open)) {
@@ -221,8 +233,8 @@ function reload() {
       :items="rows"
       item-value="id"
       :caption="caption"
-      :to="managing ? undefined : detailPath"
-      :selecting="managing"
+      :to="detailPath"
+      :selectable="!readonly"
       :item-selectable="movable"
       :row-enabled="(rule) => rule.enabled"
       :row-class="(rule) => (drag.isTarget(rule) ? 'row-info' : '')"
@@ -258,7 +270,7 @@ function reload() {
       </template>
       <template #item.move="{ item }">
         <v-btn
-          v-if="managing && chosen.length > 0 && accepts(chosen, item)"
+          v-if="chosen.length > 0 && accepts(chosen, item)"
           variant="text"
           size="small"
           class="pa-0"
@@ -303,7 +315,7 @@ function reload() {
       </template>
       <template #item.description="{ item, to }">
         <RowLink
-          :to="managing ? undefined : to"
+          :to="to"
           :enabled="item.enabled"
           >{{ ruleName(item) }}</RowLink
         >
@@ -320,64 +332,51 @@ function reload() {
         />
       </template>
     </DataTable>
-    <ManageBar
+    <BulkSelectionActions
       v-if="!readonly"
-      :managing="managing"
       :selected-count="selection.rows.length"
-      @manage="selection.start()"
-      @done="selection.stop()"
+      @clear="selection.clear()"
     >
-      <template #actions>
-        <v-btn
-          variant="text"
-          size="small"
-          class="pa-0"
-          :disabled="toggle.busy"
-          @click="toggle.run(chosen, true)"
-        >
-          {{ $t('common.enable') }}
-        </v-btn>
-        <v-btn
-          variant="text"
-          size="small"
-          class="pa-0"
-          :disabled="toggle.busy"
-          @click="toggle.run(chosen, false)"
-        >
-          {{ $t('common.disable') }}
-        </v-btn>
-        <v-btn
-          variant="text"
-          size="small"
-          class="pa-0"
-          :disabled="toggleLog.busy"
-          @click="toggleLog.run(chosen, true)"
-        >
-          {{ $t('firewall.rule_list.log_on') }}
-        </v-btn>
-        <v-btn
-          variant="text"
-          size="small"
-          class="pa-0"
-          :disabled="toggleLog.busy"
-          @click="toggleLog.run(chosen, false)"
-        >
-          {{ $t('firewall.rule_list.log_off') }}
-        </v-btn>
-        <ConfirmingButton
-          variant="text"
-          size="small"
-          class="pa-0 text-error"
-          :title="$t('firewall.rule_list.remove.title_selected', chosenParams)"
-          :message="$t('firewall.rule_list.remove.message_selected', chosenParams)"
-          :confirm-label="$t('common.remove')"
-          :loading="removeMany.busy"
-          @confirm="removeChosen"
-        >
-          {{ $t('common.remove') }}
-        </ConfirmingButton>
-      </template>
-    </ManageBar>
+      <v-btn
+        :prepend-icon="mdiCheckCircleOutline"
+        :disabled="toggle.busy || !canEnable"
+        @click="toggle.run(chosen, true)"
+      >
+        {{ $t('common.enable') }}
+      </v-btn>
+      <v-btn
+        :prepend-icon="mdiCancel"
+        :disabled="toggle.busy || !canDisable"
+        @click="toggle.run(chosen, false)"
+      >
+        {{ $t('common.disable') }}
+      </v-btn>
+      <v-btn
+        :prepend-icon="mdiBellOutline"
+        :disabled="toggleLog.busy || !canLog"
+        @click="toggleLog.run(chosen, true)"
+      >
+        {{ $t('firewall.rule_list.log_on') }}
+      </v-btn>
+      <v-btn
+        :prepend-icon="mdiBellOffOutline"
+        :disabled="toggleLog.busy || !canUnlog"
+        @click="toggleLog.run(chosen, false)"
+      >
+        {{ $t('firewall.rule_list.log_off') }}
+      </v-btn>
+      <ConfirmingButton
+        color="error"
+        :prepend-icon="mdiDeleteOutline"
+        :title="$t('firewall.rule_list.remove.title_selected', chosenParams)"
+        :message="$t('firewall.rule_list.remove.message_selected', chosenParams)"
+        :confirm-label="$t('common.remove')"
+        :loading="removeMany.busy"
+        @confirm="removeChosen"
+      >
+        {{ $t('common.remove') }}
+      </ConfirmingButton>
+    </BulkSelectionActions>
     <template
       v-if="!readonly"
       #add

@@ -2,9 +2,10 @@
 import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
-import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
+import { mdiCancel, mdiCheckCircleOutline, mdiDeleteOutline } from '@mdi/js'
+import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DetailList from '@/features/app/components/facts/DetailList.vue'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
 import { useNetworkInterfaceColors } from '@/features/app/components/interfaces/useNetworkInterfaceColors'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -17,11 +18,12 @@ import { useRowCard } from '@/features/app/components/table/useRowCard'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useMessage } from '@/lib/useMessage'
+import { bulkSelectionSlice } from '@/store/slices'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { routingPaths } from '../paths'
 import { isSelectable, useGatewaysStore, type GatewayRow } from '../stores/gateways'
 
-/** The gateways with their monitoring; manage mode enables, disables or removes several. */
+/** The gateways with their monitoring; the chosen ones can be enabled, disabled or removed together. */
 const { t } = useTranslation()
 const { render } = useMessage()
 const route = useRoute()
@@ -100,18 +102,19 @@ const columns = computed((): DataColumn<GatewayRow>[] => [
 ])
 const table = useColumns(columns)
 
-// Dynamic and virtual gateways stay listed in manage mode, but can't be chosen.
-const managing = computed(() => store.selection.managing)
 const card = useRowCard(
   (gw: GatewayRow) => gw.id,
   () => store.list.rows
 )
 
-const selected = computed(() => store.selection.rows)
-/** Enable only when every selected gateway is disabled. */
-const selectionDisabled = computed(
-  () => selected.value.length > 0 && selected.value.every((gw) => gw.disabled)
+const selection = bulkSelectionSlice(
+  () => store.list.rows.filter(isSelectable),
+  (gw: GatewayRow) => gw.id
 )
+const selected = computed(() => selection.rows)
+const selectedIds = computed(() => selected.value.map((gw) => gw.id))
+const canEnable = computed(() => selected.value.some((gw) => gw.disabled))
+const canDisable = computed(() => selected.value.some((gw) => !gw.disabled))
 
 // One message for one or several gateways: the plural is the catalog's business.
 const removeParams = computed(() => ({
@@ -119,15 +122,8 @@ const removeParams = computed(() => ({
   name: selected.value[0]?.name ?? '',
 }))
 
-function toggleSelected() {
-  void store.toggle.run(
-    selected.value.map((gw) => gw.id),
-    selectionDisabled.value
-  )
-}
-
 async function removeSelected() {
-  await store.removeMany.run(selected.value.map((gw) => gw.id))
+  await store.removeMany.run(selectedIds.value)
   // The drawer can't stay open on a gateway that no longer exists.
   const open = route.params.id
   if (typeof open === 'string' && !store.list.rows.some((gw) => gw.id === open)) {
@@ -148,13 +144,13 @@ async function removeSelected() {
       <ActionError :action="store.removeMany" />
 
       <DataTable
-        v-model:selected="store.selection.ids"
+        v-model:selected="selection.ids"
         :headers="table.headers"
         :items="store.list.rows"
         item-value="id"
         :caption="$t('routing.gateways.title')"
-        :to="managing ? undefined : detailPath"
-        :selecting="managing"
+        :to="detailPath"
+        selectable
         select-strategy="all"
         :item-selectable="isSelectable"
         :row-enabled="(gw) => !gw.disabled"
@@ -165,7 +161,7 @@ async function removeSelected() {
           <StatusDot :status="{ severity: row.severity, label: row.status }" />
           <!-- Bold marks the active default gateway (one per address family). -->
           <RowLink
-            :to="managing ? undefined : to"
+            :to="to"
             :class="row.active ? 'font-weight-bold' : 'font-weight-regular'"
             :aria-describedby="card.describedBy(row)"
           >
@@ -203,41 +199,36 @@ async function removeSelected() {
         <DetailList :items="details(row)" />
       </RowCard>
 
-      <ManageBar
-        :managing="managing"
-        :selected-count="selected.length"
-        @manage="store.selection.start()"
-        @done="store.selection.stop()"
+      <BulkSelectionActions
+        :selected-count="selection.rows.length"
+        @clear="selection.clear()"
       >
-        <template #actions>
-          <v-btn
-            variant="text"
-            size="small"
-            class="pa-0"
-            :disabled="store.toggle.busy"
-            @click="toggleSelected"
-          >
-            {{ selectionDisabled ? $t('common.enable') : $t('common.disable') }}
-          </v-btn>
-          <ConfirmPopover
-            :title="t('routing.gateways.remove.title_selected', removeParams)"
-            :message="t('routing.gateways.remove.message_selected', removeParams)"
-            @confirm="removeSelected"
-          >
-            <template #target="{ triggerAttrs }">
-              <v-btn
-                variant="text"
-                size="small"
-                class="pa-0 text-error"
-                :disabled="store.removeMany.busy"
-                v-bind="triggerAttrs"
-              >
-                {{ $t('common.remove') }}
-              </v-btn>
-            </template>
-          </ConfirmPopover>
-        </template>
-      </ManageBar>
+        <v-btn
+          :prepend-icon="mdiCheckCircleOutline"
+          :disabled="store.toggle.busy || !canEnable"
+          @click="store.toggle.run(selectedIds, true)"
+        >
+          {{ $t('common.enable') }}
+        </v-btn>
+        <v-btn
+          :prepend-icon="mdiCancel"
+          :disabled="store.toggle.busy || !canDisable"
+          @click="store.toggle.run(selectedIds, false)"
+        >
+          {{ $t('common.disable') }}
+        </v-btn>
+        <ConfirmingButton
+          color="error"
+          :prepend-icon="mdiDeleteOutline"
+          :title="$t('routing.gateways.remove.title_selected', removeParams)"
+          :message="$t('routing.gateways.remove.message_selected', removeParams)"
+          :confirm-label="$t('common.remove')"
+          :loading="store.removeMany.busy"
+          @confirm="removeSelected"
+        >
+          {{ $t('common.remove') }}
+        </ConfirmingButton>
+      </BulkSelectionActions>
 
       <template #add>
         <AddButton :to="`${routingPaths.gateways}/create`">

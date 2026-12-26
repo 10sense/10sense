@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { mdiDeleteOutline } from '@mdi/js'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
-import ManageBar from '@/features/app/components/ManageBar.vue'
+import BulkSelectionActions from '@/features/app/components/BulkSelectionActions.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
-import { selectionSlice } from '@/store/slices'
+import { bulkSelectionSlice } from '@/store/slices'
 import DirectionIcon from '../../components/DirectionIcon.vue'
 import { ruleEditPath } from '../../paths'
-import EndpointText from '../components/EndpointText.vue'
 import RuleFilter from '../components/RuleFilter.vue'
 import { endpointText } from '../connection'
 import { usePagedFilters } from '../pagedFilters'
@@ -69,15 +69,14 @@ const columns = computed((): DataColumn<PfState>[] => [
 const table = useColumns(columns)
 const endpoints = ['source', 'nat', 'destination'] as const
 
-const selection = selectionSlice(
+const selection = bulkSelectionSlice(
   () => store.states.rows,
   (row: PfState) => row.id
 )
-const managing = computed(() => selection.managing)
 /** A rule made here opens in Rules; the firewall's own have no page. */
 const ruleLink = (row: PfState) => ruleEditPath(row.rule.label)
 async function dropSelected() {
-  if (await store.removeMany.run(selection.rows.map(({ id }) => id))) selection.stop()
+  if (await store.removeMany.run(selection.rows.map(({ id }) => id))) selection.clear()
 }
 </script>
 
@@ -126,7 +125,7 @@ async function dropSelected() {
         item-value="id"
         :items-length="store.states.total"
         :caption="$t('firewall.diagnostics.states.caption')"
-        :selecting="managing"
+        selectable
         :loading="store.states.loading"
         @update:options="store.states.load"
       >
@@ -138,25 +137,15 @@ async function dropSelected() {
           :key="key"
           #[`item.${key}`]="{ item }"
         >
-          <!-- While managing, a click anywhere on a row chooses it: nothing to copy. -->
-          <EndpointText
-            v-if="managing"
-            :endpoint="item[key]"
-          />
           <IpAddressLabel
-            v-else-if="item[key]"
+            v-if="item[key]"
             v-bind="item[key]"
             :context="{ name: 'address' }"
           />
         </template>
         <template #item.gateway="{ item }">
-          <span
-            v-if="managing"
-            class="text-mono"
-            >{{ item.gateway }}</span
-          >
           <IpAddressLabel
-            v-else-if="item.gateway"
+            v-if="item.gateway"
             :address="item.gateway"
             :context="{ name: 'gateway' }"
           />
@@ -180,7 +169,7 @@ async function dropSelected() {
             "
             :confirm-label="$t('firewall.diagnostics.states.drop.label')"
             :loading="store.removal.running === item.id"
-            :disabled="store.removal.busy || managing"
+            :disabled="store.removal.busy"
             @confirm="store.removal.run(item)"
           >
             {{ $t('firewall.diagnostics.states.drop.label')
@@ -195,35 +184,28 @@ async function dropSelected() {
           </ConfirmingButton>
         </template>
       </DataTable>
-      <ManageBar
-        :managing="managing"
+      <BulkSelectionActions
         :selected-count="selection.rows.length"
-        @manage="selection.start()"
-        @done="selection.stop()"
+        @clear="selection.clear()"
       >
-        <template #actions>
-          <ConfirmingButton
-            variant="text"
-            size="small"
-            class="pa-0 text-error"
-            :title="
-              $t('firewall.diagnostics.states.drop.title_selected', {
-                count: selection.rows.length,
-              })
-            "
-            :message="
-              $t('firewall.diagnostics.states.drop.message_selected', {
-                count: selection.rows.length,
-              })
-            "
-            :confirm-label="$t('firewall.diagnostics.states.drop.label')"
-            :loading="store.removeMany.busy"
-            @confirm="dropSelected"
-          >
-            {{ $t('firewall.diagnostics.states.drop.label') }}
-          </ConfirmingButton>
-        </template>
-      </ManageBar>
+        <ConfirmingButton
+          color="error"
+          :prepend-icon="mdiDeleteOutline"
+          :title="
+            $t('firewall.diagnostics.states.drop.title_selected', { count: selection.rows.length })
+          "
+          :message="
+            $t('firewall.diagnostics.states.drop.message_selected', {
+              count: selection.rows.length,
+            })
+          "
+          :confirm-label="$t('firewall.diagnostics.states.drop.label')"
+          :loading="store.removeMany.busy"
+          @confirm="dropSelected"
+        >
+          {{ $t('firewall.diagnostics.states.drop.label') }}
+        </ConfirmingButton>
+      </BulkSelectionActions>
     </TableContainer>
   </TabPage>
 </template>

@@ -27,6 +27,11 @@
         "title": "Device on the local network"
       }
     },
+    "bulk_selection": {
+      "clear": "Clear selection",
+      "label": "Actions on the selected rows",
+      "selected": "{count, plural, one {# selected} other {# selected}}"
+    },
     "charts": {
       "no_data": "No data."
     },
@@ -124,9 +129,6 @@
       "no_matches": "No entries match the search or the severity.",
       "severity_filter": "Severity",
       "truncated": "Showing the newest {shown, number} of {total, number} entries."
-    },
-    "manage": {
-      "selected": "{count, plural, one {# selected} other {# selected}}"
     },
     "multi_select": {
       "edit": "Edit",
@@ -346,7 +348,6 @@
     "done": "Done",
     "enable": "Enable",
     "loading": "Loading…",
-    "manage": "Manage",
     "no": "No",
     "proceed": "Proceed",
     "refresh": "Refresh",
