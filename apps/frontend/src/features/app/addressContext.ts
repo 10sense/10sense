@@ -41,12 +41,6 @@ export interface AddressContext {
   description?: string
 }
 
-/** A fact about an address as its card shows it: `key` is its label's, in the catalog. */
-export interface AddressFact {
-  key: 'hostname' | 'description' | 'identity' | 'interface' | 'mac' | 'vendor' | 'client_id'
-  value: string
-}
-
 type Facts = Omit<AddressContext, 'name'>
 
 /**

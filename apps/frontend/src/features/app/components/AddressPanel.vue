@@ -10,11 +10,10 @@ import {
 } from 'vue'
 import { unrefElement } from '@vueuse/core'
 import { firewallPaths } from '@/features/firewall/paths'
-import { singleIp, type AddressContext, type AddressFact } from '../addressContext'
+import { singleIp, type AddressContext } from '../addressContext'
 import { useAddressLookupStore, type Neighbor } from '../stores/addressLookupStore'
-import AddressFacts from './AddressFacts.vue'
 import CopyableLabel from './CopyableLabel.vue'
-import DetailItem from './facts/DetailItem.vue'
+import NetworkInterfaceLabel from './interfaces/NetworkInterfaceLabel.vue'
 import RelativeTime from './RelativeTime.vue'
 
 /**
@@ -44,9 +43,16 @@ const card = useTemplateRef<ComponentPublicInstance>('card')
 
 watch(() => singleIp(props.address), store.lookUp, { immediate: true })
 
-type Fact = [key: AddressFact['key'], value: string | undefined]
-const known = (facts: Fact[]): AddressFact[] =>
-  facts.flatMap(([key, value]) => (value ? [{ key, value }] : []))
+/** `key` is its label's, in the catalog. */
+type Fact =
+  | {
+      key: 'hostname' | 'description' | 'identity' | 'interface' | 'mac' | 'vendor' | 'client_id'
+      value: string
+    }
+  | { key: 'last_seen'; value: number }
+type Known = [key: Fact['key'], value: Fact['value'] | null | undefined]
+const known = (facts: Known[]) =>
+  facts.flatMap(([key, value]) => (value ? [{ key, value } as Fact] : []))
 
 const facts = computed(() => {
   const { context } = props
@@ -70,12 +76,24 @@ function neighborFacts({ mac, vendor, interfaceName, lastSeen }: Neighbor) {
     ['mac', mac],
     ['vendor', vendor],
     ['interface', interfaceName],
+    ['last_seen', lastSeen],
   ])
   const added = all.filter(
     ({ key, value }) => !facts.value.some((fact) => fact.key === key && fact.value === value)
   )
-  return added.length > 0 || lastSeen !== null ? added : all
+  return added.length > 0 ? added : all
 }
+
+/** What the screen knows, then each device; the first device has their title. */
+const blocks = computed(() =>
+  [
+    { isNeighbor: false, facts: facts.value },
+    ...(store.neighbors.data ?? []).map((neighbor, i) => ({
+      isNeighbor: i === 0,
+      facts: neighborFacts(neighbor),
+    })),
+  ].filter((block) => block.facts.length > 0)
+)
 
 const tablePath = (table: string) => ({ path: firewallPaths.diagnosticsAliases, query: { table } })
 
@@ -130,27 +148,41 @@ function onOpened() {
           />
         </div>
       </div>
-      <template v-if="facts.length > 0">
+      <section
+        v-for="(block, i) in blocks"
+        :key="i"
+      >
         <hr class="my-2" />
-        <AddressFacts :facts="facts" />
-      </template>
-      <section v-if="store.neighbors.data?.length">
-        <hr class="my-2" />
-        <h3 class="text-body-medium font-weight-semibold mb-1">
+        <h3
+          v-if="block.isNeighbor"
+          class="text-body-medium font-weight-semibold mb-1"
+        >
           {{ $t('app.address_panel.neighbors.title') }}
         </h3>
-        <AddressFacts
-          v-for="(neighbor, i) in store.neighbors.data"
-          :key="i"
-          :class="{ 'mt-3': i > 0 }"
-          :facts="neighborFacts(neighbor)"
+        <v-list
+          :lines="false"
+          class="py-0"
         >
-          <DetailItem
-            v-if="neighbor.lastSeen !== null"
-            :label="$t('app.address_panel.fields.last_seen')"
-            ><RelativeTime :time="neighbor.lastSeen"
-          /></DetailItem>
-        </AddressFacts>
+          <v-list-item
+            v-for="fact in block.facts"
+            :key="fact.key"
+            :subtitle="$t(`app.address_panel.fields.${fact.key}`)"
+            class="px-0 text-break"
+          >
+            <RelativeTime
+              v-if="fact.key === 'last_seen'"
+              :time="fact.value"
+            />
+            <CopyableLabel v-else-if="fact.key === 'hostname' || fact.key === 'mac'">{{
+              fact.value
+            }}</CopyableLabel>
+            <NetworkInterfaceLabel
+              v-else-if="fact.key === 'interface'"
+              :name="fact.value"
+            />
+            <template v-else>{{ fact.value }}</template>
+          </v-list-item>
+        </v-list>
       </section>
     </v-card>
   </v-context-popover>
