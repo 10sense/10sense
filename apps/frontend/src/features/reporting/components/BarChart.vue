@@ -15,15 +15,14 @@ const {
   bars,
   format,
   loading = false,
-  // Not false when left out: the tab's state then.
-  failed = undefined,
+  failed = false,
 } = defineProps<{
   title: string
   bars: Bar[]
   format: (value: number) => string
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
-  /** The bars did not load: neither bars nor "no data". By default, whether the tab's load failed. */
+  /** The bars did not load: neither bars nor "no data". */
   failed?: boolean
 }>()
 /** A bar's label, when it is more than text. */

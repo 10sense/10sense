@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import BarChart from '../BarChart.vue'
 
 enableAutoUnmount(afterEach)
@@ -44,17 +42,8 @@ describe('BarChart', () => {
     expect(wrapper.find('ol.reloading').exists()).toBe(true)
   })
 
-  it('does not say "no data" for bars that did not load: its own, or else the tab’s', () => {
-    const inFailedTab = { provide: { [tabLoadFailedKey as symbol]: computed(() => true) } }
-    const mountIn = (failed?: boolean) =>
-      mount(BarChart, {
-        props: { title: 'Ports', bars: [], format, failed },
-        global: inFailedTab,
-      })
+  it('does not say "no data" for bars that did not load', () => {
     expect(mountChart({ bars: [], failed: true }).text()).toBe('Ports')
-    expect(mountIn().text()).toBe('Ports')
-    // Its own source answered, whatever else in the tab did not.
-    expect(mountIn(false).text()).toContain('No data.')
   })
 
   it('says there is no data', () => {

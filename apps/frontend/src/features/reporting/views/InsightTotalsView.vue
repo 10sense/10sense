@@ -28,6 +28,7 @@ import {
   type InsightSeries,
   type InsightTop,
 } from '../stores/insightTotals'
+import { unansweredIn } from '../unanswered'
 
 const insight = useInsightStore()
 const store = useInsightTotalsStore()
@@ -74,9 +75,7 @@ const load = () => Promise.all([loadInterfaces(), loadSeries(), loadTop()])
 const error = computed(
   () => insight.source.error ?? insight.active.error ?? store.series.error ?? store.top.error
 )
-/** Its own load failed, or it had not answered when the tab's did: then nothing, not "no data". */
-const unanswered = (source: { data: unknown; error: unknown }) =>
-  !!source.error || (!!error.value && source.data == null)
+const unanswered = unansweredIn(error)
 const retry = async () => {
   await insight.source.load()
   await load()

@@ -42,6 +42,7 @@ watch(isOn, load, { immediate: true })
 watchDebounced(() => ({ ...store.filters }), load, { debounce: 400 })
 const refresh = () => Promise.all([loadInterfaces(), load()])
 /** The tab reports what the filters need, the frame its flows. */
+const error = computed(() => insight.source.error ?? insight.active.error)
 const retry = async () => {
   await insight.source.load()
   await loadInterfaces()
@@ -109,7 +110,7 @@ const cells: Record<string, (row: Flow) => string> = {
 
 <template>
   <TabPage
-    :error="insight.source.error ?? insight.active.error"
+    :error="error"
     :retry="retry"
   >
     <InsightGate>
@@ -190,7 +191,7 @@ const cells: Record<string, (row: Flow) => string> = {
       <StatCards
         :stats="stats"
         :loading="store.list.loading"
-        :failed="store.list.error ? true : undefined"
+        :failed="!!(store.list.error ?? error)"
       />
       <TableContainer
         :empty="empty"

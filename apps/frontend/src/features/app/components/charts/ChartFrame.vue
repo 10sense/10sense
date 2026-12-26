@@ -15,7 +15,7 @@ const {
   config,
   loading = false,
   empty = false,
-  failed = undefined,
+  failed = false,
   height = 220,
 } = defineProps<{
   /** '' while there is nothing at all: a placeholder for it. */
@@ -26,7 +26,7 @@ const {
   loading?: boolean
   /** No data to draw. */
   empty?: boolean
-  /** The data did not load; by default, whether the tab's load failed. */
+  /** The data did not load. */
   failed?: boolean
   /** Of the plot, in pixels. */
   height?: number

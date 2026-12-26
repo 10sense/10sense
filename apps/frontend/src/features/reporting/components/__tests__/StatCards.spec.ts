@@ -1,18 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { computed } from 'vue'
 import { mount } from '@vue/test-utils'
-import { tabLoadFailedKey } from '@/features/app/components/apiNotice'
 import StatCards from '../StatCards.vue'
 
 const stats = [
   { label: 'Total', value: '12', note: 'queries' },
   { label: 'Blocked', value: undefined },
 ]
-const values = (props: Record<string, unknown> = {}, tabFailed = false) =>
-  mount(StatCards, {
-    props: { stats, ...props },
-    global: { provide: { [tabLoadFailedKey as symbol]: computed(() => tabFailed) } },
-  })
+const values = (props: Record<string, unknown> = {}) =>
+  mount(StatCards, { props: { stats, ...props } })
     .findAll('dd')
     .map((dd) => dd.text())
 
@@ -26,11 +21,8 @@ describe('StatCards', () => {
     expect(wrapper.findAll('.v-skeleton-loader')).toHaveLength(2)
   })
 
-  it('shows no value from before when the numbers did not load: its own load, or else the tab’s', () => {
+  it('shows no value from before when the numbers did not load', () => {
     expect(values({ failed: true })).toEqual(['–', '–'])
-    expect(values({}, true)).toEqual(['–', '–'])
     expect(values({ failed: true, loading: true })).toEqual(['–', '–'])
-    // Its own source answered, whatever else in the tab did not.
-    expect(values({ failed: false }, true)).toEqual(['12', 'queries', '–'])
   })
 })

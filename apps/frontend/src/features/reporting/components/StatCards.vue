@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { useLoadFailed } from '@/features/app/composables/useLoadState'
-
 /**
  * Headline numbers. A value that is not there yet is a placeholder while
  * loading, else "–"; so is every value when they did not load, as one from
  * before may no longer be true.
  */
-const { failed = undefined } = defineProps<{
+defineProps<{
   stats: { label: string; value?: string; note?: string }[]
   loading?: boolean
-  /** The numbers did not load; by default, whether the tab's load failed. */
+  /** The numbers did not load. */
   failed?: boolean
 }>()
-const hasFailed = useLoadFailed(() => failed)
 </script>
 
 <template>
@@ -35,7 +32,7 @@ const hasFailed = useLoadFailed(() => failed)
       <!-- A line for the number and one for its note. A bone has a margin of 4
            on every side and its own background; `ma-n4` and `color` take both away. -->
       <dd
-        v-if="stat.value === undefined && loading && !hasFailed"
+        v-if="stat.value === undefined && loading && !failed"
         class="d-flex flex-column ga-3 py-1 mb-0"
         aria-hidden="true"
       >
@@ -55,12 +52,12 @@ const hasFailed = useLoadFailed(() => failed)
       <template v-else>
         <dd
           class="text-headline-small font-weight-semibold mb-0"
-          :class="{ reloading: loading && !hasFailed }"
+          :class="{ reloading: loading && !failed }"
         >
-          {{ hasFailed ? '–' : (stat.value ?? '–') }}
+          {{ failed ? '–' : (stat.value ?? '–') }}
         </dd>
         <dd
-          v-if="stat.note && !hasFailed"
+          v-if="stat.note && !failed"
           class="text-body-small text-medium-emphasis mb-0"
           :class="{ reloading: loading }"
         >

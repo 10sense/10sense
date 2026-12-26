@@ -42,6 +42,7 @@ const loadGraph = async () => {
 }
 onMounted(() => void reports.list.load())
 watch([category, subject, detail], loadGraph, { immediate: true })
+const error = computed(() => reports.list.error ?? store.graph.error)
 const retry = () => Promise.all([reports.list.load(), loadGraph()])
 
 /** Of the subject chosen: while another one loads, its graph is not shown under that name. */
@@ -77,7 +78,7 @@ const isEmpty = computed(
 
 <template>
   <TabPage
-    :error="reports.list.error ?? store.graph.error"
+    :error="error"
     :retry="retry"
   >
     <ActionError :action="store.exportCsv" />
@@ -136,6 +137,7 @@ const isEmpty = computed(
           title=""
           empty
           loading
+          :failed="!!error"
         />
       </v-col>
       <v-col
