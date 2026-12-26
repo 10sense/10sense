@@ -113,7 +113,6 @@ const columns = computed((): DataColumn<Rule>[] => [
     :retry="mode.load"
   >
     <SettingsForm
-      skeleton
       :form="mode"
       id-prefix="firewall-source-nat-mode"
       text-base="firewall.nat.source_nat.mode"

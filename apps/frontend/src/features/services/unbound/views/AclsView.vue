@@ -34,7 +34,6 @@ const model: SettingsModel = { fields: defaultAclFields, textBase: 'services.unb
   >
     <UnboundGate />
     <SettingsForm
-      skeleton
       :form="form"
       id-prefix="unbound-acl"
       :model="model"

@@ -41,7 +41,6 @@ const model: SettingsModel = { fields: settingsFields, textBase: 'services.kea.d
   >
     <v-form-column class="default-form-width">
       <SettingsForm
-        skeleton
         :form="form"
         id-prefix="kea-ddns-settings"
         :submit-label="$t('common.apply')"
