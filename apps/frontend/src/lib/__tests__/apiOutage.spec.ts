@@ -13,7 +13,9 @@ type Reply = 'down' | 'timeout' | { status?: number; data?: unknown }
 
 /** The firewall as the fake network sees it: what every request gets, unless a test says otherwise. */
 let firewall: Reply
-const transport = vi.fn<(config: InternalAxiosRequestConfig) => Reply>()
+/** An answer that a test gives later: a request that is still on its way. */
+type Pending = Promise<Reply>
+const transport = vi.fn<(config: InternalAxiosRequestConfig) => Reply | Pending>()
 const events: [string, unknown][] = []
 const record = (type: string, event: unknown) => events.push([type, event])
 const types = () => events.map(([type]) => type)
@@ -24,7 +26,7 @@ function client() {
     baseURL: '/api',
     timeout: 15000,
     adapter: async (config) => {
-      const reply = transport(config)
+      const reply = await transport(config)
       if (reply === 'down') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
       if (reply === 'timeout') throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
       const { status = 200, data = {} } = reply
@@ -116,6 +118,66 @@ describe('handleOutages', () => {
     await tick(1000)
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(types()).toEqual([])
+  })
+
+  it.each([
+    ['an answer', { data: { ok: true } }],
+    ['an error of the firewall', { status: 500 }],
+  ])('ends a check on %s to another request: the firewall is not away', async (_, answer) => {
+    const { http } = client()
+    let check!: (reply: Reply) => void
+    transport.mockImplementation((config) => {
+      if (config.url === '/probe') return new Promise<Reply>((resolve) => (check = resolve))
+      if (config.url === '/b') return answer
+      return calls().length === 1 ? 'down' : firewall
+    })
+    const read = http.get('/a')
+    await tick(0)
+    await http.get('/b').catch(() => {})
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    // Whatever the check finds now, it is of an outage that is over.
+    check('down')
+    await tick(5000)
+    expect(calls()).toEqual(['get /a', 'get /probe', 'get /b', 'get /a'])
+    expect(types()).toEqual([])
+  })
+
+  it('ends an outage on the answer to a request that was sent in it', async () => {
+    const { http } = client()
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(0)
+    expect(types()).toContain('api:unreachable')
+    firewall = { data: { ok: true } }
+    await http.post('/log', {}, { retry: false })
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    expect(types().at(-1)).toBe('api:restored')
+    expect(calls()).toEqual(['get /a', 'get /probe', 'post /log', 'get /a'])
+  })
+
+  it('checks an outage that began while the check of the one before was still on its way', async () => {
+    const { http } = client()
+    let check!: (reply: Reply) => void
+    transport.mockImplementation((config) => {
+      if (config.url !== '/probe') return firewall
+      return calls().length === 2 ? new Promise<Reply>((resolve) => (check = resolve)) : firewall
+    })
+    firewall = 'down'
+    const first = http.get('/a').catch((error: unknown) => error)
+    await tick(0)
+    firewall = { data: { ok: true } }
+    await http.get('/b')
+    await first
+    firewall = 'down'
+    const second = http.get('/c')
+    await tick(0)
+    // The old check comes back at last: the new outage has its own.
+    check('down')
+    await tick(0)
+    expect(events).toContainEqual(['api:unreachable', { cause: 'unreachable' }])
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(second).resolves.toMatchObject({ data: { ok: true } })
   })
 
   it('does not send a POST again that may have reached the firewall', async () => {
@@ -457,7 +519,7 @@ describe('handleOutages', () => {
     const settings: CreateAxiosDefaults = {
       baseURL: '/api',
       adapter: async (config) => {
-        const reply = transport(config)
+        const reply = await transport(config)
         // As axios, when the page is left with a request under way.
         if (reply === 'timeout')
           throw new AxiosError('Request aborted', AxiosError.ECONNABORTED, config)

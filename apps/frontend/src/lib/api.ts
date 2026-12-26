@@ -299,21 +299,39 @@ http.interceptors.response.use(undefined, (error: unknown) => {
   return Promise.reject(error)
 })
 
-// The check whether the firewall answers has a client without interceptors.
+// The check whether the firewall answers has a client without interceptors. It
+// asks for the answer as a stream, which the fetch adapter hands over as soon as
+// the status is in: the firewall has answered then, however long the link takes
+// to deliver the rest (a link busy with a large answer would otherwise make the
+// check time out).
 const PROBE_PATH: GetPath = '/diagnostics/system/system_time'
-const { baseURL, timeout } = http.defaults
-const probeHttp = axios.create({ baseURL, timeout, transitional })
+const { baseURL, timeout, adapter } = http.defaults
+const probeHttp = axios.create({
+  baseURL,
+  timeout,
+  // A client that was given an adapter of its own keeps it: the specs' network.
+  adapter: typeof adapter === 'function' ? adapter : 'fetch',
+  responseType: 'stream',
+  transitional,
+})
 
 // Reads wait through an outage of the firewall's API, which the app shell shows.
 // Below every interceptor of `http`: one added after this would run twice for a
 // read that is sent again.
 const outages = handleOutages(http, {
-  probe: ({ headers }, timeout) => {
+  probe: async ({ headers }, timeout) => {
     const instance = headers.get(INSTANCE_HEADER)
-    return probeHttp.get(PROBE_PATH, {
-      headers: instance ? { [INSTANCE_HEADER]: instance } : {},
-      timeout,
-    })
+    const status = new AbortController()
+    try {
+      await probeHttp.get(PROBE_PATH, {
+        headers: instance ? { [INSTANCE_HEADER]: instance } : {},
+        timeout,
+        signal: status.signal,
+      })
+    } finally {
+      // Only the status was asked for: the rest of the answer is given up.
+      status.abort()
+    }
   },
 })
 

@@ -104,7 +104,8 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * - A read whose `signal` aborts stops waiting.
  * - A caller that must not wait hears of the outage on the bus (`failInOutage`).
  * - The checks go on after 1s, 2s, 4s… (at most 5s, ±20%). Any answer, also an
- *   error, ends the outage.
+ *   error, ends the outage: the probe's, or that of any request of `http` (one
+ *   under way since before it, or one that is always sent).
  * - A POST can ask for the treatment of a read, or for none at all (see
  *   `AxiosRequestConfig.retry`).
  *
@@ -175,11 +176,12 @@ export function handleOutages(
 
   async function check() {
     if (!outage || !failed || checking) return
+    const current = outage
     clearTimeout(timer)
     checking = true
-    if (outage.shown) bus.emit('api:retrying', { attempt, nextAt: null })
-    const { within } = outage
-    outage.within = undefined
+    if (current.shown) bus.emit('api:retrying', { attempt, nextAt: null })
+    const { within } = current
+    current.within = undefined
     let cause: OutageCause | null = null
     let aborted = false
     try {
@@ -190,12 +192,18 @@ export function handleOutages(
     } finally {
       checking = false
     }
+    // Another request was answered meanwhile (see `answered`), so this check is
+    // of an outage that is over. One that began since could not check until now.
+    if (outage !== current) {
+      if (outage) schedule()
+      return
+    }
     // The browser gave up the check (the page is being left): it tells nothing.
     if (aborted) return schedule()
-    if (!cause) return restore(outage)
+    if (!cause) return restore(current)
     attempt++
-    if (outage.shown !== cause) {
-      outage.shown = cause
+    if (current.shown !== cause) {
+      current.shown = cause
       bus.emit('api:unreachable', { cause })
     }
     schedule()
@@ -211,6 +219,14 @@ export function handleOutages(
     // Not when the firewall was up all along: nothing told the app shell of an
     // outage. After a late failure it comes once more.
     if (shown || late) bus.emit('api:restored')
+  }
+
+  /**
+   * The firewall answered a request of `http`: it is not away, whatever the
+   * check under way will find.
+   */
+  function answered() {
+    if (outage) restore(outage)
   }
 
   /** Waits for the end of an outage, unless the request is cancelled. */
@@ -245,6 +261,8 @@ export function handleOutages(
     if (!isAxiosError(error) || !error.config || passedOn.has(error)) throw error
     const { config } = error
     const cause = transportFailure(error)
+    // An error of the firewall's is an answer too.
+    if (!cause && error.response) answered()
     if (!cause || leftAlone(config)) return passOn(error)
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
@@ -256,7 +274,10 @@ export function handleOutages(
   }
 
   http.interceptors.request.use(gate)
-  http.interceptors.response.use(undefined, onFailure)
+  http.interceptors.response.use((response) => {
+    answered()
+    return response
+  }, onFailure)
 
   /** Checks now, and starts the waits from the beginning again. */
   function retryNow() {
