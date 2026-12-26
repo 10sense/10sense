@@ -1,8 +1,9 @@
 import type { Message } from '@shared/i18n/message'
+import { isDenied } from '@/lib/apiErrors'
 
 export interface LoaderOptions<Answer, Args extends unknown[]> {
-  /** The slice's state, of which the loader writes these two. */
-  state(): { loading: boolean; error: Message[] | null }
+  /** The slice's state, of which the loader writes these three. */
+  state(): { loading: boolean; error: Message[] | null; denied: boolean }
   /** The slice has an answer to keep showing, so a quiet load does not show. */
   hasAnswer(): boolean
   fetch(...args: Args): Promise<Answer>
@@ -20,7 +21,7 @@ export interface Loader<Args extends unknown[]> {
    * or a load has failed, and it stands back while another load runs.
    */
   loadQuietly(...args: Args): Promise<void>
-  /** Drops a load still running, and what the last one left in `loading` and `error`. */
+  /** Drops a load still running, and what the last one left in `loading`, `error` and `denied`. */
   reset(): void
 }
 
@@ -41,9 +42,11 @@ export function createLoader<Answer, Args extends unknown[]>(
       if (call !== latest) return
       options.receive(answer)
       state.error = null
+      state.denied = false
     } catch (error) {
       if (call !== latest) return
       state.error = options.describeError(error)
+      state.denied = isDenied(error)
     } finally {
       if (call === latest) {
         running = 0
@@ -63,6 +66,7 @@ export function createLoader<Answer, Args extends unknown[]>(
       const state = options.state()
       state.loading = false
       state.error = null
+      state.denied = false
     },
   }
 }

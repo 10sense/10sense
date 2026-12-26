@@ -13,9 +13,18 @@ export function cause(error: unknown): Message {
     logIssues(error)
     return msg('errors.cause.unexpected')
   }
-  if (!isAxiosError(error) || error.response?.status !== 403) return msg('errors.cause.unreachable')
+  if (!isDenied(error)) return msg('errors.cause.unreachable')
   // In plugin mode there is no API key: the privilege is the signed-in user's.
   return msg(pluginMode ? 'errors.cause.forbidden_user' : 'errors.cause.forbidden')
+}
+
+/**
+ * The firewall refused the request with a 403: the user or API key lacks the
+ * privilege. In plugin mode ./api turns a refused session request into the same
+ * 403, and sends one whose CSRF token no longer matched again first.
+ */
+export function isDenied(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 403
 }
 
 /**

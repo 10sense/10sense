@@ -1,6 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { failure } from '../apiErrors'
+import { failure, isDenied } from '../apiErrors'
 import { bus } from '../bus'
 import { msg, text } from '@shared/i18n/message'
 
@@ -35,6 +35,14 @@ const request = () => transport.mock.calls[0]![0]
 const body = () => JSON.parse(request().data as string) as unknown
 
 describe('getJson', () => {
+  it('fails as refused when the API key lacks the privilege', async () => {
+    // As ApiControllerBase answers a key.
+    transport.mockReturnValue({ status: 403, data: { status: 403, message: 'Forbidden' } })
+    const error = await api.getJson('/core/hasync_status/services').catch((e: unknown) => e)
+    expect(isDenied(error)).toBe(true)
+    expect(transport).toHaveBeenCalledOnce()
+  })
+
   it('keeps the default timeout, with or without a query', async () => {
     await api.getJson('/core/backup/backups/{host}', { host: 'this' }, { a: 'b' })
     expect(request()).toMatchObject({

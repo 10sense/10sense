@@ -1,6 +1,7 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isDenied } from '../apiErrors'
 
 // Plugin mode: the API is reached through the login session.
 vi.mock('../mode', () => ({ multiMode: false, pluginMode: true }))
@@ -94,6 +95,7 @@ describe('plugin mode', () => {
     const error = await api.getJson('/core/firmware/info').catch((e: unknown) => e)
 
     expect((error as AxiosError).response?.status).toBe(401)
+    expect(isDenied(error)).toBe(false)
     expect(lost).toHaveBeenCalledOnce()
     bus.off('session:lost', lost)
   })
@@ -107,9 +109,20 @@ describe('plugin mode', () => {
 
     const error = await api.getJson('/core/firmware/info').catch((e: unknown) => e)
 
-    expect((error as AxiosError).response?.status).toBe(403)
+    expect(isDenied(error)).toBe(true)
     expect(lost).not.toHaveBeenCalled()
     bus.off('session:lost', lost)
+  })
+
+  it('takes a 403 with a page for a missing privilege, not for a CSRF token to read again', async () => {
+    transport
+      .mockReturnValueOnce(session())
+      .mockReturnValueOnce({ status: 403, data: '', headers: html })
+
+    const error = await api.postSearch('/auth/user/search').catch((e: unknown) => e)
+
+    expect(isDenied(error)).toBe(true)
+    expect(calls()).toEqual(['get /tensense/session/get', 'post /auth/user/search'])
   })
 
   it('reads the token again after a 403 and retries once', async () => {
