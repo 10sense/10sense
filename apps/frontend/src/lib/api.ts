@@ -97,7 +97,8 @@ export interface RequestOptions {
    * When the request fails on the way to the firewall (see ./apiOutage): true
    * waits through the outage and sends it again, which reads do by default; set
    * it on a POST that only reads or checks, never on one that changes
-   * something. false is for a caller that handles no answer itself, such as a
+   * something, and on a read with a longer `timeout`, which by default is
+   * taken for one whose caller handles no answer itself. false is for a caller that handles no answer itself, such as a
    * poll that waits for a reboot: the request is always sent and its failure
    * passed on. 'report' is as false, but the failure also starts an outage, for
    * the health check.

@@ -13,7 +13,8 @@ declare module 'axios' {
   interface AxiosRequestConfig {
     /**
      * What happens when the request fails on the way to the firewall:
-     * - true: it waits through the outage and is sent again;
+     * - true: it waits through the outage and is sent again, also with its own
+     *   longer timeout;
      * - false: its caller handles no answer itself (a poll that watches the
      *   firewall go down and come back). It is always sent, its failure is
      *   passed on, and it starts no outage;
@@ -23,9 +24,9 @@ declare module 'axios' {
      *
      * By default reads wait and other requests fail (a POST that got no answer
      * may still have reached the firewall: sending it again could apply it
-     * twice). A request with its own longer timeout is slow, and its caller
-     * handles no answer itself: it is always sent, and does not wait through an
-     * outage. A slow read is still sent again once when the firewall was up,
+     * twice). Without `retry`, a request with its own longer timeout is slow,
+     * and its caller handles no answer itself: it is always sent, and does not
+     * wait through an outage. A slow read is still sent again once when the firewall was up,
      * unless it timed out.
      */
     retry?: boolean | 'report'
@@ -90,9 +91,9 @@ export const isRead = (method?: string) => ['get', 'head', 'options'].includes(m
  * - The checks go on after 1s, 2s, 4s… (at most 5s, ±20%). Any answer, also an
  *   error, ends the outage.
  * - A request with `retry: false` is left alone (see `AxiosRequestConfig.retry`).
- *   One with `retry: 'report'` or its own longer timeout is always sent, and
- *   does not wait through an outage, but its failure has the firewall checked
- *   too. One that may be sent again (a read, `'report'`) waits for that check:
+ *   One with `retry: 'report'`, or with its own longer timeout and no
+ *   `retry: true`, is always sent, and does not wait through an outage, but its
+ *   failure has the firewall checked too. One that may be sent again (a read, `'report'`) waits for that check:
  *   its failure is passed on when the firewall is down, else it is sent again
  *   once, unless it is slow and timed out.
  *
@@ -137,7 +138,7 @@ export function handleOutages(
 
   /** The caller handles a failure on the way itself (see `AxiosRequestConfig.retry`). */
   function selfHandled(config: Config) {
-    if (config.retry === false || config.retry === 'report') return true
+    if (config.retry !== undefined) return config.retry !== true
     // 0 is no timeout at all.
     const usual = http.defaults.timeout ?? 0
     const timeout = config.timeout ?? usual

@@ -507,6 +507,24 @@ describe('handleOutages', () => {
     expect(calls()).toEqual(['get /slow', 'get /probe'])
   })
 
+  it('has a slow read marked retryable wait through an outage, sent before it or during it', async () => {
+    const { http } = client()
+    firewall = 'down'
+    const settled = vi.fn()
+    const options = { timeout: 30_000, retry: true }
+    const before = http.get('/slow', options).finally(settled)
+    await tick(0)
+    const during = http.get('/slower', options).finally(settled)
+    await tick(500)
+    expect(settled).not.toHaveBeenCalled()
+    expect(calls()).toEqual(['get /slow', 'get /probe'])
+    firewall = { data: { ok: true } }
+    await tick(500)
+    await expect(before).resolves.toMatchObject({ data: { ok: true } })
+    await expect(during).resolves.toMatchObject({ data: { ok: true } })
+    expect(types().at(-1)).toBe('api:restored')
+  })
+
   it('begins no outage when the firewall answers a request that reports with an error', async () => {
     const { http } = client()
     transport.mockReturnValueOnce({ status: 403 })
