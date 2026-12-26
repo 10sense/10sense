@@ -27,6 +27,8 @@ declare module 'axios' {
     outagesBefore?: number
     /** Set here: sent again after a failure although the firewall was up. */
     resent?: boolean
+    /** Set here: how many bytes of the answer have come so far. */
+    received?: number
   }
 }
 
@@ -97,6 +99,10 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  *   But the check it causes takes no longer than the request was given: a caller
  *   that expects an answer sooner hears as soon that the firewall is away. The
  *   checks after that one have the probe's own timeout again.
+ * - A timeout while the answer was coming in is no such failure: the firewall
+ *   answered, and the connection is too slow for this answer. The request fails
+ *   for its caller, whatever it is; the firewall is not checked, and a read is not
+ *   sent again (see `cause` in ./apiErrors).
  * - Any other request fails as before (it may have reached the firewall).
  * - During the outage new reads wait at once, and other new requests fail
  *   without being sent: one held back could otherwise apply long after the
@@ -105,7 +111,8 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * - A caller that must not wait hears of the outage on the bus (`failInOutage`).
  * - The checks go on after 1s, 2s, 4s… (at most 5s, ±20%). Any answer, also an
  *   error, ends the outage: the probe's, or that of any request of `http` (one
- *   under way since before it, or one that is always sent).
+ *   under way since before it, or one that is always sent). The first bytes of
+ *   an answer do so already.
  * - A POST can ask for the treatment of a read, or for none at all (see
  *   `AxiosRequestConfig.retry`).
  *
@@ -273,6 +280,18 @@ export function handleOutages(
       await waitFor(outage, config)
     }
     config.outagesBefore = ended
+    return listen(config)
+  }
+
+  /** Follows the answer as it comes in: its first bytes say that the firewall answers. */
+  function listen(config: Config): Config {
+    const caller = config.onDownloadProgress
+    config.received = 0
+    config.onDownloadProgress = (event) => {
+      config.received = event.loaded
+      if (event.loaded > 0) answered(config)
+      caller?.(event)
+    }
     return config
   }
 
@@ -284,6 +303,9 @@ export function handleOutages(
     // An error of the firewall's is an answer too.
     if (!cause && error.response) answered(config)
     if (!cause || leftAlone(config)) return passOn(error)
+    // The answer was coming in: the connection is too slow for it, and sending
+    // the request again would only load it more.
+    if (cause === 'timeout' && config.received) return passOn(error)
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
     if (!waits(config)) return passOn(error)

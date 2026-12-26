@@ -1,6 +1,7 @@
 import axios, {
   AxiosError,
   CanceledError,
+  type AxiosProgressEvent,
   type CreateAxiosDefaults,
   type InternalAxiosRequestConfig,
 } from 'axios'
@@ -9,7 +10,12 @@ import { failInOutage, handleOutages } from '../apiOutage'
 import { bus } from '../bus'
 
 /** What the fake network does with a request: no answer, a timeout, or an answer. */
-type Reply = 'down' | 'timeout' | { status?: number; data?: unknown }
+type Reply =
+  | 'down'
+  | 'timeout'
+  | { status?: number; data?: unknown }
+  /** A timeout after so many bytes of the answer. */
+  | { timeoutAfter: number }
 
 /** The firewall as the fake network sees it: what every request gets, unless a test says otherwise. */
 let firewall: Reply
@@ -21,6 +27,8 @@ const record = (type: string, event: unknown) => events.push([type, event])
 const types = () => events.map(([type]) => type)
 const calls = () => transport.mock.calls.map(([config]) => `${config.method} ${config.url}`)
 
+const progress = (loaded: number) => ({ loaded, bytes: loaded }) as AxiosProgressEvent
+
 function client() {
   const config: CreateAxiosDefaults = {
     baseURL: '/api',
@@ -29,6 +37,10 @@ function client() {
       const reply = await transport(config)
       if (reply === 'down') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
       if (reply === 'timeout') throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+      if ('timeoutAfter' in reply) {
+        config.onDownloadProgress?.(progress(reply.timeoutAfter))
+        throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+      }
       const { status = 200, data = {} } = reply
       const response = { status, data, headers: {}, config, statusText: '' }
       if (status >= 400) {
@@ -155,6 +167,50 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(types().at(-1)).toBe('api:restored')
     expect(calls()).toEqual(['get /a', 'get /probe', 'post /log', 'get /a'])
+  })
+
+  it.each([
+    ['a read', 'get'],
+    ['a POST', 'post'],
+  ] as const)(
+    'fails %s that timed out while its answer came in, without a check and unsent again',
+    async (_, method) => {
+      const { http } = client()
+      const heard = vi.fn()
+      transport.mockReturnValueOnce({ timeoutAfter: 4096 })
+      const request = http.request({ method, url: '/large', onDownloadProgress: heard })
+      await expect(request).rejects.toMatchObject({
+        code: 'ETIMEDOUT',
+        config: { received: 4096 },
+      })
+      await tick(5000)
+      expect(calls()).toEqual([`${method} /large`])
+      expect(types()).toEqual([])
+      // The caller still hears of the bytes itself.
+      expect(heard).toHaveBeenCalledWith(progress(4096))
+    }
+  )
+
+  it('ends an outage on the first bytes of an answer', async () => {
+    const { http } = client()
+    let slow!: InternalAxiosRequestConfig
+    transport.mockImplementation((config) => {
+      if (config.url !== '/slow') return firewall
+      slow = config
+      return new Promise<Reply>(() => {})
+    })
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(0)
+    expect(types()).toContain('api:unreachable')
+    void http.post('/slow', {}, { retry: false })
+    await tick(0)
+    firewall = { data: { ok: true } }
+    slow.onDownloadProgress?.(progress(0))
+    expect(types()).not.toContain('api:restored')
+    slow.onDownloadProgress?.(progress(512))
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    expect(types().at(-1)).toBe('api:restored')
   })
 
   it('does not take the answer of another firewall for that of the one that is away', async () => {
