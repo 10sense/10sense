@@ -143,6 +143,8 @@ describe('Interfaces stores', () => {
     store.device = 'wg0'
     await store.editor.open(undefined)
     expect(store.editor.detail?.form.if).toBe('wg0')
+    // With its context's values, it can be saved as it opens.
+    expect(store.editor.detail?.seeded).toBe(true)
     await store.editor.save({ ...store.editor.detail!.form, descr: 'tunnel' })
     expect(api.postJson).toHaveBeenCalledWith('/interfaces/assignment/add_item', {
       interface: expect.objectContaining({ if: 'wg0', descr: 'tunnel' }),

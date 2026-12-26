@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, postSearch } from '@/lib/api'
-import { csvSlices, modelCheck, recordSlices } from '@/store/slices'
+import { csvSlices, modelCheck, recordSlices, seedWith } from '@/store/slices'
 import { KeaKeaDhcpv4ReservationsReservationItem } from '@shared/api/generated/rules/kea'
 import { msg } from '@shared/i18n/message'
 import { Reservation4SearchSchema, type Reservation4SearchRow } from '@shared/zod/services/kea.dto'
@@ -91,8 +91,7 @@ export const useKeaReservations4Store = defineStore('services/kea/dhcpv4/reserva
         saved: 'services.kea.dhcpv4.reservations.notify.saved',
       },
       describe: reservationName,
-      initial: (form) => ({ ...form, ...prefill.value }),
-      seeded: () => Object.keys(prefill.value ?? {}).length > 0,
+      seed: seedWith(() => prefill.value),
     },
     remove: (uuid) => postJson('/kea/dhcpv4/del_reservation/{uuid}', {}, { uuid }),
     removeFailed: (name) => msg('services.kea.dhcpv4.reservations.errors.remove', { name }),

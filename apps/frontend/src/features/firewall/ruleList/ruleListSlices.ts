@@ -155,10 +155,8 @@ export interface RuleListOptions {
   exportName: string
   /** What the search asks for besides (filter rules: `interface`, `show_all`), read at each load. */
   query?: () => SearchParams & Record<string, unknown>
-  /** The values of a new rule (see `ModelEditorOptions.initial`). */
-  initial?: ModelEditorOptions['initial']
-  /** `initial` gave the new rule values of where it was asked for (see `ModelEditorOptions.seeded`). */
-  seeded?: ModelEditorOptions['seeded']
+  /** A new rule with the values of where it was asked for (see `ModelEditorOptions.seed`). */
+  seed?: ModelEditorOptions['seed']
 }
 
 /**
@@ -237,8 +235,7 @@ export function ruleListSlices(options: RuleListOptions) {
         id
           ? postJson(`${base}/set_rule/{uuid}`, body, { uuid: id })
           : postJson(`${base}/add_rule`, body),
-      initial: options.initial,
-      seeded: options.seeded,
+      seed: options.seed,
       errors: {
         load: msg('firewall.rule_list.errors.load_one'),
         save: msg('firewall.rule_list.errors.save'),
