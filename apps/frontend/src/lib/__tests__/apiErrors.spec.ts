@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure, isAborted, isDenied } from '../apiErrors'
+import { failedAlone, failure, transportFailure, isAborted, isDenied } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -161,5 +161,15 @@ describe('transportFailure', () => {
     // A request the browser aborted, when the page is left.
     expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBeNull()
     expect(transportFailure(new Error('x'))).toBeNull()
+  })
+
+  it('tells a failure of the request alone from one that may be the firewall', () => {
+    const timeout = (config = {}) =>
+      new AxiosError('timeout', AxiosError.ETIMEDOUT, { headers: new AxiosHeaders(), ...config })
+    expect(failedAlone(timeout())).toBe(false)
+    expect(failedAlone(new Error('boom'))).toBe(false)
+    for (const flag of ['resent', 'tooSlow', 'timedOut']) {
+      expect(failedAlone(timeout({ [flag]: true }))).toBe(true)
+    }
   })
 })

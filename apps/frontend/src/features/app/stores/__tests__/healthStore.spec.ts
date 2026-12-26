@@ -112,6 +112,19 @@ describe('health store', () => {
     expect(calls(STATUS)).toHaveLength(4)
   })
 
+  it.each(['resent', 'tooSlow', 'timedOut'] as const)(
+    'does not take the firewall for away when only its poll got no answer (%s)',
+    async (flag) => {
+      const health = useHealthStore()
+      await health.poll()
+      const config = { headers: new AxiosHeaders(), [flag]: true }
+      firewall.up = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+      await health.poll()
+      expect(health.isReachable).toBe(true)
+      expect(health.lastHttpStatus).toBeNull()
+    }
+  )
+
   it('does not overlap polls', async () => {
     const health = useHealthStore()
     await Promise.all([health.poll(), health.poll()])

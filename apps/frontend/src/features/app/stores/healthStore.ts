@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios'
 import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
 import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
 import { getJson, type ReadOptions } from '@/lib/api'
-import { isAborted, transportFailure } from '@/lib/apiErrors'
+import { failedAlone, isAborted, transportFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
 /** How often the firewall is asked while nothing is expected of it (ms). */
@@ -104,7 +104,9 @@ export const useHealthStore = defineStore('health', () => {
     } catch (error) {
       // Given up, by a reboot or by the browser: it tells nothing.
       if (signal.aborted || isAborted(error)) return
-      isReachable.value = transportFailure(error) === null
+      // A poll that alone got no answer does not make the firewall away: on a
+      // slow connection it would show as down although it answers.
+      isReachable.value = transportFailure(error) === null || failedAlone(error)
       lastHttpStatus.value = isAxiosError(error) ? (error.response?.status ?? null) : null
     }
   }
