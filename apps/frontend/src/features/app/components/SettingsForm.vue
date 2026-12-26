@@ -16,7 +16,8 @@ import type { ModelOptions, ModelValue, ModelValues } from '@/lib/model/wire'
 import { own } from '@/lib/own'
 import { tabSampleKey } from './apiNotice'
 import { keepFocus } from '../composables/keepFocus'
-import { keepsTab, useUnsavedChanges } from '../leaveGuard'
+import { keepsTab } from '../formStays'
+import { useUnsavedChanges } from '../leaveGuard'
 
 /**
  * The form of a tab that saves. A form tab puts it in the default slot of its
