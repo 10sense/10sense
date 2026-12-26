@@ -56,12 +56,13 @@ describe('pagedSlice', () => {
         return { rows: [1], total: 1 }
       },
     })
+    expect(list.attempted).toBe(false)
     await list.load(page(1))
-    expect(list).toMatchObject({ empty: null, loaded: false })
+    expect(list).toMatchObject({ empty: null, loaded: false, attempted: true })
     expect(list.error).not.toBeNull()
     fail = false
     await list.reload()
-    expect(list).toMatchObject({ empty: false, loaded: true, error: null })
+    expect(list).toMatchObject({ empty: false, loaded: true, attempted: true, error: null })
     // A reload that fails keeps what the firewall last said.
     fail = true
     await list.reload()

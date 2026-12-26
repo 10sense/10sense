@@ -15,6 +15,8 @@ export interface ListSlice<Row> {
   readonly empty: boolean | null
   /** The firewall has answered at least once: a record that is not in `rows` is gone. */
   readonly loaded: boolean
+  /** A load has ended, with an answer or an error: the list has been asked for. */
+  readonly attempted: boolean
   error: Message[] | null
   /** Only the newest call may write state. */
   load(): Promise<void>
@@ -58,6 +60,9 @@ export function listSlice<Row>(options: ListOptions<Row>): ListSlice<Row> {
     },
     get loaded(): boolean {
       return answered.value
+    },
+    get attempted(): boolean {
+      return answered.value || state.error !== null
     },
     load: () => loader.load(),
     loadQuietly: () => loader.loadQuietly(),
