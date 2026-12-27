@@ -19,10 +19,12 @@ export const hasBuild = () => existsSync(INDEX)
  * that a case needs no server. A path without an extension is a route of the
  * app: the index page.
  */
-export async function serveBuild(page: Page) {
+export async function serveBuild(page: Page, onRequest: () => void = () => {}) {
   await page.route(
     (url) => url.origin === BUILD_URL && !url.pathname.startsWith('/api/'),
     (route) => {
+      // A view is fetched when its route is first shown: the page is not idle yet.
+      onRequest()
       const { pathname } = new URL(route.request().url())
       const path = extname(pathname) ? join(BUILD, normalize(pathname)) : INDEX
       if (!path.startsWith(BUILD) || !existsSync(path)) return route.fulfill({ status: 404 })

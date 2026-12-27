@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { DEV_URL, hasBuild, serveBuild } from './app'
 import { ReplayApi, type Fault, type FaultKind } from './api'
@@ -42,6 +44,10 @@ function cases(): Case[] {
   })
 }
 
+/** Where a case's evidence is kept until the next run: `report/cases/<case>/`. */
+const evidenceDir = (fuzzCase: Case) =>
+  join(import.meta.dirname, '..', 'report', 'cases', label(fuzzCase).replace(/[^\w.-]+/g, '_'))
+
 /** A page of the app that is answered from the recordings, with what it logged. */
 async function open(page: Page, route: string) {
   const api = new ReplayApi(
@@ -55,7 +61,7 @@ async function open(page: Page, route: string) {
     if (message.type() === 'error') errors.push(message.text())
   })
   await api.attach(page)
-  if (!DEV_URL) await serveBuild(page)
+  if (!DEV_URL) await serveBuild(page, () => api.touch())
   await page.goto(SHELL_ROUTE)
   await settle(page, api)
   return { api, errors }
@@ -128,6 +134,14 @@ for (const fuzzCase of cases()) {
       polled: !!target && isPolled(loadRecording(route), target),
     })
 
+    // What the page looked like under the fault, for whoever judges the finding.
+    if (violations.length) {
+      const evidence = evidenceDir(fuzzCase)
+      mkdirSync(evidence, { recursive: true })
+      await page.screenshot({ path: join(evidence, 'fault.png'), fullPage: true })
+      writeFileSync(join(evidence, 'fault.aria.yml'), await snapshot(page))
+    }
+
     // The fault goes. After an outage the page continues by itself; otherwise the user comes back to it.
     api.fault = null
     if (kind === 'outage') {
@@ -152,7 +166,11 @@ for (const fuzzCase of cases()) {
     const accepted = violations.filter((violation) => known(violation, target))
     const unaccepted = violations.filter((violation) => !accepted.includes(violation))
     await testInfo.attach('violations', {
-      body: JSON.stringify({ ...fuzzCase, violations: unaccepted, accepted }, null, 1),
+      body: JSON.stringify(
+        { ...fuzzCase, violations: unaccepted, accepted, evidence: evidenceDir(fuzzCase) },
+        null,
+        1
+      ),
       contentType: 'application/json',
     })
     expect(unaccepted).toEqual([])

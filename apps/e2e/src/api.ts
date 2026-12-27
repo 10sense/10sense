@@ -69,6 +69,11 @@ export class ReplayApi {
     )
   }
 
+  /** Something else the page waits for has happened: a part of the app was fetched. */
+  touch() {
+    this.#lastActivity = Date.now()
+  }
+
   /** No request is under way, and none ended in the last `quiet` ms. */
   idle(quiet: number) {
     return this.#inflight === 0 && Date.now() - this.#lastActivity >= quiet

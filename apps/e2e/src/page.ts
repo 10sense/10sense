@@ -86,6 +86,11 @@ export async function settle(page: Page, api: ReplayApi, timeout = 12_000): Prom
       busy = ['requests under way']
       continue
     }
+    // With many cases at once the page can be behind: what it still has to run may ask again.
+    await page.evaluate(
+      () => new Promise((resolve) => requestIdleCallback(() => resolve(null), { timeout: 2000 }))
+    )
+    if (!api.idle(QUIET)) continue
     busy = (await shown(page)).busy
     if (busy.length === 0) return []
   }
