@@ -73,3 +73,15 @@ it('says above the list why a voucher did not expire', async () => {
   await flushPromises()
   expect(wrapper.text()).toContain('Could not expire v1.')
 })
+
+it('says how soon a voucher expires', async () => {
+  const inThreeHours = Math.floor(Date.now() / 1000) + 3 * 3600 + 60
+  vi.mocked(getJson).mockImplementation(async (path) => {
+    if (path.includes('list_providers')) return ['Vouchers']
+    if (path.includes('list_voucher_groups')) return ['Guests']
+    return [{ ...voucher('v1', 'unused'), expirytime: inThreeHours }, voucher('v2', 'unused')]
+  })
+  const { wrapper } = await open()
+  expect(wrapper.findAll('time').map((one) => one.text())).toEqual(['in 3 hours'])
+  expect(wrapper.text()).toContain('Never')
+})

@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { formatBytes, formatDuration, formatNumber, formatRegion } from '../format'
+import {
+  formatBytes,
+  formatDuration,
+  formatNumber,
+  formatRegion,
+  formatRelativeTime,
+} from '../format'
 
 describe('formatNumber', () => {
   it('groups as the language does', () => {
     expect(formatNumber(1204)).toBe('1,204')
+  })
+})
+
+describe('formatRelativeTime', () => {
+  const day = 86_400_000
+  it('counts in the largest unit that fits, in years only from two on', () => {
+    expect(formatRelativeTime(3 * 3_600_000)).toBe('in 3 hours')
+    expect(formatRelativeTime(-400 * day)).toBe('400 days ago')
+    expect(formatRelativeTime(20_814 * day)).toBe('in 56 years')
+    expect(formatRelativeTime(-800 * day)).toBe('2 years ago')
   })
 })
 

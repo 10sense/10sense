@@ -144,13 +144,18 @@ const relativeUnits = [
   ['minute', 60_000],
   ['second', 1000],
 ] as const
+const YEAR = 365.25 * 86_400_000
 
-/** A distance in time in milliseconds, negative for the past: "5 seconds ago", "now". */
+/**
+ * A distance in time in milliseconds, negative for the past: "5 seconds ago",
+ * "now". In days up to two years, then in years.
+ */
 export function formatRelativeTime(distance: number): string {
+  const format = new Intl.RelativeTimeFormat(i18next.language, { numeric: 'auto' })
+  if (Math.abs(distance) >= 2 * YEAR) return format.format(Math.trunc(distance / YEAR), 'year')
   const [unit, size] = relativeUnits.find(([, size]) => Math.abs(distance) >= size) ?? [
     'second',
     1000,
   ]
-  const format = new Intl.RelativeTimeFormat(i18next.language, { numeric: 'auto' })
   return format.format(Math.trunc(distance / size), unit)
 }

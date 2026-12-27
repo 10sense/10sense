@@ -5,6 +5,7 @@ import { mdiClose, mdiDelete } from '@mdi/js'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
+import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -209,9 +210,11 @@ async function dropExpired() {
           {{ time(row.to) }}
         </template>
         <template #item.expires="{ item: row }">
-          {{
-            row.expires ? formatDateTime(row.expires) : $t('services.captive_portal.vouchers.never')
-          }}
+          <RelativeTime
+            v-if="row.expires"
+            :time="row.expires"
+          />
+          <template v-else>{{ $t('services.captive_portal.vouchers.never') }}</template>
         </template>
         <template #item.state="{ item: row }">
           <VoucherStateText :state="row.state" />
