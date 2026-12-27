@@ -31,11 +31,17 @@ export function saveRecording(recording: Recording) {
 
 export const hasRecording = (route: string) => existsSync(file(route))
 
+const loaded = new Map<string, Recording>()
+
 export function loadRecording(route: string): Recording {
+  const known = loaded.get(route)
+  if (known) return known
   if (!hasRecording(route)) {
     throw new Error(`No recording of ${route}: run \`pnpm record\` against the dev firewall first`)
   }
-  return JSON.parse(readFileSync(file(route), 'utf8')) as Recording
+  const recording = JSON.parse(readFileSync(file(route), 'utf8')) as Recording
+  loaded.set(route, recording)
+  return recording
 }
 
 /** A request as a fault aims at it: without its query. */
@@ -45,7 +51,9 @@ export interface Target {
 }
 
 export const pathOf = (url: string) => url.split('?')[0]!
-export const targetKey = ({ method, path }: Target) => `${method} ${path}`
+/** A path with the times in it (Insight asks for a span of Unix times) made the same on every visit. */
+export const stablePath = (path: string) => path.replace(/\/\d{9,}(?=\/|$)/g, '/{time}')
+export const targetKey = ({ method, path }: Target) => `${method} ${stablePath(path)}`
 
 /**
  * How often a route asks for `target` while it is watched. Three times or more
@@ -66,7 +74,7 @@ export function ownTargets(recording: Recording, shell: Recording): Target[] {
   )
   const seen = new Map<string, Target>()
   for (const { method, url } of recording.exchanges) {
-    const target = { method, path: pathOf(url) }
+    const target = { method, path: stablePath(pathOf(url)) }
     const key = targetKey(target)
     if (!shared.has(key) && !seen.has(key)) seen.set(key, target)
   }

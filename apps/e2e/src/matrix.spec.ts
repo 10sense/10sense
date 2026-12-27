@@ -4,10 +4,10 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { DEV_URL, hasBuild, serveBuild } from './app'
 import { ReplayApi, type Fault, type FaultKind } from './api'
 import { judge, judgeRecovery, type Violation } from './oracles'
-import { settle, shown, snapshot, visit } from './page'
+import { CAUSES, settle, shown, snapshot, visit } from './page'
 import { known } from './known'
 import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
-import { ROUTES, SHELL_ROUTE } from './routes'
+import { inScope, ROUTES, SHELL_ROUTE } from './routes'
 
 /** Faults that aim at one request. */
 const REQUEST_FAULTS: FaultKind[] = ['http500', 'denied', 'payload', 'noAnswer']
@@ -33,8 +33,8 @@ const label = ({ route, kind, target, when }: Case) =>
 function cases(): Case[] {
   if (!hasRecording(SHELL_ROUTE)) return []
   const shell = loadRecording(SHELL_ROUTE)
-  return ROUTES.filter(({ path }) => hasRecording(path)).flatMap(({ path: route }) => {
-    const targets = ownTargets(loadRecording(route), shell)
+  return ROUTES.filter(hasRecording).flatMap((route) => {
+    const targets = ownTargets(loadRecording(route), shell).filter(({ path }) => inScope(path))
     const whens: When[] = ['first', 'reload']
     return whens.flatMap((when) => [
       { route, kind: 'control' as const, when },
@@ -50,11 +50,8 @@ const evidenceDir = (fuzzCase: Case) =>
 
 /** A page of the app that is answered from the recordings, with what it logged. */
 async function open(page: Page, route: string) {
-  const api = new ReplayApi(
-    [...new Set([route, SHELL_ROUTE, ...ROUTES.map((r) => r.path)])]
-      .filter(hasRecording)
-      .map(loadRecording)
-  )
+  // The route's own answers first, then the shell's for what the route's visit did not ask.
+  const api = new ReplayApi([route, SHELL_ROUTE].map(loadRecording))
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (message) => {
@@ -77,21 +74,42 @@ async function overlay(page: Page): Promise<string[]> {
   return []
 }
 
-/** A route's page without a fault, taken once per worker: what recovery is compared with. */
-const baselines = new Map<string, string>()
-async function baselineOf(route: string, context: BrowserContext): Promise<string> {
+/** A route's page without a fault: what a case is compared with. */
+interface Baseline {
+  page: string
+  /** Notices the page shows anyway, as that a service is disabled. */
+  notices: string[]
+}
+
+/** Taken once per worker. */
+const baselines = new Map<string, Baseline>()
+async function baselineOf(route: string, context: BrowserContext): Promise<Baseline> {
   const known = baselines.get(route)
   if (known !== undefined) return known
   // A page of its own: its stores hold nothing of the case's.
   const clean = await context.newPage()
-  const { api } = await open(clean, route)
+  const { api, errors } = await open(clean, route)
   await visit(clean, route)
   expect(await settle(clean, api), 'the replay itself does not settle').toEqual([])
-  expect((await shown(clean)).alerts, 'the replay itself shows an error').toEqual([])
-  const baseline = await snapshot(clean)
+  const notices = (await shown(clean)).alerts
+  const failed = notices.filter((notice) => CAUSES.some((cause) => notice.includes(cause)))
+  expect(failed, `the replay itself shows a failed load (${errors.join(' / ')})`).toEqual([])
+  expect([...api.unrecorded], 'the replay has no answer').toEqual([])
+  const baseline = { page: await snapshot(clean), notices }
   await clean.close()
   baselines.set(route, baseline)
   return baseline
+}
+
+/** `alerts` without the page's standing notices, each taken away once. */
+function withoutNotices(alerts: string[], notices: string[]): string[] {
+  const left = [...notices]
+  return alerts.filter((alert) => {
+    const at = left.indexOf(alert)
+    if (at < 0) return true
+    left.splice(at, 1)
+    return false
+  })
 }
 
 test('the app is built', () => {
@@ -99,7 +117,7 @@ test('the app is built', () => {
 })
 
 test('every route has a recording', () => {
-  const missing = [SHELL_ROUTE, ...ROUTES.map((r) => r.path)].filter((path) => !hasRecording(path))
+  const missing = [SHELL_ROUTE, ...ROUTES].filter((path) => !hasRecording(path))
   expect(missing, 'run `pnpm record` against the dev firewall first').toEqual([])
 })
 
@@ -125,9 +143,10 @@ for (const fuzzCase of cases()) {
     const sent = target ? api.count(target, mark) : 0
     test.skip(!!target && sent === 0, 'the request is not sent on this visit')
 
+    const under = await shown(page)
     const violations: Violation[] = judge({
       kind,
-      shown: await shown(page),
+      shown: { ...under, alerts: withoutNotices(under.alerts, baseline.notices) },
       stuck,
       errors: [...errors],
       sent,
@@ -154,7 +173,15 @@ for (const fuzzCase of cases()) {
       await visit(page, route)
     }
     const stuckAfter = await settle(page, api)
-    violations.push(...judgeRecovery(await shown(page), stuckAfter, await snapshot(page), baseline))
+    const after = await shown(page)
+    violations.push(
+      ...judgeRecovery(
+        { ...after, alerts: withoutNotices(after.alerts, baseline.notices) },
+        stuckAfter,
+        await snapshot(page),
+        baseline.page
+      )
+    )
 
     if (api.unrecorded.size) {
       violations.push({
@@ -163,7 +190,7 @@ for (const fuzzCase of cases()) {
       })
     }
     // What the design accepts is reported, and fails nothing.
-    const accepted = violations.filter((violation) => known(violation, target))
+    const accepted = violations.filter((violation) => known(violation, route, target))
     const unaccepted = violations.filter((violation) => !accepted.includes(violation))
     await testInfo.attach('violations', {
       body: JSON.stringify(

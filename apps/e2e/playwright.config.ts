@@ -29,6 +29,12 @@ export default defineConfig({
   },
   projects: [
     {
+      name: 'inventory',
+      testMatch: 'inventory.ts',
+      workers: 1,
+      use: { baseURL: DEV_URL ?? 'https://localhost:5174' },
+    },
+    {
       name: 'record',
       testMatch: 'record.ts',
       workers: 1,

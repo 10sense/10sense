@@ -1,15 +1,20 @@
 # @10sense/e2e
 
-Browser fault-injection tests of how the frontend shows API failures and recovers from them. A spike: five routes, five faults.
+Browser fault-injection tests of how the frontend shows API failures and recovers from them. Every page the app links to, and its drawers for a new record, under five faults.
 
-The app runs in Chromium against the dev server. Its API requests are answered from recordings, so no request reaches a firewall, and one request per case is made to fail. Generic rules (`src/oracles.ts`) then judge what the page shows, and whether it is back to normal once the fault has gone.
+The app runs in Chromium from a build. Its API requests are answered from recordings, so no request reaches a firewall, and one request per case is made to fail. Generic rules (`src/oracles.ts`) then judge what the page shows, and whether it is back to normal once the fault has gone.
 
 ## Run
 
-1. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
-2. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. It needs the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). The answers hold the firewall's configuration: the directory is gitignored and stays local.
-3. `pnpm fuzz` runs the matrix. `pnpm fuzz -g "traffic"` runs the cases whose name matches.
-4. `pnpm summary` prints the last run's violations by rule.
+1. `pnpm inventory` finds the app's pages by following its links on the dev firewall, and writes them to `src/routes.json` (committed). Run it again when pages were added. Links to single records (edit and view drawers) go to `.recordings/records.json`; they are not tested yet.
+2. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
+3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. The answers hold the firewall's configuration: the directory is gitignored and stays local.
+4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
+5. `pnpm summary` prints the last run's violations by rule. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
+
+`inventory` and `record` talk to the dev firewall through the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). Both are read-only: `src/firewall.ts` sends GETs and the POSTs known to read, refuses the rest, and the run fails if anything was refused.
+
+Out of scope: the firewall's Migration assistant (`src/routes.ts`).
 
 Options, as environment variables:
 
@@ -27,7 +32,8 @@ Route x when x fault x request. Names read `route | when | fault | request`.
 
 ## Files
 
-- `src/routes.ts`: the routes under test.
+- `src/inventory.ts`, `src/routes.json`, `src/routes.ts`: the crawl, the routes it found, and which of them are under test.
+- `src/firewall.ts`: the read-only guard for runs against the dev firewall.
 - `src/app.ts`: the built app, served from disk.
 - `src/record.ts`, `src/recording.ts`: the recorder and its files.
 - `src/api.ts`: the replay and the faults.

@@ -25,6 +25,14 @@ export const TEXT = {
   outageUnreachable: catalog.app.connection.cause.unreachable,
 }
 
+/** What a notice of a failed load says of its cause, whatever the status. */
+export const CAUSES = [
+  catalog.errors.cause.failed.split('{status}')[0]!,
+  TEXT.forbidden,
+  TEXT.noAnswer,
+  TEXT.unexpected,
+]
+
 /** What the page shows of the states the oracles are about. */
 export interface Shown {
   /** Error notices, by their text. Not the outage dialog's. */
@@ -55,8 +63,9 @@ export function shown(page: Page): Promise<Shown> {
       ...all('.v-skeleton-loader').map(() => 'skeleton'),
       ...all('.v-btn--loading').map((button) => `button: ${text(button)}`),
       ...all('[role=status] .v-progress-circular').map(() => 'loading notice'),
-      // A table that loads, and any other progress bar but the outage dialog's.
-      ...all('[role=progressbar]')
+      // A table that loads, and any other progress bar but the outage dialog's. One
+      // with a value is a meter (the alias tables' fill), not a wait.
+      ...all('[role=progressbar]:not([aria-valuenow])')
         .filter((bar) => !bar.closest('.connection-dialog, .v-btn, [aria-hidden=true]'))
         .map(() => 'progress bar'),
     ]

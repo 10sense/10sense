@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:app": "pnpm -C ../frontend exec vite build --outDir ../e2e/.app --emptyOutDir",
+    "inventory": "playwright test --project inventory",
     "record": "playwright test --project record",
     "fuzz": "playwright test --project fuzz",
     "summary": "node src/summary.ts",

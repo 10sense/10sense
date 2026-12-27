@@ -1,7 +1,8 @@
 import { expect, test, type Request } from '@playwright/test'
 // The fixtures tool's redaction: secrets and what identifies the lab become placeholders.
 import { Redactor } from '../../../tools/fixtures/redact.mjs'
-import { pathOf, saveRecording, type Exchange } from './recording'
+import { readOnly } from './firewall'
+import { hasRecording, pathOf, saveRecording, type Exchange } from './recording'
 import { ROUTES, SHELL_ROUTE } from './routes'
 
 /** How long a route is watched (ms): long enough for a few rounds of a poll. */
@@ -27,8 +28,10 @@ function redact(redactor: Redactor, exchange: Exchange): Exchange {
   }
 }
 
-for (const route of [SHELL_ROUTE, ...ROUTES.map((r) => r.path)]) {
+for (const route of [SHELL_ROUTE, ...ROUTES]) {
   test(`record ${route}`, async ({ page }) => {
+    // To go on after a run that was cut short.
+    test.skip(!!process.env.E2E_RECORD_MISSING && hasRecording(route), 'already recorded')
     const pending: Promise<Exchange | null>[] = []
     page.on('response', (response) => {
       const request = response.request()
@@ -58,11 +61,13 @@ for (const route of [SHELL_ROUTE, ...ROUTES.map((r) => r.path)]) {
     page.on('requestfinished', (request) => answered.add(key(request)))
     // Given up by the app, as a search that a newer one replaces: not waited for.
     page.on('requestfailed', (request) => answered.add(key(request)))
+    const refused = await readOnly(page)
     await page.goto(route)
     await page.waitForTimeout(WATCH)
     await expect
       .poll(() => [...asked].filter((request) => !answered.has(request)), { timeout: 60_000 })
       .toEqual([])
+    expect(refused, 'the page tried to change the firewall').toEqual([])
     const exchanges = (await Promise.all(pending)).filter((e) => e !== null)
 
     // Twice: the first pass learns what is secret, wherever it appears.
