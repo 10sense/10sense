@@ -37,13 +37,17 @@ const { error = null } = defineProps<{
     >
       <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
       <!-- Each bone is inline and one em high, so it sits in the line of text it stands for
-           and the card keeps its height when the text comes. -->
-      <dd class="text-headline-small font-weight-semibold mb-0">
+           and the card keeps its height when the text comes. A text that is there stays
+           while it loads again, dimmed. -->
+      <dd
+        class="text-headline-small font-weight-semibold mb-0"
+        :class="{ reloading: loading && stat.value !== undefined }"
+      >
         <v-skeleton-loader
           color="transparent"
           width="85%"
           height="1em"
-          :loading="loading"
+          :loading="loading && stat.value === undefined"
           class="d-inline-flex"
         >
           {{ stat.value ?? '–' }}
@@ -52,12 +56,13 @@ const { error = null } = defineProps<{
       <dd
         v-if="stat.note || (loading && 'note' in stat)"
         class="text-body-small text-medium-emphasis mb-0"
+        :class="{ reloading: loading && stat.note !== undefined }"
       >
         <v-skeleton-loader
           color="transparent"
           width="65%"
           height="1em"
-          :loading="loading"
+          :loading="loading && stat.note === undefined"
           class="d-inline-flex"
         >
           {{ stat.note }}
