@@ -1,5 +1,42 @@
 # os-10sense
 
+## 0.22.0
+
+### Minor Changes
+
+- 9a45ef8: Advanced fields are now grouped in sections that open and close, in every form that had an Advanced switch. A closed section tells how many of its fields differ from their defaults, and opens by itself when one of them has to be corrected. The Advanced switch is gone.
+- 9a45ef8: Advanced settings of Unbound, Dnsmasq, Kea, Monit, Intrusion Detection and IPsec are now grouped in sections that open and close.
+- 1dc57bf: Lists with bulk actions always show their checkboxes; "Manage" is gone. Choosing a row opens a bar at the bottom with the number of selected rows and what can be done with them. A click on a row still opens it.
+- a0b53c8: Whatever fails to load now says why in its own place: the list, chart, card, form or drawer concerned shows the reason instead of its content, whether your account lacks a privilege or the firewall reported an error, and shows its content again as soon as a later load works. The Retry buttons on load errors are gone.
+- 6532bbd: A list shows its controls and placeholder rows from the start instead of a grey line, and a table that loads again has a progress line. Forms and drawers show a placeholder while they load, Save shows that it is busy, and the dashboard cards have placeholder lines.
+- 0dedb8c: IP addresses look the same in detail views, status tables and tool results, and copy when clicked.
+- b949935: Clicking an IP address shows what the firewall knows about it: its device and the aliases that contain it.
+- 204c31a: Log pages show the newest entries at the bottom, refresh by themselves, colour entries by severity, and scroll back and search through the whole log.
+- 1711ecd: Pages that refresh on their own no longer flicker: a background poll updates the table or chart without dimming it or spinning Refresh (Ping jobs, NTP status and GPS, Monit status, Unbound statistics and overview, packet capture). Polling pauses while the browser tab is hidden and resumes at once when it is shown again.
+- b6bb138: Save tells more about a form. It is held while the form has no changes, and reads "Verifying…" in the warning colour while the firewall checks the last edit. It keeps the keyboard focus in every state, and says on hover or focus why a form cannot be saved. A button that does more than save, such as Apply, is not held by an unchanged form.
+- cb48672: Leaving a form with unsaved changes now asks "Discard changes?" first, in every drawer and settings tab: on the close button, Escape, a click beside the drawer, the menu, a link to another record and the browser's back button. Cancel still discards at once.
+
+### Patch Changes
+
+- 9a45ef8: Forms: a value that fails one of the model's generated rules shows its message, and no longer keeps Save disabled where the firewall checks the form too. The firewall then decides, so a rule stricter than the firewall cannot hold a valid save. A number field asks touch devices for the digit keyboard by its rule.
+- 4934f34: Charts keep their place while they load and when a load fails. A chart's frame has one height from its placeholder to the chart, which follows the frame's width instead of a fixed height. When a load fails the reason floats over the chart, which stays as it was and goes on with the next load that works.
+- 9a45ef8: A click beside the drawer no longer discards what was typed into a multi-admin instance, a voucher batch, a captive portal template, a ruleset or an intrusion detection rule. The voucher drawer's fields no longer share ids with the page under it. In the WireGuard peer generator, a message from a rejected save goes once its field is corrected.
+- db8c854: Kea DHCPv4: applying changes now fills in the router, DNS servers, NTP servers and domain name of subnets with "Auto collect option data". Before, a new subnet offered none of them and a changed one kept its old values until the DHCPv4 settings were saved.
+- 146b840: Made loading more reliable on the authentication tester, crash report and restore pages.
+- 4934f34: The firewall log overview shows a picture of its donut chart while it loads.
+- 8a9bf1f: Netstat shows its BPF, Memory and Netisr statistics, and the Netstat and firewall Statistics trees start closed.
+- 9a45ef8: Cards in a drawer all have the same small heading: the read-only drawers (certificates, backups, updates, activity) no longer use the large page heading.
+- e406ae3: IP addresses: the context says what the screen knows
+- 7d3d3ea: A short connection drop no longer causes load errors or blocks saving.
+- 4b76402: While the firewall is not reachable, every page keeps what it shows instead of failing, and goes on when the firewall answers again. During a restart or shutdown that you asked for, the message says so.
+- de618c3: A slow connection is no longer taken for a firewall that is away: the "firewall unreachable" overlay stays off, a request that takes too long says the connection is too slow, and the connection dot in the app bar turns to the warning colour until the connection answers promptly again.
+- 9a45ef8: Read-only drawers load and fail the same way: a placeholder while the record loads, and "This entry was not found." when it is not there. The NTP peer and Monit status drawers showed an empty drawer before.
+- 9a45ef8: Record drawers check what is typed against the firewall's model as you type, in about 60 more forms (interfaces, routing, DHCP and DNS services, intrusion detection, captive portal, Monit, cron, users, certificates, VPN): a field that needs a value is marked, and a value of the wrong kind shows its message at once. The firewall still decides whether a record is saved. Number fields in these forms ask touch devices for the digit keyboard.
+- 3516e1a: Saving a change now shows a confirmation message again on every page, also where the change still has to be applied.
+- 9a45ef8: A setting that is hidden because it does not apply, such as the rest of Kea's settings with "Manual config" on, no longer keeps Save disabled.
+- 02b4262: Captive portal vouchers now expire at the time chosen when creating them, instead of decades later.
+- 02b4262: The captive portal's Vouchers page now shows a voucher server that was just added, without reloading the browser.
+
 ## 0.21.0
 
 ### Minor Changes
