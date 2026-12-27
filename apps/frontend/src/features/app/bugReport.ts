@@ -1,0 +1,74 @@
+import type { TFunction } from 'i18next'
+import { REPOSITORY } from '@/lib/repository'
+
+/**
+ * What a bug report says about where the bug is. The report is public: nothing
+ * here may name the firewall, its addresses, its users or its records.
+ */
+export interface BugContext {
+  /** The 10sense release. */
+  app: string
+  /** The OPNsense release; empty when not known. */
+  opnsense: string
+  /** The route's pattern (`/firewall/rules/:id`), never the URL, which can have a record's id. */
+  page: string
+  /** How this build reaches the firewall (`lib/mode`). */
+  build: 'plugin' | 'multi' | 'single'
+  browser: string
+  /** The size of the window, in CSS pixels. */
+  window: string
+  theme: 'dark' | 'light'
+  language: string
+}
+
+const CONTEXT = [
+  'app',
+  'opnsense',
+  'page',
+  'build',
+  'browser',
+  'window',
+  'theme',
+  'language',
+] as const satisfies (keyof BugContext)[]
+
+/** The report to start from, in Markdown: headings to fill in, then the context that is known. */
+export function reportText(context: BugContext, t: TFunction): string {
+  const facts = CONTEXT.filter((key) => context[key]).map(
+    (key) => `- ${t(`app.bug_report.context.${key}`, { value: context[key] })}`
+  )
+  return [
+    `### ${t('app.bug_report.headings.happened')}`,
+    '',
+    '',
+    `### ${t('app.bug_report.headings.steps')}`,
+    '1. ',
+    '',
+    `### ${t('app.bug_report.headings.expected')}`,
+    '',
+    '',
+    `### ${t('app.bug_report.headings.context')}`,
+    ...facts,
+  ].join('\n')
+}
+
+/**
+ * GitHub's new-issue page with the bug report form filled in: `report` is the id of its
+ * text area, in .github/ISSUE_TEMPLATE/bug_report.yml. The form adds the label: a
+ * `labels` parameter is only for those who may set labels (404 for others).
+ */
+export function issueUrl(title: string, report: string): string {
+  const query = new URLSearchParams({ template: 'bug_report.yml', title: title.trim(), report })
+  return `${REPOSITORY}/issues/new?${query}`
+}
+
+const SIGN_IN = 'https://github.com/login?return_to='
+/**
+ * GitHub refuses longer URLs. Not documented: measured in December 2026, 6,900
+ * characters worked and 7,100 did not.
+ */
+const MAX_URL = 6000
+
+/** Whether GitHub takes the link, also from a user who has to sign in first: that encodes it once more. */
+export const fitsGitHub = (url: string) =>
+  SIGN_IN.length + encodeURIComponent(url).length <= MAX_URL
