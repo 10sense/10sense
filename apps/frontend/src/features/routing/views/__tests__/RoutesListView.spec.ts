@@ -44,10 +44,7 @@ const rowOf = (text: string) =>
     tr.textContent?.includes(text)
   )!
 
-async function manage() {
-  button('Manage').click()
-  await flushPromises()
-}
+const checkbox = (row: HTMLElement) => row.querySelector<HTMLInputElement>('input[type=checkbox]')!
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -64,12 +61,13 @@ describe('RoutesListView', () => {
     expect(router.currentRoute.value.path).toBe('/routing/routes/static/edit/r1')
   })
 
-  it('chooses routes with a click on the row while managing, not opening them', async () => {
+  it('chooses routes with their checkbox, and offers the actions while any is chosen', async () => {
     const { router } = await mountList()
-    await manage()
-    rowOf('10.0.0.0/8').click()
+    expect(button('Remove')).toBeUndefined()
+    checkbox(rowOf('10.0.0.0/8')).click()
     await flushPromises()
-    expect(useStaticRoutesStore().selection.ids).toEqual(['r1'])
+    expect(document.body.querySelector('section')!.textContent).toContain('1 selected')
+    expect(button('Remove')).toBeDefined()
     expect(router.currentRoute.value.path).toBe('/routing/routes')
   })
 
@@ -77,19 +75,18 @@ describe('RoutesListView', () => {
     await mountList()
     const store = useStaticRoutesStore()
     const run = vi.spyOn(store.toggle, 'run').mockResolvedValue(true)
-    await manage()
-    rowOf('192.168.0.0/16').querySelector<HTMLInputElement>('input[type=checkbox]')!.click()
+    checkbox(rowOf('192.168.0.0/16')).click()
     await flushPromises()
+    expect(button('Disable').disabled).toBe(true)
     button('Enable').click()
     expect(run).toHaveBeenCalledExactlyOnceWith(['r2'], true)
   })
 
   it('selects every route shown with select-all', async () => {
     await mountList()
-    await manage()
     document.body.querySelector<HTMLInputElement>('thead input[type=checkbox]')!.click()
     await flushPromises()
-    expect([...useStaticRoutesStore().selection.ids].sort()).toEqual(['r1', 'r2'])
+    expect(document.body.querySelector('section')!.textContent).toContain('2 selected')
   })
 
   it('selects the routes on every page with select-all, not only the first', async () => {
@@ -100,10 +97,9 @@ describe('RoutesListView', () => {
     }))
     vi.mocked(getJson).mockResolvedValue({ rows })
     await mountList()
-    await manage()
     expect(document.body.querySelectorAll('tbody tr')).toHaveLength(25)
     document.body.querySelector<HTMLInputElement>('thead input[type=checkbox]')!.click()
     await flushPromises()
-    expect(useStaticRoutesStore().selection.ids).toHaveLength(30)
+    expect(document.body.querySelector('section')!.textContent).toContain('30 selected')
   })
 })

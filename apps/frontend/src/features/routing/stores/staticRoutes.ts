@@ -16,7 +16,6 @@ import {
   modelCheck,
   notifyBatch,
   recordSlices,
-  selectionSlice,
   type Batch,
 } from '@/store/slices'
 import { routeModel } from '../models'
@@ -154,10 +153,6 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
 
   const filtersActive = computed(() => family.value !== 'all')
 
-  // Manage mode. Only visible rows stay selected, so bulk actions never hit
-  // hidden routes.
-  const selection = selectionSlice(filtered, (r: StaticRoute) => r.id)
-
   /**
    * One request per route. Successes are notified (a partial failure as
    * "x of y"); the list reloads either way. Returns `[]` when the firewall
@@ -191,7 +186,7 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
     if (failed > 0) return []
   }
 
-  /** Enables or disables routes, from manage mode. */
+  /** Enables or disables routes. */
   const toggle = actionSlice<[ids: string[], enabled: boolean]>({
     failed: (_, enabled) =>
       msg(enabled ? 'routing.routes.errors.enable' : 'routing.routes.errors.disable'),
@@ -209,7 +204,7 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
       ),
   })
 
-  /** Removes routes, from manage mode. */
+  /** Removes routes. */
   const removeMany = actionSlice<[ids: string[]]>({
     failed: (ids) =>
       msg(ids.length === 1 ? 'routing.routes.errors.remove_one' : 'routing.routes.errors.remove'),
@@ -226,7 +221,6 @@ export const useStaticRoutesStore = defineStore('routing/static-routes', () => {
     list,
     editor,
     apply,
-    selection,
     family,
     familyCounts,
     filtered,

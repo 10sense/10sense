@@ -22,11 +22,11 @@
   }
 }
 
-/* CSS kept: Vuetify has no scroll-padding utility, and the window scrolls, not an
-   element of ours. What is scrolled to (a field with the focus, a form's footer)
-   stops above the bottom bar, which is as high as this (`NavBar`). */
-:root:has(.v-bottom-navigation) {
-  scroll-padding-bottom: 4rem;
+/* CSS kept: Vuetify has no scroll-margin utility. What the page scrolls to (a field
+   with the focus, a form's footer) stops above the bars at the bottom (`NavBar`,
+   `BulkSelectionActions`): the layout says on `v-main` how high they are. */
+.v-main * {
+  scroll-margin-bottom: var(--v-layout-bottom);
 }
 
 /* CSS kept: Vuetify has no style for links in running text (in alerts and
@@ -43,8 +43,11 @@
 
 /* CSS kept: Vuetify has no utility for a see-through tint of a theme colour
    (`bg-*` is the full colour and sets the text's colour too).
-   The open record's row (ListTable, DataTable): the primary colour at
-   Vuetify's own "activated" opacity. */
+   A chosen row (DataTable) and the open record's (ListTable, DataTable): the
+   primary colour at Vuetify's own "selected" and "activated" opacities. */
+.v-table tr[data-selected] {
+  background: rgba(var(--v-theme-primary), var(--v-selected-opacity));
+}
 .v-table tr.row-current {
   background: rgba(var(--v-theme-primary), var(--v-activated-opacity));
 }

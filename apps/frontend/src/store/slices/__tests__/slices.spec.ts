@@ -11,7 +11,7 @@ import {
   editorSlice,
   listSlice,
   notifyBatch,
-  selectionSlice,
+  bulkSelectionSlice,
   type EditorSlice,
 } from '..'
 
@@ -735,13 +735,12 @@ describe('applySlice changes', () => {
   })
 })
 
-describe('selectionSlice', () => {
+describe('bulkSelectionSlice', () => {
   const rows = ref([{ id: 'a' }, { id: 'b' }, { id: 'c' }])
 
-  it('selects, selects all and stops', () => {
+  it('selects, selects all and clears', () => {
     rows.value = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    const sel = selectionSlice(rows, (r) => r.id)
-    sel.start()
+    const sel = bulkSelectionSlice(rows, (r) => r.id)
     expect(sel.allSelected).toBe(false)
     expect(sel.someSelected).toBe(false)
     sel.set('a', true)
@@ -754,14 +753,13 @@ describe('selectionSlice', () => {
     expect(sel.someSelected).toBe(false)
     sel.set('b', false)
     expect(sel.rows.map((r) => r.id)).toEqual(['a', 'c'])
-    sel.stop()
-    expect(sel.managing).toBe(false)
+    sel.clear()
     expect(sel.ids).toEqual([])
   })
 
   it('drops ids that leave the visible rows', async () => {
     rows.value = [{ id: 'a' }, { id: 'b' }, { id: 'c' }]
-    const sel = selectionSlice(
+    const sel = bulkSelectionSlice(
       () => rows.value,
       (r) => r.id
     )

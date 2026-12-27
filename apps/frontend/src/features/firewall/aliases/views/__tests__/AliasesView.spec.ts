@@ -86,6 +86,7 @@ describe('AliasesView', () => {
     const { wrapper } = await mountView()
     expect(wrapper.get('caption').text()).toBe('Firewall aliases')
     expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
+      '', // the checkboxes
       'Enabled',
       'Name',
       'Type',
@@ -98,7 +99,7 @@ describe('AliasesView', () => {
       'In block packets',
       'In pass packets',
     ])
-    expect(cells(wrapper).map((row) => row.slice(1, 8))).toEqual([
+    expect(cells(wrapper).map((row) => row.slice(2, 9))).toEqual([
       ['web', 'Host(s)', 'Web servers', '10.0.0.1, 10.0.0.2', '', '2', '2026-12-01 10:00:00'],
       ['bogons', 'External (advanced)', 'bogon networks (internal)', 'dynamic', '', '10', ''],
     ])
@@ -114,12 +115,15 @@ describe('AliasesView', () => {
       `/firewall/aliases/list/edit/${uuid}`
     )
     expect(system!.find('a').exists()).toBe(false)
-    expect(system!.get('input[type="checkbox"]').attributes('disabled')).toBeDefined()
+    const controls = system!.findAll('input[type="checkbox"]')
+    // Its checkbox and its switch.
+    expect(controls).toHaveLength(2)
+    for (const control of controls) expect(control.attributes('disabled')).toBeDefined()
   })
 
   it('turns an alias off with its switch', async () => {
     const { wrapper } = await mountView()
-    await wrapper.get('tbody tr input[type="checkbox"]').setValue(false)
+    await wrapper.get('tbody tr .v-switch input').setValue(false)
     await flushPromises()
     expect(postJson).toHaveBeenCalledWith(
       '/firewall/alias/toggle_item/{uuid}/{enabled}',
