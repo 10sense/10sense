@@ -146,4 +146,17 @@ describe('AliasesView', () => {
     const add = wrapper.findAll('a').find((a) => a.text() === 'Add alias')
     expect(add?.attributes('href')).toBe('/firewall/aliases/list/create')
   })
+
+  it('asks for the table entries again on Refresh', async () => {
+    const { wrapper } = await mountView()
+    vi.mocked(getJson).mockClear()
+    await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    await flushPromises()
+    expect(
+      vi
+        .mocked(getJson)
+        .mock.calls.map(([path]) => path)
+        .sort()
+    ).toEqual(['/firewall/alias/get_table_size', '/firewall/alias/list_categories'])
+  })
 })

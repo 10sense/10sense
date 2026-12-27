@@ -169,7 +169,7 @@ async function removeSelected() {
           :table="table"
           refreshable
           :loading="list.loading"
-          @refresh="list.load()"
+          @refresh="store.reload()"
         >
           <SearchField v-model="search" />
           <label
