@@ -2,7 +2,6 @@
 import { computed, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { refDebounced } from '@vueuse/core'
-import { mdiAutorenew } from '@mdi/js'
 import Notice from '@/features/app/components/Notice.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
@@ -87,6 +86,7 @@ const idPrefix = `log-${props.module}-${props.service}`
     <template #empty>{{ $t('app.log.empty') }}</template>
     <template #toolbar>
       <TableToolbar
+        v-model:auto-refresh="autoRefresh"
         :table="table"
         refreshable
         :loading="log.loading || refreshing"
@@ -113,18 +113,6 @@ const idPrefix = `log-${props.module}-${props.service}`
             <template v-else>{{ option.label }}</template>
           </template>
         </OptionSelect>
-        <template #tools>
-          <v-btn
-            :id="`${idPrefix}-auto-refresh`"
-            :prepend-icon="mdiAutorenew"
-            :active="autoRefresh"
-            :aria-pressed="autoRefresh ? 'true' : 'false'"
-            variant="text"
-            @click="autoRefresh = !autoRefresh"
-          >
-            {{ $t('app.log.auto_refresh') }}
-          </v-btn>
-        </template>
       </TableToolbar>
     </template>
     <Notice

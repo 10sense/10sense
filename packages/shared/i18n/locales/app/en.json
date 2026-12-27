@@ -116,7 +116,6 @@
     },
     "log": {
       "all_severities": "All severities",
-      "auto_refresh": "Auto refresh",
       "behind": "The log has moved on. Go to the newest entries.",
       "caption": "Log entries, oldest first",
       "columns": {
@@ -352,6 +351,7 @@
   },
   "common": {
     "apply": "Apply",
+    "auto_refresh": "Auto refresh",
     "cancel": "Cancel",
     "clear_filters": "Clear filters",
     "close": "Close",
@@ -365,6 +365,7 @@
     "no": "No",
     "proceed": "Proceed",
     "refresh": "Refresh",
+    "refresh_options": "Refresh options",
     "remove": "Remove",
     "reset_columns": "Reset columns",
     "save": "Save",

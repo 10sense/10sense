@@ -128,10 +128,14 @@ describe('LogViewer', () => {
     await vi.advanceTimersByTimeAsync(5000)
     expect(post).toHaveBeenCalledTimes(before + 1)
 
-    const toggle = button(wrapper, 'Auto refresh')
-    expect(toggle.attributes('aria-pressed')).toBe('true')
-    await toggle.trigger('click')
-    expect(toggle.attributes('aria-pressed')).toBe('false')
+    await button(wrapper, 'Refresh options').trigger('click')
+    await vi.advanceTimersByTimeAsync(300)
+    const toggle = document.querySelector<HTMLInputElement>('[role="dialog"] input')!
+    expect(toggle.labels![0]!.textContent).toBe('Auto refresh')
+    expect(toggle.checked).toBe(true)
+    toggle.click()
+    await flushPromises()
+    expect(toggle.checked).toBe(false)
     await vi.advanceTimersByTimeAsync(20_000)
     expect(post).toHaveBeenCalledTimes(before + 1)
 
