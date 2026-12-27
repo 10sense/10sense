@@ -54,13 +54,13 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
       >
         <v-row>
           <v-col
-            cols="2"
+            cols="12"
             sm="6"
           >
             <FormFields />
           </v-col>
           <v-col
-            cols="2"
+            cols="12"
             sm="6"
             class="text-right"
             v-if="settings.nameservers.error || nameservers"
