@@ -1,106 +1,75 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { refDebounced } from '@vueuse/core'
+import Notice from '@/features/app/components/Notice.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
-import DataTable from '@/features/app/components/table/DataTable.vue'
 import TableContainer from '@/features/app/components/table/TableContainer.vue'
 import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import { useColumns, type DataColumn } from '@/features/app/components/table/useColumns'
-import { formatDateTime } from '@/lib/format'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
+import { useMessage } from '@/lib/useMessage'
 import { useLogStore, type LogEntry } from '../../stores/logStore'
+import LogTable from './LogTable.vue'
+import { severities, severityClass } from './severities'
 
 /**
- * The log file of a service, newest first: searched, filtered by severity,
- * sorted and paged. `service` is the log's scope, as upstream's Log File pages
- * name it (`/ui/diagnostics/log/core/<service>`), e.g. "kea". `processes`
- * keeps the entries of those processes only, for a log several daemons share
+ * The log file of a service, the newest entries at the bottom: searched and
+ * filtered by severity by the firewall, and kept up to date while Auto refresh is
+ * on. `service` is the log's scope, as upstream's Log File pages
+ * name it (`/ui/diagnostics/log/core/<service>`), e.g. "kea". `process`
+ * keeps the entries of that process only, for a log several daemons share
  * (Kea's) or the system log.
  */
-const props = withDefaults(
-  defineProps<{ service: string; module?: string; processes?: readonly string[] }>(),
-  { module: 'core', processes: () => [] }
-)
+const props = withDefaults(defineProps<{ service: string; module?: string; process?: string }>(), {
+  module: 'core',
+  process: undefined,
+})
 
 const { t } = useTranslation()
+const { render } = useMessage()
 // The log is fixed for the life of the component.
-const log = useLogStore().log(props.service, props.module)
-const { list } = log
-onMounted(() => void list.load())
+const log = useLogStore().log(props.service, props.module, props.process)
 
-const search = ref('')
-const severity = ref('')
+const search = shallowRef('')
+const typed = refDebounced(search, 400)
+const severity = shallowRef('')
+const load = () => log.load({ search: typed.value, severity: severity.value })
+watch([typed, severity], load, { immediate: true })
 
-/** Syslog's order, most severe first: the filter offers those the log holds. */
-const order = [
-  'Emergency',
-  'Alert',
-  'Critical',
-  'Error',
-  'Warning',
-  'Notice',
-  'Informational',
-  'Debug',
-]
-/** The log's entries, of `processes` only when given. */
-const entries = computed(() =>
-  props.processes.length === 0
-    ? list.rows
-    : list.rows.filter((row) => props.processes.includes(row.process))
-)
-/** As `list.empty`, of those entries. */
-const empty = computed(() => (list.empty === null ? null : entries.value.length === 0))
+// Each round has the firewall read the log anew: less often than the Live View.
+const autoRefresh = shallowRef(true)
+useBackgroundPoll(() => log.poll(), 5000, { enabled: autoRefresh })
 
-const severities = computed(() => {
-  const present = new Set(entries.value.map((row) => row.severity))
-  return [
-    ...order.filter((name) => present.has(name)),
-    ...[...present].filter((name) => name && !order.includes(name)).sort(),
-  ]
-})
-const severityOptions = computed(() => [
-  { value: '', label: t('app.log.all_severities') },
-  ...severities.value.map((value) => ({ value, label: value })),
-])
-
-/** The chip colour of a severity: errors and worse, warnings, the rest none. */
-const color = (name: string) => {
-  const rank = order.indexOf(name)
-  return rank === -1 || rank > 4 ? undefined : rank === 4 ? 'warning' : 'error'
+const refreshing = shallowRef(false)
+async function refresh() {
+  refreshing.value = true
+  // Too far behind for a round to add anything.
+  await (log.behind ? load() : log.poll())
+  refreshing.value = false
 }
 
-const needle = computed(() => search.value.trim().toLowerCase())
-const rows = computed(() =>
-  entries.value.filter(
-    (row) =>
-      (!severity.value || row.severity === severity.value) &&
-      [row.message, row.process].some((text) => text.toLowerCase().includes(needle.value))
-  )
-)
+const severityOptions = computed(() => [
+  { value: '', label: t('app.log.all_severities') },
+  ...severities.map((value) => ({ value, label: value })),
+])
 
 const columns = computed((): DataColumn<LogEntry>[] => [
   {
     key: 'time',
     title: t('app.log.columns.time'),
-    value: (row) => row.time || 0,
     rowHeader: true,
     cellProps: { class: 'font-weight-regular text-no-wrap' },
   },
-  {
-    key: 'severity',
-    title: t('app.log.columns.severity'),
-    value: (row) => order.indexOf(row.severity),
-  },
+  { key: 'severity', title: t('app.log.columns.severity') },
   { key: 'process', title: t('app.log.columns.process') },
-  {
-    key: 'pid',
-    title: t('app.log.columns.pid'),
-    value: (row) => Number(row.pid) || 0,
-    hidden: true,
-  },
+  { key: 'pid', title: t('app.log.columns.pid'), hidden: true },
   {
     key: 'message',
     title: t('app.log.columns.message'),
+    // On a small screen the table scrolls sideways, rather than wrap at each word.
+    minWidth: '24rem',
     cellProps: { class: 'text-mono text-break text-body-small' },
   },
 ])
@@ -110,53 +79,53 @@ const idPrefix = `log-${props.module}-${props.service}`
 </script>
 
 <template>
-  <div>
-    <TableContainer
-      :empty="empty"
-      :error="list.error"
-    >
-      <template #empty>{{ $t('app.log.empty') }}</template>
-      <template #toolbar>
-        <TableToolbar
-          :table="table"
-          refreshable
-          :loading="list.loading"
-          @refresh="list.load()"
+  <TableContainer
+    :empty="log.empty"
+    :error="log.error"
+  >
+    <template #empty>{{ $t('app.log.empty') }}</template>
+    <template #toolbar>
+      <TableToolbar
+        v-model:auto-refresh="autoRefresh"
+        :table="table"
+        refreshable
+        :loading="log.loading || refreshing"
+        @refresh="refresh"
+      >
+        <SearchField v-model="search" />
+        <label
+          :for="`${idPrefix}-severity`"
+          class="d-sr-only"
+          >{{ $t('app.log.severity_filter') }}</label
         >
-          <SearchField v-model="search" />
-          <label
-            :for="`${idPrefix}-severity`"
-            class="d-sr-only"
-            >{{ $t('app.log.severity_filter') }}</label
-          >
-          <OptionSelect
-            :id="`${idPrefix}-severity`"
-            v-model="severity"
-            :options="severityOptions"
-            small
-          />
-        </TableToolbar>
-      </template>
-      <DataTable
-        :headers="table.headers"
-        :items="rows"
-        item-value="id"
-        :caption="$t('app.log.caption')"
-        :loading="list.loading"
-      >
-        <template #item.time="{ item: row }">
-          {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
-        </template>
-        <template #item.severity="{ item: row }">
-          <v-status-chip :color="color(row.severity)">{{ row.severity }}</v-status-chip>
-        </template>
-      </DataTable>
-      <p
-        v-if="log.total > list.rows.length"
-        class="text-body-small text-medium-emphasis mt-3 mb-0"
-      >
-        {{ $t('app.log.truncated', { shown: list.rows.length, total: log.total }) }}
-      </p>
-    </TableContainer>
-  </div>
+        <OptionSelect
+          :id="`${idPrefix}-severity`"
+          v-model="severity"
+          :options="severityOptions"
+          small
+        >
+          <template #option="{ option }">
+            <v-status-chip
+              v-if="option.value"
+              :class="severityClass(option.value)"
+              >{{ option.label }}</v-status-chip
+            >
+            <template v-else>{{ option.label }}</template>
+          </template>
+        </OptionSelect>
+      </TableToolbar>
+    </template>
+    <Notice
+      v-if="log.refreshError"
+      variant="warning"
+    >
+      {{ render(log.refreshError) }}
+    </Notice>
+    <LogTable
+      :log="log"
+      :headers="table.headers"
+      :caption="$t('app.log.caption')"
+      @reload="load"
+    />
+  </TableContainer>
 </template>

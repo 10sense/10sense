@@ -45,7 +45,7 @@ const BASES = {
 }
 
 /** `color` over `base`, both `#rrggbb`. */
-function blend(color: string, base: string, strength: number): string {
+export function blend(color: string, base: string, strength: number): string {
   const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16)
   return `#${[1, 3, 5]
     .map((i) => Math.round(channel(color, i) * strength + channel(base, i) * (1 - strength)))

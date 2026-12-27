@@ -11,6 +11,7 @@ import { VSheet } from 'vuetify/components/VSheet'
 import { VTooltip } from 'vuetify/components/VTooltip'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
 import { dataThemeColors } from '@/features/app/dataColors'
+import { severityThemeColors } from '@/features/app/components/log/severities'
 import { tintThemeColors } from '@/features/app/shellTints'
 import { createI18nextAdapter } from './vuetifyLocale'
 
@@ -83,6 +84,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
           info: '#0565A8',
           ...dataThemeColors('light'),
           ...tintThemeColors('light'),
+          ...severityThemeColors('light'),
         },
         variables: scrim(0.4),
       },
@@ -97,6 +99,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
           ),
           ...dataThemeColors('dark'),
           ...tintThemeColors('dark'),
+          ...severityThemeColors('dark'),
         },
         variables: scrim(0.6),
       },
@@ -163,6 +166,7 @@ export const vuetifyOptions = (): VuetifyOptions => ({
     AdvancedPanel: { VExpansionPanels: { flat: true, static: true, eager: true } },
     ListTable: { VTable: { hover: true } },
     DataTable: { VDataTable: table, VDataTableServer: table, VDataTableVirtual: { hover: true } },
+    LogTable: { VDataTableVirtual: { hover: true } },
     // Status messages: inset items, each tinted with its level's colour.
     SystemStatusList: { VList: { nav: true, variant: 'tonal' } },
     // Tier 0 on small screens: as high as its buttons (Vuetify's 56 cuts their labels).

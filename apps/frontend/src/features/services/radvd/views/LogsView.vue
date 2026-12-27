@@ -12,7 +12,7 @@ import TabPage from '@/features/app/components/TabPage.vue'
   <TabPage>
     <LogViewer
       service="system"
-      :processes="['radvd']"
+      process="radvd"
     />
   </TabPage>
 </template>

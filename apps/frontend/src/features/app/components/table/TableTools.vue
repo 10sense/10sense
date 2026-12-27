@@ -9,6 +9,8 @@ import type { ColumnChoice } from './useColumns'
  */
 defineProps<{ table?: ColumnChoice; refreshable?: boolean; loading?: boolean }>()
 const emit = defineEmits<{ refresh: [] }>()
+/** Given one, the refresh button is a split button that also turns auto refresh on and off. */
+const autoRefresh = defineModel<boolean | undefined>('autoRefresh', { default: undefined })
 </script>
 
 <template>
@@ -22,6 +24,7 @@ const emit = defineEmits<{ refresh: [] }>()
     />
     <RefreshButton
       v-if="refreshable"
+      v-model:auto-refresh="autoRefresh"
       :loading="loading"
       @click="emit('refresh')"
     />
