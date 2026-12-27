@@ -194,6 +194,29 @@ describe('vouchers', () => {
     ])
   })
 
+  it('ask for the voucher servers at every load', async () => {
+    let servers: unknown = []
+    get.mockImplementation(async (path) => (path.includes('list_providers') ? servers : []))
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    expect(store.provider).toBe('')
+    servers = ['Vouchers']
+    await store.list.load()
+    expect(store.provider).toBe('Vouchers')
+    // An answer that is no list of names is a failure, not "no voucher server".
+    servers = { status: 'error' }
+    await store.list.load()
+    expect(store.providers.error).not.toBeNull()
+    expect(store.list.error).toEqual(store.providers.error)
+  })
+
+  it('take a voucher server whose name is a number', async () => {
+    get.mockImplementation(async (path) => (path.includes('list_providers') ? [123] : []))
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    expect(store.provider).toBe('123')
+  })
+
   it('are refused when the voucher servers are', async () => {
     get.mockRejectedValue(httpError(403))
     const store = useCaptivePortalVouchersStore()
@@ -201,7 +224,31 @@ describe('vouchers', () => {
     expect(store.list.error).toEqual(store.providers.error)
   })
 
+  it('are acted on at the server they were listed from, whatever the servers are by now', async () => {
+    let servers = ['A', 'B']
+    get.mockImplementation(async (path) => {
+      if (path.includes('list_providers')) return servers
+      return path.includes('list_voucher_groups') ? ['Guests'] : [voucher('V1', 'valid')]
+    })
+    const store = useCaptivePortalVouchersStore()
+    await store.list.load()
+    // A is gone, and the vouchers of B have not come yet.
+    servers = ['B']
+    await store.providers.load()
+    expect(store.provider).toBe('B')
+    expect(store.listed).toBe('A')
+    post.mockRejectedValue(new Error('gone'))
+    await store.expire.run('V1')
+    await store.dropGroup.run('Guests')
+    await store.dropExpired.run('Guests', store.listed)
+    await store.expireMany.run(['V1'])
+    expect(post.mock.calls.map(([, , params]) => params?.provider)).toEqual(['A', 'A', 'A', 'A'])
+    // It read the list again.
+    expect(store.listed).toBe('B')
+  })
+
   it('save the passwords of new vouchers as CSV', async () => {
+    const request = { server: 'Vouchers', count: 1, validity: 3600, expiresIn: 0, group: 'Fair' }
     get.mockResolvedValueOnce(['Vouchers'])
     const store = useCaptivePortalVouchersStore()
     await store.providers.load()
@@ -209,9 +256,7 @@ describe('vouchers', () => {
     post.mockResolvedValueOnce([
       { username: 'V1', password: 'p"w', vouchergroup: 'Fair', validity: 3600, expirytime: 0 },
     ])
-    expect(
-      await store.generate.run({ count: 1, validity: 3600, expiresIn: 0, group: 'Fair' })
-    ).toBe(true)
+    expect(await store.generate.run(request)).toBe(true)
     expect(post).toHaveBeenCalledWith(
       '/captiveportal/voucher/generate_vouchers/{provider}',
       { count: 1, validity: 3600, expirytime: 0, vouchergroup: 'Fair' },
@@ -222,9 +267,15 @@ describe('vouchers', () => {
       'fair.csv'
     )
     post.mockResolvedValueOnce({ status: 'error' })
-    expect(
-      await store.generate.run({ count: 1, validity: 3600, expiresIn: 0, group: 'Fair' })
-    ).toBe(false)
+    expect(await store.generate.run(request)).toBe(false)
+  })
+
+  it('are created to expire a while from now, to which the firewall adds the time itself', async () => {
+    get.mockResolvedValue([])
+    post.mockResolvedValue([])
+    const request = { server: 'Vouchers', count: 1, validity: 3600, group: 'Fair' }
+    await useCaptivePortalVouchersStore().generate.run({ ...request, expiresIn: 86_400 })
+    expect(post.mock.calls[0]?.[1]).toMatchObject({ expirytime: 86_400 })
   })
 
   it('expire several vouchers, and stop at a refusal', async () => {

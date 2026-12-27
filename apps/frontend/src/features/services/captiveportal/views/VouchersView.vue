@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useTranslation } from 'i18next-vue'
+import { mdiClose, mdiDelete } from '@mdi/js'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import ManageBar from '@/features/app/components/ManageBar.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
+import RelativeTime from '@/features/app/components/RelativeTime.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
@@ -100,6 +102,13 @@ const columns = computed((): DataColumn<Voucher>[] => [
     value: (row) => row.expires || Number.MAX_SAFE_INTEGER,
   },
   { key: 'state', title: t('services.captive_portal.vouchers.columns.state'), value: stateText },
+  {
+    key: 'actions',
+    title: t('services.captive_portal.vouchers.columns.actions'),
+    value: () => '',
+    sortable: false,
+    align: 'end',
+  },
 ])
 const table = useColumns(columns)
 
@@ -119,8 +128,10 @@ async function expireSelected() {
 
 /** Drops the expired vouchers of the chosen group, or of every group. */
 async function dropExpired() {
+  // Each drop reloads the list, which may then be another server's.
+  const server = store.listed
   for (const name of group.value ? [group.value] : store.groups) {
-    if (!(await store.dropExpired.run(name))) return
+    if (!(await store.dropExpired.run(name, server))) return
   }
 }
 </script>
@@ -176,6 +187,7 @@ async function dropExpired() {
       </template>
       <ActionError :action="store.dropExpired" />
       <ActionError :action="store.expireMany" />
+      <ActionError :action="store.expire" />
       <DataTable
         v-model:selected="selection.ids"
         :headers="table.headers"
@@ -198,12 +210,44 @@ async function dropExpired() {
           {{ time(row.to) }}
         </template>
         <template #item.expires="{ item: row }">
-          {{
-            row.expires ? formatDateTime(row.expires) : $t('services.captive_portal.vouchers.never')
-          }}
+          <RelativeTime
+            v-if="row.expires"
+            :time="row.expires"
+          />
+          <template v-else>{{ $t('services.captive_portal.vouchers.never') }}</template>
         </template>
         <template #item.state="{ item: row }">
           <VoucherStateText :state="row.state" />
+        </template>
+        <!-- The firewall cannot delete a single voucher, only expire it. -->
+        <template #item.actions="{ item: row }">
+          <v-tooltip
+            v-if="row.state !== 'expired'"
+            :text="$t('services.captive_portal.vouchers.expire.label')"
+          >
+            <template #activator="{ props: tooltip }">
+              <ConfirmingButton
+                v-bind="tooltip"
+                icon
+                variant="text"
+                size="small"
+                :aria-label="
+                  $t('services.captive_portal.vouchers.expire.label_one', { id: row.id })
+                "
+                :title="$t('services.captive_portal.vouchers.expire.title')"
+                :message="$t('services.captive_portal.vouchers.expire.message')"
+                :confirm-label="$t('services.captive_portal.vouchers.expire.label')"
+                :loading="store.expire.running === row.id"
+                :disabled="store.expire.busy || managing"
+                @confirm="store.expire.run(row.id)"
+              >
+                <v-icon
+                  :icon="mdiClose"
+                  aria-hidden="true"
+                />
+              </ConfirmingButton>
+            </template>
+          </v-tooltip>
         </template>
       </DataTable>
       <ManageBar
@@ -244,7 +288,8 @@ async function dropExpired() {
         #actions
       >
         <ConfirmingButton
-          variant="outlined"
+          variant="text"
+          :prepend-icon="mdiDelete"
           :title="$t('services.captive_portal.vouchers.drop_expired.title')"
           :message="
             group

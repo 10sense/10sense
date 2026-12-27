@@ -4,9 +4,11 @@ import { defineComponent } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson } from '@/lib/api'
+import SelectField from '@/features/app/components/form/SelectField.vue'
 import { inShell } from '@/tests/reconfigureShell'
 import { servicesPaths } from '../../../paths'
 import VouchersView from '../../views/VouchersView.vue'
+import { useCaptivePortalVouchersStore } from '../../stores/vouchers'
 import GenerateVouchers from '../GenerateVouchers.vue'
 
 vi.mock('@/lib/api', async (importOriginal) => ({
@@ -71,6 +73,80 @@ it('has unsaved edits while a field differs from how it opened', async () => {
   expect(dirty()).toBe(true)
   await group().setValue('')
   expect(dirty()).toBe(false)
+})
+
+it('keeps its form while the voucher servers are asked for again', async () => {
+  const { drawer, group } = await open()
+  const input = group().element
+  const asked = () =>
+    vi.mocked(getJson).mock.calls.filter(([path]) => path.includes('list_providers')).length
+  expect(asked()).toBe(1)
+  let answer!: (value: unknown) => void
+  vi.mocked(getJson).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
+  useCaptivePortalVouchersStore().choose('Vouchers B')
+  await flushPromises()
+  expect(asked()).toBe(2)
+  expect(drawer.element.contains(input)).toBe(true)
+  answer(['Vouchers A', 'Vouchers B'])
+  await flushPromises()
+  expect(drawer.element.contains(input)).toBe(true)
+})
+
+it('keeps its form when asking for the voucher servers again fails', async () => {
+  const { drawer, group } = await open()
+  await group().setValue('Lobby')
+  vi.mocked(getJson).mockRejectedValueOnce(new Error('down'))
+  useCaptivePortalVouchersStore().choose('Vouchers B')
+  await flushPromises()
+  expect(useCaptivePortalVouchersStore().providers.error).not.toBeNull()
+  expect((group().element as HTMLInputElement).value).toBe('Lobby')
+  // A failed save shows in the form that is still there.
+  vi.mocked(postJson).mockRejectedValue(new Error('down'))
+  await drawer.get('form').trigger('submit')
+  await flushPromises()
+  expect(drawer.get('form').text()).toContain('Could not create the vouchers.')
+})
+
+it('asks again when the page could not load the voucher servers', async () => {
+  vi.mocked(getJson).mockRejectedValueOnce(new Error('down'))
+  const store = useCaptivePortalVouchersStore()
+  await store.list.load()
+  expect(store.providers.data).toBeNull()
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:p(.*)*', component: { template: '<div />' } }],
+  })
+  const wrapper = mount(inShell(GenerateVouchers), {
+    attachTo: document.body,
+    global: { plugins: [router] },
+  })
+  await flushPromises()
+  expect(wrapper.find('form').exists()).toBe(true)
+  expect(store.list.error).toBeNull()
+})
+
+it('does not go over to another voucher server when its own is gone', async () => {
+  const { drawer, group } = await open()
+  await group().setValue('Lobby')
+  const store = useCaptivePortalVouchersStore()
+  vi.mocked(getJson).mockImplementation(async (path) =>
+    path.includes('list_providers') ? ['Vouchers B'] : []
+  )
+  await store.list.load()
+  await flushPromises()
+  await drawer.get('form').trigger('submit')
+  expect(postJson).not.toHaveBeenCalled()
+  // The user chooses the one that is left.
+  const select = drawer
+    .findAllComponents(SelectField)
+    .find((one) => one.props('id') === 'captive-portal-vouchers-generate-provider')!
+  expect(select.props('modelValue')).toBe('')
+  vi.mocked(postJson).mockResolvedValue(vouchers)
+  select.vm.$emit('update:modelValue', 'Vouchers B')
+  await flushPromises()
+  await drawer.get('form').trigger('submit')
+  await flushPromises()
+  expect(vi.mocked(postJson).mock.calls[0]?.[2]).toEqual({ provider: 'Vouchers B' })
 })
 
 it('shares no element id with the page under it', async () => {

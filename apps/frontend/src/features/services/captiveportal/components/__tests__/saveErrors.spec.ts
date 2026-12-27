@@ -51,7 +51,7 @@ describe('a failed save in the captive portal’s drawers', () => {
       GenerateVouchers,
       'captive-portal-vouchers-generate-group',
       'Could not create the vouchers.',
-      () => {},
+      () => useCaptivePortalVouchersStore().providers.load(),
     ],
     [
       'saving a template',
