@@ -72,8 +72,18 @@ describe('LogViewer', () => {
     expect(wrapper.text()).toContain('Start of the log')
   })
 
-  it('tints the rows of warnings and worse', async () => {
-    const names = ['Emergency', 'Alert', 'Critical', 'Error', 'Warning', 'Notice', '']
+  it('gives rows, and the options of the filter, the look of their severity', async () => {
+    const names = [
+      'Emergency',
+      'Alert',
+      'Critical',
+      'Error',
+      'Warning',
+      'Notice',
+      'Informational',
+      'Debug',
+      '',
+    ]
     post.mockResolvedValue({
       rows: names.map((name, i) => ({
         timestamp: '2026-12-10T21:14:47',
@@ -88,16 +98,28 @@ describe('LogViewer', () => {
     const wrapper = await mountViewer()
     const tints = wrapper
       .findAll('tbody tr[data-entry]')
-      .map((row) => row.classes().find((name) => name.startsWith('bg-')))
-    expect(tints.reverse()).toEqual([
+      .map((row) => row.classes().find((name) => /^(bg|text)-/.test(name)))
+    const looks = [
       'bg-log-emergency',
       'bg-log-alert',
       'bg-log-critical',
       'bg-log-error',
       'bg-log-warning',
+      'text-medium-emphasis',
+      'bg-log-informational',
       undefined,
-      undefined,
+    ]
+    expect(tints.reverse()).toEqual([...looks, undefined])
+
+    await wrapper.get('#log-core-kea-severity').trigger('mousedown')
+    await vi.advanceTimersByTimeAsync(500)
+    const options = [...document.querySelectorAll('[role="option"]')]
+    expect(options.map((option) => option.textContent.trim())).toEqual([
+      'All severities',
+      ...names.slice(0, -1),
     ])
+    const chips = options.slice(1).map((option) => [...option.querySelector('.v-chip')!.classList])
+    looks.forEach((look, i) => look && expect(chips[i]).toContain(look))
   })
 
   it('refreshes every 5 seconds, unless Auto refresh is off', async () => {

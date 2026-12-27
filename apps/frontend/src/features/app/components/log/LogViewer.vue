@@ -13,7 +13,7 @@ import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useMessage } from '@/lib/useMessage'
 import { useLogStore, type LogEntry } from '../../stores/logStore'
 import LogTable from './LogTable.vue'
-import { severities } from './severities'
+import { severities, severityClass } from './severities'
 
 /**
  * The log file of a service, the newest entries at the bottom: searched and
@@ -103,7 +103,16 @@ const idPrefix = `log-${props.module}-${props.service}`
           v-model="severity"
           :options="severityOptions"
           small
-        />
+        >
+          <template #option="{ option }">
+            <v-status-chip
+              v-if="option.value"
+              :class="severityClass(option.value)"
+              >{{ option.label }}</v-status-chip
+            >
+            <template v-else>{{ option.label }}</template>
+          </template>
+        </OptionSelect>
         <template #tools>
           <v-btn
             :id="`${idPrefix}-auto-refresh`"
