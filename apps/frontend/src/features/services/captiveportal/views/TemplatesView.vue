@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import AddButton from '@/features/app/components/table/AddButton.vue'
 import ListTable from '@/features/app/components/table/ListTable.vue'
 import RowLink from '@/features/app/components/table/RowLink.vue'
@@ -17,8 +17,10 @@ const store = useCaptivePortalTemplatesStore()
 const zones = useCaptivePortalZonesStore()
 onMounted(() => {
   void store.list.load()
-  if (!zones.list.loaded && !zones.list.loading) void zones.list.load()
+  if ((!zones.list.loaded || zones.list.error) && !zones.list.loading) void zones.list.load()
 })
+/** Without the zones, a template in use would show as unused. */
+const error = computed(() => store.list.error ?? zones.list.error)
 
 const usedBy = (id: string) => store.usedBy.get(id) ?? []
 </script>
@@ -26,7 +28,7 @@ const usedBy = (id: string) => store.usedBy.get(id) ?? []
 <template>
   <TabPage>
     <TableContainer
-      :error="store.list.error"
+      :error="error"
       :empty="store.list.empty"
     >
       <template #empty>{{ $t('services.captive_portal.templates.empty') }}</template>
