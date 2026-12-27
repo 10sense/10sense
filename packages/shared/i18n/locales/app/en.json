@@ -5516,6 +5516,7 @@
         "all_groups": "All groups",
         "caption": "Vouchers",
         "columns": {
+          "actions": "Actions",
           "expires": "Expires at",
           "group": "Group",
           "state": "State",
@@ -5569,6 +5570,7 @@
         "expire": {
           "failed_label": "Expiry failed",
           "label": "Expire voucher",
+          "label_one": "Expire voucher {id}",
           "message": "It can no longer be used to log in.",
           "title": "Expire this voucher?"
         },

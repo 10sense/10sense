@@ -156,6 +156,7 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
   })
 
   const expire = actionSlice<[id: string]>({
+    key: (id) => id,
     failed: (id) => msg('services.captive_portal.vouchers.errors.expire', { id }),
     done: (id) => msg('services.captive_portal.vouchers.notify.expired', { id }),
     async run(username) {
