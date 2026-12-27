@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios'
 import { SystemStatusSchema } from '@shared/zod/core/system-status.dto'
 import { SystemTimeSchema, type SystemTime } from '@shared/zod/diagnostics/system.dto'
 import { getJson, type ReadOptions } from '@/lib/api'
-import { failedAlone, isAborted, transportFailure } from '@/lib/apiErrors'
+import { firewallAnswers, isAborted, transportFailure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
 
 /** How often the firewall is asked while nothing is expected of it (ms). */
@@ -41,6 +41,8 @@ export const useHealthStore = defineStore('health', () => {
   /** The HTTP status of the last poll, error statuses included; null without an answer. */
   const lastHttpStatus = ref<number | null>(null)
   const lastSystemTime = shallowRef<SystemTime | null>(null)
+  /** When the last poll that the firewall answered, with any status, was sent (epoch ms). */
+  const lastAnsweredSentAt = ref<number | null>(null)
   /** False while the firewall shows the booting banner; null when not known. */
   const isSystemBooted = ref<boolean | null>(null)
 
@@ -52,6 +54,8 @@ export const useHealthStore = defineStore('health', () => {
   let wasAway = true
   /** Gives up the poll under way. */
   let cancel = new AbortController()
+  /** An outage is on. */
+  let inOutage = false
 
   bus.on('instance:reboot', () => {
     reboot.value = { at: Date.now(), seen: false }
@@ -63,12 +67,14 @@ export const useHealthStore = defineStore('health', () => {
   // A poll waits through an outage, as every read does: that the firewall is away
   // is the outage's to say.
   bus.on('api:unreachable', () => {
+    inOutage = true
     isReachable.value = false
     lastHttpStatus.value = null
     wentAway()
   })
   // It answers again: not left for down until the next poll.
   bus.on('api:restored', () => {
+    inOutage = false
     isReachable.value = true
     void Promise.resolve(running).then(poll)
   })
@@ -88,6 +94,7 @@ export const useHealthStore = defineStore('health', () => {
     rebootPending.value ? { timeout: REBOOT_INTERVAL, signal } : { signal }
 
   async function askTime(signal: AbortSignal) {
+    const sentAt = Date.now()
     try {
       const answer = await getJson(
         '/diagnostics/system/system_time',
@@ -97,6 +104,7 @@ export const useHealthStore = defineStore('health', () => {
       )
       if (signal.aborted) return
       isReachable.value = true
+      lastAnsweredSentAt.value = sentAt
       // getJson resolves for a 2xx only, and the firewall answers with a 200.
       lastHttpStatus.value = 200
       const time = SystemTimeSchema.safeParse(answer)
@@ -104,10 +112,15 @@ export const useHealthStore = defineStore('health', () => {
     } catch (error) {
       // Given up, by a reboot or by the browser: it tells nothing.
       if (signal.aborted || isAborted(error)) return
-      // A poll that alone got no answer does not make the firewall away: on a
-      // slow connection it would show as down although it answers.
-      isReachable.value = transportFailure(error) === null || failedAlone(error)
       lastHttpStatus.value = isAxiosError(error) ? (error.response?.status ?? null) : null
+      if (transportFailure(error) === null) lastAnsweredSentAt.value = sentAt
+      // A poll that alone got no answer does not make the firewall away: on a
+      // slow connection it would show as down although it answers. But after a
+      // reboot was accepted, no answer is the firewall going down.
+      const answers = reboot.value ? transportFailure(error) === null : firewallAnswers(error)
+      // Nor does it say that the firewall is back while an outage is on.
+      if (answers === null || (answers && inOutage)) return
+      isReachable.value = answers
     }
   }
 
@@ -161,5 +174,13 @@ export const useHealthStore = defineStore('health', () => {
     return mine
   }
 
-  return { isReachable, lastHttpStatus, lastSystemTime, isSystemBooted, rebootPending, poll }
+  return {
+    isReachable,
+    lastHttpStatus,
+    lastSystemTime,
+    lastAnsweredSentAt,
+    isSystemBooted,
+    rebootPending,
+    poll,
+  }
 })

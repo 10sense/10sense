@@ -23,8 +23,8 @@ export interface Outage {
  * check (useHealthStore); multi-admin builds, which have none, by outages only.
  *
  * Single-firewall builds also say when the connection is slow: a request timed
- * out although the firewall answers, until a health check is answered again.
- * Multi-admin has no check that would say when that is over.
+ * out although the firewall answers, until a health check that was sent after
+ * it is answered. Multi-admin has no check that would say when that is over.
  */
 export const useConnectionStore = defineStore('connection', () => {
   const health = multiMode ? null : useHealthStore()
@@ -39,14 +39,17 @@ export const useConnectionStore = defineStore('connection', () => {
   })
 
   if (health) {
+    let slowAt = 0
     bus.on('api:slow', () => {
       slow.value = true
+      slowAt = Date.now()
     })
-    // Each answered check brings a new time.
+    // Not a check from before: its answer may be the very one that showed the
+    // firewall up while another request timed out.
     watch(
-      () => health.lastSystemTime,
-      () => {
-        slow.value = false
+      () => health.lastAnsweredSentAt,
+      (sentAt) => {
+        if (sentAt !== null && sentAt > slowAt) slow.value = false
       }
     )
   }

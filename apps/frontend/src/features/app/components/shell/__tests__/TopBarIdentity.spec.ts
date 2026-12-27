@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
@@ -27,10 +27,12 @@ describe('TopBarIdentity', () => {
     expect(wrapper.get('.status-dot').classes()).toContain('text-error')
   })
 
-  it('says that the connection is slow, until a health check is answered again', async () => {
+  it('says that the connection is slow, until a health check sent after that is answered', async () => {
     const health = useHealthStore()
     const wrapper = mount(TopBarIdentity)
     health.isReachable = true
+    vi.useFakeTimers({ now: 1000 })
+    onTestFinished(() => void vi.useRealTimers())
     bus.emit('api:slow')
     await nextTick()
     expect(wrapper.text()).toContain('(slow connection)')
@@ -41,8 +43,13 @@ describe('TopBarIdentity', () => {
     await nextTick()
     expect(wrapper.text()).toContain('(disconnected)')
 
+    // A check from before says nothing of the connection now.
     health.isReachable = true
-    health.lastSystemTime = { uptime: '00:01:00', loadavg: '0.1', datetime: 'now', config: 'then' }
+    health.lastAnsweredSentAt = 900
+    await nextTick()
+    expect(wrapper.text()).toContain('(slow connection)')
+
+    health.lastAnsweredSentAt = 1100
     await nextTick()
     expect(wrapper.text()).toContain('(connected)')
     expect(wrapper.get('.status-dot').classes()).toContain('text-success')

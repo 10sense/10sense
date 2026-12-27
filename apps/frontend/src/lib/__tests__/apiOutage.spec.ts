@@ -460,6 +460,7 @@ describe('handleOutages', () => {
       const checks = transport.mock.calls.slice(1).map(([config]) => config.timeout)
       // Only the first: the checks of the outage are as patient as ever.
       expect(checks).toEqual([expected, 15000])
+      expect(slow()).toBe(0)
       firewall = {}
       await tick(2000)
       await read
@@ -496,6 +497,21 @@ describe('handleOutages', () => {
     await expect(http.get('/a')).resolves.toMatchObject({ data: { ok: true } })
     await tick(1000)
     await expect(read).resolves.toMatchObject({ response: { status: 504 } })
+  })
+
+  it('does not take a timeout that its caller cut short for a slow connection', async () => {
+    const { http } = client()
+    transport.mockImplementation((config) => {
+      if (config.url === '/b') return { timeoutAfter: 512 }
+      return calls().length === 1 ? 'timeout' : firewall
+    })
+    const read = http.get('/a', { timeout: 2500 })
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    const partial = http.get('/b', { timeout: 2500 }).catch((error: unknown) => error)
+    await tick(1000)
+    await expect(partial).resolves.toMatchObject({ config: { tooSlow: true } })
+    expect(slow()).toBe(0)
   })
 
   it('sends a read that timed out again when the firewall was down', async () => {

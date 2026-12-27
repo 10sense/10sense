@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { failedAlone, failure, transportFailure, isAborted, isDenied } from '../apiErrors'
+import { firewallAnswers, failure, transportFailure, isAborted, isDenied } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -163,13 +163,17 @@ describe('transportFailure', () => {
     expect(transportFailure(new Error('x'))).toBeNull()
   })
 
-  it('tells a failure of the request alone from one that may be the firewall', () => {
+  it('tells what a failed request says of the firewall', () => {
     const timeout = (config = {}) =>
       new AxiosError('timeout', AxiosError.ETIMEDOUT, { headers: new AxiosHeaders(), ...config })
-    expect(failedAlone(timeout())).toBe(false)
-    expect(failedAlone(new Error('boom'))).toBe(false)
-    for (const flag of ['resent', 'tooSlow', 'timedOut']) {
-      expect(failedAlone(timeout({ [flag]: true }))).toBe(true)
-    }
+    expect(firewallAnswers(httpError(500))).toBe(true)
+    expect(firewallAnswers(new Error('boom'))).toBe(true)
+    expect(firewallAnswers(timeout())).toBe(false)
+    expect(firewallAnswers(httpError(502))).toBe(false)
+    // Its own failure: a check found the firewall up, or the connection was too slow.
+    expect(firewallAnswers(timeout({ resent: true }))).toBe(true)
+    expect(firewallAnswers(timeout({ tooSlow: true }))).toBe(true)
+    // A second timeout: the check that follows says.
+    expect(firewallAnswers(timeout({ timedOut: true }))).toBeNull()
   })
 })

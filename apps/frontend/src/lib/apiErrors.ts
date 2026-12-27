@@ -89,16 +89,19 @@ export function transportFailure(error: unknown): OutageCause | null {
 }
 
 /**
- * The request failed on the way, but that is its own failure and says nothing
- * of the firewall (see ./apiOutage): a check found the firewall up, the
- * connection was too slow for the answer, or it was the second timeout, after
- * which the firewall is checked once more. A firewall that is away shows as an
- * outage.
+ * What a failed request says of the firewall: that it answers (true), that it
+ * does not (false), or nothing (null).
+ *
+ * A request that failed on the way after a check found the firewall up, or for
+ * which the connection was too slow, is its own failure (see ./apiOutage). A
+ * second timeout says nothing: the firewall is being checked once more. A
+ * firewall that is away shows as an outage.
  */
-export function failedAlone(error: unknown): boolean {
-  if (!isAxiosError(error)) return false
-  const { resent, tooSlow, timedOut } = error.config ?? {}
-  return !!(resent || tooSlow || timedOut)
+export function firewallAnswers(error: unknown): boolean | null {
+  if (transportFailure(error) === null) return true
+  const { resent, tooSlow, timedOut } = (isAxiosError(error) && error.config) || {}
+  if (resent || tooSlow) return true
+  return timedOut ? null : false
 }
 
 /**

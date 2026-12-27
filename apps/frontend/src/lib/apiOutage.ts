@@ -200,9 +200,16 @@ export function handleOutages(
       attempt = 0
       schedule()
     }
-    if (cause === 'timeout') outage.slow = true
+    if (cause === 'timeout' && patient(config)) outage.slow = true
     return outage
   }
+
+  /**
+   * It had the time that any request gets: its timeout may be the connection's.
+   * One that a caller cut short (the poll after a reboot) says nothing of that.
+   */
+  const patient = ({ timeout = 0 }: Config) =>
+    timeout === 0 || timeout >= (http.defaults.timeout ?? 0)
 
   function schedule() {
     clearTimeout(timer)
@@ -334,7 +341,7 @@ export function handleOutages(
     // the request again would only load it more.
     if (timedOut && comingIn(config)) {
       // No check will say so.
-      bus.emit('api:slow')
+      if (patient(config)) bus.emit('api:slow')
       return passOn(tooSlow(error))
     }
     if (!cause || leftAlone(config)) return passOn(error)
