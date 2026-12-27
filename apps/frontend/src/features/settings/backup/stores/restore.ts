@@ -1,13 +1,13 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { isAxiosError } from 'axios'
-import { msg, type Message } from '@shared/i18n/message'
+import { msg } from '@shared/i18n/message'
 import { fieldErrors, optionsOf, type Option } from '@shared/zod/common.dto'
 import { RestoreAreasSchema, RestoreResultSchema } from '@shared/zod/settings/backup/restore.dto'
 import { getJson, postJson } from '@/lib/api'
 import { failure } from '@/lib/apiErrors'
 import { bus } from '@/lib/bus'
-import { actionSlice } from '@/store/slices'
+import { actionSlice, dataSlice } from '@/store/slices'
 
 /** The firewall migrates the restored configuration before it answers. */
 const RESTORE_TIMEOUT = 180_000
@@ -24,8 +24,12 @@ export interface RestoreOutcome {
 
 /** Restoring a configuration (legacy diag_backup.php), through the os-10sense plugin. */
 export const useRestoreStore = defineStore('settings/backup/restore', () => {
-  const areaOptions = ref<Option[]>([])
-  const loadError = ref<Message[] | null>(null)
+  const areaOptions = dataSlice<Option[]>({
+    loadFailed: msg('settings.backup.backups.restore.errors.load'),
+    async fetch() {
+      return optionsOf(RestoreAreasSchema.parse(await getJson('/tensense/backup/areas')).areas)
+    },
+  })
 
   const file = ref<File | null>(null)
   /** None means everything. */
@@ -45,13 +49,7 @@ export const useRestoreStore = defineStore('settings/backup/restore', () => {
   async function load() {
     outcome.value = null
     validations.value = {}
-    loadError.value = null
-    try {
-      const answer = RestoreAreasSchema.parse(await getJson('/tensense/backup/areas'))
-      areaOptions.value = optionsOf(answer.areas)
-    } catch (error) {
-      loadError.value = failure(error, msg('settings.backup.backups.restore.errors.load'))
-    }
+    await areaOptions.load()
   }
 
   const restore = actionSlice<[]>({
@@ -97,7 +95,6 @@ export const useRestoreStore = defineStore('settings/backup/restore', () => {
 
   return {
     areaOptions,
-    loadError,
     file,
     areas,
     reboot,

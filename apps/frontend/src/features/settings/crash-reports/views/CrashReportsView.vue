@@ -16,7 +16,7 @@ import { useCrashReportStore } from '../stores/report'
 const store = useCrashReportStore()
 onMounted(() => void store.load())
 
-const report = computed(() => store.report)
+const report = computed(() => store.report.data)
 const detected = computed(() => report.value?.detected === '1')
 const canSubmit = computed(() => report.value?.can_submit === '1')
 const showReport = computed(() => detected.value || store.composing)
@@ -45,11 +45,11 @@ function compose() {
 </script>
 
 <template>
-  <TabPage :error="store.loadError">
+  <TabPage :error="store.report.error">
     <ActionError :action="store.submit" />
     <ActionError :action="store.dismiss" />
     <div
-      v-if="!report && store.loading"
+      v-if="!report && store.report.loading"
       role="status"
     >
       <v-spinner aria-hidden="true" />
