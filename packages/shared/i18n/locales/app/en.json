@@ -59,6 +59,7 @@
       "thanks": "Your help is much appreciated. Thank you for submitting a bug report.",
       "title": "Report a bug",
       "title_missing": "Enter a title first.",
+      "title_too_long": "The title can have at most {max, number} characters.",
       "too_long": "The report is too long for GitHub. Shorten it, and add the rest there."
     },
     "bulk_selection": {

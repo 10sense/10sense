@@ -122,6 +122,36 @@ describe('BugReportDrawer', () => {
     expect(drawer()!.textContent).toContain('The report is too long for GitHub.')
   })
 
+  it('says so at the title when that is too long', async () => {
+    await openReport()
+    await type(title(), 'a'.repeat(6000))
+    expect(create().hasAttribute('href')).toBe(false)
+    expect(title().getAttribute('aria-invalid')).toBe('true')
+    expect(report().getAttribute('aria-invalid')).toBeNull()
+    expect(drawer()!.textContent).toContain('The title can have at most 256 characters.')
+    await type(title(), 'a'.repeat(256))
+    expect(create().hasAttribute('href')).toBe(true)
+  })
+
+  it('ties the note that it is public to the report', async () => {
+    await openReport()
+    const note = document.getElementById(report().getAttribute('aria-describedby')!)
+    expect(note!.textContent).toContain('Your report will be public.')
+  })
+
+  it('knows that the middle button opened GitHub, and that the right one did not', async () => {
+    await openReport()
+    await type(title(), 'Broken')
+    const release = async (button: number) => {
+      create().dispatchEvent(new MouseEvent('mouseup', { button, bubbles: true }))
+      await flushPromises()
+    }
+    await release(2)
+    expect(control('Cancel')).toBeDefined()
+    await release(1)
+    expect(control('Cancel')).toBeUndefined()
+  })
+
   it('links to the form in a new tab, and stays open without Cancel', async () => {
     await openReport()
     await type(title(), 'Broken')

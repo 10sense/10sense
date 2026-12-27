@@ -21,7 +21,8 @@ export interface BugContext {
   language: string
 }
 
-const CONTEXT = [
+/** The facts, in the order they are listed. */
+export const CONTEXT = [
   'app',
   'opnsense',
   'page',
@@ -61,6 +62,9 @@ export function issueUrl(title: string, report: string): string {
   const query = new URLSearchParams({ template: 'bug_report.yml', title: title.trim(), report })
   return `${REPOSITORY}/issues/new?${query}`
 }
+
+/** The longest title GitHub takes. */
+export const MAX_TITLE = 256
 
 const SIGN_IN = 'https://github.com/login?return_to='
 /**

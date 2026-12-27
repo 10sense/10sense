@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTranslation } from 'i18next-vue'
 import { mdiGithub } from '@mdi/js'
+import { MAX_TITLE } from '../../bugReport'
 import { useBugReportStore } from '../../stores/bugReportStore'
 import DisabledHint from '../DisabledHint.vue'
 import DrawerFrame from '../DrawerFrame.vue'
@@ -19,10 +20,18 @@ const route = useRoute()
 const { t } = useTranslation()
 const id = useId()
 
-const tooLong = computed(() => (store.fits ? undefined : t('app.bug_report.too_long')))
+const titleTooLong = computed(() =>
+  store.title.trim().length > MAX_TITLE
+    ? t('app.bug_report.title_too_long', { max: MAX_TITLE })
+    : undefined
+)
+const tooLong = computed(() =>
+  store.fits || titleTooLong.value ? undefined : t('app.bug_report.too_long')
+)
 /** Why the report cannot go to GitHub yet. */
 const blocked = computed(() => {
   if (!store.title.trim()) return t('app.bug_report.title_missing')
+  if (titleTooLong.value) return titleTooLong.value
   if (!store.report.trim()) return t('app.bug_report.report_missing')
   return tooLong.value
 })
@@ -43,6 +52,7 @@ onBeforeUnmount(store.close)
       :id="`${id}-title`"
       v-model="store.title"
       :label="$t('app.bug_report.fields.title.label')"
+      :error="titleTooLong"
       required
     />
     <TextAreaField
@@ -51,9 +61,15 @@ onBeforeUnmount(store.close)
       :label="$t('app.bug_report.fields.report.label')"
       :error="tooLong"
       :rows="18"
+      :note-id="`${id}-public`"
       required
     />
-    <p class="text-body-small text-medium-emphasis">{{ $t('app.bug_report.public') }}</p>
+    <p
+      :id="`${id}-public`"
+      class="text-body-small text-medium-emphasis"
+    >
+      {{ $t('app.bug_report.public') }}
+    </p>
     <template #footer>
       <v-btn
         v-if="!store.isOnGitHub"
@@ -64,7 +80,8 @@ onBeforeUnmount(store.close)
         {{ $t('common.cancel') }}
       </v-btn>
       <DisabledHint :hint="blocked">
-        <!-- A link, which no pop-up blocker stops; without the address of the firewall. -->
+        <!-- A link, which no pop-up blocker stops; without the address of the firewall.
+             The middle button opens it too, without a click. -->
         <v-btn
           color="primary"
           variant="flat"
@@ -74,6 +91,7 @@ onBeforeUnmount(store.close)
           target="_blank"
           rel="noopener noreferrer"
           @click="store.markOpened"
+          @mouseup.middle="store.markOpened"
         >
           {{ $t('app.bug_report.create') }}
         </v-btn>

@@ -12,8 +12,8 @@ export const useBugReportStore = defineStore('app/bugReport', () => {
   const isOpen = shallowRef(false)
   const title = shallowRef('')
   const report = shallowRef('')
-  /** There is a report to go on with. */
-  const hasDraft = shallowRef(false)
+  /** The text the report began with; null without a report. */
+  const started = shallowRef<string | null>(null)
   /** The link that was opened last. */
   const openedUrl = shallowRef('')
 
@@ -24,9 +24,9 @@ export const useBugReportStore = defineStore('app/bugReport', () => {
 
   /** Opens the drawer, with the draft there is or else with the text that `start` gives. */
   function open(start: () => string) {
-    if (!hasDraft.value) {
-      report.value = start()
-      hasDraft.value = true
+    if (started.value === null) {
+      started.value = start()
+      report.value = started.value
     }
     isOpen.value = true
   }
@@ -38,15 +38,16 @@ export const useBugReportStore = defineStore('app/bugReport', () => {
 
   function discard() {
     isOpen.value = false
-    hasDraft.value = false
+    started.value = null
     title.value = ''
     report.value = ''
     openedUrl.value = ''
   }
 
-  /** Closes the drawer, and keeps the draft unless it is on GitHub. */
+  /** Closes the drawer, and keeps the draft unless it is on GitHub or nothing was written. */
   function close() {
-    if (isOnGitHub.value) discard()
+    const untouched = !title.value.trim() && report.value === started.value
+    if (isOnGitHub.value || untouched) discard()
     else isOpen.value = false
   }
 

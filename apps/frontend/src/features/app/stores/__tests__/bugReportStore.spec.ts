@@ -25,6 +25,14 @@ describe('useBugReportStore', () => {
     expect([store.title, store.report]).toEqual(['Broken', 'first page'])
   })
 
+  it('takes the page anew when nothing was written on the last one', () => {
+    const store = useBugReportStore()
+    store.open(() => 'first page')
+    store.close()
+    store.open(() => 'second page')
+    expect(store.report).toBe('second page')
+  })
+
   it('keeps a draft whose text was all deleted', () => {
     const store = written()
     store.report = ''
