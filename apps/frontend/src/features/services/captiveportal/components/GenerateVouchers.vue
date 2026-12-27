@@ -205,6 +205,14 @@ async function submit() {
       v-else
       class="border rounded pa-4 mb-3"
     >
+      <TextField
+        id="captive-portal-vouchers-generate-group"
+        v-model="group"
+        :label="$t('services.captive_portal.vouchers.generate.fields.group.label')"
+        :help="$t('services.captive_portal.vouchers.generate.fields.group.help')"
+        :placeholder="$t('app.form.required_placeholder')"
+        required
+      />
       <SelectField
         v-if="providerOptions.length > 1 || !server"
         id="captive-portal-vouchers-generate-provider"
@@ -265,14 +273,6 @@ async function submit() {
         inputmode="numeric"
         required
         :error="errors.customCount"
-      />
-      <TextField
-        id="captive-portal-vouchers-generate-group"
-        v-model="group"
-        :label="$t('services.captive_portal.vouchers.generate.fields.group.label')"
-        :help="$t('services.captive_portal.vouchers.generate.fields.group.help')"
-        :placeholder="$t('app.form.required_placeholder')"
-        required
       />
     </section>
   </FormDrawer>
