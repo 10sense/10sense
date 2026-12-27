@@ -58,9 +58,11 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
   const pending = dataSlice<boolean>({
     loadFailed: msg('interfaces.assignment.errors.pending'),
     async fetch() {
+      // While they are applied, the firewall still has them as pending.
+      const applying = apply.applying
       const { status } = PendingSchema.parse(await getJson('/interfaces/assignment/pending'))
       const waiting = status === 'pending'
-      if (waiting) apply.mark()
+      if (waiting && !applying && !apply.applying) apply.mark()
       return waiting
     },
   })

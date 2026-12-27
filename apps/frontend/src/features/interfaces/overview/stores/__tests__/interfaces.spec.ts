@@ -161,6 +161,20 @@ describe('Interfaces stores', () => {
     expect(store.apply.pending).toBe(true)
   })
 
+  it('does not take changes that are being applied for pending ones', async () => {
+    let applied!: (answer: unknown) => void
+    api.postJson.mockReturnValue(new Promise((resolve) => (applied = resolve)))
+    api.getJson.mockResolvedValue({ status: 'pending' })
+    api.postSearch.mockResolvedValue({ rows: [] })
+    const store = useInterfacesAssignmentStore()
+    store.apply.mark()
+    const applying = store.apply.apply()
+    await store.pending.load()
+    applied({ status: 'ok' })
+    await applying
+    expect(store.apply.pending).toBe(false)
+  })
+
   it.each([
     ['fails', () => api.getJson.mockRejectedValue(new Error('down'))],
     ['gives a malformed answer', () => api.getJson.mockResolvedValue([])],
