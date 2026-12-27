@@ -64,10 +64,15 @@ export function shown(page: Page): Promise<Shown> {
       ...all('.v-btn--loading').map((button) => `button: ${text(button)}`),
       ...all('[role=status] .v-progress-circular').map(() => 'loading notice'),
       // A table that loads, and any other progress bar but the outage dialog's. One
-      // with a value is a meter (the alias tables' fill), not a wait.
+      // with a value is a meter (the alias tables' fill), not a wait. Nor is the
+      // spinner where a log scrolls on to older entries: it stands there while
+      // there are more, and the table's aria-busy tells when they load.
       ...all('[role=progressbar]:not([aria-valuenow])')
-        .filter((bar) => !bar.closest('.connection-dialog, .v-btn, [aria-hidden=true]'))
-        .map(() => 'progress bar'),
+        .filter(
+          (bar) =>
+            !bar.closest('.connection-dialog, .v-btn, .v-infinite-scroll__side, [aria-hidden=true]')
+        )
+        .map((bar) => `progress bar in ${bar.parentElement?.className ?? '?'}`),
     ]
     return {
       // As src/tests/shownErrors.ts: a field's message is an alert too, but not a notice.

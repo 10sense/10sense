@@ -90,7 +90,9 @@ async function baselineOf(route: string, context: BrowserContext): Promise<Basel
   const clean = await context.newPage()
   const { api, errors } = await open(clean, route)
   await visit(clean, route)
-  expect(await settle(clean, api), 'the replay itself does not settle').toEqual([])
+  const stuck = await settle(clean, api)
+  const last = api.log.slice(-4).map(({ method, url }) => `${method} ${url}`)
+  expect(stuck, `the replay itself does not settle (last asked: ${last.join(', ')})`).toEqual([])
   const notices = (await shown(clean)).alerts
   const failed = notices.filter((notice) => CAUSES.some((cause) => notice.includes(cause)))
   expect(failed, `the replay itself shows a failed load (${errors.join(' / ')})`).toEqual([])
