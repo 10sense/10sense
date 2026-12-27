@@ -93,9 +93,13 @@ async function baselineOf(route: string, context: BrowserContext): Promise<Basel
   const stuck = await settle(clean, api)
   const last = api.log.slice(-4).map(({ method, url }) => `${method} ${url}`)
   expect(stuck, `the replay itself does not settle (last asked: ${last.join(', ')})`).toEqual([])
-  const notices = (await shown(clean)).alerts
-  const failed = notices.filter((notice) => CAUSES.some((cause) => notice.includes(cause)))
-  expect(failed, `the replay itself shows a failed load (${errors.join(' / ')})`).toEqual([])
+  // A notice that stands on the page anyway is no error: one in the error colour is,
+  // and so is one that names a failed load's cause.
+  const { alerts: notices, errors: red } = await shown(clean)
+  const failed = notices.filter(
+    (notice) => red.includes(notice) || CAUSES.some((cause) => notice.includes(cause))
+  )
+  expect(failed, `the replay itself shows an error (${errors.join(' / ')})`).toEqual([])
   expect([...api.unrecorded], 'the replay has no answer').toEqual([])
   const baseline = { page: await snapshot(clean), notices }
   await clean.close()

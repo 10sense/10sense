@@ -37,6 +37,8 @@ export const CAUSES = [
 export interface Shown {
   /** Error notices, by their text. Not the outage dialog's. */
   alerts: string[]
+  /** Those of `alerts` that are errors by their colour, whatever they say; not a form's. */
+  errors: string[]
   /** Toasts, by their text. */
   toasts: string[]
   /** The outage dialog's text, or null without one. */
@@ -74,15 +76,24 @@ export function shown(page: Page): Promise<Shown> {
         )
         .map((bar) => `progress bar in ${bar.parentElement?.className ?? '?'}`),
     ]
+    const notices = [
+      ...all('.v-alert[role=alert]'),
+      ...all('[role=alert]').filter((alert) => alert.querySelector('.v-alert')),
+      ...all('p.text-error[id$="-error"]'),
+    ]
     return {
       // As src/tests/shownErrors.ts: a field's message is an alert too, but not a notice.
       // A notice is the alert itself, or sits in one (FirmwareJobPanel, ActionError);
       // a switch that could not read its state says so in a line under it (EnableSwitch).
-      alerts: [
-        ...all('.v-alert[role=alert]'),
-        ...all('[role=alert]').filter((alert) => alert.querySelector('.v-alert')),
-        ...all('p.text-error[id$="-error"]'),
-      ].map(text),
+      alerts: notices.map(text),
+      // Not a form's own requirement (a gateway group needs a tier), red from the start.
+      errors: notices
+        .filter(
+          (notice) =>
+            !notice.closest('form') &&
+            notice.matches('.text-error, .bg-error, :has(.text-error, .bg-error)')
+        )
+        .map(text),
       toasts: all('.v-snackbar__wrapper').map(text),
       outage: dialog ? text(dialog) : null,
       busy,

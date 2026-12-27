@@ -1,5 +1,5 @@
-import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { readOnly } from './firewall'
 
@@ -79,8 +79,11 @@ test('inventory', async ({ context }) => {
   await Promise.all(Array.from({ length: PAGES }, crawl))
 
   const sorted = (paths: Set<string>) => [...paths].sort()
-  const write = (file: string, value: unknown) =>
-    writeFileSync(join(import.meta.dirname, file), JSON.stringify(value, null, 2) + '\n')
+  const write = (file: string, value: unknown) => {
+    const path = join(import.meta.dirname, file)
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, JSON.stringify(value, null, 2) + '\n')
+  }
   write('routes.json', { routes: sorted(routes) })
   // The firewall's own records by their ids: local only, with the recordings.
   write('../.recordings/records.json', sorted(records))

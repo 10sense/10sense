@@ -7,8 +7,9 @@ import type { Page } from '@playwright/test'
  */
 const READ_POST = [
   /\/(search|query|list)[\w-]*(\/[^/]*)?$/,
-  /^\/api\/tensense\/.*\/?validate/,
-  /^\/api\/diagnostics\/log\//,
+  /^\/api\/tensense\/[\w/]+\/validate(_modem)?(\/[^/]+)*$/,
+  // A log's module and scope, and no more: `clear` after them empties it.
+  /^\/api\/diagnostics\/log\/[^/]+\/[^/]+$/,
   /^\/api\/core\/firmware\/(changelog|details|license)\//,
   /^\/api\/firewall\/alias_util\/list\//,
   /^\/api\/unbound\/diagnostics\/test_blocklist$/,
