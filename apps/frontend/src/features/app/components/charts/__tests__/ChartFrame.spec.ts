@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { text } from '@shared/i18n/message'
-import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import type { ChartConfig } from '../chartjs'
 import ChartFrame from '../ChartFrame.vue'
@@ -34,7 +34,7 @@ describe('ChartFrame', () => {
     expect(wrapper.get('h2').text()).toBe('Traffic in')
     const props = chart(wrapper).props()
     expect(props.type).toBe('line')
-    expect(props.options).toBe(config.options)
+    expect(props.options).toMatchObject(config.options)
     expect(props.datasetIdKey).toBe('id')
     expect(props.data.datasets[0]).toMatchObject({
       id: '0',
@@ -43,67 +43,105 @@ describe('ChartFrame', () => {
     expect(chart(wrapper).attributes()).toMatchObject({ role: 'img', 'aria-label': 'Traffic in' })
   })
 
+  it('keeps the plot as wide for its height as it is told, wide by default', async () => {
+    const wrapper = mountFrame()
+    expect(chart(wrapper).props('options')).toMatchObject({
+      ...config.options,
+      maintainAspectRatio: true,
+      aspectRatio: 13 / 4,
+    })
+
+    await wrapper.setProps({ ratio: 2 })
+    expect(chart(wrapper).props('options')).toMatchObject({ aspectRatio: 2 })
+    await wrapper.setProps({ config: undefined })
+    expect(wrapper.findComponent(PlotPlaceholder).props('ratio')).toBe(2)
+  })
+
   it('passes the update mode of a live chart', () => {
     const wrapper = mountFrame({ config: { ...config, updateMode: 'quiet' } })
     expect(chart(wrapper).props('updateMode')).toBe('quiet')
   })
 
-  it('shows a placeholder until there is data, then fades the chart while it loads', async () => {
-    const wrapper = mountFrame({ loading: true, empty: true })
+  it('pictures a plot while there is no chart yet, whatever loads, and says it is busy', () => {
+    const wrapper = mountFrame({ config: undefined })
     expect(chart(wrapper).exists()).toBe(false)
-    expect(wrapper.findComponent(PlotPlaceholder).props()).toMatchObject({
-      height: 220,
-      dots: false,
+    expect(wrapper.findComponent(PlotPlaceholder).props()).toEqual({
+      ratio: 13 / 4,
+      type: 'line',
+      still: false,
     })
     expect(wrapper.get('section').attributes('aria-busy')).toBe('true')
-
-    await wrapper.setProps({ empty: false })
-    expect(chart(wrapper).exists()).toBe(true)
-    expect(wrapper.find('.reloading').exists()).toBe(true)
   })
 
-  it('pictures dots for dots, and a box for a chart without a plot', async () => {
-    const wrapper = mountFrame({
-      config: { ...config, type: 'scatter' },
-      loading: true,
-      empty: true,
-    })
-    expect(wrapper.findComponent(PlotPlaceholder).props('dots')).toBe(true)
-
-    await wrapper.setProps({ config: { ...config, type: 'doughnut' } })
-    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
-    expect(wrapper.find('.v-skeleton-loader').exists()).toBe(true)
+  it('pictures the kind of plot it is told', () => {
+    const wrapper = mountFrame({ config: undefined, plot: 'doughnut' })
+    expect(wrapper.findComponent(PlotPlaceholder).props('type')).toBe('doughnut')
   })
 
   it('says there is no data', () => {
-    const wrapper = mountFrame({ empty: true })
+    const wrapper = mountFrame({ config: null })
     expect(chart(wrapper).exists()).toBe(false)
+    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
     expect(wrapper.text()).toContain('No data.')
+    expect(wrapper.get('section').attributes('aria-busy')).toBeUndefined()
   })
 
-  it('has only its title after a first load that failed: no plot, placeholder or "no data"', () => {
-    const wrapper = mountFrame({ empty: null })
-    expect(wrapper.text()).toBe('Traffic in')
-    expect(chart(wrapper).exists()).toBe(false)
+  it('pictures a plot again while a load may bring data where there was none', async () => {
+    const wrapper = mountFrame({ config: null, loading: true })
+    expect(wrapper.text()).not.toContain('No data.')
+    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(true)
+
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.text()).toContain('No data.')
     expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
   })
 
-  it('turns to the reason when a load fails, and back to the chart when one works', async () => {
+  it('fades the chart while it loads again', async () => {
     const wrapper = mountFrame()
+    expect(wrapper.find('.reloading').exists()).toBe(false)
+    expect(wrapper.get('section').attributes('aria-busy')).toBeUndefined()
+
+    await wrapper.setProps({ loading: true })
     expect(chart(wrapper).exists()).toBe(true)
-    await wrapper.setProps({ error: [text('Could not load it.')] })
-    expect(wrapper.get('h2').text()).toBe('Traffic in')
-    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
-    expect(wrapper.find('button').exists()).toBe(false)
-    expect(chart(wrapper).exists()).toBe(false)
-    await wrapper.setProps({ error: null })
-    expect(wrapper.find('[role=alert]').exists()).toBe(false)
-    expect(chart(wrapper).exists()).toBe(true)
+    expect(wrapper.find('.reloading').exists()).toBe(true)
+    expect(wrapper.get('section').attributes('aria-busy')).toBe('true')
   })
 
-  it('has a placeholder for a title that is not there yet, and needs no chart for it', () => {
-    const wrapper = mountFrame({ title: '', config: undefined, loading: true, empty: true })
-    expect(wrapper.get('h2').find('.v-skeleton-loader').exists()).toBe(true)
-    expect(wrapper.findComponent(PlotPlaceholder).props('dots')).toBe(false)
+  it('says over the chart, which stays, why a load failed, until one works', async () => {
+    const wrapper = mountFrame()
+    const drawn = chart(wrapper).element
+    await wrapper.setProps({ error: [text('Could not load it.')] })
+    expect(wrapper.get('h2').text()).toBe('Traffic in')
+    expect(wrapper.get('.v-overlay [role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(chart(wrapper).element).toBe(drawn)
+    await wrapper.setProps({ error: null })
+    await flushPromises()
+    expect(wrapper.find('[role=alert]').exists()).toBe(false)
+    expect(chart(wrapper).element).toBe(drawn)
+  })
+
+  it('says it over a picture that is still, and waits for nothing, when the first load failed', () => {
+    const wrapper = mountFrame({ config: undefined, error: [text('Could not load it.')] })
+    expect(wrapper.get('.v-overlay [role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.findComponent(PlotPlaceholder).props('still')).toBe(true)
+    expect(wrapper.get('section').attributes('aria-busy')).toBeUndefined()
+  })
+
+  it('says it in place of the note that there is no data, which has no room under it', () => {
+    const wrapper = mountFrame({ config: null, error: [text('Could not load it.')] })
+    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.find('.v-overlay').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('No data.')
+  })
+
+  it('has a placeholder that says it loads for a title that is not known yet', async () => {
+    const wrapper = mountFrame({ title: null, config: undefined })
+    const title = wrapper.get('h2 .v-skeleton-loader')
+    expect(title.attributes('aria-label')).toBe('Loading...')
+
+    await wrapper.setProps({ title: 'Traffic in' })
+    expect(wrapper.find('h2 .v-skeleton-loader').exists()).toBe(false)
+    expect(wrapper.get('h2').text()).toBe('Traffic in')
   })
 })

@@ -3,6 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { chartOf } from '@/features/app/components/charts/chartOf'
+import type { ChartConfig } from '@/features/app/components/charts/chartjs'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
 import { isEmptySource } from '@/features/app/components/charts/timeSource'
 import { healthChartSource } from '../adapters/healthChart'
@@ -54,25 +56,35 @@ const subjectName = computed(
   () => subjects.value.find(({ value }) => value === subject.value)?.label ?? ''
 )
 const charts = computed(() =>
-  (graph.value?.charts ?? []).map((chart) => {
-    const source = healthChartSource(chart)
-    return {
-      title: chart.label
-        ? t('reporting.health.graphs.chart_title', {
-            subject: subjectName.value,
-            label: chart.label,
-          })
-        : subjectName.value,
-      option: timeChart(source, { stacked: stacked.value, logarithmic: logarithmic.value }),
-      empty: isEmptySource(source),
-    }
-  })
+  (graph.value?.charts ?? []).map((chart) => ({
+    title: chart.label
+      ? t('reporting.health.graphs.chart_title', {
+          subject: subjectName.value,
+          label: chart.label,
+        })
+      : subjectName.value || null,
+    config: chartOf(
+      healthChartSource(chart),
+      (source) => timeChart(source, { stacked: stacked.value, logarithmic: logarithmic.value }),
+      isEmptySource
+    ),
+  }))
 )
 const isEmpty = computed(
   () =>
     (reports.isLoaded && categories.value.length === 0) ||
     (graph.value !== null && charts.value.length === 0)
 )
+/**
+ * The charts, or one frame where the first would be: for the reason, when the
+ * graph did not load, or for the charts that are on their way.
+ */
+const frames = computed((): { title: string | null; config: ChartConfig | null | undefined }[] => {
+  if (store.graph.error) return [{ title: subjectName.value || null, config: undefined }]
+  if (charts.value.length > 0) return charts.value
+  const isWaiting = reports.list.loading || store.graph.loading
+  return isWaiting ? [{ title: null, config: undefined }] : []
+})
 </script>
 
 <template>
@@ -128,33 +140,17 @@ const isEmpty = computed(
         >{{ $t('reporting.health.graphs.empty') }}</Notice
       >
       <ChartGrid>
-        <!-- One, where the first chart is. -->
-        <v-col v-if="store.graph.error">
+        <v-col
+          v-for="frame in frames"
+          :key="frame.title ?? ''"
+        >
           <ChartFrame
-            :title="subjectName"
+            :title="frame.title"
+            :config="frame.config"
+            :loading="store.graph.loading"
             :error="store.graph.error"
           />
         </v-col>
-        <v-col v-else-if="charts.length === 0 && (reports.list.loading || store.graph.loading)">
-          <ChartFrame
-            title=""
-            empty
-            loading
-          />
-        </v-col>
-        <template v-else>
-          <v-col
-            v-for="chart in charts"
-            :key="chart.title"
-          >
-            <ChartFrame
-              :title="chart.title"
-              :config="chart.option"
-              :empty="chart.empty"
-              :loading="store.graph.loading"
-            />
-          </v-col>
-        </template>
       </ChartGrid>
     </LoadErrorNotice>
   </TabPage>

@@ -59,9 +59,6 @@ useBackgroundPoll(
   { fromStart: true }
 )
 
-/** Rates need two measurements; hosts take a few seconds to measure. */
-const isWaitingForRates = computed(() => store.rates.length === 0 && !store.error)
-const isWaitingForHosts = computed(() => !store.hostsLoaded && !store.hostsError)
 /**
  * The lines run an interval behind, as upstream, and the firewall's answer
  * time more (a value is stamped when it comes): the next comes before it shows.
@@ -90,10 +87,12 @@ const hostsChart = (direction: 'in' | 'out') =>
     format: formatBitrate,
     dots: true,
   })
-const ratesIn = computed(() => ratesChart('in', scaleIn.value))
-const ratesOut = computed(() => ratesChart('out', scaleOut.value))
-const hostsIn = computed(() => hostsChart('in'))
-const hostsOut = computed(() => hostsChart('out'))
+/** No chart until the first values: rates need two measurements, hosts take seconds to measure. */
+const hasRates = computed(() => store.rates.length > 0)
+const ratesIn = computed(() => (hasRates.value ? ratesChart('in', scaleIn.value) : undefined))
+const ratesOut = computed(() => (hasRates.value ? ratesChart('out', scaleOut.value) : undefined))
+const hostsIn = computed(() => (store.hostsLoaded ? hostsChart('in') : undefined))
+const hostsOut = computed(() => (store.hostsLoaded ? hostsChart('out') : undefined))
 </script>
 
 <template>
@@ -153,8 +152,6 @@ const hostsOut = computed(() => hostsChart('out'))
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.in')"
           :config="ratesIn"
-          :empty="store.rates.length > 0 ? false : null"
-          :loading="isWaitingForRates"
           :error="store.error"
         />
       </v-col>
@@ -162,8 +159,6 @@ const hostsOut = computed(() => hostsChart('out'))
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.out')"
           :config="ratesOut"
-          :empty="store.rates.length > 0 ? false : null"
-          :loading="isWaitingForRates"
           :error="store.error"
         />
       </v-col>
@@ -171,8 +166,7 @@ const hostsOut = computed(() => hostsChart('out'))
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_in')"
           :config="hostsIn"
-          :empty="store.hostsLoaded ? false : null"
-          :loading="isWaitingForHosts"
+          plot="scatter"
           :error="store.hostsError"
         />
       </v-col>
@@ -180,8 +174,7 @@ const hostsOut = computed(() => hostsChart('out'))
         <ChartFrame
           :title="$t('reporting.traffic.graph.charts.hosts_out')"
           :config="hostsOut"
-          :empty="store.hostsLoaded ? false : null"
-          :loading="isWaitingForHosts"
+          plot="scatter"
           :error="store.hostsError"
         />
       </v-col>

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useDisplay } from 'vuetify'
 import { useTranslation } from 'i18next-vue'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import AsyncStateFeedback from '@/features/app/components/AsyncStateFeedback.vue'
-import ChartView from '@/features/app/components/charts/ChartView.vue'
+import { isEmptyCategories } from '@/features/app/components/charts/categorySource'
+import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { chartOf } from '@/features/app/components/charts/chartOf'
 import { pie } from '@/features/app/components/charts/presets/pie'
 import EmptyListCard from '@/features/app/components/EmptyListCard.vue'
-import PlaceholderCard from '@/features/app/components/PlaceholderCard.vue'
 import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
+import { useLoadState } from '@/features/app/composables/useLoadState'
 import { isIp } from '@/features/app/validation/net'
 import { formatNumber } from '@/lib/format'
 import { logCountsSource } from '../adapters/logCounts'
@@ -34,96 +37,106 @@ const group = computed<LogGrouping>({
 })
 watch(group, (value) => void counts.load(value), { immediate: true })
 
+/** null while no load has said. */
+const hasData = computed(() => (counts.data ? counts.data.length > 0 : null))
+const state = useLoadState(() => counts.loading, hasData)
+
+/** Of the donut: squarer at `md`, where it is first next to the table and at its narrowest. */
+const { md } = useDisplay()
+const ratio = computed(() => (md.value ? 4 / 3 : 2))
+
 const title = computed(() => t(`firewall.log_files.overview.groups.${group.value}`))
-const option = computed(() => pie(logCountsSource(counts.data ?? [], title.value)))
+const config = computed(() =>
+  chartOf(counts.data && logCountsSource(counts.data, title.value), pie, isEmptyCategories)
+)
 </script>
 
 <template>
   <TabPage>
-    <section class="border rounded pa-4 mb-3">
-      <v-tabs
-        v-model="group"
-        density="compact"
-        show-arrows
-        class="mb-4"
-        :aria-label="$t('firewall.log_files.overview.groupings')"
+    <v-tabs
+      v-model="group"
+      density="compact"
+      show-arrows
+      class="mb-4"
+      :aria-label="$t('firewall.log_files.overview.groupings')"
+    >
+      <v-tab
+        v-for="name in logGroupings"
+        :key="name"
+        :value="name"
       >
-        <v-tab
-          v-for="name in logGroupings"
-          :key="name"
-          :value="name"
+        {{ $t(`firewall.log_files.overview.groups.${name}`) }}
+      </v-tab>
+    </v-tabs>
+    <LoadErrorNotice :error="counts.error">
+      <EmptyListCard v-if="state === 'empty'">{{
+        $t('firewall.log_files.overview.empty')
+      }}</EmptyListCard>
+      <!-- The chart and its numbers side by side, half each; one above the other when narrow. -->
+      <v-row
+        v-else
+        class="align-start"
+      >
+        <v-col
+          cols="12"
+          md="6"
         >
-          {{ $t(`firewall.log_files.overview.groups.${name}`) }}
-        </v-tab>
-      </v-tabs>
-      <LoadErrorNotice :error="counts.error">
-        <AsyncStateFeedback
-          :loading="counts.loading"
-          :has-data="(counts.data?.length ?? 0) > 0"
+          <ChartFrame
+            :title="$t('firewall.log_files.overview.chart', { group: title })"
+            :config="config"
+            plot="doughnut"
+            :loading="counts.loading"
+            :ratio="ratio"
+          />
+        </v-col>
+        <v-col
+          cols="12"
+          md="6"
         >
-          <template #placeholder><PlaceholderCard :rows="4" /></template>
-          <template #empty>
-            <EmptyListCard v-if="counts.data">{{
-              $t('firewall.log_files.overview.empty')
-            }}</EmptyListCard>
-          </template>
-          <!-- The chart and its numbers side by side, half each; one above the other when narrow. -->
-          <v-row>
-            <v-col
-              cols="12"
-              md="6"
-            >
-              <ChartView
-                :label="$t('firewall.log_files.overview.chart', { group: title })"
-                :config="option"
-                :height="300"
-              />
-            </v-col>
-            <v-col
-              cols="12"
-              md="6"
-            >
-              <v-table class="mb-0">
-                <caption class="d-sr-only">
-                  {{
-                    $t('firewall.log_files.overview.caption', { group: title })
-                  }}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{{ title }}</th>
-                    <th
-                      scope="col"
-                      class="text-end"
-                    >
-                      {{ $t('firewall.log_files.overview.count') }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr
-                    v-for="(row, index) in counts.data"
-                    :key="index"
+          <AsyncStateFeedback
+            :loading="counts.loading"
+            :has-data="!!hasData"
+          >
+            <v-table class="border rounded">
+              <caption class="d-sr-only">
+                {{
+                  $t('firewall.log_files.overview.caption', { group: title })
+                }}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">{{ title }}</th>
+                  <th
+                    scope="col"
+                    class="text-end"
                   >
-                    <th
-                      scope="row"
-                      class="font-weight-regular text-break"
-                    >
-                      <IpAddressLabel
-                        v-if="isIp(row.label)"
-                        :address="row.label"
-                        :context="{ name: 'address' }"
-                      />
-                      <template v-else>{{ row.label }}</template>
-                    </th>
-                    <td class="text-end">{{ formatNumber(row.value) }}</td>
-                  </tr>
-                </tbody>
-              </v-table>
-            </v-col>
-          </v-row>
-        </AsyncStateFeedback>
-      </LoadErrorNotice>
-    </section>
+                    {{ $t('firewall.log_files.overview.count') }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="(row, index) in counts.data"
+                  :key="index"
+                >
+                  <th
+                    scope="row"
+                    class="font-weight-regular text-break"
+                  >
+                    <IpAddressLabel
+                      v-if="isIp(row.label)"
+                      :address="row.label"
+                      :context="{ name: 'address' }"
+                    />
+                    <template v-else>{{ row.label }}</template>
+                  </th>
+                  <td class="text-end">{{ formatNumber(row.value) }}</td>
+                </tr>
+              </tbody>
+            </v-table>
+          </AsyncStateFeedback>
+        </v-col>
+      </v-row>
+    </LoadErrorNotice>
   </TabPage>
 </template>

@@ -54,10 +54,16 @@ describe('BarChart', () => {
     expect(wrapper.find('ol').exists()).toBe(false)
   })
 
-  it('says why the data did not load, in place of what was there', () => {
+  it('says over the bars, which stay, why the data did not load', () => {
     const wrapper = mountChart({ error: [text('Could not load it.')] })
-    expect(wrapper.get('[role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.get('.v-overlay [role=alert]').text()).toBe('Could not load it.')
     expect(wrapper.find('button').exists()).toBe(false)
-    expect(wrapper.find('ol').exists()).toBe(false)
+    expect(wrapper.findAll('li')).toHaveLength(2)
+  })
+
+  it('says it over placeholder bars that are still when there are no bars', () => {
+    const wrapper = mountChart({ bars: undefined, error: [text('Could not load it.')] })
+    expect(wrapper.get('.v-overlay [role=alert]').text()).toBe('Could not load it.')
+    expect(wrapper.findAll('.v-skeleton-loader--boilerplate')).toHaveLength(5)
   })
 })

@@ -78,6 +78,9 @@ Chart.defaults.set('plugins.datalabels', { display: false })
 /** The kinds of chart registered. */
 export type ChartKind = 'line' | 'doughnut' | 'scatter'
 
+/** What a placeholder pictures: bars too, which are not drawn with Chart.js (`BarChart`). */
+export type PlotKind = ChartKind | 'bar'
+
 /** What a dataset carries for `ChartView`, besides what Chart.js reads. */
 export interface Painted {
   /** Keeps a dataset (and whether it is hidden) the same across updates. */

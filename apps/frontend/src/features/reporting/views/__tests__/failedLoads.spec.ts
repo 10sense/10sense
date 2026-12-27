@@ -41,11 +41,11 @@ async function mountView(view: Parameters<typeof mount>[0]) {
   return wrapper
 }
 type Wrapper = Awaited<ReturnType<typeof mountView>>
-/** What each chart is told: "error", "loading", or whether it is empty (null: not known). */
+/** What each chart is told to show. */
 const charts = (wrapper: Wrapper) =>
   wrapper.findAllComponents(ChartFrame).map((chart) => {
-    const { error, loading, empty } = chart.props()
-    return error ? 'error' : loading ? 'loading' : empty
+    const { error, config } = chart.props()
+    return error ? 'error' : config === undefined ? 'waiting' : config ? 'chart' : 'empty'
   })
 const alerts = (wrapper: Wrapper) =>
   wrapper.findAll('.v-alert[role=alert]').map((alert) => alert.text())
@@ -57,15 +57,15 @@ describe('TrafficGraphView', () => {
     store.isLoaded = true
     store.hostsLoaded = true
     const wrapper = await mountView(TrafficGraphView)
-    expect(charts(wrapper)).toEqual([false, false, false, false])
+    expect(charts(wrapper)).toEqual(['chart', 'chart', 'chart', 'chart'])
     vi.mocked(getJson).mockRejectedValue(httpError(500))
     await store.pollHosts(['lan'])
     await flushPromises()
-    expect(charts(wrapper)).toEqual([false, false, 'error', 'error'])
+    expect(charts(wrapper)).toEqual(['chart', 'chart', 'error', 'error'])
     vi.mocked(getJson).mockResolvedValue({ lan: { status: 'ok', records: [] } })
     await store.pollHosts(['lan'])
     await flushPromises()
-    expect(charts(wrapper)).toEqual([false, false, false, false])
+    expect(charts(wrapper)).toEqual(['chart', 'chart', 'chart', 'chart'])
   })
 
   it('keeps the charts of measured hosts when the rates did not load', async () => {
@@ -73,7 +73,7 @@ describe('TrafficGraphView', () => {
     store.isLoaded = true
     store.hostsLoaded = true
     store.error = failed
-    expect(charts(await mountView(TrafficGraphView))).toEqual(['error', 'error', false, false])
+    expect(charts(await mountView(TrafficGraphView))).toEqual(['error', 'error', 'chart', 'chart'])
   })
 
   it('does not wait for hosts while the interfaces to measure did not load', async () => {
@@ -101,6 +101,20 @@ describe('TopTalkersView', () => {
 })
 
 describe('HealthGraphsView', () => {
+  it('has one frame that waits, without a title, until there are charts', async () => {
+    const store = useHealthGraphStore()
+    const wrapper = await mountView(HealthGraphsView)
+    expect(charts(wrapper)).toEqual(['waiting'])
+    expect(wrapper.getComponent(ChartFrame).props('title')).toBeNull()
+    store.graph.data = {
+      category: store.category,
+      subject: store.subject,
+      charts: [{ label: '', times: [], series: [] }],
+    }
+    await flushPromises()
+    expect(charts(wrapper)).toEqual(['empty'])
+  })
+
   it('turns to one notice when the graph fails, also from the start, and back', async () => {
     const store = useHealthGraphStore()
     store.graph.data = {
@@ -109,13 +123,13 @@ describe('HealthGraphsView', () => {
       charts: [{ label: '', times: [1000], series: [{ name: 'in', unit: '', values: [1] }] }],
     }
     const wrapper = await mountView(HealthGraphsView)
-    expect(charts(wrapper)).toEqual([false])
+    expect(charts(wrapper)).toEqual(['chart'])
     store.graph.error = failed
     await flushPromises()
     expect(charts(wrapper)).toEqual(['error'])
     store.graph.error = null
     await flushPromises()
-    expect(charts(wrapper)).toEqual([false])
+    expect(charts(wrapper)).toEqual(['chart'])
     store.graph.data = null
     store.graph.error = failed
     await flushPromises()

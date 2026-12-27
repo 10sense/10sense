@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson } from '@/lib/api'
 import ChartView from '@/features/app/components/charts/ChartView.vue'
+import PlotPlaceholder from '@/features/app/components/charts/PlotPlaceholder.vue'
 import { useLogOverviewStore } from '../../stores/overview'
 import OverviewView from '../OverviewView.vue'
 
@@ -72,6 +73,20 @@ describe('OverviewView', () => {
     ])
   })
 
+  it('pictures a donut until the first counts are there', async () => {
+    let answer!: (counts: unknown) => void
+    vi.mocked(getJson).mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const { wrapper } = await mountView()
+    expect(wrapper.getComponent(PlotPlaceholder).props('type')).toBe('doughnut')
+    expect(wrapper.find('table').exists()).toBe(false)
+
+    answer(answers.action)
+    await flushPromises()
+    expect(wrapper.findComponent(PlotPlaceholder).exists()).toBe(false)
+    expect(wrapper.findComponent(ChartView).exists()).toBe(true)
+    expect(rows(wrapper)).toHaveLength(2)
+  })
+
   it('counts by the tab chosen, which the URL keeps', async () => {
     const { wrapper, router } = await mountView()
     expect(wrapper.findAll('[role="tab"]').map((tab) => tab.text())).toEqual([
@@ -106,6 +121,7 @@ describe('OverviewView', () => {
   it('says so when the log is empty, and not when it failed', async () => {
     const { wrapper } = await mountView('/firewall/log-files/overview?group=interface')
     expect(wrapper.text()).toContain('The filter log has no entries yet.')
+    expect(wrapper.findComponent(ChartView).exists()).toBe(false)
 
     vi.mocked(getJson).mockRejectedValue(new Error('down'))
     const failed = await mountView('/firewall/log-files/overview?group=src')

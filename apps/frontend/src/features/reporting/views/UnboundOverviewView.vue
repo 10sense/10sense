@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useTranslation } from 'i18next-vue'
 import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { chartOf } from '@/features/app/components/charts/chartOf'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
 import { isEmptySource } from '@/features/app/components/charts/timeSource'
 import { unboundClientsSource } from '../adapters/unboundClients'
@@ -73,36 +74,35 @@ const stats = computed(() => {
   ]
 })
 
-const queryChart = computed(() => {
-  const source = unboundQueriesSource(store.queries.data ?? { times: [], total: [], blocked: [] }, {
-    total: t('reporting.unbound.overview.series.total'),
-    blocked: t('reporting.unbound.overview.series.blocked'),
-  })
-  return {
-    option: timeChart(source, {
-      logarithmic: queryLog.value,
-      format: formatNumber,
-      live: liveTime(querySpan.value),
-    }),
-    // null: no answer yet, or none that worked.
-    empty: store.queries.data ? isEmptySource(source) : null,
-  }
-})
-const clientChart = computed(() => {
-  const source = unboundClientsSource(
-    store.clients.data ?? { times: [], clients: [] },
-    t('reporting.common.other')
+const queryChart = computed(() =>
+  chartOf(
+    store.queries.data &&
+      unboundQueriesSource(store.queries.data, {
+        total: t('reporting.unbound.overview.series.total'),
+        blocked: t('reporting.unbound.overview.series.blocked'),
+      }),
+    (source) =>
+      timeChart(source, {
+        logarithmic: queryLog.value,
+        format: formatNumber,
+        live: liveTime(querySpan.value),
+      }),
+    isEmptySource
   )
-  return {
-    option: timeChart(source, {
-      stacked: !clientLog.value,
-      logarithmic: clientLog.value,
-      format: formatNumber,
-      live: liveTime(clientSpan.value),
-    }),
-    empty: store.clients.data ? isEmptySource(source) : null,
-  }
-})
+)
+const clientChart = computed(() =>
+  chartOf(
+    store.clients.data && unboundClientsSource(store.clients.data, t('reporting.common.other')),
+    (source) =>
+      timeChart(source, {
+        stacked: !clientLog.value,
+        logarithmic: clientLog.value,
+        format: formatNumber,
+        live: liveTime(clientSpan.value),
+      }),
+    isEmptySource
+  )
+)
 const bars = (counts?: DomainCount[]): Bar[] | undefined =>
   counts?.map(({ domain, total, percentage }) => ({
     label: domain,
@@ -134,9 +134,8 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
         <v-col>
           <ChartFrame
             :title="$t('reporting.unbound.overview.charts.queries')"
-            :config="queryChart.option"
-            :empty="queryChart.empty"
-            :loading="store.queries.loading || isPending"
+            :config="queryChart"
+            :loading="store.queries.loading"
             :error="store.queries.error"
           >
             <template #controls>
@@ -151,9 +150,8 @@ const bars = (counts?: DomainCount[]): Bar[] | undefined =>
         <v-col>
           <ChartFrame
             :title="$t('reporting.unbound.overview.charts.clients')"
-            :config="clientChart.option"
-            :empty="clientChart.empty"
-            :loading="store.clients.loading || isPending"
+            :config="clientChart"
+            :loading="store.clients.loading"
             :error="store.clients.error"
           >
             <template #controls>
