@@ -69,6 +69,7 @@ watch(
           :no-data-text="t('app.statistics_tree.no_match')"
           density="compact"
           indent-lines
+          open-on-click
           items-registration="props"
         />
       </v-sheet>

@@ -62,6 +62,18 @@ describe('NetstatView', () => {
     expect(getJson).toHaveBeenCalledTimes(2)
   })
 
+  it.each(['.v-list-item-title', 'button'])(
+    'opens and closes a branch by its %s',
+    async (target) => {
+      const wrapper = await mountView()
+      const branch = wrapper.get('.v-treeview-item')
+      await branch.get(target).trigger('click')
+      expect(branch.attributes('aria-expanded')).toBe('true')
+      await branch.get(target).trigger('click')
+      expect(branch.attributes('aria-expanded')).toBe('false')
+    }
+  )
+
   it('keeps open branches open on refresh, and closes them for another tab', async () => {
     const wrapper = await mountView()
     await openTop(wrapper)
