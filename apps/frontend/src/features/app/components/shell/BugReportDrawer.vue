@@ -60,7 +60,7 @@ onBeforeUnmount(store.close)
       v-model="store.report"
       :label="$t('app.bug_report.fields.report.label')"
       :error="tooLong"
-      :rows="18"
+      :rows="14"
       :note-id="`${id}-public`"
       required
     />
