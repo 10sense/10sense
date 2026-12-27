@@ -24,3 +24,6 @@ export const categorySource = (
   name,
   format,
 })
+
+/** Whether there is anything to draw: a category. */
+export const isEmptyCategories = ({ dataset }: CategorySource) => dataset.source.length === 0

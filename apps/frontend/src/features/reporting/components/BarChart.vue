@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed } from 'vue'
 import type { Message } from '@shared/i18n/message'
-import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
+import ChartCard from '@/features/app/components/charts/ChartCard.vue'
 import { useLoadState } from '@/features/app/composables/useLoadState'
 
 /** One bar of a `BarChart`, largest first; `note` is shown instead of the value. */
@@ -25,7 +25,7 @@ const {
   format: (value: number) => string
   /** Placeholder bars until there are bars, then the bars dimmed. */
   loading?: boolean
-  /** Why the data did not load: in place of what was drawn before, too. */
+  /** Why the data did not load: over the bars, or over placeholder bars when there are none. */
   error?: Message[] | null
 }>()
 /** A bar's label, when it is more than text. */
@@ -34,7 +34,6 @@ defineSlots<{ label?(props: { label: string }): unknown }>()
 /** Of the placeholder bars, in per cent. */
 const PLACEHOLDERS = [90, 70, 55, 40, 30]
 
-const titleId = useId()
 const state = useLoadState(
   () => loading,
   () => (bars ? bars.length > 0 : null)
@@ -45,24 +44,15 @@ const shown = (value: number) => Math.max(value, max.value / 100)
 </script>
 
 <template>
-  <section
-    class="border rounded pa-4"
-    :aria-labelledby="titleId"
-    :aria-busy="loading || undefined"
+  <ChartCard
+    :title="title"
+    :error="error"
+    :empty="state === 'empty'"
+    :busy="loading"
   >
-    <h2
-      :id="titleId"
-      class="text-body-large font-weight-semibold mb-3"
-    >
-      {{ title }}
-    </h2>
-    <LoadErrorNotice
-      v-if="error"
-      :error="error"
-    />
     <ol
-      v-else-if="state === 'placeholder'"
-      class="list-none mb-0"
+      v-if="state === 'placeholder' || (error && !bars)"
+      class="list-none mt-1 mb-0"
       aria-hidden="true"
     >
       <li
@@ -73,19 +63,14 @@ const shown = (value: number) => Math.max(value, max.value / 100)
         <v-skeleton-loader
           type="text"
           color="transparent"
+          :boilerplate="!!error"
           :width="`${width}%`"
         />
       </li>
     </ol>
-    <p
-      v-else-if="state === 'empty'"
-      class="text-medium-emphasis mb-0"
-    >
-      {{ $t('app.charts.no_data') }}
-    </p>
     <ol
       v-else-if="state !== 'unknown'"
-      class="list-none mb-0"
+      class="list-none mt-1 mb-0"
       :class="{ reloading: state === 'reloading' }"
     >
       <li
@@ -114,5 +99,5 @@ const shown = (value: number) => Math.max(value, max.value / 100)
         />
       </li>
     </ol>
-  </section>
+  </ChartCard>
 </template>

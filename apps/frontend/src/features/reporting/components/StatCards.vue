@@ -36,41 +36,38 @@ const { error = null } = defineProps<{
       class="border rounded pa-4"
     >
       <dt class="text-body-small font-weight-regular text-medium-emphasis">{{ stat.label }}</dt>
-      <!-- A line for the number and one for its note. A bone has a margin of 4
-           on every side and its own background; `ma-n4` and `color` take both away. -->
+      <!-- Each bone is inline and one em high, so it sits in the line of text it stands for
+           and the card keeps its height when the text comes. A text that is there stays
+           while it loads again, dimmed. -->
       <dd
-        v-if="stat.value === undefined && loading"
-        class="d-flex flex-column ga-3 py-1 mb-0"
-        aria-hidden="true"
+        class="text-headline-small font-weight-semibold mb-0"
+        :class="{ reloading: loading && stat.value !== undefined }"
       >
         <v-skeleton-loader
-          type="heading"
           color="transparent"
           width="85%"
-          class="ma-n4"
-        />
-        <v-skeleton-loader
-          type="text"
-          color="transparent"
-          width="65%"
-          class="ma-n4"
-        />
-      </dd>
-      <template v-else>
-        <dd
-          class="text-headline-small font-weight-semibold mb-0"
-          :class="{ reloading: loading }"
+          height="1em"
+          :loading="loading && stat.value === undefined"
+          class="d-inline-flex"
         >
           {{ stat.value ?? '–' }}
-        </dd>
-        <dd
-          v-if="stat.note"
-          class="text-body-small text-medium-emphasis mb-0"
-          :class="{ reloading: loading }"
+        </v-skeleton-loader>
+      </dd>
+      <dd
+        v-if="stat.note || (loading && 'note' in stat)"
+        class="text-body-small text-medium-emphasis mb-0"
+        :class="{ reloading: loading && stat.note !== undefined }"
+      >
+        <v-skeleton-loader
+          color="transparent"
+          width="65%"
+          height="1em"
+          :loading="loading && stat.note === undefined"
+          class="d-inline-flex"
         >
           {{ stat.note }}
-        </dd>
-      </template>
+        </v-skeleton-loader>
+      </dd>
     </v-col>
   </v-row>
 </template>

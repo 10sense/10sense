@@ -4,6 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import IpAddressLabel from '@/features/app/components/IpAddressLabel.vue'
 import RefreshButton from '@/features/app/components/RefreshButton.vue'
 import ChartFrame from '@/features/app/components/charts/ChartFrame.vue'
+import { chartOf } from '@/features/app/components/charts/chartOf'
 import { timeChart } from '@/features/app/components/charts/presets/timeChart'
 import { isEmptySource } from '@/features/app/components/charts/timeSource'
 import { insightTotalsSource } from '../adapters/insightTotals'
@@ -106,15 +107,15 @@ const shownSeries = (all: InsightSeries[] = []) => {
 }
 const directionChart = (direction: 'in' | 'out') => {
   const data = store.series.data
-  const source = insightTotalsSource(data?.times ?? [], shownSeries(data?.[direction]), {
-    nameOf: interfaces.nameOf,
-    slotOf: (name) => interfaces.colors.value.get(name) ?? 1,
-  })
-  return {
-    option: timeChart(source, { stacked: stacked.value, format: formatBitrate }),
-    // null: no answer yet, or none that worked.
-    empty: data ? isEmptySource(source) : null,
-  }
+  return chartOf(
+    data &&
+      insightTotalsSource(data.times, shownSeries(data[direction]), {
+        nameOf: interfaces.nameOf,
+        slotOf: (name) => interfaces.colors.value.get(name) ?? 1,
+      }),
+    (source) => timeChart(source, { stacked: stacked.value, format: formatBitrate }),
+    isEmptySource
+  )
 }
 const chartIn = computed(() => directionChart('in'))
 const chartOut = computed(() => directionChart('out'))
@@ -177,8 +178,7 @@ const bars = (items?: InsightTop['ports']): Bar[] | undefined =>
         <v-col>
           <ChartFrame
             :title="$t('reporting.insight.totals.charts.in')"
-            :config="chartIn.option"
-            :empty="chartIn.empty"
+            :config="chartIn"
             :loading="store.series.loading"
             :error="store.series.error"
           />
@@ -186,8 +186,7 @@ const bars = (items?: InsightTop['ports']): Bar[] | undefined =>
         <v-col>
           <ChartFrame
             :title="$t('reporting.insight.totals.charts.out')"
-            :config="chartOut.option"
-            :empty="chartOut.empty"
+            :config="chartOut"
             :loading="store.series.loading"
             :error="store.series.error"
           />
