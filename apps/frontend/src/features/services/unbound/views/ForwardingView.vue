@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 import FormFields from '@/features/app/components/form/FormFields.vue'
 import type { SettingsModel } from '@/features/app/components/form/settingsLayout'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import SettingsForm from '@/features/app/components/SettingsForm.vue'
 import { formatList } from '@/lib/format'
 import TabPage from '@/features/app/components/TabPage.vue'
@@ -62,21 +63,25 @@ const model: SettingsModel = { fields: forwardingFields, textBase: 'services.unb
             cols="2"
             sm="6"
             class="text-right"
-            v-if="nameservers"
+            v-if="settings.nameservers.error || nameservers"
           >
-            <span
-              v-if="nameservers.length > 0"
-              variant="secondary"
-              class="text-medium-emphasis text-body-medium"
-            >
-              {{ $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) }) }}
-            </span>
-            <span
-              v-else
-              variant="warning"
-            >
-              {{ $t('services.unbound.forwarding.no_nameservers') }}
-            </span>
+            <LoadErrorNotice :error="settings.nameservers.error">
+              <span
+                v-if="nameservers?.length"
+                variant="secondary"
+                class="text-medium-emphasis text-body-medium"
+              >
+                {{
+                  $t('services.unbound.forwarding.nameservers', { list: formatList(nameservers) })
+                }}
+              </span>
+              <span
+                v-else
+                variant="warning"
+              >
+                {{ $t('services.unbound.forwarding.no_nameservers') }}
+              </span>
+            </LoadErrorNotice>
           </v-col>
         </v-row>
       </section>
