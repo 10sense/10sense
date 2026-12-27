@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import CheckField from '@/features/app/components/form/CheckField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordHeading from '@/features/app/components/record/RecordHeading.vue'
@@ -47,7 +48,12 @@ function remove(id: string) {
         :name="name"
       />
       <TextField v-bind="form.text('gifif')" />
+      <LoadErrorNotice
+        v-if="addresses.error"
+        :error="addresses.error"
+      />
       <LinkAddressField
+        v-else
         v-bind="form.text('local-addr')"
         :addresses="addresses.data"
       />
