@@ -5,6 +5,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postSearch } from '@/lib/api'
 import { shownErrors } from '@/tests/shownErrors'
 import { httpError } from '@/tests/apiErrors'
+import { useDnsmasqTagListStore } from '../../stores/tagList'
 import HostsView from '../HostsView.vue'
 
 vi.mock('@/lib/api', () => ({
@@ -54,4 +55,17 @@ it('says why in place of the tag filter when the tags did not load, until a refr
   await flushPromises()
   expect(shownErrors(wrapper)).toEqual([])
   expect(filter().isVisible()).toBe(true)
+})
+
+it('asks for the tags again on the next visit when a later load of them failed', async () => {
+  tagsFail = false
+  const wrapper = await open()
+  tagsFail = true
+  await useDnsmasqTagListStore().list.load()
+  await flushPromises()
+  expect(shownErrors(wrapper)).toHaveLength(1)
+  wrapper.unmount()
+
+  tagsFail = false
+  expect(shownErrors(await open())).toEqual([])
 })
