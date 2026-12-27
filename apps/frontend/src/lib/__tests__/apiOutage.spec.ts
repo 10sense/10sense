@@ -1,6 +1,7 @@
 import axios, {
   AxiosError,
   CanceledError,
+  type AxiosProgressEvent,
   type CreateAxiosDefaults,
   type InternalAxiosRequestConfig,
 } from 'axios'
@@ -9,24 +10,43 @@ import { failInOutage, handleOutages } from '../apiOutage'
 import { bus } from '../bus'
 
 /** What the fake network does with a request: no answer, a timeout, or an answer. */
-type Reply = 'down' | 'timeout' | { status?: number; data?: unknown }
+type Reply =
+  | 'down'
+  | 'timeout'
+  | { status?: number; data?: unknown }
+  /** A timeout after so many bytes of the answer, the last of them `stalled` ms before it. */
+  | { timeoutAfter: number; stalled?: number; status?: number }
 
 /** The firewall as the fake network sees it: what every request gets, unless a test says otherwise. */
 let firewall: Reply
-const transport = vi.fn<(config: InternalAxiosRequestConfig) => Reply>()
+/** An answer that a test gives later: a request that is still on its way. */
+type Pending = Promise<Reply>
+const transport = vi.fn<(config: InternalAxiosRequestConfig) => Reply | Pending>()
 const events: [string, unknown][] = []
 const record = (type: string, event: unknown) => events.push([type, event])
-const types = () => events.map(([type]) => type)
+/** What tells of an outage; `api:slow` tells of none, and is counted by `slow`. */
+const types = () => events.map(([type]) => type).filter((type) => type !== 'api:slow')
+/** How often the connection was found too slow for a request. */
+const slow = () => events.filter(([type]) => type === 'api:slow').length
 const calls = () => transport.mock.calls.map(([config]) => `${config.method} ${config.url}`)
+
+/** Bytes of an answer coming in; with the status of the answer, as the browser tells it. */
+const progress = (loaded: number, status?: number) =>
+  ({ loaded, bytes: loaded, event: { target: { status } } }) as AxiosProgressEvent
 
 function client() {
   const config: CreateAxiosDefaults = {
     baseURL: '/api',
     timeout: 15000,
     adapter: async (config) => {
-      const reply = transport(config)
+      const reply = await transport(config)
       if (reply === 'down') throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
       if (reply === 'timeout') throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+      if ('timeoutAfter' in reply) {
+        config.onDownloadProgress?.(progress(reply.timeoutAfter, reply.status))
+        await new Promise((resolve) => setTimeout(resolve, reply.stalled ?? 0))
+        throw new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+      }
       const { status = 200, data = {} } = reply
       const response = { status, data, headers: {}, config, statusText: '' }
       if (status >= 400) {
@@ -38,7 +58,8 @@ function client() {
   const http = axios.create(config)
   const probeHttp = axios.create(config)
   const control = handleOutages(http, {
-    probe: (_, timeout) => probeHttp.get('/probe', { timeout }),
+    probe: (_, timeout, signal) => probeHttp.get('/probe', { timeout, signal }),
+    sameFirewall: (a, b) => a.headers.get('X-Firewall') === b.headers.get('X-Firewall'),
   })
   return { http, ...control }
 }
@@ -80,6 +101,7 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(calls()).toEqual(['get /a', 'get /probe', 'get /a'])
     expect(types()).toEqual([])
+    expect(slow()).toBe(0)
   })
 
   it('checks with the probe, reports the outage and its checks, and sends the read at its end', async () => {
@@ -116,6 +138,188 @@ describe('handleOutages', () => {
     await tick(1000)
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(types()).toEqual([])
+  })
+
+  it.each([
+    ['an answer', { data: { ok: true } }],
+    ['an error of the firewall', { status: 500 }],
+  ])('ends a check on %s to another request: the firewall is not away', async (_, answer) => {
+    const { http } = client()
+    let check!: (reply: Reply) => void
+    transport.mockImplementation((config) => {
+      if (config.url === '/probe') return new Promise<Reply>((resolve) => (check = resolve))
+      if (config.url === '/b') return answer
+      return calls().length === 1 ? 'down' : firewall
+    })
+    const read = http.get('/a')
+    await tick(0)
+    await http.get('/b').catch(() => {})
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    // The check is given up; whatever it finds now, it is of an outage that is over.
+    expect(transport.mock.calls[1]?.[0].signal).toMatchObject({ aborted: true })
+    check('down')
+    await tick(5000)
+    expect(calls()).toEqual(['get /a', 'get /probe', 'get /b', 'get /a'])
+    expect(types()).toEqual([])
+  })
+
+  it('ends an outage on the answer to a request that was sent in it', async () => {
+    const { http } = client()
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(0)
+    expect(types()).toContain('api:unreachable')
+    firewall = { data: { ok: true } }
+    await http.post('/log', {}, { retry: false })
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    expect(types().at(-1)).toBe('api:restored')
+    expect(calls()).toEqual(['get /a', 'get /probe', 'post /log', 'get /a'])
+  })
+
+  it.each([
+    ['a read', 'get', undefined],
+    ['a POST', 'post', undefined],
+    ['a POST that is always sent', 'post', false],
+  ] as const)(
+    'fails %s that timed out while its answer came in, without a check and unsent again',
+    async (_, method, retry) => {
+      const { http } = client()
+      const heard = vi.fn()
+      transport.mockReturnValueOnce({ timeoutAfter: 4096 })
+      const request = http.request({ method, url: '/large', retry, onDownloadProgress: heard })
+      const failed = request.catch((error: unknown) => error)
+      await tick(0)
+      await expect(failed).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { tooSlow: true } })
+      await tick(5000)
+      expect(calls()).toEqual([`${method} /large`])
+      expect(types()).toEqual([])
+      expect(slow()).toBe(1)
+      // The caller still hears of the bytes itself.
+      expect(heard).toHaveBeenCalledWith(progress(4096))
+    }
+  )
+
+  it('checks the firewall when an answer broke off long before the time was up, and does not send the read again when it answers', async () => {
+    const { http } = client()
+    transport.mockReturnValueOnce({ timeoutAfter: 4096, stalled: 10_000 })
+    const read = http.get('/large').catch((error: unknown) => error)
+    await tick(11_000)
+    await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { tooSlow: true } })
+    expect(calls()).toEqual(['get /large', 'get /probe'])
+    expect(types()).toEqual([])
+    expect(slow()).toBe(1)
+  })
+
+  it('has a read whose answer broke off wait through the outage that follows', async () => {
+    const { http } = client()
+    transport.mockReturnValueOnce({ timeoutAfter: 4096, stalled: 10_000 })
+    const read = http.get('/large')
+    await tick(9000)
+    firewall = 'down'
+    await tick(2000)
+    expect(types()).toContain('api:unreachable')
+    firewall = { data: { ok: true } }
+    await tick(5000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
+  it('does not take what a proxy says for the firewall for its answer', async () => {
+    const { http } = client()
+    let other!: InternalAxiosRequestConfig
+    transport.mockImplementation((config) => {
+      if (config.url !== '/b') return firewall
+      other = config
+      return new Promise<Reply>(() => {})
+    })
+    firewall = { status: 502 }
+    const read = http.get('/a')
+    void http.get('/b')
+    await tick(0)
+    expect(types()).toContain('api:unreachable')
+    other.onDownloadProgress?.(progress(120, 502))
+    expect(types()).not.toContain('api:restored')
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
+  it('ends an outage on the first bytes of an answer', async () => {
+    const { http } = client()
+    let slow!: InternalAxiosRequestConfig
+    transport.mockImplementation((config) => {
+      if (config.url !== '/slow') return firewall
+      slow = config
+      return new Promise<Reply>(() => {})
+    })
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(0)
+    expect(types()).toContain('api:unreachable')
+    void http.post('/slow', {}, { retry: false })
+    await tick(0)
+    firewall = { data: { ok: true } }
+    slow.onDownloadProgress?.(progress(0, 200))
+    expect(types()).not.toContain('api:restored')
+    slow.onDownloadProgress?.(progress(512, 200))
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    expect(types().at(-1)).toBe('api:restored')
+  })
+
+  it('does not take the answer of another firewall for that of the one that is away', async () => {
+    const { http } = client()
+    const to = (firewall: string) => ({ headers: { 'X-Firewall': firewall } })
+    transport.mockImplementation((config) =>
+      config.url === '/b' ? { data: { ok: true } } : firewall
+    )
+    firewall = 'down'
+    const read = http.get('/a', to('one'))
+    await tick(0)
+    await http.post('/b', {}, { retry: false, ...to('two') })
+    expect(types()).not.toContain('api:restored')
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
+  it('takes a check that fails while the page is left for no answer either way', async () => {
+    const { http } = client()
+    window.dispatchEvent(new Event('pagehide'))
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(1000)
+    expect(types()).toEqual([])
+    // The page is shown again, from the browser's cache.
+    window.dispatchEvent(new Event('pageshow'))
+    await tick(1)
+    expect(types()).toContain('api:unreachable')
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+  })
+
+  it('checks an outage that began while the check of the one before was still on its way', async () => {
+    const { http } = client()
+    let check!: (reply: Reply) => void
+    transport.mockImplementation((config) => {
+      if (config.url !== '/probe') return firewall
+      return calls().length === 2 ? new Promise<Reply>((resolve) => (check = resolve)) : firewall
+    })
+    firewall = 'down'
+    const first = http.get('/a').catch((error: unknown) => error)
+    await tick(0)
+    firewall = { data: { ok: true } }
+    await http.get('/b')
+    await first
+    firewall = 'down'
+    const second = http.get('/c')
+    await tick(0)
+    // The old check comes back at last: the new outage has its own.
+    check('down')
+    await tick(0)
+    expect(events).toContainEqual(['api:unreachable', { cause: 'unreachable' }])
+    firewall = { data: { ok: true } }
+    await tick(1000)
+    await expect(second).resolves.toMatchObject({ data: { ok: true } })
   })
 
   it('does not send a POST again that may have reached the firewall', async () => {
@@ -237,6 +441,8 @@ describe('handleOutages', () => {
       // Sent again once, not forever.
       expect(calls()).toEqual(['get /slow', 'get /probe', 'get /slow', 'get /probe'])
       expect(types()).toEqual([])
+      // Each timeout that a check cleared: the firewall answers, the connection is slow.
+      expect(slow()).toBe(3)
     }
   )
 
@@ -254,6 +460,7 @@ describe('handleOutages', () => {
       const checks = transport.mock.calls.slice(1).map(([config]) => config.timeout)
       // Only the first: the checks of the outage are as patient as ever.
       expect(checks).toEqual([expected, 15000])
+      expect(slow()).toBe(0)
       firewall = {}
       await tick(2000)
       await read
@@ -292,6 +499,21 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ response: { status: 504 } })
   })
 
+  it('does not take a timeout that its caller cut short for a slow connection', async () => {
+    const { http } = client()
+    transport.mockImplementation((config) => {
+      if (config.url === '/b') return { timeoutAfter: 512 }
+      return calls().length === 1 ? 'timeout' : firewall
+    })
+    const read = http.get('/a', { timeout: 2500 })
+    await tick(1000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    const partial = http.get('/b', { timeout: 2500 }).catch((error: unknown) => error)
+    await tick(1000)
+    await expect(partial).resolves.toMatchObject({ config: { tooSlow: true } })
+    expect(slow()).toBe(0)
+  })
+
   it('sends a read that timed out again when the firewall was down', async () => {
     const { http } = client()
     firewall = 'timeout'
@@ -300,6 +522,38 @@ describe('handleOutages', () => {
     expect(events).toContainEqual(['api:unreachable', { cause: 'timeout' }])
     firewall = { data: { ok: true } }
     await tick(2000)
+    await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    // It was away, not slow.
+    expect(slow()).toBe(0)
+  })
+
+  it('fails a read that times out again after the outage that followed its first timeout', async () => {
+    const { http } = client()
+    firewall = 'timeout'
+    const read = http.get('/a').catch((error: unknown) => error)
+    await tick(1000)
+    expect(types()).toContain('api:unreachable')
+    // The firewall is back, but not for this read.
+    transport.mockImplementation((config) => (config.url === '/a' ? 'timeout' : firewall))
+    firewall = { data: { ok: true } }
+    await tick(2000)
+    await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { timedOut: true } })
+    await tick(5000)
+    // Sent twice in all; its second timeout still has the firewall checked.
+    expect(calls().filter((call) => call === 'get /a')).toHaveLength(2)
+    expect(calls().at(-1)).toBe('get /probe')
+    expect(types().filter((type) => type === 'api:unreachable')).toHaveLength(1)
+  })
+
+  it('sends a read again after every outage that it did not time out in', async () => {
+    const { http } = client()
+    firewall = 'down'
+    const read = http.get('/a')
+    await tick(0)
+    transport.mockImplementation((config) =>
+      config.url === '/a' && calls().length < 6 ? 'down' : { data: { ok: true } }
+    )
+    await tick(5000)
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
   })
 
@@ -457,7 +711,7 @@ describe('handleOutages', () => {
     const settings: CreateAxiosDefaults = {
       baseURL: '/api',
       adapter: async (config) => {
-        const reply = transport(config)
+        const reply = await transport(config)
         // As axios, when the page is left with a request under way.
         if (reply === 'timeout')
           throw new AxiosError('Request aborted', AxiosError.ECONNABORTED, config)

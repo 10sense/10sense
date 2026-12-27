@@ -18,8 +18,11 @@ export function cause(error: unknown): Message {
   // Thrown by our own code, for an answer that tells of no error of its own.
   if (!isAxiosError(error)) return msg('errors.cause.unexpected')
   if (!error.response || transportFailure(error)) {
-    // Sent again after a check that the firewall answered (./apiOutage).
-    return msg(error.config?.resent ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
+    const { tooSlow, resent, timedOut } = error.config ?? {}
+    // The answer was coming in when the time was up (./apiOutage).
+    if (tooSlow) return msg('errors.cause.too_slow')
+    // Sent again after a check that the firewall answered, or after a timeout.
+    return msg(resent || timedOut ? 'errors.cause.no_answer' : 'errors.cause.unreachable')
   }
   return msg('errors.cause.failed', { status: error.response.status })
 }
@@ -61,6 +64,10 @@ export function isProxyNoAnswer(error: unknown): boolean {
 /** Statuses with which a proxy or the web server answers for the firewall's API. */
 const GATEWAY_STATUSES = [502, 503, 504]
 
+/** Whether a proxy or the web server answered, not the firewall's API. */
+export const isGatewayStatus = (status?: number) =>
+  status !== undefined && GATEWAY_STATUSES.includes(status)
+
 /**
  * Why a request failed on the way to the firewall, or null when the firewall
  * answered (with any status) or the request was cancelled, by its caller or by
@@ -72,13 +79,29 @@ export function transportFailure(error: unknown): OutageCause | null {
   if (!isAxiosError<unknown>(error) || error.code === AxiosError.ERR_CANCELED) return null
   const { response } = error
   if (response) {
-    return GATEWAY_STATUSES.includes(response.status) || isProxyNoAnswer(error) ? 'gateway' : null
+    return isGatewayStatus(response.status) || isProxyNoAnswer(error) ? 'gateway' : null
   }
   // Not ECONNABORTED: with the client's `clarifyTimeoutError` that is a request
   // the browser aborted, when the page is left.
   if (error.code === AxiosError.ETIMEDOUT) return 'timeout'
   if (error.code !== AxiosError.ERR_NETWORK) return null
   return typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'unreachable'
+}
+
+/**
+ * What a failed request says of the firewall: that it answers (true), that it
+ * does not (false), or nothing (null).
+ *
+ * A request that failed on the way after a check found the firewall up, or for
+ * which the connection was too slow, is its own failure (see ./apiOutage). A
+ * second timeout says nothing: the firewall is being checked once more. A
+ * firewall that is away shows as an outage.
+ */
+export function firewallAnswers(error: unknown): boolean | null {
+  if (transportFailure(error) === null) return true
+  const { resent, tooSlow, timedOut } = (isAxiosError(error) && error.config) || {}
+  if (resent || tooSlow) return true
+  return timedOut ? null : false
 }
 
 /**

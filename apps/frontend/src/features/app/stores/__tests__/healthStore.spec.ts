@@ -112,6 +112,44 @@ describe('health store', () => {
     expect(calls(STATUS)).toHaveLength(4)
   })
 
+  const alone = (flag: 'resent' | 'tooSlow' | 'timedOut') =>
+    new AxiosError('timeout', AxiosError.ETIMEDOUT, { headers: new AxiosHeaders(), [flag]: true })
+
+  it.each(['resent', 'tooSlow', 'timedOut'] as const)(
+    'does not take the firewall for away when only its poll got no answer (%s)',
+    async (flag) => {
+      const health = useHealthStore()
+      await health.poll()
+      firewall.up = alone(flag)
+      await health.poll()
+      expect(health.isReachable).toBe(true)
+      expect(health.lastHttpStatus).toBeNull()
+    }
+  )
+
+  it('does not take the firewall for back on such a poll while an outage is on', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    bus.emit('api:unreachable', { cause: 'timeout' })
+    firewall.up = alone('resent')
+    await health.poll()
+    expect(health.isReachable).toBe(false)
+  })
+
+  it('tells when the last answered poll was sent, whatever its status', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    expect(health.lastAnsweredSentAt).toBe(1_000_000)
+    vi.setSystemTime(1_030_000)
+    firewall.up = answered(403)
+    await health.poll()
+    expect(health.lastAnsweredSentAt).toBe(1_030_000)
+    vi.setSystemTime(1_060_000)
+    firewall.up = alone('tooSlow')
+    await health.poll()
+    expect(health.lastAnsweredSentAt).toBe(1_030_000)
+  })
+
   it('does not overlap polls', async () => {
     const health = useHealthStore()
     await Promise.all([health.poll(), health.poll()])
@@ -156,6 +194,18 @@ describe('health store: reboot', () => {
     bus.on('system:changed', changed)
     return { up, changed }
   }
+
+  it('takes a poll without an answer for the firewall going down, also when it failed alone', async () => {
+    const health = useHealthStore()
+    await health.poll()
+    bus.emit('instance:reboot')
+    firewall.up = new AxiosError('timeout', AxiosError.ETIMEDOUT, {
+      headers: new AxiosHeaders(),
+      resent: true,
+    })
+    await health.poll()
+    expect(health.isReachable).toBe(false)
+  })
 
   it('is back once it went down, answers and has booted', async () => {
     const health = useHealthStore()

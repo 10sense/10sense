@@ -1,11 +1,11 @@
-import { computed, ref, shallowReactive } from 'vue'
+import { computed, ref, shallowReactive, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { recheck } from '@/lib/api'
 import { bus, type OutageCause } from '@/lib/bus'
 import { multiMode } from '@/lib/mode'
 import { useHealthStore } from './healthStore'
 
-export type ConnectionState = 'unknown' | 'online' | 'offline'
+export type ConnectionState = 'unknown' | 'online' | 'slow' | 'offline'
 
 /** The firewall's API stopped answering; reads wait for it (see lib/apiOutage). */
 export interface Outage {
@@ -21,16 +21,38 @@ export interface Outage {
  * shell shows over the page, unless the firewall is expected to be down (see
  * `expectDowntime`). Without one, single-firewall builds go by the health
  * check (useHealthStore); multi-admin builds, which have none, by outages only.
+ *
+ * Single-firewall builds also say when the connection is slow: a request timed
+ * out although the firewall answers, until a health check that was sent after
+ * it is answered. Multi-admin has no check that would say when that is over.
  */
 export const useConnectionStore = defineStore('connection', () => {
   const health = multiMode ? null : useHealthStore()
   const outage = ref<Outage | null>(null)
+  const slow = ref(false)
   const state = computed<ConnectionState>(() => {
     if (outage.value) return 'offline'
     if (!health) return 'online'
     if (health.isReachable === null) return 'unknown'
-    return health.isReachable ? 'online' : 'offline'
+    if (!health.isReachable) return 'offline'
+    return slow.value ? 'slow' : 'online'
   })
+
+  if (health) {
+    let slowAt = 0
+    bus.on('api:slow', () => {
+      slow.value = true
+      slowAt = Date.now()
+    })
+    // Not a check from before: its answer may be the very one that showed the
+    // firewall up while another request timed out.
+    watch(
+      () => health.lastAnsweredSentAt,
+      (sentAt) => {
+        if (sentAt !== null && sentAt > slowAt) slow.value = false
+      }
+    )
+  }
 
   /** A restart or shutdown that was asked for here explains the outage. */
   const restarting = computed(() => health?.rebootPending ?? false)

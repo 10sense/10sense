@@ -31,6 +31,12 @@ type AppEvents = {
    */
   'api:restored': void
   /**
+   * A request timed out although the firewall answers: the connection is too
+   * slow for it (see ./apiOutage). For the connection's state only; nothing
+   * loads again on it.
+   */
+  'api:slow': void
+  /**
    * A plugin endpoint answered 404: the os-10sense plugin is missing or out of
    * date. The app shell covers the app until the user reloads.
    */

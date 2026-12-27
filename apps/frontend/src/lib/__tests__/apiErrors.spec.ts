@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { msg, text } from '@shared/i18n/message'
 import { httpError, otherFailures } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
-import { failure, transportFailure, isAborted, isDenied } from '../apiErrors'
+import { firewallAnswers, failure, transportFailure, isAborted, isDenied } from '../apiErrors'
 
 const mode = vi.hoisted(() => ({ plugin: false }))
 vi.mock('../mode', () => ({
@@ -70,6 +70,20 @@ describe('failure', () => {
     const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
     expect(rendered(failure(error, what))).toBe(
       'Could not load the routes. The firewall is up, but did not answer this request.'
+    )
+  })
+
+  it('does not blame the connection for a read that timed out twice', () => {
+    const config = { headers: new AxiosHeaders(), timedOut: true }
+    const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+    expect(failure(error, what)).toEqual([what, msg('errors.cause.no_answer')])
+  })
+
+  it('blames the connection when the answer was coming in as the time was up', () => {
+    const config = { headers: new AxiosHeaders(), tooSlow: true }
+    const error = new AxiosError('timeout', AxiosError.ETIMEDOUT, config)
+    expect(rendered(failure(error, what))).toBe(
+      'Could not load the routes. The connection to the firewall is too slow: the answer did not arrive in time.'
     )
   })
 
@@ -147,5 +161,19 @@ describe('transportFailure', () => {
     // A request the browser aborted, when the page is left.
     expect(transportFailure(coded(AxiosError.ECONNABORTED))).toBeNull()
     expect(transportFailure(new Error('x'))).toBeNull()
+  })
+
+  it('tells what a failed request says of the firewall', () => {
+    const timeout = (config = {}) =>
+      new AxiosError('timeout', AxiosError.ETIMEDOUT, { headers: new AxiosHeaders(), ...config })
+    expect(firewallAnswers(httpError(500))).toBe(true)
+    expect(firewallAnswers(new Error('boom'))).toBe(true)
+    expect(firewallAnswers(timeout())).toBe(false)
+    expect(firewallAnswers(httpError(502))).toBe(false)
+    // Its own failure: a check found the firewall up, or the connection was too slow.
+    expect(firewallAnswers(timeout({ resent: true }))).toBe(true)
+    expect(firewallAnswers(timeout({ tooSlow: true }))).toBe(true)
+    // A second timeout: the check that follows says.
+    expect(firewallAnswers(timeout({ timedOut: true }))).toBeNull()
   })
 })
