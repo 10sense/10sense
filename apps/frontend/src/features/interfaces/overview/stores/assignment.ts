@@ -1,7 +1,14 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getJson, postJson, RECONFIGURE_TIMEOUT } from '@/lib/api'
-import { actionSlice, applySlice, listSlice, modelCheck, modelEditorSlice } from '@/store/slices'
+import {
+  actionSlice,
+  applySlice,
+  dataSlice,
+  listSlice,
+  modelCheck,
+  modelEditorSlice,
+} from '@/store/slices'
 import { useInterfacesStore } from '@/store/interfacesStore'
 import { InterfacesNetworkInterfaceInterfaceItem } from '@shared/api/generated/rules/interfaces'
 import { msg } from '@shared/i18n/message'
@@ -48,10 +55,15 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
   })
 
   /** Changes saved before, here or elsewhere, that wait to be applied. */
-  async function checkPending() {
-    const { status } = PendingSchema.parse(await getJson('/interfaces/assignment/pending'))
-    if (status === 'pending') apply.mark()
-  }
+  const pending = dataSlice<boolean>({
+    loadFailed: msg('interfaces.assignment.errors.pending'),
+    async fetch() {
+      const { status } = PendingSchema.parse(await getJson('/interfaces/assignment/pending'))
+      const waiting = status === 'pending'
+      if (waiting) apply.mark()
+      return waiting
+    },
+  })
 
   /** Every device an assignment can take, as the device field of a new one offers them. */
   const devices = listSlice<UnassignedDevice>({
@@ -125,5 +137,5 @@ export const useInterfacesAssignmentStore = defineStore('interfaces/assignment',
     },
   })
 
-  return { apply, checkPending, devices, unassigned, device, editor, removal, assignmentName }
+  return { apply, pending, devices, unassigned, device, editor, removal, assignmentName }
 })

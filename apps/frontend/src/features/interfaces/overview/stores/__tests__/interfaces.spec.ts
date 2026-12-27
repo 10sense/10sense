@@ -7,6 +7,7 @@ vi.mock('@/lib/api', () => api)
 import { assignmentApplies, type Assignment } from '../../assignmentForm'
 import { useInterfacesAssignmentStore } from '../assignment'
 import { useInterfacesOverviewStore } from '../overview'
+import { rendered } from '@/tests/messages'
 
 const option = (value: string, selected = 0) => ({ value, selected })
 
@@ -155,9 +156,22 @@ describe('Interfaces stores', () => {
   it('marks changes pending that the firewall has not applied', async () => {
     api.getJson.mockResolvedValue({ status: 'pending' })
     const store = useInterfacesAssignmentStore()
-    await store.checkPending()
+    await store.pending.load()
     expect(api.getJson).toHaveBeenCalledWith('/interfaces/assignment/pending')
     expect(store.apply.pending).toBe(true)
+  })
+
+  it.each([
+    ['fails', () => api.getJson.mockRejectedValue(new Error('down'))],
+    ['gives a malformed answer', () => api.getJson.mockResolvedValue([])],
+  ])('says so and marks nothing when the check for them %s', async (_, answer) => {
+    answer()
+    const store = useInterfacesAssignmentStore()
+    await store.pending.load()
+    expect(rendered(store.pending.error)).toContain(
+      'Could not check for changes waiting to be applied.'
+    )
+    expect(store.apply.pending).toBe(false)
   })
 
   it('applies the fields of the configuration types only', () => {
