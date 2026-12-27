@@ -76,7 +76,13 @@ export function shown(page: Page): Promise<Shown> {
     ]
     return {
       // As src/tests/shownErrors.ts: a field's message is an alert too, but not a notice.
-      alerts: all('.v-alert[role=alert]').map(text),
+      // A notice is the alert itself, or sits in one (FirmwareJobPanel, ActionError);
+      // a switch that could not read its state says so in a line under it (EnableSwitch).
+      alerts: [
+        ...all('.v-alert[role=alert]'),
+        ...all('[role=alert]').filter((alert) => alert.querySelector('.v-alert')),
+        ...all('p.text-error[id$="-error"]'),
+      ].map(text),
       toasts: all('.v-snackbar__wrapper').map(text),
       outage: dialog ? text(dialog) : null,
       busy,
@@ -128,5 +134,9 @@ export async function visit(page: Page, path: string) {
   })
 }
 
-/** The page as assistive technology reads it: what a recovered page is compared with. */
-export const snapshot = (page: Page) => page.locator('body').ariaSnapshot()
+/**
+ * The page as assistive technology reads it: what a recovered page is compared
+ * with. Without the time the dashboard was last updated at: the browser's clock.
+ */
+export const snapshot = async (page: Page) =>
+  (await page.locator('body').ariaSnapshot()).replace(/Last updated [^\n"]*/g, 'Last updated')

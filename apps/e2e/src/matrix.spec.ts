@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 import { DEV_URL, hasBuild, serveBuild } from './app'
 import { ReplayApi, type Fault, type FaultKind } from './api'
-import { judge, judgeRecovery, type Violation } from './oracles'
+import { judge, judgeRecovery, UNCAUGHT, type Violation } from './oracles'
 import { CAUSES, settle, shown, snapshot, visit } from './page'
 import { known } from './known'
 import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
@@ -53,7 +53,7 @@ async function open(page: Page, route: string) {
   // The route's own answers first, then the shell's for what the route's visit did not ask.
   const api = new ReplayApi([route, SHELL_ROUTE].map(loadRecording))
   const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('pageerror', (error) => errors.push(UNCAUGHT + error.message))
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
   })

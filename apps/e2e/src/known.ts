@@ -4,8 +4,8 @@ import type { Target } from './recording'
 /** A violation the design accepts: reported by `pnpm summary`, and fails no case. */
 interface Known {
   oracle: string
-  /** The request that fails, without `/api`. */
-  path: RegExp
+  /** The request that fails, without `/api`. Without it: whatever fails, or nothing. */
+  path?: RegExp
   /** The routes it holds on; every route without it. */
   route?: RegExp
   reason: string
@@ -16,24 +16,76 @@ const KNOWN: Known[] = [
   {
     oracle: 'a failed load is shown in place',
     path: /^\/interfaces\/overview\/interfaces_info$/,
-    // Where it only colours: a page that lists interfaces from it must say when it fails.
-    route: /^\/(services\/unbound\/settings|reporting\/traffic\/graph)$/,
+    // Where it only colours: the names and options come from the page's own request.
+    // Not where it is the only source of an interface's name (point-to-point, packet
+    // capture, the IDS alerts, Insight), nor the dashboard, whose card it fills.
+    route: new RegExp(
+      `^/(${[
+        'services/unbound/settings',
+        'reporting/traffic/(graph|top-talkers)',
+        'firewall/(groups|nat/destination-nat|rules/all-rules)/create',
+        'interfaces/hostwatch/(hosts|settings)',
+        'interfaces/virtual-devices/bridge/create',
+        'routing/gateways(/create)?',
+        'services/captive-portal/zones(/create)?',
+        'services/dhcp-relay/relays',
+        'services/dnsmasq/(dhcp-boot|dhcp-options|dhcp-ranges|leases|settings)',
+        'services/intrusion-detection/settings',
+        'services/kea-dhcpv4/(leases|settings)',
+        'services/kea-dhcpv6/(leases|settings|subnets)',
+        'services/network-time/settings',
+        'services/router-advertisements/interfaces(/create)?',
+        'settings/management/(ssh|web)',
+      ].join('|')})$`
+    ),
     reason:
       'Only gives interface badges and lines their app-wide colour, order and name (useNetworkInterfaceColors); the page falls back to its own list. Accepted 2026-12-27.',
   },
   {
     oracle: 'a failed load is shown in place',
-    path: /^\/tensense\/model\/validate\//,
+    path: /^\/tensense\/(model|settings|ppps|auth_servers)\/validate(_modem)?(\/|$)/,
     reason:
       'A live check that fails checks nothing (useRemoteChecks): the form stays usable, and saving has the firewall check again.',
+  },
+  {
+    oracle: 'a failed load is shown in place',
+    path: /^\/core\/defaults\/get$/,
+    route: /^\/settings\/backup\/backups$/,
+    reason:
+      'Only adds the default LAN address to the description of a reset; left out when unknown (stores/defaults.ts).',
+  },
+  {
+    oracle: 'a failed load is shown in place',
+    path: /^\/core\/firmware\/get_options$/,
+    route: /^\/settings\/updates\/status$/,
+    reason: "Only names the mirror; without it the mirror's URL shows alone (firmwareOptions.ts).",
+  },
+  {
+    oracle: 'a failed load is shown in place',
+    path: /^\/hostdiscovery\/settings\/get$/,
+    route: /^\/interfaces\/hostwatch\/hosts$/,
+    reason:
+      "Only gives the interface filter its options, which fall back to the listed hosts' (HostsView.vue).",
+  },
+  {
+    oracle: 'a failed load is shown in place',
+    path: /^\/diagnostics\/dns\/reverse_lookup$/,
+    route: /^\/interfaces\/hostwatch\/hosts$/,
+    reason:
+      'A failed lookup leaves the hosts nameless (lib/reverseLookup.ts): they are told by address.',
+  },
+  {
+    oracle: 'recovered: the page is as without the fault',
+    route: /^\/reporting\/traffic\/top-talkers$/,
+    reason:
+      "The replay's doing: the totals add up every measurement, and the replay repeats its one answer on each visit.",
   },
 ]
 
 export const known = ({ oracle }: Violation, route: string, target?: Target) =>
-  !!target &&
   KNOWN.some(
     (entry) =>
       entry.oracle === oracle &&
-      entry.path.test(target.path.replace('/api', '')) &&
+      (entry.path ? !!target && entry.path.test(target.path.replace('/api', '')) : true) &&
       (entry.route?.test(route) ?? true)
   )

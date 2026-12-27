@@ -14,13 +14,16 @@ export interface Evidence {
   shown: Shown
   /** What was still busy when the wait for the page ran out. */
   stuck: string[]
-  /** Uncaught errors and `console.error` lines. */
+  /** `console.error` lines, and uncaught errors behind `UNCAUGHT`. */
   errors: string[]
   /** How often the request that fails was sent. */
   sent: number
   /** The request is one that repeats by itself. */
   polled: boolean
 }
+
+/** What marks an error nothing caught, a rejected promise among them. */
+export const UNCAUGHT = 'uncaught: '
 
 /** Chromium's own line for a request that failed: not the app's. */
 const BROWSER_NOISE = /^Failed to load resource/
@@ -43,7 +46,11 @@ export function judge({ kind, shown, stuck, errors, sent, polled }: Evidence): V
   const unexpected = errors.filter(
     (line) => !BROWSER_NOISE.test(line) && !(kind === 'payload' && UNEXPECTED_ANSWER.test(line))
   )
-  if (unexpected.length) add('no uncaught error', unexpected)
+  const uncaught = unexpected.filter((line) => line.startsWith(UNCAUGHT))
+  const logged = unexpected.filter((line) => !line.startsWith(UNCAUGHT))
+  if (uncaught.length) add('no uncaught error', uncaught)
+  // lib/apiErrors logs where an answer went wrong, never the answer: it can hold secrets.
+  if (logged.length) add('no error logged to the console', logged)
 
   if (kind === 'outage') {
     // The app shell's overlay says it; the reads wait under it, so the page may show as loading.
