@@ -72,6 +72,34 @@ describe('LogViewer', () => {
     expect(wrapper.text()).toContain('Start of the log')
   })
 
+  it('tints the rows of warnings and worse', async () => {
+    const names = ['Emergency', 'Alert', 'Critical', 'Error', 'Warning', 'Notice', '']
+    post.mockResolvedValue({
+      rows: names.map((name, i) => ({
+        timestamp: '2026-12-10T21:14:47',
+        severity: name,
+        process_name: 'kea',
+        pid: '1',
+        rnum: i + 1,
+        line: `line ${i}`,
+      })),
+      total_rows: names.length,
+    })
+    const wrapper = await mountViewer()
+    const tints = wrapper
+      .findAll('tbody tr[data-entry]')
+      .map((row) => row.classes().find((name) => name.startsWith('bg-')))
+    expect(tints.reverse()).toEqual([
+      'bg-log-emergency',
+      'bg-log-alert',
+      'bg-log-critical',
+      'bg-log-error',
+      'bg-log-warning',
+      undefined,
+      undefined,
+    ])
+  })
+
   it('refreshes every 5 seconds, unless Auto refresh is off', async () => {
     const wrapper = await mountViewer()
     const before = post.mock.calls.length
@@ -93,13 +121,13 @@ describe('LogViewer', () => {
   it('counts the new entries out of view, and not those seen', async () => {
     const wrapper = await mountViewer()
     await end(true)
+    await end(false)
     expect(shown(wrapper)).toBe(false)
 
+    const scrollTo = vi.spyOn(wrapper.get('.v-table__wrapper').element, 'scrollTop', 'set')
     count += 1
-    const { length } = post.mock.calls
-    while (post.mock.calls.length === length) await vi.advanceTimersByTimeAsync(10)
-    // The new row pushes the end out of view, which the browser tells within a frame.
-    await end(false)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(scrollTo).not.toHaveBeenCalled()
     expect(shown(wrapper)).toBe(true)
     expect(arrow(wrapper).text()).toBe('1 new entry. Go to the newest.')
     const status = () => wrapper.get('.d-sr-only[role="status"]').text()
@@ -118,12 +146,39 @@ describe('LogViewer', () => {
     expect(shown(wrapper)).toBe(false)
   })
 
-  it('counts new entries that fit in the table as seen', async () => {
+  it('follows new entries at the bottom, without the arrow', async () => {
     const wrapper = await mountViewer()
     await end(true)
+    const scroller = wrapper.get('.v-table__wrapper').element
+    vi.spyOn(scroller, 'scrollHeight', 'get').mockReturnValue(1234)
+    const scrollTo = vi.spyOn(scroller, 'scrollTop', 'set')
     count += 1
     await vi.advanceTimersByTimeAsync(5100)
+    expect(wrapper.text()).toContain('line 21')
+    expect(scrollTo).toHaveBeenLastCalledWith(1234)
+    // The new row pushes the end out of view until the table has followed.
     await end(false)
+    expect(shown(wrapper)).toBe(false)
+    expect(wrapper.get('.d-sr-only[role="status"]').text()).toBe('')
+  })
+
+  it('starts again by itself when too far behind at the bottom', async () => {
+    const wrapper = await mountViewer()
+    await end(true)
+    count += 2000
+    let answer = () => {}
+    const respond = post.getMockImplementation()!
+    // The two pages of the round, then the load.
+    post.mockImplementationOnce(respond).mockImplementationOnce(respond)
+    post.mockImplementationOnce(
+      (...args) => new Promise((resolve) => (answer = () => resolve(respond(...args))))
+    )
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(shown(wrapper)).toBe(false)
+    expect(wrapper.get('.d-sr-only[role="status"]').text()).toBe('')
+    answer()
+    await vi.advanceTimersByTimeAsync(500)
+    expect(wrapper.text()).toContain('line 1921')
     expect(shown(wrapper)).toBe(false)
   })
 

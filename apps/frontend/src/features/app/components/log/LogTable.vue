@@ -10,13 +10,13 @@ import { useFillHeight } from '@/features/app/composables/useFillHeight'
 import { formatDateTime } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import type { Log, LogEntry } from '../../stores/logStore'
-import { severityColor } from './severities'
+import { severityClass } from './severities'
 
 /**
  * A log's entries, the oldest at the top and the newest at the bottom, in a table that
  * fills the window and scrolls by itself. It opens at the bottom; near the top
- * it loads older entries. New ones never move it: an arrow says how many there
- * are below, and goes to them.
+ * it loads older entries. At the bottom it follows new ones; elsewhere they never move
+ * it: an arrow says how many there are below, and goes to them.
  */
 const props = defineProps<{
   log: Log
@@ -41,6 +41,11 @@ const columns = computed(() =>
       : header
   )
 )
+
+const rowProps = ({ item }: { item: LogEntry }) => ({
+  'data-entry': item.id,
+  class: severityClass(item.severity),
+})
 
 const root = useTemplateRef<HTMLElement>('root')
 const table = useTemplateRef<InstanceType<typeof VDataTableVirtual>>('table')
@@ -105,12 +110,28 @@ watch(
   { immediate: true, flush: 'post' }
 )
 
-// New entries that fit in the table have been seen; the others push its end out of view.
-watch([lastId, atEnd], async () => {
-  if (!atEnd.value) return
-  for (let frames = 0; frames < 3; frames++) await frame()
-  if (atEnd.value) seenId.value = lastId.value
+// New entries, while at the end: `atEnd` is still of before them, as the browser tells it
+// a frame later. Another part of the log goes to its end above.
+watch(
+  lastId,
+  () => {
+    if (!settled.value || !atEnd.value) return
+    seenId.value = lastId.value
+    void toNewest()
+  },
+  { flush: 'post' }
+)
+watch(atEnd, (inView) => {
+  if (inView) seenId.value = lastId.value
 })
+// Too many to add, while at the end. Not when the end is reached later: that would take
+// away the entries being read.
+watch(
+  () => props.log.behind,
+  (behind) => {
+    if (behind && atEnd.value) emit('reload')
+  }
+)
 
 const unseen = computed(() => {
   const { rows } = props.log
@@ -118,7 +139,9 @@ const unseen = computed(() => {
   while (count < rows.length && rows[rows.length - 1 - count]!.id > seenId.value) count++
   return count
 })
-const hasNews = computed(() => props.log.behind || (unseen.value > 0 && !atEnd.value))
+const hasNews = computed(
+  () => (props.log.behind && !props.log.loading) || (unseen.value > 0 && !atEnd.value)
+)
 const newsLabel = computed(() =>
   props.log.behind ? t('app.log.behind') : t('app.log.new_entries', { count: unseen.value })
 )
@@ -179,7 +202,7 @@ async function keepPlace(element: HTMLElement, index: number, id: number, top: n
       :headers="columns"
       :items="log.rows"
       item-value="id"
-      :row-props="({ item }: { item: LogEntry }) => ({ 'data-entry': item.id })"
+      :row-props="rowProps"
       :height="height"
       :loading="log.loading"
       :aria-busy="log.loading || undefined"
@@ -244,11 +267,7 @@ async function keepPlace(element: HTMLElement, index: number, id: number, top: n
         {{ Number.isNaN(row.time) ? '–' : formatDateTime(row.time) }}
       </template>
       <template #item.severity="{ item: row }">
-        <v-status-chip
-          v-if="row.severity"
-          :color="severityColor(row.severity)"
-          >{{ row.severity }}</v-status-chip
-        >
+        <v-status-chip v-if="row.severity">{{ row.severity }}</v-status-chip>
       </template>
       <template #tfoot>
         <tfoot>
