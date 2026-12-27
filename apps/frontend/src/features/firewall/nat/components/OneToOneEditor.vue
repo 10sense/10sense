@@ -23,7 +23,7 @@ const { t } = useTranslation()
 const store = useOneToOneStore()
 const { editor, removal, networks } = store
 onMounted(() => {
-  if (!networks.data) void networks.load()
+  if (!networks.data || networks.error) void networks.load()
 })
 
 const form = useRecordForm({
@@ -35,6 +35,7 @@ const form = useRecordForm({
   textBase: 'firewall.nat.one_to_one',
   name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
   removal,
+  lookupError: () => networks.error,
 })
 
 const networkOptions = computed(() => networks.data ?? [])

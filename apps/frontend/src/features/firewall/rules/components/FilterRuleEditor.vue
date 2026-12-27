@@ -36,8 +36,8 @@ const route = useRoute()
 const store = useFilterRulesStore()
 const { editor, removal, networks, ports } = store
 onMounted(() => {
-  if (!networks.data) void networks.load()
-  if (!ports.data) void ports.load()
+  if (!networks.data || networks.error) void networks.load()
+  if (!ports.data || ports.error) void ports.load()
 })
 
 const view = computed(() =>
@@ -58,6 +58,7 @@ const form = useRecordForm({
   name: ({ description, sequence }) => ruleName({ description, sequence: Number(sequence) }),
   removal,
   defaults: true,
+  lookupError: () => networks.error ?? ports.error,
   applies: {
     icmptype: (draft) => draft.protocol === 'ICMP',
     icmp6type: (draft) => draft.protocol === 'IPV6-ICMP',

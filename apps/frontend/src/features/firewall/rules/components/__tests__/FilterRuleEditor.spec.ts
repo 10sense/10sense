@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { hasUnsavedChanges } from '@/tests/unsavedChanges'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
 import { expectListedFields, isOpen, panelOf, toggle } from '@/tests/advancedPanels'
 import { typeInto, verified } from '@/tests/saveButton'
 import { useFilterRulesStore } from '../../stores/filterRules'
@@ -74,6 +76,9 @@ beforeEach(() => {
   vi.mocked(postSearch).mockReset().mockResolvedValue({ rows: [] })
 })
 
+/** Opens the drawer again, on the stores and route of `openDrawer`. */
+let mountEditor: (id?: string) => VueWrapper
+
 async function openDrawer(path: string, id?: string) {
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -85,14 +90,17 @@ async function openDrawer(path: string, id?: string) {
     ],
   })
   await router.push(path)
-  const wrapper = mount(FilterRuleEditor, {
-    props: { id },
-    attachTo: document.body,
-    global: { plugins: [pinia, router] },
-  })
+  mountEditor = (id) =>
+    mount(FilterRuleEditor, {
+      props: { id },
+      attachTo: document.body,
+      global: { plugins: [pinia, router] },
+    })
+  const wrapper = mountEditor(id)
   await flushPromises()
   return {
     apply: useFilterRulesStore().apply,
+    networks: useFilterRulesStore().networks,
     dirty: () => hasUnsavedChanges(wrapper),
   }
 }
@@ -104,6 +112,16 @@ const submit = async () => {
   await verified()
   document.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
   await flushPromises()
+}
+
+/** The answers as before, but for `action`, which fails. */
+function failing(action: string) {
+  const answer = vi.mocked(getJson).getMockImplementation()!
+  vi.mocked(getJson).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(action)) throw httpError(500)
+    return answer(...args)
+  })
+  return () => vi.mocked(getJson).mockImplementation(answer)
 }
 
 describe('FilterRuleEditor', () => {
@@ -240,5 +258,30 @@ describe('FilterRuleEditor', () => {
     await typeInto(field('description'), 'Website')
     await submit()
     expect(calls()[0]![1]).toMatchObject({ rule: { interface: 'lan' } })
+  })
+
+  it.each([
+    ['networks', 'list_network_select_options', 'Could not load the networks to choose from.'],
+    ['ports', 'list_port_select_options', 'Could not load the ports to choose from.'],
+  ])('says why in place of the form when the %s did not load', async (_, action, message) => {
+    failing(action)
+    await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    expect(shownErrors()).toEqual([expect.stringContaining(message)])
+    expect(document.querySelector('form')).toBeNull()
+    expect(text()).not.toContain('Save')
+  })
+
+  it('asks again for networks that did not load, although an earlier load had', async () => {
+    const { networks } = await openDrawer('/firewall/rules/lan/edit/r1', 'r1')
+    const recover = failing('list_network_select_options')
+    await networks.load()
+    await flushPromises()
+    expect(shownErrors()).toHaveLength(1)
+
+    recover()
+    mountEditor('r1')
+    await flushPromises()
+    expect(networks.error).toBeNull()
+    expect(shownErrors()).toEqual([])
   })
 })

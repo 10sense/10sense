@@ -1,6 +1,7 @@
 import { computed, watch, type Ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { ParseKeys } from 'i18next'
+import type { Message } from '@shared/i18n/message'
 import type { Option } from '@shared/zod/common.dto'
 import type { ModelValue, ModelValues } from '@/lib/model/wire'
 import { schemaFields, type ModelValuesOf, type ModelSchema } from '@/lib/model/schema'
@@ -71,6 +72,11 @@ export interface RecordFormOptions<S extends ModelSchema> {
   name?: (saved: ModelValuesOf<S>) => string
   /** The store's removal of the record (`recordSlices`): the drawer's `removal`. */
   removal?: ActionSlice<[id: string, name: string]>
+  /**
+   * Why something the fields need did not load, e.g. the names of their values:
+   * the drawer says so in place of the form, unless the record itself did not load.
+   */
+  lookupError?: () => Message[] | null
 }
 
 /** The props of `RecordRemoval`, and its `confirm` handler. */
@@ -288,7 +294,9 @@ export function useRecordForm<S extends ModelSchema>(options: RecordFormOptions<
         (options.id() === undefined
           ? (formText('new') ?? formText('add'))
           : formText('title_one')) ?? ''
-      return { ...record.drawer(`${idPrefix}-form`), title }
+      const drawer = record.drawer(`${idPrefix}-form`)
+      const loadError = editor.loadError ?? options.lookupError?.()
+      return { ...drawer, title, ...(loadError && { editor: { ...drawer.editor, loadError } }) }
     },
     save: record.save,
     closeAfter: record.closeAfter,
