@@ -21,11 +21,22 @@ function valueText(value: unknown): string {
   return String(value)
 }
 
-/** The tree of an answer: an object's or an array's entries are its nodes, in order. */
+/** A list's entry by its own name, as upstream's trees have it; without one, by its number. */
+function entryName(index: string, entry: unknown): string {
+  if (!isBranch(entry) || Array.isArray(entry)) return index
+  const name = entry.name ?? entry['interface-name']
+  return typeof name === 'string' && name !== '' ? name : index
+}
+
+/**
+ * The tree of an answer: an object's or an array's entries are its nodes, in
+ * order. Ids are numbered in a list, as its names repeat.
+ */
 export function toTree(data: unknown, path = ''): StatisticsNode[] {
   if (!isBranch(data)) return []
-  return Object.entries(data).map(([name, value]): StatisticsNode => {
-    const id = `${path}/${name}`
+  return Object.entries(data).map(([key, value]): StatisticsNode => {
+    const id = `${path}/${key}`
+    const name = Array.isArray(data) ? entryName(key, value) : key
     if (isBranch(value) && Object.keys(value).length > 0) {
       return { value: id, title: name, children: toTree(value, id) }
     }

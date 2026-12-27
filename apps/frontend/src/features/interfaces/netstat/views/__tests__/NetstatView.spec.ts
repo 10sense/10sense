@@ -15,7 +15,7 @@ const answers: Record<string, unknown> = {
     statistics: { '[LAN] (vtnet0) / 10.0.0.1': { mtu: 1500, flags: { up: true } } },
   },
   '/diagnostics/interface/get_netisr_statistics': {
-    statistics: { netisr: { 'max-threads': 1 } },
+    netisr: { protocol: [{ name: 'ip', policy: 'default' }] },
   },
 }
 
@@ -31,24 +31,53 @@ const visibleTitles = (wrapper: ReturnType<typeof mount>) =>
     .filter((title) => title.isVisible())
     .map((title) => title.text())
 
+async function mountView() {
+  const wrapper = mount(NetstatView, {
+    props: { section: 'interfaces' },
+    attachTo: document.body,
+    global: { plugins: [createPinia()] },
+  })
+  await flushPromises()
+  return wrapper
+}
+
+async function openTop(wrapper: Awaited<ReturnType<typeof mountView>>) {
+  await wrapper.get('.v-treeview-item button').trigger('click')
+  await flushPromises()
+}
+
 describe('NetstatView', () => {
-  it('loads its section, the top of the tree open, and another tab’s once', async () => {
-    const wrapper = mount(NetstatView, {
-      props: { section: 'interfaces' },
-      attachTo: document.body,
-      global: { plugins: [createPinia()] },
-    })
-    await flushPromises()
-    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1', 'mtu: 1,500', 'flags'])
+  it('loads its section, the tree closed, and another tab’s once', async () => {
+    const wrapper = await mountView()
+    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1'])
     // A closed branch's children are not rendered at all, hidden or not.
-    expect(wrapper.text()).not.toContain('up: true')
+    expect(wrapper.text()).not.toContain('mtu')
     expect(wrapper.get('[role="tree"]').attributes('aria-label')).toBe('Interfaces')
 
     await wrapper.setProps({ section: 'netisr' })
     await flushPromises()
-    expect(visibleTitles(wrapper)).toEqual(['netisr', 'max-threads: 1'])
+    expect(visibleTitles(wrapper)).toEqual(['protocol'])
     await wrapper.setProps({ section: 'interfaces' })
     await flushPromises()
     expect(getJson).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps open branches open on refresh, and closes them for another tab', async () => {
+    const wrapper = await mountView()
+    await openTop(wrapper)
+    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1', 'mtu: 1,500', 'flags'])
+
+    vi.mocked(getJson).mockResolvedValueOnce({
+      statistics: { '[LAN] (vtnet0) / 10.0.0.1': { mtu: 1400, flags: { up: true } } },
+    })
+    await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    await flushPromises()
+    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1', 'mtu: 1,400', 'flags'])
+
+    await wrapper.setProps({ section: 'netisr' })
+    await flushPromises()
+    await wrapper.setProps({ section: 'interfaces' })
+    await flushPromises()
+    expect(visibleTitles(wrapper)).toEqual(['[LAN] (vtnet0) / 10.0.0.1'])
   })
 })

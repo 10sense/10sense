@@ -23,3 +23,13 @@ export const netstatEndpoints = {
   protocol: '/diagnostics/interface/get_protocol_statistics',
   sockets: '/diagnostics/interface/get_socket_statistics',
 } as const satisfies Record<NetstatSection, GetPath>
+
+/** What each answer has its entries under: netstat's name for it, different per command. */
+export const netstatTopLevels: Record<NetstatSection, string> = {
+  interfaces: 'statistics',
+  bpf: 'bpf-statistics',
+  memory: 'mbuf-statistics',
+  netisr: 'netisr',
+  protocol: 'statistics',
+  sockets: 'statistics',
+}

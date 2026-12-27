@@ -35,6 +35,25 @@ describe('toTree', () => {
     ])
   })
 
+  it('names the entries of a list by their "name" or "interface-name", their paths numbered', () => {
+    const [list] = toTree({
+      entries: [
+        { 'interface-name': 'vtnet0', process: 'dhclient' },
+        { 'interface-name': 'vtnet0', process: 'suricata' },
+        { name: 'ip', 'interface-name': 'vtnet1' },
+        { work: 1 },
+      ],
+    })
+    expect(list!.children!.map(({ value, title }) => [value, title])).toEqual([
+      ['/entries/0', 'vtnet0'],
+      ['/entries/1', 'vtnet0'],
+      ['/entries/2', 'ip'],
+      ['/entries/3', '3'],
+    ])
+    // Only a list's: an entry with a name of its own keeps it.
+    expect(toTree({ enc: { name: 'enc0' } })[0]!.title).toBe('enc')
+  })
+
   it('numbers the entries of a list, and is empty for anything but a branch', () => {
     expect(toTree({ ports: ['80', '443'] })[0]!.children).toEqual([
       { value: '/ports/0', title: '0: 80' },

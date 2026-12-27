@@ -2,9 +2,14 @@ import { defineStore } from 'pinia'
 import { getJson } from '@/lib/api'
 import { dataSlice, type DataSlice } from '@/store/slices'
 import { msg } from '@shared/i18n/message'
-import { NetstatSchema } from '@shared/zod/interfaces/netstat.dto'
+import { NetstatEntriesSchema, NetstatSchema } from '@shared/zod/interfaces/netstat.dto'
 import { toTree, type StatisticsNode } from '@/features/app/components/tree/statisticsTree'
-import { netstatEndpoints, netstatSections, type NetstatSection } from '../netstat'
+import {
+  netstatEndpoints,
+  netstatSections,
+  netstatTopLevels,
+  type NetstatSection,
+} from '../netstat'
 
 // netstat's statistics, one section at a time (Diagnostics InterfaceController
 // `get_*_statistics`). Read only.
@@ -23,7 +28,7 @@ export const useNetstatStore = defineStore('interfaces/netstat', () => {
         async fetch() {
           const answer = NetstatSchema.parse(await getJson(netstatEndpoints[section]))
           // The section's own entries, under libxo's top level.
-          return toTree(answer.statistics)
+          return toTree(NetstatEntriesSchema.parse(answer[netstatTopLevels[section]]))
         },
       }),
     ])

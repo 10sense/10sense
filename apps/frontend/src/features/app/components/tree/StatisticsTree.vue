@@ -11,9 +11,9 @@ import type { StatisticsNode } from './statisticsTree'
 /**
  * A tab of statistics as a tree (`toTree`), searched by name or value, as
  * upstream's treeview pages (e.g. Diagnostics › Statistics, Netstat). The
- * slice loads when its tab is first shown; the top of the tree opens with
- * each load. The tabs of a page share one of these: another slice is another
- * tab, its search new.
+ * slice loads when its tab is first shown, the tree closed; a refresh keeps what
+ * is open. The tabs of a page share one of these: another slice is another tab,
+ * its search new and its tree closed.
  *
  * Closed branches are not rendered (`items-registration="props"`): netstat's
  * sockets alone can be thousands of branches.
@@ -34,14 +34,6 @@ watch(
     search.value = ''
     opened.value = []
     if (!slice.data) void slice.load()
-  },
-  { immediate: true }
-)
-// Each load opens the top again, as upstream's.
-watch(
-  () => props.slice.data,
-  (nodes) => {
-    opened.value = (nodes ?? []).filter((node) => node.children).map((node) => node.value)
   },
   { immediate: true }
 )
