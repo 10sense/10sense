@@ -46,11 +46,12 @@ watch(
         v-model="search"
         :label="t('app.statistics_tree.search')"
       />
-      <RefreshButton
-        :loading="slice.loading"
-        @click="slice.load()"
-        class="self-justify-right"
-      />
+      <div class="ms-auto">
+        <RefreshButton
+          :loading="slice.loading"
+          @click="slice.load()"
+        />
+      </div>
     </div>
     <LoadErrorNotice :error="slice.error">
       <v-skeleton-loader

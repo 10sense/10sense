@@ -90,10 +90,17 @@ describe('NetstatView', () => {
     expect(visibleTitles(wrapper)).toContain('process: suricata')
 
     await wrapper.get('button[aria-label="Refresh"]').trigger('click')
-    await flushPromises()
-    expect(visibleTitles(wrapper).filter((title) => title.startsWith('process'))).toEqual([
-      'process: suricata',
-    ])
+    // The rows of the place it was in leave with the closing animation.
+    await vi.waitFor(() =>
+      expect(visibleTitles(wrapper)).toEqual([
+        'bpf-entry',
+        'vtnet0',
+        'pid: 39,341',
+        'interface-name: vtnet0',
+        'process: suricata',
+        'vtnet0',
+      ])
+    )
   })
 
   it('keeps open branches open on refresh, and closes them for another tab', async () => {
