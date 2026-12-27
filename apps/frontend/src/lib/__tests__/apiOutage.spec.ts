@@ -24,7 +24,10 @@ type Pending = Promise<Reply>
 const transport = vi.fn<(config: InternalAxiosRequestConfig) => Reply | Pending>()
 const events: [string, unknown][] = []
 const record = (type: string, event: unknown) => events.push([type, event])
-const types = () => events.map(([type]) => type)
+/** What tells of an outage; `api:slow` tells of none, and is counted by `slow`. */
+const types = () => events.map(([type]) => type).filter((type) => type !== 'api:slow')
+/** How often the connection was found too slow for a request. */
+const slow = () => events.filter(([type]) => type === 'api:slow').length
 const calls = () => transport.mock.calls.map(([config]) => `${config.method} ${config.url}`)
 
 /** Bytes of an answer coming in; with the status of the answer, as the browser tells it. */
@@ -98,6 +101,7 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
     expect(calls()).toEqual(['get /a', 'get /probe', 'get /a'])
     expect(types()).toEqual([])
+    expect(slow()).toBe(0)
   })
 
   it('checks with the probe, reports the outage and its checks, and sends the read at its end', async () => {
@@ -189,6 +193,7 @@ describe('handleOutages', () => {
       await tick(5000)
       expect(calls()).toEqual([`${method} /large`])
       expect(types()).toEqual([])
+      expect(slow()).toBe(1)
       // The caller still hears of the bytes itself.
       expect(heard).toHaveBeenCalledWith(progress(4096))
     }
@@ -202,6 +207,7 @@ describe('handleOutages', () => {
     await expect(read).resolves.toMatchObject({ code: 'ETIMEDOUT', config: { tooSlow: true } })
     expect(calls()).toEqual(['get /large', 'get /probe'])
     expect(types()).toEqual([])
+    expect(slow()).toBe(1)
   })
 
   it('has a read whose answer broke off wait through the outage that follows', async () => {
@@ -435,6 +441,8 @@ describe('handleOutages', () => {
       // Sent again once, not forever.
       expect(calls()).toEqual(['get /slow', 'get /probe', 'get /slow', 'get /probe'])
       expect(types()).toEqual([])
+      // Each timeout that a check cleared: the firewall answers, the connection is slow.
+      expect(slow()).toBe(3)
     }
   )
 
@@ -499,6 +507,8 @@ describe('handleOutages', () => {
     firewall = { data: { ok: true } }
     await tick(2000)
     await expect(read).resolves.toMatchObject({ data: { ok: true } })
+    // It was away, not slow.
+    expect(slow()).toBe(0)
   })
 
   it('fails a read that times out again after the outage that followed its first timeout', async () => {

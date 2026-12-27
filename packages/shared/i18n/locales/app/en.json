@@ -305,6 +305,7 @@
       "disconnected": "(disconnected)",
       "logout": "Logout",
       "password": "Change password",
+      "slow": "(slow connection)",
       "user_menu": "User menu"
     },
     "update_notification": {

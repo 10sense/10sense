@@ -9,7 +9,8 @@ const hostname = window.location.hostname
 
 /** The dot's theme colour; grey while not known. */
 const colour = computed(
-  () => ({ unknown: 'grey', online: 'success', offline: 'error' })[connection.state]
+  () =>
+    ({ unknown: 'grey', online: 'success', slow: 'warning', offline: 'error' })[connection.state]
 )
 </script>
 
@@ -32,6 +33,7 @@ const colour = computed(
       role="status"
     >
       <template v-if="connection.state === 'online'">{{ $t('app.top_bar.connected') }}</template>
+      <template v-else-if="connection.state === 'slow'">{{ $t('app.top_bar.slow') }}</template>
       <template v-else-if="connection.state === 'offline'">{{
         $t('app.top_bar.disconnected')
       }}</template>

@@ -52,6 +52,8 @@ interface Outage {
    * once more when the check clears.
    */
   late: boolean
+  /** A request that timed out has had the firewall checked. */
+  slow: boolean
   /** The timeout of the first check (ms); undefined for the probe's own. */
   within?: number
   /** Settles at its end: whether a check had failed. */
@@ -62,7 +64,7 @@ interface Outage {
 function newOutage(within?: number): Outage {
   let end!: Outage['end']
   const over = new Promise<boolean>((resolve) => (end = resolve))
-  return { shown: null, late: false, within, over, end }
+  return { shown: null, late: false, slow: false, within, over, end }
 }
 
 /** A request that changes nothing on the firewall. */
@@ -127,7 +129,9 @@ export function failInOutage<T>(request: Promise<T>): Promise<T> {
  * - A POST can ask for the treatment of a read, or for none at all (see
  *   `AxiosRequestConfig.retry`).
  *
- * A failure that the first check clears goes unnoticed: no event tells of it.
+ * A failure that the first check clears goes unnoticed: no event tells of it,
+ * but for `api:slow` after a timeout on a firewall that answers, which only the
+ * connection's state shows.
  * Otherwise the bus carries `api:unreachable`, `api:retrying` per check and
  * `api:restored`. They are for the app shell: the overlay, the connection's state
  * and the health check. No page loads again on them; the reads that waited are
@@ -189,12 +193,14 @@ export function handleOutages(
   /** Has the firewall checked, unless it is being checked already. */
   function begin(config: Config, cause: OutageCause): Outage {
     failed = config
-    if (outage) return outage
-    const { timeout = 0 } = config
-    const sooner = cause === 'timeout' && timeout < (http.defaults.timeout ?? 0)
-    outage = newOutage(sooner ? timeout : undefined)
-    attempt = 0
-    schedule()
+    if (!outage) {
+      const { timeout = 0 } = config
+      const sooner = cause === 'timeout' && timeout < (http.defaults.timeout ?? 0)
+      outage = newOutage(sooner ? timeout : undefined)
+      attempt = 0
+      schedule()
+    }
+    if (cause === 'timeout') outage.slow = true
     return outage
   }
 
@@ -245,7 +251,7 @@ export function handleOutages(
     schedule()
   }
 
-  function restore({ shown, late, end }: Outage) {
+  function restore({ shown, late, slow, end }: Outage) {
     clearTimeout(timer)
     // A check under way is of this outage: the next one must not wait for it.
     giveUp.abort()
@@ -257,6 +263,8 @@ export function handleOutages(
     // Not when the firewall was up all along: nothing told the app shell of an
     // outage. After a late failure it comes once more.
     if (shown || late) bus.emit('api:restored')
+    // It answers, and a request timed out all the same.
+    if (!shown && slow) bus.emit('api:slow')
   }
 
   /**
@@ -324,7 +332,11 @@ export function handleOutages(
     const timedOut = cause === 'timeout'
     // The answer was coming in: the connection is too slow for it, and sending
     // the request again would only load it more.
-    if (timedOut && comingIn(config)) return passOn(tooSlow(error))
+    if (timedOut && comingIn(config)) {
+      // No check will say so.
+      bus.emit('api:slow')
+      return passOn(tooSlow(error))
+    }
     if (!cause || leftAlone(config)) return passOn(error)
     const current = begin(config, cause)
     if (config.outagesBefore !== ended) current.late = true
