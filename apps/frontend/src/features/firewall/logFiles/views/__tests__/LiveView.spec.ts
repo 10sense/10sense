@@ -184,4 +184,29 @@ describe('LiveView', () => {
     await flushPromises()
     expect(getJson).not.toHaveBeenCalled()
   })
+
+  it('looks names up again on Refresh, two minutes after their lookup failed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    let answer = () => Promise.reject<unknown>(new Error('down'))
+    const log = vi.mocked(getJson).getMockImplementation()!
+    vi.mocked(getJson).mockImplementation(async (...args) =>
+      args[0] === '/diagnostics/dns/reverse_lookup' ? answer() : log(...args)
+    )
+    const { wrapper } = await mountView()
+    await wrapper.get('#firewall-live-lookup').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('10.0.0.7')
+
+    // The log has nothing new: the rows stay as they are.
+    answer = async () => ({ '10.0.0.7': 'nas.example' })
+    const refresh = async () => {
+      await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+      await flushPromises()
+    }
+    await refresh()
+    expect(wrapper.text()).not.toContain('nas.example')
+    vi.advanceTimersByTime(120_001)
+    await refresh()
+    expect(wrapper.text()).toContain('nas.example')
+  })
 })
