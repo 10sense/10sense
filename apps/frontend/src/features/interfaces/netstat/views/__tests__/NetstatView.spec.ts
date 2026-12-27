@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { getJson } from '@/lib/api'
+import type { NetstatSection } from '../../netstat'
 import NetstatView from '../NetstatView.vue'
 
 vi.mock('@/lib/api', async (actual) => ({
@@ -31,9 +32,9 @@ const visibleTitles = (wrapper: ReturnType<typeof mount>) =>
     .filter((title) => title.isVisible())
     .map((title) => title.text())
 
-async function mountView() {
+async function mountView(section: NetstatSection = 'interfaces') {
   const wrapper = mount(NetstatView, {
-    props: { section: 'interfaces' },
+    props: { section },
     attachTo: document.body,
     global: { plugins: [createPinia()] },
   })
@@ -73,6 +74,27 @@ describe('NetstatView', () => {
       expect(branch.attributes('aria-expanded')).toBe('false')
     }
   )
+
+  it('keeps the same listener open when another one is gone after a refresh', async () => {
+    const dhclient = { pid: 81592, 'interface-name': 'vtnet0', process: 'dhclient' }
+    const suricata = { pid: 39341, 'interface-name': 'vtnet0', process: 'suricata' }
+    const hostwatch = { pid: 52116, 'interface-name': 'vtnet0', process: 'hostwatch' }
+    const answer = (...entries: object[]) => ({ 'bpf-statistics': { 'bpf-entry': entries } })
+    vi.mocked(getJson)
+      .mockResolvedValueOnce(answer(dhclient, suricata, hostwatch))
+      .mockResolvedValueOnce(answer(suricata, hostwatch))
+    const wrapper = await mountView('bpf')
+    await openTop(wrapper)
+    await wrapper.findAll('.v-treeview-item')[2]!.trigger('click')
+    await flushPromises()
+    expect(visibleTitles(wrapper)).toContain('process: suricata')
+
+    await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    await flushPromises()
+    expect(visibleTitles(wrapper).filter((title) => title.startsWith('process'))).toEqual([
+      'process: suricata',
+    ])
+  })
 
   it('keeps open branches open on refresh, and closes them for another tab', async () => {
     const wrapper = await mountView()

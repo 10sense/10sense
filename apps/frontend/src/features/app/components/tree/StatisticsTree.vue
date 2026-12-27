@@ -49,6 +49,7 @@ watch(
       <RefreshButton
         :loading="slice.loading"
         @click="slice.load()"
+        class="self-justify-right"
       />
     </div>
     <LoadErrorNotice :error="slice.error">

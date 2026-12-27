@@ -29,14 +29,27 @@ function entryName(index: string, entry: unknown): string {
 }
 
 /**
- * The tree of an answer: an object's or an array's entries are its nodes, in
- * order. Ids are numbered in a list, as its names repeat.
+ * A list's entry by what it is, not where: an open branch stays the same entry
+ * when a refresh adds or drops others. A name can repeat (BPF's interfaces), so
+ * its process is part of it, and what still repeats is counted.
  */
+function entryKey(name: string, entry: unknown, taken: Set<string>): string {
+  const pid = isBranch(entry) && !Array.isArray(entry) ? entry.pid : undefined
+  const base = pid === undefined ? name : `${name}:${String(pid)}`
+  let key = base
+  for (let count = 2; taken.has(key); count++) key = `${base}#${count}`
+  taken.add(key)
+  return key
+}
+
+/** The tree of an answer: an object's or an array's entries are its nodes, in order. */
 export function toTree(data: unknown, path = ''): StatisticsNode[] {
   if (!isBranch(data)) return []
+  const isList = Array.isArray(data)
+  const taken = new Set<string>()
   return Object.entries(data).map(([key, value]): StatisticsNode => {
-    const id = `${path}/${key}`
-    const name = Array.isArray(data) ? entryName(key, value) : key
+    const name = isList ? entryName(key, value) : key
+    const id = `${path}/${isList ? entryKey(name, value, taken) : key}`
     if (isBranch(value) && Object.keys(value).length > 0) {
       return { value: id, title: name, children: toTree(value, id) }
     }
