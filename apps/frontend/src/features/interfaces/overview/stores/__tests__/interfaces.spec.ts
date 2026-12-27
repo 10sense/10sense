@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
-const api = vi.hoisted(() => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
+const api = vi.hoisted(() => ({
+  getJson: vi.fn(),
+  postJson: vi.fn(),
+  postSearch: vi.fn(),
+  RECONFIGURE_TIMEOUT: 0,
+}))
 vi.mock('@/lib/api', () => api)
 
 import { assignmentApplies, type Assignment } from '../../assignmentForm'
@@ -171,7 +176,7 @@ describe('Interfaces stores', () => {
     const applying = store.apply.apply()
     await store.pending.load()
     applied({ status: 'ok' })
-    await applying
+    expect(await applying).toMatchObject({ ok: true })
     expect(store.apply.pending).toBe(false)
   })
 
