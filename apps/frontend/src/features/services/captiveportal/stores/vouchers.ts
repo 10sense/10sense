@@ -142,8 +142,8 @@ export const useCaptivePortalVouchersStore = defineStore('services/captive-porta
         {
           count,
           validity,
-          // Upstream takes the moment of expiry, in seconds, or 0.
-          expirytime: expiresIn ? Math.floor(Date.now() / 1000) + expiresIn : 0,
+          // From now, or 0: upstream adds the current time, and answers with the moment.
+          expirytime: expiresIn,
           vouchergroup: group,
         },
         { provider: server }

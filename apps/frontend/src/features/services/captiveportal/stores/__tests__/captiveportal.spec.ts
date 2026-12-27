@@ -270,6 +270,14 @@ describe('vouchers', () => {
     expect(await store.generate.run(request)).toBe(false)
   })
 
+  it('are created to expire a while from now, to which the firewall adds the time itself', async () => {
+    get.mockResolvedValue([])
+    post.mockResolvedValue([])
+    const request = { server: 'Vouchers', count: 1, validity: 3600, group: 'Fair' }
+    await useCaptivePortalVouchersStore().generate.run({ ...request, expiresIn: 86_400 })
+    expect(post.mock.calls[0]?.[1]).toMatchObject({ expirytime: 86_400 })
+  })
+
   it('expire several vouchers, and stop at a refusal', async () => {
     get.mockResolvedValueOnce(['Vouchers'])
     const store = useCaptivePortalVouchersStore()
