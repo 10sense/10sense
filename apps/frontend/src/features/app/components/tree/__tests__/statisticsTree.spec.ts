@@ -35,6 +35,29 @@ describe('toTree', () => {
     ])
   })
 
+  it('names the entries of a list by their "name" or "interface-name", told apart by pid and number', () => {
+    const [list] = toTree({
+      entries: [
+        { pid: 81592, 'interface-name': 'vtnet0' },
+        { pid: 39341, 'interface-name': 'vtnet0' },
+        { pid: 39341, 'interface-name': 'vtnet0' },
+        { name: 'ip', 'interface-name': 'vtnet1' },
+        { work: 1 },
+        { name: '4' },
+      ],
+    })
+    expect(list!.children!.map(({ value, title }) => [value, title])).toEqual([
+      ['/entries/vtnet0:81592', 'vtnet0'],
+      ['/entries/vtnet0:39341', 'vtnet0'],
+      ['/entries/vtnet0:39341#2', 'vtnet0'],
+      ['/entries/ip', 'ip'],
+      ['/entries/4', '4'],
+      ['/entries/4#2', '4'],
+    ])
+    // Only a list's: an entry with a name of its own keeps it.
+    expect(toTree({ enc: { name: 'enc0' } })[0]!.title).toBe('enc')
+  })
+
   it('numbers the entries of a list, and is empty for anything but a branch', () => {
     expect(toTree({ ports: ['80', '443'] })[0]!.children).toEqual([
       { value: '/ports/0', title: '0: 80' },

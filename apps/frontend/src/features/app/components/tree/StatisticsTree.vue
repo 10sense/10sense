@@ -11,9 +11,9 @@ import type { StatisticsNode } from './statisticsTree'
 /**
  * A tab of statistics as a tree (`toTree`), searched by name or value, as
  * upstream's treeview pages (e.g. Diagnostics › Statistics, Netstat). The
- * slice loads when its tab is first shown; the top of the tree opens with
- * each load. The tabs of a page share one of these: another slice is another
- * tab, its search new.
+ * slice loads when its tab is first shown, the tree closed; a refresh keeps what
+ * is open. The tabs of a page share one of these: another slice is another tab,
+ * its search new and its tree closed.
  *
  * Closed branches are not rendered (`items-registration="props"`): netstat's
  * sockets alone can be thousands of branches.
@@ -37,14 +37,6 @@ watch(
   },
   { immediate: true }
 )
-// Each load opens the top again, as upstream's.
-watch(
-  () => props.slice.data,
-  (nodes) => {
-    opened.value = (nodes ?? []).filter((node) => node.children).map((node) => node.value)
-  },
-  { immediate: true }
-)
 </script>
 
 <template>
@@ -54,10 +46,12 @@ watch(
         v-model="search"
         :label="t('app.statistics_tree.search')"
       />
-      <RefreshButton
-        :loading="slice.loading"
-        @click="slice.load()"
-      />
+      <div class="ms-auto">
+        <RefreshButton
+          :loading="slice.loading"
+          @click="slice.load()"
+        />
+      </div>
     </div>
     <LoadErrorNotice :error="slice.error">
       <v-skeleton-loader
@@ -77,6 +71,7 @@ watch(
           :no-data-text="t('app.statistics_tree.no_match')"
           density="compact"
           indent-lines
+          open-on-click
           items-registration="props"
         />
       </v-sheet>

@@ -45,15 +45,15 @@ const titles = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
     .map((title) => title.text())
 
 describe('StatisticsView', () => {
-  it('loads its section, the top of the tree open', async () => {
+  it('loads its section, the tree closed', async () => {
     const wrapper = await mountView()
     expect(getJson).toHaveBeenCalledWith('/diagnostics/firewall/pf_statistics/{section}', {
       section: 'info',
     })
-    expect(titles(wrapper)).toEqual(['state-table', 'searches', 'counters', 'match'])
+    expect(titles(wrapper)).toEqual(['state-table', 'counters'])
   })
 
-  it('searches names and values, opening the way to what matches', async () => {
+  it('searches names and values, opening the way to what matches until cleared', async () => {
     const wrapper = await mountView()
     await wrapper.get('input').setValue('73.4')
     await flushPromises()
@@ -61,6 +61,9 @@ describe('StatisticsView', () => {
     await wrapper.get('input').setValue('nothing like it')
     await flushPromises()
     expect(wrapper.text()).toContain('Nothing matches the search.')
+    await wrapper.get('input').setValue('')
+    // Its rows leave with the closing animation.
+    await vi.waitFor(() => expect(titles(wrapper)).toEqual(['state-table', 'counters']))
   })
 
   it('loads another tab’s section once, its search new', async () => {
