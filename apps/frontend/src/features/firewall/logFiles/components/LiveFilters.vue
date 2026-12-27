@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import { mdiFilterPlus } from '@mdi/js'
+import type { Message } from '@shared/i18n/message'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import FilterBar from '@/features/app/components/filter/FilterBar.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
@@ -25,6 +27,8 @@ import {
 const props = defineProps<{
   /** Interface descriptions by device: an interface is chosen, not typed. */
   interfaces: Readonly<Record<string, string>>
+  /** Why they did not load: in place of the choice of one. */
+  interfacesError?: Message[] | null
 }>()
 const filters = defineModel<LiveFilter[]>('filters', { required: true })
 const any = defineModel<boolean>('any', { required: true })
@@ -127,12 +131,16 @@ function pickField(name: string) {
         :label="$t('firewall.log_files.live.value')"
         hide-label
       >
-        <OptionSelect
+        <LoadErrorNotice
           v-if="choosingInterface"
-          :id="`${id}-value`"
-          v-model="value"
-          :options="interfaceOptions"
-        />
+          :error="interfacesError"
+        >
+          <OptionSelect
+            :id="`${id}-value`"
+            v-model="value"
+            :options="interfaceOptions"
+          />
+        </LoadErrorNotice>
         <v-text-field
           v-else
           :id="`${id}-value`"
