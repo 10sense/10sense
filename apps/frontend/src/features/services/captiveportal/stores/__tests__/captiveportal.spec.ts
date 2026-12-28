@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { msg } from '@shared/i18n/message'
 import { getJson, postJson, postSearch } from '@/lib/api'
 import { httpError } from '@/tests/apiErrors'
+import { rendersAs } from '@/tests/messages'
 import { saveText } from '@/lib/download'
 import { useCaptivePortalServiceStore } from '../service'
 import { useCaptivePortalSessionsStore } from '../sessions'
@@ -268,6 +269,26 @@ describe('vouchers', () => {
     )
     post.mockResolvedValueOnce({ status: 'error' })
     expect(await store.generate.run(request)).toBe(false)
+  })
+
+  it.each<[string, unknown, string]>([
+    ['refuses', { status: 'error' }, 'Could not create the vouchers.'],
+    ['creates none', [], 'Could not create the vouchers.'],
+    ...[{}, { status: 'ok' }, '<html></html>', null, [{ username: 'V1' }]].map(
+      (answer): [string, unknown, string] => [
+        `answers ${JSON.stringify(answer)}`,
+        answer,
+        'Could not create the vouchers. The firewall sent an unexpected answer.',
+      ]
+    ),
+  ])('say why they were not created when the firewall %s', async (_, answer, message) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    post.mockResolvedValueOnce(answer)
+    const store = useCaptivePortalVouchersStore()
+    const request = { server: 'Vouchers', count: 1, validity: 3600, expiresIn: 0, group: 'Fair' }
+    expect(await store.generate.run(request)).toBe(false)
+    expect(store.generate.error).toEqual(rendersAs(message))
+    expect(save).not.toHaveBeenCalled()
   })
 
   it('are created to expire a while from now, to which the firewall adds the time itself', async () => {
