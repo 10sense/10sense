@@ -6,6 +6,7 @@ import MultiSelectField from '@/features/app/components/form/MultiSelectField.vu
 import SelectField from '@/features/app/components/form/SelectField.vue'
 import ListField from '@/features/app/components/form/ListField.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import SectionCard from '@/features/app/components/SectionCard.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import RecordRemoval from '@/features/app/components/record/RecordRemoval.vue'
@@ -85,7 +86,19 @@ const passwordLabel = computed(() =>
 )
 
 const content = computed(() => form.tags('content'))
-/** What the content is chosen from; none to type it in. */
+/** What the content is chosen from, by type; none to type it in. */
+const contentLookup = computed(() => {
+  switch (type.value) {
+    case 'geoip':
+      return lookups.regions
+    case 'networkgroup':
+      return lookups.networkAliases
+    case 'authgroup':
+      return lookups.userGroups
+    default:
+      return null
+  }
+})
 const contentOptions = computed(() =>
   type.value === 'networkgroup'
     ? (lookups.networkAliases.data ?? [])
@@ -114,8 +127,12 @@ const contentOptions = computed(() =>
         v-bind="form.text('updatefreq')"
       />
       <template v-if="form.applies('content')">
+        <LoadErrorNotice
+          v-if="contentLookup?.error"
+          :error="contentLookup.error"
+        />
         <GeoipCountriesField
-          v-if="type === 'geoip'"
+          v-else-if="type === 'geoip'"
           :id="content.id"
           :model-value="content.modelValue"
           :label="content.label"
