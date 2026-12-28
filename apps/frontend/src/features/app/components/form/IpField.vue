@@ -5,7 +5,8 @@ import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
 import FieldFrame from './FieldFrame.vue'
-import { anyNetworks, parseIp } from './ipToken'
+import { useFieldState } from './useFieldState'
+import { anyNetworks, mergeTokens, parseIp, splitTokens } from './ipToken'
 
 /**
  * Labelled input for IP addresses or subnets, entered as tokens. Enter, Tab,
@@ -98,8 +99,7 @@ watch(open, () => (active.value = -1))
 
 function add(values: string[]) {
   if (!values.length) return
-  const next = props.multiple ? [...new Set([...tokens.value, ...values])] : values.slice(-1)
-  model.value = next.join(',')
+  model.value = mergeTokens(tokens.value, values, props.multiple).join(',')
 }
 
 const remove = (value: string) => {
@@ -108,13 +108,7 @@ const remove = (value: string) => {
 
 /** Turns every valid piece of `text` into a token and keeps the rest typed. */
 function commit(text = draft.value) {
-  const valid: string[] = []
-  const rejected: string[] = []
-  for (const piece of text.split(/[\s,]+/).filter(Boolean)) {
-    const parsed = parseIp(piece, props)
-    if (parsed.ok) valid.push(parsed.value)
-    else rejected.push(piece)
-  }
+  const { valid, rejected } = splitTokens(text, props)
   add(valid)
   draft.value = rejected.join(' ')
 }
@@ -163,17 +157,13 @@ function onBlur() {
   commit()
 }
 
-const describedBy = computed(
-  () =>
-    [
-      props.help && `${props.id}-help`,
-      `${props.id}-tokens`,
-      draftError.value && `${props.id}-draft-error`,
-      props.error && `${props.id}-error`,
-    ]
-      .filter(Boolean)
-      .join(' ') || undefined
-)
+/** The frame's help and error, then what the field itself says: its tokens and the typed text's error. */
+const { describedBy: frameDescribedBy } = useFieldState(props)
+const describedBy = computed(() => {
+  const ids = [frameDescribedBy.value, `${props.id}-tokens`]
+  if (draftError.value) ids.push(`${props.id}-draft-error`)
+  return ids.filter(Boolean).join(' ')
+})
 </script>
 
 <template>
