@@ -4,6 +4,8 @@ import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import { getJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
 import { entry } from '../../__tests__/fixtures'
 import LiveView from '../LiveView.vue'
 
@@ -183,5 +185,57 @@ describe('LiveView', () => {
     vi.advanceTimersByTime(6000)
     await flushPromises()
     expect(getJson).not.toHaveBeenCalled()
+  })
+
+  it('looks names up again on Refresh, two minutes after their lookup failed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    let answer = () => Promise.reject<unknown>(new Error('down'))
+    const log = vi.mocked(getJson).getMockImplementation()!
+    vi.mocked(getJson).mockImplementation(async (...args) =>
+      args[0] === '/diagnostics/dns/reverse_lookup' ? answer() : log(...args)
+    )
+    const { wrapper } = await mountView()
+    await wrapper.get('#firewall-live-lookup').trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('10.0.0.7')
+
+    // The log has nothing new: the rows stay as they are.
+    answer = async () => ({ '10.0.0.7': 'nas.example' })
+    const refresh = async () => {
+      await wrapper.get('button[aria-label="Refresh"]').trigger('click')
+      await flushPromises()
+    }
+    await refresh()
+    expect(wrapper.text()).not.toContain('nas.example')
+    vi.advanceTimersByTime(120_001)
+    await refresh()
+    expect(wrapper.text()).toContain('nas.example')
+  })
+
+  it.each([
+    ['fails', () => Promise.reject(httpError(500))],
+    ['gives a malformed answer', () => Promise.resolve('nothing')],
+  ])('says why in place of the interfaces to filter by when their load %s', async (_, answer) => {
+    vi.mocked(getJson).mockImplementation((path) =>
+      path === '/diagnostics/interface/get_interface_names' ? answer() : Promise.resolve(log)
+    )
+    const { wrapper } = await mountView('/firewall/log-files/live?filter=interface%3Dvtnet1')
+    const value = () => wrapper.get('#firewall-live-filter-value')
+    // Only while an interface is to be chosen: any other value is typed in.
+    expect(shownErrors(wrapper)).toEqual([])
+    expect(value().isVisible()).toBe(true)
+    // The device name stands, in the chip and the rows.
+    expect(wrapper.get('[role="listitem"]').text()).toBe('Interface is vtnet1')
+    expect(wrapper.get('tbody tr').text()).toContain('vtnet1')
+
+    wrapper
+      .findAllComponents(OptionSelect)
+      .find((select) => select.props('id') === 'firewall-live-filter-field')!
+      .vm.$emit('update:modelValue', 'interface')
+    await flushPromises()
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('Could not load the interface names.'),
+    ])
+    expect(value().isVisible()).toBe(false)
   })
 })

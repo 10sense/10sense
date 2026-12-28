@@ -5,6 +5,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import { bus } from '@/lib/bus'
 import { postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
 import { rendered } from '@/tests/messages'
 import type { LiveFilter } from '../../liveFilter'
 import LiveTemplates from '../LiveTemplates.vue'
@@ -156,5 +158,14 @@ describe('LiveTemplates', () => {
     expect(
       button(wrapper, 'A template cannot keep a value with a comma').attributes('disabled')
     ).toBeDefined()
+  })
+
+  it('says why in place of the controls when the templates did not load', async () => {
+    vi.mocked(postSearch).mockRejectedValue(httpError(500))
+    const wrapper = await mountTemplates()
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('Could not load the filter templates.'),
+    ])
+    expect(wrapper.get('[role="group"]').isVisible()).toBe(false)
   })
 })

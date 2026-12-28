@@ -5,6 +5,7 @@ import { mdiContentSave, mdiContentSavePlus, mdiDelete } from '@mdi/js'
 import { msg } from '@shared/i18n/message'
 import ActionError from '@/features/app/components/ActionError.vue'
 import ConfirmPopover from '@/features/app/components/ConfirmPopover.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import FilterField from '@/features/app/components/filter/FilterField.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import { bus } from '@/lib/bus'
@@ -101,130 +102,132 @@ async function remove() {
 </script>
 
 <template>
-  <div
-    class="d-flex align-center ga-1"
-    role="group"
-    :aria-label="$t('firewall.log_files.live.templates.title')"
-  >
-    <FilterField
-      :id="id"
-      :label="$t('firewall.log_files.live.templates.template')"
-      hide-label
+  <LoadErrorNotice :error="store.list.error">
+    <div
+      class="d-flex align-center ga-1"
+      role="group"
+      :aria-label="$t('firewall.log_files.live.templates.title')"
     >
-      <OptionSelect
+      <FilterField
         :id="id"
-        :model-value="chosen?.id ?? ''"
-        :options="options"
-        small
-        @update:model-value="choose"
-      />
-    </FilterField>
-    <v-menu
-      v-model="naming"
-      location="bottom end"
-      :close-on-content-click="false"
-    >
-      <template #activator="{ props: menu }">
-        <v-tooltip
-          :text="saveLabel"
-          location="top"
-        >
-          <template #activator="{ props: tooltip }">
-            <span v-bind="tooltip">
-              <v-icon-button
-                v-bind="{ ...menu, 'aria-haspopup': 'dialog' }"
-                :icon="mdiContentSavePlus"
-                :disabled="!body || filters.length === 0 || (chosen !== null && !changed) || busy"
-                :loading="store.add.busy"
-                :aria-label="saveLabel"
-              />
-            </span>
-          </template>
-        </v-tooltip>
-      </template>
-      <v-card
-        role="dialog"
-        :aria-labelledby="`${id}-save-title`"
-        width="20rem"
-        class="pa-3"
+        :label="$t('firewall.log_files.live.templates.template')"
+        hide-label
       >
-        <v-form @submit.prevent="saveAs">
-          <strong
-            :id="`${id}-save-title`"
-            class="d-block mb-2"
+        <OptionSelect
+          :id="id"
+          :model-value="chosen?.id ?? ''"
+          :options="options"
+          small
+          @update:model-value="choose"
+        />
+      </FilterField>
+      <v-menu
+        v-model="naming"
+        location="bottom end"
+        :close-on-content-click="false"
+      >
+        <template #activator="{ props: menu }">
+          <v-tooltip
+            :text="saveLabel"
+            location="top"
           >
-            {{ $t('firewall.log_files.live.templates.save_as') }}
-          </strong>
-          <v-text-field
-            v-model="name"
-            :placeholder="$t('firewall.log_files.live.templates.name')"
-            hide-details
-            autofocus
-            class="mb-2"
-          />
-          <ActionError :action="store.add" />
-          <div class="d-flex justify-end ga-2">
-            <v-btn
-              variant="text"
-              size="small"
-              :text="$t('common.cancel')"
-              @click="naming = false"
-            />
-            <v-btn
-              type="submit"
-              color="primary"
-              variant="flat"
-              size="small"
-              :loading="store.add.busy"
-              :disabled="!name.trim()"
-              :text="$t('common.save')"
-            />
-          </div>
-        </v-form>
-      </v-card>
-    </v-menu>
-    <v-tooltip
-      :text="updateLabel"
-      location="top"
-    >
-      <template #activator="{ props: tooltip }">
-        <span v-bind="tooltip">
-          <v-icon-button
-            :icon="mdiContentSave"
-            :disabled="!updatable || busy"
-            :loading="store.update.busy"
-            :aria-label="updateLabel"
-            @click="update"
-          />
-        </span>
-      </template>
-    </v-tooltip>
-    <ConfirmPopover
-      :title="$t('firewall.log_files.live.templates.remove_title')"
-      :message="
-        $t('firewall.log_files.live.templates.remove_message', { name: chosen?.name ?? '' })
-      "
-      :confirm-label="$t('common.remove')"
-      @confirm="remove"
-    >
-      <template #target="{ triggerAttrs }">
-        <v-tooltip
-          :text="$t('firewall.log_files.live.templates.remove')"
-          location="top"
+            <template #activator="{ props: tooltip }">
+              <span v-bind="tooltip">
+                <v-icon-button
+                  v-bind="{ ...menu, 'aria-haspopup': 'dialog' }"
+                  :icon="mdiContentSavePlus"
+                  :disabled="!body || filters.length === 0 || (chosen !== null && !changed) || busy"
+                  :loading="store.add.busy"
+                  :aria-label="saveLabel"
+                />
+              </span>
+            </template>
+          </v-tooltip>
+        </template>
+        <v-card
+          role="dialog"
+          :aria-labelledby="`${id}-save-title`"
+          width="20rem"
+          class="pa-3"
         >
-          <template #activator="{ props: tooltip }">
-            <span v-bind="tooltip">
-              <v-icon-button
-                v-bind="triggerAttrs"
-                :icon="mdiDelete"
-                :disabled="!chosen || busy"
-                :loading="store.removal.busy"
-                :aria-label="$t('firewall.log_files.live.templates.remove')"
+          <v-form @submit.prevent="saveAs">
+            <strong
+              :id="`${id}-save-title`"
+              class="d-block mb-2"
+            >
+              {{ $t('firewall.log_files.live.templates.save_as') }}
+            </strong>
+            <v-text-field
+              v-model="name"
+              :placeholder="$t('firewall.log_files.live.templates.name')"
+              hide-details
+              autofocus
+              class="mb-2"
+            />
+            <ActionError :action="store.add" />
+            <div class="d-flex justify-end ga-2">
+              <v-btn
+                variant="text"
+                size="small"
+                :text="$t('common.cancel')"
+                @click="naming = false"
               />
-            </span>
-          </template>
-        </v-tooltip>
-      </template>
-    </ConfirmPopover>
-  </div>
+              <v-btn
+                type="submit"
+                color="primary"
+                variant="flat"
+                size="small"
+                :loading="store.add.busy"
+                :disabled="!name.trim()"
+                :text="$t('common.save')"
+              />
+            </div>
+          </v-form>
+        </v-card>
+      </v-menu>
+      <v-tooltip
+        :text="updateLabel"
+        location="top"
+      >
+        <template #activator="{ props: tooltip }">
+          <span v-bind="tooltip">
+            <v-icon-button
+              :icon="mdiContentSave"
+              :disabled="!updatable || busy"
+              :loading="store.update.busy"
+              :aria-label="updateLabel"
+              @click="update"
+            />
+          </span>
+        </template>
+      </v-tooltip>
+      <ConfirmPopover
+        :title="$t('firewall.log_files.live.templates.remove_title')"
+        :message="
+          $t('firewall.log_files.live.templates.remove_message', { name: chosen?.name ?? '' })
+        "
+        :confirm-label="$t('common.remove')"
+        @confirm="remove"
+      >
+        <template #target="{ triggerAttrs }">
+          <v-tooltip
+            :text="$t('firewall.log_files.live.templates.remove')"
+            location="top"
+          >
+            <template #activator="{ props: tooltip }">
+              <span v-bind="tooltip">
+                <v-icon-button
+                  v-bind="triggerAttrs"
+                  :icon="mdiDelete"
+                  :disabled="!chosen || busy"
+                  :loading="store.removal.busy"
+                  :aria-label="$t('firewall.log_files.live.templates.remove')"
+                />
+              </span>
+            </template>
+          </v-tooltip>
+        </template>
+      </ConfirmPopover>
+    </div>
+  </LoadErrorNotice>
 </template>
