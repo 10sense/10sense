@@ -9,8 +9,8 @@ import {
 } from '@shared/zod/routing/gatewayGroup.dto'
 import type { Severity } from '../gatewayStatus'
 import { msg, text, type Message } from '@shared/i18n/message'
-import { actionSlice, editorSlice, listSlice, modelCheck } from '@/store/slices'
-import { useGatewayApplyStore } from './gatewayApply'
+import { actionSlice, applySlice, editorSlice, listSlice, modelCheck } from '@/store/slices'
+import { gatewaysSource } from '../sources'
 
 // Gateway groups (OPNsense\Routing\Api\GroupSettingsController).
 //
@@ -153,8 +153,12 @@ function toWire(form: GatewayGroupForm): Record<string, string> {
 const check = modelCheck({ module: 'routing', controller: 'group_settings', path: 'gateway_group' })
 
 export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () => {
-  // Left pending by a saved or removed group.
-  const { apply } = useGatewayApplyStore()
+  // Saved but not applied: one apply with the gateways.
+  const apply = applySlice(gatewaysSource, {
+    // The groups show the status of their gateways.
+    afterApply: () => (list.attempted ? list.load() : undefined),
+  })
+
   async function search() {
     return GatewayGroupSearchSchema.parse(await getJson('/routing/group_settings/search')).rows
   }
@@ -267,5 +271,5 @@ export const useGatewayGroupsStore = defineStore('routing/gateway-groups', () =>
     },
   })
 
-  return { list, editor, removal }
+  return { list, apply, editor, removal }
 })

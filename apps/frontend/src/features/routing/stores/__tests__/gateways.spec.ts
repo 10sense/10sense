@@ -5,15 +5,15 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
 import { isSelectable, useGatewaysStore } from '../gateways'
-import { useGatewayApplyStore } from '../gatewayApply'
+import { useGatewayGroupsStore } from '../gatewayGroups'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), RECONFIGURE_TIMEOUT: 120_000 }))
 
 /** The routing stores these tests use. */
-const useRoutingStore = () => ({
-  gateways: useGatewaysStore(),
-  gatewayApply: useGatewayApplyStore().apply,
-})
+const useRoutingStore = () => {
+  const gateways = useGatewaysStore()
+  return { gateways, gatewayApply: gateways.apply }
+}
 
 const UUID = '6b0f4b5e-5a0e-4a8e-9a43-0f1f3d6c2a11'
 
@@ -279,13 +279,68 @@ describe('routing store: gateways', () => {
     expect(rendered(store.gatewayApply.error)).toMatch(/did not apply|Could not apply/)
   })
 
-  it('reloads the gateways after an applied change', async () => {
-    vi.mocked(getJson).mockResolvedValue(searchResponse)
+  describe('after an apply', () => {
+    const SEARCH = '/routing/settings/search_gateway'
+    const GROUPS = '/routing/group_settings/search'
+    /** The lists asked for since the last call. */
+    const requested = () => {
+      const paths = vi.mocked(getJson).mock.calls.map(([path]) => path)
+      vi.mocked(getJson).mockClear()
+      return paths.sort()
+    }
+
+    beforeEach(() => {
+      vi.mocked(getJson).mockImplementation(async (path) =>
+        path === SEARCH ? searchResponse : { rows: [] }
+      )
+      vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
+    })
+
+    it('reloads the gateways, and leaves groups that were never loaded alone', async () => {
+      const gateways = useGatewaysStore()
+      useGatewayGroupsStore()
+      await gateways.list.load()
+      requested()
+
+      await gateways.apply.apply()
+      expect(requested()).toEqual([SEARCH])
+    })
+
+    it('reloads the groups too once they were loaded, also when there are none', async () => {
+      const gateways = useGatewaysStore()
+      const groups = useGatewayGroupsStore()
+      await Promise.all([gateways.list.load(), groups.list.load()])
+      requested()
+
+      await gateways.apply.apply()
+      expect(requested()).toEqual([GROUPS, SEARCH])
+    })
+
+    it('loads no gateways that were never asked for', async () => {
+      const groups = useGatewayGroupsStore()
+      useGatewaysStore()
+      await groups.list.load()
+      requested()
+
+      await groups.apply.apply()
+      expect(requested()).toEqual([GROUPS])
+    })
+  })
+
+  it('has one apply with the gateway groups, from either side', async () => {
     vi.mocked(postJson).mockResolvedValue({ status: 'ok' })
-    const store = useRoutingStore()
-    await store.gatewayApply.apply()
-    expect(getJson).toHaveBeenCalledWith('/routing/settings/search_gateway')
-    expect(store.gateways.list.rows).toHaveLength(2)
+    const gateways = useGatewaysStore()
+    const groups = useGatewayGroupsStore()
+
+    gateways.apply.mark()
+    expect(groups.apply.pending).toBe(true)
+    await groups.apply.apply()
+    expect(gateways.apply.pending).toBe(false)
+
+    groups.apply.mark()
+    expect(gateways.apply.pending).toBe(true)
+    await gateways.apply.apply()
+    expect(groups.apply.pending).toBe(false)
   })
 
   it('ignores a slow drawer load that was superseded', async () => {

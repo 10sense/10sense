@@ -1,14 +1,14 @@
 import { defineStore } from 'pinia'
 import { getJson, postJson } from '@/lib/api'
 import { schemaFields } from '@/lib/model/schema'
-import { modelCheck, recordSlices } from '@/store/slices'
+import { applySlice, modelCheck, recordSlices } from '@/store/slices'
 import { OpenVPNOpenVPNInstancesInstanceItem } from '@shared/api/generated/rules/openvpn'
 import { msg } from '@shared/i18n/message'
 import { InstanceSearchSchema, type InstanceSearchRow } from '@shared/zod/vpn/openvpn.dto'
 import { OpenvpnKeySchema } from '@shared/zod/vpn/record.dto'
 import { keySlice } from '../../keySlice'
 import { instanceModel } from '../models'
-import { useOpenvpnServiceStore } from './service'
+import { openvpnSource } from '../../sources'
 
 export interface Instance {
   id: string
@@ -35,8 +35,11 @@ function toInstance(row: InstanceSearchRow): Instance {
 
 /** OpenVPN instances (InstancesController): servers and clients. */
 export const useInstancesStore = defineStore('vpn/openvpn/instances', () => {
+  // Saved but not applied: one apply for the instances, overrides and static keys.
+  const apply = applySlice(openvpnSource)
+
   const { list, editor, removal } = recordSlices<Instance>({
-    apply: () => useOpenvpnServiceStore().apply,
+    apply: () => apply,
     list: {
       loadFailed: msg('vpn.openvpn_instance.errors.load'),
       async fetch() {
@@ -88,5 +91,5 @@ export const useInstancesStore = defineStore('vpn/openvpn/instances', () => {
     )
   )
 
-  return { list, editor, removal, authToken }
+  return { list, apply, editor, removal, authToken }
 })
