@@ -5,6 +5,7 @@ import { formatList } from '@/lib/format'
 import { useMessage } from '@/lib/useMessage'
 import { useFormContext } from '@/features/app/composables/useFormChecks'
 import FieldFrame from './FieldFrame.vue'
+import { useFieldState } from './useFieldState'
 import { anyNetworks, mergeTokens, parseIp, splitTokens } from './ipToken'
 
 /**
@@ -155,12 +156,19 @@ function onBlur() {
   dismissed.value = false
   commit()
 }
+
+/** The frame's help and error, then what the field itself says: its tokens and the typed text's error. */
+const { describedBy: frameDescribedBy } = useFieldState(props)
+const describedBy = computed(() => {
+  const ids = [frameDescribedBy.value, `${props.id}-tokens`]
+  if (draftError.value) ids.push(`${props.id}-draft-error`)
+  return ids.filter(Boolean).join(' ')
+})
 </script>
 
 <template>
   <FieldFrame
     :id="id"
-    v-slot="{ describedBy }"
     :label="label"
     :required="required"
     :filled="tokens.length > 0"
@@ -197,11 +205,7 @@ function onBlur() {
           :aria-controls="`${id}-suggestions`"
           :aria-activedescendant="open && active >= 0 ? `${id}-option-${active}` : undefined"
           :aria-invalid="error || draftError ? 'true' : undefined"
-          :aria-describedby="
-            [describedBy, `${id}-tokens`, draftError && `${id}-draft-error`]
-              .filter(Boolean)
-              .join(' ')
-          "
+          :aria-describedby="describedBy"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
