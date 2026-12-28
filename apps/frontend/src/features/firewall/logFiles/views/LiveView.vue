@@ -174,6 +174,7 @@ const to = (row: LiveEntry) => ({
       v-model:filters="filters"
       v-model:any="any"
       :interfaces="interfaces"
+      :interfaces-error="store.interfaces.error"
     >
       <template #end>
         <LiveTemplates
