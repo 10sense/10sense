@@ -43,7 +43,7 @@ const route = useRoute()
 const { t } = useTranslation()
 
 onMounted(() => {
-  if (store.interfaces.data === null) void store.interfaces.load()
+  void store.interfaces.ensureLoaded()
 })
 
 const filters = useRouteQuery<LiveFilter[]>('filter', {

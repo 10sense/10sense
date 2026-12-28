@@ -36,8 +36,8 @@ const route = useRoute()
 const store = useFilterRulesStore()
 const { editor, removal, networks, ports } = store
 onMounted(() => {
-  if (!networks.data || networks.error) void networks.load()
-  if (!ports.data || ports.error) void ports.load()
+  void networks.ensureLoaded()
+  void ports.ensureLoaded()
 })
 
 const view = computed(() =>

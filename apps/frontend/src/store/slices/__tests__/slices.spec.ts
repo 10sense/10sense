@@ -29,6 +29,30 @@ function deferred<T>() {
 }
 
 describe('listSlice', () => {
+  it('loads only what it lacks, when asked to ensure it is loaded', async () => {
+    const fetch = vi.fn(async () => [{ id: 'a' }])
+    const list = listSlice({ loadFailed: msg('app.interfaces.load_failed'), fetch })
+    await Promise.all([list.ensureLoaded(), list.ensureLoaded()])
+    await list.ensureLoaded()
+    expect(list.rows).toEqual([{ id: 'a' }])
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('ensures it is loaded again after a reload that failed', async () => {
+    const fetch = vi
+      .fn<() => Promise<{ id: string }[]>>()
+      .mockResolvedValueOnce([{ id: 'a' }])
+      .mockRejectedValueOnce(httpError(500))
+      .mockResolvedValue([{ id: 'b' }])
+    const list = listSlice({ loadFailed: msg('app.interfaces.load_failed'), fetch })
+    await list.load()
+    await list.load()
+    expect(list.error).not.toBeNull()
+    await list.ensureLoaded()
+    expect(list.rows).toEqual([{ id: 'b' }])
+    expect(list.error).toBeNull()
+  })
+
   it('loads quietly once the firewall has answered, and stands back while another load runs', async () => {
     const answers: ((rows: number[]) => void)[] = []
     const fetch = vi.fn(() => new Promise<number[]>((resolve) => answers.push(resolve)))

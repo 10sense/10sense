@@ -20,6 +20,12 @@ export interface Loader<Args extends unknown[]> {
    * or a load has failed, and it stands back while another load runs.
    */
   loadQuietly(...args: Args): Promise<void>
+  /**
+   * Loads unless there is an answer without an error, for a caller that needs
+   * what another may have loaded already. It joins a load that is running, so
+   * the promise resolves once the answer is there or the load has failed.
+   */
+  ensureLoaded(...args: Args): Promise<void>
   /** Drops a load still running, and what the last one left in `loading` and `error`. */
   reset(): void
 }
@@ -31,6 +37,8 @@ export function createLoader<Answer, Args extends unknown[]>(
   let latest = 0
   /** The newest call while it runs, else 0. */
   let running = 0
+  /** The promise of that call, for `ensureLoaded` to join. */
+  let pending: Promise<void> | null = null
 
   async function run(quiet: boolean, args: Args) {
     const state = options.state()
@@ -47,19 +55,33 @@ export function createLoader<Answer, Args extends unknown[]>(
     } finally {
       if (call === latest) {
         running = 0
+        pending = null
         state.loading = false
       }
     }
   }
 
+  function start(quiet: boolean, args: Args): Promise<void> {
+    const call = run(quiet, args)
+    // Not when it has ended already: a fetch that throws at once.
+    if (running) pending = call
+    return call
+  }
+
   return {
-    load: (...args) => run(false, args),
+    load: (...args) => start(false, args),
     async loadQuietly(...args) {
-      if (!running) await run(true, args)
+      if (!running) await start(true, args)
+    },
+    ensureLoaded(...args) {
+      if (pending) return pending
+      if (options.hasAnswer() && !options.state().error) return Promise.resolve()
+      return start(false, args)
     },
     reset() {
       latest++
       running = 0
+      pending = null
       const state = options.state()
       state.loading = false
       state.error = null

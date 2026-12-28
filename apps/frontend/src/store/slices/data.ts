@@ -3,7 +3,7 @@ import type { Message } from '@shared/i18n/message'
 import { failure } from '@/lib/apiErrors'
 import { createLoader, type Loader } from './loader'
 
-export interface DataSlice<Data, Args extends unknown[]> {
+interface DataState<Data, Args extends unknown[]> {
   /** null until the first load; what was loaded last stays during and after a failed one. */
   data: Data | null
   loading: boolean
@@ -18,6 +18,22 @@ export interface DataSlice<Data, Args extends unknown[]> {
   /** Back to before the first load; a load still running is dropped. */
   clear(): void
 }
+
+interface EnsureLoaded {
+  /**
+   * Loads unless there is data and the last load did not fail, for a caller
+   * that needs what another may have loaded already. It joins a load that is
+   * running: the promise resolves once that has ended.
+   */
+  ensureLoaded(): Promise<void>
+}
+
+/**
+ * `ensureLoaded` only where `load` takes no arguments: data loaded for other
+ * arguments is not what was asked for.
+ */
+export type DataSlice<Data, Args extends unknown[]> = DataState<Data, Args> &
+  (Args extends [] ? EnsureLoaded : unknown)
 
 export interface DataOptions<Data, Args extends unknown[]> {
   /** The sentence for a failed load. */
@@ -44,6 +60,7 @@ export function dataSlice<Data, Args extends unknown[] = []>(
     error: null as Message[] | null,
     load: loader.load,
     loadQuietly: loader.loadQuietly,
+    ensureLoaded: loader.ensureLoaded,
     clear() {
       loader.reset()
       state.data = null

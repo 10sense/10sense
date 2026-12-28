@@ -29,7 +29,9 @@ function makeStores() {
     rows: [],
     empty: null as boolean | null,
   })
-  const service = reactive({ status: { data: 'running' as string | null, load: vi.fn() } })
+  const service = reactive({
+    status: { data: 'running' as string | null, load: vi.fn(), ensureLoaded: vi.fn() },
+  })
   return { status, service }
 }
 

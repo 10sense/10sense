@@ -55,6 +55,17 @@ describe('service providers store', () => {
     expect(getJson).toHaveBeenCalledExactlyOnceWith('/tensense/ppps/service_providers')
   })
 
+  it('waits for a read that is already running', async () => {
+    let finish!: (value: typeof answer) => void
+    vi.mocked(getJson).mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    const store = useServiceProvidersStore()
+    void store.load()
+    const second = store.load().then(() => store.countries.length)
+    finish(answer)
+    expect(await second).toBeGreaterThan(0)
+    expect(getJson).toHaveBeenCalledTimes(1)
+  })
+
   it('lists the countries by their names, in alphabetical order', async () => {
     const store = useServiceProvidersStore()
     await store.load()

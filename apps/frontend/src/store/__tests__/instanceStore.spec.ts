@@ -77,6 +77,16 @@ describe('instance store', () => {
     expect(listInstances).toHaveBeenCalledTimes(2)
   })
 
+  it('asks again after a reload that failed', async () => {
+    const s = store()
+    await s.ensureLoaded()
+    vi.mocked(listInstances).mockRejectedValueOnce(new Error('down'))
+    await s.list.load()
+    await s.ensureLoaded()
+    expect(listInstances).toHaveBeenCalledTimes(3)
+    expect(s.list.error).toBeNull()
+  })
+
   it('checks the status of enabled instances only', async () => {
     vi.mocked(instanceStatus).mockImplementation(async (id) => {
       if (id === 'b') throw new Error('backend down')

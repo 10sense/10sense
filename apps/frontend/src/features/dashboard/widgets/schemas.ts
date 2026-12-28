@@ -97,7 +97,7 @@ export const trafficOptions = {
 /** The firewall's health reports by category, in its order (`get_rrd_list`), read once. */
 export async function healthSubjects() {
   const reports = useHealthReportsStore()
-  if (!reports.isLoaded) await reports.list.load()
+  await reports.list.ensureLoaded()
   // The slice keeps the failure to itself: without this there would seem to be no reports.
   if (!reports.isLoaded) throw new Error('Could not load the health reports')
   return Object.fromEntries(
