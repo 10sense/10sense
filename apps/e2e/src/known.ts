@@ -75,6 +75,12 @@ const KNOWN: Known[] = [
       'A failed lookup leaves the hosts nameless (lib/reverseLookup.ts): they are told by address.',
   },
   {
+    oracle: "the firewall's message is at its field",
+    route: /^\/services\/intrusion-detection\/rulesets$/,
+    reason:
+      'The firewall names the field by the model, not by the property: the notice shows it (stores/rulesets.ts).',
+  },
+  {
     oracle: 'recovered: the page is as without the fault',
     route: /^\/reporting\/traffic\/top-talkers$/,
     reason:

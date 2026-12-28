@@ -10,7 +10,7 @@ The app runs in Chromium from a build. Its API requests are answered from record
 2. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
 3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. The answers hold the firewall's configuration: the directory is gitignored and stays local.
 4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
-5. `pnpm fuzz:writes` runs the failed saves (about a minute), see "Saves".
+5. `pnpm fuzz:writes` runs the failed saves (about 6 minutes), see "Saves".
 6. `pnpm summary` prints the last run's violations by rule; each run keeps its own file in `report/runs/`, which it also takes as an argument. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
 
 `inventory` and `record` talk to the dev firewall through the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). Both are read-only: `src/firewall.ts` sends GETs and the POSTs known to read, refuses the rest, and the run fails if anything was refused.
@@ -33,12 +33,12 @@ Route x when x fault x request. Names read `route | when | fault | request`.
 
 ## Saves
 
-Edit drawer of each type of record x how its save goes. A case opens the first record that can be saved, edits a field, presses Save and judges the drawer; then the fault goes, and the same Save has to work. Writes are answered by the replay itself (`accepted` in `src/api.ts`): none is ever recorded or sent to a firewall.
+A form x how its save goes: the edit drawer of each type of record, and each page with settings. A case edits a field, presses Save and judges the form; then the fault goes, and the same Save has to work. Writes are answered by the replay itself (`accepted` in `src/api.ts`): none is ever recorded or sent to a firewall.
 
-- **Kinds:** the faults of the matrix on every write, `refused` (a 500 with the firewall's message), `rejected` (not saved, without a reason) and `invalid` (a message on the edited field). `control` works, `double` presses Save twice at once.
-- **Rules:** the write is sent once, the failure is told once and with its cause, the drawer keeps the edits, nothing is left to apply, and Save works afterwards.
+- **`save` cases:** the faults of the matrix on every write, `refused` (a 500 with the firewall's message), `rejected` (not saved, without a reason) and `invalid` (a message on the edited field). `control` works, `double` presses Save twice at once. The write is sent once, the failure is told once and with its cause, the edits are kept, nothing is left to apply, and Save works afterwards.
+- **`apply` cases**, for settings that are applied as they are saved: the save works and applying fails. A toast and the "not active yet" notice say so with the cause, the change stays pending, and "Apply again" applies without saving. Skipped where a save does not apply.
 
-Types without a record on the dev firewall are not covered, nor are create drawers, removals, toggles, applies and service commands yet.
+For a record, the first of its type that can be saved is taken; types without one on the dev firewall are not covered. Pages whose submit button saves nothing are in `NOT_SAVED` (`src/routes.ts`). Create drawers, removals, toggles, the pending changes button and service commands are not covered yet.
 
 ## Files
 

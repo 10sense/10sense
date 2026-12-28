@@ -17,7 +17,7 @@ export interface Exchange {
 export interface Recording {
   route: string
   recordedAt: string
-  /** It had a Save button. A record that belongs to something else is only shown. */
+  /** It had a submit button. A record that belongs to something else is only shown. */
   saves?: boolean
   exchanges: Exchange[]
 }

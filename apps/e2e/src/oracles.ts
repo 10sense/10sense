@@ -86,7 +86,7 @@ export function judge({ kind, shown, stuck, errors, sent, polled }: Evidence): V
   return found
 }
 
-/** What the rules for a failed save judge: the drawer once the save has failed. */
+/** What the rules for a failed save judge: the form once the save has failed. */
 export interface WriteEvidence {
   kind: FaultKind
   shown: Shown
@@ -98,7 +98,7 @@ export interface WriteEvidence {
   errors: string[]
   /** The paths of the writes sent. */
   sent: string[]
-  /** The drawer is still there, */
+  /** The form is still there, */
   open: boolean
   /** with what the user typed, */
   editsKept: boolean
@@ -129,7 +129,7 @@ export function judgeWrite(evidence: WriteEvidence): Violation[] {
   // It may have reached the firewall: sent again, it could apply twice.
   if (sent.length !== 1) add('a failed write is sent once', sent)
   if (stuck.length) add('nothing stays busy after a failed save', stuck)
-  if (!evidence.open) add('the drawer stays open', 'it closed')
+  if (!evidence.open) add('the form stays open', 'it closed')
   else if (!evidence.editsKept) add('the edits are kept', 'the fields changed')
   if (!evidence.pendingKept) add('a failed save leaves nothing to apply', 'something is pending')
   if (shown.toasts.length) add('no toast for a failed save', shown.toasts)
@@ -146,6 +146,46 @@ export function judgeWrite(evidence: WriteEvidence): Violation[] {
   const cause = writeCause[kind]
   if (cause && shown.alerts.length && !shown.alerts.some((alert) => alert.includes(cause)))
     add('the notice says the cause', { expected: cause, shown: shown.alerts })
+  return found
+}
+
+/** What the rules for a failed apply judge: the settings are saved, but not active. */
+export interface ApplyEvidence {
+  kind: FaultKind
+  shown: Shown
+  /** The "saved, but not active yet" notice, with its button. */
+  notice: string | null
+  stuck: string[]
+  errors: string[]
+  /** The paths of the writes sent: the save and the apply. */
+  sent: string[]
+  pendingKept: boolean
+}
+
+/** The rules for settings that were saved while applying them failed. */
+export function judgeApply(evidence: ApplyEvidence): Violation[] {
+  const { kind, shown, notice, stuck, errors, sent } = evidence
+  const found: Violation[] = []
+  const add = (oracle: string, detail: unknown) =>
+    found.push({ oracle, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) })
+  const unexpected = errors.filter(
+    (line) => !BROWSER_NOISE.test(line) && !(kind === 'payload' && UNEXPECTED_ANSWER.test(line))
+  )
+  if (unexpected.length) add('no error logged by a failed apply', unexpected)
+  if (new Set(sent).size !== sent.length) add('a failed apply is sent once', sent)
+  if (stuck.length) add('nothing stays busy after a failed apply', stuck)
+  if (shown.alerts.length) add('a failed apply is no failed save', shown.alerts)
+  if (evidence.pendingKept) add('a failed apply leaves something to apply', 'nothing is pending')
+  if (shown.toasts.length !== 1) add('one toast says that applying failed', shown.toasts)
+  if (notice === null) {
+    add('a notice says that the settings are not active', 'no notice')
+    return found
+  }
+  const cause = writeCause[kind]
+  if (cause && !notice.includes(cause))
+    add('the notice of a failed apply says the cause', { expected: cause, notice })
+  if (cause && shown.toasts.length && !shown.toasts.some((toast) => toast.includes(cause)))
+    add('the toast of a failed apply says the cause', { expected: cause, toasts: shown.toasts })
   return found
 }
 

@@ -54,3 +54,19 @@ export const RECORD_ROUTES: string[] = existsSync(RECORDS)
         return all.slice(0, index).filter((other) => recordType(other) === type).length < PER_TYPE
       })
   : []
+
+/** Pages with a submit button that saves nothing on the firewall, or nothing yet. */
+const NOT_SAVED: { path: RegExp; reason: string }[] = [
+  { path: /\/create$/, reason: 'A drawer for a new record.' },
+  { path: /^\/firewall\/settings\//, reason: 'Sample data.' },
+  { path: /^\/firewall\/diagnostics\/aliases$/, reason: 'Adds an address to a table.' },
+  {
+    path: /^\/(interfaces\/tests|routing)\/(dns-lookup|ping|port-probe|trace-route)$/,
+    reason: 'A tool.',
+  },
+  { path: /^\/settings\/authentication\/tester$/, reason: 'A tool.' },
+  { path: /^\/settings\/general\/appearance$/, reason: 'Kept in the browser.' },
+]
+
+/** Whether a page that has a submit button is a settings form that saves. */
+export const savesSettings = (route: string) => !NOT_SAVED.some(({ path }) => path.test(route))

@@ -3,21 +3,43 @@ import type { Locator, Page } from '@playwright/test'
 /** What an edit types: valid in a name, and found again in what is posted. */
 export const MARKER = 'fuzz1'
 
-/** The open form: a drawer's, or the page's own. Its Save may sit outside it, in the drawer's footer. */
-export function formOf(page: Page) {
-  const drawer = page.locator('.route-drawer')
-  return { drawer, form: drawer.locator('form'), save: drawer.locator('button[type=submit]') }
+/** Where a form is: in the open drawer, with its Save in the footer, or on the page itself. */
+export type Place = 'drawer' | 'page'
+
+export function formOf(page: Page, place: Place) {
+  const within = page.locator(place === 'drawer' ? '.route-drawer' : 'main form:has([type=submit])')
+  return {
+    form: place === 'drawer' ? within.locator('form') : within,
+    save: within.locator('button[type=submit]'),
+  }
 }
 
 /** Save would send the form: it does not wait for a check, a correction or an edit. */
 export const isReady = async (save: Locator) =>
-  (await save.count()) === 1 && (await save.getAttribute('aria-disabled')) === null
+  (await save.count()) === 1 &&
+  (await save.isEnabled()) &&
+  (await save.getAttribute('aria-disabled')) === null
 
-/** Waits for `ready`, as the firewall's check of an edit takes a moment. */
+/** From an edit until the firewall's check of it is asked for (useRemoteChecks), and some. */
+const CHECK_DELAY = 400
+
+/** How long Save is held (ms) for it to stay so. */
+const HELD = 600
+
+/**
+ * Waits for `ready`. Not at once after an edit: a form that can be saved without
+ * edits is ready before the check of the edit begins.
+ */
 export async function becomesReady(save: Locator, timeout = 2500): Promise<boolean> {
   const until = Date.now() + timeout
+  await save.page().waitForTimeout(CHECK_DELAY)
+  let heldSince: number | null = null
   while (Date.now() < until) {
     if (await isReady(save)) return true
+    // Held for a correction, not for a check under way, in which it is not dimmed.
+    const held = await save.evaluate((button) => button.classList.contains('v-btn--disabled'))
+    heldSince = held ? (heldSince ?? Date.now()) : null
+    if (heldSince !== null && Date.now() - heldSince > HELD) return false
     await save.page().waitForTimeout(100)
   }
   return false
@@ -28,7 +50,7 @@ const DESCRIPTION = /descr|comment|full name/i
 
 /**
  * Edits the open form so that it can be saved: adds the marker to a text field,
- * else turns a switch. Returns what it edited, or null when nothing it tried
+ * else turns a switch, else chooses another option. Returns what it edited, or null when nothing it tried
  * made Save ready.
  */
 export async function edit(form: Locator, save: Locator): Promise<string | null> {
@@ -57,6 +79,12 @@ export async function edit(form: Locator, save: Locator): Promise<string | null>
     await toggle.click()
     if (await becomesReady(save)) return `switch ${index + 1}`
     await toggle.click()
+  }
+  const select = form.locator('[role=combobox]:visible:enabled').first()
+  if (await select.count()) {
+    await select.click()
+    await form.page().locator('[role=option]:visible:not([aria-selected=true])').first().click()
+    if (await becomesReady(save)) return 'select'
   }
   return null
 }

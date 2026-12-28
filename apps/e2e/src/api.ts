@@ -30,8 +30,11 @@ export const FIREWALL_SAYS = 'fuzz: the firewall says no'
 
 export interface Fault {
   kind: FaultKind
-  /** The request that fails, or every write; an outage fails every request. */
-  target?: Target | 'writes'
+  /**
+   * The request that fails, or every write, or only those that apply what is
+   * saved; an outage fails every request, from the first such write on.
+   */
+  target?: Target | 'writes' | 'applies'
   /** The posted text by which `invalid` knows the field that was edited. */
   marker?: string
 }
@@ -59,6 +62,8 @@ export class ReplayApi {
   fault: Fault | null = null
   /** How long a write takes to be answered (ms). */
   writeDelay = 0
+  /** The first apply under the fault was sent. */
+  #applied = false
   #inflight = 0
   #lastActivity = Date.now()
   #byUrl = new Map<string, Exchange[]>()
@@ -143,8 +148,12 @@ export class ReplayApi {
         case 'refused':
           return await route.fulfill(json(500, JSON.stringify({ errorMessage: FIREWALL_SAYS })))
         case 'rejected':
-          return await route.fulfill(json(200, '{"result":"failed"}'))
+          return await route.fulfill(json(200, '{"result":"failed","status":"failed"}'))
         case 'invalid': {
+          if (sent.path === FIRMWARE_SET) {
+            const refusal = { status: 'failure', status_msg: [FIREWALL_SAYS] }
+            return await route.fulfill(json(200, JSON.stringify(refusal)))
+          }
           const field = fieldWith(request.postData(), this.fault?.marker)
           const validations = { [field]: FIREWALL_SAYS }
           return await route.fulfill(json(200, JSON.stringify({ result: 'failed', validations })))
@@ -172,6 +181,10 @@ export class ReplayApi {
   #faultFor(sent: Sent): FaultKind | null {
     const { fault } = this
     if (!fault) return null
+    if (fault.target === 'applies') {
+      if (isApply(sent)) this.#applied = true
+      return isApply(sent) || (fault.kind === 'outage' && this.#applied) ? fault.kind : null
+    }
     if (fault.kind === 'outage') return 'outage'
     if (fault.target === 'writes') return sent.write ? fault.kind : null
     return fault.target && targetKey(fault.target) === targetKey(sent) ? fault.kind : null
@@ -197,12 +210,20 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
   else map.set(key, [value])
 }
 
+/** The firmware settings' own controller answers with a status, not a model's result. */
+const FIRMWARE_SET = '/api/core/firmware/set'
+
+const APPLY = /\/(reconfigure|apply|reload)[\w-]*(\/|$)/
+/** A write that applies what is saved. */
+export const isApply = ({ write, path }: Pick<Sent, 'write' | 'path'>) => write && APPLY.test(path)
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** The answer to a write that works, as the firewall words it for this kind of path. */
 function accepted(path: string): string {
   if (/\/del[\w-]*(\/|$)/.test(path)) return '{"result":"deleted"}'
-  if (/\/(reconfigure|apply)[\w-]*(\/|$)/.test(path)) return '{"status":"ok"}'
+  if (path === FIRMWARE_SET) return '{"status":"ok"}'
+  if (APPLY.test(path)) return '{"status":"ok"}'
   return '{"result":"saved"}'
 }
 
