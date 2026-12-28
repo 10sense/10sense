@@ -22,6 +22,13 @@ const LogRow = z.looseObject({
 export type LogRow = z.infer<typeof LogRow>
 
 /**
+ * The data of one event of a log's live stream (`<scope>/live`): an entry.
+ * Its recent entries come first, oldest first, then each new one; a
+ * keepalive has none.
+ */
+export const LogEventSchema = LogRow
+
+/**
  * A page of the entries, newest first. `total_rows` is not how many there are: the
  * firewall stops counting one entry past the page.
  */

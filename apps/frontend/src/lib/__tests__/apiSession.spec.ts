@@ -70,6 +70,29 @@ describe('plugin mode', () => {
     expect(header(0)).toBeUndefined()
   })
 
+  it("undoes the HTML escaping of a stream's events", async () => {
+    const line = 'data: {"line":"client &lt;10.0.0.5&gt; GET /x?a=1&amp;b=2 &amp;lt;"}\n\n'
+    vi.stubGlobal('fetch', async () => new Response(line))
+    // Node's Request takes no relative URL, the browser's does.
+    const Native = Request
+    vi.stubGlobal(
+      'Request',
+      class extends Native {
+        constructor(input: RequestInfo | URL, init?: RequestInit) {
+          super(typeof input === 'string' ? new URL(input, location.href) : input, init)
+        }
+      }
+    )
+    const events: string[] = []
+    await api.streamEvents(
+      '/diagnostics/cpu_usage/stream',
+      (data) => events.push(data),
+      new AbortController().signal
+    )
+    vi.unstubAllGlobals()
+    expect(events).toEqual(['{"line":"client <10.0.0.5> GET /x?a=1&b=2 &lt;"}'])
+  })
+
   it('undoes the HTML escaping of JSON, keys and values, in one pass', async () => {
     transport.mockReturnValue({
       data: { 'a&lt;b': ['x &amp; y', '&amp;lt;', 3, null, { k: '&gt;' }] },

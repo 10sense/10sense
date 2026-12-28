@@ -26,6 +26,8 @@ export interface OpenvpnSession {
   /** As configured: empty without one. */
   description: string
   type: Message
+  /** The instance's role as the firewall names it: "server" or "client". */
+  role: string
   commonName: string
   username: string
   realAddress: string
@@ -68,6 +70,7 @@ export const useOpenvpnSessionsStore = defineStore('vpn/status/openvpn-sessions'
           name: description || instance,
           description,
           type: openvpnType(row.type),
+          role: text(row.type),
           commonName: openvpnName(row.common_name),
           username: openvpnName(row.username),
           realAddress: text(row.real_address),

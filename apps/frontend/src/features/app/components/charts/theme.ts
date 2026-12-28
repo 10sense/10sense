@@ -42,6 +42,8 @@ export interface ChartColors {
   onTooltip: string
   /** Between slices of a donut. */
   surface: string
+  /** The empty part of a gauge. */
+  track: string
 }
 
 /** The colours of a chart in a Vuetify theme. */
@@ -57,5 +59,6 @@ export function chartColors(theme: VuetifyTheme): ChartColors {
     tooltip: themeColor(theme, 'surface-light'),
     onTooltip: onSurface,
     surface: themeColor(theme, 'surface'),
+    track: themeColor(theme, 'surface-light'),
   }
 }

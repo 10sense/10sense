@@ -10,6 +10,12 @@ export const TrafficCountersSchema = z.looseObject({
       name: z.string(),
       'bytes received': z.coerce.number(),
       'bytes transmitted': z.coerce.number(),
+      // Read by the dashboard's interface statistics only.
+      'packets received': z.coerce.number().catch(0),
+      'packets transmitted': z.coerce.number().catch(0),
+      'input errors': z.coerce.number().catch(0),
+      'output errors': z.coerce.number().catch(0),
+      collisions: z.coerce.number().catch(0),
     })
   ),
   /** On the firewall, in seconds. */
