@@ -40,9 +40,11 @@ A form x how its save goes: a drawer for each type of record the inventory found
 
 For a record, the edit drawer of the first of its type that can be saved is taken. A type without one on the dev firewall has its create drawer filled in instead, with the values in `src/forms.ts`: a new type needs an entry there, which a test asks for. The replay's live check keeps the messages of the empty form on the fields that were not filled in, so it can hold Save, but it takes any value: whether the firewall would is not tested.
 
-Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_RECORD` (`src/routes.ts`). Removals, toggles and service commands are not covered yet.
+Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_RECORD` (`src/routes.ts`). Removals and service commands are not covered yet.
 
 **`pending` cases** (`src/pending.spec.ts`), for the button by a page's title that applies what was saved before. What is pending is put in the browser's storage, as after a reload. `control` presses it on every tab of every page that has it, `double` twice at once. The faults of an apply run once for each source: the button's menu opens with the cause, the changes stay pending, and pressing again works. `several` has all of a page's sources pending and applies one. A new source needs an entry in `src/sources.ts`, which a test asks for.
+
+**`toggle` cases** (`src/toggles.spec.ts`): the on/off box and the logging button of a row, Enable and Disable for chosen rows and for all, and the switches of IPsec and WireGuard. A failure is told once with its cause, the control goes on showing what the firewall has, and nothing more waits to be applied. Whether a toggle that works shows the new state is not judged: the list that is loaded again is the recorded one. Lists without a record on the dev firewall are not covered: the shaper's three, DHCP relays, Destination NAT, one-to-one NAT and NPT, and the IDS policies, adjustments and rules.
 
 ## Files
 
@@ -59,4 +61,4 @@ Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_
 - `src/forms.ts`: what a new record of each type is filled in with.
 - `src/sources.ts`: the pages with a pending changes button, and what they apply.
 - `src/cases.ts`: what the cases of failed writes share.
-- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`: the cases of failed loads, of failed saves, and of pending changes.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`: the cases of failed loads, of failed saves, of pending changes, and of toggles.

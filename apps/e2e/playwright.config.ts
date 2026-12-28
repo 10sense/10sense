@@ -47,6 +47,6 @@ export default defineConfig({
       use: { baseURL: DEV_URL ?? 'https://localhost:5174' },
     },
     { name: 'fuzz', testMatch: 'matrix.spec.ts' },
-    { name: 'writes', testMatch: ['writes.spec.ts', 'pending.spec.ts'] },
+    { name: 'writes', testMatch: ['writes.spec.ts', 'pending.spec.ts', 'toggles.spec.ts'] },
   ],
 })

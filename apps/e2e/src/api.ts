@@ -150,7 +150,7 @@ export class ReplayApi {
         case 'refused':
           return await route.fulfill(json(500, JSON.stringify({ errorMessage: FIREWALL_SAYS })))
         case 'rejected':
-          return await route.fulfill(json(200, '{"result":"failed","status":"failed"}'))
+          return await route.fulfill(json(200, refusal(sent.path)))
         case 'invalid': {
           if (sent.path === FIRMWARE_SET) {
             const refusal = { status: 'failure', status_msg: [FIREWALL_SAYS] }
@@ -244,9 +244,20 @@ export const isApply = ({ write, path }: Pick<Sent, 'write' | 'path'>) => write 
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** The answer that says that nothing was done, and not why. */
+const refusal = (path: string) =>
+  /\/toggle_ruleset\//.test(path) ? '{"status":"error"}' : '{"result":"failed","status":"failed"}'
+
 /** The answer to a write that works, as the firewall words it for this kind of path. */
 function accepted(path: string): string {
   if (/\/del[\w-]*(\/|$)/.test(path)) return '{"result":"deleted"}'
+  const toggled = /\/(toggle\w*|toggle)\/(?:.*\/)?([01])$/.exec(path)
+  // A ruleset's answer is its new state, logging and IPsec's is that it went well.
+  if (toggled?.[1] === 'toggle_ruleset') return JSON.stringify({ status: toggled[2] })
+  if (toggled) {
+    const result = toggled[2] === '1' ? 'Enabled' : 'Disabled'
+    return JSON.stringify({ status: 'ok', result, changed: true })
+  }
   if (path === FIRMWARE_SET || SNAPSHOT.test(path)) return '{"status":"ok"}'
   if (VOUCHERS.test(path)) return JSON.stringify([VOUCHER])
   if (APPLY.test(path)) return '{"status":"ok"}'

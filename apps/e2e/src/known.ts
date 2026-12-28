@@ -102,6 +102,12 @@ const KNOWN: Known[] = [
       'The firewall never answers so: generating vouchers has no validations (VoucherController.php).',
   },
   {
+    oracle: 'action: nothing more waits to be applied',
+    route: /^\/services\/intrusion-detection\/rulesets$/,
+    reason:
+      'When the firewall knows one of the rulesets no more, it has changed the others all the same (toggleRulesetAction): they wait to be applied (setEnabled in stores/rulesets.ts).',
+  },
+  {
     oracle: 'recovered: the page is as without the fault',
     route: /^\/reporting\/traffic\/top-talkers$/,
     reason:

@@ -189,6 +189,40 @@ export function judgeApply(evidence: ApplyEvidence): Violation[] {
   return found
 }
 
+/** What the rules for something done at once from a page, such as a row's toggle, judge. */
+export interface ActionEvidence {
+  kind: FaultKind
+  shown: Shown
+  stuck: string[]
+  errors: string[]
+  sent: string[]
+  /** The control shows the state it had. */
+  stateKept: boolean
+  pendingKept: boolean
+}
+
+/** The rules for such an action that failed: told once, and the page shows what the firewall has. */
+export function judgeAction(evidence: ActionEvidence): Violation[] {
+  const { kind, shown, stuck, errors, sent } = evidence
+  const found: Violation[] = []
+  const add = (oracle: string, detail: unknown) =>
+    found.push({ oracle: `action: ${oracle}`, detail: JSON.stringify(detail) })
+  const unexpected = errors.filter(
+    (line) => !BROWSER_NOISE.test(line) && !(kind === 'payload' && UNEXPECTED_ANSWER.test(line))
+  )
+  if (unexpected.length) add('no error logged', unexpected)
+  if (sent.length === 0 || new Set(sent).size !== sent.length) add('it is sent once', sent)
+  if (stuck.length) add('nothing stays busy', stuck)
+  if (!evidence.stateKept) add('the control shows the state as it is', 'it shows the new one')
+  if (!evidence.pendingKept) add('nothing more waits to be applied', 'something is pending')
+  const told = [...shown.alerts, ...shown.toasts]
+  if (told.length !== 1) add('the failure is told once', told)
+  const cause = writeCause[kind]
+  if (cause && told.length && !told.some((text) => text.includes(cause)))
+    add('the cause is told', { expected: cause, told })
+  return found
+}
+
 /** What the rules for a failed apply of pending changes judge. */
 export interface PendingEvidence {
   kind: FaultKind
