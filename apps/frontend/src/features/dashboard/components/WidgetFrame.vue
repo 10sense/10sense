@@ -4,6 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { mdiClose, mdiContentCopy, mdiTune } from '@mdi/js'
 import type { Message } from '@shared/i18n/message'
+import { pluginMode } from '@/lib/mode'
 import { useMessage } from '@/lib/useMessage'
 import type { ResourceError } from '../composables/useResource'
 import { useTile } from '../widgets/tile'
@@ -48,13 +49,16 @@ const link = computed(() =>
   linked.value && props.link !== undefined ? props.link : typeLink.value
 )
 
+// In plugin mode there is no API key: the privilege is the signed-in user's.
+const denied = pluginMode ? 'dashboard.errors.denied_user' : 'dashboard.errors.denied'
+
 const { t } = useTranslation()
 const { render } = useMessage()
 const errorText = computed(() => {
   const { error } = props
   if (!error) return ''
   if (Array.isArray(error)) return render(error)
-  return error === 'denied' ? t('dashboard.errors.denied') : t('dashboard.errors.load')
+  return error === 'denied' ? t(denied) : t('dashboard.errors.load')
 })
 </script>
 
@@ -113,13 +117,19 @@ const errorText = computed(() => {
       >
         {{ errorText }}
       </v-alert>
-      <slot v-if="loaded" />
-      <p
-        v-else-if="!error"
-        class="mb-0"
+      <!-- The placeholder says nothing: this does, and is there before the widget loads. -->
+      <span
+        class="d-sr-only"
+        role="status"
+        >{{ loaded || error ? '' : $t('dashboard.loading') }}</span
       >
-        {{ $t('dashboard.loading') }}
-      </p>
+      <slot v-if="loaded" />
+      <v-skeleton-loader
+        v-else-if="!error"
+        type="paragraph"
+        color="transparent"
+        aria-hidden="true"
+      />
     </v-card-text>
   </v-card>
 </template>

@@ -1,7 +1,8 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useDocumentVisibility, useTimeoutFn, useTimeoutPoll } from '@vueuse/core'
+import { useDocumentVisibility, useTimeoutFn } from '@vueuse/core'
 import { streamEvents, type GetPath, type PathParams } from '@/lib/api'
+import { useBackgroundPoll } from '@/features/app/composables/useBackgroundPoll'
 import { useAppStore } from '@/features/app/stores/appStore'
 import { useDashboardStore } from '../stores/dashboardStore'
 import { useResource } from './useResource'
@@ -23,13 +24,10 @@ export function useWidgetTick(tick: () => Promise<boolean>, seconds = DEFAULT_TI
     if (await tick()) store.markUpdated()
   }
 
-  // useTimeoutPoll waits for each round to finish, so slow requests never pile up.
-  const poll = useTimeoutPoll(run, seconds * 1000, { immediate: false, immediateCallback: true })
-
-  watch(useDashboardActive(), (active) => (active ? poll.resume() : poll.pause()), {
-    immediate: true,
-  })
-  watch(reloads, run)
+  const active = useDashboardActive()
+  const poll = useBackgroundPoll(run, seconds * 1000, { enabled: active })
+  // Refresh also works while the dashboard is paused, when `restart` does nothing.
+  watch(reloads, () => (active.value ? poll.restart() : void run()))
 }
 
 /** Whether widgets may read now: the dashboard is not paused, the page is visible, the key accepted. */
@@ -144,11 +142,11 @@ export function useWidgetPoll<T>(load: () => Promise<T>, seconds = DEFAULT_TICK_
  * own error, the firewall's reason included.
  */
 export function useSlicePoll(
-  slice: { load(): Promise<void>; error: unknown },
+  slice: { loadQuietly(): Promise<void>; error: unknown },
   seconds = DEFAULT_TICK_SECONDS
 ) {
   useWidgetTick(async () => {
-    await slice.load()
+    await slice.loadQuietly()
     return !slice.error
   }, seconds)
 }
@@ -158,13 +156,13 @@ export function useSlicePoll(
  * `is_enabled` before the list): while it is off, the list is not read.
  */
 export function useGatedSlicePoll(
-  gate: { load(): Promise<void>; data: boolean | null; error: unknown },
-  slice: { load(): Promise<void>; error: unknown },
+  gate: { loadQuietly(): Promise<void>; data: boolean | null; error: unknown },
+  slice: { loadQuietly(): Promise<void>; error: unknown },
   seconds = DEFAULT_TICK_SECONDS
 ) {
   useWidgetTick(async () => {
-    await gate.load()
-    if (gate.data) await slice.load()
+    await gate.loadQuietly()
+    if (gate.data) await slice.loadQuietly()
     return !gate.error && (!gate.data || !slice.error)
   }, seconds)
 }
