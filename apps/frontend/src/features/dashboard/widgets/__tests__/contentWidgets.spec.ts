@@ -223,6 +223,18 @@ describe('content widgets', () => {
       wrapper.unmount()
     })
 
+    it('shows text in angle brackets, which is no markup of the note', async () => {
+      const wrapper = await mountWidget(NotesWidget, {
+        note: 'ssh admin@<host> then **run** <backup job>\n\n<div>\nVLAN <id> & `<x>`\n\n<https://example.org>',
+      })
+      expect(wrapper.text()).toContain('ssh admin@<host> then run <backup job>')
+      expect(wrapper.text()).toContain('<div>')
+      expect(wrapper.text()).toContain('VLAN <id> & <x>')
+      expect(wrapper.find('strong').text()).toBe('run')
+      expect(wrapper.find('a').attributes('href')).toBe('https://example.org')
+      wrapper.unmount()
+    })
+
     it('says how to write one when there is none', async () => {
       const wrapper = await mountWidget(NotesWidget)
       expect(wrapper.text()).toContain('No note yet.')
