@@ -90,5 +90,7 @@ describe('Services StatusView', () => {
 
     await search('')
     expect(errorAt('Cron')).toBeUndefined()
+    // Not even for a moment, on its way out.
+    expect(document.body.textContent).not.toContain('Could not restart Cron.')
   })
 })

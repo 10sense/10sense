@@ -86,7 +86,10 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
         (['start', 'stop', 'restart'] as const).find(
           (c) => command.running === `${c}:${service.id}`
         ) ?? null,
-      error: errorOf(service),
+      // Read when it is needed: a row that appears drops the old error before it draws.
+      get error() {
+        return errorOf(service)
+      },
       dismiss() {
         if (lastCall.value?.id === service.id) command.clear()
       },
