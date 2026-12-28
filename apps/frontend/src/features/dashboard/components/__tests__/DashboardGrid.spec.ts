@@ -234,7 +234,9 @@ describe('DashboardGrid', () => {
       const below = (upper: string, lower: string) =>
         expect(at[lower]![1]).toBeGreaterThanOrEqual(at[upper]![1]! + at[upper]![3]!)
       below('systeminformation', 'cpu')
-      below('memory', 'gateways')
+      below('memory', 'disk')
+      below('disk', 'gateways')
+      expect(at.disk).toEqual([2, 4, 2, 4])
       below('gateways', 'announcements')
       below('interfacestatistics', 'interfaces')
       below('interfaces', 'services')

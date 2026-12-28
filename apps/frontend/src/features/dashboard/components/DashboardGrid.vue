@@ -51,12 +51,15 @@ function rowsOf(instance: WidgetInstance, h: number | undefined) {
 
 function item(instance: WidgetInstance): GridStackWidget {
   const type = widgetTypes[instance.type]
-  const { x, y, w, h } = store.placement(instance)
+  const { x, y, w: stored, h } = store.placement(instance)
+  const w = stored ?? type?.w ?? MIN_W
   const widget: GridStackWidget = {
     id: instance.id,
-    x,
+    // Upstream's default layout gives the gauges no width and has them one column
+    // wide, side by side. That is too narrow here: at two, they line up in one column.
+    x: stored === undefined && x !== undefined ? x - (x % w) : x,
     y,
-    w: w ?? type?.w ?? MIN_W,
+    w,
     h: rowsOf(instance, h),
     minW: type?.minW ?? MIN_W,
     minH: type?.minRows ?? MIN_ROWS,
