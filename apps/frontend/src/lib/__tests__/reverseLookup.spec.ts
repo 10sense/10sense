@@ -41,15 +41,16 @@ describe('hostNames', () => {
     await hosts.lookUp(['192.0.2.1'])
     expect(getJson).toHaveBeenCalledTimes(1)
 
+    // On its own again, as it failed on its own; the new address after it.
     vi.advanceTimersByTime(1)
     await hosts.lookUp(['192.0.2.1', '192.0.2.2'])
-    expect(getJson).toHaveBeenCalledTimes(2)
+    expect(getJson).toHaveBeenCalledTimes(3)
     expect(hosts.names.get('192.0.2.1')).toBe('one.example')
 
     // Answered, with or without a name: not asked again.
     vi.advanceTimersByTime(600_000)
     await hosts.lookUp(['192.0.2.1', '192.0.2.2'])
-    expect(getJson).toHaveBeenCalledTimes(2)
+    expect(getJson).toHaveBeenCalledTimes(3)
   })
 
   it('marks only the addresses of the batch that failed', async () => {
@@ -64,5 +65,53 @@ describe('hostNames', () => {
     await hosts.lookUp(addresses)
     expect(vi.mocked(getJson).mock.calls[2]?.[2]).toEqual({ 'address[0]': '192.0.2.50' })
     expect(getJson).toHaveBeenCalledTimes(3)
+  })
+
+  it('sends one request at a time, with what came to wait meanwhile in one batch', async () => {
+    const answers: ((found: unknown) => void)[] = []
+    vi.mocked(getJson).mockImplementation(
+      () => new Promise((resolve) => void answers.push(resolve))
+    )
+    const hosts = hostNames()
+    const first = hosts.lookUp(['192.0.2.1'])
+    void hosts.lookUp(['192.0.2.2'])
+    const last = hosts.lookUp(['192.0.2.3', '192.0.2.1'])
+    expect(getJson).toHaveBeenCalledTimes(1)
+    expect(hosts.names.get('192.0.2.3')).toBeNull()
+
+    answers[0]!({})
+    await vi.waitFor(() => expect(getJson).toHaveBeenCalledTimes(2))
+    expect(vi.mocked(getJson).mock.calls[1]?.[2]).toEqual({
+      'address[0]': '192.0.2.2',
+      'address[1]': '192.0.2.3',
+    })
+    expect(hosts.busy.value).toBe(true)
+
+    answers[1]!({})
+    await Promise.all([first, last])
+    expect(hosts.busy.value).toBe(false)
+  })
+
+  it('looks the addresses of a failed batch up again in batches of half the size', async () => {
+    vi.useFakeTimers()
+    const hosts = hostNames()
+    const addresses = Array.from({ length: 4 }, (_, i) => `192.0.2.${i}`)
+    const asked = () =>
+      vi.mocked(getJson).mock.calls.map(([, , query]) => Object.values(query ?? {}))
+
+    vi.mocked(getJson).mockRejectedValueOnce(new Error('timeout'))
+    await hosts.lookUp(addresses)
+    // The first half fails again, the second is answered.
+    vi.mocked(getJson).mockRejectedValueOnce(new Error('timeout')).mockResolvedValue({})
+    vi.advanceTimersByTime(120_001)
+    await hosts.lookUp(addresses)
+    expect(asked().slice(1)).toEqual([
+      ['192.0.2.0', '192.0.2.1'],
+      ['192.0.2.2', '192.0.2.3'],
+    ])
+
+    vi.advanceTimersByTime(120_001)
+    await hosts.lookUp(addresses)
+    expect(asked().slice(3)).toEqual([['192.0.2.0'], ['192.0.2.1']])
   })
 })

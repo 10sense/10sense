@@ -46,11 +46,6 @@ onMounted(() => {
   if (store.interfaces.data === null) void store.interfaces.load()
 })
 
-// Upstream polls every second; every two still reads as live, at half the load.
-// The first poll loads the log, as the page opens with Auto-refresh on.
-const autoRefresh = ref(true)
-useBackgroundPoll(() => store.poll(), 2000, { enabled: autoRefresh })
-
 const list = (value: LocationQueryValue | LocationQueryValue[] | undefined) =>
   (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === 'string')
 const filters = computed<LiveFilter[]>({
@@ -88,17 +83,23 @@ const candidates = computed(() =>
     ? lookupCandidates(store.entries, filters.value, any.value).slice(0, LOOKUP_ROWS)
     : []
 )
-const lookUpNames = () =>
+const lookUpHosts = () =>
   void store.hosts.lookUp(
     candidates.value.flatMap(({ fields }) => [fields.src ?? '', fields.dst ?? ''])
   )
-watch(candidates, lookUpNames)
+watch(candidates, lookUpHosts)
 
+/** One round of Auto-refresh, and the Refresh button. */
 function refresh() {
-  void store.poll()
-  // Also when nothing new came: a lookup that failed a while ago is due again.
-  lookUpNames()
+  // Also when nothing new comes: a lookup that failed a while ago is due again.
+  lookUpHosts()
+  return store.poll()
 }
+
+// Upstream polls every second; every two still reads as live, at half the load.
+// The first poll loads the log, as the page opens with Auto-refresh on.
+const autoRefresh = ref(true)
+useBackgroundPoll(refresh, 2000, { enabled: autoRefresh })
 
 /** An address as shown: its host name with the lookup on, once there is one. */
 const address = (entry: LiveEntry, side: 'src' | 'dst') => {
