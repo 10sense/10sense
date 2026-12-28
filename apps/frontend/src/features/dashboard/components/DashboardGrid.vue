@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, markRaw, onMounted, useTemplateRef, watch } from 'vue'
 import { useDebounceFn, useResizeObserver } from '@vueuse/core'
-import type { GridStack as Grid, GridStackNode } from 'gridstack'
+import { GridStackEngine, Utils, type GridStack as Grid, type GridStackNode } from 'gridstack'
 import { GridStack, type GridStackOptions, type GridStackWidget } from 'gridstack/dist/vue'
 // GridStack places its items with its own stylesheet (positions and sizes per
 // column count, drag and resize handles): Vuetify has no draggable grid.
@@ -68,8 +68,35 @@ function item(instance: WidgetInstance): GridStackWidget {
   ) as GridStackWidget
 }
 
+/**
+ * The tiles where an empty grid would put them. Upstream's default layout has
+ * places that overlap, and `load` on a grid with tiles moves them apart from
+ * where they happen to be: another result each time, and tiles left on top of
+ * each other. Upstream empties its grid first, which would restart every widget.
+ */
+function settle(items: GridStackWidget[], column: number): GridStackWidget[] {
+  const engine = new GridStackEngine({ column })
+  engine.batchUpdate()
+  // By row, then column; those without a place last, where there is room.
+  for (const node of Utils.sort(items.map((each): GridStackNode => ({ ...each })))) {
+    if (node.x !== undefined && node.y !== undefined) {
+      engine.nodeBoundFix(node)
+      let above: GridStackNode | undefined
+      while ((above = engine.collide(node))) node.y = above.y! + above.h!
+    }
+    engine.addNode(node)
+  }
+  engine.batchUpdate(false)
+  const settled = new Map(engine.nodes.map((node) => [node.id, node]))
+  return items.map((each) => {
+    const { x, y, w, h } = settled.get(each.id)!
+    return { ...each, x, y, w, h }
+  })
+}
+
 function placeAll() {
-  grid()?.load(store.instances.map(item))
+  const current = grid()
+  current?.load(settle(store.instances.map(item), current.getColumn()))
 }
 
 /** Tells the store places in pixels; a height still in the same rows keeps its stored pixels. */

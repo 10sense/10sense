@@ -6,6 +6,8 @@ import { useDashboardStore } from '../../stores/dashboardStore'
 import DashboardGrid from '../DashboardGrid.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn() }))
+// The places only: no widget draws or loads.
+vi.mock('../DashboardTile.vue', () => ({ default: { render: () => null } }))
 
 // Four tiles as upstream stores them: three in a row, one below.
 const wide = { a: [0, 0, 4], b: [4, 0, 4], c: [8, 0, 4], d: [0, 4, 12] } as const
@@ -167,5 +169,76 @@ describe('DashboardGrid', () => {
 
     const { widgets } = vi.mocked(postJson).mock.lastCall![1] as Body
     expect(widgets.slice(0, 4)).toMatchObject(ids.map((id) => placeIn(wide, id)))
+  })
+
+  describe("with upstream's default layout, whose places overlap", () => {
+    // DashboardController::getDefaultDashboard: no heights, and rows 0, 1 and 2 only.
+    const defaults: { id: string; x: number; y: number; w?: number }[] = [
+      { id: 'systeminformation', x: 0, y: 0, w: 2 },
+      { id: 'memory', x: 2, y: 0 },
+      { id: 'disk', x: 3, y: 0 },
+      { id: 'interfacestatistics', x: 4, y: 0, w: 4 },
+      { id: 'firewall', x: 8, y: 0, w: 4 },
+      { id: 'gateways', x: 2, y: 1, w: 2 },
+      { id: 'interfaces', x: 4, y: 1, w: 4 },
+      { id: 'services', x: 4, y: 2, w: 4 },
+      { id: 'traffic', x: 8, y: 1, w: 4 },
+      { id: 'cpu', x: 0, y: 1, w: 2 },
+      { id: 'announcements', x: 2, y: 2, w: 2 },
+    ]
+    const layout = (widgets: object[]) => ({
+      modules: [],
+      dashboard: { options: [], widgets, layouts: {} },
+    })
+    const places = (grid: GridStack) =>
+      Object.fromEntries(grid.engine.nodes.map(({ id, x, y, w, h }) => [id, [x, y, w, h]]))
+    const overlaps = (grid: GridStack) =>
+      grid.engine.nodes.flatMap((node) =>
+        grid.engine.collideAll(node).map((other) => `${node.id} on ${other.id}`)
+      )
+
+    it.each([1200, 800, 400])('places the tiles the same at each load, at %i px', async (at) => {
+      const { store, grid } = await mounted(at)
+      vi.mocked(getJson).mockResolvedValue(layout(defaults))
+      await store.reload()
+      await flushPromises()
+      const first = places(grid)
+      expect(overlaps(grid)).toEqual([])
+
+      for (let count = 0; count < 4; count++) {
+        await store.reload()
+        await flushPromises()
+        expect(places(grid)).toEqual(first)
+      }
+    })
+
+    it('restores the same defaults whatever the layout was', async () => {
+      const { store, grid } = await mounted(1200)
+      const seen: unknown[] = []
+      const upsideDown = defaults.map((item, index) => ({ ...item, x: 0, y: 100 - index * 9 }))
+      for (const before of [defaults, upsideDown, defaults.slice(4), [...defaults].reverse()]) {
+        vi.mocked(getJson).mockResolvedValue(layout(before))
+        await store.edit.run()
+        await flushPromises()
+        vi.mocked(getJson).mockResolvedValue(layout(defaults))
+        await store.restoreDefaults.run()
+        await flushPromises()
+        expect(overlaps(grid)).toEqual([])
+        seen.push(places(grid))
+        store.cancelEditing()
+        await flushPromises()
+      }
+      for (const each of seen) expect(each).toEqual(seen[0])
+      // Each column in the order of the default's rows.
+      const at = seen[0] as Record<string, number[]>
+      const below = (upper: string, lower: string) =>
+        expect(at[lower]![1]).toBeGreaterThanOrEqual(at[upper]![1]! + at[upper]![3]!)
+      below('systeminformation', 'cpu')
+      below('memory', 'gateways')
+      below('gateways', 'announcements')
+      below('interfacestatistics', 'interfaces')
+      below('interfaces', 'services')
+      below('firewall', 'traffic')
+    })
   })
 })
