@@ -189,6 +189,43 @@ export function judgeApply(evidence: ApplyEvidence): Violation[] {
   return found
 }
 
+/** What the rules for a failed apply of pending changes judge. */
+export interface PendingEvidence {
+  kind: FaultKind
+  shown: Shown
+  /** The button's open menu, which says why; null when it is closed. */
+  menu: string | null
+  /** The button can be pressed again. */
+  ready: boolean
+  stuck: string[]
+  errors: string[]
+  sent: string[]
+  /** What was pending still is. */
+  pendingKept: boolean
+}
+
+/** The rules for the pending changes button when applying fails: it says so itself, and stays. */
+export function judgePending(evidence: PendingEvidence): Violation[] {
+  const { kind, shown, menu, stuck, errors, sent } = evidence
+  const found: Violation[] = []
+  const add = (oracle: string, detail: unknown) =>
+    found.push({ oracle: `pending: ${oracle}`, detail: JSON.stringify(detail) })
+  const unexpected = errors.filter(
+    (line) => !BROWSER_NOISE.test(line) && !(kind === 'payload' && UNEXPECTED_ANSWER.test(line))
+  )
+  if (unexpected.length) add('no error logged', unexpected)
+  if (sent.length === 0 || new Set(sent).size !== sent.length) add('the apply is sent once', sent)
+  if (stuck.length) add('nothing stays busy', stuck)
+  if (!evidence.pendingKept) add('the changes stay pending', 'they are gone')
+  if (!evidence.ready) add('it can be pressed again', 'it cannot')
+  if (shown.alerts.length || shown.toasts.length)
+    add('told at the button only', [...shown.alerts, ...shown.toasts])
+  const cause = writeCause[kind]
+  if (menu === null) add('the menu opens with the failure', 'it is closed')
+  else if (cause && !menu.includes(cause)) add('the menu says the cause', { expected: cause, menu })
+  return found
+}
+
 /** The rules for the page after the fault has gone. */
 export function judgeRecovery(shown: Shown, stuck: string[], page: string, baseline: string) {
   const found: Violation[] = []

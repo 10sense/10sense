@@ -8,7 +8,10 @@ interface Catalog {
     cause: Record<'failed' | 'forbidden' | 'no_answer' | 'unexpected' | 'unreachable', string>
   }
   settings: { common: { not_applied: Record<'text' | 'apply', string> } }
-  app: { connection: { title: string; cause: Record<'unreachable', string> } }
+  app: {
+    pending: Record<'title' | 'done', string>
+    connection: { title: string; cause: Record<'unreachable', string> }
+  }
 }
 
 /** The app's own English texts, which the oracles look for. */
@@ -29,6 +32,9 @@ export const TEXT = {
   /** Of settings that were saved while applying them failed, and the button for another try. */
   notApplied: catalog.settings.common.not_applied.text,
   applyAgain: catalog.settings.common.not_applied.apply,
+  /** The pending changes button, and what it says once they are applied. */
+  pending: catalog.app.pending.title,
+  applied: catalog.app.pending.done,
   outageTitle: catalog.app.connection.title,
   outageUnreachable: catalog.app.connection.cause.unreachable,
 }

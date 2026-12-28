@@ -1,5 +1,6 @@
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { isApply, type FaultKind, type ReplayApi } from './api'
+import { APPLY_FAULTS, failed, report } from './cases'
 import {
   becomesReady,
   edit,
@@ -12,23 +13,12 @@ import {
   type Place,
 } from './form'
 import { NEW_RECORDS, type NewRecord } from './forms'
-import { known } from './known'
 import { judgeApply, judgeWrite, type Violation } from './oracles'
 import { settle, shown, TEXT, visit } from './page'
 import { canSave, hasRecording, loadRecording } from './recording'
 import { NEW_ROUTES, RECORD_ROUTES, recordType, ROUTES, savesSettings } from './routes'
-import { evidenceOf, open, overlay, saveEvidence, withoutNotices } from './session'
+import { evidenceOf, open, saveEvidence, withoutNotices } from './session'
 
-/** How a write fails. */
-const APPLY_FAULTS: FaultKind[] = [
-  'http500',
-  'denied',
-  'payload',
-  'noAnswer',
-  'outage',
-  'refused',
-  'rejected',
-]
 const SAVE_FAULTS: FaultKind[] = [...APPLY_FAULTS, 'invalid']
 
 /** A form that saves. */
@@ -99,23 +89,6 @@ async function edited(page: Page, { route, place, record }: Subject) {
   return { api, errors, form, save, field: field!, notices }
 }
 
-/**
- * Waits for what a failed write leaves on the page. An outage is ended for it:
- * what the form says, it says once the overlay has gone.
- */
-async function failed(page: Page, api: ReplayApi, kind: FaultKind, violations: Violation[]) {
-  if (kind !== 'outage') return settle(page, api)
-  await overlay(page)
-  if ((await shown(page)).outage === null)
-    violations.push({ oracle: 'an outage shows the overlay', detail: 'no overlay' })
-  api.fault = null
-  await expect
-    .poll(async () => (await shown(page)).outage, { timeout: 20_000 })
-    .toBeNull()
-    .catch(() => undefined)
-  return settle(page, api)
-}
-
 /** The rules for a write that works, `since` the log's entry when it was started. */
 async function judgeSaved(
   page: Page,
@@ -151,25 +124,6 @@ async function judgeSaved(
 /** The notice of settings that are saved and not active. */
 const notApplied = (page: Page) =>
   page.locator('main [role=note]').filter({ hasText: TEXT.notApplied })
-
-/** What a case was about, besides what it found. */
-interface Report {
-  name: string
-  kind: string
-  field?: string
-  saves?: string[]
-}
-
-async function report(testInfo: TestInfo, about: Report, found: Violation[]) {
-  // What the design accepts is reported, and fails nothing.
-  const accepted = found.filter((violation) => known(violation, about.name))
-  const violations = found.filter((violation) => !accepted.includes(violation))
-  await testInfo.attach('violations', {
-    body: JSON.stringify({ ...about, violations, accepted }, null, 1),
-    contentType: 'application/json',
-  })
-  expect(violations).toEqual([])
-}
 
 for (const subject of [...RECORDS, ...NEW, ...SETTINGS]) {
   const { name, place } = subject

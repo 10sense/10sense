@@ -237,7 +237,8 @@ const VOUCHER = {
   expirytime: 0,
 }
 
-const APPLY = /\/(reconfigure|apply|reload)[\w-]*(\/|$)/
+/** The last loads Unbound's blocklists, which are applied by themselves. */
+const APPLY = /\/(reconfigure|apply|reload)[\w-]*(\/|$)|^\/api\/unbound\/service\/dnsbl$/
 /** A write that applies what is saved. */
 export const isApply = ({ write, path }: Pick<Sent, 'write' | 'path'>) => write && APPLY.test(path)
 

@@ -10,7 +10,7 @@ The app runs in Chromium from a build. Its API requests are answered from record
 2. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
 3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. The answers hold the firewall's configuration: the directory is gitignored and stays local.
 4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
-5. `pnpm fuzz:writes` runs the failed saves (about 8 minutes), see "Saves".
+5. `pnpm fuzz:writes` runs the failed saves and applies (about 15 minutes), see "Saves".
 6. `pnpm summary` prints the last run's violations by rule; each run keeps its own file in `report/runs/`, which it also takes as an argument. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
 
 `inventory` and `record` talk to the dev firewall through the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). Both are read-only: `src/firewall.ts` sends GETs and the POSTs known to read, refuses the rest, and the run fails if anything was refused.
@@ -40,7 +40,9 @@ A form x how its save goes: a drawer for each type of record the inventory found
 
 For a record, the edit drawer of the first of its type that can be saved is taken. A type without one on the dev firewall has its create drawer filled in instead, with the values in `src/forms.ts`: a new type needs an entry there, which a test asks for. The replay's live check keeps the messages of the empty form on the fields that were not filled in, so it can hold Save, but it takes any value: whether the firewall would is not tested.
 
-Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_RECORD` (`src/routes.ts`). Removals, toggles, the pending changes button and service commands are not covered yet.
+Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_RECORD` (`src/routes.ts`). Removals, toggles and service commands are not covered yet.
+
+**`pending` cases** (`src/pending.spec.ts`), for the button by a page's title that applies what was saved before. What is pending is put in the browser's storage, as after a reload. `control` presses it on every tab of every page that has it, `double` twice at once. The faults of an apply run once for each source: the button's menu opens with the cause, the changes stay pending, and pressing again works. `several` has all of a page's sources pending and applies one. A new source needs an entry in `src/sources.ts`, which a test asks for.
 
 ## Files
 
@@ -55,4 +57,6 @@ Pages whose submit button saves nothing are in `NOT_SAVED`, such drawers in `NO_
 - `src/session.ts`: a page of the app in replay, and a case's evidence.
 - `src/form.ts`: fills in, edits and reads a form.
 - `src/forms.ts`: what a new record of each type is filled in with.
-- `src/matrix.spec.ts`, `src/writes.spec.ts`: the cases of failed loads and of failed saves.
+- `src/sources.ts`: the pages with a pending changes button, and what they apply.
+- `src/cases.ts`: what the cases of failed writes share.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`: the cases of failed loads, of failed saves, and of pending changes.
