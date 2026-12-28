@@ -4,6 +4,7 @@ import { defineComponent, h, reactive, shallowRef, type Component } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { text } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
+import { registerActionFailures } from '@/features/app/actionFailures'
 import { httpError } from '@/tests/apiErrors'
 import { applySlice, listSlice, settingsFormSlice, type SaveOutcome } from '@/store/slices'
 import TextField from '@/features/app/components/form/TextField.vue'
@@ -636,6 +637,7 @@ describe('TabPage saved but not applied', () => {
   })
 
   it('announces it in a live region that was there before, and sends no toast', async () => {
+    onTestFinished(registerActionFailures())
     reconfigure.mockResolvedValueOnce({ status: 'failed' })
     await mountEdited()
     const region = all('[role=alert]').find((r) => r.textContent === '')
@@ -645,6 +647,18 @@ describe('TabPage saved but not applied', () => {
     expect(region!.textContent).toContain(notApplied)
     expect(region!.textContent).toContain('Apply again')
     expect(toasts).toEqual([])
+  })
+
+  it('is a toast when the apply fails after the form is gone', async () => {
+    onTestFinished(registerActionFailures())
+    const applying = deferred<unknown>()
+    reconfigure.mockReturnValueOnce(applying.promise)
+    const { wrapper } = await mountEdited()
+    await submit()
+    wrapper.unmount()
+    applying.resolve({ status: 'failed' })
+    await flushPromises()
+    expect(toasts).toEqual([expect.objectContaining({ severity: 'danger' })])
   })
 
   it('applies again without saving, then puts the focus on Save', async () => {

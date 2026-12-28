@@ -42,7 +42,11 @@ describe('serviceControlSlice', () => {
       command: 'restart',
       message: [msg('app.service_control.errors.not_running')],
     })
-    expect(emit).not.toHaveBeenCalled()
+    // For whoever shows it; a toast only when nobody does (see actionFailures).
+    expect(emit).toHaveBeenCalledExactlyOnceWith('action:failed', {
+      action: control,
+      message: [msg('app.service_control.errors.not_running')],
+    })
   })
 
   it('holds the error when a stop leaves the service running', async () => {
@@ -53,7 +57,7 @@ describe('serviceControlSlice', () => {
       command: 'stop',
       message: [msg('app.service_control.errors.still_running')],
     })
-    expect(emit).not.toHaveBeenCalled()
+    expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
   })
 
   it('holds the error of a failed request', async () => {
@@ -64,7 +68,7 @@ describe('serviceControlSlice', () => {
       command: 'stop',
       message: expect.arrayContaining([msg('app.service_control.errors.stop')]),
     })
-    expect(emit).not.toHaveBeenCalled()
+    expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
     expect(control.busy).toBeNull()
   })
 
@@ -87,6 +91,30 @@ describe('serviceControlSlice', () => {
     command.mockRejectedValueOnce(new Error('down'))
     await control.run('start')
     expect(control.error?.command).toBe('start')
+  })
+
+  it.each([
+    ['a start', 'start', ['stopped', 'stopped', 'running']],
+    ['a stop', 'stop', ['running', 'running', 'stopped']],
+  ] as const)(
+    'drops the error of %s when the status then changes by other means',
+    async (_, command, statuses) => {
+      const { control } = setup([...statuses])
+      await control.load()
+      await control.run(command)
+      expect(control.error).not.toBeNull()
+      // As an apply of the service's settings does.
+      await control.load()
+      expect(control.error).toBeNull()
+    }
+  )
+
+  it('keeps the error while the status is read again and is the same', async () => {
+    const { control } = setup(['running', 'running', 'running'])
+    await control.load()
+    await control.run('stop')
+    await control.load()
+    expect(control.error?.command).toBe('stop')
   })
 
   it('drops the error when it is dismissed', async () => {

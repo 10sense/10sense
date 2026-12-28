@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { msg } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
+import { recordToasts } from '@/tests/toasts'
 import { dataSlice, serviceControlSlice } from '@/store/slices'
 import ServiceControls from '../ServiceControls.vue'
 
@@ -125,7 +126,7 @@ describe('ServiceControls', () => {
       document.getElementById(button.attributes('aria-describedby') ?? '')
 
     it('says why in a popover at its button, and not in a toast', async () => {
-      const emit = vi.spyOn(bus, 'emit')
+      const { toasts } = recordToasts()
       const { button } = await mountControls('running', 'running')
       await button('Stop').trigger('click')
       await flushPromises()
@@ -133,8 +134,7 @@ describe('ServiceControls', () => {
       expect(open.textContent).toContain('still running')
       expect(open.contains(describedBy(button('Stop')))).toBe(true)
       expect(describedBy(button('Restart'))).toBeNull()
-      expect(emit).not.toHaveBeenCalled()
-      emit.mockRestore()
+      expect(toasts).toEqual([])
     })
 
     it('moves to the button of the next command that fails', async () => {
@@ -186,6 +186,33 @@ describe('ServiceControls', () => {
       expect(control.error).not.toBeNull()
       wrapper.unmount()
       expect(control.error).toBeNull()
+    })
+
+    it('is a toast when the command fails after the page is left, and no popover on the next visit', async () => {
+      const { errors } = recordToasts()
+      const { wrapper, control, command, button } = await mountControls('running')
+      let fail = () => {}
+      command.mockImplementationOnce(() => new Promise((_, reject) => (fail = () => reject(DOWN))))
+      await button('Stop').trigger('click')
+      wrapper.unmount()
+      fail()
+      await flushPromises()
+      expect(errors()).toEqual([expect.stringContaining('Could not stop the service.')])
+
+      mount(ServiceControls, { props: { control } })
+      await flushPromises()
+      expect(control.error).toBeNull()
+      expect(popovers()).toHaveLength(0)
+    })
+
+    it('closes when the service gets to run by other means', async () => {
+      const { control, button } = await mountControls('stopped', 'stopped', 'running')
+      await button('Start').trigger('click')
+      await flushPromises()
+      await popover()
+      await control.load()
+      await vi.waitFor(() => expect(popovers()).toHaveLength(0))
+      expect(button('Start').text()).toBe('Running')
     })
 
     it('shows no popover for a control that does not hold its error', async () => {

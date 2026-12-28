@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted } from 'vue'
 import type { ServiceCommand, ServiceControl } from '@/store/slices'
 import { mdiPlay, mdiRefresh, mdiStop } from '@mdi/js'
+import { useFailureViewer } from '../composables/useFailureViewer'
 import ErrorPopover from './ErrorPopover.vue'
 
 /**
@@ -13,8 +14,9 @@ import ErrorPopover from './ErrorPopover.vue'
  * none shows a state, not even an earlier one. A `locked` service (upstream's
  * core services) can only be restarted.
  * A command that failed says why in a popover at its button, where the control
- * holds its error (`control.error`): until the next command, or until the user
- * closes it or leaves. The group stays for it, whatever the status is then.
+ * holds its error (`control.error`): until the next command or a change of
+ * the status, or until the user closes it or leaves. The group stays for it,
+ * whatever the status is then.
  * `name` names the service in the group's label, for several on one page.
  */
 const props = defineProps<{ control: ServiceControl; locked?: boolean; name?: string }>()
@@ -30,7 +32,11 @@ function errorOf(command: ServiceCommand) {
   return error?.command === command ? error.message : null
 }
 
-// The store outlives the page: an old error must not open again on the next visit.
+// The store outlives the page: an error from before must not open on this visit,
+// and one that comes after it is a toast.
+useFailureViewer(() => props.control)
+// Before the first render, or the old error would show while it closes.
+props.control.dismiss?.()
 onUnmounted(() => props.control.dismiss?.())
 </script>
 

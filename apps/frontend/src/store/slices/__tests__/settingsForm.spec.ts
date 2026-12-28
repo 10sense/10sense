@@ -384,8 +384,13 @@ describe('settingsFormSlice saved but not applied', () => {
     expect(await settings.save()).toBe(true)
     expect(settings.pending).toBe(true)
     expect(rendered(settings.applyError)).toContain(error)
-    // The page shows `applyError` while it holds; a toast would stay after it.
+    // The form shows `applyError` while it holds; a toast would stay after it.
+    // So it is one only when no form is there (see actionFailures).
     expect(emit).not.toHaveBeenCalledWith('notify', expect.anything())
+    expect(emit).toHaveBeenCalledWith('action:failed', {
+      action: settings,
+      message: settings.applyError,
+    })
     expect(settings.saveError).toBeNull()
     expect(settings.saving).toBe(false)
     expect(settings.applying).toBe(false)

@@ -56,7 +56,10 @@ type AppEvents = {
   'instance:up': void
   /** Settings were applied, which can raise or clear a system status message. */
   'system:changed': void
-  /** An `actionSlice` failed, and has its error (see features/app/actionFailures). */
+  /**
+   * A slice failed at something the user started, and holds the error (see
+   * features/app/actionFailures): notified, unless a component shows it.
+   */
   'action:failed': { action: object; message: Message[] }
   /** Shown as a toast (see ./toast). */
   notify: Notification

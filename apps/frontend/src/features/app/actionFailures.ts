@@ -1,9 +1,10 @@
 import type { Message } from '@shared/i18n/message'
 import { bus } from '@/lib/bus'
 
-// What a failed action of a store (`actionSlice`) shows: its error on the page or
-// drawer where it was started, else a toast. The components that show errors
-// register here through `useActionError`.
+// What a failed action of a store shows (an `actionSlice`, a service command,
+// the apply of a settings form): its error on the page or drawer where it was
+// started, else a toast. The components that show errors register here, through
+// `useActionError` or `useFailureViewer`.
 
 /** Whether a component shows the failure that `action` has just had. */
 type Viewer = (action: object) => boolean

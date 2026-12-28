@@ -15,6 +15,7 @@ import { useMessage } from '@/lib/useMessage'
 import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import type { SettingsFormSlice } from '@/store/slices'
 import { focusField } from '../composables/focusField'
+import { useFailureViewer } from '../composables/useFailureViewer'
 import { useFieldText } from '../composables/useFieldText'
 import LoadErrorNotice from './LoadErrorNotice.vue'
 import SaveButton from './SaveButton.vue'
@@ -172,6 +173,9 @@ const fieldErrors = computed(() =>
     })
     .sort(byPosition)
 )
+
+// The notice below shows a failed apply, so it is not a toast as well.
+useFailureViewer(() => props.form)
 
 const hasErrors = computed(() => saveError.value !== null || fieldErrors.value.length > 0)
 /** Unlike `hasErrors`, also while editing the fields hides their messages. */

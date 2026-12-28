@@ -14,7 +14,8 @@ import { useMessage } from '@/lib/useMessage'
  *
  * A v-menu that the control does not open, and that leaves the focus where it
  * is: its text is announced (v-alert's `role="alert"`), and it describes the
- * control while open.
+ * control while open. It opens by itself, so the browser's Back leaves the page
+ * instead of closing it.
  */
 const props = withDefaults(
   defineProps<{
@@ -51,6 +52,7 @@ function onToggle(open: boolean) {
     :open-on-click="false"
     :open-on-arrow="false"
     :capture-focus="false"
+    :close-on-back="false"
     :close-on-content-click="false"
     @update:model-value="onToggle"
   >
