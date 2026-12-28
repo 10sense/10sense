@@ -279,7 +279,7 @@ export function judgeRecovery(shown: Shown, stuck: string[], page: string, basel
 }
 
 /** The lines that differ, a few of them. */
-function diff(expected: string, actual: string): string {
+export function diff(expected: string, actual: string): string {
   const was = expected.split('\n')
   const is = actual.split('\n')
   const lines: string[] = []

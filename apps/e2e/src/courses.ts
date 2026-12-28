@@ -21,6 +21,15 @@ export async function pass(
   }
 }
 
+/** Holds whoever waits for it, until it is opened. */
+export class Gate {
+  #open!: () => void
+  readonly opened = new Promise<void>((resolve) => (this.#open = resolve))
+  open() {
+    this.#open()
+  }
+}
+
 /** What a course found, each rule once: a course looks at the page many times. */
 export class Findings {
   readonly list: Violation[] = []

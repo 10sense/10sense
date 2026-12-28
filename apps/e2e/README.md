@@ -67,6 +67,8 @@ What the firewall goes through, and what the app makes of it. `src/firewallModel
 
 **Outages** (`src/outage.spec.ts`): one page of each kind loads during an outage of each cause (no answer, this device offline, 502, 503, 504), while the firewall goes away three times, and while a check is still on its way when it is back; and stands open when the firewall goes away. Three forms have unsaved edits, or are being saved. The overlay says why, nothing under it can be used, the firewall is checked now and then, each read that waited is answered once, nothing is written or sent twice, and the page, its edits and the focus are as before. What a page refreshes by itself is not counted (`REFRESHED`).
 
+**Timing** (`src/timing.spec.ts`): an answer that comes after that of a later search, page or record changes nothing. A page left while it loads tells nothing of it on the next one, and loads as always on return. A drawer that saves is not left, a settings tab may be; either way the outcome is told once. A poll that fails says so without flicker, goes on, and is as before once it works. Timeouts are real, but ten times as short (`hurry`): a load, a save, an apply, the health check, and everything at once. `meet` in `src/api.ts` holds a request, or answers it otherwise.
+
 ## Files
 
 - `src/inventory.ts`, `src/routes.json`, `src/routes.ts`: the crawl, the routes it found, and which of them are under test.
@@ -86,4 +88,4 @@ What the firewall goes through, and what the app makes of it. `src/firewallModel
 - `src/baseline.ts`: a route's page without a fault, to compare with.
 - `src/edited.ts`: opens a form and edits it.
 - `src/cases.ts`: what the cases of failed writes share.
-- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`, `src/firmware.spec.ts`, `src/outage.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, of reboots, of firmware jobs, and of outages.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`, `src/pending.spec.ts`, `src/toggles.spec.ts`, `src/removals.spec.ts`, `src/services.spec.ts`, `src/reboot.spec.ts`, `src/firmware.spec.ts`, `src/outage.spec.ts`, `src/timing.spec.ts`: the cases of failed loads, of failed saves, of pending changes, of toggles, of removals, of service commands, of reboots, of firmware jobs, of outages, and of timing.

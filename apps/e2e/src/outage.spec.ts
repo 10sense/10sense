@@ -19,7 +19,7 @@ const PAGES = {
   'settings form': '/services/unbound/settings',
   drawer: '/firewall/groups/create',
   'polled graph': '/reporting/traffic/graph',
-  'polled table': '/settings/activity/processes',
+  'plain table': '/settings/activity/processes',
   log: '/firewall/log-files/plain',
   'live log': '/firewall/log-files/live',
   dashboard: '/dashboard',

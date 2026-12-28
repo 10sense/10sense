@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import type { Page, Request, Route } from '@playwright/test'
 import { isRead } from './firewall'
 import { COMMAND, FirewallModel, jobOf } from './firewallModel'
 import { pathOf, targetKey, type Exchange, type Recording, type Target } from './recording'
@@ -55,6 +55,9 @@ export interface Fault {
   marker?: string
 }
 
+/** What becomes of a request that `ReplayApi.meet` looks at: it fails, or is answered with `body`. */
+export type Met = { fault: FaultKind } | { body: string } | undefined
+
 /** A request the app sent, and the fault it met. */
 export interface Sent extends Target {
   url: string
@@ -78,6 +81,11 @@ export class ReplayApi {
   fault: Fault | null = null
   /** How long a write takes to be answered (ms). */
   writeDelay = 0
+  /**
+   * Looks at each request before it is answered, and may hold it for as long as
+   * it likes: meanwhile it is not under way as far as `idle` goes.
+   */
+  meet: ((sent: Sent, request: Request) => Promise<Met>) | null = null
   /** An option added to what the firewall offers (`NewRecord.offers`). */
   offer: { request: string; at: string } | null = null
   /** What state the firewall is in. */
@@ -152,7 +160,9 @@ export class ReplayApi {
     this.log.push(sent)
     this.#inflight++
     try {
-      const kind = this.#faultFor(sent)
+      const met = await this.#meeting(sent, request)
+      if (met && 'body' in met) return await route.fulfill(json(200, met.body))
+      const kind = met?.fault ?? this.#faultFor(sent)
       sent.fault = kind
       if (sent.write && this.writeDelay) await wait(this.writeDelay)
       if (kind === 'outage' && this.fault?.hold && sent.path === PROBE) {
@@ -220,6 +230,16 @@ export class ReplayApi {
     } finally {
       this.#inflight--
       this.#lastActivity = Date.now()
+    }
+  }
+
+  async #meeting(sent: Sent, request: Request): Promise<Met> {
+    if (!this.meet) return undefined
+    this.#inflight--
+    try {
+      return await this.meet(sent, request)
+    } finally {
+      this.#inflight++
     }
   }
 

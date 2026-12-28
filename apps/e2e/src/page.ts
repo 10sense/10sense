@@ -63,6 +63,7 @@ interface Catalog {
   }
   power: Record<'halt' | 'reboot', Record<'button' | 'title' | 'progress' | 'error', string>>
   app: {
+    form: { discard: { title: string } }
     service_control: { label: string; errors: Record<'not_running' | 'still_running', string> }
     pending: Record<'title' | 'done', string>
     connection: {
@@ -101,6 +102,8 @@ export const TEXT = {
   applied: catalog.app.pending.done,
   cancel: catalog.common.cancel,
   proceed: catalog.common.proceed,
+  /** What it asks before unsaved edits are thrown away. */
+  discard: catalog.app.form.discard.title,
   power: catalog.power,
   restore: catalog.settings.backup.backups.restore,
   updates: catalog.settings.updates,
