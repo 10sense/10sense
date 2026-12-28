@@ -27,6 +27,8 @@ export interface Loader<Args extends unknown[]> {
    * failed. With one it does not wait for a reload.
    */
   ensureLoaded(...args: Args): Promise<void>
+  /** Drops a load still running: it writes nothing. `error` stays as it is. */
+  drop(): void
   /** Drops a load still running, and what the last one left in `loading` and `error`. */
   reset(): void
 }
@@ -69,6 +71,13 @@ export function createLoader<Answer, Args extends unknown[]>(
     return call
   }
 
+  function drop() {
+    latest++
+    running = 0
+    pending = null
+    options.state().loading = false
+  }
+
   return {
     load: (...args) => start(false, args),
     async loadQuietly(...args) {
@@ -78,13 +87,10 @@ export function createLoader<Answer, Args extends unknown[]>(
       if (options.hasAnswer() && !options.state().error) return Promise.resolve()
       return pending ?? start(false, args)
     },
+    drop,
     reset() {
-      latest++
-      running = 0
-      pending = null
-      const state = options.state()
-      state.loading = false
-      state.error = null
+      drop()
+      options.state().error = null
     },
   }
 }

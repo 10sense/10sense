@@ -12,7 +12,7 @@ defineProps<{ records?: boolean }>()
 
 const settings = useKeaDhcpv6SettingsStore()
 onMounted(() => {
-  if (!settings.form.saved) void settings.form.load()
+  void settings.form.ensureLoaded()
 })
 </script>
 

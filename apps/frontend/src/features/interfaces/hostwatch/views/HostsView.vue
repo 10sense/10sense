@@ -30,7 +30,7 @@ const settings = useHostwatchSettingsStore()
 onMounted(() => {
   void list.load()
   // The Settings tab may have them already, with edits of its own.
-  if (settings.form.saved === null && !settings.form.loading) void settings.form.load()
+  void settings.form.ensureLoaded()
 })
 
 const search = ref('')

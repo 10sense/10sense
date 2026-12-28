@@ -158,6 +158,23 @@ describe('createLoader ensureLoaded', () => {
     expect(state.answer).toBe('second')
   })
 
+  it('drops a running load and keeps the error of the last one', async () => {
+    const { state, loader, answer } = setup()
+    const failing = loader.load()
+    answer(0).reject(new Error('down'))
+    await failing
+    const dropped = loader.load()
+    expect(state.loading).toBe(true)
+    loader.drop()
+    expect(state.loading).toBe(false)
+    answer(1).resolve('late')
+    await dropped
+    expect(state.answer).toBeNull()
+    expect(state.error).not.toBeNull()
+    loader.reset()
+    expect(state.error).toBeNull()
+  })
+
   it('does not join a load whose fetch threw at once', async () => {
     const state = { loading: false, error: null as Message[] | null }
     const fetch = vi.fn((): Promise<string> => {

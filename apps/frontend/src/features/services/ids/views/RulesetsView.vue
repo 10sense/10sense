@@ -25,7 +25,7 @@ const { updateRules } = useIdsServiceStore()
 const settings = useIdsSettingsStore()
 onMounted(() => {
   void list.load()
-  if (!settings.form.saved) void settings.form.load()
+  void settings.form.ensureLoaded()
 })
 
 const search = ref('')

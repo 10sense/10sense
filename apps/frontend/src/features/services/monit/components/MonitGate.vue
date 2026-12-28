@@ -6,7 +6,7 @@ import { useMonitSettingsStore } from '../stores/settings'
 /** Says when Monit is turned off. The tab shows all the same. */
 const settings = useMonitSettingsStore()
 onMounted(() => {
-  if (!settings.form.saved) void settings.form.load()
+  void settings.form.ensureLoaded()
 })
 </script>
 
