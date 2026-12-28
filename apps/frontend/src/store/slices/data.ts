@@ -24,7 +24,11 @@ export interface DataSlice<Data, Args extends unknown[]> {
 export interface DataOptions<Data, Args extends unknown[]> {
   /** The sentence for a failed load. */
   loadFailed: Message
-  /** Declares the arguments it takes: a slice whose `fetch` has any gets no `ensureLoaded`. */
+  /**
+   * Declares the arguments it takes: a slice whose `fetch` has any gets no
+   * `ensureLoaded`. An optional one counts too, though the type does not say so
+   * unless `Args` has it.
+   */
   fetch(...args: Args): Promise<Data>
   /** Words a failed load; by default `loadFailed` and the firewall's reason. */
   describeError?(error: unknown, what: Message): Message[]

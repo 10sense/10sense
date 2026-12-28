@@ -10,10 +10,10 @@ import type { StatisticsNode } from './statisticsTree'
 
 /**
  * A tab of statistics as a tree (`toTree`), searched by name or value, as
- * upstream's treeview pages (e.g. Diagnostics › Statistics, Netstat). The
- * slice loads when its tab is first shown, or shown again after a failed load,
- * the tree closed; a refresh keeps what is open. The tabs of a page share one of these: another slice is another tab,
- * its search new and its tree closed.
+ * upstream's treeview pages (e.g. Diagnostics › Statistics, Netstat). The slice
+ * loads when its tab is first shown, or shown again after a failed load, the
+ * tree closed; a refresh keeps what is open. The tabs of a page share one of
+ * these: another slice is another tab, its search new and its tree closed.
  *
  * Closed branches are not rendered (`items-registration="props"`): netstat's
  * sockets alone can be thousands of branches.
