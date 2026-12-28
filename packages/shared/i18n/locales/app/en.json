@@ -116,11 +116,6 @@
         "invalid": "The firewall did not return a valid file."
       }
     },
-    "firewall_version": {
-      "errors": {
-        "load": "Could not read the firewall's version."
-      }
-    },
     "form": {
       "advanced": "Advanced",
       "customized": "{count} customized",
@@ -313,6 +308,11 @@
     },
     "status_dot": {
       "label": "{status}: "
+    },
+    "system_information": {
+      "errors": {
+        "load": "Could not read the firewall's version."
+      }
     },
     "system_status": {
       "dismiss": "Dismiss",

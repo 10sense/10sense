@@ -1,12 +1,11 @@
 import {
   SystemDiskSchema,
-  SystemInformationSchema,
   SystemMbufSchema,
   SystemResourcesSchema,
   SystemSwapSchema,
   SystemTemperatureSchema,
   SystemTimeSchema,
-  type SystemInformation,
+  type SystemTime,
 } from '@shared/zod/diagnostics/system.dto'
 import { PfStatesCountSchema } from '@shared/zod/firewall/pfDiagnostics.dto'
 import { InterfacesInfoSchema } from '@shared/zod/interfaces/overview.dto'
@@ -89,21 +88,9 @@ export async function loadGateways(): Promise<Gateway[]> {
   }))
 }
 
-/**
- * System information. Name and versions hardly change, so they are fetched
- * once and again only after `fresh()` says so (the Refresh button).
- */
-export function systemLoader(fresh: () => boolean) {
-  let information: SystemInformation | null = null
-  return async () => {
-    if (fresh()) information = null
-    const [info, time] = await Promise.all([
-      information ?? getJson('/diagnostics/system/system_information'),
-      getJson('/diagnostics/system/system_time'),
-    ])
-    information = SystemInformationSchema.parse(info)
-    return { information, time: SystemTimeSchema.parse(time) }
-  }
+/** SystemInformation.js: what changes all the time; the rest is in `useSystemInformationStore`. */
+export async function loadSystemTime(): Promise<SystemTime> {
+  return SystemTimeSchema.parse(await getJson('/diagnostics/system/system_time'))
 }
 
 /** A DHCP lease as the lease widgets show it. */
