@@ -5,10 +5,14 @@ import type { ReplayApi } from './api'
 
 interface Catalog {
   errors: {
-    cause: Record<'failed' | 'forbidden' | 'no_answer' | 'unexpected' | 'unreachable', string>
+    cause: Record<
+      'failed' | 'forbidden' | 'in_use' | 'no_answer' | 'unexpected' | 'unreachable',
+      string
+    >
   }
   settings: { common: { not_applied: Record<'text' | 'apply', string> } }
   app: {
+    service_control: { errors: Record<'not_running' | 'still_running', string> }
     pending: Record<'title' | 'done', string>
     connection: { title: string; cause: Record<'unreachable', string> }
   }
@@ -29,6 +33,11 @@ export const TEXT = {
   unexpected: catalog.errors.cause.unexpected,
   /** Of a write that got no answer: it is not sent again to find out more. */
   unreachable: catalog.errors.cause.unreachable,
+  /** Of a removal: something else refers to the record. */
+  inUse: catalog.errors.cause.in_use,
+  /** Of a service that did not do what it was told. */
+  notRunning: catalog.app.service_control.errors.not_running,
+  stillRunning: catalog.app.service_control.errors.still_running,
   /** Of settings that were saved while applying them failed, and the button for another try. */
   notApplied: catalog.settings.common.not_applied.text,
   applyAgain: catalog.settings.common.not_applied.apply,

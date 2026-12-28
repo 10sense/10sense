@@ -13,7 +13,8 @@ import { pathOf, targetKey, type Exchange, type Recording, type Target } from '.
  * Of a write only:
  * - `refused`: a 500 with the firewall's own message;
  * - `rejected`: a 200 that says it was not saved, and not why;
- * - `invalid`: the same with a message on a field.
+ * - `invalid`: the same with a message on a field;
+ * - `inUse`: of a removal, a 500 that lists what still uses the record.
  */
 export type FaultKind =
   | 'http500'
@@ -24,6 +25,10 @@ export type FaultKind =
   | 'refused'
   | 'rejected'
   | 'invalid'
+  | 'inUse'
+
+/** One user of a record, as `checkAndThrowValueInUse` lists it: module, description, reference. */
+const USED_BY = 'Fuzz - a record {fuzz.records.1}'
 
 /** What the firewall says of a write that is `refused` or `invalid`. */
 export const FIREWALL_SAYS = 'fuzz: the firewall says no'
@@ -64,6 +69,12 @@ export class ReplayApi {
   writeDelay = 0
   /** An option added to what the firewall offers (`NewRecord.offers`). */
   offer: { request: string; at: string } | null = null
+  /**
+   * Whether the services run, in place of what was recorded. A command that is
+   * accepted changes it; when `dead`, it does not do what it was asked: nothing
+   * comes up, and nothing stops.
+   */
+  service: { running: boolean; dead: boolean } | null = null
   /** The first apply under the fault was sent. */
   #applied = false
   #inflight = 0
@@ -149,6 +160,8 @@ export class ReplayApi {
           return await route.fulfill(json(200, '"fuzz"'))
         case 'refused':
           return await route.fulfill(json(500, JSON.stringify({ errorMessage: FIREWALL_SAYS })))
+        case 'inUse':
+          return await route.fulfill(json(500, JSON.stringify({ errorMessage: USED_BY })))
         case 'rejected':
           return await route.fulfill(json(200, refusal(sent.path)))
         case 'invalid': {
@@ -163,7 +176,12 @@ export class ReplayApi {
           )
         }
       }
-      if (sent.write) return await route.fulfill(json(200, accepted(sent.path)))
+      if (sent.write) {
+        const command = COMMAND.exec(sent.path)?.[1]
+        if (command && this.service)
+          this.service.running = this.service.dead === (command === 'stop')
+        return await route.fulfill(json(200, accepted(sent.path)))
+      }
       const answer = this.#answer(sent, request.postData())
       if (!answer) {
         this.unrecorded.add(targetKey(sent))
@@ -198,6 +216,21 @@ export class ReplayApi {
   #bodyOf(answer: Exchange, { path }: Sent, postData: string | null): string {
     if (this.offer && path.endsWith(`/${this.offer.request}`))
       return withOption(answer.body, this.offer.at)
+    if (this.service) {
+      const { running } = this.service
+      if (/\/service\/status$/.test(path))
+        return JSON.stringify({
+          ...JSON.parse(answer.body),
+          status: running ? 'running' : 'stopped',
+        })
+      if (path === '/api/core/service/search') {
+        const list = JSON.parse(answer.body) as { rows: object[] }
+        return JSON.stringify({
+          ...list,
+          rows: list.rows.map((row) => ({ ...row, running: running ? 1 : 0 })),
+        })
+      }
+    }
     return isCheck(path) ? stillWrong(answer, postData) : answer.body
   }
 
@@ -242,14 +275,30 @@ const APPLY = /\/(reconfigure|apply|reload)[\w-]*(\/|$)|^\/api\/unbound\/service
 /** A write that applies what is saved. */
 export const isApply = ({ write, path }: Pick<Sent, 'write' | 'path'>) => write && APPLY.test(path)
 
+/** A service's command. Its answer does not say whether the service came up. */
+const COMMAND = /\/service\/(start|stop|restart)(?:\/|$)/
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+const ROUTE_REMOVAL = '/api/diagnostics/interface/del_route'
+/** Answers with what `pfctl` printed. */
+const STATE_REMOVAL = /\/firewall\/del_state\//
+
 /** The answer that says that nothing was done, and not why. */
-const refusal = (path: string) =>
-  /\/toggle_ruleset\//.test(path) ? '{"status":"error"}' : '{"result":"failed","status":"failed"}'
+function refusal(path: string): string {
+  if (/\/toggle_ruleset\//.test(path)) return '{"status":"error"}'
+  if (path === ROUTE_REMOVAL) return '{"message":"not_found"}'
+  if (STATE_REMOVAL.test(path)) return '{"result":"killed 0 states"}'
+  return '{"result":"failed","status":"failed"}'
+}
 
 /** The answer to a write that works, as the firewall words it for this kind of path. */
 function accepted(path: string): string {
+  if (COMMAND.test(path)) return '{"response":"OK","result":"ok"}'
+  // An entry of a table that is no part of the configuration: a route, an alias' address.
+  if (path === ROUTE_REMOVAL) return '{"message":"found"}'
+  if (STATE_REMOVAL.test(path)) return '{"result":"killed 1 states"}'
+  if (/\/alias_util\/delete\//.test(path)) return '{"status":"done"}'
   if (/\/del[\w-]*(\/|$)/.test(path)) return '{"result":"deleted"}'
   const toggled = /\/(toggle\w*|toggle)\/(?:.*\/)?([01])$/.exec(path)
   // A ruleset's answer is its new state, logging and IPsec's is that it went well.

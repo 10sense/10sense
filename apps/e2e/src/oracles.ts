@@ -113,6 +113,7 @@ const writeCause: Partial<Record<FaultKind, string>> = {
   noAnswer: TEXT.unreachable,
   outage: TEXT.unreachable,
   refused: FIREWALL_SAYS,
+  inUse: TEXT.inUse,
 }
 
 /** The rules for a save that failed: told once, where it was started, and nothing lost. */
