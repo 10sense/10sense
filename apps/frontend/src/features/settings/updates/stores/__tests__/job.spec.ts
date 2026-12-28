@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { AxiosError, AxiosHeaders } from 'axios'
 import { getJson, postJson } from '@/lib/api'
 import { bus } from '@/lib/bus'
+import { useSystemInformationStore } from '@/store/systemInformation'
 import { rendersAs } from '@/tests/messages'
 import fixture from '@/tests/fixtures/settings/core-firmware-upgradestatus.json'
 import {
@@ -126,9 +127,12 @@ describe('update and upgrade', () => {
     await wait()
     expect(job.status).toBe('running')
     expect(job.title).toEqual(rendersAs(title))
+    const invalidate = vi.spyOn(useSystemInformationStore(), 'invalidate')
     finish()
     await wait()
     expect(job.status).toBe('done')
+    // The version may have changed, also without a reboot.
+    expect(invalidate).toHaveBeenCalledOnce()
   })
 })
 

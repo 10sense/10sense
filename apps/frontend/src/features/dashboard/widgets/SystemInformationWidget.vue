@@ -2,40 +2,52 @@
 import { computed } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import WidgetFrame from '../components/WidgetFrame.vue'
-import { useWidgetPoll } from '../composables/useWidgetPoll'
+import { useResource } from '../composables/useResource'
+import { useWidgetTick } from '../composables/useWidgetPoll'
 import type { WidgetProps } from './tile'
-import { systemLoader } from './data'
+import { loadSystemTime } from './data'
 import { settingsPaths } from '@/features/settings/paths'
 import { useDashboardStore } from '../stores/dashboardStore'
+import { useSystemInformationStore } from '@/store/systemInformation'
 
 defineProps<WidgetProps>()
 
 const { t } = useTranslation()
-const store = useDashboardStore()
-// Name and versions are fetched again only after the Refresh button.
-let seen = store.reloads
-const { data, error } = useWidgetPoll(systemLoader(() => seen !== (seen = store.reloads)))
+const dashboard = useDashboardStore()
+const system = useSystemInformationStore()
+const { information } = system
+const { data: time, error: timeError, refresh: refreshTime } = useResource(loadSystemTime)
+
+// The time on every tick; name and versions only while there is no current
+// answer (`ensure`), and after the Refresh button.
+let seen = dashboard.reloads
+useWidgetTick(async () => {
+  const again = seen !== dashboard.reloads
+  seen = dashboard.reloads
+  await Promise.all([refreshTime(), again ? system.refresh() : system.ensure()])
+  return !timeError.value && !information.error
+})
 
 /** The facts after the versions and updates, each under its label. */
 const times = computed(() => {
-  const time = data.value?.time
-  if (!time) return []
+  if (!time.value) return []
+  const { uptime, loadavg, datetime, config } = time.value
   return [
-    [t('dashboard.system_information.fields.uptime.label'), time.uptime],
-    [t('dashboard.system_information.fields.load_average.label'), time.loadavg],
-    [t('dashboard.system_information.fields.current_time.label'), time.datetime],
-    [t('dashboard.system_information.fields.last_config_change.label'), time.config],
+    [t('dashboard.system_information.fields.uptime.label'), uptime],
+    [t('dashboard.system_information.fields.load_average.label'), loadavg],
+    [t('dashboard.system_information.fields.current_time.label'), datetime],
+    [t('dashboard.system_information.fields.last_config_change.label'), config],
   ] as const
 })
 </script>
 
 <template>
   <WidgetFrame
-    :error="error"
-    :loaded="data !== null"
+    :error="information.error ?? timeError"
+    :loaded="information.data !== null && time !== null"
   >
     <v-list
-      v-if="data"
+      v-if="information.data"
       bg-color="transparent"
       :lines="false"
       class="py-0"
@@ -43,13 +55,13 @@ const times = computed(() => {
       <v-list-subheader class="text-medium-emphasis px-0 text-label-medium">
         {{ $t('dashboard.system_information.fields.name.label') }}
       </v-list-subheader>
-      <v-list-item class="px-0 text-high-emphasis">{{ data.information.name }}</v-list-item>
+      <v-list-item class="px-0 text-high-emphasis">{{ information.data.name }}</v-list-item>
 
       <v-list-subheader class="px-0 text-medium-emphasis text-label-medium">
         {{ $t('dashboard.system_information.fields.versions.label') }}
       </v-list-subheader>
       <v-list-item
-        v-for="version in data.information.versions"
+        v-for="version in information.data.versions"
         :key="version"
         class="text-high-emphasis py-0 px-0"
         tag="div"
@@ -57,7 +69,7 @@ const times = computed(() => {
         {{ version }}
       </v-list-item>
 
-      <template v-if="data.information.updates">
+      <template v-if="information.data.updates">
         <v-list-subheader class="px-0 text-medium-emphasis text-label-medium">
           {{ $t('dashboard.system_information.fields.updates.label') }}
         </v-list-subheader>
@@ -66,7 +78,7 @@ const times = computed(() => {
           class="text-high-emphasis py-0 px-0"
           tag="div"
         >
-          {{ data.information.updates }}
+          {{ information.data.updates }}
         </v-list-item>
       </template>
 

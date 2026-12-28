@@ -14,6 +14,7 @@ import { getJson, postJson, type PostPath } from '@/lib/api'
 import { failure, isDenied as isForbidden, isProxyNoAnswer } from '@/lib/apiErrors'
 import { failInOutage } from '@/lib/apiOutage'
 import { bus } from '@/lib/bus'
+import { useSystemInformationStore } from '@/store/systemInformation'
 
 // The firmware job (OPNsense\Core\Api\FirmwareController). The firewall runs
 // one at a time, so this one store serves every Updates tab.
@@ -256,6 +257,7 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
   /** Polls in a row that showed nothing new. */
   let quietPolls = 0
   const callbacks = new Set<() => void>()
+  const system = useSystemInformationStore()
 
   function stopPolling() {
     chain++
@@ -321,6 +323,8 @@ export const useFirmwareJobStore = defineStore('settings-updates-job', () => {
     if (reason) error.value = reason
     silentPolls.value = 0
     if (!ended) return
+    // An update without a reboot changes the version too, and a check what there is to install.
+    system.invalidate()
     for (const callback of callbacks) {
       try {
         callback()
