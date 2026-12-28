@@ -17,6 +17,8 @@ export interface Exchange {
 export interface Recording {
   route: string
   recordedAt: string
+  /** It had a Save button. A record that belongs to something else is only shown. */
+  saves?: boolean
   exchanges: Exchange[]
 }
 
@@ -42,6 +44,19 @@ export function loadRecording(route: string): Recording {
   const recording = JSON.parse(readFileSync(file(route), 'utf8')) as Recording
   loaded.set(route, recording)
   return recording
+}
+
+/**
+ * Whether the record drawer that was recorded can be saved as it is: it has a
+ * Save, and the firewall's live check has nothing against the record. It has
+ * when the record is gone since the inventory (the firewall answers with an
+ * empty one), or was never valid.
+ */
+export function canSave({ saves, exchanges }: Recording): boolean {
+  const refused = exchanges.some(
+    ({ url, body }) => /\/validate(_modem)?(\/|$)/.test(url) && body.includes('"validations"')
+  )
+  return saves !== false && !refused
 }
 
 /** A request as a fault aims at it: without its query. */

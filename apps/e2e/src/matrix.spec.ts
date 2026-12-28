@@ -1,13 +1,12 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { DEV_URL, hasBuild, serveBuild } from './app'
-import { ReplayApi, type Fault, type FaultKind } from './api'
-import { judge, judgeRecovery, UNCAUGHT, type Violation } from './oracles'
+import { DEV_URL, hasBuild } from './app'
+import type { Fault, FaultKind } from './api'
+import { judge, judgeRecovery, type Violation } from './oracles'
 import { CAUSES, settle, shown, snapshot, visit } from './page'
 import { known } from './known'
 import { hasRecording, isPolled, loadRecording, ownTargets, type Target } from './recording'
 import { inScope, ROUTES, SHELL_ROUTE } from './routes'
+import { evidenceOf, open, overlay, saveEvidence, withoutNotices } from './session'
 
 /** Faults that aim at one request. */
 const REQUEST_FAULTS: FaultKind[] = ['http500', 'denied', 'payload', 'noAnswer']
@@ -44,35 +43,7 @@ function cases(): Case[] {
   })
 }
 
-/** Where a case's evidence is kept until the next run: `report/cases/<case>/`. */
-const evidenceDir = (fuzzCase: Case) =>
-  join(import.meta.dirname, '..', 'report', 'cases', label(fuzzCase).replace(/[^\w.-]+/g, '_'))
-
-/** A page of the app that is answered from the recordings, with what it logged. */
-async function open(page: Page, route: string) {
-  // The route's own answers first, then the shell's for what the route's visit did not ask.
-  const api = new ReplayApi([route, SHELL_ROUTE].map(loadRecording))
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(UNCAUGHT + error.message))
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
-  await api.attach(page)
-  if (!DEV_URL) await serveBuild(page, () => api.touch())
-  await page.goto(SHELL_ROUTE)
-  await settle(page, api)
-  return { api, errors }
-}
-
-/** Waits for the outage overlay, and a moment more for what may show under it. */
-async function overlay(page: Page): Promise<string[]> {
-  await expect
-    .poll(async () => (await shown(page)).outage, { timeout: 10_000 })
-    .not.toBeNull()
-    .catch(() => undefined)
-  await page.waitForTimeout(500)
-  return []
-}
+const evidenceDir = (fuzzCase: Case) => evidenceOf(label(fuzzCase))
 
 /** A route's page without a fault: what a case is compared with. */
 interface Baseline {
@@ -105,17 +76,6 @@ async function baselineOf(route: string, context: BrowserContext): Promise<Basel
   await clean.close()
   baselines.set(route, baseline)
   return baseline
-}
-
-/** `alerts` without the page's standing notices, each taken away once. */
-function withoutNotices(alerts: string[], notices: string[]): string[] {
-  const left = [...notices]
-  return alerts.filter((alert) => {
-    const at = left.indexOf(alert)
-    if (at < 0) return true
-    left.splice(at, 1)
-    return false
-  })
 }
 
 test('the app is built', () => {
@@ -160,12 +120,7 @@ for (const fuzzCase of cases()) {
     })
 
     // What the page looked like under the fault, for whoever judges the finding.
-    if (violations.length) {
-      const evidence = evidenceDir(fuzzCase)
-      mkdirSync(evidence, { recursive: true })
-      await page.screenshot({ path: join(evidence, 'fault.png'), fullPage: true })
-      writeFileSync(join(evidence, 'fault.aria.yml'), await snapshot(page))
-    }
+    if (violations.length) await saveEvidence(page, evidenceDir(fuzzCase))
 
     // The fault goes. After an outage the page continues by itself; otherwise the user comes back to it.
     api.fault = null

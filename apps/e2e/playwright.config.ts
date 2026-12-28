@@ -2,6 +2,10 @@ import { cpus } from 'node:os'
 import { defineConfig } from '@playwright/test'
 import { BUILD_URL, DEV_URL } from './src/app'
 
+/** A file for each run, which `pnpm summary` reads the newest of. Listing the cases is no run. */
+const results = `report/runs/${new Date().toISOString().replaceAll(':', '-')}.json`
+const isRun = !process.argv.includes('--list')
+
 /**
  * Two projects. `record` reads the dev firewall through the dev server
  * (`pnpm exec vite --host localhost --port 5174` in apps/frontend) and saves
@@ -16,8 +20,10 @@ export default defineConfig({
   // A case is a browser page that mostly waits: more than one per core does not pay.
   workers: Number(process.env.E2E_WORKERS ?? Math.max(2, cpus().length - 4)),
   timeout: 90_000,
-  reporter: [['list'], ['json', { outputFile: 'report/results.json' }]],
+  reporter: isRun ? [['list'], ['json', { outputFile: results }]] : 'list',
   use: {
+    // Without one, a control that cannot be used takes the whole case's time.
+    actionTimeout: 10_000,
     baseURL: DEV_URL ?? BUILD_URL,
     serviceWorkers: 'block',
     ignoreHTTPSErrors: true,
@@ -41,5 +47,6 @@ export default defineConfig({
       use: { baseURL: DEV_URL ?? 'https://localhost:5174' },
     },
     { name: 'fuzz', testMatch: 'matrix.spec.ts' },
+    { name: 'writes', testMatch: 'writes.spec.ts' },
   ],
 })

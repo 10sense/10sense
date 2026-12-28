@@ -1,4 +1,4 @@
-import type { FaultKind } from './api'
+import { FIREWALL_SAYS, type FaultKind } from './api'
 import { TEXT, type Shown } from './page'
 
 /** Something the app did that the design does not allow. */
@@ -83,6 +83,69 @@ export function judge({ kind, shown, stuck, errors, sent, polled }: Evidence): V
   // Each caller's request is: an odd number means one was not sent again, or more than once.
   if (kind === 'noAnswer' && (polled ? sent < 2 : sent % 2 !== 0))
     add('an unanswered read is sent again once', `sent ${sent} times`)
+  return found
+}
+
+/** What the rules for a failed save judge: the drawer once the save has failed. */
+export interface WriteEvidence {
+  kind: FaultKind
+  shown: Shown
+  /** The messages at the form's fields. */
+  fieldMessages: string[]
+  /** The firewall's message named a field of the form. */
+  fieldKnown: boolean
+  stuck: string[]
+  errors: string[]
+  /** The paths of the writes sent. */
+  sent: string[]
+  /** The drawer is still there, */
+  open: boolean
+  /** with what the user typed, */
+  editsKept: boolean
+  /** and nothing more waits to be applied. */
+  pendingKept: boolean
+}
+
+const writeCause: Partial<Record<FaultKind, string>> = {
+  http500: TEXT.failed(500),
+  denied: TEXT.forbidden,
+  payload: TEXT.unexpected,
+  noAnswer: TEXT.unreachable,
+  outage: TEXT.unreachable,
+  refused: FIREWALL_SAYS,
+}
+
+/** The rules for a save that failed: told once, where it was started, and nothing lost. */
+export function judgeWrite(evidence: WriteEvidence): Violation[] {
+  const { kind, shown, fieldMessages, stuck, errors, sent } = evidence
+  const found: Violation[] = []
+  const add = (oracle: string, detail: unknown) =>
+    found.push({ oracle, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) })
+
+  const unexpected = errors.filter(
+    (line) => !BROWSER_NOISE.test(line) && !(kind === 'payload' && UNEXPECTED_ANSWER.test(line))
+  )
+  if (unexpected.length) add('no error logged by a failed save', unexpected)
+  // It may have reached the firewall: sent again, it could apply twice.
+  if (sent.length !== 1) add('a failed write is sent once', sent)
+  if (stuck.length) add('nothing stays busy after a failed save', stuck)
+  if (!evidence.open) add('the drawer stays open', 'it closed')
+  else if (!evidence.editsKept) add('the edits are kept', 'the fields changed')
+  if (!evidence.pendingKept) add('a failed save leaves nothing to apply', 'something is pending')
+  if (shown.toasts.length) add('no toast for a failed save', shown.toasts)
+
+  if (kind === 'invalid') {
+    const said = fieldMessages.filter((message) => message.includes(FIREWALL_SAYS)).length
+    if (evidence.fieldKnown && said !== 1)
+      add("the firewall's message is at its field", { fields: fieldMessages, shown: shown.alerts })
+    if (!evidence.fieldKnown && !shown.alerts.some((alert) => alert.includes(FIREWALL_SAYS)))
+      add("the firewall's message is shown", shown.alerts)
+    return found
+  }
+  if (shown.alerts.length !== 1) add('one notice says that the save failed', shown.alerts)
+  const cause = writeCause[kind]
+  if (cause && shown.alerts.length && !shown.alerts.some((alert) => alert.includes(cause)))
+    add('the notice says the cause', { expected: cause, shown: shown.alerts })
   return found
 }
 

@@ -6,11 +6,12 @@ The app runs in Chromium from a build. Its API requests are answered from record
 
 ## Run
 
-1. `pnpm inventory` finds the app's pages by following its links on the dev firewall, and writes them to `src/routes.json` (committed). Run it again when pages were added. Links to single records (edit and view drawers) go to `.recordings/records.json`; they are not tested yet.
+1. `pnpm inventory` finds the app's pages by following its links on the dev firewall, and writes them to `src/routes.json` (committed). Run it again when pages were added. Links to single records go to `.recordings/records.json`: `pnpm record` takes up to three edit drawers of each type from there.
 2. `pnpm build:app` builds the frontend into `.app/`. The cases load it from disk, without a server. Build again after a change to the frontend.
 3. `pnpm record` reads each route once from the dev firewall and saves its answers, redacted, to `.recordings/`. `E2E_RECORD_MISSING=1` records only the routes that have none yet. The answers hold the firewall's configuration: the directory is gitignored and stays local.
 4. `pnpm fuzz` runs the matrix (about 45 minutes for all of it). `pnpm fuzz -g "traffic"` runs the cases whose name matches.
-5. `pnpm summary` prints the last run's violations by rule. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
+5. `pnpm fuzz:writes` runs the failed saves (about a minute), see "Saves".
+6. `pnpm summary` prints the last run's violations by rule; each run keeps its own file in `report/runs/`, which it also takes as an argument. A case that fails leaves a screenshot and the page's ARIA snapshot in `report/cases/<case>/`.
 
 `inventory` and `record` talk to the dev firewall through the dev server: `pnpm exec vite --host localhost --port 5174` in `apps/frontend` (`E2E_BASE_URL` names another address). Both are read-only: `src/firewall.ts` sends GETs and the POSTs known to read, refuses the rest, and the run fails if anything was refused.
 
@@ -30,6 +31,15 @@ Route x when x fault x request. Names read `route | when | fault | request`.
 - **Fault:** `http500`, `denied` (403), `payload` (a 200 no schema accepts), `noAnswer` (the request alone gets no answer), `outage` (nothing does). `control` is no fault: it checks the replay itself.
 - **Request:** each distinct request the route makes that the app shell does not make too.
 
+## Saves
+
+Edit drawer of each type of record x how its save goes. A case opens the first record that can be saved, edits a field, presses Save and judges the drawer; then the fault goes, and the same Save has to work. Writes are answered by the replay itself (`accepted` in `src/api.ts`): none is ever recorded or sent to a firewall.
+
+- **Kinds:** the faults of the matrix on every write, `refused` (a 500 with the firewall's message), `rejected` (not saved, without a reason) and `invalid` (a message on the edited field). `control` works, `double` presses Save twice at once.
+- **Rules:** the write is sent once, the failure is told once and with its cause, the drawer keeps the edits, nothing is left to apply, and Save works afterwards.
+
+Types without a record on the dev firewall are not covered, nor are create drawers, removals, toggles, applies and service commands yet.
+
 ## Files
 
 - `src/inventory.ts`, `src/routes.json`, `src/routes.ts`: the crawl, the routes it found, and which of them are under test.
@@ -40,4 +50,6 @@ Route x when x fault x request. Names read `route | when | fault | request`.
 - `src/page.ts`: what the page shows, when it has settled, navigation inside the app.
 - `src/oracles.ts`: the rules.
 - `src/known.ts`: the violations the design accepts, each with its reason. They are reported and fail no case.
-- `src/matrix.spec.ts`: the cases.
+- `src/session.ts`: a page of the app in replay, and a case's evidence.
+- `src/form.ts`: edits and reads a form.
+- `src/matrix.spec.ts`, `src/writes.spec.ts`: the cases of failed loads and of failed saves.

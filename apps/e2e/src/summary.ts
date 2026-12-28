@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/** Prints the last fuzz run's violations, grouped by oracle. */
+/** Prints a run's violations, grouped by oracle: of the file it is given, or the last run. */
 interface Attachment {
   name: string
   body?: string
@@ -19,9 +19,10 @@ interface Suite {
   suites?: Suite[]
 }
 
-const report = JSON.parse(
-  readFileSync(join(import.meta.dirname, '..', 'report', 'results.json'), 'utf8')
-) as Suite
+const RUNS = join(import.meta.dirname, '..', 'report', 'runs')
+/** Named by their start, so the last by name is the newest. */
+const newest = () => join(RUNS, readdirSync(RUNS).sort().at(-1)!)
+const report = JSON.parse(readFileSync(process.argv[2] ?? newest(), 'utf8')) as Suite
 
 const specs = (suite: Suite): Spec[] => [
   ...(suite.specs ?? []),

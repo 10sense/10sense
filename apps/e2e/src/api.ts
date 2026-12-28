@@ -1,4 +1,5 @@
 import type { Page, Route } from '@playwright/test'
+import { isRead } from './firewall'
 import { pathOf, targetKey, type Exchange, type Recording, type Target } from './recording'
 
 /**
@@ -8,13 +9,31 @@ import { pathOf, targetKey, type Exchange, type Recording, type Target } from '.
  * - `noAnswer`: the request gets no answer while the firewall is up (the probe
  *   answers), so it is the request's own failure;
  * - `outage`: nothing gets an answer.
+ *
+ * Of a write only:
+ * - `refused`: a 500 with the firewall's own message;
+ * - `rejected`: a 200 that says it was not saved, and not why;
+ * - `invalid`: the same with a message on a field.
  */
-export type FaultKind = 'http500' | 'denied' | 'payload' | 'noAnswer' | 'outage'
+export type FaultKind =
+  | 'http500'
+  | 'denied'
+  | 'payload'
+  | 'noAnswer'
+  | 'outage'
+  | 'refused'
+  | 'rejected'
+  | 'invalid'
+
+/** What the firewall says of a write that is `refused` or `invalid`. */
+export const FIREWALL_SAYS = 'fuzz: the firewall says no'
 
 export interface Fault {
   kind: FaultKind
-  /** The request that fails; an outage fails every one. */
-  target?: Target
+  /** The request that fails, or every write; an outage fails every request. */
+  target?: Target | 'writes'
+  /** The posted text by which `invalid` knows the field that was edited. */
+  marker?: string
 }
 
 /** A request the app sent, and the fault it met. */
@@ -22,6 +41,8 @@ export interface Sent extends Target {
   url: string
   at: number
   fault: FaultKind | null
+  /** It would change the firewall: answered here, never from a recording. */
+  write: boolean
 }
 
 const json = (status: number, body: string) => ({ status, contentType: 'application/json', body })
@@ -36,6 +57,8 @@ export class ReplayApi {
   /** Requests without a recorded answer: the recording is stale or too short. */
   readonly unrecorded = new Set<string>()
   fault: Fault | null = null
+  /** How long a write takes to be answered (ms). */
+  writeDelay = 0
   #inflight = 0
   #lastActivity = Date.now()
   #byUrl = new Map<string, Exchange[]>()
@@ -85,6 +108,11 @@ export class ReplayApi {
     return this.log.slice(since).filter((sent) => targetKey(sent) === key).length
   }
 
+  /** The writes sent, from the log's entry `since` on. */
+  writes(since = 0) {
+    return this.log.slice(since).filter(({ write }) => write)
+  }
+
   async #handle(route: Route) {
     const request = route.request()
     const url = new URL(request.url())
@@ -94,12 +122,14 @@ export class ReplayApi {
       url: url.pathname + url.search,
       at: Date.now(),
       fault: null,
+      write: !isRead(request.method(), url.pathname),
     }
     this.log.push(sent)
     this.#inflight++
     try {
       const kind = this.#faultFor(sent)
       sent.fault = kind
+      if (sent.write && this.writeDelay) await wait(this.writeDelay)
       switch (kind) {
         case 'outage':
         case 'noAnswer':
@@ -110,7 +140,17 @@ export class ReplayApi {
           return await route.fulfill(json(403, '{}'))
         case 'payload':
           return await route.fulfill(json(200, '"fuzz"'))
+        case 'refused':
+          return await route.fulfill(json(500, JSON.stringify({ errorMessage: FIREWALL_SAYS })))
+        case 'rejected':
+          return await route.fulfill(json(200, '{"result":"failed"}'))
+        case 'invalid': {
+          const field = fieldWith(request.postData(), this.fault?.marker)
+          const validations = { [field]: FIREWALL_SAYS }
+          return await route.fulfill(json(200, JSON.stringify({ result: 'failed', validations })))
+        }
       }
+      if (sent.write) return await route.fulfill(json(200, accepted(sent.path)))
       const answer = this.#answer(sent, request.postData())
       if (!answer) {
         this.unrecorded.add(targetKey(sent))
@@ -133,6 +173,7 @@ export class ReplayApi {
     const { fault } = this
     if (!fault) return null
     if (fault.kind === 'outage') return 'outage'
+    if (fault.target === 'writes') return sent.write ? fault.kind : null
     return fault.target && targetKey(fault.target) === targetKey(sent) ? fault.kind : null
   }
 
@@ -154,4 +195,30 @@ function push<K, V>(map: Map<K, V[]>, key: K, value: V) {
   const list = map.get(key)
   if (list) list.push(value)
   else map.set(key, [value])
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/** The answer to a write that works, as the firewall words it for this kind of path. */
+function accepted(path: string): string {
+  if (/\/del[\w-]*(\/|$)/.test(path)) return '{"result":"deleted"}'
+  if (/\/(reconfigure|apply)[\w-]*(\/|$)/.test(path)) return '{"status":"ok"}'
+  return '{"result":"saved"}'
+}
+
+/**
+ * The model path (`route.descr`) of the posted value that holds `marker`: how
+ * the firewall names a field in its validations.
+ */
+function fieldWith(postData: string | null, marker?: string): string {
+  const find = (value: unknown, path: string[]): string[] | null => {
+    if (typeof value === 'string') return marker && value.includes(marker) ? path : null
+    if (value === null || typeof value !== 'object') return null
+    for (const [key, item] of Object.entries(value)) {
+      const found = find(item, [...path, key])
+      if (found) return found
+    }
+    return null
+  }
+  return find(JSON.parse(postData ?? '{}'), [])?.join('.') ?? 'fuzz.unknown'
 }

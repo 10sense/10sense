@@ -4,7 +4,9 @@ import type { Page } from '@playwright/test'
 import type { ReplayApi } from './api'
 
 interface Catalog {
-  errors: { cause: Record<'failed' | 'forbidden' | 'no_answer' | 'unexpected', string> }
+  errors: {
+    cause: Record<'failed' | 'forbidden' | 'no_answer' | 'unexpected' | 'unreachable', string>
+  }
   app: { connection: { title: string; cause: Record<'unreachable', string> } }
 }
 
@@ -21,6 +23,8 @@ export const TEXT = {
   forbidden: catalog.errors.cause.forbidden,
   noAnswer: catalog.errors.cause.no_answer,
   unexpected: catalog.errors.cause.unexpected,
+  /** Of a write that got no answer: it is not sent again to find out more. */
+  unreachable: catalog.errors.cause.unreachable,
   outageTitle: catalog.app.connection.title,
   outageUnreachable: catalog.app.connection.cause.unreachable,
 }

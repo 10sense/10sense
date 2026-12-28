@@ -28,3 +28,29 @@ export const ROUTES: string[] = existsSync(INVENTORY)
 
 /** A route's name in a file name. */
 export const slug = (path: string) => path.replace(/^\//, '').replaceAll('/', '_') || 'root'
+
+/** Links to single records, from `pnpm inventory`: local only, as they hold the firewall's ids. */
+const RECORDS = join(import.meta.dirname, '..', '.recordings', 'records.json')
+
+/** Links under `edit` whose drawer saves nothing: it shows an entry, or sample data. */
+const VIEW_ONLY =
+  /^\/(settings\/(activity|updates)|firewall\/(log-files|schedules)|reporting\/insight|vpn\/status|services\/monit\/status)\//
+
+/** What kind of record a link is to: the link without its ids. */
+export const recordType = (path: string) =>
+  path
+    .replace(/\/[0-9a-f]{8}-[0-9a-f-]{27}(?=\/|$)/g, '/:id')
+    .replace(/\/edit\/[^/]+$/, '/edit/:id')
+
+/** How many records of a type are recorded: the first may be one that cannot be saved. */
+const PER_TYPE = 3
+
+/** Links to the drawers that edit a record, a few for every type the firewall has a record of. */
+export const RECORD_ROUTES: string[] = existsSync(RECORDS)
+  ? (JSON.parse(readFileSync(RECORDS, 'utf8')) as string[])
+      .filter((path) => /\/(edit|peers)\/[^/?]+$/.test(path) && !VIEW_ONLY.test(path))
+      .filter((path, index, all) => {
+        const type = recordType(path)
+        return all.slice(0, index).filter((other) => recordType(other) === type).length < PER_TYPE
+      })
+  : []

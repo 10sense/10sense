@@ -3,7 +3,7 @@ import { expect, test, type Request } from '@playwright/test'
 import { Redactor } from '../../../tools/fixtures/redact.mjs'
 import { readOnly } from './firewall'
 import { hasRecording, pathOf, saveRecording, type Exchange } from './recording'
-import { ROUTES, SHELL_ROUTE } from './routes'
+import { RECORD_ROUTES, ROUTES, SHELL_ROUTE } from './routes'
 
 /** How long a route is watched (ms): long enough for a few rounds of a poll. */
 const WATCH = 8000
@@ -28,7 +28,7 @@ function redact(redactor: Redactor, exchange: Exchange): Exchange {
   }
 }
 
-for (const route of [SHELL_ROUTE, ...ROUTES]) {
+for (const route of [SHELL_ROUTE, ...ROUTES, ...RECORD_ROUTES]) {
   test(`record ${route}`, async ({ page }) => {
     // To go on after a run that was cut short.
     test.skip(!!process.env.E2E_RECORD_MISSING && hasRecording(route), 'already recorded')
@@ -76,6 +76,7 @@ for (const route of [SHELL_ROUTE, ...ROUTES]) {
     saveRecording({
       route,
       recordedAt: new Date().toISOString(),
+      saves: (await page.locator('button[type=submit]').count()) > 0,
       exchanges: exchanges.map((e) => redact(redactor, e)),
     })
   })

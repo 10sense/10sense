@@ -18,6 +18,10 @@ const READ_POST = [
   /^\/api\/syslog\/service\/stats$/,
 ]
 
+/** Whether a request changes nothing on the firewall. */
+export const isRead = (method: string, path: string) =>
+  method === 'GET' || (method === 'POST' && READ_POST.some((read) => read.test(path)))
+
 /**
  * Keeps a page that talks to a real firewall from changing it: a request that
  * is neither a GET nor a POST known to read is not sent. Returns the refused
@@ -31,9 +35,7 @@ export async function readOnly(page: Page): Promise<string[]> {
       const request = route.request()
       const { pathname } = new URL(request.url())
       const method = request.method()
-      const reads =
-        method === 'GET' || (method === 'POST' && READ_POST.some((path) => path.test(pathname)))
-      if (reads) return route.continue()
+      if (isRead(method, pathname)) return route.continue()
       refused.push(`${method} ${pathname}`)
       return route.abort('blockedbyclient')
     }
