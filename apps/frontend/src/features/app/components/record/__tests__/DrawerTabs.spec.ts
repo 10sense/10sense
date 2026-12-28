@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, ref, type Component, type PropType } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
@@ -191,7 +191,9 @@ describe('DrawerTabs', () => {
     saveButton().click()
     await flushPromises()
     expect(selected()).toEqual([expect.stringMatching(/^SSH/)])
-    expect(document.activeElement?.id).toBe('user-keys')
+    // Not before the tab's window has put the scroll position back.
+    expect(document.activeElement?.id).not.toBe('user-keys')
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-keys'))
 
     // Nor does one that comes later, after the attempt.
     await wrapper.setProps({ errors: { name: 'Taken.' }, invalid: ['basic'] })
@@ -200,6 +202,6 @@ describe('DrawerTabs', () => {
     saveButton().click()
     await flushPromises()
     expect(selected()).toEqual([expect.stringMatching(/^Basic/)])
-    expect(document.activeElement?.id).toBe('user-name')
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-name'))
   })
 })

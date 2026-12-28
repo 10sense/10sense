@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="D extends object">
-import { computed, nextTick, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
+import { computed, useTemplateRef, watch, type ComponentPublicInstance } from 'vue'
 import { useMessage } from '@/lib/useMessage'
 import { focusFirstInvalid } from '../composables/focusField'
 import { useFormContext } from '../composables/useFormChecks'
@@ -95,15 +95,13 @@ const state = computed(() =>
 )
 
 // Save can be pressed while it does not save, and Enter submits a form without Save.
-async function submit() {
+function submit() {
   if (props.readOnly) return
   if (state.value === 'ready') return emit('submit')
   if (state.value !== 'invalid') return
   checks?.reveal()
-  // The messages show, and the panel and the tab of the first are open.
-  await nextTick()
   const el = formElement()
-  if (el) focusFirstInvalid(el)
+  if (el) void focusFirstInvalid(el)
 }
 </script>
 

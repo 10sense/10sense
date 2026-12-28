@@ -155,10 +155,13 @@ function remove(id: string) {
             v-if="i > 0"
             class="my-3"
           />
+          <!-- The group takes the focus for the message: its button may be disabled. -->
           <div
             role="group"
+            tabindex="-1"
             :aria-labelledby="`group-tier-${i + 1}`"
             :aria-describedby="errors.tiers ? 'group-tiers-error' : undefined"
+            :aria-invalid="errors.tiers ? 'true' : undefined"
           >
             <div class="d-flex align-baseline justify-space-between ga-2 mb-1">
               <h3

@@ -400,7 +400,7 @@ describe('FormDrawer while a check fails', () => {
     await flushPromises()
     expect(onSubmit).not.toHaveBeenCalled()
     expect(messages()).toEqual(['', required, required])
-    expect(document.activeElement?.id).toBe('host')
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('host'))
     // It still does not save, and says so.
     expect(isHeld()).toBe(true)
     expect(saveHint()).toBe(INVALID_HINT)
@@ -412,7 +412,7 @@ describe('FormDrawer while a check fails', () => {
     await flushPromises()
     const field = document.getElementById('mtu')!
     expect(isOpen(panelOf(field))).toBe(true)
-    expect(document.activeElement).toBe(field)
+    await vi.waitFor(() => expect(document.activeElement).toBe(field))
   })
 })
 

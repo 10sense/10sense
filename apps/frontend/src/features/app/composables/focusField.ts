@@ -1,3 +1,5 @@
+import { nextTick } from 'vue'
+
 const CONTROLS = 'input, select, textarea'
 
 /**
@@ -13,12 +15,35 @@ export function focusField(id: string) {
   control?.focus()
 }
 
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
+/**
+ * Resolves once `root` has rendered and what moves in it has come to rest. When a
+ * tab changes, Vuetify puts the scroll position back in the next frame, so that a
+ * scroll before it is lost: the frame after that one is always later. Then a
+ * sliding tab or an opening panel still changes the height. An endless animation,
+ * such as a spinner, is not waited for.
+ */
+async function settled(root: Element) {
+  await nextTick()
+  await nextFrame()
+  await nextFrame()
+  // jsdom has no getAnimations.
+  const moving = (root.getAnimations?.({ subtree: true }) ?? []).filter(
+    ({ effect }) => effect?.getComputedTiming().endTime !== Infinity
+  )
+  await Promise.allSettled(moving.map(({ finished }) => finished))
+}
+
 /**
  * Focuses the first field in `root`, in the order of the page, that is marked
  * `aria-invalid`: its control, or of a group the first one in it, or else the
  * group. One that cannot take the focus, as it is out of sight, is passed over.
+ * It waits for what the caller just changed, so that the focus scrolls to where
+ * the field comes to rest (`settled`).
  */
-export function focusFirstInvalid(root: ParentNode) {
+export async function focusFirstInvalid(root: Element) {
+  await settled(root)
   for (const field of root.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
     const control = field.querySelector<HTMLElement>(CONTROLS) ?? field
     control.focus()

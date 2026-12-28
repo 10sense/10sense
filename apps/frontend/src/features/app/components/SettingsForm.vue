@@ -229,9 +229,7 @@ function showFooter() {
 async function submit() {
   if (state.value === 'invalid') {
     checks.reveal()
-    // The messages show, and the panel of the first is open.
-    await nextTick()
-    if (formRoot.value) focusFirstInvalid(formRoot.value.$el as HTMLElement)
+    if (formRoot.value) await focusFirstInvalid(formRoot.value.$el as HTMLElement)
     return
   }
   // Enter in a field comes here without Save.

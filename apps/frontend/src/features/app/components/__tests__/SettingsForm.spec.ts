@@ -256,5 +256,5 @@ it.each<[string, () => Promise<void> | void]>([
   await flushPromises()
   expect(write).not.toHaveBeenCalled()
   expect(message()).toBe('Enter a value.')
-  expect(document.activeElement?.id).toBe('labelled')
+  await vi.waitFor(() => expect(document.activeElement?.id).toBe('labelled'))
 })
