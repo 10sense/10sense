@@ -116,6 +116,11 @@ describe('ServiceControls', () => {
   describe('a command that failed', () => {
     // In Vuetify's overlay container, outside the wrapper.
     const popovers = () => [...document.querySelectorAll<HTMLElement>('.error-popover')]
+    /** The one that is open. */
+    async function popover() {
+      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
+      return popovers()[0]!
+    }
     const describedBy = (button: { attributes(name: string): string | undefined }) =>
       document.getElementById(button.attributes('aria-describedby') ?? '')
 
@@ -124,9 +129,9 @@ describe('ServiceControls', () => {
       const { button } = await mountControls('running', 'running')
       await button('Stop').trigger('click')
       await flushPromises()
-      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
-      expect(popovers()[0].textContent).toContain('still running')
-      expect(popovers()[0].contains(describedBy(button('Stop')))).toBe(true)
+      const open = await popover()
+      expect(open.textContent).toContain('still running')
+      expect(open.contains(describedBy(button('Stop')))).toBe(true)
       expect(describedBy(button('Restart'))).toBeNull()
       expect(emit).not.toHaveBeenCalled()
       emit.mockRestore()
@@ -147,7 +152,7 @@ describe('ServiceControls', () => {
       const { button } = await mountControls('running', 'running', 'stopped')
       await button('Stop').trigger('click')
       await flushPromises()
-      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
+      await popover()
       await button('Stop').trigger('click')
       await flushPromises()
       await vi.waitFor(() => expect(popovers()).toHaveLength(0))
@@ -168,8 +173,8 @@ describe('ServiceControls', () => {
       const { control, button } = await mountControls('running', 'running')
       await button('Stop').trigger('click')
       await flushPromises()
-      await vi.waitFor(() => expect(popovers()).toHaveLength(1))
-      popovers()[0].querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click()
+      const open = await popover()
+      open.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click()
       expect(control.error).toBeNull()
       await vi.waitFor(() => expect(popovers()).toHaveLength(0))
     })
