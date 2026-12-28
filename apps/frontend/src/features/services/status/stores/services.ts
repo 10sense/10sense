@@ -1,6 +1,13 @@
+import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import { postJson, postSearch } from '@/lib/api'
-import { actionSlice, listSlice, type ServiceCommand, type ServiceControl } from '@/store/slices'
+import {
+  actionSlice,
+  listSlice,
+  type ServiceCommand,
+  type ServiceCommandError,
+  type ServiceControl,
+} from '@/store/slices'
 import { msg, type Message } from '@shared/i18n/message'
 import { ServiceSearchSchema } from '@shared/zod/services/status.dto'
 
@@ -30,6 +37,13 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
     },
   })
 
+  const isRunning = (id: string) => list.rows.find((row) => row.id === id)?.running ?? false
+
+  /** The last call, and whether its service ran when it ended. */
+  const lastCall = shallowRef<{ id: string; command: ServiceCommand; running?: boolean } | null>(
+    null
+  )
+
   /**
    * Runs the command, then reads the list again. The firewall answers "ok" to
    * any command, so the state after it tells whether it worked. When the list
@@ -39,19 +53,31 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
     failed: (_, command, name) => failed[command](name),
     key: (id, command) => `${command}:${id}`,
     async run(id, command) {
-      const [name = '', ...instance] = id.split('/')
-      await (instance.length > 0
-        ? postJson(`/core/service/${command}/{name}/{id}`, {}, { name, id: instance.join('/') })
-        : postJson(`/core/service/${command}/{name}`, {}, { name }))
-      await list.load()
-      if (list.error) return
-      const running = list.rows.find((row) => row.id === id)?.running ?? false
-      if (command === 'stop' && running) return [msg('app.service_control.errors.still_running')]
-      if (command !== 'stop' && !running) return [msg('app.service_control.errors.not_running')]
+      lastCall.value = { id, command }
+      try {
+        const [name = '', ...instance] = id.split('/')
+        await (instance.length > 0
+          ? postJson(`/core/service/${command}/{name}/{id}`, {}, { name, id: instance.join('/') })
+          : postJson(`/core/service/${command}/{name}`, {}, { name }))
+        await list.load()
+        if (list.error) return
+        const running = isRunning(id)
+        if (command === 'stop' && running) return [msg('app.service_control.errors.still_running')]
+        if (command !== 'stop' && !running) return [msg('app.service_control.errors.not_running')]
+      } finally {
+        lastCall.value = { id, command, running: isRunning(id) }
+      }
     },
   })
 
-  /** A service's buttons (`ServiceControls`), on its row and in its drawer. */
+  /** Why the last command failed, if it was for this service and left it in the state it is in. */
+  function errorOf(service: Service): ServiceCommandError | null {
+    const last = lastCall.value
+    if (!command.error || last?.id !== service.id || last.running !== service.running) return null
+    return { command: last.command, message: command.error }
+  }
+
+  /** A service's buttons (`ServiceControls`), on its row. */
   function controlOf(service: Service): ServiceControl {
     const label = service.description || service.name
     return {
@@ -60,6 +86,11 @@ export const useServicesStatusStore = defineStore('services/status/services', ()
         (['start', 'stop', 'restart'] as const).find(
           (c) => command.running === `${c}:${service.id}`
         ) ?? null,
+      error: errorOf(service),
+      dismiss() {
+        if (lastCall.value?.id === service.id) command.clear()
+      },
+      reporter: lastCall.value?.id === service.id ? command : undefined,
       run: (c) => command.run(service.id, c, label),
     }
   }

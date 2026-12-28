@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { postSearch } from '@/lib/api'
+import { flushPromises } from '@vue/test-utils'
+import { postJson, postSearch } from '@/lib/api'
+import { recordToasts } from '@/tests/toasts'
 import CarpWidget from '../CarpWidget.vue'
 import ServicesWidget from '../ServicesWidget.vue'
 import { mountWidget } from './mountWidget'
@@ -35,6 +37,23 @@ describe('status widgets', () => {
       expect.stringContaining('Unbound DNS'),
     ])
     expect(wrapper.findAll('[role=group]')).toHaveLength(3)
+    wrapper.unmount()
+  })
+
+  it('Services: a command that failed says why at its button, not in a toast', async () => {
+    const { toasts } = recordToasts()
+    answer('/core/service/search', {
+      rows: [{ id: 'cron', name: 'cron', description: 'Cron', running: 1, locked: 0 }],
+    })
+    vi.mocked(postJson).mockRejectedValueOnce(new Error('down'))
+    const wrapper = await mountWidget(ServicesWidget)
+    const restart = wrapper.get('button[aria-label="Restart the service"]')
+    await restart.trigger('click')
+    await flushPromises()
+
+    const message = document.getElementById(restart.attributes('aria-describedby') ?? '')
+    expect(message?.textContent).toContain('Could not restart Cron.')
+    expect(toasts).toEqual([])
     wrapper.unmount()
   })
 

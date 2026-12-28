@@ -28,6 +28,8 @@ export interface ServiceControl {
   readonly error?: ServiceCommandError | null
   /** Drops `error`. */
   dismiss?(): void
+  /** The slice that reports its failures (`action:failed`), when that is not the control itself. */
+  readonly reporter?: object
   /** Reads the status, when the control loads it itself. */
   load?(): Promise<void>
   run(command: ServiceCommand): Promise<unknown>

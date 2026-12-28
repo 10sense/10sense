@@ -34,7 +34,7 @@ function errorOf(command: ServiceCommand) {
 
 // The store outlives the page: an error from before must not open on this visit,
 // and one that comes after it is a toast.
-useFailureViewer(() => props.control)
+useFailureViewer(() => props.control.reporter ?? props.control)
 // Before the first render, or the old error would show while it closes.
 props.control.dismiss?.()
 onUnmounted(() => props.control.dismiss?.())

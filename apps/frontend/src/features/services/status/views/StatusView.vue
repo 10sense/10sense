@@ -7,13 +7,12 @@ import TableToolbar from '@/features/app/components/table/TableToolbar.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import ServiceControls from '@/features/app/components/ServiceControls.vue'
-import ActionError from '@/features/app/components/ActionError.vue'
 import TabPage from '@/features/app/components/TabPage.vue'
 import { serviceStatus } from '../serviceStatus'
 import { useServicesStatusStore } from '../stores/services'
 
 /** The firewall's services and whether each runs, with each one's start, restart and stop. */
-const { list, command, controlOf } = useServicesStatusStore()
+const { list, controlOf } = useServicesStatusStore()
 onMounted(() => void list.load())
 
 const search = ref('')
@@ -42,7 +41,6 @@ const rows = computed(() => {
           <SearchField v-model="search" />
         </TableToolbar>
       </template>
-      <ActionError :action="command" />
       <ListTable
         :caption="$t('services.status.caption')"
         :rows="rows"
