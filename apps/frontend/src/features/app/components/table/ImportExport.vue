@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import type { ActionSlice } from '@/store/slices'
 import { mdiDownload, mdiUpload } from '@mdi/js'
+import DisabledHint from '@/features/app/components/DisabledHint.vue'
 
 /**
  * Import and export of a list as a file (CSV by default), in the `tools` slot
@@ -16,6 +17,10 @@ const props = withDefaults(
     exporter: ActionSlice<[]>
     /** Nothing to export, e.g. an empty list. */
     noExport?: boolean
+    /** Neither can be used for now. */
+    unavailable?: boolean
+    /** Why they are unavailable. */
+    hint?: string
     format?: 'csv' | 'json'
   }>(),
   { format: 'csv' }
@@ -42,20 +47,22 @@ async function read(event: Event) {
 </script>
 
 <template>
-  <v-tooltip
-    :text="importLabel"
-    location="top"
-  >
-    <template #activator="{ props: activator }">
-      <v-icon-button
-        v-bind="activator"
-        :disabled="importer.busy"
-        :aria-label="importLabel"
-        @click="file?.click()"
-        :icon="mdiUpload"
-      />
-    </template>
-  </v-tooltip>
+  <DisabledHint :hint="unavailable ? hint : undefined">
+    <v-tooltip
+      :text="importLabel"
+      location="top"
+    >
+      <template #activator="{ props: activator }">
+        <v-icon-button
+          v-bind="activator"
+          :disabled="importer.busy || unavailable"
+          :aria-label="importLabel"
+          @click="file?.click()"
+          :icon="mdiUpload"
+        />
+      </template>
+    </v-tooltip>
+  </DisabledHint>
   <input
     ref="file"
     type="file"
@@ -64,18 +71,20 @@ async function read(event: Event) {
     :aria-label="importLabel"
     @change="read"
   />
-  <v-tooltip
-    :text="exportLabel"
-    location="top"
-  >
-    <template #activator="{ props: activator }">
-      <v-icon-button
-        v-bind="activator"
-        :disabled="exporter.busy || noExport"
-        :aria-label="exportLabel"
-        @click="exporter.run()"
-        :icon="mdiDownload"
-      />
-    </template>
-  </v-tooltip>
+  <DisabledHint :hint="unavailable ? hint : undefined">
+    <v-tooltip
+      :text="exportLabel"
+      location="top"
+    >
+      <template #activator="{ props: activator }">
+        <v-icon-button
+          v-bind="activator"
+          :disabled="exporter.busy || noExport || unavailable"
+          :aria-label="exportLabel"
+          @click="exporter.run()"
+          :icon="mdiDownload"
+        />
+      </template>
+    </v-tooltip>
+  </DisabledHint>
 </template>
