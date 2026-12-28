@@ -263,13 +263,23 @@ const invalidTabs = computed(() => {
 
       <template #common>
         <!-- Two others hold them: the firewall refuses every save until one gives them up. -->
-        <Notice
-          v-if="common === 'other' && form.errors.use_common"
-          variant="danger"
+        <!-- The group takes the focus for the message: without the choice there is no field. -->
+        <div
+          v-if="common !== 'choice' && form.errors.use_common"
+          role="group"
+          tabindex="-1"
+          :aria-label="form.check('use_common').label"
+          :aria-describedby="form.id('use-common-error')"
+          aria-invalid="true"
           class="mt-2"
         >
-          {{ form.errors.use_common }}
-        </Notice>
+          <Notice
+            :id="form.id('use-common-error')"
+            variant="danger"
+          >
+            {{ form.errors.use_common }}
+          </Notice>
+        </div>
         <Notice
           v-if="common === 'other' && holder"
           class="mt-2"

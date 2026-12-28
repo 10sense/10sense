@@ -36,21 +36,37 @@ async function settled(root: Element) {
   await Promise.allSettled(moving.map(({ finished }) => finished))
 }
 
+const INVALID = '[aria-invalid="true"]'
+
+/** What takes the focus for an invalid field: its control, or else the field itself. */
+const controlOf = (field: HTMLElement) => field.querySelector<HTMLElement>(CONTROLS) ?? field
+
+/** The first invalid field in `root` that can take the focus once it is in sight. */
+const firstInvalid = (root: Element) =>
+  [...root.querySelectorAll<HTMLElement>(INVALID)].find(
+    (field) => !controlOf(field).matches(':disabled, [type="hidden"]')
+  )
+
 /**
  * Focuses the first field in `root`, in the order of the page, that is marked
  * `aria-invalid`: its control, or of a group the first one in it, or else the
- * group. One that cannot take the focus, as it is out of sight, is passed over.
+ * group. What hides the field is asked to show it first: the event `field-reveal`
+ * bubbles up from the field, and a container such as `DrawerTabs` opens on it. A
+ * field that still cannot take the focus is passed over.
  * It waits for what the caller just changed, so that the focus scrolls to where
  * the field comes to rest (`settled`). It stays where the user puts it meanwhile.
  */
 export async function focusFirstInvalid(root: Element) {
   const start = document.activeElement
+  // The caller may just have shown the messages: the fields are not marked before.
+  await nextTick()
+  firstInvalid(root)?.dispatchEvent(new Event('field-reveal', { bubbles: true }))
   await settled(root)
   // On the page itself: what had the focus went, such as with its tab.
   const now = document.activeElement
   if (now !== start && now !== document.body) return
-  for (const field of root.querySelectorAll<HTMLElement>('[aria-invalid="true"]')) {
-    const control = field.querySelector<HTMLElement>(CONTROLS) ?? field
+  for (const field of root.querySelectorAll<HTMLElement>(INVALID)) {
+    const control = controlOf(field)
     control.focus({ preventScroll: true })
     if (document.activeElement !== control) continue
     // To the middle, with its label: the focus alone may leave it under the top bar.

@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { defineComponent, ref, type Component, type PropType } from 'vue'
+import { defineComponent, type Component, type PropType } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import AdvancedPanel from '@/features/app/components/form/AdvancedPanel.vue'
 import FormDrawer from '@/features/app/components/FormDrawer.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import MultiSelectField from '@/features/app/components/form/MultiSelectField.vue'
 import type { DrawerEditor } from '@/features/app/components/editorDrawer'
 import type { SaveFlags } from '@/features/app/components/saveState'
-import { useFormChecks } from '@/features/app/composables/useFormChecks'
 import { saveButton } from '@/tests/saveButton'
 import DrawerTabs from '../DrawerTabs.vue'
 
@@ -26,6 +26,7 @@ beforeEach(async () => {
 const Drawer = defineComponent({
   // A generic component is not assignable to Component.
   components: {
+    AdvancedPanel,
     FormDrawer: FormDrawer as unknown as Component,
     DrawerTabs,
     MultiSelectField,
@@ -48,14 +49,6 @@ const Drawer = defineComponent({
     },
   },
   setup: (props) => {
-    // For the attempts to save, which it provides.
-    useFormChecks({
-      values: ref({}),
-      saved: {},
-      validator: null,
-      verify: () => undefined,
-      validations: ref({}),
-    })
     const editor = (): DrawerEditor => ({
       detail: {},
       loading: false,
@@ -68,6 +61,7 @@ const Drawer = defineComponent({
   },
   template: `
     <FormDrawer title="root" close-to="/list" form-id="f" :editor="editor()" :save="save">
+      <TextField id="user-realm" model-value="" label="Realm" :error="errors.realm" />
       <DrawerTabs id-prefix="user" :tabs="tabs" :invalid="invalid">
         <template #basic>
           <TextField id="user-name" model-value="" label="Username" :error="errors.name" />
@@ -83,7 +77,12 @@ const Drawer = defineComponent({
         <template #ssh>
           <TextField id="user-keys" model-value="" label="Authorized keys" :error="errors.keys" />
         </template>
-        <template #api>No keys</template>
+        <template #api>
+          No keys
+          <AdvancedPanel :attention="!!errors.scope">
+            <TextField id="user-scope" model-value="" label="Scope" :error="errors.scope" />
+          </AdvancedPanel>
+        </template>
       </DrawerTabs>
     </FormDrawer>`,
 })
@@ -203,5 +202,28 @@ describe('DrawerTabs', () => {
     await flushPromises()
     expect(selected()).toEqual([expect.stringMatching(/^Basic/)])
     await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-name'))
+  })
+
+  it('changes no tab when the first field to correct is above them', async () => {
+    await mountDrawer({
+      errors: { realm: 'Choose one.', keys: 'Not a key.' },
+      invalid: ['ssh'],
+      save: { invalid: true },
+    })
+    saveButton().click()
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-realm'))
+    expect(selected()).toEqual(['Basic'])
+  })
+
+  it('opens the tab of a field in a closed panel, which opens too', async () => {
+    const wrapper = await mountDrawer({ save: { invalid: true } })
+    const panel = () => panelOf('API').querySelector('.v-expansion-panel')!.classList
+    expect(panel()).not.toContain('v-expansion-panel--active')
+    await wrapper.setProps({ errors: { scope: 'Not a scope.' } })
+    expect(selected()).toEqual(['Basic'])
+    saveButton().click()
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe('user-scope'))
+    expect(selected()).toEqual(['API'])
+    expect(panel()).toContain('v-expansion-panel--active')
   })
 })

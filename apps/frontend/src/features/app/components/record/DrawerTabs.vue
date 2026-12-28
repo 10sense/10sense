@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { mdiAlertCircle } from '@mdi/js'
-import { useFormContext } from '../../composables/useFormChecks'
 
 /**
  * The cards of a drawer on tabs: one slot per tab, named by the tab's id. A
  * field's message shows at the field, so one on a tab that is not shown waits
  * until that tab is opened; the tabs in `invalid` say so, so that it is found.
- * An attempt to save while a check fails opens the first of them.
+ * An attempt to save while a check fails opens the tab of the field it goes to,
+ * which asks for it (`field-reveal`, see `focusFirstInvalid`).
  *
  * The ARIA tabs pattern with manual activation: the arrow keys, Home and End
  * move the focus along the tabs, Enter or Space opens the focused one. Every
@@ -31,18 +31,6 @@ watch(
   (ids) => {
     if (open.value === undefined || !ids.includes(open.value)) open.value = ids[0]
   }
-)
-// Only on an attempt: a tab that changes while the user types would be a nuisance.
-// After the render, so that `invalid` has the messages the attempt revealed.
-const form = useFormContext()
-watch(
-  () => form?.attempts.value ?? 0,
-  (now, before) => {
-    if (now <= before) return
-    const first = props.tabs.find((tab) => props.invalid?.includes(tab.id))
-    if (first) open.value = first.id
-  },
-  { flush: 'post' }
 )
 const panelId = (tab: string) => `${props.idPrefix}-tab-${tab}`
 const tabId = (tab: string) => `${panelId(tab)}-tab`
@@ -80,6 +68,7 @@ const tabId = (tab: string) => `${panelId(tab)}-tab`
       role="tabpanel"
       :aria-labelledby="tabId(tab.id)"
       eager
+      @field-reveal="open = tab.id"
     >
       <slot :name="tab.id" />
     </v-tabs-window-item>

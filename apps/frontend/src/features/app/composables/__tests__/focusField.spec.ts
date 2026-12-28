@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { mount } from '@vue/test-utils'
+import { defineComponent, nextTick, ref } from 'vue'
 import { focusFirstInvalid } from '../focusField'
 
 afterEach(() => (document.body.innerHTML = ''))
@@ -107,6 +108,57 @@ describe('focusFirstInvalid', () => {
     document.getElementById('start')!.remove()
     await focused
     expect(document.activeElement?.id).toBe('field')
+  })
+
+  /** Goes to the first invalid field of `html`; the fields that asked to be shown, and what had the focus then. */
+  async function revealedIn(html: string) {
+    document.body.innerHTML = `<form id="form">${html}</form>`
+    const form = document.getElementById('form')!
+    const asked: { id: string; focused: string | undefined }[] = []
+    form.addEventListener('field-reveal', ({ target }) =>
+      asked.push({ id: (target as Element).id, focused: document.activeElement?.id })
+    )
+    await focusFirstInvalid(form)
+    return asked
+  }
+
+  it('asks what hides the first invalid field to show it, before the focus', async () => {
+    expect(
+      await revealedIn(`
+        <input id="valid" />
+        <div style="display: none"><input id="first" aria-invalid="true" /></div>
+        <input id="second" aria-invalid="true" />`)
+    ).toEqual([{ id: 'first', focused: '' }])
+  })
+
+  it('does not ask for a field that cannot take the focus', async () => {
+    expect(
+      await revealedIn(`
+        <input id="off" aria-invalid="true" disabled />
+        <fieldset disabled><input id="in-off" aria-invalid="true" /></fieldset>
+        <div id="hidden" aria-invalid="true"><input type="hidden" /></div>
+        <input id="read-only" aria-invalid="true" readonly />`)
+    ).toEqual([{ id: 'read-only', focused: '' }])
+    expect(document.activeElement?.id).toBe('read-only')
+  })
+
+  it('asks for nothing without an invalid field', async () => {
+    expect(await revealedIn('<input id="valid" />')).toEqual([])
+  })
+
+  it('asks for a field whose message the caller has just shown', async () => {
+    const asked = vi.fn()
+    const wrapper = mount(
+      defineComponent({
+        setup: () => ({ invalid: ref(false), asked }),
+        template: '<form @field-reveal="asked"><input :aria-invalid="invalid" /></form>',
+      }),
+      { attachTo: document.body }
+    )
+    wrapper.vm.invalid = true
+    await focusFirstInvalid(wrapper.element)
+    expect(asked).toHaveBeenCalledOnce()
+    wrapper.unmount()
   })
 
   it('scrolls to the field it focuses, and to no other', async () => {
