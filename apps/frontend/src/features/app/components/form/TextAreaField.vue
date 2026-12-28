@@ -24,8 +24,17 @@ const props = withDefaults(
     rows?: number
     /** For keys, certificates and the like: fixed-width and not spell-checked. */
     monospace?: boolean
+    /** The id of a note about the field, elsewhere on the page. */
+    noteId?: string
   }>(),
-  { name: undefined, help: undefined, error: undefined, placeholder: undefined, rows: 4 }
+  {
+    name: undefined,
+    help: undefined,
+    error: undefined,
+    placeholder: undefined,
+    rows: 4,
+    noteId: undefined,
+  }
 )
 const model = defineModel<string>({ required: true })
 const { error, required, valid } = useFieldState(props)
@@ -53,7 +62,7 @@ const { error, required, valid } = useFieldState(props)
       :error-messages="error"
       :base-color="valid ? 'success' : undefined"
       :color="valid ? 'success' : undefined"
-      :aria-describedby="describedBy"
+      :aria-describedby="[describedBy, noteId].filter(Boolean).join(' ') || undefined"
       :aria-invalid="error ? 'true' : undefined"
       :autocapitalize="monospace ? 'off' : undefined"
       :spellcheck="monospace ? false : undefined"
