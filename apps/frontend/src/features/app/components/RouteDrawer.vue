@@ -1,27 +1,13 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  onUnmounted,
-  provide,
-  ref,
-  useId,
-} from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDefaults, useDisplay } from 'vuetify'
-import { mdiClose } from '@mdi/js'
-import { holdsFocus, returnFocus, useDrawerEscape } from '../composables/modalDrawer'
 import { useFormContext } from '../composables/useFormChecks'
 import { keepsDrawer } from '../formStays'
 import { leaveUnasked, useUnsavedChanges } from '../leaveGuard'
-import { cardFrameKey } from './cardFrame'
-import PlaceholderCard from './PlaceholderCard.vue'
+import DrawerFrame from './DrawerFrame.vue'
 
 /**
- * Tier D frame: a modal drawer on the right, over the list. Its look and the
- * focus trap are the `RouteDrawer` defaults.
+ * The detail drawer of a route (`DrawerFrame`), over the list.
  *
  * The route owns the open state: the drawer opens when a create/edit route
  * mounts it, and closing it navigates to `closeTo`. With unsaved edits
@@ -32,9 +18,6 @@ import PlaceholderCard from './PlaceholderCard.vue'
  * disabled, Escape does nothing and a navigation elsewhere is refused.
  * Presentational only; the feature view supplies the fields and the footer
  * buttons.
- *
- * However the drawer closes, the focus goes back to what opened it, or to the
- * page's heading.
  */
 const props = defineProps<{
   title: string
@@ -51,20 +34,7 @@ defineSlots<{
   footer?(props: { close: () => Promise<void>; cancel: () => Promise<void> }): unknown
 }>()
 
-useDefaults()
-// The cards in it sit under its title: small headings (`SectionCard`).
-provide(cardFrameKey, 'drawer')
-
-// The whole window up to sm; from md a fixed width, as side panels for a form have
-// (Fluent 592, Atlassian 600, Carbon 640). In pixels: the drawer's width is a number
-// (its slide and the layout use it).
-const WIDTH = 600
-const display = useDisplay()
-const width = computed(() => (display.smAndDown.value ? display.width.value : WIDTH))
-
 const router = useRouter()
-const id = useId()
-const open = ref(false)
 /** Drawers without a form have no unsaved edits. */
 const form = useFormContext()
 const dirty = computed(() => form?.dirty.value ?? false)
@@ -73,27 +43,6 @@ useUnsavedChanges({
   saving: () => props.saving,
   stays: keepsDrawer,
   settledWithDrawer: true,
-})
-
-/** What opened the drawer; the body when that was its URL. */
-let trigger: Element | null = null
-let hadFocus = false
-
-onMounted(async () => {
-  trigger = document.activeElement
-  open.value = true
-  // A modal dialog takes the focus: its title, from which Tab goes on into it.
-  await nextTick()
-  document.getElementById(`${id}-title`)?.focus()
-})
-
-onBeforeUnmount(() => {
-  hadFocus = holdsFocus(document.getElementById(id))
-})
-
-// Everything the navigation changes on the page has been changed by now.
-onUnmounted(() => {
-  if (hadFocus) returnFocus(trigger)
 })
 
 // Closing is a navigation: leaving the create/edit route unmounts the drawer.
@@ -108,63 +57,23 @@ async function cancel() {
   await leaveUnasked(router, props.closeTo)
 }
 
-useDrawerEscape(() => void close())
-
 defineExpose({ close, dirty })
 </script>
 
 <template>
-  <v-navigation-drawer
-    :id="id"
-    :model-value="open"
-    :width="width"
-    class="route-drawer"
-    tag="div"
-    role="dialog"
-    aria-modal="true"
-    :aria-labelledby="`${id}-title`"
-    @update:model-value="!$event && close()"
+  <DrawerFrame
+    :title="title"
+    :loading="loading"
+    :busy="saving"
+    @close="close"
   >
-    <template #prepend>
-      <div class="d-flex align-center ga-2 pa-3">
-        <h2
-          :id="`${id}-title`"
-          class="flex-grow-1 text-title-large"
-          tabindex="-1"
-        >
-          {{ title }}
-        </h2>
-        <v-btn
-          :icon="mdiClose"
-          variant="text"
-          size="small"
-          :aria-label="$t('common.close')"
-          :disabled="saving"
-          @click="close"
-        />
-      </div>
+    <slot />
+    <template #footer>
+      <slot
+        name="footer"
+        :close="close"
+        :cancel="cancel"
+      />
     </template>
-    <div class="pa-3">
-      <PlaceholderCard v-if="loading" />
-      <slot v-else />
-    </div>
-    <template #append>
-      <div class="route-drawer-footer d-flex justify-end ga-2 pa-3">
-        <slot
-          name="footer"
-          :close="close"
-          :cancel="cancel"
-        />
-      </div>
-    </template>
-  </v-navigation-drawer>
+  </DrawerFrame>
 </template>
-
-<style scoped>
-/* CSS kept: Vuetify has no outline utility. The title takes the focus when the
-   drawer opens, so that screen readers start there; it is not a control, so no
-   focus ring. */
-.route-drawer h2:focus {
-  outline: none;
-}
-</style>

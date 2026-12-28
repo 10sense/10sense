@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import TextField from '@/features/app/components/form/TextField.vue'
 import ActionError from '@/features/app/components/ActionError.vue'
 import { useIdsRulesetsStore } from '../stores/rulesets'
@@ -7,7 +8,7 @@ import { useIdsRulesetsStore } from '../stores/rulesets'
 /**
  * The values some rulesets need to download, such as a provider's access
  * token, as upstream's Download tab: one field per property, named as the
- * firewall names it. Shown only when there are any.
+ * firewall names it. Shown only when there are any, or when they did not load.
  */
 const store = useIdsRulesetsStore()
 onMounted(() => void store.properties.load())
@@ -26,7 +27,7 @@ const changed = computed(() =>
 
 <template>
   <section
-    v-if="names.length > 0"
+    v-if="store.properties.error || names.length > 0"
     class="border rounded pa-4 mt-3"
     aria-labelledby="ids-ruleset-properties-heading"
   >
@@ -39,31 +40,33 @@ const changed = computed(() =>
     <p class="text-body-small text-medium-emphasis">
       {{ $t('services.intrusion_detection.rulesets.properties.description') }}
     </p>
-    <v-form-column
-      tag="form"
-      novalidate
-      @submit.prevent="store.saveProperties.run({ ...values })"
-    >
-      <TextField
-        v-for="name in names"
-        :id="`ids-ruleset-property-${name.replace(/[^A-Za-z0-9_-]/g, '-')}`"
-        :key="name"
-        v-model="values[name]!"
-        :label="name"
-      />
-      <ActionError :action="store.saveProperties" />
-      <v-btn
-        type="submit"
-        color="primary"
-        variant="flat"
-        :disabled="!changed || store.saveProperties.busy"
+    <LoadErrorNotice :error="store.properties.error">
+      <v-form-column
+        tag="form"
+        novalidate
+        @submit.prevent="store.saveProperties.run({ ...values })"
       >
-        <v-spinner
-          v-if="store.saveProperties.busy"
-          class="me-2"
+        <TextField
+          v-for="name in names"
+          :id="`ids-ruleset-property-${name.replace(/[^A-Za-z0-9_-]/g, '-')}`"
+          :key="name"
+          v-model="values[name]!"
+          :label="name"
         />
-        {{ $t('common.save') }}
-      </v-btn>
-    </v-form-column>
+        <ActionError :action="store.saveProperties" />
+        <v-btn
+          type="submit"
+          color="primary"
+          variant="flat"
+          :disabled="!changed || store.saveProperties.busy"
+        >
+          <v-spinner
+            v-if="store.saveProperties.busy"
+            class="me-2"
+          />
+          {{ $t('common.save') }}
+        </v-btn>
+      </v-form-column>
+    </LoadErrorNotice>
   </section>
 </template>

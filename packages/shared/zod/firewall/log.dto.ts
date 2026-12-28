@@ -29,4 +29,4 @@ export const FirewallLogSchema = z.array(FirewallLogEntrySchema)
 export type FirewallLogEntry = z.infer<typeof FirewallLogEntrySchema>
 
 /** `diagnostics/interface/get_interface_names`: interface descriptions by device, e.g. vtnet0 → WAN. */
-export const InterfaceNamesSchema = phpRecord(z.string()).catch({})
+export const InterfaceNamesSchema = phpRecord(z.string())

@@ -4,6 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { watchDebounced } from '@vueuse/core'
 import ConfirmingButton from '@/features/app/components/ConfirmingButton.vue'
 import DangerZoneSection from '@/features/app/components/DangerZoneSection.vue'
+import LoadErrorNotice from '@/features/app/components/LoadErrorNotice.vue'
 import OptionSelect from '@/features/app/components/form/OptionSelect.vue'
 import SearchField from '@/features/app/components/form/SearchField.vue'
 import InterfaceBadge from '@/features/app/components/interfaces/InterfaceBadge.vue'
@@ -99,6 +100,11 @@ watchDebounced(
 )
 onMounted(() => void logs.load())
 
+function refresh() {
+  void list.reload()
+  void logs.load()
+}
+
 const actionOptions = computed(() => [
   { value: '', label: t('services.intrusion_detection.alerts.all_actions') },
   { value: 'allowed', label: t('services.intrusion_detection.alerts.actions.allowed') },
@@ -141,7 +147,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
           :table="table"
           refreshable
           :loading="list.loading"
-          @refresh="list.reload()"
+          @refresh="refresh"
         >
           <SearchField v-model="alerts.filters.search" />
           <label
@@ -155,7 +161,10 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
             :options="actionOptions"
             small
           />
-          <template v-if="logOptions.length > 1">
+          <LoadErrorNotice
+            v-if="logs.error || logOptions.length > 1"
+            :error="logs.error"
+          >
             <label
               for="ids-alerts-log"
               class="d-sr-only"
@@ -167,7 +176,7 @@ const empty = computed(() => (filtered.value && list.empty !== null ? false : li
               :options="logOptions"
               small
             />
-          </template>
+          </LoadErrorNotice>
         </TableToolbar>
       </template>
       <DataTable

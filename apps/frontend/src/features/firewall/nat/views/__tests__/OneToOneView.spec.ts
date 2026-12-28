@@ -3,6 +3,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { getJson, postJson, postSearch } from '@/lib/api'
+import { shownErrors } from '@/tests/shownErrors'
+import { httpError } from '@/tests/apiErrors'
+import OptionsSelect from '@/features/app/components/form/OptionsSelect.vue'
 import OneToOneView from '../OneToOneView.vue'
 
 vi.mock('@/lib/api', () => ({ getJson: vi.fn(), postJson: vi.fn(), postSearch: vi.fn() }))
@@ -78,6 +81,16 @@ async function openClosed(wrapper: Wrapper, count: number) {
   const closed = wrapper.findAll('tr.group-head button[aria-expanded="false"]')
   expect(closed).toHaveLength(count)
   for (const button of closed) await button.trigger('click')
+}
+
+/** The answers as before, but for `action`, which fails. */
+function failing(action: string) {
+  const answer = vi.mocked(getJson).getMockImplementation()!
+  vi.mocked(getJson).mockImplementation(async (...args) => {
+    if (String(args[0]).endsWith(action)) throw httpError(500)
+    return answer(...args)
+  })
+  return () => vi.mocked(getJson).mockImplementation(answer)
 }
 
 describe('OneToOneView', () => {
@@ -189,5 +202,31 @@ describe('OneToOneView', () => {
     const { wrapper } = await mountView()
     const add = wrapper.findAll('a').find((a) => a.text() === 'Add rule')
     expect(add?.attributes('href')).toBe('/firewall/nat/one-to-one/create')
+  })
+
+  it('says why in place of the category filter when the categories did not load', async () => {
+    const recover = failing('list_categories')
+    const { wrapper } = await mountView()
+    expect(shownErrors(wrapper)).toEqual([
+      expect.stringContaining('Could not load the categories.'),
+    ])
+    // The rules stay.
+    expect(ruleRows(wrapper)[0]!.text()).toContain('Web')
+
+    const refresh = () => wrapper.get('button[aria-label="Refresh"]').trigger('click')
+    recover()
+    await refresh()
+    await flushPromises()
+    expect(shownErrors(wrapper)).toEqual([])
+    const filter = wrapper.findComponent(OptionsSelect)
+    expect(filter.props('options')).toEqual([{ value: 'c1', label: 'Servers' }])
+
+    // Also after an earlier load; what was chosen stays chosen.
+    filter.vm.$emit('update:modelValue', ['c1'])
+    failing('list_categories')
+    await refresh()
+    await flushPromises()
+    expect(shownErrors(wrapper)).toHaveLength(1)
+    expect(wrapper.findComponent(OptionsSelect).props('modelValue')).toEqual(['c1'])
   })
 })

@@ -1,5 +1,11 @@
 # os-10sense
 
+## 0.22.1
+
+### Patch Changes
+
+- 0f67355: The installed app's icon has more space around the mark on Android and iOS home screens.
+
 ## 0.22.0
 
 ### Minor Changes
